@@ -1,0 +1,26 @@
+{
+  "schema": "resonance-missing-ocr-runtime-fixture-independent-review/1",
+  "reviewed_at_utc": "2026-12-02T02:20:33.519464+00:00",
+  "verdict": "ACCEPT_TEST_FIXTURE_ONLY",
+  "base_local_commit": "f6d2767756a4fdfd10887bdf5a0ef0f2c6c4ecad",
+  "base_published_commit": "bbebbdb2ab790b06f4759b94e66f5b6bb8b5527e",
+  "path": "carr-library/tests/extract/test_page_ocr.py",
+  "candidate_blob": "16187c090af573a366f73645983bc1a77ef59b8e",
+  "candidate_sha256": "a771d38e2afe928a441469b2b444af3e780de3836dcbe02964c4358cd2368612",
+  "ast_proof": "Restoring the first monkeypatch statement in test_missing_engine_and_limits yields the identical whole-file AST.",
+  "change": "Simulate no discovered runtime at the page_ocr discovery boundary, replacing a PATH-only stub that did not disable explicit portable runtime discovery.",
+  "retained": {
+    "all_assertions": true,
+    "all_payloads": true,
+    "all_real_OCR_cases": true,
+    "font_followup": true,
+    "render_limit_check": true,
+    "no_new_skips": true,
+    "production_runtime_selection_precedence": true,
+    "canonical_runner_gates": true
+  },
+  "production_paths_changed": [],
+  "prior_observed_failure": "completion-windows-second-failure.json",
+  "execution": "NOT_RUN_BY_REVIEWER",
+  "concrete_defects": []
+}

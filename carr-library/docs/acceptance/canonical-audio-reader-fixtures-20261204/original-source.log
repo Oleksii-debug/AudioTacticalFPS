@@ -1,0 +1,1091 @@
+RUN: required suite: tests/audio/test_res12_audio_snapshot_reads.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7096a59715ad/canonical-audio-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/canonical-audio-fixtures/carr-library
+configfile: pyproject.toml
+collecting ... collected 18 items
+
+tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-json] PASSED [  5%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload] PASSED [ 11%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-snapshot] PASSED [ 16%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-json] PASSED [ 22%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-payload] PASSED [ 27%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-snapshot] PASSED [ 33%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json] FAILED [ 38%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[snapshot] FAILED [ 44%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_metadata_rejects_regular_file_replacement PASSED [ 50%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_metadata_expected_identity_cannot_be_replaced PASSED [ 55%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_mutable_json_allows_atomic_replacement_retry PASSED [ 61%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_exact_byte_budget[json] PASSED [ 66%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_exact_byte_budget[snapshot] PASSED [ 72%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_metadata_rejects_hard_link PASSED [ 77%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_backup_manifest_and_project_remain_bound PASSED [ 83%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_backup_failure_never_publishes_partial_zip[disk_full] PASSED [ 88%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_backup_failure_never_publishes_partial_zip[destination_conflict] PASSED [ 94%]
+tests/audio/test_res12_audio_snapshot_reads.py::test_backup_failure_never_publishes_partial_zip[cancel] PASSED [100%]
+
+=================================== FAILURES ===================================
+________________ test_reads_only_admitted_bytes_plus_one[json] _________________
+
+resource = <contextlib._GeneratorContextManager object at 0x7f5e76c66390>
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+>           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-op5d0rmu/pytest/test_reads_only_admitted_bytes0/state.json')
+
+    def read_json_bytes(path, *, limit=65536):
+        """Retain one bounded mutable JSON snapshot while atomic writers may publish.
+    
+        Callers choose their own strict decoder. Immutable payloads and exact-path
+        approvals must keep verified_reader or their current identity checks.
+        """
+        if type(limit) is not int or limit < 1:
+            raise ValueError('Invalid checkpoint size limit.')
+        path = Path(path)
+        # Atomic state writers may replace the name while this reader retains a
+        # complete prior snapshot. Audio payload readers keep their stricter
+        # verified_reader path/identity contract.
+        for _ in range(8):
+            before = regular_file(path)
+            if before.st_nlink != 1:
+                raise ValueError('JSON state cannot have hard-link aliases.')
+            if before.st_size > limit:
+                raise ValueError('Audio project manifest is too large.')
+            with _close_stage_resource(_open_json_file(path), label='JSON snapshot reader') as stream:
+>               opened = os.fstat(stream.fileno())
+                                  ^^^^^^^^^^^^^
+E               AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:203: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-op5d0rmu/pytest/test_reads_only_admitted_bytes0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5e76c664d0>
+reader = 'json'
+
+    @pytest.mark.parametrize('reader', ['json', 'snapshot'])
+    def test_reads_only_admitted_bytes_plus_one(tmp_path, monkeypatch, reader):
+        path = tmp_path / 'state.json'; raw = b'{"ready":true}'; path.write_bytes(raw)
+        calls = []
+        class Wrapper:
+            def __init__(self, stream): self.stream = stream
+            def __getattr__(self, name): return getattr(self.stream, name)
+            def read(self, size):
+                calls.append(size); return self.stream.read(size)
+        if reader == 'json':
+            original = jobs._open_json_file
+            @contextmanager
+            def observe(p):
+                with original(p) as stream: yield Wrapper(stream)
+            monkeypatch.setattr(jobs, '_open_json_file', observe)
+>           assert jobs.read_json_bytes(path, limit=1024 * 1024) == raw
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res12_audio_snapshot_reads.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/jobs.py:202: in read_json_bytes
+    with _close_stage_resource(_open_json_file(path), label='JSON snapshot reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = <contextlib._GeneratorContextManager object at 0x7f5e76c66390>
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+>                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError
+______________ test_reads_only_admitted_bytes_plus_one[snapshot] _______________
+
+resource = <contextlib._GeneratorContextManager object at 0x7f5e76c67f90>
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+>           yield resource
+
+src/carr_library/audio/jobs.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/carr-ci-op5d0rmu/pytest/test_reads_only_admitted_bytes1/state.json')
+
+    @contextmanager
+    def verified_reader(path, *, expected_identity=None):
+        from ..native_file_metadata import stream_change_time
+        before = file_identity(regular_file(path))
+        if expected_identity is not None and before != expected_identity:
+            raise RuntimeError('An audio input changed after it was validated. Restart the production.')
+        with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+>           if file_identity(os.fstat(stream.fileno())) != before:
+                                      ^^^^^^^^^^^^^
+E           AttributeError: '_GeneratorContextManager' object has no attribute 'fileno'
+
+src/carr_library/audio/jobs.py:82: AttributeError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-op5d0rmu/pytest/test_reads_only_admitted_bytes1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f5e76ecf710>
+reader = 'snapshot'
+
+    @pytest.mark.parametrize('reader', ['json', 'snapshot'])
+    def test_reads_only_admitted_bytes_plus_one(tmp_path, monkeypatch, reader):
+        path = tmp_path / 'state.json'; raw = b'{"ready":true}'; path.write_bytes(raw)
+        calls = []
+        class Wrapper:
+            def __init__(self, stream): self.stream = stream
+            def __getattr__(self, name): return getattr(self.stream, name)
+            def read(self, size):
+                calls.append(size); return self.stream.read(size)
+        if reader == 'json':
+            original = jobs._open_json_file
+            @contextmanager
+            def observe(p):
+                with original(p) as stream: yield Wrapper(stream)
+            monkeypatch.setattr(jobs, '_open_json_file', observe)
+            assert jobs.read_json_bytes(path, limit=1024 * 1024) == raw
+        else:
+            # Observe the actual file open on both old and new implementations.
+            original = Path.open
+            @contextmanager
+            def observe(p, *a, **kw):
+                with original(p, *a, **kw) as stream: yield Wrapper(stream)
+            monkeypatch.setattr(Path, 'open', observe)
+            original_payload = jobs._open_payload_file
+            @contextmanager
+            def observe_payload(p):
+                with original_payload(p) as stream:
+                    # Old shared reader uses Path.open and may already be wrapped.
+                    yield stream if isinstance(stream, Wrapper) else Wrapper(stream)
+            monkeypatch.setattr(jobs, '_open_payload_file', observe_payload)
+>           assert backup._read_json(path, budget=1024 * 1024) == {'ready': True}
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res12_audio_snapshot_reads.py:89: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/backup.py:180: in _read_json
+    return _read_admitted_json(path, budget=budget, expected_identity=expected_identity,
+src/carr_library/audio/backup.py:163: in _read_admitted_json
+    with verified_reader(path, expected_identity=identity) as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/audio/jobs.py:81: in verified_reader
+    with _close_stage_resource(_open_payload_file(Path(path)), label='Payload reader') as stream:
+/home/agent/.local/share/uv/python/cpython-3.11.18-linux-x86_64-gnu/lib/python3.11/contextlib.py:158: in __exit__
+    self.gen.throw(typ, value, traceback)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+resource = <contextlib._GeneratorContextManager object at 0x7f5e76c67f90>
+
+    @contextmanager
+    def _close_stage_resource(resource, *, label, close=None):
+        """Close exactly once, preserving an earlier operation error on I/O failure."""
+        primary = None
+        try:
+            yield resource
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            try:
+                if close is None:
+>                   resource.close()
+                    ^^^^^^^^^^^^^^
+E                   AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+
+src/carr_library/audio/jobs.py:438: AttributeError
+------------- generated xml file: /tmp/carr-ci-op5d0rmu/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.13s call     tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-json]
+0.10s call     tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-payload]
+0.10s call     tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[symlink-snapshot]
+0.09s call     tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-snapshot]
+0.08s call     tests/audio/test_res12_audio_snapshot_reads.py::test_substituted_special_file_cannot_block[fifo-payload]
+=========================== short test summary info ============================
+FAILED tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[json] - AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+FAILED tests/audio/test_res12_audio_snapshot_reads.py::test_reads_only_admitted_bytes_plus_one[snapshot] - AttributeError: '_GeneratorContextManager' object has no attribute 'close'
+========================= 2 failed, 16 passed in 0.81s =========================
+FAIL: tests/audio/test_res12_audio_snapshot_reads.py: junit_passed=16, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=1.03
+RUN: required suite: tests/audio/test_res12_reader_close.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7096a59715ad/canonical-audio-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/canonical-audio-fixtures/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/audio/test_res12_reader_close.py::test_read_close_primary[normal-payload] PASSED [  7%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[normal-json] PASSED [ 14%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[read-payload] PASSED [ 21%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[read-json] PASSED [ 28%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[close-payload] PASSED [ 35%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[close-json] PASSED [ 42%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[read_close-payload] PASSED [ 50%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[read_close-json] PASSED [ 57%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[short-payload] PASSED [ 64%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[short-json] PASSED [ 71%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[short_close-payload] PASSED [ 78%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[short_close-json] PASSED [ 85%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[stop_close-payload] PASSED [ 92%]
+tests/audio/test_res12_reader_close.py::test_read_close_primary[stop_close-json] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2rdg_vqc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_res12_reader_close.py::test_read_close_primary[normal-payload]
+0.00s call     tests/audio/test_res12_reader_close.py::test_read_close_primary[short_close-json]
+0.00s call     tests/audio/test_res12_reader_close.py::test_read_close_primary[normal-payload]
+0.00s call     tests/audio/test_res12_reader_close.py::test_read_close_primary[read-json]
+0.00s call     tests/audio/test_res12_reader_close.py::test_read_close_primary[short-json]
+============================== 14 passed in 0.07s ==============================
+PASS: tests/audio/test_res12_reader_close.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25
+RUN: required suite: tests/audio/test_res01_omnivoice_final_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7096a59715ad/canonical-audio-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/canonical-audio-fixtures/carr-library
+configfile: pyproject.toml
+collecting ... collected 31 items
+
+tests/audio/test_res01_omnivoice_final_admission.py::test_non_ascii_locale_rejected[s\u212a] PASSED [  3%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_non_ascii_locale_rejected[u\u212a] PASSED [  6%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_non_ascii_locale_rejected[en-\u212ar] PASSED [  9%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_non_ascii_locale_rejected[en-\u212a123] PASSED [ 12%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_locale_compatible[uk-uk] PASSED [ 16%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_locale_compatible[PL-pl] PASSED [ 19%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_locale_compatible[EN_US-en-us] PASSED [ 22%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_locale_compatible[zh-Hant-zh-hant] PASSED [ 25%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_reference_geometry[71999-24000-1-False] PASSED [ 29%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_reference_geometry[72000-24000-1-True] PASSED [ 32%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_reference_geometry[720000-24000-1-True] PASSED [ 35%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_reference_geometry[720001-24000-1-False] PASSED [ 38%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_reference_geometry[72000-22050-1-False] PASSED [ 41%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_reference_geometry[72000-24000-2-False] PASSED [ 45%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_reference_cancel PASSED [ 48%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1] FAILED [ 51%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-24000-2] FAILED [ 54%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[2880001-24000-1] FAILED [ 58%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_gain_geometry[23999-24000-1] FAILED [ 61%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_gain_geometry[24000-16000-1] FAILED [ 64%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_gain_geometry[24000-24000-2] FAILED [ 67%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_runtime_mutation_during_gain FAILED [ 70%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_runtime_mutation_during_registration PASSED [ 74%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0] FAILED [ 77%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0.5] FAILED [ 80%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-1] FAILED [ 83%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[ja-0] FAILED [ 87%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[ja-0.5] FAILED [ 90%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[ja-1] FAILED [ 93%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_early_synthesis_cancel PASSED [ 96%]
+tests/audio/test_res01_omnivoice_final_admission.py::test_early_prepare_cancel PASSED [100%]
+
+=================================== FAILURES ===================================
+__________________ test_wrong_worker_geometry[24000-22050-1] ___________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42788350>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...worker_geometry_2400/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_wrong_worker_geometry_2400/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_wrong_worker_geometry_2400')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c42788210>
+frames = 24000, rate = 22050, channels = 1
+
+    @pytest.mark.parametrize('frames,rate,channels', [
+        (24000, 22050, 1), (24000, 24000, 2), (2880001, 24000, 1)])
+    def test_wrong_worker_geometry(voice, tmp_path, monkeypatch, frames, rate, channels):
+        engine, _, _ = voice
+        monkeypatch.setattr(omni, '_run', lambda *args, output, **kwargs: _wav(output, frames, rate, channels))
+        target = tmp_path / 'out.wav'
+        with pytest.raises(ModelManifestError, match='geometry'):
+>           engine.synthesize('test', target, voice=engine.voice_id, language='pl')
+
+tests/audio/test_res01_omnivoice_final_admission.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42788350>
+text = 'test'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_wrong_worker_geometry_2400/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+__________________ test_wrong_worker_geometry[24000-24000-2] ___________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c427e8a90>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...worker_geometry_2401/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_wrong_worker_geometry_2401/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_wrong_worker_geometry_2401')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c4296f210>
+frames = 24000, rate = 24000, channels = 2
+
+    @pytest.mark.parametrize('frames,rate,channels', [
+        (24000, 22050, 1), (24000, 24000, 2), (2880001, 24000, 1)])
+    def test_wrong_worker_geometry(voice, tmp_path, monkeypatch, frames, rate, channels):
+        engine, _, _ = voice
+        monkeypatch.setattr(omni, '_run', lambda *args, output, **kwargs: _wav(output, frames, rate, channels))
+        target = tmp_path / 'out.wav'
+        with pytest.raises(ModelManifestError, match='geometry'):
+>           engine.synthesize('test', target, voice=engine.voice_id, language='pl')
+
+tests/audio/test_res01_omnivoice_final_admission.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c427e8a90>
+text = 'test'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_wrong_worker_geometry_2401/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+_________________ test_wrong_worker_geometry[2880001-24000-1] __________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c414e14d0>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...worker_geometry_2880/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_wrong_worker_geometry_2880/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_wrong_worker_geometry_2880')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c414e0510>
+frames = 2880001, rate = 24000, channels = 1
+
+    @pytest.mark.parametrize('frames,rate,channels', [
+        (24000, 22050, 1), (24000, 24000, 2), (2880001, 24000, 1)])
+    def test_wrong_worker_geometry(voice, tmp_path, monkeypatch, frames, rate, channels):
+        engine, _, _ = voice
+        monkeypatch.setattr(omni, '_run', lambda *args, output, **kwargs: _wav(output, frames, rate, channels))
+        target = tmp_path / 'out.wav'
+        with pytest.raises(ModelManifestError, match='geometry'):
+>           engine.synthesize('test', target, voice=engine.voice_id, language='pl')
+
+tests/audio/test_res01_omnivoice_final_admission.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c414e14d0>
+text = 'test'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_wrong_worker_geometry_2880/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+______________________ test_gain_geometry[23999-24000-1] _______________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c414cd550>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...eometry_23999_240000/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_gain_geometry_23999_240000/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_gain_geometry_23999_240000')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c414ce250>
+frames = 23999, rate = 24000, channels = 1
+
+    @pytest.mark.parametrize('frames,rate,channels', [
+        (23999, 24000, 1), (24000, 16000, 1), (24000, 24000, 2)])
+    def test_gain_geometry(voice, tmp_path, monkeypatch, frames, rate, channels):
+        engine, _, _ = voice
+        monkeypatch.setattr(omni, '_apply_pcm16_gain',
+                            lambda src, target, *args: _wav(target, frames, rate, channels))
+        target = tmp_path / 'gain.wav'
+        with pytest.raises(ModelManifestError, match='geometry'):
+>           engine.synthesize('test', target, voice=engine.voice_id, language='pl', volume=.5)
+
+tests/audio/test_res01_omnivoice_final_admission.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c414cd550>
+text = 'test'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_gain_geometry_23999_240000/gain.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+______________________ test_gain_geometry[24000-16000-1] _______________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42837350>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...eometry_24000_160000/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_gain_geometry_24000_160000/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_gain_geometry_24000_160000')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c42837310>
+frames = 24000, rate = 16000, channels = 1
+
+    @pytest.mark.parametrize('frames,rate,channels', [
+        (23999, 24000, 1), (24000, 16000, 1), (24000, 24000, 2)])
+    def test_gain_geometry(voice, tmp_path, monkeypatch, frames, rate, channels):
+        engine, _, _ = voice
+        monkeypatch.setattr(omni, '_apply_pcm16_gain',
+                            lambda src, target, *args: _wav(target, frames, rate, channels))
+        target = tmp_path / 'gain.wav'
+        with pytest.raises(ModelManifestError, match='geometry'):
+>           engine.synthesize('test', target, voice=engine.voice_id, language='pl', volume=.5)
+
+tests/audio/test_res01_omnivoice_final_admission.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42837350>
+text = 'test'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_gain_geometry_24000_160000/gain.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+______________________ test_gain_geometry[24000-24000-2] _______________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c427aad50>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...eometry_24000_240000/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_gain_geometry_24000_240000/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_gain_geometry_24000_240000')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c427aae50>
+frames = 24000, rate = 24000, channels = 2
+
+    @pytest.mark.parametrize('frames,rate,channels', [
+        (23999, 24000, 1), (24000, 16000, 1), (24000, 24000, 2)])
+    def test_gain_geometry(voice, tmp_path, monkeypatch, frames, rate, channels):
+        engine, _, _ = voice
+        monkeypatch.setattr(omni, '_apply_pcm16_gain',
+                            lambda src, target, *args: _wav(target, frames, rate, channels))
+        target = tmp_path / 'gain.wav'
+        with pytest.raises(ModelManifestError, match='geometry'):
+>           engine.synthesize('test', target, voice=engine.voice_id, language='pl', volume=.5)
+
+tests/audio/test_res01_omnivoice_final_admission.py:100: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c427aad50>
+text = 'test'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_gain_geometry_24000_240000/gain.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+______________________ test_runtime_mutation_during_gain _______________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c414d6b10>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...e_mutation_during_g0/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_runtime_mutation_during_g0/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_runtime_mutation_during_g0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f7c414d7a10>
+
+    def test_runtime_mutation_during_gain(voice, tmp_path, monkeypatch):
+        engine, root, _ = voice
+        def gain(src, target, *args):
+            _wav(target, 24000)
+            (root / omni._SCRIPT).write_bytes(b'modified')
+        monkeypatch.setattr(omni, '_apply_pcm16_gain', gain)
+        target = tmp_path / 'out.wav'
+        # Windows refuses the write while verified_reader holds its read handle;
+        # POSIX detects the changed identity when the context exits.
+        with pytest.raises((RuntimeError, OSError, ModelManifestError)):
+>           engine.synthesize('test', target, voice=engine.voice_id, language='ja', volume=.5)
+
+tests/audio/test_res01_omnivoice_final_admission.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c414d6b10>
+text = 'test'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_runtime_mutation_during_g0/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+_____________________ test_valid_two_language_routes[pl-0] _____________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c428248d0>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...two_language_routes0/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes0/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes0')
+volume = 0, language = 'pl'
+
+    @pytest.mark.parametrize('volume', [0, .5, 1])
+    @pytest.mark.parametrize('language', ['pl', 'ja'])
+    def test_valid_two_language_routes(voice, tmp_path, volume, language):
+        engine, _, _ = voice
+        target = tmp_path / 'out.wav'
+>       assert engine.synthesize('Контроль', target, voice=engine.voice_id,
+                                 language=language, volume=volume) == target
+
+tests/audio/test_res01_omnivoice_final_admission.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c428248d0>
+text = 'Контроль'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes0/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+____________________ test_valid_two_language_routes[pl-0.5] ____________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42986550>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...two_language_routes1/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes1/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes1')
+volume = 0.5, language = 'pl'
+
+    @pytest.mark.parametrize('volume', [0, .5, 1])
+    @pytest.mark.parametrize('language', ['pl', 'ja'])
+    def test_valid_two_language_routes(voice, tmp_path, volume, language):
+        engine, _, _ = voice
+        target = tmp_path / 'out.wav'
+>       assert engine.synthesize('Контроль', target, voice=engine.voice_id,
+                                 language=language, volume=volume) == target
+
+tests/audio/test_res01_omnivoice_final_admission.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42986550>
+text = 'Контроль'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes1/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+_____________________ test_valid_two_language_routes[pl-1] _____________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42824710>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...two_language_routes2/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes2/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes2')
+volume = 1, language = 'pl'
+
+    @pytest.mark.parametrize('volume', [0, .5, 1])
+    @pytest.mark.parametrize('language', ['pl', 'ja'])
+    def test_valid_two_language_routes(voice, tmp_path, volume, language):
+        engine, _, _ = voice
+        target = tmp_path / 'out.wav'
+>       assert engine.synthesize('Контроль', target, voice=engine.voice_id,
+                                 language=language, volume=volume) == target
+
+tests/audio/test_res01_omnivoice_final_admission.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42824710>
+text = 'Контроль'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes2/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+_____________________ test_valid_two_language_routes[ja-0] _____________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c4278abd0>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...two_language_routes3/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes3/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes3')
+volume = 0, language = 'ja'
+
+    @pytest.mark.parametrize('volume', [0, .5, 1])
+    @pytest.mark.parametrize('language', ['pl', 'ja'])
+    def test_valid_two_language_routes(voice, tmp_path, volume, language):
+        engine, _, _ = voice
+        target = tmp_path / 'out.wav'
+>       assert engine.synthesize('Контроль', target, voice=engine.voice_id,
+                                 language=language, volume=volume) == target
+
+tests/audio/test_res01_omnivoice_final_admission.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c4278abd0>
+text = 'Контроль'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes3/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+____________________ test_valid_two_language_routes[ja-0.5] ____________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c428447d0>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...two_language_routes4/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes4/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes4')
+volume = 0.5, language = 'ja'
+
+    @pytest.mark.parametrize('volume', [0, .5, 1])
+    @pytest.mark.parametrize('language', ['pl', 'ja'])
+    def test_valid_two_language_routes(voice, tmp_path, volume, language):
+        engine, _, _ = voice
+        target = tmp_path / 'out.wav'
+>       assert engine.synthesize('Контроль', target, voice=engine.voice_id,
+                                 language=language, volume=volume) == target
+
+tests/audio/test_res01_omnivoice_final_admission.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c428447d0>
+text = 'Контроль'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes4/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+_____________________ test_valid_two_language_routes[ja-1] _____________________
+
+voice = (<carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42806590>, PosixPath('/tmp/carr-ci-xl1m5iup/pytest...two_language_routes5/runtime'), PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes5/референс.wav'))
+tmp_path = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes5')
+volume = 1, language = 'ja'
+
+    @pytest.mark.parametrize('volume', [0, .5, 1])
+    @pytest.mark.parametrize('language', ['pl', 'ja'])
+    def test_valid_two_language_routes(voice, tmp_path, volume, language):
+        engine, _, _ = voice
+        target = tmp_path / 'out.wav'
+>       assert engine.synthesize('Контроль', target, voice=engine.voice_id,
+                                 language=language, volume=volume) == target
+
+tests/audio/test_res01_omnivoice_final_admission.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.audio.kx47_omnivoice.OmniVoiceEngine object at 0x7f7c42806590>
+text = 'Контроль'
+output = PosixPath('/tmp/carr-ci-xl1m5iup/pytest/test_valid_two_language_routes5/out.wav')
+
+    def synthesize(self, text, output, *, voice, language='en', rate=0, pitch=0, volume=1, cancelled=lambda: False):
+        _cancelled(cancelled)
+        _request(text, language, rate, pitch, volume)
+        if rate or pitch:
+            raise EngineUnavailable('This OmniVoice adapter uses Studio processing for tempo and pitch.')
+        volume = _number(volume, 0, 1, 'Speech volume')
+        manifest, languages = self._selected(voice, cancelled)
+        locale = _language(language)
+        if locale not in languages:
+            raise EngineUnavailable('Choose an explicit language declared by this OmniVoice voice.')
+        if len(text) > _MAX_TEXT:
+            raise ValueError('OmniVoice renders at most 400 characters per segment.')
+        cfg = manifest.settings
+        output = _output(output)
+        parent = checked_directory(output.parent).stat()
+        with TemporaryDirectory(prefix='.omnivoice-render-', dir=output.parent) as temp:
+            stage = Path(temp)
+            assets = dict(manifest.files)
+            for name in (_WAV, _TRANSCRIPT):
+                _, actual = _copy_input(manifest.asset(name), stage / name, maximum=_REF_BYTES, cancelled=cancelled)
+                if actual != assets[name]:
+                    raise ModelManifestError('The approved OmniVoice reference changed.')
+            ready = stage / 'speech.wav'
+            env = offline_environment()
+            env.update(TEMP=str(stage), TMP=str(stage), OMP_NUM_THREADS='1', OPENBLAS_NUM_THREADS='1',
+                       MKL_NUM_THREADS='1')
+            device = cfg['device']
+            # Registration admission also verifies the complete runtime. Keep
+            # its descriptor set sequential while retaining the output reader.
+            with ExitStack() as output_guard:
+                with _runtime(cfg['toolkit_root'], cancelled, interpreter_sha=cfg['interpreter_sha256'],
+>                             runtime=cfg['runtime']) as (root, python, _, codes):
+                                      ^^^^^^^^^^^^^^
+E                             KeyError: 'runtime'
+
+src/carr_library/audio/kx47_omnivoice.py:349: KeyError
+------------- generated xml file: /tmp/carr-ci-xl1m5iup/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.10s setup    tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1]
+0.04s call     tests/audio/test_res01_omnivoice_final_admission.py::test_reference_geometry[720000-24000-1-True]
+0.03s call     tests/audio/test_res01_omnivoice_final_admission.py::test_runtime_mutation_during_registration
+0.02s setup    tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-24000-2]
+0.02s setup    tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[2880001-24000-1]
+=========================== short test summary info ============================
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-22050-1] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[24000-24000-2] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_wrong_worker_geometry[2880001-24000-1] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_gain_geometry[23999-24000-1] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_gain_geometry[24000-16000-1] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_gain_geometry[24000-24000-2] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_runtime_mutation_during_gain - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-0.5] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[pl-1] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[ja-0] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[ja-0.5] - KeyError: 'runtime'
+FAILED tests/audio/test_res01_omnivoice_final_admission.py::test_valid_two_language_routes[ja-1] - KeyError: 'runtime'
+======================== 13 failed, 18 passed in 0.74s =========================
+FAIL: tests/audio/test_res01_omnivoice_final_admission.py: junit_passed=18, failed=13, skipped=0, pytest_exit=1, elapsed_seconds=0.95
+Required suites complete: 3; passed=1; failed=2

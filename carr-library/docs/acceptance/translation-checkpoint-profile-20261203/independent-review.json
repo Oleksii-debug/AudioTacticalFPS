@@ -1,0 +1,128 @@
+{
+  "schema": "resonance.translation-checkpoint-profile-review/1",
+  "status": "DIAGNOSTIC_OBSERVED_CANDIDATE_NOT_EXECUTED",
+  "run": {
+    "source_commit": "6de3c8ab132962a63460650a1e6351e8f4828bbb",
+    "run_id": 47118688632,
+    "job_id": 144296558937,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47118688632/job/144296558937",
+    "conclusion": "success",
+    "tested_product": "8d4c3306f4c7ad88ae25a8a1287d65b260753cf5",
+    "fixture": "tests/loopback/test_translation_qwen_adapter.py::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source",
+    "python": "3.11.18",
+    "selected_passed_cases": 1,
+    "selected_failed_cases": 0,
+    "selected_skipped_cases": 0,
+    "pytest_seconds": 131.99,
+    "instrumentation": "cProfile, builtins=False, wrapping only pytest.main; faulthandler_timeout=0 confined to this diagnostic",
+    "owned_deadline_seconds": 480
+  },
+  "source": {
+    "helper": "73937a4ddba96614240a342f6f81aeacf01a030f",
+    "workflow": "675a418a5eef3cf1b9cb1b1497c606745c1227d6",
+    "unchanged_original_controller": "889d7f304b532f5a2d97a91b92f55e72a642527a",
+    "original_fixture_unchanged": true
+  },
+  "profile": {
+    "rows_file": "original-profile.json",
+    "reported_rows": 120,
+    "cumulative_times_overlap": true,
+    "rows": [
+      {
+        "file": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\src\\carr_library\\assistant\\translation_state.py",
+        "line": 449,
+        "function": "save",
+        "calls": 976,
+        "cumulative_seconds": 121.43770980000001,
+        "self_seconds": 0.06269100000000001
+      },
+      {
+        "file": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\src\\carr_library\\assistant\\translation_state.py",
+        "line": 142,
+        "function": "validate_translation_job",
+        "calls": 983,
+        "cumulative_seconds": 94.79265960000001,
+        "self_seconds": 2.2017361
+      },
+      {
+        "file": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\src\\carr_library\\providers.py",
+        "line": 632,
+        "function": "fingerprint",
+        "calls": 475094,
+        "cumulative_seconds": 53.767801000000006,
+        "self_seconds": 1.6765088000000001
+      },
+      {
+        "file": "D:\\a\\_temp\\composed-source-runtime\\expanded\\python\\Lib\\json\\__init__.py",
+        "line": 183,
+        "function": "dumps",
+        "calls": 3343504,
+        "cumulative_seconds": 27.662010600000002,
+        "self_seconds": 4.5261967
+      },
+      {
+        "file": "D:\\a\\_temp\\composed-source-runtime\\expanded\\python\\Lib\\dataclasses.py",
+        "line": 1265,
+        "function": "asdict",
+        "calls": 953449,
+        "cumulative_seconds": 27.4082331,
+        "self_seconds": 0.7850776
+      },
+      {
+        "file": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\src\\carr_library\\providers.py",
+        "line": 252,
+        "function": "fingerprint",
+        "calls": 478030,
+        "cumulative_seconds": 23.656930000000003,
+        "self_seconds": 0.4095092
+      },
+      {
+        "file": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\src\\carr_library\\assistant\\translation_structure.py",
+        "line": 330,
+        "function": "parts_and_mask",
+        "calls": 993,
+        "cumulative_seconds": 23.608941,
+        "self_seconds": 0.6240552
+      },
+      {
+        "file": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\src\\carr_library\\assistant\\state.py",
+        "line": 109,
+        "function": "atomic_json",
+        "calls": 977,
+        "cumulative_seconds": 18.225031700000002,
+        "self_seconds": 0.9117707
+      }
+    ]
+  },
+  "conclusion": "The original synthetic checkpoint fixture completes. Repeated fresh checkpoint validation dominates this instrumented run: 983 validator calls, 475094 request-fingerprint calls, 3343504 JSON serializations. This supports bounded reuse of identical pure request fingerprints within each validator call; it does not authorize skipping durable checkpoints, receipt checks, current-source checks, or changing timeouts.",
+  "candidate": {
+    "state_path": "carr-library/src/carr_library/assistant/translation_state.py",
+    "before_blob": "d97b71f5313c24bff7b9ed8718ef41615c242bd2",
+    "after_blob": "60ff34cb0714b37a1ca7723959768bb970853408",
+    "test_path": "carr-library/tests/assistant/test_translation_checkpoint_validation.py",
+    "test_blob": "1202d35fc29c4b39a317be462b8683f48a589a62",
+    "authored_cases": 14,
+    "scope": "Fresh exact builtin-str-keyed per-validation memo, full ordered duplicate fingerprint tuple, reuse for existing per-index receipt comparisons. Nonbuiltin text reaches typed factory without memo hashing/equality.",
+    "source_execution": "NOT_RUN",
+    "performance_after_change": "NOT_RUN",
+    "full_qwen_module": "NOT_RUN",
+    "staged_final_composition": "NOT_RUN"
+  },
+  "original_log": {
+    "filename": "original-job.log",
+    "bytes": 126771,
+    "sha256": "dd8d54a5a516bce33a93cf5650a1f01726947d2829837e0e7e6d8b67a3b2590f",
+    "blob": "cabbc9fdb42a911cd999941a9af1e131c0c84c1e"
+  },
+  "limits": {
+    "model_inference": "NOT_RUN",
+    "translation_quality": "NOT_CLAIMED",
+    "application_installation": "NOT_RUN",
+    "full_module_qualification": "NOT_CLAIMED",
+    "final_product_qualification": "NOT_CLAIMED",
+    "production_request_timeouts": "UNCHANGED",
+    "original_fixture": "UNCHANGED",
+    "durable_save_protocol": "UNCHANGED",
+    "global_permission_cache": "NONE"
+  }
+}

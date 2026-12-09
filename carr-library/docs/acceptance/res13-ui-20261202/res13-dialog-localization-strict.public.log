@@ -1,0 +1,166 @@
+RUN: required suite: tests/ui/test_citation_styles_jobs.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/res13-dialog-localization/carr-library
+configfile: pyproject.toml
+collecting ... collected 34 items
+
+tests/ui/test_citation_styles_jobs.py::test_options_change_invalidates_running_preview_before_new_completion PASSED [  2%]
+tests/ui/test_citation_styles_jobs.py::test_export_is_queued_and_does_not_render_in_native_event_handler PASSED [  5%]
+tests/ui/test_citation_styles_jobs.py::test_new_job_does_not_clear_old_export_cancellation_or_publish_its_file PASSED [  8%]
+tests/ui/test_citation_styles_jobs.py::test_closed_or_destroyed_dialog_ignores_late_preview_delivery[False] PASSED [ 11%]
+tests/ui/test_citation_styles_jobs.py::test_closed_or_destroyed_dialog_ignores_late_preview_delivery[True] PASSED [ 14%]
+tests/ui/test_citation_styles_jobs.py::test_completed_preview_is_reauthorized_before_controls_enable_copy PASSED [ 17%]
+tests/ui/test_citation_styles_jobs.py::test_copy_authorization_failure_never_opens_clipboard PASSED [ 20%]
+tests/ui/test_citation_styles_jobs.py::test_native_new_destination_preserves_file_created_while_export_is_queued PASSED [ 23%]
+tests/ui/test_citation_styles_jobs.py::test_native_existing_destination_requires_confirmation_and_can_be_replaced PASSED [ 26%]
+tests/ui/test_citation_styles_jobs.py::test_native_declined_overwrite_does_not_submit_or_change_file PASSED [ 29%]
+tests/ui/test_citation_styles_jobs.py::test_native_existing_approval_is_bound_before_confirmation_and_async_work[confirmation] PASSED [ 32%]
+tests/ui/test_citation_styles_jobs.py::test_native_existing_approval_is_bound_before_confirmation_and_async_work[queued] PASSED [ 35%]
+tests/ui/test_citation_styles_jobs.py::test_custom_load_replaces_one_slot_and_invalidates_the_previous_preview PASSED [ 38%]
+tests/ui/test_citation_styles_jobs.py::test_cancelled_or_invalid_custom_load_preserves_the_valid_style_and_preview[cancel] PASSED [ 41%]
+tests/ui/test_citation_styles_jobs.py::test_cancelled_or_invalid_custom_load_preserves_the_valid_style_and_preview[invalid] PASSED [ 44%]
+tests/ui/test_citation_styles_jobs.py::test_pending_job_disables_custom_load_and_ignores_queued_load_events[preview] PASSED [ 47%]
+tests/ui/test_citation_styles_jobs.py::test_pending_job_disables_custom_load_and_ignores_queued_load_events[export] PASSED [ 50%]
+tests/ui/test_citation_styles_jobs.py::test_custom_jobs_capture_their_own_style_and_replaced_completion_stays_hidden PASSED [ 52%]
+tests/ui/test_citation_styles_jobs.py::test_installed_selection_after_custom_load_submits_the_installed_style_id PASSED [ 55%]
+tests/ui/test_citation_styles_jobs.py::test_unavailable_custom_selection_does_not_submit_a_formatting_job[False] PASSED [ 58%]
+tests/ui/test_citation_styles_jobs.py::test_unavailable_custom_selection_does_not_submit_a_formatting_job[True] PASSED [ 61%]
+tests/ui/test_citation_styles_jobs.py::test_regeneration_is_an_explicit_background_job_with_new_output PASSED [ 64%]
+tests/ui/test_citation_styles_jobs.py::test_regeneration_decline_does_not_open_a_file_or_queue_work PASSED [ 67%]
+tests/ui/test_citation_styles_jobs.py::test_regeneration_refuses_existing_file_and_keeps_its_bytes PASSED [ 70%]
+tests/ui/test_citation_styles_jobs.py::test_closed_regeneration_keeps_worker_cancellation_and_ignores_delivery PASSED [ 73%]
+tests/ui/test_citation_styles_jobs.py::test_saved_export_with_cleanup_warning_remains_successful_and_accessible PASSED [ 76%]
+tests/ui/test_citation_styles_jobs.py::test_interface_language_preserves_csl_language_and_identity[en-Citation styles and bibliography-Selected reference only-Preview formatting] PASSED [ 79%]
+tests/ui/test_citation_styles_jobs.py::test_interface_language_preserves_csl_language_and_identity[uk-\u0421\u0442\u0438\u043b\u0456 \u0446\u0438\u0442\u0443\u0432\u0430\u043d\u043d\u044f \u0442\u0430 \u0431\u0456\u0431\u043b\u0456\u043e\u0433\u0440\u0430\u0444\u0456\u044f-\u041b\u0438\u0448\u0435 \u0432\u0438\u0431\u0440\u0430\u043d\u0435 \u0434\u0436\u0435\u0440\u0435\u043b\u043e-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438 \u043e\u0444\u043e\u0440\u043c\u043b\u0435\u043d\u043d\u044f] PASSED [ 82%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_preview_and_copy_preserve_literal_formatted_text[uk] PASSED [ 85%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_export_keeps_format_extension_and_exact_destination[uk] PASSED [ 88%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_overwrite_question_keeps_no_default_and_decline[uk] PASSED [ 91%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_error_chrome_preserves_unknown_diagnostic[uk] PASSED [ 94%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_invalid_selection_is_localized_without_submission[uk] PASSED [ 97%]
+tests/ui/test_citation_styles_jobs.py::test_ukrainian_regeneration_still_requires_explicit_new_document_consent[uk] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.01s setup    tests/ui/test_citation_styles_jobs.py::test_options_change_invalidates_running_preview_before_new_completion
+0.00s setup    tests/ui/test_citation_styles_jobs.py::test_regeneration_is_an_explicit_background_job_with_new_output
+0.00s call     tests/ui/test_citation_styles_jobs.py::test_native_existing_destination_requires_confirmation_and_can_be_replaced
+0.00s setup    tests/ui/test_citation_styles_jobs.py::test_native_existing_approval_is_bound_before_confirmation_and_async_work[confirmation]
+0.00s call     tests/ui/test_citation_styles_jobs.py::test_native_existing_approval_is_bound_before_confirmation_and_async_work[queued]
+============================== 34 passed in 0.20s ==============================
+PASS: tests/ui/test_citation_styles_jobs.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.79
+RUN: required suite: tests/ui/test_translation_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/res13-dialog-localization/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview] PASSED [ 16%]
+tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438] PASSED [ 33%]
+tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title PASSED [ 50%]
+tests/ui/test_translation_locale.py::test_ukrainian_declined_approval_never_submits_or_resumes PASSED [ 66%]
+tests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview PASSED [ 83%]
+tests/ui/test_translation_locale.py::test_unknown_provider_diagnostic_is_preserved_literally_in_ukrainian_ui PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/test_translation_locale.py::test_ukrainian_approval_preserves_exact_profile_text_pair_budget_and_title
+0.00s setup    tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[en-Translation \u2014 selected text derivatives-Selected text; originals remain unchanged-Preview]
+0.00s call     tests/ui/test_translation_locale.py::test_ukrainian_changed_source_during_consent_requires_new_preview
+0.00s setup    tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438]
+0.00s call     tests/ui/test_translation_locale.py::test_complete_dialog_localizes_names_without_sending_or_changing_source[uk-\u041f\u0435\u0440\u0435\u043a\u043b\u0430\u0434 \u2014 \u043f\u043e\u0445\u0456\u0434\u043d\u0456 \u0432\u0435\u0440\u0441\u0456\u0457 \u0432\u0438\u0431\u0440\u0430\u043d\u043e\u0433\u043e \u0442\u0435\u043a\u0441\u0442\u0443-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0442\u0435\u043a\u0441\u0442; \u043e\u0440\u0438\u0433\u0456\u043d\u0430\u043b\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u0431\u0435\u0437 \u0437\u043c\u0456\u043d-\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u0443\u0442\u0438]
+============================== 6 passed in 0.15s ===============================
+PASS: tests/ui/test_translation_locale.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.63
+RUN: required suite: tests/ui/test_translation_dialog.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/res13-dialog-localization/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ui/test_translation_dialog.py::test_preview_and_approval_are_distinct_and_bind_exact_data PASSED [  6%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[profile] PASSED [ 12%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[text] PASSED [ 18%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[source] PASSED [ 25%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[target] PASSED [ 31%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[budget] PASSED [ 37%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[title] PASSED [ 43%]
+tests/ui/test_translation_dialog.py::test_changed_ui_selection_requires_new_preview[rate] PASSED [ 50%]
+tests/ui/test_translation_dialog.py::test_estimated_cost_over_budget_revokes_prior_preview PASSED [ 56%]
+tests/ui/test_translation_dialog.py::test_controller_rejects_service_for_another_library PASSED [ 62%]
+tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets PASSED [ 68%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False] PASSED [ 75%]
+tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True] PASSED [ 81%]
+tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls PASSED [ 87%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard] PASSED [ 93%]
+tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[after-keyboard] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/ui/test_translation_dialog.py::test_close_is_idempotent_and_late_worker_callbacks_do_not_touch_widgets
+0.01s call     tests/ui/test_translation_dialog.py::test_failed_worker_submission_releases_dialog_controls
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[False-True]
+0.01s call     tests/ui/test_translation_dialog.py::test_translation_cannot_start_beside_another_shared_operation[True-False]
+0.00s call     tests/ui/test_translation_dialog.py::test_translation_installer_registers_one_semantic_command_and_keeps_overrides[before-keyboard]
+============================== 16 passed in 0.21s ==============================
+PASS: tests/ui/test_translation_dialog.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.94
+RUN: required suite: tests/ui/test_translation_structure.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/res13-dialog-localization/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources PASSED [ 11%]
+tests/ui/test_translation_structure.py::test_changed_filter_cannot_reuse_another_catalog_cursor PASSED [ 22%]
+tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices PASSED [ 33%]
+tests/ui/test_translation_structure.py::test_current_source_guard_rejects_changed_library_before_capture PASSED [ 44%]
+tests/ui/test_translation_structure.py::test_structure_and_source_context_are_bound_to_the_current_controller_review PASSED [ 55%]
+tests/ui/test_translation_structure.py::test_shared_operation_cancel_stops_the_real_retained_source_capture PASSED [ 66%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit] PASSED [ 77%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure] PASSED [ 88%]
+tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.65s call     tests/ui/test_translation_structure.py::test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources
+0.12s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[resume-failure]
+0.12s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[inspection-failure]
+0.06s call     tests/ui/test_translation_structure.py::test_actual_translation_submit_uses_shared_worker_and_keeps_committed_identity[cancel-before-commit]
+0.03s call     tests/ui/test_translation_structure.py::test_source_range_and_document_are_distinct_current_capture_choices
+============================== 9 passed in 1.27s ===============================
+PASS: tests/ui/test_translation_structure.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.68
+RUN: required suite: tests/ui/test_translation_advanced.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- <SOURCE_TEST_PYTHON>
+cachedir: .pytest_cache
+rootdir: <WORKSPACE>/res13-dialog-localization/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/ui/test_translation_advanced.py::test_controller_binds_glossary_to_preview_approval_and_submission PASSED [ 10%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile] PASSED [ 20%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account] PASSED [ 30%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[renew-same] PASSED [ 40%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-expiry] PASSED [ 50%]
+tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[cancel-renewal] PASSED [ 60%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text] PASSED [ 70%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[glossary] PASSED [ 80%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[account] PASSED [ 90%]
+tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[library] PASSED [100%]
+
+------------- generated xml file: <TEMP_JUNIT_REPORT> --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[text]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[new-profile]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_profile_form_keeps_token_only_in_vault_and_renewal_explicit[replace-account]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[library]
+0.01s call     tests/ui/test_translation_advanced.py::test_native_approval_does_not_launch_after_modal_selection_changes[account]
+============================== 10 passed in 0.21s ==============================
+PASS: tests/ui/test_translation_advanced.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+Required suites complete: 5; passed=5; failed=0

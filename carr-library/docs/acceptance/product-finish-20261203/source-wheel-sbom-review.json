@@ -1,0 +1,1476 @@
+{
+  "schema": 1,
+  "kind": "Source-wheel SBOM fixture correction review",
+  "status": "SOURCE_REVIEW_ACCEPTED_EXECUTION_PENDING",
+  "base_commit": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "base_tree": "3c99f57e25d972fb6c1a7faf100ac5ee898f3cac",
+  "changed_path": "carr-library/tests/packaging/test_source_wheel.py",
+  "old_blob": "72adc10ed7ae227af084fcd2e282359de04bf75b",
+  "new_blob": "89c8e8479ef4772e2720632044ac323836ff85c1",
+  "exact_edits": [
+    {
+      "before": "('windows', 18, 'f9ca8c72355bc8ee300f7ddb0bdb5588ad9476e8')",
+      "after": "('windows', 18, '9999ae35146cc13ffc070e9407829e795eb4df5f')"
+    },
+    {
+      "before": "('windows-semantic', 55, '07abc2893d0bfde98c4b1cac90fccdcb68bcaf25')",
+      "after": "('windows-semantic', 55, 'a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415')"
+    },
+    {
+      "before": "    assert document['version'] == 4\n",
+      "after": "    assert document['version'] == 6\n"
+    },
+    {
+      "before": "    # These exact reviewed snapshots include the accepted comtypes component\n    # and root edges, plus py3langid in the semantic profile. The historical\n    # 17/53-component development-version fixture predates those additions.\n",
+      "after": "    # These exact reviewed snapshots preserve the accepted 18/55 inventories\n    # and dependency graph while binding the selected-wheel hashes and declared\n    # license provenance added by the reviewed RES-14 metadata updates.\n"
+    }
+  ],
+  "whole_file_inverse_exact": true,
+  "all_other_test_bytes_unchanged": true,
+  "existing_test_definitions": 16,
+  "original_failure": {
+    "run": 47046994403,
+    "job": 144049113042,
+    "log_blob": "90d4263c88715bafabfcb188b950560de0a30bfb",
+    "receipt_blob": "4d9fb2f77d09b16af2fb8865ae4edba66117e2b5"
+  },
+  "source_identity": {
+    "a17_and_593_complete_test_bytes_identical": true,
+    "a17_and_593_complete_base_sbom_bytes_identical": true,
+    "a17_and_593_complete_semantic_sbom_bytes_identical": true,
+    "base_sbom": "9999ae35146cc13ffc070e9407829e795eb4df5f",
+    "semantic_sbom": "a48f8fc90f7b2a42cac79c7ac88b9f59a7a91415",
+    "base_lock": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "semantic_lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+    "ffmpeg_lock": "53ab236497ca4644713a86714317198853ac9e17"
+  },
+  "full_historical_to_current_profile_checks": [
+    {
+      "profile": "base",
+      "old_revision": 4,
+      "current_revision": 6,
+      "components": 18,
+      "component_identities_and_markers_unchanged": true,
+      "top_level_except_revision_and_added_declarations_unchanged": true,
+      "metadata_except_two_added_evidence_properties_unchanged": true,
+      "dependency_graph_exact": true,
+      "existing_hashes_retained": true,
+      "added_hash_records": 9,
+      "current_hash_records": 17,
+      "all_current_hashes_admitted_by_same_name_version_lock": true,
+      "root_version": "0.2.0.dev3",
+      "root_bom_ref": "universal-research-library-runtime-1@0.2.0.dev3",
+      "root_dependency_count": 1,
+      "root_version_occurrences": 3,
+      "changed_component_metadata": [
+        {
+          "name": "comtypes",
+          "version": "1.5.0",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "defusedxml",
+          "version": "0.7.1",
+          "license_before": [
+            {
+              "license": {
+                "id": "PSF-2.0"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "PSF-2.0"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "filelock",
+          "version": "3.29.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "96f5f6344709aa1572bbf631c640e4ebeeb519e08da902c39a001882f30ac258"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "lxml",
+          "version": "6.1.3",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7ae4949f212a53b007dbc355884fda122545c5764a54256c9217e419a62a6559"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "numpy",
+          "version": "2.4.6",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1e254a00cdf42b1e4d5b3d68d33af63268d41340d8885df2ab6470f2e1500147"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT-CMU"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d7710eb676e9bb68965cb045be0d333b4c0d7f9dfbaa7fbf121385b1588683d3"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "platformdirs",
+          "version": "4.10.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "fb516cdb12eb0d857d0cd85a7c57cea4d060bee4578d6cf5a14dfdf8cbf8784a"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pypdf",
+          "version": "7.1.1",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "04c5680d4b4cfa04ab505b09393fc949860c34a4dad6565284d11a2f5c3ce8b1"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "python-docx",
+          "version": "1.2.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "typing-extensions",
+          "version": "4.16.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "PSF-2.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "wxpython",
+          "version": "4.2.4",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "LGPL-2.0-or-later WITH WxWindows-exception-3.1 AND BSD-2-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f48fe7b9f22c7733a06b5901559b5b7e4835fa852cbef0f620ffd0a0030aaf73"
+            }
+          ],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "bibtexparser",
+          "version": "2.1.0",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pylatexenc",
+          "version": "2.11",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "quickjs-ng",
+          "version": "0.18.0.2",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "cffi",
+          "version": "2.1.1",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT-0"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT-0"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "cryptography",
+          "version": "50.0.2",
+          "license_before": [
+            {
+              "expression": "Apache-2.0 OR BSD-3-Clause"
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "Apache-2.0 OR BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pycparser",
+          "version": "3.12",
+          "license_before": [
+            {
+              "license": {
+                "id": "BSD-3-Clause"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        }
+      ]
+    },
+    {
+      "profile": "semantic",
+      "old_revision": 4,
+      "current_revision": 6,
+      "components": 55,
+      "component_identities_and_markers_unchanged": true,
+      "top_level_except_revision_and_added_declarations_unchanged": true,
+      "metadata_except_two_added_evidence_properties_unchanged": true,
+      "dependency_graph_exact": true,
+      "existing_hashes_retained": true,
+      "added_hash_records": 45,
+      "current_hash_records": 54,
+      "all_current_hashes_admitted_by_same_name_version_lock": true,
+      "root_version": "0.2.0.dev3",
+      "root_bom_ref": "universal-research-library-runtime-1@0.2.0.dev3",
+      "root_dependency_count": 1,
+      "root_version_occurrences": 3,
+      "changed_component_metadata": [
+        {
+          "name": "comtypes",
+          "version": "1.5.0",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "annotated-doc",
+          "version": "0.0.7",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "annotated-types",
+          "version": "0.8.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "anyio",
+          "version": "4.16.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "certifi",
+          "version": "2026.11.20",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MPL-2.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "charset-normalizer",
+          "version": "3.5.3",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "cd5422fd4f8a7859846c9289e310dd95c0d1890c31819667942753e510f88f69"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "colorama",
+          "version": "0.4.6",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6"
+            }
+          ],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "defusedxml",
+          "version": "0.7.1",
+          "license_before": [
+            {
+              "license": {
+                "id": "PSF-2.0"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "PSF-2.0"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "fastembed",
+          "version": "0.9.1",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "95042ac7f685bda6697861066d49f8b119fbde8b75ed5162bbb7e84e2dad0e1d"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "filelock",
+          "version": "3.29.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "96f5f6344709aa1572bbf631c640e4ebeeb519e08da902c39a001882f30ac258"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "flatbuffers",
+          "version": "25.12.19",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7634f50c427838bb021c2d66a3d1168e9d199b0607e6329399f04846d42e20b4"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-reviewed-alias"
+          ]
+        },
+        {
+          "name": "fsspec",
+          "version": "2026.9.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "h11",
+          "version": "0.16.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "hf-xet",
+          "version": "1.8.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "92188598dedc1e1f5609bd718d4db8687a6c89915553912571e2f587892eecec"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "httpcore",
+          "version": "1.0.9",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "httpx",
+          "version": "0.28.1",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "huggingface-hub",
+          "version": "1.16.1",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "64340de934b9ce37857ef85a82de72f5629e8a270f9119eabb12bf495eb53c22"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "idna",
+          "version": "3.20",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "loguru",
+          "version": "0.7.3",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "31a33c10c8e1e10422bfd431aeb5d351c7cf7fa671e3c4df004162264b28220c"
+            }
+          ],
+          "license_source": [
+            "reviewed-upstream:LICENSE"
+          ]
+        },
+        {
+          "name": "lxml",
+          "version": "6.1.3",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7ae4949f212a53b007dbc355884fda122545c5764a54256c9217e419a62a6559"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "markdown-it-py",
+          "version": "4.3.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa"
+            }
+          ],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "mdurl",
+          "version": "0.1.2",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8"
+            }
+          ],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "mmh3",
+          "version": "5.3.1",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "dbb93d9ce4ce756952329aa4c583c54140f95dabe226f2b6937b17cb1ab4d817"
+            }
+          ],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "numpy",
+          "version": "2.3.5",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause AND MIT AND Zlib AND BSD-3-Clause-Open-MPI AND (GPL-3.0-or-later WITH GCC-exception-3.1) AND (NCSA OR BSD-3-Clause)"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a414504bef8945eae5f2d7cb7be2d4af77c5d1cb5e20b296c2c25b61dff2900c"
+            }
+          ],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "onnxruntime",
+          "version": "1.32.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d7e0c45cc5f456ad7805e6dd256a7662736cda9c2fd17becae194eb3c2f6df72"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-reviewed-alias"
+          ]
+        },
+        {
+          "name": "packaging",
+          "version": "26.4",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "Apache-2.0 OR BSD-2-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT-CMU"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d7710eb676e9bb68965cb045be0d333b4c0d7f9dfbaa7fbf121385b1588683d3"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "platformdirs",
+          "version": "4.10.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "fb516cdb12eb0d857d0cd85a7c57cea4d060bee4578d6cf5a14dfdf8cbf8784a"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "protobuf",
+          "version": "7.36.2",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a300819d441e078a5608c0d3c709796bb548136058fda017ae51d425b44fd353"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-reviewed-alias"
+          ]
+        },
+        {
+          "name": "py-rust-stemmers",
+          "version": "0.1.8",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "13b25ce65509ff7e37725bd38c62704f32ae0604ac0899f43c8cce41d5543212"
+            }
+          ],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "pydantic",
+          "version": "2.14.4",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "653a2ad9f6d8858529c77c72717d0ea991d6c6837fe683246b2f4b2bbfc3fadc"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pydantic-core",
+          "version": "2.50.5",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d4ebf349b1b60049e80df5d9ea6725b1b7e434a7d006474b0f664fa72a6b3c75"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pygments",
+          "version": "2.21.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-2-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pypdf",
+          "version": "7.1.1",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "04c5680d4b4cfa04ab505b09393fc949860c34a4dad6565284d11a2f5c3ce8b1"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "python-docx",
+          "version": "1.2.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "pyyaml",
+          "version": "6.0.4",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0db75f402e99c25239003a499c214a61947b4ef5312af34711d4c63e5c179318"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "requests",
+          "version": "2.34.2",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "rich",
+          "version": "15.0.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "shellingham",
+          "version": "1.5.4",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "ISC"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-reviewed-alias"
+          ]
+        },
+        {
+          "name": "tokenizers",
+          "version": "0.23.3",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "Apache-2.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1f0823bb00c5fdc98e487354d54dd55a03848d61a1a0bf29a68c77f24f3b26c3"
+            }
+          ],
+          "license_source": [
+            "reviewed-upstream:LICENSE"
+          ]
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.1",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MPL-2.0 AND MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c293e525e6fef9c20e8728fd4612df02a0aa31bb5fe91ecd93e123b1b7bffa73"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "typer",
+          "version": "0.29.3",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1fd37275046faecc86caa2e0e313978c10db71533fc0fe1a48f4e03a60efc23c"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "typing-extensions",
+          "version": "4.16.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "PSF-2.0"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.5",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "bc210535442b39e1bf2805e0c7a17dfd6a4ace760c84c7f7d16245d23a6b1c39"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "urllib3",
+          "version": "2.8.0",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "win32-setctime",
+          "version": "1.2.1",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a9edc685b35414bec69392c866ed82456ad125ac4a6a4b703ec1d8b462d4f477"
+            }
+          ],
+          "license_source": [
+            "wheel-metadata:License-reviewed-alias"
+          ]
+        },
+        {
+          "name": "wxpython",
+          "version": "4.2.4",
+          "license_before": [],
+          "license_after": [
+            {
+              "expression": "LGPL-2.0-or-later WITH WxWindows-exception-3.1 AND BSD-2-Clause"
+            }
+          ],
+          "added_hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f48fe7b9f22c7733a06b5901559b5b7e4835fa852cbef0f620ffd0a0030aaf73"
+            }
+          ],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "bibtexparser",
+          "version": "2.1.0",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pylatexenc",
+          "version": "2.11",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License"
+          ]
+        },
+        {
+          "name": "quickjs-ng",
+          "version": "0.18.0.2",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "reviewed-embedded:LICENSE"
+          ]
+        },
+        {
+          "name": "cffi",
+          "version": "2.1.1",
+          "license_before": [
+            {
+              "license": {
+                "id": "MIT-0"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "MIT-0"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "cryptography",
+          "version": "50.0.2",
+          "license_before": [
+            {
+              "expression": "Apache-2.0 OR BSD-3-Clause"
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "Apache-2.0 OR BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "pycparser",
+          "version": "3.12",
+          "license_before": [
+            {
+              "license": {
+                "id": "BSD-3-Clause"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        },
+        {
+          "name": "py3langid",
+          "version": "0.4.0",
+          "license_before": [
+            {
+              "license": {
+                "id": "BSD-3-Clause"
+              }
+            }
+          ],
+          "license_after": [
+            {
+              "expression": "BSD-3-Clause"
+            }
+          ],
+          "added_hashes": [],
+          "license_source": [
+            "wheel-metadata:License-Expression"
+          ]
+        }
+      ]
+    }
+  ],
+  "provenance": {
+    "old_fixture_commit": "b4c75a1f189626bf9934ce0e3ccc017764f1d554",
+    "old_fixture_committed_at": "2026-12-02T03:24:40Z",
+    "first_license_integration": "ce5492070528e543b71a76749abcc47f7cacb54a",
+    "last_base_sbom_commit": "9f5cf3bab79fe82a2045ff581a723ef03142e882",
+    "last_semantic_sbom_commit": "2b9a1186620b9dd31e9effceb6c652cf39106feb",
+    "metadata_declared_source_run": 46818948946,
+    "metadata_declared_source_commit": "e8960105e145aae00db2ca90e31b0fb5a00ab371",
+    "metadata_declared_run_api_conclusion": "success",
+    "source_license_evidence_blob": "f9a4d20784b4e4cda0cd96ad51bfd8425c1ef620",
+    "wx_notice_evidence_blob": "859ceb33976b5cc6f1eb1de42005ed15981c6a4c",
+    "numpy_notice_evidence_blob": "b95733afcdd7ebb1a52cb71a9f3602dab5242f80"
+  },
+  "independent_review": {
+    "reviewer": "catalog_convergence",
+    "verdict": "ACCEPT",
+    "exact_new_blob": "89c8e8479ef4772e2720632044ac323836ff85c1"
+  },
+  "limits": [
+    "No runtime, packaging, lock, SBOM or sealed guide modifications.",
+    "Exact complete SBOM hashes remain mandatory; dynamic snapshot acceptance and weakening are not introduced.",
+    "Recorded license provenance is distinct from redistribution clearance; this correction makes no new rights determination.",
+    "Executor unavailable; corrected fixture/native execution is pending a reviewed main-only follow-up.",
+    "Original failure evidence is preserved. No branch, workflow dispatch or new run created by this reviewer."
+  ]
+}

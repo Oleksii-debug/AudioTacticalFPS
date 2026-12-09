@@ -1,0 +1,115 @@
+{
+  "schema": "resonance.res07-evaluator-source-review/1",
+  "baseline": "baf8bb11a7844a1afe1276236477e238492513e2",
+  "selected": "3592b283a2572a636c54029e2f67940268274171",
+  "result": "PASS_READ_ONLY",
+  "entries": [
+    {
+      "path": "carr-library/scripts/qualification/res07/rttm_observation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3eab73b2dd9d6788e5c09e1a2e45928d4ed55f27",
+      "expected_previous_sha": "ed3e7ed109417df5fe0a21c7ce63bd6d3d4987e6"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/score_pcm_observation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "767d98137f644a94b66dea0e1935eb0a3718d9ca",
+      "expected_previous_sha": "2f173b6947fdfe42064b0c619a482717d079c701"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/score_video_observation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4159890d7150546138284b8c2fcfd40abcc81708",
+      "expected_previous_sha": "514dee40882a81f3d11eea5b00a43d21e9e73e7f"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_rttm_observation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "20e0b8496692851e0c0a5daf5eb214b1919dee5a",
+      "expected_previous_sha": "c41791aa01bb7f7d67b5731a51c66bcbd44d1dd1"
+    },
+    {
+      "path": "carr-library/scripts/qualification/res07/test_score_video_observation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bb7a8df1c8accd1553f4a3ec5c432782c8b67ac",
+      "expected_previous_sha": "1bbd610ddebdbceeb8af8fe343641cc9542022b4"
+    }
+  ],
+  "unchanged_dependency": {
+    "path": "carr-library/scripts/qualification/res07/score_observation.py",
+    "sha": "f7053d640c1fa8c3169824d524e55ae5fdb4bb49"
+  },
+  "exact_tested_donors": [
+    {
+      "pr": 1581,
+      "head": "62aa2610332ca3b0d5764b10b89de22d22d16cda",
+      "run": 47066581629,
+      "attempt": 1,
+      "job": 144115010584,
+      "result": "SUCCESS",
+      "equivalent_files": [
+        "score_video_observation.py",
+        "test_score_video_observation.py",
+        "score_observation.py"
+      ],
+      "observed": "Linux CPython3.11.18, real FFmpeg6.1.1; selected video/subtitle/bridge aggregate145PASS,0FAIL; individual new real AAC/PCM cases included."
+    },
+    {
+      "pr": 1596,
+      "head": "31212be292331d785c88f308bed3934c31755b85",
+      "run": 47076126374,
+      "attempt": 1,
+      "jobs": [
+        144147713420,
+        144147713921
+      ],
+      "result": "SUCCESS",
+      "equivalent_files": [
+        "rttm_observation.py",
+        "score_pcm_observation.py",
+        "test_rttm_observation.py"
+      ],
+      "observed": "Linux CPython3.11.18 and Windows CPython3.11.9; five-module diarization/preflight aggregate187PASS,1SKIP on each. Existing pyannote roundtrip is optional; no zero-skip or53RTTM-PASS claim."
+    }
+  ],
+  "findings": [],
+  "scope": [
+    "Only three evaluator scripts and two evaluator tests; no product runtime/model/worker/dependency changes.",
+    "JSON depth32 scanning retains existing64KiB cancellation checkpoints and UTF8/duplicates/finite-number guards before parsing.",
+    "RTTM byte-row scanning bounds decoding, preserves CRLF, rejects bare/repeated CR/oversized blank rows, retains original mono/digest/role/speaker/interval guards and final rehash.",
+    "Existing scorer and positional APIs unchanged; new probe cancellation keyword is optional and supplied by actual caller."
+  ],
+  "not_established": [
+    "Execution of the newly composed five-file union on baf",
+    "Windows realFFmpeg video acceptance",
+    "Optional pyannote roundtrip execution",
+    "Model, acoustic, installed application, final product acceptance"
+  ],
+  "source_mutations": false,
+  "evidence_paths": [
+    {
+      "path": "carr-library/docs/acceptance/res07-evaluator-review-20261203/pr1581-linux-job144115010584.log",
+      "bytes": 109154,
+      "sha256": "575a439e0e2a6828c0e2752011021dff46a8c9c741283872240cf246f8ce9f29",
+      "git_blob": "897b9df7abc3797be000368f4efb83db2edc5a03"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res07-evaluator-review-20261203/pr1596-linux-job144147713420.log",
+      "bytes": 109040,
+      "sha256": "8fa7f620b5c5c6b62f7e71633c9220fbe22b983bf67594402d29b6f55e7e24bf",
+      "git_blob": "b9c65a2e14dabca5b59bfff379c0dcd42127ea03"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res07-evaluator-review-20261203/pr1596-windows-job144147713921.log",
+      "bytes": 34219,
+      "sha256": "3ebd4e8ba77399bc515f534f0b225ae36a0196575d7c8ead031c0fb674226ba4",
+      "git_blob": "6638f33b4cd94b6f1a8171d397fc63304038c4ca"
+    }
+  ],
+  "evidence_handling": "Original decoded public job log content retained byte-for-byte as UTF-8, including original BOM/newline form; no synthetic or reconstructed logs."
+}

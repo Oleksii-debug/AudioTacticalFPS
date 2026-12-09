@@ -1,0 +1,360 @@
+[
+  {
+    "argv": [
+      "/opt/hostedtoolcache/Python/3.11.9/x64/bin/python",
+      "-I",
+      "-B",
+      "-m",
+      "venv",
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 3.224,
+    "family_quiescent": true,
+    "label": "create-source-venv",
+    "owned_launcher_pid": 2589,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "create-source-venv.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 0,
+      "file": "create-source-venv.stdout.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "timeout_seconds": 300
+  },
+  {
+    "argv": [
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "pip",
+      "--isolated",
+      "--disable-pip-version-check",
+      "--no-input",
+      "install",
+      "--no-compile",
+      "--index-url",
+      "https://pypi.org/simple",
+      "setuptools==84.2.1",
+      "wheel==0.48.0",
+      "packaging==26.0"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 2.004,
+    "family_quiescent": true,
+    "label": "build-tools",
+    "owned_launcher_pid": 2612,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "build-tools.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 1052,
+      "file": "build-tools.stdout.txt",
+      "sha256": "6f28b6b8b78ba4071aa110c6b4d6ec79f08100a39f7765d1022ec92274cdeb09"
+    },
+    "timeout_seconds": 600
+  },
+  {
+    "argv": [
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "pip",
+      "--isolated",
+      "--disable-pip-version-check",
+      "--no-input",
+      "wheel",
+      "--no-build-isolation",
+      "--index-url",
+      "https://pypi.org/simple",
+      "--wheel-dir",
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/dependency-wheels",
+      "pypdf==7.1.1",
+      "pypdfium2==5.13.0",
+      "python-docx==1.2.0",
+      "platformdirs==4.10.0",
+      "filelock==3.29.0",
+      "Pillow==13.0.0",
+      "defusedxml==0.7.1",
+      "bibtexparser==2.1.0",
+      "pylatexenc==2.11",
+      "quickjs-ng==0.18.0.2",
+      "pytest==9.0.2",
+      "packaging==26.0"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 2.505,
+    "family_quiescent": true,
+    "label": "prepare-core-test-wheels",
+    "owned_launcher_pid": 2634,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "prepare-core-test-wheels.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 6129,
+      "file": "prepare-core-test-wheels.stdout.txt",
+      "sha256": "641eceb32066b267ccb5602b5dd57388cc0c3449a876f1ef74c293d575b69a2c"
+    },
+    "timeout_seconds": 900
+  },
+  {
+    "argv": [
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "pip",
+      "--isolated",
+      "--disable-pip-version-check",
+      "--no-input",
+      "install",
+      "--no-index",
+      "--no-compile",
+      "--find-links",
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/dependency-wheels",
+      "pypdf==7.1.1",
+      "pypdfium2==5.13.0",
+      "python-docx==1.2.0",
+      "platformdirs==4.10.0",
+      "filelock==3.29.0",
+      "Pillow==13.0.0",
+      "defusedxml==0.7.1",
+      "bibtexparser==2.1.0",
+      "pylatexenc==2.11",
+      "quickjs-ng==0.18.0.2",
+      "pytest==9.0.2",
+      "packaging==26.0"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 1.667,
+    "family_quiescent": true,
+    "label": "install-source-dependencies",
+    "owned_launcher_pid": 2667,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "install-source-dependencies.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 2022,
+      "file": "install-source-dependencies.stdout.txt",
+      "sha256": "af9dcfcae463a5c551ac8c1c95690c4079e0f310d04f83cb32bb4998d25d2a27"
+    },
+    "timeout_seconds": 600
+  },
+  {
+    "argv": [
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-m",
+      "pip",
+      "--isolated",
+      "--disable-pip-version-check",
+      "--no-input",
+      "check"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 0.633,
+    "family_quiescent": true,
+    "label": "source-pip-check",
+    "owned_launcher_pid": 2688,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "source-pip-check.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 30,
+      "file": "source-pip-check.stdout.txt",
+      "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    },
+    "timeout_seconds": 120
+  },
+  {
+    "argv": [
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "\nimport hashlib, importlib.metadata, importlib.util, json, os, platform, struct, sys\nfrom pathlib import Path\nexpected = Path(sys.argv[1]).resolve(strict=True)\nexecutable = Path(sys.executable).resolve(strict=True)\nprefix, base = Path(sys.prefix).resolve(), Path(sys.base_prefix).resolve()\nassert sys.version_info[:3] == (3, 11, 9)\nassert platform.python_implementation() == \"CPython\" and struct.calcsize(\"P\") == 8\nassert prefix == expected and prefix != base\nassert executable == (expected / (\"Scripts/python.exe\" if os.name == \"nt\" else \"bin/python\")).resolve()\nassert importlib.util.find_spec(\"carr_library\") is None\nassert importlib.util.find_spec(\"bootstrap\") is None\nassert importlib.metadata.version(\"pytest\") == \"9.0.2\"\nassert importlib.metadata.version(\"filelock\") == \"3.29.0\"\nconfiguration = expected / \"pyvenv.cfg\"\nvalue = {\"version\": platform.python_version(), \"implementation\": platform.python_implementation(),\n    \"bits\": 64, \"executable\": str(executable), \"prefix\": str(prefix), \"base_prefix\": str(base),\n    \"base_executable\": str(Path(sys._base_executable).resolve(strict=True)),\n    \"pyvenv_cfg_sha256\": hashlib.sha256(configuration.read_bytes()).hexdigest(),\n    \"application_installed\": False, \"interpreter_pid\": os.getpid(),\n    \"pytest\": importlib.metadata.version(\"pytest\"), \"filelock\": importlib.metadata.version(\"filelock\")}\nprint(json.dumps(value, sort_keys=True))\n",
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 0.201,
+    "family_quiescent": true,
+    "label": "source-origin-before",
+    "owned_launcher_pid": 2690,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "source-origin-before.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 532,
+      "file": "source-origin-before.stdout.txt",
+      "sha256": "a492cb3c15daddb63c3e677e99a024f28848a85cd40caf97ebcca529c9fb4c60"
+    },
+    "timeout_seconds": 60
+  },
+  {
+    "argv": [
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+      "--jobs",
+      "1",
+      "tests/assistant/test_translation.py",
+      "tests/assistant/test_translation_advanced.py",
+      "tests/assistant/test_translation_structure.py",
+      "tests/storage/test_translation_structure_backup.py",
+      "tests/operations/test_facade.py",
+      "tests/assistant/test_res09_probe_export_binding.py",
+      "tests/storage/test_schema_boundary.py"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 9.979,
+    "family_quiescent": true,
+    "label": "complete-offline-suites",
+    "owned_launcher_pid": 2691,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "complete-offline-suites.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 24922,
+      "file": "complete-offline-suites.stdout.txt",
+      "sha256": "40ded8ea5da0e2030b47ae86faeba4eed297363ab989537815115db6a89a62f0"
+    },
+    "timeout_seconds": 1800
+  },
+  {
+    "argv": [
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+      "--jobs",
+      "1",
+      "--allow-loopback",
+      "tests/loopback/test_translation_local_adapter.py",
+      "tests/loopback/test_translation_qwen_adapter.py"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 23.795,
+    "family_quiescent": true,
+    "label": "complete-numeric-loopback-suites",
+    "owned_launcher_pid": 2824,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "complete-numeric-loopback-suites.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 98506,
+      "file": "complete-numeric-loopback-suites.stdout.txt",
+      "sha256": "443298025416f8543c83946e6963da25a3557fc520cf6ed41fb48c1aaa24c0d8"
+    },
+    "timeout_seconds": 1800
+  },
+  {
+    "argv": [
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "\nimport hashlib, importlib.metadata, importlib.util, json, os, platform, struct, sys\nfrom pathlib import Path\nexpected = Path(sys.argv[1]).resolve(strict=True)\nexecutable = Path(sys.executable).resolve(strict=True)\nprefix, base = Path(sys.prefix).resolve(), Path(sys.base_prefix).resolve()\nassert sys.version_info[:3] == (3, 11, 9)\nassert platform.python_implementation() == \"CPython\" and struct.calcsize(\"P\") == 8\nassert prefix == expected and prefix != base\nassert executable == (expected / (\"Scripts/python.exe\" if os.name == \"nt\" else \"bin/python\")).resolve()\nassert importlib.util.find_spec(\"carr_library\") is None\nassert importlib.util.find_spec(\"bootstrap\") is None\nassert importlib.metadata.version(\"pytest\") == \"9.0.2\"\nassert importlib.metadata.version(\"filelock\") == \"3.29.0\"\nconfiguration = expected / \"pyvenv.cfg\"\nvalue = {\"version\": platform.python_version(), \"implementation\": platform.python_implementation(),\n    \"bits\": 64, \"executable\": str(executable), \"prefix\": str(prefix), \"base_prefix\": str(base),\n    \"base_executable\": str(Path(sys._base_executable).resolve(strict=True)),\n    \"pyvenv_cfg_sha256\": hashlib.sha256(configuration.read_bytes()).hexdigest(),\n    \"application_installed\": False, \"interpreter_pid\": os.getpid(),\n    \"pytest\": importlib.metadata.version(\"pytest\"), \"filelock\": importlib.metadata.version(\"filelock\")}\nprint(json.dumps(value, sort_keys=True))\n",
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 0.201,
+    "family_quiescent": true,
+    "label": "source-origin-after",
+    "owned_launcher_pid": 3489,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "source-origin-after.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 532,
+      "file": "source-origin-after.stdout.txt",
+      "sha256": "ae4455a2bd02b6be54f1c533ca22c04ebe565a41f8787293bdd53ec0b9e92014"
+    },
+    "timeout_seconds": 60
+  },
+  {
+    "argv": [
+      "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+      "-I",
+      "-B",
+      "-X",
+      "utf8",
+      "-c",
+      "\nimport importlib.metadata, json, platform, sys\nprint(json.dumps({\"python\": platform.python_version(), \"prefix\": sys.prefix,\n    \"distributions\": sorted([{\"name\": item.metadata[\"Name\"], \"version\": item.version}\n                            for item in importlib.metadata.distributions()], key=lambda row: row[\"name\"].lower())},\n    sort_keys=True))\n"
+    ],
+    "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+    "elapsed_seconds": 0.201,
+    "family_quiescent": true,
+    "label": "source-dependency-record",
+    "owned_launcher_pid": 3490,
+    "returncode": 0,
+    "status": "PASS",
+    "stderr": {
+      "bytes": 0,
+      "file": "source-dependency-record.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "stdout": {
+      "bytes": 976,
+      "file": "source-dependency-record.stdout.txt",
+      "sha256": "1628f1c4561873c10fe807f28bdab4875dd913975d1c07242c2d3b837dae3dbb"
+    },
+    "timeout_seconds": 60
+  }
+]

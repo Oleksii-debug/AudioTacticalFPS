@@ -1,0 +1,578 @@
+{
+  "affinity_cpus": [
+    0,
+    1
+  ],
+  "build_requirements": [
+    "setuptools==84.2.1",
+    "wheel==0.48.0",
+    "packaging==26.0"
+  ],
+  "commands": [
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\host\\python\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 4.89,
+      "label": "create-source-venv",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "create-source-venv.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "file": "create-source-venv.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\host\\python\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\installed-env"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 4.844,
+      "label": "create-installed-venv",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "create-installed-venv.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "file": "create-installed-venv.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-compile",
+        "--index-url",
+        "https://pypi.org/simple",
+        "setuptools==84.2.1",
+        "wheel==0.48.0",
+        "packaging==26.0"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 2.281,
+      "label": "build-tools",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "build-tools.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 829,
+        "file": "build-tools.stdout.txt",
+        "sha256": "bb6c5e52accb3e6813c632ee7026ec21ecc0fb473a0c1c446ad9a749dabd720c"
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\Git\\bin\\git.EXE",
+        "-C",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "archive",
+        "--format=tar.gz",
+        "--prefix=carr-library/",
+        "--output=D:\\a\\_temp\\local-translator-setup-Windows\\application-source.tar.gz",
+        "caafdd29d7881aa1936d11f427ce5c2b111b52be:carr-library"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 2.11,
+      "label": "source-archive",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-archive.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "file": "source-archive.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "wheel",
+        "--no-deps",
+        "--no-build-isolation",
+        "--wheel-dir",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\application-wheels",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\build-source\\carr-library"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 5.734,
+      "label": "build-application-wheel",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "build-application-wheel.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 801,
+        "file": "build-application-wheel.stdout.txt",
+        "sha256": "76985046d6ffae055f094f598024f88cf9276eba6ca56062e9d645500566c85d"
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "\nimport importlib.util, json, sys\nfrom pathlib import Path\npath, wheel, repository, commit, output = sys.argv[1:]\nspec = importlib.util.spec_from_file_location(\"_translator_source_wheel\", path)\nmodule = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(module)\nresult = module.verify_application_wheel(wheel, repository, commit)\nPath(output).write_text(json.dumps(result, indent=2, sort_keys=True) + \"\\n\", encoding=\"utf-8\")\nprint(json.dumps(result, sort_keys=True))\n",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\packaging\\source_wheel.py",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\application-wheels\\universal_research_library-0.2.0.dev3-py3-none-any.whl",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "caafdd29d7881aa1936d11f427ce5c2b111b52be",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\evidence\\wheel-identity.json"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 16.719,
+      "label": "verify-application-wheel",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "verify-application-wheel.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 338,
+        "file": "verify-application-wheel.stdout.txt",
+        "sha256": "bc55f698dc0737579ec16a3f64cb5101a3565dc817a635027982eb68a3592c17"
+      },
+      "timeout_seconds": 180
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "wheel",
+        "--no-build-isolation",
+        "--index-url",
+        "https://pypi.org/simple",
+        "--wheel-dir",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\dependency-wheels",
+        "pypdf==7.1.1",
+        "pypdfium2==5.13.0",
+        "python-docx==1.2.0",
+        "platformdirs==4.10.0",
+        "filelock==3.29.0",
+        "Pillow==13.0.0",
+        "defusedxml==0.7.1",
+        "bibtexparser==2.1.0",
+        "pylatexenc==2.11",
+        "quickjs-ng==0.18.0.2",
+        "pytest==9.0.2",
+        "packaging==26.0",
+        "installer==0.7.0"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 3.781,
+      "label": "prepare-core-test-wheels",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "prepare-core-test-wheels.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 4570,
+        "file": "prepare-core-test-wheels.stdout.txt",
+        "sha256": "cb26d68e2d0f7aeca3bce9b152bf85999762a4fce07ad6b2ea4a105380877bfd"
+      },
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-index",
+        "--no-compile",
+        "--find-links",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\dependency-wheels",
+        "pypdf==7.1.1",
+        "pypdfium2==5.13.0",
+        "python-docx==1.2.0",
+        "platformdirs==4.10.0",
+        "filelock==3.29.0",
+        "Pillow==13.0.0",
+        "defusedxml==0.7.1",
+        "bibtexparser==2.1.0",
+        "pylatexenc==2.11",
+        "quickjs-ng==0.18.0.2",
+        "pytest==9.0.2",
+        "packaging==26.0",
+        "installer==0.7.0"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 2.141,
+      "label": "install-source-dependencies",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "install-source-dependencies.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 2071,
+        "file": "install-source-dependencies.stdout.txt",
+        "sha256": "a8c67ba433257cc821de081b038847dc066c246614e4aab11bf05f4b7ece2e79"
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\installed-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-index",
+        "--no-compile",
+        "--find-links",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\dependency-wheels",
+        "pypdf==7.1.1",
+        "pypdfium2==5.13.0",
+        "python-docx==1.2.0",
+        "platformdirs==4.10.0",
+        "filelock==3.29.0",
+        "Pillow==13.0.0",
+        "defusedxml==0.7.1",
+        "bibtexparser==2.1.0",
+        "pylatexenc==2.11",
+        "quickjs-ng==0.18.0.2",
+        "pytest==9.0.2",
+        "packaging==26.0",
+        "installer==0.7.0"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 1.672,
+      "label": "install-installed-dependencies",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "install-installed-dependencies.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 2072,
+        "file": "install-installed-dependencies.stdout.txt",
+        "sha256": "d584b20c2d1399ecf4af497115f54bd9884636cb28b666cf0dfed90a6d34cd22"
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\installed-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\application-wheels\\universal_research_library-0.2.0.dev3-py3-none-any.whl"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 1.171,
+      "label": "install-first-party-wheel",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "install-first-party-wheel.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 209,
+        "file": "install-first-party-wheel.stdout.txt",
+        "sha256": "aee8578fae2f541c846579f1925943488cba88b713c4e0005827a70f3d32a713"
+      },
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "check"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 0.688,
+      "label": "source-pip-check",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-pip-check.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 31,
+        "file": "source-pip-check.stdout.txt",
+        "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "\nimport importlib.util, json, sys, sysconfig\nfrom pathlib import Path\nexpected_prefix, product, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]\nassert Path(sys.prefix).resolve() == expected_prefix.resolve()\nassert sys.version_info[:3] == (3, 11, 18)\npurelib = Path(sysconfig.get_path(\"purelib\")).resolve()\nvalue = {\"executable\": sys.executable, \"prefix\": sys.prefix, \"purelib\": str(purelib), \"mode\": mode}\nif mode == \"source\":\n    assert importlib.util.find_spec(\"carr_library\") is None\n    assert importlib.util.find_spec(\"bootstrap\") is None\n    value[\"application_installed\"] = False\nelse:\n    import carr_library, bootstrap\n    for name, package in ((\"carr_library\", carr_library), (\"bootstrap\", bootstrap)):\n        origin = Path(package.__file__).resolve()\n        assert origin.is_relative_to(purelib) and not origin.is_relative_to(product.resolve())\n        value[name] = str(origin)\nprint(json.dumps(value, sort_keys=True))\n",
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product",
+        "source"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 0.156,
+      "label": "source-origin-before",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-origin-before.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 308,
+        "file": "source-origin-before.stdout.txt",
+        "sha256": "f68f4b37890c731e74d65712040140596967274554b6a04334a67092f7e47557"
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+        "--jobs",
+        "1",
+        "--allow-loopback",
+        "tests/packaging/test_local_translation_setup.py"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 4.375,
+      "label": "source-loopback-suites",
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-loopback-suites.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6527,
+        "file": "source-loopback-suites.stdout.txt",
+        "sha256": "224a6ccb4e485b792751097e45d70e2aa1456182608daf88792816c5a4ad626d"
+      },
+      "timeout_seconds": 2400
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+        "--jobs",
+        "1",
+        "tests/test_installed_setup.py",
+        "tests/ui/test_engine_settings.py",
+        "tests/packaging/test_windows_bundle.py",
+        "tests/packaging/test_res14_staged_wheel_runtime.py",
+        "tests/ui/test_api_connections_locale.py",
+        "tests/audio/test_omnivoice_cpu_runtime.py",
+        "tests/packaging/test_omnivoice_cpu_setup.py"
+      ],
+      "cwd": "D:\\a\\_temp\\local-translator-setup-Windows",
+      "elapsed_seconds": 28.781,
+      "error": "ValueError: Command failed: source-offline-suites",
+      "label": "source-offline-suites",
+      "returncode": 1,
+      "status": "FAIL",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-offline-suites.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 50938,
+        "file": "source-offline-suites.stdout.txt",
+        "sha256": "922a2d48341618a09d187385804d7ce17d8d67c4eb78b238f8a8d0ff1be4c335"
+      },
+      "timeout_seconds": 2400
+    }
+  ],
+  "declared_core_requirements": [
+    "pypdf==7.1.1",
+    "pypdfium2==5.13.0",
+    "python-docx==1.2.0",
+    "platformdirs==4.10.0",
+    "filelock==3.29.0",
+    "Pillow==13.0.0",
+    "defusedxml==0.7.1",
+    "bibtexparser==2.1.0",
+    "pylatexenc==2.11",
+    "quickjs-ng==0.18.0.2"
+  ],
+  "error": "ValueError: Command failed: source-offline-suites",
+  "not_run": [
+    "full 55-package desktop profile",
+    "GUI/NVDA",
+    "full installer",
+    "external FFmpeg",
+    "models/inference",
+    "physical audio/listening"
+  ],
+  "platform": "win32",
+  "python": {
+    "base_prefix": "D:\\a\\_temp\\local-translator-setup-Windows\\host\\python",
+    "bits": 64,
+    "executable": "D:\\a\\_temp\\local-translator-setup-Windows\\host\\python\\python.exe",
+    "implementation": "CPython",
+    "prefix": "D:\\a\\_temp\\local-translator-setup-Windows\\host\\python",
+    "version": "3.11.18"
+  },
+  "schema": "resonance.local-translator-source-installed/1",
+  "scope": "Complete translator32, CPU runtime33/setup16 and five existing integration suites; declared core dependencies, source and fresh installed wheel.",
+  "source_commit": "caafdd29d7881aa1936d11f427ce5c2b111b52be",
+  "source_loopback": {
+    "evidence": "Original strict ci_check stdout; temporary JUnit was consumed and removed by ci_check.",
+    "failed_cases": 0,
+    "installed_python_files": null,
+    "passed_cases": 32,
+    "skipped_cases": 0,
+    "suites": {
+      "tests/packaging/test_local_translation_setup.py": {
+        "failed": 0,
+        "passed": 32,
+        "pytest_exit": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "source_origin_before": {
+    "application_installed": false,
+    "executable": "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Scripts\\python.exe",
+    "mode": "source",
+    "prefix": "D:\\a\\_temp\\local-translator-setup-Windows\\source-env",
+    "purelib": "D:\\a\\_temp\\local-translator-setup-Windows\\source-env\\Lib\\site-packages"
+  },
+  "source_tree": "e2610ed5e72017d185da8003bbdcaa13bf2bb850",
+  "status": "FAIL",
+  "test_requirements": [
+    "pytest==9.0.2",
+    "packaging==26.0",
+    "installer==0.7.0"
+  ],
+  "tracked_source_unchanged": true,
+  "wheel": {
+    "payload_files": 542,
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "required_runtime_files": 471,
+    "source_commit": "caafdd29d7881aa1936d11f427ce5c2b111b52be",
+    "source_tree": "e2610ed5e72017d185da8003bbdcaa13bf2bb850",
+    "wheel_sha256": "6d65679e69d4951f54257bda38e18c7154c0a9fd4b52157da305833198986e12"
+  },
+  "workflow_commit": "84f299230058f407e9d2c79b5b1b392990c99bee"
+}

@@ -1,0 +1,1112 @@
+﻿2026-12-03T13:32:29.0780004Z Current runner version: '2.338.2'
+2026-12-03T13:32:29.0804603Z ##[group]Runner Image Provisioner
+2026-12-03T13:32:29.0805424Z Hosted Compute Agent
+2026-12-03T13:32:29.0805949Z Version: 20261111.635
+2026-12-03T13:32:29.0806595Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T13:32:29.0807318Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T13:32:29.0807960Z Worker ID: {71b5b0fd-3751-4d8e-b504-c85d583ee68f}
+2026-12-03T13:32:29.0808627Z Region: eastus3
+2026-12-03T13:32:29.0809143Z Cloud: Azure
+2026-12-03T13:32:29.0809657Z ##[endgroup]
+2026-12-03T13:32:29.0810910Z ##[group]Operating System
+2026-12-03T13:32:29.0811736Z Ubuntu
+2026-12-03T13:32:29.0812392Z 24.04.5
+2026-12-03T13:32:29.0812878Z LTS
+2026-12-03T13:32:29.0813373Z ##[endgroup]
+2026-12-03T13:32:29.0813971Z ##[group]Runner Image
+2026-12-03T13:32:29.0814510Z Image: ubuntu-24.04
+2026-12-03T13:32:29.0815061Z Version: 20261129.29.1
+2026-12-03T13:32:29.0816217Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T13:32:29.0817696Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T13:32:29.0818559Z ##[endgroup]
+2026-12-03T13:32:29.0819622Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T13:32:29.0821669Z Contents: read
+2026-12-03T13:32:29.0822274Z Metadata: read
+2026-12-03T13:32:29.0822816Z ##[endgroup]
+2026-12-03T13:32:29.0824795Z Secret source: Actions
+2026-12-03T13:32:29.0825617Z Cache mode: write
+2026-12-03T13:32:29.0826256Z Prepare workflow directory
+2026-12-03T13:32:29.1319334Z Prepare all required actions
+2026-12-03T13:32:29.1388113Z Getting action download info
+2026-12-03T13:32:29.4930346Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T13:32:29.6099043Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T13:32:29.8446240Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T13:32:30.1357510Z Complete job name: source (ubuntu-24.04)
+2026-12-03T13:32:30.2233751Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T13:32:30.2235568Z with:
+2026-12-03T13:32:30.2236567Z   ref: 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:30.2237881Z   persist-credentials: false
+2026-12-03T13:32:30.2239089Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:32:30.2247938Z   token: ***
+2026-12-03T13:32:30.2248896Z   ssh-strict: true
+2026-12-03T13:32:30.2249866Z   ssh-user: git
+2026-12-03T13:32:30.2250780Z   clean: true
+2026-12-03T13:32:30.2252066Z   sparse-checkout-cone-mode: true
+2026-12-03T13:32:30.2253230Z   fetch-depth: 1
+2026-12-03T13:32:30.2254224Z   fetch-tags: false
+2026-12-03T13:32:30.2255212Z   show-progress: true
+2026-12-03T13:32:30.2256180Z   lfs: false
+2026-12-03T13:32:30.2257086Z   submodules: false
+2026-12-03T13:32:30.2258072Z   set-safe-directory: true
+2026-12-03T13:32:30.2259156Z   allow-unsafe-pr-checkout: false
+2026-12-03T13:32:30.2260578Z env:
+2026-12-03T13:32:30.2261423Z   PYTHONUTF8: 1
+2026-12-03T13:32:30.2262732Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:32:30.2263857Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T13:32:30.2264980Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:32:30.2265968Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:32:30.2267106Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T13:32:30.2268168Z   DO_NOT_TRACK: 1
+2026-12-03T13:32:30.2269335Z   QUALIFICATION_SHA: 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:30.2270701Z ##[endgroup]
+2026-12-03T13:32:30.4931355Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:32:30.4934873Z ##[group]Getting Git version info
+2026-12-03T13:32:30.4936719Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T13:32:30.4939065Z [command]/usr/bin/git version
+2026-12-03T13:32:30.4997526Z git version 2.56.1
+2026-12-03T13:32:30.5018581Z ##[endgroup]
+2026-12-03T13:32:30.5029454Z Temporarily overriding HOME='/home/runner/work/_temp/4e264285-bf0b-484d-a95c-31c09a45c329' before making global git config changes
+2026-12-03T13:32:30.5033686Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:32:30.5037144Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T13:32:30.5081232Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T13:32:30.5096890Z ##[group]Determining repository object format
+2026-12-03T13:32:30.5099476Z ##[endgroup]
+2026-12-03T13:32:30.5101775Z ##[group]Initializing the repository
+2026-12-03T13:32:30.5104036Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T13:32:30.5200628Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T13:32:30.5202956Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T13:32:30.5204983Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T13:32:30.5206446Z hint: call:
+2026-12-03T13:32:30.5207274Z hint:
+2026-12-03T13:32:30.5208418Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T13:32:30.5209623Z hint:
+2026-12-03T13:32:30.5210817Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T13:32:30.5213025Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T13:32:30.5214463Z hint:
+2026-12-03T13:32:30.5215754Z hint: 	git branch -m <name>
+2026-12-03T13:32:30.5223209Z hint:
+2026-12-03T13:32:30.5225318Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T13:32:30.5233080Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T13:32:30.5244222Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:32:30.5350118Z ##[endgroup]
+2026-12-03T13:32:30.5352863Z ##[group]Disabling automatic garbage collection
+2026-12-03T13:32:30.5365283Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T13:32:30.5401873Z ##[endgroup]
+2026-12-03T13:32:30.5406180Z ##[group]Setting up auth
+2026-12-03T13:32:30.5407815Z Removing SSH command configuration
+2026-12-03T13:32:30.5419708Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:32:30.5456709Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T13:32:30.5778536Z Removing HTTP extra header
+2026-12-03T13:32:30.5782272Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:32:30.5821045Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T13:32:30.6028760Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:32:30.6035364Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:32:30.6069896Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T13:32:30.6261800Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T13:32:30.6300532Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config
+2026-12-03T13:32:30.6332825Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config
+2026-12-03T13:32:30.6364350Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config
+2026-12-03T13:32:30.6396071Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config
+2026-12-03T13:32:30.6426734Z ##[endgroup]
+2026-12-03T13:32:30.6428336Z ##[group]Fetching the repository
+2026-12-03T13:32:30.6433889Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:33.0088408Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T13:32:33.0089517Z  * branch            297ad2ab571d7774318e7d99d71f638be3ce8d3e -> FETCH_HEAD
+2026-12-03T13:32:33.0097862Z [command]/usr/bin/git rev-parse --verify --quiet 297ad2ab571d7774318e7d99d71f638be3ce8d3e^{object}
+2026-12-03T13:32:33.0126526Z 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:33.0130165Z ##[endgroup]
+2026-12-03T13:32:33.0131258Z ##[group]Determining the checkout info
+2026-12-03T13:32:33.0132687Z ##[endgroup]
+2026-12-03T13:32:33.0137714Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T13:32:33.0196666Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T13:32:33.0228686Z ##[group]Checking out the ref
+2026-12-03T13:32:33.0232280Z [command]/usr/bin/git checkout --progress --force 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:33.3130275Z Note: switching to '297ad2ab571d7774318e7d99d71f638be3ce8d3e'.
+2026-12-03T13:32:33.3131823Z 
+2026-12-03T13:32:33.3133081Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T13:32:33.3134058Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T13:32:33.3135144Z state without impacting any branches by switching back to a branch.
+2026-12-03T13:32:33.3135676Z 
+2026-12-03T13:32:33.3136027Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T13:32:33.3137211Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T13:32:33.3137708Z 
+2026-12-03T13:32:33.3137981Z   git switch -c <new-branch-name>
+2026-12-03T13:32:33.3138367Z 
+2026-12-03T13:32:33.3138614Z Or undo this operation with:
+2026-12-03T13:32:33.3138988Z 
+2026-12-03T13:32:33.3139177Z   git switch -
+2026-12-03T13:32:33.3139441Z 
+2026-12-03T13:32:33.3139846Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T13:32:33.3140330Z 
+2026-12-03T13:32:33.3140821Z HEAD is now at 297ad2a RES-09: converge Qwen and literal fixes with bounded Windows fixture IDs
+2026-12-03T13:32:33.3148561Z ##[endgroup]
+2026-12-03T13:32:33.3191955Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T13:32:33.3218737Z 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:33.3227762Z ##[group]Removing auth
+2026-12-03T13:32:33.3228349Z Removing SSH command configuration
+2026-12-03T13:32:33.3232468Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:32:33.3265687Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T13:32:33.3459166Z Removing HTTP extra header
+2026-12-03T13:32:33.3462952Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:32:33.3492555Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T13:32:33.3680104Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:32:33.3682948Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:32:33.3709515Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T13:32:33.3710294Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T13:32:33.3711105Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T13:32:33.3712194Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T13:32:33.3718181Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T13:32:33.3744510Z /home/runner/work/_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config
+2026-12-03T13:32:33.3754329Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-2a1b8961\-9312\-4c40\-b21f\-15955d261223\.config
+2026-12-03T13:32:33.3788622Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T13:32:33.3811759Z /home/runner/work/_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config
+2026-12-03T13:32:33.3823478Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-2a1b8961\-9312\-4c40\-b21f\-15955d261223\.config
+2026-12-03T13:32:33.3856868Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T13:32:33.3880174Z /github/runner_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config
+2026-12-03T13:32:33.3887460Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-2a1b8961\-9312\-4c40\-b21f\-15955d261223\.config
+2026-12-03T13:32:33.3922299Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T13:32:33.3944345Z /github/runner_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config
+2026-12-03T13:32:33.3950620Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-2a1b8961\-9312\-4c40\-b21f\-15955d261223\.config
+2026-12-03T13:32:33.3985617Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T13:32:33.4171719Z Removing credentials config '/home/runner/work/_temp/git-credentials-2a1b8961-9312-4c40-b21f-15955d261223.config'
+2026-12-03T13:32:33.4183027Z ##[endgroup]
+2026-12-03T13:32:33.4434644Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T13:32:33.4435121Z with:
+2026-12-03T13:32:33.4435434Z   python-version: 3.11
+2026-12-03T13:32:33.4435777Z   check-latest: false
+2026-12-03T13:32:33.4438126Z   token: ***
+2026-12-03T13:32:33.4438573Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T13:32:33.4439065Z   update-environment: true
+2026-12-03T13:32:33.4439413Z   allow-prereleases: false
+2026-12-03T13:32:33.4439786Z   freethreaded: false
+2026-12-03T13:32:33.4440089Z env:
+2026-12-03T13:32:33.4440429Z   PYTHONUTF8: 1
+2026-12-03T13:32:33.4440752Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:32:33.4441103Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T13:32:33.4441650Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:32:33.4442013Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:32:33.4442377Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T13:32:33.4442697Z   DO_NOT_TRACK: 1
+2026-12-03T13:32:33.4443193Z   QUALIFICATION_SHA: 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:33.4443630Z ##[endgroup]
+2026-12-03T13:32:33.5539521Z ##[group]Installed versions
+2026-12-03T13:32:33.6222680Z Successfully set up CPython (3.11.18)
+2026-12-03T13:32:33.6223739Z ##[endgroup]
+2026-12-03T13:32:33.6343117Z ##[group]Run set -euo pipefail
+2026-12-03T13:32:33.6343897Z [36;1mset -euo pipefail[0m
+2026-12-03T13:32:33.6344281Z [36;1mmkdir -p res09-receiver-results[0m
+2026-12-03T13:32:33.6344789Z [36;1mtest "$(git rev-parse HEAD)" = "$QUALIFICATION_SHA"[0m
+2026-12-03T13:32:33.6345294Z [36;1mgit rev-parse HEAD > res09-receiver-results/tested-commit.txt[0m
+2026-12-03T13:32:33.6345846Z [36;1mgit rev-parse HEAD:carr-library/src > res09-receiver-results/source-tree.txt[0m
+2026-12-03T13:32:33.6346486Z [36;1mpython - <<'PY'[0m
+2026-12-03T13:32:33.6346834Z [36;1mimport importlib.metadata as m[0m
+2026-12-03T13:32:33.6347207Z [36;1mfrom pathlib import Path[0m
+2026-12-03T13:32:33.6347577Z [36;1mimport subprocess[0m
+2026-12-03T13:32:33.6347910Z [36;1mimport sys[0m
+2026-12-03T13:32:33.6348306Z [36;1mimport tomllib[0m
+2026-12-03T13:32:33.6348790Z [36;1mproject = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project'][0m
+2026-12-03T13:32:33.6349500Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'install',[0m
+2026-12-03T13:32:33.6350072Z [36;1m                       *project['dependencies'], *project['optional-dependencies']['test'],[0m
+2026-12-03T13:32:33.6350636Z [36;1m                       *project['optional-dependencies']['sync']])[0m
+2026-12-03T13:32:33.6351047Z [36;1mtry:[0m
+2026-12-03T13:32:33.6351374Z [36;1m    m.distribution(project['name'])[0m
+2026-12-03T13:32:33.6352071Z [36;1mexcept m.PackageNotFoundError:[0m
+2026-12-03T13:32:33.6352436Z [36;1m    pass[0m
+2026-12-03T13:32:33.6352804Z [36;1melse:[0m
+2026-12-03T13:32:33.6353251Z [36;1m    raise SystemExit('Source qualification must not install the application.')[0m
+2026-12-03T13:32:33.6353716Z [36;1mPY[0m
+2026-12-03T13:32:33.6354038Z [36;1mpython -m pip check[0m
+2026-12-03T13:32:33.6354486Z [36;1mpython -m pip list --format=json > res09-receiver-results/dependencies.json[0m
+2026-12-03T13:32:33.6497868Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T13:32:33.6498526Z env:
+2026-12-03T13:32:33.6499136Z   PYTHONUTF8: 1
+2026-12-03T13:32:33.6499671Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:32:33.6500213Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T13:32:33.6500740Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:32:33.6501189Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:32:33.6501853Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T13:32:33.6502331Z   DO_NOT_TRACK: 1
+2026-12-03T13:32:33.6502836Z   QUALIFICATION_SHA: 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:33.6503610Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:33.6504420Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T13:32:33.6505198Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:33.6505930Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:33.6506602Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:33.6507437Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T13:32:33.6507940Z ##[endgroup]
+2026-12-03T13:32:38.0727415Z Collecting pypdf==7.1.1
+2026-12-03T13:32:38.1321383Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T13:32:38.2195125Z Collecting pypdfium2==5.13.0
+2026-12-03T13:32:38.2236309Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T13:32:38.2725657Z Collecting python-docx==1.2.0
+2026-12-03T13:32:38.2766375Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T13:32:38.2926431Z Collecting platformdirs==4.10.0
+2026-12-03T13:32:38.2972904Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T13:32:38.3146461Z Collecting filelock==3.29.0
+2026-12-03T13:32:38.3190064Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T13:32:38.4449493Z Collecting Pillow==13.0.0
+2026-12-03T13:32:38.4490612Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T13:32:38.4616344Z Collecting defusedxml==0.7.1
+2026-12-03T13:32:38.4654073Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T13:32:38.4779099Z Collecting bibtexparser==2.1.0
+2026-12-03T13:32:38.4825054Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T13:32:38.4964910Z Collecting pylatexenc==2.11
+2026-12-03T13:32:38.5009984Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T13:32:38.5179035Z Collecting quickjs-ng==0.18.0.2
+2026-12-03T13:32:38.5223744Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T13:32:38.5414145Z Collecting pytest==9.0.2
+2026-12-03T13:32:38.5459632Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T13:32:38.5594009Z Collecting beautifulsoup4<5,>=4.12
+2026-12-03T13:32:38.5635409Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-03T13:32:38.5934781Z Collecting openpyxl<4,>=3.1
+2026-12-03T13:32:38.5972154Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T13:32:38.6107695Z Collecting packaging<27,>=25
+2026-12-03T13:32:38.6144247Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T13:32:38.6449688Z Collecting huggingface-hub==1.16.1
+2026-12-03T13:32:38.6492137Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-12-03T13:32:38.7483941Z Collecting reportlab==4.4.9
+2026-12-03T13:32:38.7530847Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T13:32:38.7640395Z Collecting pytesseract==0.3.13
+2026-12-03T13:32:38.7688821Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-12-03T13:32:39.1452520Z Collecting rapidfuzz==3.14.6
+2026-12-03T13:32:39.1501651Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-12-03T13:32:39.1645321Z Collecting nltk==3.9.2
+2026-12-03T13:32:39.1685596Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-12-03T13:32:39.2187621Z Collecting zstandard==0.25.0
+2026-12-03T13:32:39.2235124Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-12-03T13:32:39.3538074Z Collecting cryptography==50.0.2
+2026-12-03T13:32:39.3577732Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+2026-12-03T13:32:39.5627038Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-03T13:32:39.5666389Z   Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-03T13:32:39.5811008Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-03T13:32:39.5848521Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T13:32:39.5971216Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T13:32:39.6007382Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T13:32:39.6120806Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T13:32:39.6156250Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T13:32:39.6302472Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T13:32:39.6337773Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T13:32:39.6504065Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1)
+2026-12-03T13:32:39.6540043Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-03T13:32:39.6977244Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1)
+2026-12-03T13:32:39.7019845Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-12-03T13:32:39.7164091Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1)
+2026-12-03T13:32:39.7202268Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T13:32:39.7531790Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1)
+2026-12-03T13:32:39.7568243Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-03T13:32:39.7779020Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1)
+2026-12-03T13:32:39.7817344Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-03T13:32:39.8015586Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1)
+2026-12-03T13:32:39.8051468Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-03T13:32:39.9385115Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-03T13:32:39.9424347Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-03T13:32:39.9616973Z Collecting click (from nltk==3.9.2)
+2026-12-03T13:32:39.9652672Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T13:32:39.9814952Z Collecting joblib (from nltk==3.9.2)
+2026-12-03T13:32:39.9852587Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-03T13:32:40.3633716Z Collecting regex>=2021.8.3 (from nltk==3.9.2)
+2026-12-03T13:32:40.3675474Z   Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-12-03T13:32:40.4471994Z Collecting cffi>=2.0.0 (from cryptography==50.0.2)
+2026-12-03T13:32:40.4511119Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+2026-12-03T13:32:40.4839092Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12)
+2026-12-03T13:32:40.4876191Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-03T13:32:40.4993187Z Collecting et-xmlfile (from openpyxl<4,>=3.1)
+2026-12-03T13:32:40.5030662Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T13:32:40.5198420Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.5234535Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-03T13:32:40.5389174Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.5425936Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T13:32:40.5556390Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.5591948Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-03T13:32:40.5727552Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.5763515Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-03T13:32:40.5870130Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.5906917Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-03T13:32:40.6020093Z Collecting pycparser (from cffi>=2.0.0->cryptography==50.0.2)
+2026-12-03T13:32:40.6056188Z   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+2026-12-03T13:32:40.6940081Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.6978740Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-03T13:32:40.7153472Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.7188709Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T13:32:40.7409939Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.7445746Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-03T13:32:40.7549532Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.7587474Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-03T13:32:40.7817142Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:40.7852959Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-03T13:32:41.3798749Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:41.3839729Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-12-03T13:32:41.3954706Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:41.3992116Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T13:32:41.4314988Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:41.4354102Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-03T13:32:41.4486428Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T13:32:41.4524338Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-03T13:32:41.4701943Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2)
+2026-12-03T13:32:41.4736982Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T13:32:41.4821105Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T13:32:41.5426922Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 148.5 MB/s  0:00:00
+2026-12-03T13:32:41.5464590Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T13:32:41.5534151Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T13:32:41.5909111Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 98.2 MB/s  0:00:00
+2026-12-03T13:32:41.5946639Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T13:32:41.6026004Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T13:32:41.6082965Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T13:32:41.6140790Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T13:32:41.6201450Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T13:32:41.6260096Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T13:32:41.6326698Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T13:32:41.6503523Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 149.1 MB/s  0:00:00
+2026-12-03T13:32:41.6539339Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T13:32:41.6604169Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T13:32:41.6657304Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 138.2 MB/s  0:00:00
+2026-12-03T13:32:41.6709350Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T13:32:41.6872753Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 121.6 MB/s  0:00:00
+2026-12-03T13:32:41.6908902Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-12-03T13:32:41.6968841Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-12-03T13:32:41.7181635Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 152.1 MB/s  0:00:00
+2026-12-03T13:32:41.7219475Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-12-03T13:32:41.7480061Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 52.4 MB/s  0:00:00
+2026-12-03T13:32:41.7518228Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-12-03T13:32:41.7813115Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 194.0 MB/s  0:00:00
+2026-12-03T13:32:41.7852655Z Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T13:32:41.8112780Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 189.7 MB/s  0:00:00
+2026-12-03T13:32:41.8151338Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-03T13:32:41.8212008Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T13:32:41.8274947Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T13:32:41.8344791Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-12-03T13:32:41.8607324Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 163.3 MB/s  0:00:00
+2026-12-03T13:32:41.8647713Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-03T13:32:41.8709720Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T13:32:41.8766767Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T13:32:41.8823399Z Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T13:32:41.9042577Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T13:32:41.9102326Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T13:32:41.9157765Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T13:32:41.9215510Z Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-03T13:32:41.9510662Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 182.7 MB/s  0:00:00
+2026-12-03T13:32:41.9553593Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T13:32:41.9612164Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 249.7 MB/s  0:00:00
+2026-12-03T13:32:41.9652147Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-12-03T13:32:41.9707021Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 151.5 MB/s  0:00:00
+2026-12-03T13:32:41.9746119Z Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (814 kB)
+2026-12-03T13:32:41.9799342Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 814.3/814.3 kB 163.3 MB/s  0:00:00
+2026-12-03T13:32:41.9837271Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-03T13:32:41.9893754Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T13:32:41.9950533Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T13:32:42.0007378Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T13:32:42.0060651Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T13:32:42.0131164Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-12-03T13:32:42.0271192Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 164.5 MB/s  0:00:00
+2026-12-03T13:32:42.0309888Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T13:32:42.0366833Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T13:32:42.0428824Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T13:32:42.0636223Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T13:32:42.0689950Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T13:32:42.0744246Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T13:32:42.0798805Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T13:32:42.0855215Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T13:32:42.0912948Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T13:32:42.0967797Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T13:32:42.1027114Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-03T13:32:42.1088201Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-03T13:32:42.1144420Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T13:32:42.1201323Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-03T13:32:42.1264744Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-03T13:32:42.1319408Z Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T13:32:42.6504675Z Installing collected packages: pylatexenc, zstandard, typing_extensions, tqdm, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, cffi, beautifulsoup4, anyio, rich, pydantic, nltk, httpx, cryptography, typer, huggingface-hub
+2026-12-03T13:32:47.9221402Z 
+2026-12-03T13:32:47.9247486Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 cryptography-50.0.2 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.2 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.4 tqdm-4.70.1 typer-0.29.3 typing-inspection-0.4.5 typing_extensions-4.16.0 zstandard-0.25.0
+2026-12-03T13:32:48.3061770Z No broken requirements found.
+2026-12-03T13:32:48.5165195Z ##[group]Run set -euo pipefail
+2026-12-03T13:32:48.5165685Z [36;1mset -euo pipefail[0m
+2026-12-03T13:32:48.5166555Z [36;1mgit ls-tree HEAD -- src/carr_library/assistant/translation_local.py src/carr_library/assistant/translation_literals.py src/carr_library/assistant/translation_state.py > res09-receiver-results/module-blobs.txt[0m
+2026-12-03T13:32:48.5167417Z [36;1mpython scripts/ci_check.py --jobs 2 \[0m
+2026-12-03T13:32:48.5167892Z [36;1m  tests/assistant/test_res09_inventory_case_boundaries.py \[0m
+2026-12-03T13:32:48.5168385Z [36;1m  tests/assistant/test_res09_literal_reconciliation.py \[0m
+2026-12-03T13:32:48.5168916Z [36;1m  tests/assistant/test_res09_local_detection_receipts.py \[0m
+2026-12-03T13:32:48.5169470Z [36;1m  tests/assistant/test_res09_inline_literals.py \[0m
+2026-12-03T13:32:48.5169962Z [36;1m  tests/assistant/test_translation_markdown_boundaries.py \[0m
+2026-12-03T13:32:48.5170440Z [36;1m  tests/assistant/test_res09_section_receipts.py \[0m
+2026-12-03T13:32:48.5171017Z [36;1m  tests/assistant/test_translation_local_wire.py \[0m
+2026-12-03T13:32:48.5171437Z [36;1m  tests/assistant/test_translation.py \[0m
+2026-12-03T13:32:48.5172065Z [36;1m  tests/assistant/test_translation_structure.py \[0m
+2026-12-03T13:32:48.5172520Z [36;1m  tests/assistant/test_res09_resume_admission.py \[0m
+2026-12-03T13:32:48.5172960Z [36;1m  2>&1 | tee res09-receiver-results/strict-source.txt[0m
+2026-12-03T13:32:48.5202102Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T13:32:48.5202513Z env:
+2026-12-03T13:32:48.5202901Z   PYTHONUTF8: 1
+2026-12-03T13:32:48.5203227Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:32:48.5203624Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T13:32:48.5203984Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:32:48.5204298Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:32:48.5204801Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T13:32:48.5205122Z   DO_NOT_TRACK: 1
+2026-12-03T13:32:48.5205582Z   QUALIFICATION_SHA: 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:48.5206069Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:48.5206571Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T13:32:48.5207079Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:48.5207527Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:48.5207985Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:48.5208476Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T13:32:48.5208913Z ##[endgroup]
+2026-12-03T13:32:48.6706111Z RUN: required suite: tests/assistant/test_res09_inventory_case_boundaries.py
+2026-12-03T13:32:48.6708480Z RUN: required suite: tests/assistant/test_res09_literal_reconciliation.py
+2026-12-03T13:32:49.5241785Z ============================= test session starts ==============================
+2026-12-03T13:32:49.5242938Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:49.5244000Z cachedir: .pytest_cache
+2026-12-03T13:32:49.5244694Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:49.5245302Z configfile: pyproject.toml
+2026-12-03T13:32:49.5245707Z collecting ... collected 26 items
+2026-12-03T13:32:49.5245939Z 
+2026-12-03T13:32:49.5246536Z tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[False-en-EN] PASSED [  3%]
+2026-12-03T13:32:49.5247634Z tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[False-uk-UK] PASSED [  7%]
+2026-12-03T13:32:49.5248895Z tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[False-en-US-EN-us] PASSED [ 11%]
+2026-12-03T13:32:49.5250057Z tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[False-zh-Hant-TW-ZH-hant-tw] PASSED [ 15%]
+2026-12-03T13:32:49.5251177Z tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[True-en-EN] PASSED [ 19%]
+2026-12-03T13:32:49.5252224Z tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[True-uk-UK] PASSED [ 23%]
+2026-12-03T13:32:49.5253025Z tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[True-en-US-EN-us] PASSED [ 26%]
+2026-12-03T13:32:49.5253832Z tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[True-zh-Hant-TW-ZH-hant-tw] PASSED [ 30%]
+2026-12-03T13:32:49.5254655Z tests/assistant/test_res09_inventory_case_boundaries.py::test_case_aliases_cannot_create_a_direction[en-EN] PASSED [ 34%]
+2026-12-03T13:32:49.5255468Z tests/assistant/test_res09_inventory_case_boundaries.py::test_case_aliases_cannot_create_a_direction[EN-en] PASSED [ 38%]
+2026-12-03T13:32:49.5256543Z tests/assistant/test_res09_inventory_case_boundaries.py::test_case_aliases_cannot_create_a_direction[auto-en] PASSED [ 42%]
+2026-12-03T13:32:49.5257642Z tests/assistant/test_res09_inventory_case_boundaries.py::test_case_aliases_cannot_create_a_direction[auto-EN] PASSED [ 46%]
+2026-12-03T13:32:49.5258841Z tests/assistant/test_res09_inventory_case_boundaries.py::test_case_duplicate_targets_rejected_before_target_resolution[targets0] PASSED [ 50%]
+2026-12-03T13:32:49.5260209Z tests/assistant/test_res09_inventory_case_boundaries.py::test_case_duplicate_targets_rejected_before_target_resolution[targets1] PASSED [ 53%]
+2026-12-03T13:32:49.5262134Z tests/assistant/test_res09_inventory_case_boundaries.py::test_deep_malformed_json_is_protocol_error[translation.languages] PASSED [ 57%]
+2026-12-03T13:32:49.5263517Z tests/assistant/test_res09_inventory_case_boundaries.py::test_deep_malformed_json_is_protocol_error[translation.text] PASSED [ 61%]
+2026-12-03T13:32:49.5265000Z tests/assistant/test_res09_inventory_case_boundaries.py::test_unique_mixed_case_and_distinct_subtags_preserved[uk-en-US] PASSED [ 65%]
+2026-12-03T13:32:49.5266593Z tests/assistant/test_res09_inventory_case_boundaries.py::test_unique_mixed_case_and_distinct_subtags_preserved[en-US-uk] PASSED [ 69%]
+2026-12-03T13:32:49.5267992Z tests/assistant/test_res09_inventory_case_boundaries.py::test_unique_mixed_case_and_distinct_subtags_preserved[zh-Hant-zh-Hans] PASSED [ 73%]
+2026-12-03T13:32:49.5269386Z tests/assistant/test_res09_inventory_case_boundaries.py::test_no_silent_rewriting_of_exact_wire_tags[UK-en-US] PASSED [ 76%]
+2026-12-03T13:32:49.5270676Z tests/assistant/test_res09_inventory_case_boundaries.py::test_no_silent_rewriting_of_exact_wire_tags[uk-en-us] PASSED [ 80%]
+2026-12-03T13:32:49.5272176Z tests/assistant/test_res09_inventory_case_boundaries.py::test_no_silent_rewriting_of_exact_wire_tags[auto-en-us] PASSED [ 84%]
+2026-12-03T13:32:49.5273384Z tests/assistant/test_res09_inventory_case_boundaries.py::test_nested_brackets_inside_text_are_not_json_nesting PASSED [ 88%]
+2026-12-03T13:32:49.5274656Z tests/assistant/test_res09_inventory_case_boundaries.py::test_auto_detected_tag_must_match_exact_inventory PASSED [ 92%]
+2026-12-03T13:32:49.5275861Z tests/assistant/test_res09_inventory_case_boundaries.py::test_decoder_recursion_error_mapped_to_protocol_failure[translation.languages] PASSED [ 96%]
+2026-12-03T13:32:49.5277223Z tests/assistant/test_res09_inventory_case_boundaries.py::test_decoder_recursion_error_mapped_to_protocol_failure[translation.text] PASSED [100%]
+2026-12-03T13:32:49.5278006Z 
+2026-12-03T13:32:49.5278414Z ------------- generated xml file: /tmp/carr-ci-zmtm0gms/junit.xml --------------
+2026-12-03T13:32:49.5279186Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:49.5280304Z 0.02s call     tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[False-en-EN]
+2026-12-03T13:32:49.5281698Z 0.00s setup    tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[False-en-EN]
+2026-12-03T13:32:49.5283222Z 0.00s setup    tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[False-uk-UK]
+2026-12-03T13:32:49.5284643Z 0.00s setup    tests/assistant/test_res09_inventory_case_boundaries.py::test_catalog_rejects_case_aliases[False-en-US-EN-us]
+2026-12-03T13:32:49.5286014Z 0.00s call     tests/assistant/test_res09_inventory_case_boundaries.py::test_deep_malformed_json_is_protocol_error[translation.languages]
+2026-12-03T13:32:49.5287056Z ============================== 26 passed in 0.36s ==============================
+2026-12-03T13:32:49.5288174Z PASS: tests/assistant/test_res09_inventory_case_boundaries.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.85
+2026-12-03T13:32:49.5289319Z RUN: required suite: tests/assistant/test_res09_local_detection_receipts.py
+2026-12-03T13:32:49.5930446Z ============================= test session starts ==============================
+2026-12-03T13:32:49.5931917Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:49.5933281Z cachedir: .pytest_cache
+2026-12-03T13:32:49.5934200Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:49.5935109Z configfile: pyproject.toml
+2026-12-03T13:32:49.5935854Z collecting ... collected 129 items
+2026-12-03T13:32:49.5936373Z 
+2026-12-03T13:32:49.5937713Z tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[The value A_B-09 is a label, not a password.] PASSED [  0%]
+2026-12-03T13:32:49.5940003Z tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f A_B-09 \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e, \u0430 \u043d\u0435 \u043f\u0430\u0440\u043e\u043b\u0435\u043c.] PASSED [  1%]
+2026-12-03T13:32:49.5942239Z tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[Read (A_B-09).] PASSED [  2%]
+2026-12-03T13:32:49.5944390Z tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xabA_B-09\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.] PASSED [  3%]
+2026-12-03T13:32:49.5946091Z tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[A_B-09: label] PASSED [  3%]
+2026-12-03T13:32:49.5947318Z tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[Read A_B-09.] PASSED [  4%]
+2026-12-03T13:32:49.5948375Z tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[A_B-09] PASSED [  5%]
+2026-12-03T13:32:49.5949695Z tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[Before\xa0A_B-09\tbetween.] PASSED [  6%]
+2026-12-03T13:32:49.5950909Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read ordinary_words-09 today.] PASSED [  6%]
+2026-12-03T13:32:49.5952495Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B today.] PASSED [  7%]
+2026-12-03T13:32:49.5954038Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read QX-1 today.] PASSED [  8%]
+2026-12-03T13:32:49.5955043Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09.txt today.] PASSED [  9%]
+2026-12-03T13:32:49.5956187Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read /folder/A_B-09 today.] PASSED [ 10%]
+2026-12-03T13:32:49.5957395Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read https://example.invalid/A_B-09 today.] PASSED [ 10%]
+2026-12-03T13:32:49.5958819Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09@example.invalid.] PASSED [ 11%]
+2026-12-03T13:32:49.5960130Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09_more today.] PASSED [ 12%]
+2026-12-03T13:32:49.5961329Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09-10 today.] PASSED [ 13%]
+2026-12-03T13:32:49.5963167Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read \u0410A_B-09 today.] PASSED [ 13%]
+2026-12-03T13:32:49.5964365Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09\u044f today.] PASSED [ 14%]
+2026-12-03T13:32:49.5965556Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read a_b-09 today.] PASSED [ 15%]
+2026-12-03T13:32:49.5966809Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read A_B-09://example.invalid today.] PASSED [ 16%]
+2026-12-03T13:32:49.5968053Z tests/assistant/test_res09_literal_reconciliation.py::test_narrow_scope[Read foo.A_B-09 today.] PASSED [ 17%]
+2026-12-03T13:32:49.5969223Z tests/assistant/test_res09_literal_reconciliation.py::test_explicit_code_and_identifier PASSED [ 17%]
+2026-12-03T13:32:49.5970287Z tests/assistant/test_res09_literal_reconciliation.py::test_adjacent_identifiers PASSED [ 18%]
+2026-12-03T13:32:49.5971680Z tests/assistant/test_res09_literal_reconciliation.py::test_cancelled_before_plain_scan PASSED [ 19%]
+2026-12-03T13:32:49.5972802Z tests/assistant/test_res09_literal_reconciliation.py::test_cancelled_after_scan_without_matches PASSED [ 20%]
+2026-12-03T13:32:49.5973857Z tests/assistant/test_res09_literal_reconciliation.py::test_identifier_limit PASSED [ 20%]
+2026-12-03T13:32:49.5975667Z tests/assistant/test_res09_literal_reconciliation.py::test_explicit_code_does_not_consume_identifier_limit PASSED [ 21%]
+2026-12-03T13:32:49.5976946Z tests/assistant/test_res09_literal_reconciliation.py::test_retained_shared_index[True-expected0] PASSED [ 22%]
+2026-12-03T13:32:49.5978234Z tests/assistant/test_res09_literal_reconciliation.py::test_retained_shared_index[False-expected1] PASSED [ 23%]
+2026-12-03T13:32:49.5979571Z tests/assistant/test_res09_literal_reconciliation.py::test_generated_mixed_paragraphs_preserve_exact_source PASSED [ 24%]
+2026-12-03T13:32:49.5980854Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\n] PASSED [ 24%]
+2026-12-03T13:32:49.5982499Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\r] PASSED [ 25%]
+2026-12-03T13:32:49.5983599Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\r\n] PASSED [ 26%]
+2026-12-03T13:32:49.5984787Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x0b] PASSED [ 27%]
+2026-12-03T13:32:49.5985938Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x0c] PASSED [ 27%]
+2026-12-03T13:32:49.5987142Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x1c] PASSED [ 28%]
+2026-12-03T13:32:49.5988371Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x1d] PASSED [ 29%]
+2026-12-03T13:32:49.5989560Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x1e] PASSED [ 30%]
+2026-12-03T13:32:49.5990811Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\x85] PASSED [ 31%]
+2026-12-03T13:32:49.5992220Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\u2028] PASSED [ 31%]
+2026-12-03T13:32:49.5993439Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[True-\u2029] PASSED [ 32%]
+2026-12-03T13:32:49.5994714Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\n] PASSED [ 33%]
+2026-12-03T13:32:49.5995924Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\r] PASSED [ 34%]
+2026-12-03T13:32:49.5997172Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\r\n] PASSED [ 34%]
+2026-12-03T13:32:49.5998409Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x0b] PASSED [ 35%]
+2026-12-03T13:32:49.5999576Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x0c] PASSED [ 36%]
+2026-12-03T13:32:49.6001090Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x1c] PASSED [ 37%]
+2026-12-03T13:32:49.6002572Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x1d] PASSED [ 37%]
+2026-12-03T13:32:49.6003761Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x1e] PASSED [ 38%]
+2026-12-03T13:32:49.6004959Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\x85] PASSED [ 39%]
+2026-12-03T13:32:49.6006191Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\u2028] PASSED [ 40%]
+2026-12-03T13:32:49.6007529Z tests/assistant/test_res09_literal_reconciliation.py::test_all_splitlines_boundaries[False-\u2029] PASSED [ 41%]
+2026-12-03T13:32:49.6008760Z tests/assistant/test_res09_literal_reconciliation.py::test_non_line_break_keeps_same_line_links[ ] PASSED [ 41%]
+2026-12-03T13:32:49.6010048Z tests/assistant/test_res09_literal_reconciliation.py::test_non_line_break_keeps_same_line_links[\t] PASSED [ 42%]
+2026-12-03T13:32:49.6011296Z tests/assistant/test_res09_literal_reconciliation.py::test_non_line_break_keeps_same_line_links[\xa0] PASSED [ 43%]
+2026-12-03T13:32:49.6012596Z tests/assistant/test_res09_literal_reconciliation.py::test_non_line_break_keeps_same_line_links[\u200b] PASSED [ 44%]
+2026-12-03T13:32:49.6013642Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}-QX-17] PASSED [ 44%]
+2026-12-03T13:32:49.6014797Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}-AB-00] PASSED [ 45%]
+2026-12-03T13:32:49.6016061Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}-ABCDEF-123456789012] PASSED [ 46%]
+2026-12-03T13:32:49.6017257Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}-XYZ-123] PASSED [ 47%]
+2026-12-03T13:32:49.6018866Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[The key {} identifies the record; do not change it.-QX-17] PASSED [ 48%]
+2026-12-03T13:32:49.6020521Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[The key {} identifies the record; do not change it.-AB-00] PASSED [ 48%]
+2026-12-03T13:32:49.6022333Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[The key {} identifies the record; do not change it.-ABCDEF-123456789012] PASSED [ 49%]
+2026-12-03T13:32:49.6023917Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[The key {} identifies the record; do not change it.-XYZ-123] PASSED [ 50%]
+2026-12-03T13:32:49.6026309Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041a\u043b\u044e\u0447 {} \u0456\u0434\u0435\u043d\u0442\u0438\u0444\u0456\u043a\u0443\u0454 \u0437\u0430\u043f\u0438\u0441; \u043d\u0435 \u0437\u043c\u0456\u043d\u044e\u0439\u0442\u0435 \u0439\u043e\u0433\u043e.-QX-17] PASSED [ 51%]
+2026-12-03T13:32:49.6029183Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041a\u043b\u044e\u0447 {} \u0456\u0434\u0435\u043d\u0442\u0438\u0444\u0456\u043a\u0443\u0454 \u0437\u0430\u043f\u0438\u0441; \u043d\u0435 \u0437\u043c\u0456\u043d\u044e\u0439\u0442\u0435 \u0439\u043e\u0433\u043e.-AB-00] PASSED [ 51%]
+2026-12-03T13:32:49.6032370Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041a\u043b\u044e\u0447 {} \u0456\u0434\u0435\u043d\u0442\u0438\u0444\u0456\u043a\u0443\u0454 \u0437\u0430\u043f\u0438\u0441; \u043d\u0435 \u0437\u043c\u0456\u043d\u044e\u0439\u0442\u0435 \u0439\u043e\u0433\u043e.-ABCDEF-123456789012] PASSED [ 52%]
+2026-12-03T13:32:49.6035645Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041a\u043b\u044e\u0447 {} \u0456\u0434\u0435\u043d\u0442\u0438\u0444\u0456\u043a\u0443\u0454 \u0437\u0430\u043f\u0438\u0441; \u043d\u0435 \u0437\u043c\u0456\u043d\u044e\u0439\u0442\u0435 \u0439\u043e\u0433\u043e.-XYZ-123] PASSED [ 53%]
+2026-12-03T13:32:49.6037826Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read ({}).-QX-17] PASSED [ 54%]
+2026-12-03T13:32:49.6039142Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read ({}).-AB-00] PASSED [ 55%]
+2026-12-03T13:32:49.6040492Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read ({}).-ABCDEF-123456789012] PASSED [ 55%]
+2026-12-03T13:32:49.6042111Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read ({}).-XYZ-123] PASSED [ 56%]
+2026-12-03T13:32:49.6044064Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xab{}\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.-QX-17] PASSED [ 57%]
+2026-12-03T13:32:49.6046311Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xab{}\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.-AB-00] PASSED [ 58%]
+2026-12-03T13:32:49.6048563Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xab{}\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.-ABCDEF-123456789012] PASSED [ 58%]
+2026-12-03T13:32:49.6050796Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xab{}\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.-XYZ-123] PASSED [ 59%]
+2026-12-03T13:32:49.6052909Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}: label-QX-17] PASSED [ 60%]
+2026-12-03T13:32:49.6054210Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}: label-AB-00] PASSED [ 61%]
+2026-12-03T13:32:49.6055831Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}: label-ABCDEF-123456789012] PASSED [ 62%]
+2026-12-03T13:32:49.6057244Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[{}: label-XYZ-123] PASSED [ 62%]
+2026-12-03T13:32:49.6058629Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Before\xa0{}\tbetween.-QX-17] PASSED [ 63%]
+2026-12-03T13:32:49.6060056Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Before\xa0{}\tbetween.-AB-00] PASSED [ 64%]
+2026-12-03T13:32:49.6061697Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Before\xa0{}\tbetween.-ABCDEF-123456789012] PASSED [ 65%]
+2026-12-03T13:32:49.6063192Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Before\xa0{}\tbetween.-XYZ-123] PASSED [ 65%]
+2026-12-03T13:32:49.6064560Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}.-QX-17] PASSED [ 66%]
+2026-12-03T13:32:49.6065844Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}.-AB-00] PASSED [ 67%]
+2026-12-03T13:32:49.6067196Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}.-ABCDEF-123456789012] PASSED [ 68%]
+2026-12-03T13:32:49.6068557Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}.-XYZ-123] PASSED [ 68%]
+2026-12-03T13:32:49.6069936Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read [{}], then continue.-QX-17] PASSED [ 69%]
+2026-12-03T13:32:49.6071367Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read [{}], then continue.-AB-00] PASSED [ 70%]
+2026-12-03T13:32:49.6072978Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read [{}], then continue.-ABCDEF-123456789012] PASSED [ 71%]
+2026-12-03T13:32:49.6075059Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read [{}], then continue.-XYZ-123] PASSED [ 72%]
+2026-12-03T13:32:49.6076472Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}! Continue.-QX-17] PASSED [ 72%]
+2026-12-03T13:32:49.6077907Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}! Continue.-AB-00] PASSED [ 73%]
+2026-12-03T13:32:49.6079379Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}! Continue.-ABCDEF-123456789012] PASSED [ 74%]
+2026-12-03T13:32:49.6080767Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}! Continue.-XYZ-123] PASSED [ 75%]
+2026-12-03T13:32:49.6082892Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}? Continue.-QX-17] PASSED [ 75%]
+2026-12-03T13:32:49.6084305Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}? Continue.-AB-00] PASSED [ 76%]
+2026-12-03T13:32:49.6085821Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}? Continue.-ABCDEF-123456789012] PASSED [ 77%]
+2026-12-03T13:32:49.6087276Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}? Continue.-XYZ-123] PASSED [ 78%]
+2026-12-03T13:32:49.6088599Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}\r\nnow.-QX-17] PASSED [ 79%]
+2026-12-03T13:32:49.6089968Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}\r\nnow.-AB-00] PASSED [ 79%]
+2026-12-03T13:32:49.6091365Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}\r\nnow.-ABCDEF-123456789012] PASSED [ 80%]
+2026-12-03T13:32:49.6093135Z tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[Read {}\r\nnow.-XYZ-123] PASSED [ 81%]
+2026-12-03T13:32:49.6094576Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-1] PASSED [ 82%]
+2026-12-03T13:32:49.6095796Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[A-17] PASSED [ 82%]
+2026-12-03T13:32:49.6097107Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[ABCDEFG-17] PASSED [ 83%]
+2026-12-03T13:32:49.6098430Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-1234567890123] PASSED [ 84%]
+2026-12-03T13:32:49.6099727Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[Qx-17] PASSED [ 85%]
+2026-12-03T13:32:49.6101063Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[qx-17] PASSED [ 86%]
+2026-12-03T13:32:49.6102564Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[ordinary-17] PASSED [ 86%]
+2026-12-03T13:32:49.6103898Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[CHAPTER-1] PASSED [ 87%]
+2026-12-03T13:32:49.6105189Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17.txt] PASSED [ 88%]
+2026-12-03T13:32:49.6106449Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[/folder/QX-17] PASSED [ 89%]
+2026-12-03T13:32:49.6108019Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[https://example.invalid/QX-17] PASSED [ 89%]
+2026-12-03T13:32:49.6109549Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17@example.invalid] PASSED [ 90%]
+2026-12-03T13:32:49.6110888Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17_more] PASSED [ 91%]
+2026-12-03T13:32:49.6112560Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17-10] PASSED [ 92%]
+2026-12-03T13:32:49.6113866Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[\u0410QX-17] PASSED [ 93%]
+2026-12-03T13:32:49.6115269Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17\u044f] PASSED [ 93%]
+2026-12-03T13:32:49.6116674Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17://example.invalid] PASSED [ 94%]
+2026-12-03T13:32:49.6118172Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[foo.QX-17] PASSED [ 95%]
+2026-12-03T13:32:49.6119488Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17/other] PASSED [ 96%]
+2026-12-03T13:32:49.6120793Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17\\file] PASSED [ 96%]
+2026-12-03T13:32:49.6122274Z tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-17\u0301] PASSED [ 97%]
+2026-12-03T13:32:49.6123390Z tests/assistant/test_res09_literal_reconciliation.py::test_shared_limit PASSED [ 98%]
+2026-12-03T13:32:49.6124443Z tests/assistant/test_res09_literal_reconciliation.py::test_code_span_and_mixed_ids_share_existing_mask PASSED [ 99%]
+2026-12-03T13:32:49.6125702Z tests/assistant/test_res09_literal_reconciliation.py::test_already_protected_code_not_counted_twice PASSED [100%]
+2026-12-03T13:32:49.6126378Z 
+2026-12-03T13:32:49.6126758Z ------------- generated xml file: /tmp/carr-ci-ltpjjh5z/junit.xml --------------
+2026-12-03T13:32:49.6127581Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:49.6128567Z 0.01s call     tests/assistant/test_res09_literal_reconciliation.py::test_generated_mixed_paragraphs_preserve_exact_source
+2026-12-03T13:32:49.6130131Z 0.00s setup    tests/assistant/test_res09_literal_reconciliation.py::test_does_not_expand_to_unreviewed_scope[QX-1234567890123]
+2026-12-03T13:32:49.6131681Z 0.00s setup    tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[The value A_B-09 is a label, not a password.]
+2026-12-03T13:32:49.6133533Z 0.00s setup    tests/assistant/test_res09_literal_reconciliation.py::test_short_code_is_exact_literal[\u041f\u043e\u0437\u043d\u0430\u0447\u043a\u0430 \xab{}\xbb \u0437\u0430\u043b\u0438\u0448\u0438\u043b\u0430\u0441\u044f.-XYZ-123]
+2026-12-03T13:32:49.6135403Z 0.00s call     tests/assistant/test_res09_literal_reconciliation.py::test_exact_identifier[The value A_B-09 is a label, not a password.]
+2026-12-03T13:32:49.6136422Z ============================= 129 passed in 0.43s ==============================
+2026-12-03T13:32:49.6137495Z PASS: tests/assistant/test_res09_literal_reconciliation.py: junit_passed=129, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.92
+2026-12-03T13:32:49.6138681Z RUN: required suite: tests/assistant/test_res09_inline_literals.py
+2026-12-03T13:32:50.0090012Z ============================= test session starts ==============================
+2026-12-03T13:32:50.0092011Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:50.0093256Z cachedir: .pytest_cache
+2026-12-03T13:32:50.0094158Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:50.0095061Z configfile: pyproject.toml
+2026-12-03T13:32:50.0095660Z collecting ... collected 21 items
+2026-12-03T13:32:50.0095999Z 
+2026-12-03T13:32:50.0096814Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-None-False] PASSED [  4%]
+2026-12-03T13:32:50.0098116Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[en-uk-en-False] PASSED [  9%]
+2026-12-03T13:32:50.0099381Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[uk-en-uk-False] PASSED [ 14%]
+2026-12-03T13:32:50.0101065Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-uk-False] PASSED [ 19%]
+2026-12-03T13:32:50.0102549Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-en-en-False] PASSED [ 23%]
+2026-12-03T13:32:50.0103852Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-UK-False] PASSED [ 28%]
+2026-12-03T13:32:50.0105200Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-en-EN-False] PASSED [ 33%]
+2026-12-03T13:32:50.0106428Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-EN-en-False] PASSED [ 38%]
+2026-12-03T13:32:50.0107956Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-zh-Hant-ZH-hant-False] PASSED [ 42%]
+2026-12-03T13:32:50.0109434Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-zh-Hant-zh-Hans-True] PASSED [ 47%]
+2026-12-03T13:32:50.0110798Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-en-UK-True] PASSED [ 52%]
+2026-12-03T13:32:50.0112362Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-auto-False] PASSED [ 57%]
+2026-12-03T13:32:50.0113776Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-AUTO-False] PASSED [ 61%]
+2026-12-03T13:32:50.0115199Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-Auto-False] PASSED [ 66%]
+2026-12-03T13:32:50.0116496Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-../en-False] PASSED [ 71%]
+2026-12-03T13:32:50.0117824Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-True-False] PASSED [ 76%]
+2026-12-03T13:32:50.0119407Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-en-True] PASSED [ 80%]
+2026-12-03T13:32:50.0120730Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-en-uk-True] PASSED [ 85%]
+2026-12-03T13:32:50.0122253Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-zh-Hant-True] PASSED [ 90%]
+2026-12-03T13:32:50.0123560Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[en-uk-None-True] PASSED [ 95%]
+2026-12-03T13:32:50.0125182Z tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[uk-en-None-True] PASSED [100%]
+2026-12-03T13:32:50.0125926Z 
+2026-12-03T13:32:50.0126286Z ------------- generated xml file: /tmp/carr-ci-ocyl7sp5/junit.xml --------------
+2026-12-03T13:32:50.0127091Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:50.0128216Z 0.00s call     tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-None-False]
+2026-12-03T13:32:50.0129486Z 0.00s setup    tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-None-False]
+2026-12-03T13:32:50.0130790Z 0.00s call     tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[en-uk-en-False]
+2026-12-03T13:32:50.0132231Z 0.00s call     tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[auto-uk-uk-False]
+2026-12-03T13:32:50.0133567Z 0.00s call     tests/assistant/test_res09_local_detection_receipts.py::test_saved_local_detection_receipt[uk-en-None-True]
+2026-12-03T13:32:50.0134639Z ============================== 21 passed in 0.20s ==============================
+2026-12-03T13:32:50.0135690Z PASS: tests/assistant/test_res09_local_detection_receipts.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.48
+2026-12-03T13:32:50.0137474Z RUN: required suite: tests/assistant/test_translation_markdown_boundaries.py
+2026-12-03T13:32:50.0463368Z ============================= test session starts ==============================
+2026-12-03T13:32:50.0464505Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:50.0465252Z cachedir: .pytest_cache
+2026-12-03T13:32:50.0465706Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:50.0466476Z configfile: pyproject.toml
+2026-12-03T13:32:50.0467050Z collecting ... collected 30 items
+2026-12-03T13:32:50.0467344Z 
+2026-12-03T13:32:50.0467771Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Use `A_B-09` now.-protected0] PASSED [  3%]
+2026-12-03T13:32:50.0468780Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f `A_B-09` \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e.-protected1] PASSED [  6%]
+2026-12-03T13:32:50.0469819Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Read ``a`b`` now.-protected2] PASSED [ 10%]
+2026-12-03T13:32:50.0470621Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Read `a` and `b`.-protected3] PASSED [ 13%]
+2026-12-03T13:32:50.0471359Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Read `a` \t `b` now.-protected4] PASSED [ 16%]
+2026-12-03T13:32:50.0472565Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a\r\nb` after.-protected5] PASSED [ 20%]
+2026-12-03T13:32:50.0473305Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a\\` after.-protected6] PASSED [ 23%]
+2026-12-03T13:32:50.0474020Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a`\xa0after.-protected7] PASSED [ 26%]
+2026-12-03T13:32:50.0474761Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a`!\n-protected8] PASSED [ 30%]
+2026-12-03T13:32:50.0476035Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before ``a`b`c`` after.-protected9] PASSED [ 33%]
+2026-12-03T13:32:50.0477030Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a``b` after.-protected10] PASSED [ 36%]
+2026-12-03T13:32:50.0478078Z tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Before `a` / `b` after.-protected11] PASSED [ 40%]
+2026-12-03T13:32:50.0479129Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[plain text] PASSED [ 43%]
+2026-12-03T13:32:50.0480290Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read `unfinished] PASSED [ 46%]
+2026-12-03T13:32:50.0481385Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read ``x`] PASSED [ 50%]
+2026-12-03T13:32:50.0482560Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read \\`x`] PASSED [ 53%]
+2026-12-03T13:32:50.0483385Z tests/assistant/test_res09_inline_literals.py::test_unmatched_and_escaped_are_not_silently_removed[Read `x``] PASSED [ 56%]
+2026-12-03T13:32:50.0484190Z tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Use `A_B-09` now.] PASSED [ 60%]
+2026-12-03T13:32:50.0485274Z tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f `A_B-09` \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e.] PASSED [ 63%]
+2026-12-03T13:32:50.0486382Z tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Use ``a`b`` now.] PASSED [ 66%]
+2026-12-03T13:32:50.0487268Z tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Before `a` and `b` after.] PASSED [ 70%]
+2026-12-03T13:32:50.0488038Z tests/assistant/test_res09_inline_literals.py::test_plain_text_profile_unchanged PASSED [ 73%]
+2026-12-03T13:32:50.0488865Z tests/assistant/test_res09_inline_literals.py::test_fenced_code_not_reclassified PASSED [ 76%]
+2026-12-03T13:32:50.0489600Z tests/assistant/test_res09_inline_literals.py::test_only_code_is_not_a_translation_operation PASSED [ 80%]
+2026-12-03T13:32:50.0490277Z tests/assistant/test_res09_inline_literals.py::test_cancellation_inside_scanner PASSED [ 83%]
+2026-12-03T13:32:50.0490886Z tests/assistant/test_res09_inline_literals.py::test_bounded_run_inventory PASSED [ 86%]
+2026-12-03T13:32:50.0491821Z tests/assistant/test_res09_inline_literals.py::test_long_literal_is_never_transmitted_even_across_chunks PASSED [ 90%]
+2026-12-03T13:32:50.0492601Z tests/assistant/test_res09_inline_literals.py::test_existing_saved_structure_keeps_its_operation_numbering PASSED [ 93%]
+2026-12-03T13:32:50.0493429Z tests/assistant/test_res09_inline_literals.py::test_new_capture_keeps_source_identity_and_separate_derivative PASSED [ 96%]
+2026-12-03T13:32:50.0494193Z tests/assistant/test_res09_inline_literals.py::test_inline_capture_does_not_change_heading_contract PASSED [100%]
+2026-12-03T13:32:50.0494628Z 
+2026-12-03T13:32:50.0494851Z ------------- generated xml file: /tmp/carr-ci-km56yxhy/junit.xml --------------
+2026-12-03T13:32:50.0495387Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:50.0496062Z 0.03s call     tests/assistant/test_res09_inline_literals.py::test_existing_structure_routes_only_prose_to_engine[Use `A_B-09` now.]
+2026-12-03T13:32:50.0496821Z 0.00s call     tests/assistant/test_res09_inline_literals.py::test_cancellation_inside_scanner
+2026-12-03T13:32:50.0497500Z 0.00s call     tests/assistant/test_res09_inline_literals.py::test_long_literal_is_never_transmitted_even_across_chunks
+2026-12-03T13:32:50.0498206Z 0.00s setup    tests/assistant/test_res09_inline_literals.py::test_exact_ranges[Use `A_B-09` now.-protected0]
+2026-12-03T13:32:50.0499171Z 0.00s setup    tests/assistant/test_res09_inline_literals.py::test_exact_ranges[\u0417\u043d\u0430\u0447\u0435\u043d\u043d\u044f `A_B-09` \u0454 \u043f\u043e\u0437\u043d\u0430\u0447\u043a\u043e\u044e.-protected1]
+2026-12-03T13:32:50.0500079Z ============================== 30 passed in 0.18s ==============================
+2026-12-03T13:32:50.0500813Z PASS: tests/assistant/test_res09_inline_literals.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+2026-12-03T13:32:50.0501474Z RUN: required suite: tests/assistant/test_res09_section_receipts.py
+2026-12-03T13:32:50.4776630Z ============================= test session starts ==============================
+2026-12-03T13:32:50.4778152Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:50.4779363Z cachedir: .pytest_cache
+2026-12-03T13:32:50.4780383Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:50.4781349Z configfile: pyproject.toml
+2026-12-03T13:32:50.4782266Z collecting ... collected 49 items
+2026-12-03T13:32:50.4782765Z 
+2026-12-03T13:32:50.4783612Z tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\xa0] PASSED [  2%]
+2026-12-03T13:32:50.4785058Z tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\u2003] PASSED [  4%]
+2026-12-03T13:32:50.4786618Z tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\x0b] PASSED [  6%]
+2026-12-03T13:32:50.4788106Z tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\x0c] PASSED [  8%]
+2026-12-03T13:32:50.4789624Z tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\u2028] PASSED [ 10%]
+2026-12-03T13:32:50.4791467Z tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\u2029] PASSED [ 12%]
+2026-12-03T13:32:50.4794244Z tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\x85] PASSED [ 14%]
+2026-12-03T13:32:50.4796138Z tests/assistant/test_translation_markdown_boundaries.py::test_real_fence[\r] PASSED [ 16%]
+2026-12-03T13:32:50.4797467Z tests/assistant/test_translation_markdown_boundaries.py::test_real_fence[\n] PASSED [ 18%]
+2026-12-03T13:32:50.4798646Z tests/assistant/test_translation_markdown_boundaries.py::test_real_fence[\r\n] PASSED [ 20%]
+2026-12-03T13:32:50.4799737Z tests/assistant/test_translation_markdown_boundaries.py::test_indented_heading[1] PASSED [ 22%]
+2026-12-03T13:32:50.4800859Z tests/assistant/test_translation_markdown_boundaries.py::test_indented_heading[2] PASSED [ 24%]
+2026-12-03T13:32:50.4802565Z tests/assistant/test_translation_markdown_boundaries.py::test_indented_heading[3] PASSED [ 26%]
+2026-12-03T13:32:50.4803673Z tests/assistant/test_translation_markdown_boundaries.py::test_invalid_opener PASSED [ 28%]
+2026-12-03T13:32:50.4804818Z tests/assistant/test_translation_markdown_boundaries.py::test_empty_heading PASSED [ 30%]
+2026-12-03T13:32:50.4805965Z tests/assistant/test_translation_markdown_boundaries.py::test_bare_heading[##\nText.] PASSED [ 32%]
+2026-12-03T13:32:50.4807756Z tests/assistant/test_translation_markdown_boundaries.py::test_bare_heading[   ####\r\nText.] PASSED [ 34%]
+2026-12-03T13:32:50.4809200Z tests/assistant/test_translation_markdown_boundaries.py::test_bare_heading[#\nText.] PASSED [ 36%]
+2026-12-03T13:32:50.4810293Z tests/assistant/test_translation_markdown_boundaries.py::test_cancellation PASSED [ 38%]
+2026-12-03T13:32:50.4811367Z tests/assistant/test_translation_markdown_boundaries.py::test_plain_mode PASSED [ 40%]
+2026-12-03T13:32:50.4812967Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-False-\n] PASSED [ 42%]
+2026-12-03T13:32:50.4814664Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-False-\r] PASSED [ 44%]
+2026-12-03T13:32:50.4816881Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-False-\r\n] PASSED [ 46%]
+2026-12-03T13:32:50.4818715Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-True-\n] PASSED [ 48%]
+2026-12-03T13:32:50.4820532Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-True-\r] PASSED [ 51%]
+2026-12-03T13:32:50.4822812Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[-True-\r\n] PASSED [ 53%]
+2026-12-03T13:32:50.4825121Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -False-\n] PASSED [ 55%]
+2026-12-03T13:32:50.4827249Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -False-\r] PASSED [ 57%]
+2026-12-03T13:32:50.4828981Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -False-\r\n] PASSED [ 59%]
+2026-12-03T13:32:50.4830585Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -True-\n] PASSED [ 61%]
+2026-12-03T13:32:50.4832393Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -True-\r] PASSED [ 63%]
+2026-12-03T13:32:50.4834458Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[  -True-\r\n] PASSED [ 65%]
+2026-12-03T13:32:50.4836345Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-False-\n] PASSED [ 67%]
+2026-12-03T13:32:50.4838251Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-False-\r] PASSED [ 69%]
+2026-12-03T13:32:50.4840644Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-False-\r\n] PASSED [ 71%]
+2026-12-03T13:32:50.4842963Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-True-\n] PASSED [ 73%]
+2026-12-03T13:32:50.4844586Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-True-\r] PASSED [ 75%]
+2026-12-03T13:32:50.4846161Z tests/assistant/test_translation_markdown_boundaries.py::test_terminal_line_ending_is_literal_in_new_paragraph_capture[\t-True-\r\n] PASSED [ 77%]
+2026-12-03T13:32:50.4847674Z tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x0b] PASSED [ 79%]
+2026-12-03T13:32:50.4849246Z tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x0c] PASSED [ 81%]
+2026-12-03T13:32:50.4850738Z tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x1c] PASSED [ 83%]
+2026-12-03T13:32:50.4852339Z tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x1d] PASSED [ 85%]
+2026-12-03T13:32:50.4853885Z tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x1e] PASSED [ 87%]
+2026-12-03T13:32:50.4855531Z tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x85] PASSED [ 89%]
+2026-12-03T13:32:50.4857343Z tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\u2028] PASSED [ 91%]
+2026-12-03T13:32:50.4859327Z tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\u2029] PASSED [ 93%]
+2026-12-03T13:32:50.4861782Z tests/assistant/test_translation_markdown_boundaries.py::test_legacy_persisted_structure_keeps_its_original_chunk_numbering[\n] PASSED [ 95%]
+2026-12-03T13:32:50.4863622Z tests/assistant/test_translation_markdown_boundaries.py::test_legacy_persisted_structure_keeps_its_original_chunk_numbering[\r] PASSED [ 97%]
+2026-12-03T13:32:50.4865314Z tests/assistant/test_translation_markdown_boundaries.py::test_legacy_persisted_structure_keeps_its_original_chunk_numbering[\r\n] PASSED [100%]
+2026-12-03T13:32:50.4866243Z 
+2026-12-03T13:32:50.4866809Z ------------- generated xml file: /tmp/carr-ci-b02incly/junit.xml --------------
+2026-12-03T13:32:50.4867704Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:50.4868856Z 0.03s call     tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\xa0]
+2026-12-03T13:32:50.4870258Z 0.00s setup    tests/assistant/test_translation_markdown_boundaries.py::test_non_markdown_whitespace_does_not_close_fence[\xa0]
+2026-12-03T13:32:50.4871817Z 0.00s call     tests/assistant/test_translation_markdown_boundaries.py::test_indented_heading[1]
+2026-12-03T13:32:50.4873893Z 0.00s setup    tests/assistant/test_translation_markdown_boundaries.py::test_plain_unicode_terminal_line_ending_is_literal[\x0c]
+2026-12-03T13:32:50.4875336Z 0.00s call     tests/assistant/test_translation_markdown_boundaries.py::test_real_fence[\n]
+2026-12-03T13:32:50.4876478Z ============================== 49 passed in 0.20s ==============================
+2026-12-03T13:32:50.4877776Z PASS: tests/assistant/test_translation_markdown_boundaries.py: junit_passed=49, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.47
+2026-12-03T13:32:50.4879075Z RUN: required suite: tests/assistant/test_translation_local_wire.py
+2026-12-03T13:32:50.5006516Z ============================= test session starts ==============================
+2026-12-03T13:32:50.5007688Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:50.5008535Z cachedir: .pytest_cache
+2026-12-03T13:32:50.5009293Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:50.5010099Z configfile: pyproject.toml
+2026-12-03T13:32:50.5010541Z collecting ... collected 28 items
+2026-12-03T13:32:50.5010741Z 
+2026-12-03T13:32:50.5011121Z tests/assistant/test_res09_section_receipts.py::test_exact_order_immutable_source_and_escaped_output PASSED [  3%]
+2026-12-03T13:32:50.5012092Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[index-bool] PASSED [  7%]
+2026-12-03T13:32:50.5012783Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[index-float] PASSED [ 10%]
+2026-12-03T13:32:50.5013780Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[wrong-index] PASSED [ 14%]
+2026-12-03T13:32:50.5014559Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[source-hash] PASSED [ 17%]
+2026-12-03T13:32:50.5015208Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[output-hash] PASSED [ 21%]
+2026-12-03T13:32:50.5015894Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[swapped] PASSED [ 25%]
+2026-12-03T13:32:50.5016547Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[missing] PASSED [ 28%]
+2026-12-03T13:32:50.5017231Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[extra] PASSED [ 32%]
+2026-12-03T13:32:50.5017905Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[blank] PASSED [ 35%]
+2026-12-03T13:32:50.5018575Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[surrogate] PASSED [ 39%]
+2026-12-03T13:32:50.5019251Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[nul] PASSED [ 42%]
+2026-12-03T13:32:50.5020221Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[oversize] PASSED [ 46%]
+2026-12-03T13:32:50.5021281Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[not-text] PASSED [ 50%]
+2026-12-03T13:32:50.5022452Z tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[not-row] PASSED [ 53%]
+2026-12-03T13:32:50.5023640Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[changed-text-separator] PASSED [ 57%]
+2026-12-03T13:32:50.5025159Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[changed-text-literal] PASSED [ 60%]
+2026-12-03T13:32:50.5026570Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[operation_id-separator] PASSED [ 64%]
+2026-12-03T13:32:50.5028052Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[operation_id-literal] PASSED [ 67%]
+2026-12-03T13:32:50.5029429Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[request_hash-separator] PASSED [ 71%]
+2026-12-03T13:32:50.5030800Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[request_hash-literal] PASSED [ 75%]
+2026-12-03T13:32:50.5032423Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[response_sha256-separator] PASSED [ 78%]
+2026-12-03T13:32:50.5033841Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[response_sha256-literal] PASSED [ 82%]
+2026-12-03T13:32:50.5035270Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[detected_source-separator] PASSED [ 85%]
+2026-12-03T13:32:50.5036708Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[detected_source-literal] PASSED [ 89%]
+2026-12-03T13:32:50.5037994Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[missing-field-separator] PASSED [ 92%]
+2026-12-03T13:32:50.5039604Z tests/assistant/test_res09_section_receipts.py::test_literal_and_document_separator_must_be_exact[missing-field-literal] PASSED [ 96%]
+2026-12-03T13:32:50.5040845Z tests/assistant/test_res09_section_receipts.py::test_aggregate_output_budget PASSED [100%]
+2026-12-03T13:32:50.5041363Z 
+2026-12-03T13:32:50.5041937Z ------------- generated xml file: /tmp/carr-ci-3__gqihg/junit.xml --------------
+2026-12-03T13:32:50.5042715Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:50.5043674Z 0.00s call     tests/assistant/test_res09_section_receipts.py::test_exact_order_immutable_source_and_escaped_output
+2026-12-03T13:32:50.5044854Z 0.00s call     tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[extra]
+2026-12-03T13:32:50.5045930Z 0.00s call     tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[blank]
+2026-12-03T13:32:50.5046998Z 0.00s call     tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[missing]
+2026-12-03T13:32:50.5048083Z 0.00s call     tests/assistant/test_res09_section_receipts.py::test_bad_receipts_refused[source-hash]
+2026-12-03T13:32:50.5048963Z ============================== 28 passed in 0.18s ==============================
+2026-12-03T13:32:50.5050030Z PASS: tests/assistant/test_res09_section_receipts.py: junit_passed=28, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+2026-12-03T13:32:50.5051084Z RUN: required suite: tests/assistant/test_translation.py
+2026-12-03T13:32:50.9377472Z ============================= test session starts ==============================
+2026-12-03T13:32:50.9378403Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:50.9378994Z cachedir: .pytest_cache
+2026-12-03T13:32:50.9379478Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:50.9380206Z configfile: pyproject.toml
+2026-12-03T13:32:50.9380908Z collecting ... collected 34 items
+2026-12-03T13:32:50.9381235Z 
+2026-12-03T13:32:50.9382035Z tests/assistant/test_translation_local_wire.py::test_response_requires_reviewed_operation[translation.unknown] PASSED [  2%]
+2026-12-03T13:32:50.9383312Z tests/assistant/test_translation_local_wire.py::test_response_requires_reviewed_operation[translation.files] PASSED [  5%]
+2026-12-03T13:32:50.9384620Z tests/assistant/test_translation_local_wire.py::test_response_requires_reviewed_operation[assistant.plan] PASSED [  8%]
+2026-12-03T13:32:50.9385754Z tests/assistant/test_translation_local_wire.py::test_response_requires_reviewed_operation[None] PASSED [ 11%]
+2026-12-03T13:32:50.9386982Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-16] PASSED [ 14%]
+2026-12-03T13:32:50.9388279Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-16-le] PASSED [ 17%]
+2026-12-03T13:32:50.9389623Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-16-be] PASSED [ 20%]
+2026-12-03T13:32:50.9390710Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-32] PASSED [ 23%]
+2026-12-03T13:32:50.9391698Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-32-le] PASSED [ 26%]
+2026-12-03T13:32:50.9392625Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-32-be] PASSED [ 29%]
+2026-12-03T13:32:50.9393677Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.languages-utf-16] PASSED [ 32%]
+2026-12-03T13:32:50.9394492Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.languages-utf-16-le] PASSED [ 35%]
+2026-12-03T13:32:50.9395358Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.languages-utf-16-be] PASSED [ 38%]
+2026-12-03T13:32:50.9396195Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.languages-utf-32] PASSED [ 41%]
+2026-12-03T13:32:50.9397170Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.languages-utf-32-le] PASSED [ 44%]
+2026-12-03T13:32:50.9397989Z tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.languages-utf-32-be] PASSED [ 47%]
+2026-12-03T13:32:50.9398773Z tests/assistant/test_translation_local_wire.py::test_explicit_source_rejects_null_detection_receipt[uk] PASSED [ 50%]
+2026-12-03T13:32:50.9399564Z tests/assistant/test_translation_local_wire.py::test_explicit_source_rejects_null_detection_receipt[en] PASSED [ 52%]
+2026-12-03T13:32:50.9400378Z tests/assistant/test_translation_local_wire.py::test_explicit_pair_cannot_accept_a_detection_receipt[uk-en-uk] PASSED [ 55%]
+2026-12-03T13:32:50.9401396Z tests/assistant/test_translation_local_wire.py::test_explicit_pair_cannot_accept_a_detection_receipt[en-uk-en] PASSED [ 58%]
+2026-12-03T13:32:50.9405053Z tests/assistant/test_translation_local_wire.py::test_explicit_pair_cannot_accept_a_detection_receipt[uk-en-de] PASSED [ 61%]
+2026-12-03T13:32:50.9406310Z tests/assistant/test_translation_local_wire.py::test_explicit_pair_cannot_accept_a_detection_receipt[uk-en-detected3] PASSED [ 64%]
+2026-12-03T13:32:50.9407373Z tests/assistant/test_translation_local_wire.py::test_valid_wire_and_literal_unicode[utf-8-uk-en] PASSED [ 67%]
+2026-12-03T13:32:50.9408283Z tests/assistant/test_translation_local_wire.py::test_valid_wire_and_literal_unicode[utf-8-en-uk] PASSED [ 70%]
+2026-12-03T13:32:50.9409036Z tests/assistant/test_translation_local_wire.py::test_valid_wire_and_literal_unicode[utf-8-sig-uk-en] PASSED [ 73%]
+2026-12-03T13:32:50.9409835Z tests/assistant/test_translation_local_wire.py::test_valid_wire_and_literal_unicode[utf-8-sig-en-uk] PASSED [ 76%]
+2026-12-03T13:32:50.9410718Z tests/assistant/test_translation_local_wire.py::test_valid_automatic_detection[uk-en] PASSED [ 79%]
+2026-12-03T13:32:50.9411825Z tests/assistant/test_translation_local_wire.py::test_valid_automatic_detection[en-uk] PASSED [ 82%]
+2026-12-03T13:32:50.9412638Z tests/assistant/test_translation_local_wire.py::test_directional_inventory_remains_closed[uk-de-None] PASSED [ 85%]
+2026-12-03T13:32:50.9413454Z tests/assistant/test_translation_local_wire.py::test_directional_inventory_remains_closed[auto-de-None] PASSED [ 88%]
+2026-12-03T13:32:50.9414369Z tests/assistant/test_translation_local_wire.py::test_directional_inventory_remains_closed[auto-en-de] PASSED [ 91%]
+2026-12-03T13:32:50.9415111Z tests/assistant/test_translation_local_wire.py::test_directional_inventory_remains_closed[auto-en-en] PASSED [ 94%]
+2026-12-03T13:32:50.9415917Z tests/assistant/test_translation_local_wire.py::test_duplicate_and_nonfinite_still_fail[{"translatedText":"a","translatedText":"b"}] PASSED [ 97%]
+2026-12-03T13:32:50.9416942Z tests/assistant/test_translation_local_wire.py::test_duplicate_and_nonfinite_still_fail[{"translatedText":"a","detectedLanguage":{"language":"uk","confidence":NaN}}] PASSED [100%]
+2026-12-03T13:32:50.9417575Z 
+2026-12-03T13:32:50.9417856Z ------------- generated xml file: /tmp/carr-ci-tji6p9wx/junit.xml --------------
+2026-12-03T13:32:50.9418382Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:50.9419016Z 0.02s call     tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-16-be]
+2026-12-03T13:32:50.9419786Z 0.02s call     tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-16-le]
+2026-12-03T13:32:50.9420683Z 0.02s call     tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-32-be]
+2026-12-03T13:32:50.9421821Z 0.01s call     tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-32-le]
+2026-12-03T13:32:50.9422653Z 0.00s call     tests/assistant/test_translation_local_wire.py::test_non_utf8_http_json_rejected[translation.text-utf-16]
+2026-12-03T13:32:50.9423376Z ============================== 34 passed in 0.20s ==============================
+2026-12-03T13:32:50.9424031Z PASS: tests/assistant/test_translation_local_wire.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+2026-12-03T13:32:50.9425042Z RUN: required suite: tests/assistant/test_translation_structure.py
+2026-12-03T13:32:52.7126482Z ============================= test session starts ==============================
+2026-12-03T13:32:52.7127572Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:52.7128563Z cachedir: .pytest_cache
+2026-12-03T13:32:52.7129281Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:52.7129886Z configfile: pyproject.toml
+2026-12-03T13:32:52.7130274Z collecting ... collected 41 items
+2026-12-03T13:32:52.7130600Z 
+2026-12-03T13:32:52.7130962Z tests/assistant/test_translation.py::test_opening_preview_and_submit_never_send_selected_text PASSED [  2%]
+2026-12-03T13:32:52.7132075Z tests/assistant/test_translation.py::test_typed_translation_never_writes_generic_assistant_checkpoint PASSED [  4%]
+2026-12-03T13:32:52.7132854Z tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[xx-uk] PASSED [  7%]
+2026-12-03T13:32:52.7133588Z tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-xx] PASSED [  9%]
+2026-12-03T13:32:52.7134295Z tests/assistant/test_translation.py::test_supported_pair_is_required_before_job_creation[en-en] PASSED [ 12%]
+2026-12-03T13:32:52.7134994Z tests/assistant/test_translation.py::test_preview_requires_exact_profile_language_inventory PASSED [ 14%]
+2026-12-03T13:32:52.7135799Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[text] PASSED [ 17%]
+2026-12-03T13:32:52.7136773Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[target] PASSED [ 19%]
+2026-12-03T13:32:52.7140415Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[profile] PASSED [ 21%]
+2026-12-03T13:32:52.7141650Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[calls] PASSED [ 24%]
+2026-12-03T13:32:52.7142456Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[mode] PASSED [ 26%]
+2026-12-03T13:32:52.7143296Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[currency] PASSED [ 29%]
+2026-12-03T13:32:52.7144331Z tests/assistant/test_translation.py::test_submit_cannot_expand_reviewed_authority[loopback] PASSED [ 31%]
+2026-12-03T13:32:52.7145095Z tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill PASSED [ 34%]
+2026-12-03T13:32:52.7145876Z tests/assistant/test_translation.py::test_whitespace_chunks_are_preserved_without_billable_requests PASSED [ 36%]
+2026-12-03T13:32:52.7146908Z tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call PASSED [ 39%]
+2026-12-03T13:32:52.7147769Z tests/assistant/test_translation.py::test_uncertain_charge_survives_restart_without_automatic_retry PASSED [ 41%]
+2026-12-03T13:32:52.7148590Z tests/assistant/test_translation.py::test_lost_paid_output_checkpoint_blocks_rebilling PASSED [ 43%]
+2026-12-03T13:32:52.7149616Z tests/assistant/test_translation.py::test_failed_intent_publication_sends_no_request PASSED [ 46%]
+2026-12-03T13:32:52.7150816Z tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-renamed] PASSED [ 48%]
+2026-12-03T13:32:52.7152307Z tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[profile-removed] PASSED [ 51%]
+2026-12-03T13:32:52.7153698Z tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[ledger-replaced] PASSED [ 53%]
+2026-12-03T13:32:52.7155134Z tests/assistant/test_translation.py::test_live_binding_changes_revoke_saved_remote_permission[root-moved] PASSED [ 56%]
+2026-12-03T13:32:52.7156785Z tests/assistant/test_translation.py::test_unknown_pending_intent_without_ledger_never_restarts_silently PASSED [ 58%]
+2026-12-03T13:32:52.7158157Z tests/assistant/test_translation.py::test_export_is_new_source_pinned_narration_derivative PASSED [ 60%]
+2026-12-03T13:32:52.7159455Z tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding PASSED [ 63%]
+2026-12-03T13:32:52.7160685Z tests/assistant/test_translation.py::test_pure_snapshot_validation_and_same_owner_lock_reuse PASSED [ 65%]
+2026-12-03T13:32:52.7162063Z tests/assistant/test_translation.py::test_snapshot_cannot_borrow_another_threads_live_job_guard PASSED [ 68%]
+2026-12-03T13:32:52.7163276Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[extra-field] PASSED [ 70%]
+2026-12-03T13:32:52.7164687Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[source] PASSED [ 73%]
+2026-12-03T13:32:52.7166087Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[chunk-hash] PASSED [ 75%]
+2026-12-03T13:32:52.7167331Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[budget-type] PASSED [ 78%]
+2026-12-03T13:32:52.7168656Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[pending-index] PASSED [ 80%]
+2026-12-03T13:32:52.7170044Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[complete-early] PASSED [ 82%]
+2026-12-03T13:32:52.7171379Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[profile-secret] PASSED [ 85%]
+2026-12-03T13:32:52.7172898Z tests/assistant/test_translation.py::test_forged_state_is_rejected_before_resume_or_backup[receipt-order] PASSED [ 87%]
+2026-12-03T13:32:52.7174250Z tests/assistant/test_translation.py::test_snapshot_rejects_unknown_files_and_traversal PASSED [ 90%]
+2026-12-03T13:32:52.7176043Z tests/assistant/test_translation.py::test_chunking_and_integer_allocations_preserve_all_unicode PASSED [ 92%]
+2026-12-03T13:32:52.7177414Z tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[intent] PASSED [ 95%]
+2026-12-03T13:32:52.7178858Z tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[accepted-output] PASSED [ 97%]
+2026-12-03T13:32:52.7180210Z tests/assistant/test_translation.py::test_res12_settlement_failure_preserves_primary_error_and_inert_receipt[ledger-read] PASSED [100%]
+2026-12-03T13:32:52.7180881Z 
+2026-12-03T13:32:52.7181190Z ------------- generated xml file: /tmp/carr-ci-pr0mdyvi/junit.xml --------------
+2026-12-03T13:32:52.7182148Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:52.7183080Z 0.11s call     tests/assistant/test_translation.py::test_accepted_chunks_survive_restart_and_never_rebill
+2026-12-03T13:32:52.7184147Z 0.11s setup    tests/assistant/test_translation.py::test_whitespace_chunks_are_preserved_without_billable_requests
+2026-12-03T13:32:52.7185059Z 0.06s call     tests/assistant/test_translation.py::test_complete_restored_derivative_exports_offline_without_rebinding
+2026-12-03T13:32:52.7185981Z 0.06s call     tests/assistant/test_translation.py::test_whitespace_chunks_are_preserved_without_billable_requests
+2026-12-03T13:32:52.7186742Z 0.05s call     tests/assistant/test_translation.py::test_known_unsent_pause_can_resume_exact_call
+2026-12-03T13:32:52.7187278Z ============================== 41 passed in 1.94s ==============================
+2026-12-03T13:32:52.7561066Z PASS: tests/assistant/test_translation.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.25
+2026-12-03T13:32:52.7573217Z RUN: required suite: tests/assistant/test_res09_resume_admission.py
+2026-12-03T13:32:53.3086038Z ============================= test session starts ==============================
+2026-12-03T13:32:53.3087597Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:53.3088895Z cachedir: .pytest_cache
+2026-12-03T13:32:53.3089664Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:53.3090640Z configfile: pyproject.toml
+2026-12-03T13:32:53.3091247Z collecting ... collected 49 items
+2026-12-03T13:32:53.3091859Z 
+2026-12-03T13:32:53.3092725Z tests/assistant/test_res09_resume_admission.py::test_live_language_cache_binds_exact_discovery_request[False-libretranslate-local-local] PASSED [  2%]
+2026-12-03T13:32:53.3094326Z tests/assistant/test_res09_resume_admission.py::test_live_language_cache_binds_exact_discovery_request[False-google-translation-v2-basic] PASSED [  4%]
+2026-12-03T13:32:53.3095559Z tests/assistant/test_res09_resume_admission.py::test_live_language_cache_binds_exact_discovery_request[False-google-translation-v3-advanced] PASSED [  6%]
+2026-12-03T13:32:53.3096552Z tests/assistant/test_res09_resume_admission.py::test_live_language_cache_binds_exact_discovery_request[True-libretranslate-local-local] PASSED [  8%]
+2026-12-03T13:32:53.3097626Z tests/assistant/test_res09_resume_admission.py::test_live_language_cache_binds_exact_discovery_request[True-google-translation-v2-basic] PASSED [ 10%]
+2026-12-03T13:32:53.3099105Z tests/assistant/test_res09_resume_admission.py::test_live_language_cache_binds_exact_discovery_request[True-google-translation-v3-advanced] PASSED [ 12%]
+2026-12-03T13:32:53.3100151Z tests/assistant/test_res09_resume_admission.py::test_concurrent_stop_does_not_hide_unrelated_source_failure[error0] PASSED [ 14%]
+2026-12-03T13:32:53.3101245Z tests/assistant/test_res09_resume_admission.py::test_concurrent_stop_does_not_hide_unrelated_source_failure[error1] PASSED [ 16%]
+2026-12-03T13:32:53.3102266Z tests/assistant/test_res09_resume_admission.py::test_concurrent_stop_does_not_hide_unrelated_source_failure[error2] PASSED [ 18%]
+2026-12-03T13:32:53.3104319Z tests/assistant/test_res09_resume_admission.py::test_concurrent_stop_does_not_hide_unrelated_source_failure[error3] PASSED [ 20%]
+2026-12-03T13:32:53.3105261Z tests/assistant/test_res09_resume_admission.py::test_concurrent_stop_does_not_hide_unrelated_source_failure[error4] PASSED [ 22%]
+2026-12-03T13:32:53.3106191Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-inventory-False-queued] PASSED [ 24%]
+2026-12-03T13:32:53.3107222Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-inventory-False-paused] PASSED [ 26%]
+2026-12-03T13:32:53.3108260Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-inventory-False-running] PASSED [ 28%]
+2026-12-03T13:32:53.3109349Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-inventory-False-attention] PASSED [ 30%]
+2026-12-03T13:32:53.3110402Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-inventory-True-queued] PASSED [ 32%]
+2026-12-03T13:32:53.3111426Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-inventory-True-paused] PASSED [ 34%]
+2026-12-03T13:32:53.3112636Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-inventory-True-running] PASSED [ 36%]
+2026-12-03T13:32:53.3113660Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-inventory-True-attention] PASSED [ 38%]
+2026-12-03T13:32:53.3114745Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-receipt-False-queued] PASSED [ 40%]
+2026-12-03T13:32:53.3116298Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-receipt-False-paused] PASSED [ 42%]
+2026-12-03T13:32:53.3117918Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-receipt-False-running] PASSED [ 44%]
+2026-12-03T13:32:53.3119158Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-receipt-False-attention] PASSED [ 46%]
+2026-12-03T13:32:53.3120173Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-receipt-True-queued] PASSED [ 48%]
+2026-12-03T13:32:53.3121252Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-receipt-True-paused] PASSED [ 51%]
+2026-12-03T13:32:53.3122612Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-receipt-True-running] PASSED [ 53%]
+2026-12-03T13:32:53.3123642Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-receipt-True-attention] PASSED [ 55%]
+2026-12-03T13:32:53.3124702Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-inventory-False-queued] PASSED [ 57%]
+2026-12-03T13:32:53.3125820Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-inventory-False-paused] PASSED [ 59%]
+2026-12-03T13:32:53.3126912Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-inventory-False-running] PASSED [ 61%]
+2026-12-03T13:32:53.3127988Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-inventory-False-attention] PASSED [ 63%]
+2026-12-03T13:32:53.3129144Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-inventory-True-queued] PASSED [ 65%]
+2026-12-03T13:32:53.3130205Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-inventory-True-paused] PASSED [ 67%]
+2026-12-03T13:32:53.3131331Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-inventory-True-running] PASSED [ 69%]
+2026-12-03T13:32:53.3132707Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-inventory-True-attention] PASSED [ 71%]
+2026-12-03T13:32:53.3133787Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-receipt-False-queued] PASSED [ 73%]
+2026-12-03T13:32:53.3134835Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-receipt-False-paused] PASSED [ 75%]
+2026-12-03T13:32:53.3135896Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-receipt-False-running] PASSED [ 77%]
+2026-12-03T13:32:53.3137031Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-receipt-False-attention] PASSED [ 79%]
+2026-12-03T13:32:53.3138090Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-receipt-True-queued] PASSED [ 81%]
+2026-12-03T13:32:53.3139146Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-receipt-True-paused] PASSED [ 83%]
+2026-12-03T13:32:53.3140255Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-receipt-True-running] PASSED [ 85%]
+2026-12-03T13:32:53.3141354Z tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[PermissionError-receipt-True-attention] PASSED [ 87%]
+2026-12-03T13:32:53.3142542Z tests/assistant/test_res09_resume_admission.py::test_concurrent_stop_does_not_hide_changed_local_inventory PASSED [ 89%]
+2026-12-03T13:32:53.3143339Z tests/assistant/test_res09_resume_admission.py::test_stop_after_source_validation_publishes_no_request_intent PASSED [ 91%]
+2026-12-03T13:32:53.3144122Z tests/assistant/test_res09_resume_admission.py::test_failed_intent_write_is_not_reported_as_clean_pause PASSED [ 93%]
+2026-12-03T13:32:53.3144856Z tests/assistant/test_res09_resume_admission.py::test_real_source_interruption_still_pauses PASSED [ 95%]
+2026-12-03T13:32:53.3145622Z tests/assistant/test_res09_resume_admission.py::test_known_unsent_gateway_cancellation_can_resume PASSED [ 97%]
+2026-12-03T13:32:53.3146347Z tests/assistant/test_res09_resume_admission.py::test_uncertain_gateway_cancellation_is_never_replayed PASSED [100%]
+2026-12-03T13:32:53.3147164Z 
+2026-12-03T13:32:53.3147450Z ------------- generated xml file: /tmp/carr-ci-wogp_2di/junit.xml --------------
+2026-12-03T13:32:53.3147956Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:53.3148768Z 0.00s call     tests/assistant/test_res09_resume_admission.py::test_concurrent_stop_does_not_hide_changed_local_inventory
+2026-12-03T13:32:53.3149654Z 0.00s setup    tests/assistant/test_res09_resume_admission.py::test_live_language_cache_binds_exact_discovery_request[False-libretranslate-local-local]
+2026-12-03T13:32:53.3150483Z 0.00s call     tests/assistant/test_res09_resume_admission.py::test_uncertain_gateway_cancellation_is_never_replayed
+2026-12-03T13:32:53.3151460Z 0.00s setup    tests/assistant/test_res09_resume_admission.py::test_live_language_cache_binds_exact_discovery_request[False-google-translation-v3-advanced]
+2026-12-03T13:32:53.3152658Z 0.00s setup    tests/assistant/test_res09_resume_admission.py::test_local_preflight_refusal_preserves_receipts_and_classifies_stop[ValueError-receipt-False-paused]
+2026-12-03T13:32:53.3153430Z ============================== 49 passed in 0.25s ==============================
+2026-12-03T13:32:53.3154088Z PASS: tests/assistant/test_res09_resume_admission.py: junit_passed=49, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.55
+2026-12-03T13:32:54.0280480Z ============================= test session starts ==============================
+2026-12-03T13:32:54.0281920Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T13:32:54.0282833Z cachedir: .pytest_cache
+2026-12-03T13:32:54.0283527Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T13:32:54.0284212Z configfile: pyproject.toml
+2026-12-03T13:32:54.0284634Z collecting ... collected 17 items
+2026-12-03T13:32:54.0284920Z 
+2026-12-03T13:32:54.0285429Z tests/assistant/test_translation_structure.py::test_exact_markdown_boundaries_and_literal_code_survive_real_job_export PASSED [  5%]
+2026-12-03T13:32:54.0286450Z tests/assistant/test_translation_structure.py::test_accepted_structured_chunks_resume_without_repeating_remote_calls PASSED [ 11%]
+2026-12-03T13:32:54.0287706Z tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[text] PASSED [ 17%]
+2026-12-03T13:32:54.0288889Z tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[heading-level] PASSED [ 23%]
+2026-12-03T13:32:54.0290339Z tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[literal-receipt] PASSED [ 29%]
+2026-12-03T13:32:54.0291825Z tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[context] PASSED [ 35%]
+2026-12-03T13:32:54.0292945Z tests/assistant/test_translation_structure.py::test_library_batch_preserves_selected_order_and_revalidates_original_authority PASSED [ 41%]
+2026-12-03T13:32:54.0294096Z tests/assistant/test_translation_structure.py::test_current_metadata_change_requires_recapture_before_structured_submission PASSED [ 47%]
+2026-12-03T13:32:54.0295139Z tests/assistant/test_translation_structure.py::test_source_structure_and_literal_budget_are_checked_before_combined_allocation PASSED [ 52%]
+2026-12-03T13:32:54.0296353Z tests/assistant/test_translation_structure.py::test_fence_like_line_with_info_does_not_resume_translation_inside_code PASSED [ 58%]
+2026-12-03T13:32:54.0297501Z tests/assistant/test_translation_structure.py::test_reviewed_job_digest_is_checked_under_current_job_lock_before_any_request PASSED [ 64%]
+2026-12-03T13:32:54.0298964Z tests/assistant/test_translation_structure.py::test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections PASSED [ 70%]
+2026-12-03T13:32:54.0299868Z tests/assistant/test_translation_structure.py::test_structured_schema_cannot_drop_source_context_after_library_revocation PASSED [ 76%]
+2026-12-03T13:32:54.0301336Z tests/assistant/test_translation_structure.py::test_retained_document_labels_cannot_diverge_before_preview_or_paid_work[title] PASSED [ 82%]
+2026-12-03T13:32:54.0302793Z tests/assistant/test_translation_structure.py::test_retained_document_labels_cannot_diverge_before_preview_or_paid_work[source-kind] PASSED [ 88%]
+2026-12-03T13:32:54.0303865Z tests/assistant/test_translation_structure.py::test_cancellation_during_source_revalidation_pauses_and_keeps_paid_receipts PASSED [ 94%]
+2026-12-03T13:32:54.0304938Z tests/assistant/test_translation_structure.py::test_observer_exception_cannot_relabel_or_repeat_durable_structured_output PASSED [100%]
+2026-12-03T13:32:54.0305584Z 
+2026-12-03T13:32:54.0306018Z ------------- generated xml file: /tmp/carr-ci-j7z7ld7w/junit.xml --------------
+2026-12-03T13:32:54.0306796Z ============================= slowest 5 durations ==============================
+2026-12-03T13:32:54.0307510Z 0.20s call     tests/assistant/test_translation_structure.py::test_exact_markdown_boundaries_and_literal_code_survive_real_job_export
+2026-12-03T13:32:54.0308531Z 0.17s call     tests/assistant/test_translation_structure.py::test_library_batch_preserves_selected_order_and_revalidates_original_authority
+2026-12-03T13:32:54.0309816Z 0.16s call     tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[heading-level]
+2026-12-03T13:32:54.0310906Z 0.15s call     tests/assistant/test_translation_structure.py::test_accepted_structured_chunks_resume_without_repeating_remote_calls
+2026-12-03T13:32:54.0312237Z 0.15s call     tests/assistant/test_translation_structure.py::test_typed_structure_and_receipts_reject_rehashed_inconsistent_state[literal-receipt]
+2026-12-03T13:32:54.0313345Z ============================== 17 passed in 2.80s ==============================
+2026-12-03T13:32:54.0473297Z PASS: tests/assistant/test_translation_structure.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.11
+2026-12-03T13:32:54.0476434Z Required suites complete: 10; passed=10; failed=0
+2026-12-03T13:32:54.0677772Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T13:32:54.0678239Z with:
+2026-12-03T13:32:54.0678687Z   name: res09-receiver-ubuntu-24.04-297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:54.0679160Z   path: carr-library/res09-receiver-results/
+2026-12-03T13:32:54.0679580Z   if-no-files-found: warn
+2026-12-03T13:32:54.0679891Z   retention-days: 7
+2026-12-03T13:32:54.0680194Z   compression-level: 6
+2026-12-03T13:32:54.0680499Z   overwrite: false
+2026-12-03T13:32:54.0680802Z   include-hidden-files: false
+2026-12-03T13:32:54.0681177Z   archive: true
+2026-12-03T13:32:54.0681456Z env:
+2026-12-03T13:32:54.0682078Z   PYTHONUTF8: 1
+2026-12-03T13:32:54.0682389Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T13:32:54.0682738Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T13:32:54.0683109Z   HF_HUB_OFFLINE: 1
+2026-12-03T13:32:54.0683406Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T13:32:54.0683713Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T13:32:54.0684133Z   DO_NOT_TRACK: 1
+2026-12-03T13:32:54.0684457Z   QUALIFICATION_SHA: 297ad2ab571d7774318e7d99d71f638be3ce8d3e
+2026-12-03T13:32:54.0684956Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:54.0685422Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T13:32:54.0685910Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:54.0686382Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:54.0686832Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T13:32:54.0687313Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T13:32:54.0687708Z ##[endgroup]
+2026-12-03T13:32:54.2136903Z With the provided path, there will be 5 files uploaded
+2026-12-03T13:32:54.2142457Z Artifact name is valid!
+2026-12-03T13:32:54.2143111Z Root directory input is valid!
+2026-12-03T13:32:54.4510974Z Uploading artifact: res09-receiver-ubuntu-24.04-297ad2ab571d7774318e7d99d71f638be3ce8d3e.zip
+2026-12-03T13:32:54.4546084Z Beginning upload of artifact content to blob storage
+2026-12-03T13:32:54.6219342Z Uploaded bytes 8915
+2026-12-03T13:32:54.6653740Z Finished uploading artifact content to blob storage!
+2026-12-03T13:32:54.6654920Z SHA256 digest of uploaded artifact is 04a02fcf0efd90837a5d249cb9b276f41cd967bdd8d4738eb38a84531cb81713
+2026-12-03T13:32:54.6655729Z Finalizing artifact upload
+2026-12-03T13:32:55.1416551Z Artifact res09-receiver-ubuntu-24.04-297ad2ab571d7774318e7d99d71f638be3ce8d3e successfully finalized. Artifact ID 15726752574
+2026-12-03T13:32:55.1417812Z Artifact res09-receiver-ubuntu-24.04-297ad2ab571d7774318e7d99d71f638be3ce8d3e has been successfully uploaded! Final size is 8915 bytes. Artifact ID is 15726752574
+2026-12-03T13:32:55.1420939Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47115555199/artifacts/15726752574
+2026-12-03T13:32:55.1595200Z Post job cleanup.
+2026-12-03T13:32:55.2797320Z Post job cleanup.
+2026-12-03T13:32:55.3742628Z [command]/usr/bin/git version
+2026-12-03T13:32:55.3789390Z git version 2.56.1
+2026-12-03T13:32:55.3828771Z Temporarily overriding HOME='/home/runner/work/_temp/8e40c7a2-9579-4387-8dd0-43fcc1569c30' before making global git config changes
+2026-12-03T13:32:55.3830302Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T13:32:55.3833875Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T13:32:55.3866467Z Removing SSH command configuration
+2026-12-03T13:32:55.3872974Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T13:32:55.3908491Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T13:32:55.4172397Z Removing HTTP extra header
+2026-12-03T13:32:55.4179363Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T13:32:55.4182699Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T13:32:55.4385435Z Removing includeIf entries pointing to credentials config files
+2026-12-03T13:32:55.4393209Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T13:32:55.4426000Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T13:32:55.4833270Z Cleaning up orphan processes

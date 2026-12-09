@@ -1,0 +1,179 @@
+--- a/carr-library/tests/assistant/test_res06_catalogue_refresh.py
++++ b/carr-library/tests/assistant/test_res06_catalogue_refresh.py
+@@ -10,7 +10,7 @@
+ 
+ from carr_library import runtime_settings
+ from carr_library.assistant import production as p
+-from carr_library.audio.engines import VoiceRegistry
++from carr_library.audio.engines import Voice, VoiceRegistry
+ 
+ 
+ MIB = 1024 ** 2
+@@ -18,7 +18,8 @@
+ 
+ 
+ def voice(identity=VOICE, languages=('uk', 'en'), available=True):
+-    return SimpleNamespace(id=identity, languages=languages, available=available)
++    return Voice(id=identity, name=identity, engine='fixture',
++                 languages=languages, available=available)
+ 
+ 
+ class Catalogue:
+--- a/carr-library/tests/assistant/test_res06_concrete_sapi_voice.py
++++ b/carr-library/tests/assistant/test_res06_concrete_sapi_voice.py
+@@ -4,7 +4,7 @@
+ 
+ import pytest
+ from carr_library.assistant import production as p
+-from carr_library.audio.engines import VoiceRegistry
++from carr_library.audio.engines import Voice, VoiceRegistry
+ from carr_library.audio.production import parse_script
+ 
+ MIB = 1024 ** 2
+@@ -20,8 +20,8 @@
+ 
+     def voices(self, *, cancelled=lambda: False):
+         self.reads += 1
+-        return (SimpleNamespace(id=CONCRETE, engine='sapi5', available=True,
+-                                languages=('en',), controls=('rate', 'volume')),)
++        return (Voice(id=CONCRETE, name=CONCRETE, engine='sapi5', available=True,
++                      languages=('en',), controls=('rate', 'volume')),)
+ 
+ 
+ @pytest.fixture
+--- a/carr-library/tests/assistant/test_res06_control_admission.py
++++ b/carr-library/tests/assistant/test_res06_control_admission.py
+@@ -5,7 +5,7 @@
+ import pytest
+ 
+ from carr_library.assistant import production as p
+-from carr_library.audio.engines import VoiceRegistry
++from carr_library.audio.engines import Voice, VoiceRegistry
+ from carr_library.audio.production import parse_script
+ 
+ BUDGET = 2 * 1024**2
+@@ -21,8 +21,8 @@
+ 
+     def voices(self, *, cancelled=lambda: False):
+         self.reads += 1
+-        return (SimpleNamespace(id=VOICE, languages=('en',), available=True,
+-                                controls=self.controls),)
++        return (Voice(id=VOICE, name=VOICE, engine=self.id, languages=('en',),
++                      available=True, controls=self.controls),)
+ 
+ 
+ def setup(tmp_path, monkeypatch, controls):
+--- a/carr-library/tests/assistant/test_res06_language_admission.py
++++ b/carr-library/tests/assistant/test_res06_language_admission.py
+@@ -5,7 +5,7 @@
+ import pytest
+ 
+ from carr_library.assistant import production as p
+-from carr_library.audio.engines import VoiceRegistry
++from carr_library.audio.engines import Voice, VoiceRegistry
+ from carr_library.audio.production import parse_script
+ 
+ MIB = 1024 ** 2
+@@ -21,7 +21,8 @@
+ 
+     def voices(self, *, cancelled=lambda: False):
+         self.reads += 1
+-        return (SimpleNamespace(id=VOICE, languages=self.languages, available=True),)
++        return (Voice(id=VOICE, name=VOICE, engine=self.id,
++                      languages=self.languages, available=True),)
+ 
+ 
+ def setup(tmp_path, monkeypatch, languages):
+--- a/carr-library/tests/assistant/test_res06_queue_catalogue_admission.py
++++ b/carr-library/tests/assistant/test_res06_queue_catalogue_admission.py
+@@ -9,7 +9,7 @@
+ from carr_library.assistant.models import Plan, Scope, Step
+ from carr_library.assistant.production import LocalProduction
+ from carr_library.assistant.service import AssistantService
+-from carr_library.audio.engines import VoiceRegistry
++from carr_library.audio.engines import Voice, VoiceRegistry
+ from carr_library.audio.production import parse_script
+ 
+ VOICE = 'fixture:voice'
+@@ -17,7 +17,8 @@
+ 
+ 
+ def voice(identity=VOICE, *, available=True, languages=('en', 'uk'), controls=('rate', 'pitch', 'volume')):
+-    return SimpleNamespace(id=identity, available=available, languages=languages, controls=controls)
++    return Voice(id=identity, name=identity, engine='fixture',
++                 available=available, languages=languages, controls=controls)
+ 
+ 
+ class Catalogue:
+--- a/carr-library/tests/assistant/test_res06_review_voice_binding.py
++++ b/carr-library/tests/assistant/test_res06_review_voice_binding.py
+@@ -8,7 +8,7 @@
+ from carr_library.assistant.models import Plan, Scope, Step
+ from carr_library.assistant.service import AssistantService
+ from carr_library.assistant import production as p
+-from carr_library.audio.engines import VoiceRegistry
++from carr_library.audio.engines import Voice, VoiceRegistry
+ 
+ 
+ MIB = 1024 ** 2
+@@ -16,7 +16,8 @@
+ 
+ 
+ def voice(identity=VOICE, languages=('uk', 'en'), available=True):
+-    return SimpleNamespace(id=identity, languages=languages, available=available)
++    return Voice(id=identity, name=identity, engine='fixture',
++                 languages=languages, available=available)
+ 
+ 
+ class Catalogue:
+@@ -45,8 +46,8 @@
+ 
+ 
+ def fixture_plan(*, selected=VOICE, events=(), clips=(), speech=True):
+-    return SimpleNamespace(roles=(SimpleNamespace(name='Narrator', voice=selected),
+-                                  SimpleNamespace(name='Unused', voice='fixture:unused')),
++    return SimpleNamespace(roles=(SimpleNamespace(name='Narrator', voice=selected, rate=0, pitch=0, volume=1),
++                                  SimpleNamespace(name='Unused', voice='fixture:unused', rate=0, pitch=0, volume=1)),
+         synthesis_roles=frozenset({'Narrator'} if speech else ()),
+         scenes=(SimpleNamespace(events=events, clips=clips),),
+         source_sha256='f' * 64, input_kind='script')
+--- a/carr-library/tests/assistant/test_res06_bound_parser_language.py
++++ b/carr-library/tests/assistant/test_res06_bound_parser_language.py
+@@ -8,7 +8,7 @@
+ from carr_library.assistant.local_tools import execute
+ from carr_library.assistant.models import Plan, Scope, Step
+ from carr_library.assistant.service import AssistantService
+-from carr_library.audio.engines import VoiceRegistry
++from carr_library.audio.engines import Voice, VoiceRegistry
+ from carr_library.audio.production import parse_script
+ from carr_library.audio.models import ProductionPlan, FORMATS
+ 
+@@ -26,10 +26,15 @@
+ 
+     def voices(self, *, cancelled=lambda: False):
+         self.reads += 1
+-        rows = [SimpleNamespace(id=VOICE, languages=self.languages, available=True)]
++        return (Voice(id=VOICE, name=VOICE, engine=self.id,
++                      languages=self.languages, available=True),)
++
++    def legacy_sapi_voices(self, *, cancelled=lambda: False):
++        # Keep the legacy alias in its own engine-bound synthetic catalogue.
+         if self.default:
+-            rows.append(SimpleNamespace(id='sapi5:default', languages=(self.default,), available=True))
+-        return tuple(rows)
++            return (Voice(id='sapi5:default', name='Legacy SAPI default', engine='sapi5',
++                          languages=(self.default,), available=True),)
++        return ()
+ 
+ 
+ @pytest.fixture
+@@ -50,7 +55,8 @@
+             {'name': master.name, 'size': len(data), 'sha256': sha256(data).hexdigest()}]}
+ 
+     monkeypatch.setattr(p, 'resolve_ffmpeg', lambda _: Path('fixture-ffmpeg'))
+-    adapter = p.LocalProduction(root, registry=VoiceRegistry([engine]), renderer=renderer)
++    registry = VoiceRegistry([engine, SimpleNamespace(id='sapi5', voices=engine.legacy_sapi_voices)])
++    adapter = p.LocalProduction(root, registry=registry, renderer=renderer)
+     service = AssistantService(SimpleNamespace(root=root), production=adapter)
+     scope = Scope(output_root=output, max_bytes=2*MIB)
+     return SimpleNamespace(adapter=adapter, engine=engine, calls=calls, service=service,

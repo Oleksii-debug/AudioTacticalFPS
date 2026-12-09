@@ -1,0 +1,101 @@
+{
+  "source_commit": "cc4392847fb11e135e9b16c6bfb1e9cf140cd2af",
+  "run_id": 47236839838,
+  "job_id": 144718042707,
+  "artifact_id": 15790382823,
+  "artifact_sha256_reported_by_actions": "c473b23071c892646602d845d470edc78ddbc149727976a973a5bc4395951bc7",
+  "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+  "source_ci_run": 47236893962,
+  "source_ci_conclusion": "success",
+  "evidence_scope": "Public Windows runtime log, not downloaded artifact or supplied private worker.",
+  "rows": [
+    {
+      "case_id": "uk-clean",
+      "language": "auto",
+      "reference_words": 14,
+      "baseline_errors": 0,
+      "split_errors": 1,
+      "baseline_wer": 0,
+      "split_wer": 0.07142857142857142
+    },
+    {
+      "case_id": "uk-quiet",
+      "language": "auto",
+      "reference_words": 14,
+      "baseline_errors": 0,
+      "split_errors": 0,
+      "baseline_wer": 0,
+      "split_wer": 0
+    },
+    {
+      "case_id": "uk-noisy",
+      "language": "auto",
+      "reference_words": 14,
+      "baseline_errors": 3,
+      "split_errors": 3,
+      "baseline_wer": 0.21428571428571427,
+      "split_wer": 0.21428571428571427
+    },
+    {
+      "case_id": "en-clean",
+      "language": "auto",
+      "reference_words": 17,
+      "baseline_errors": 0,
+      "split_errors": 0,
+      "baseline_wer": 0,
+      "split_wer": 0
+    },
+    {
+      "case_id": "uk-en",
+      "language": "auto",
+      "reference_words": 31,
+      "baseline_errors": 17,
+      "split_errors": 1,
+      "baseline_wer": 0.5483870967741935,
+      "split_wer": 0.03225806451612903
+    },
+    {
+      "case_id": "uk-en",
+      "language": "uk",
+      "reference_words": 31,
+      "baseline_errors": 17,
+      "split_errors": 17,
+      "baseline_wer": 0.5483870967741935,
+      "split_wer": 0.5483870967741935
+    },
+    {
+      "case_id": "uk-en",
+      "language": "en",
+      "reference_words": 31,
+      "baseline_errors": 30,
+      "split_errors": 30,
+      "baseline_wer": 0.967741935483871,
+      "split_wer": 0.967741935483871
+    },
+    {
+      "case_id": "en-uk",
+      "language": "auto",
+      "reference_words": 31,
+      "baseline_errors": 18,
+      "split_errors": 1,
+      "baseline_wer": 0.5806451612903226,
+      "split_wer": 0.03225806451612903
+    },
+    {
+      "case_id": "silence",
+      "language": "auto",
+      "reference_words": 0,
+      "baseline_errors": 1,
+      "split_errors": 0,
+      "baseline_wer": null,
+      "split_wer": null
+    }
+  ],
+  "baseline_errors": 86,
+  "split_errors": 53,
+  "timing_qualification": "PASS",
+  "chunk_boundary_failures": 0,
+  "private_supplied_worker": "NOT_RUN",
+  "production_promotion": "NOT_ACCEPTED",
+  "limitations": "Small synthetic/concatenated control matrix; clean Ukrainian regression persists; no new native NVDA, OS network isolation, or diarization evidence."
+}

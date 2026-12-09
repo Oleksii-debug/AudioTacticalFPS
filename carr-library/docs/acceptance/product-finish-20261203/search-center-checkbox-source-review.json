@@ -1,0 +1,172 @@
+{
+  "status": "INDEPENDENT_SOURCE_REVIEW_ACCEPTED_NATIVE_EXECUTION_PENDING",
+  "created_at": "2026-12-03 10:57:10 UTC",
+  "source": {
+    "path": "carr-library/src/carr_library/ui/federated_search.py",
+    "preimage": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+    "candidate": "dc8592325b1a741262835489b65738771532b80d",
+    "unique_spans": [
+      {
+        "old": "class NativeSearchCenter:\n",
+        "new": "def _listbox_caret_reader(control):\n    \"\"\"Read the owned Windows list box caret independently of row selection.\"\"\"\n    import ctypes\n    user32 = ctypes.WinDLL('user32', use_last_error=True)\n    user32.SendMessageW.argtypes = (ctypes.c_void_p, ctypes.c_uint,\n                                   ctypes.c_size_t, ctypes.c_ssize_t)\n    user32.SendMessageW.restype = ctypes.c_ssize_t\n\n    def read():\n        # LB_GETCARETINDEX; its two unused parameters must both be zero.\n        index = user32.SendMessageW(control.GetHandle(), 0x019F, 0, 0)\n        return index if 0 <= index < control.GetCount() else None\n\n    return read\n\n\ndef _library_accessibility(wx, control):\n    \"\"\"Expose real checklist state to Windows MSAA without replacing native input.\"\"\"\n    if getattr(wx, 'Platform', None) != '__WXMSW__':\n        return None\n\n    caret_index = _listbox_caret_reader(control)\n\n    class LibraryAccessible(wx.Accessible):\n        # wxWidgets 3.2.8 draws checkmarks but exposes ordinary list-item\n        # accessibility. Other methods retain the standard Windows fallback.\n        def GetRole(self, child_id):\n            if type(child_id) is not int or not 0 <= child_id <= control.GetCount():\n                return wx.ACC_INVALID_ARG, wx.ROLE_NONE\n            return wx.ACC_OK, (wx.ROLE_SYSTEM_LIST if child_id == 0\n                               else wx.ROLE_SYSTEM_CHECKBUTTON)\n\n        def GetState(self, child_id):\n            if type(child_id) is not int or not 0 <= child_id <= control.GetCount():\n                return wx.ACC_INVALID_ARG, 0\n            if child_id == 0:\n                return wx.ACC_NOT_IMPLEMENTED, 0\n            index = child_id - 1\n            state = wx.ACC_STATE_SYSTEM_SELECTABLE\n            if not control.IsEnabled():\n                state |= wx.ACC_STATE_SYSTEM_UNAVAILABLE\n            if not control.IsShownOnScreen():\n                state |= wx.ACC_STATE_SYSTEM_INVISIBLE\n            if control.IsFocusable():\n                state |= wx.ACC_STATE_SYSTEM_FOCUSABLE\n            if control.IsSelected(index):\n                state |= wx.ACC_STATE_SYSTEM_SELECTED\n            if control.HasFocus() and caret_index() == index:\n                state |= wx.ACC_STATE_SYSTEM_FOCUSED\n            if control.IsChecked(index):\n                state |= wx.ACC_STATE_SYSTEM_CHECKED\n            return wx.ACC_OK, state\n\n    provider = LibraryAccessible(control)\n    control.SetAccessible(provider)\n    return provider\n\n\nclass NativeSearchCenter:\n"
+      },
+      {
+        "old": "            self.libraries_control.Check(index, row.id in selected)\n        self.query = field(",
+        "new": "            self.libraries_control.Check(index, row.id in selected)\n        self._libraries_accessible = _library_accessibility(wx, self.libraries_control)\n        self.query = field("
+      },
+      {
+        "old": "        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, lambda event: controller.options_changed())\n",
+        "new": "        self.libraries_control.Bind(wx.EVT_CHECKLISTBOX, self._libraries_changed)\n"
+      },
+      {
+        "old": "    def _destroyed(self, event):\n",
+        "new": "    def _libraries_changed(self, event):\n        self.controller.options_changed()\n        if self._libraries_accessible is not None:\n            index = event.GetInt()\n            if type(index) is int and 0 <= index < self.libraries_control.GetCount():\n                self.wx.Accessible.NotifyEvent(self.wx.ACC_EVENT_OBJECT_STATECHANGE,\n                                              self.libraries_control,\n                                              self.wx.OBJID_CLIENT, index + 1)\n\n    def _destroyed(self, event):\n"
+      }
+    ],
+    "inverse_exact": true,
+    "exact_blob_readback": true
+  },
+  "tests": {
+    "path": "carr-library/tests/ui/test_federated_labels.py",
+    "preimage": "46f449769a1e98ae4e574de2cfbd969701c27ec3",
+    "candidate": "4b6dbd7021f75962489064a6102caf5785a5b592",
+    "old_functions_unchanged": 8,
+    "old_cases": 44,
+    "new_cases": 17,
+    "expected_cases": 61,
+    "helper_edits": [
+      {
+        "old": "        self.IsChecked.side_effect = lambda index: index in self.checked\n",
+        "new": "        self.IsChecked.side_effect = lambda index: index in self.checked\n        self.GetCount.return_value = len(self.choices)\n        self.IsSelected.side_effect = lambda index: self.GetSelection() == index\n        self.IsEnabled.return_value = True\n        self.IsShownOnScreen.return_value = True\n        self.IsFocusable.return_value = True\n        self.HasFocus.return_value = False\n"
+      },
+      {
+        "old": "def native_dialog(monkeypatch, rows, active, *, language='en'):\n",
+        "new": "def native_dialog(monkeypatch, rows, active, *, language='en', platform='__WXGTK__'):\n"
+      },
+      {
+        "old": "    monkeypatch.setitem(sys.modules, 'wx', wx)\n",
+        "new": "    wx.Platform = platform\n    if platform == '__WXMSW__':\n        class Accessible:\n            NotifyEvent = Mock()\n\n            def __init__(self, window):\n                self.window = window\n\n        wx.Accessible = Accessible\n        monkeypatch.setattr(module, '_listbox_caret_reader',\n                            lambda control: lambda: control.caret_index)\n        for name, value in {\n            'ACC_OK': 0, 'ACC_INVALID_ARG': 1, 'ACC_NOT_IMPLEMENTED': 2,\n            'ROLE_NONE': 0, 'ROLE_SYSTEM_LIST': 1, 'ROLE_SYSTEM_CHECKBUTTON': 2,\n            'ACC_EVENT_OBJECT_STATECHANGE': 0x800A, 'OBJID_CLIENT': -4,\n        }.items():\n            setattr(wx, name, value)\n        for index, name in enumerate(('SELECTABLE', 'UNAVAILABLE', 'INVISIBLE',\n                                     'FOCUSABLE', 'SELECTED', 'FOCUSED', 'CHECKED')):\n            setattr(wx, 'ACC_STATE_SYSTEM_' + name, 1 << index)\n    monkeypatch.setitem(sys.modules, 'wx', wx)\n"
+      },
+      {
+        "old": "    controller = N(selection_changed=Mock(), search_page=Mock(), next_cursor=None)\n",
+        "new": "    controller = N(selection_changed=Mock(), options_changed=Mock(), search_page=Mock(), next_cursor=None)\n"
+      },
+      {
+        "old": "        self.SetSelection.side_effect = lambda index: setattr(self.GetSelection, 'return_value', index)\n",
+        "new": "        self.caret_index = 0\n        self.SetSelection.side_effect = self.select\n"
+      },
+      {
+        "old": "    def check(self, index, value=True):\n",
+        "new": "    def select(self, index):\n        self.GetSelection.return_value = index\n        self.caret_index = index\n\n    def check(self, index, value=True):\n"
+      }
+    ],
+    "appended_test_names": [
+      "test_native_checklist_accessible_roles_and_root_fallback",
+      "test_native_checklist_accessible_checked_state_is_not_row_selection",
+      "test_native_checklist_accessible_availability_and_focus",
+      "test_native_checklist_accessible_rejects_invalid_child_ids",
+      "test_native_checklist_notifies_actual_state_after_withdrawing_results",
+      "test_native_checklist_does_not_notify_an_invalid_event_item",
+      "test_native_checklist_other_platforms_keep_their_existing_native_provider",
+      "test_native_listbox_caret_reader_binds_pointer_sized_owned_window_query"
+    ],
+    "inverse_exact": true,
+    "exact_blob_readback": true
+  },
+  "superseded_unaccepted": {
+    "source": "8b25cc63aa3a0d9ca9a4e36104f455b23e3293d6",
+    "tests": "885af01f75ce47c9920a9eb289b56e5a92c425df",
+    "reason": "Actual initial focused library item is not yet selected. Native caret must be independent of GetSelection."
+  },
+  "cause": {
+    "status": "SOURCE_DIAGNOSIS_CONFIRMED_NATIVE_FIX_NOT_EXECUTED",
+    "run": 47069253579,
+    "job": 144124144489,
+    "head": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+    "runtime_base": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+    "source_path": "carr-library/src/carr_library/ui/federated_search.py",
+    "source_blob": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+    "source_test_blob": "471c5f5ab328078ebb263bc90822900edf791899",
+    "probe_blob": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+    "observed_versions": {
+      "wxPython": "4.2.4",
+      "wxWidgets": "3.2.8",
+      "python": "3.11.18",
+      "nvda": "2026.3.2"
+    },
+    "observed": [
+      "Both EN/UK actual checked initial item has native LISTITEM role without CHECKED state.",
+      "Both languages actual OS Space changes libraries.IsChecked(0) to false.",
+      "NVDA log records Space; no checked-state speech before 12-second timeout; no alternative wording.",
+      "Probe records focus and speech, not raw Windows STATECHANGE; event absence conclusion additionally comes from exact wxWidgets source."
+    ],
+    "production_flow": [
+      "Space passes through Escape-only key hook.",
+      "wx CheckListBox Toggle completes before EVT_CHECKLISTBOX calls controller.options_changed().",
+      "Controller invalidates result handles/status without changing focused library or its check state."
+    ],
+    "upstream_sources": [
+      "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/msw/checklst.cpp",
+      "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/include/wx/msw/checklst.h",
+      "https://github.com/wxWidgets/wxWidgets/issues/25948",
+      "https://github.com/wxWidgets/wxWidgets/pull/26055",
+      "https://github.com/wxWidgets/Phoenix/blob/wxPython-4.2.4/etg/access.py",
+      "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/msw/ole/access.cpp"
+    ],
+    "upstream_source_findings": [
+      "Exact 3.2.8 owner-drawn list maintains private check state; Check/Toggle only refresh drawn item.",
+      "No custom accessible provider or check-state event in exact 3.2.8 CheckListBox.",
+      "Official reviewed proposal PR26055 supplies CHECKBUTTON role and checked state plus STATECHANGE; its API record is closed/merged:false, so no merged-release assertion is made.",
+      "Pinned Phoenix exposes wx.Accessible and SetAccessible; Windows adapter supports standard MSAA fallback for unimplemented functions."
+    ],
+    "recommendation": "Windows-only provider scoped to Search Center libraries_control and actual child state-change notification after existing CHECKLISTBOX handler, retaining native keyboard/mouse semantics and unchanged real NVDA acceptance.",
+    "limits": [
+      "Read-only review only; no runtime patch/ref/run.",
+      "No installed accessibility fix PASS yet.",
+      "Native test must retain both exact unchecked/checked speech and source identity."
+    ]
+  },
+  "primary_focus_sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/controls/lb-getcaretindex",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-sendmessagew",
+    "https://github.com/wxWidgets/wxWidgets/blob/v3.2.8/src/msw/listbox.cpp",
+    "https://github.com/wxWidgets/Phoenix/blob/wxPython-4.2.4/etg/listbox.py",
+    "https://github.com/microsoft/win32metadata/blob/d31cac6680cadbaf39045301128048baccec92d2/generation/WinSDK/RecompiledIdlHeaders/um/WinUser.h",
+    "https://github.com/microsoft/win32metadata/blob/d31cac6680cadbaf39045301128048baccec92d2/generation/WinSDK/RecompiledIdlHeaders/shared/windowsx.h"
+  ],
+  "execution": {
+    "local": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "windows_native": "NOT_RUN",
+    "probe_unchanged": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+    "predicate_unchanged": true
+  },
+  "branch_updated": false,
+  "workflow_launched": false,
+  "independent_reviews": [
+    {
+      "agent": "catalog_convergence",
+      "verdict": "ACCEPT",
+      "source": "dc8592325b1a741262835489b65738771532b80d",
+      "tests": "4b6dbd7021f75962489064a6102caf5785a5b592",
+      "scope": "Read-only complete-file inverse and pinned native API/lifetime/fallback review; no execution claim."
+    },
+    {
+      "agent": "readiness_audit",
+      "verdict": "ACCEPT",
+      "source": "dc8592325b1a741262835489b65738771532b80d",
+      "tests": "4b6dbd7021f75962489064a6102caf5785a5b592",
+      "scope": "Read-only exact caret delta, pointer-safe native query, held DLL lifetime, pinned Phoenix tuple/ownership and wx standard fallback/Quiesce/event mechanics; no execution claim."
+    }
+  ],
+  "failure_evidence": {
+    "commit": "80e12adf0db8d0e162e07b65cac3b43c068c11b9",
+    "run": 47069253579,
+    "job": 144124144489,
+    "head": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+    "english_events": "6f10b03546867ba56648b0c9b91ebd1c56f008d8",
+    "ukrainian_events": "d78edff919d2fa18f578c1b7210cef5413d2ee1a",
+    "scope": "Original 35-row event streams and failure results preserved by readiness. Both exact checked-state predicates failed after actual native Space state changed; no alternate speech accepted."
+  },
+  "primary_constant_observation": "#define LB_GETCARETINDEX 0x019F; ListBox_GetCaretIndex sends zero wParam/lParam in the frozen Microsoft SDK headers.",
+  "root_publication": "NOT_PERFORMED_BY_THIS_AGENT"
+}

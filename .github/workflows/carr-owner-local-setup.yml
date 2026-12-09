@@ -1,0 +1,67 @@
+name: Owner-local setup source and Windows process qualification
+
+on:
+  push:
+    branches: ['resonance/owner-local-setup-*', 'resonance/product-finish-*', 'carr/v3-acceptance-*']
+    paths:
+      - carr-library/**
+      - .github/workflows/carr-owner-local-setup.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: owner-local-setup-${{ github.repository }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  setup-contracts:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare declared source test tools
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --no-build-isolation '.[test]'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify setup composition and original bundle boundaries
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force artifacts/owner-local-setup | Out-Null
+          python -B -m pytest -q tests/packaging/test_local_install_setup.py tests/packaging/test_windows_bundle.py tests/packaging/test_native_runtime.py tests/packaging/test_local_audio_setup.py --junitxml=artifacts/owner-local-setup/contracts.xml 2>&1 | Tee-Object artifacts/owner-local-setup/contracts.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse HEAD | Set-Content artifacts/owner-local-setup/source-commit.txt
+          'This gate uses synthetic native bytes for composition and a real Windows JobProcess test. Complete installed-product acceptance is a separate workflow.' | Set-Content artifacts/owner-local-setup/scope.txt
+      - name: Retain exact-head contract evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: owner-local-setup-contracts-${{ github.sha }}
+          path: carr-library/artifacts/owner-local-setup
+          if-no-files-found: warn
+          retention-days: 7

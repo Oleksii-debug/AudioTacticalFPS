@@ -1,0 +1,78 @@
+{
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "before": {
+        "sha": "eccda2a4640aafeb59410c880e5e71d2e8094863",
+        "bytes": 13646,
+        "sha256": "0f2f22aea4f5a89ed1c04dd817f830fd8f0a9fc037a257eaea4f77bb72d1a3d1"
+      },
+      "after": {
+        "sha": "61d1b58af9d0ff1ecb653957f53e6e83edb8fe2d",
+        "bytes": 13670,
+        "sha256": "677a9735e4c2e7896503d3f8877f88f711aac3c33e84bb1041cb22212f723c0e"
+      },
+      "normalized_ast_exact": true,
+      "test_functions": [
+        "test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it",
+        "test_no_capability_does_not_advertise_russian_child_route",
+        "test_undeclared_native_operation_is_refused_before_any_child",
+        "test_native_asset_change_after_parent_admission_never_executes",
+        "test_second_native_spawn_is_denied_and_first_child_is_reaped",
+        "test_owned_native_child_is_reaped_on_failed_or_interrupted_render",
+        "test_selected_native_route_never_publishes_baseline_or_unidentified_pcm",
+        "test_native_english_fallback_is_refused_without_child_capability",
+        "test_invalid_native_manifest_admission_starts_no_worker"
+      ],
+      "assert_statements": 18,
+      "changes": [
+        "tests.audio.test_dordiai_discovery",
+        "tests.audio.test_owned_audio_processes"
+      ]
+    },
+    {
+      "path": "carr-library/tests/audio/test_local_setup_runtime.py",
+      "before": {
+        "sha": "cb0baacf734276edd07ae38d14c7a1a565ace522",
+        "bytes": 11108,
+        "sha256": "79cfa6fade176b4e2c8980691a11fb75ddaaf3cdc7b264f9b02319be7fc17149"
+      },
+      "after": {
+        "sha": "94fd612185fbffc949de7c3a687d90fb00ea1ec3",
+        "bytes": 11186,
+        "sha256": "19e02a0048e26fb73964b946f4f3489ea11a492353109424c974575e6e940c36"
+      },
+      "normalized_ast_exact": true,
+      "test_functions": [
+        "test_complete_setup_activates_without_writes_or_environment_changes",
+        "test_missing_setup_preserves_ordinary_runtime_discovery",
+        "test_no_audio_consent_and_revocation_do_not_activate",
+        "test_explicit_and_environment_choices_keep_precedence",
+        "test_unrelated_receipt_cannot_configure_another_installation",
+        "test_source_working_directory_is_never_an_activation_location",
+        "test_incomplete_or_changed_bound_receipt_never_falls_back",
+        "test_not_requested_cannot_hide_a_registered_runtime",
+        "test_receipt_read_is_bounded_and_typed",
+        "test_duplicate_receipt_fields_are_not_admitted",
+        "test_receipt_aliases_do_not_activate",
+        "test_every_registered_runtime_member_is_reverified_on_each_use",
+        "test_changed_installation_manifest_invalidates_previous_registration",
+        "test_incomplete_installation_does_not_activate",
+        "test_receipt_is_retained_until_runtime_verification_finishes",
+        "test_fresh_process_discovers_then_observes_registration_revocation"
+      ],
+      "assert_statements": 23,
+      "changes": [
+        "four explicit IDs only; raw args unchanged"
+      ]
+    }
+  ],
+  "patch": {
+    "sha": "cda75cadbdd6ade2ed285a31afb3418dfcda9da6",
+    "bytes": 1584,
+    "sha256": "fb1273c70d520e662b93405ffbef59d82936c3c827e0e0fe98d532864e7f43d2",
+    "hunks": 2
+  },
+  "git_reverse_patch_check": "PASS",
+  "no_other_worktree_changes": true
+}

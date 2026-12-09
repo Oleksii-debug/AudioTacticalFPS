@@ -1,0 +1,128 @@
+--- a/carr-library/scripts/windows_translation_smoke.py
++++ b/carr-library/scripts/windows_translation_smoke.py
+@@ -16,7 +16,7 @@
+ 
+ 
+ 
+-def check_api_profile_locales(parent, wx):
++def check_api_profile_locales(parent, wx, *, controlled_failure=False):
+     """Real native profile entry, with synthetic values and transport forbidden."""
+     from unittest.mock import patch
+     from carr_library import providers
+@@ -33,6 +33,7 @@
+         for provider_index, provider, model in (
+             (4, 'libretranslate-local', 'Власна {model} & runtime'),
+             (5, 'qwen-local-translation', 'qwen2.5-7b-instruct-q4_k_m'),
++            (6, 'libretranslate-local', 'hy-mt3-7b-q8_0-llama-cpu-1'),
+         ):
+             with TemporaryDirectory(prefix='carr-native-api-locales-') as folder:
+                 root = Path(folder).resolve()
+@@ -63,6 +64,20 @@
+                     for child in window.GetChildren():
+                         yield child
+                         yield from children(child)
++                def modal_depth(window):
++                    depth, ancestor = 0, window.GetParent()
++                    while ancestor is not None:
++                        depth += 1
++                        ancestor = ancestor.GetParent()
++                    return depth
++                def close_owned_modals():
++                    pending = [window for window in owned_dialogs() if window.IsModal()]
++                    if not pending:
++                        return
++                    # An outer modal loop is suspended while its child is active.
++                    # Unwind one innermost loop, then return to wx before the next.
++                    max(pending, key=modal_depth).EndModal(wx.ID_CANCEL)
++                    wx.CallAfter(close_owned_modals)
+                 def click(dialog, caption):
+                     button = wx.FindWindowByName(accessible_caption(label(caption)), dialog)
+                     if not isinstance(button, wx.Button) or not button.IsEnabled():
+@@ -111,8 +126,11 @@
+                                 return
+                             assert chooser.GetTitle() == label('Provider adapter')
+                             choices = next(w for w in children(chooser) if isinstance(w, wx.ListBox))
+-                            assert len(choices.GetItems()) == 6
+-                            assert ('Qwen' if provider_index == 5 else 'LibreTranslate') in choices.GetString(provider_index)
++                            assert len(choices.GetItems()) == 7
++                            assert ('Qwen' if provider_index == 5 else 'Hy-MT3' if provider_index == 6
++                                    else 'LibreTranslate') in choices.GetString(provider_index)
++                            if controlled_failure:
++                                raise AssertionError('Controlled native chooser failure')
+                             chooser.SetSelection(provider_index)
+                             assert chooser.GetSelection() == provider_index
+                             phase[0] = 2
+@@ -123,14 +141,16 @@
+                                 return
+                             assert entry.GetTitle() == label('Connection profile')
+                             if phase[0] == 2:
+-                                assert entry.GetValue() == ''
++                                assert entry.GetValue() == (label('Local English/Ukrainian translator (Hy-MT3)')
++                                                            if provider_index == 6 else '')
+                                 entry.SetValue(name)
+                                 phase[0] = 3
+                             elif phase[0] == 3:
+                                 assert entry.GetValue() == ('http://127.0.0.1:18089' if provider_index == 5
++                                                            else 'http://127.0.0.1:18090' if provider_index == 6
+                                                             else 'http://127.0.0.1:5000')
+                                 entry.SetValue(endpoint)
+-                                phase[0] = 5 if provider_index == 5 else 4
++                                phase[0] = 5 if provider_index in (5, 6) else 4
+                             else:
+                                 assert entry.GetValue() == ''
+                                 entry.SetValue(model)
+@@ -148,6 +168,7 @@
+                             status = wx.FindWindowByName(label('Connection status'), outer).GetValue()
+                             assert status.startswith(label('Profile saved. No credential test or generation request was sent.'))
+                             checked.update(language=language, provider=provider, status='PASS',
++                                provider_choice=provider_index, model=selected.model,
+                                 native_controls=True, native_controls_visible=True,
+                                 native_focus=True, exact_literal_profile=True,
+                                 profile_fingerprint=selected.fingerprint,
+@@ -161,9 +182,7 @@
+                         errors.append(type(exc).__name__ + ': ' + str(exc))
+                         active[0] = False
+                         timer[0].Stop()
+-                        for window in reversed(owned_dialogs()):
+-                            if window.IsModal():
+-                                window.EndModal(wx.ID_CANCEL)
++                        wx.CallAfter(close_owned_modals)
+                 timer[0] = wx.CallLater(40, drive)
+                 try:
+                     with patch.object(providers.DirectTransport, 'get', side_effect=AssertionError(
+@@ -173,6 +192,8 @@
+                         api_connections.show_api_connections(host)
+                         assert not get.called and not post.called
+                     if errors or phase[0] != 6:
++                        wx.YieldIfNeeded()
++                        assert not owned_dialogs(), 'Failed native profile owners must settle before propagation.'
+                         raise RuntimeError('Native connection settings failed: ' + '; '.join(errors or ['incomplete flow']))
+                     wx.YieldIfNeeded()
+                     assert not owned_dialogs()
+@@ -180,9 +201,7 @@
+                 finally:
+                     active[0] = False
+                     timer[0].Stop()
+-                    for window in reversed(owned_dialogs()):
+-                        if window.IsModal():
+-                            window.EndModal(wx.ID_CANCEL)
++                    close_owned_modals()
+                     host.Destroy()
+     return {'schema': 'carr-native-api-profile-locales/1', 'status': 'PASS', 'cases': results,
+             'installed_module': str(module), 'module_sha256': sha256(module.read_bytes()).hexdigest(),
+@@ -304,7 +323,15 @@
+         native_profile_ui = None
+         try:
+             if args.local:
++                try:
++                    check_api_profile_locales(frame, wx, controlled_failure=True)
++                except RuntimeError as exc:
++                    assert str(exc) == ('Native connection settings failed: AssertionError: '
++                                        'Controlled native chooser failure')
++                else:
++                    raise AssertionError('The controlled nested-modal failure was not propagated.')
+                 native_profile_ui = check_api_profile_locales(frame, wx)
++                native_profile_ui['controlled_nested_failure_cleanup'] = 'PASS'
+         except BaseException:
+             frame._closing = True
+             frame.cancel_event.set()

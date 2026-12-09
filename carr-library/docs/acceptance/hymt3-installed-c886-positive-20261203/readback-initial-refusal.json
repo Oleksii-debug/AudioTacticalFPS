@@ -1,0 +1,11 @@
+{
+  "scope": "LOCAL_READ_ONLY_ARTIFACT_READER",
+  "status": "INITIAL_REFUSAL_RETAINED",
+  "artifact_id": 15784387022,
+  "artifact_sha256": "ca8debf1100a32821381b64a5ddf71731f58f1a22175b773d5925debc4d5533d",
+  "original_reader_sha256": "27f82a2a6e7059f8a99dc47c409c8e5fe1a8bf6fb65fc78a2785774cd0e6ccff",
+  "observed_exception": "ValueError: Non-text or special evidence member",
+  "cause": "The previous failure-artifact reader omitted .html; the exact executed producer already admits .html text. The successful artifact contains two original structured-bilingual.html exports.",
+  "correction": "Add only .html to the reader suffix set; preserve strict whole archive SHA/size, finite member/expanded limits, regular-file rules, CRC/UTF-8 and inventory hashes. No received content is executed.",
+  "product_run_status": "SUCCESS; no product/control/model rerun or change."
+}

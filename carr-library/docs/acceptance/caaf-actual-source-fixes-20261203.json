@@ -1,0 +1,37 @@
+{
+  "schema": "resonance.caaf-actual-source-fixes/1",
+  "base_source": "caafdd29d7881aa1936d11f427ce5c2b111b52be",
+  "base_tree": "e2610ed5e72017d185da8003bbdcaa13bf2bb850",
+  "actual_failed_gate": {
+    "run": 47157531540,
+    "windows_job": 144435559846,
+    "linux_job": 144435560715,
+    "source_passed_per_host": 271,
+    "source_failed_per_host": 2,
+    "source_skipped": 0,
+    "translator_cases_passed_per_host": 32,
+    "installed": "NOT_RUN",
+    "original_proof_commit": "1792de9e035a53d751262edd7974d2fdd801ad8b"
+  },
+  "fixes": [
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_cpu_runtime.py",
+      "old": "b4c418d3b1dbe452b55331459410aa16089c80f2",
+      "sha": "98dc65388291654d73cf77a4cad95cbbda89f59a"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "old": "043c56d5506634ef6357f5159fea53aea5dc9e24",
+      "sha": "a54c44499b7aa6c3abd03913df95996b4ae29534"
+    }
+  ],
+  "review": [
+    "The CPU-only full runtime and marker now require st_nlink==1 on ordinary path lstat and every held fstat. The original real hardlink refusal test remains byte-identical.",
+    "The source directory contains the separate MusicGen companion launcher. Its exact name is admitted only in the source-template set; the actual main bundle must still contain exactly its own eleven CMD files and exclude the companion from the seal.",
+    "Every previous CRLF/source/Git/hash assertion is preserved. No production packaging behavior changes.",
+    "The complete bundle test already runs in the existing required source group and separate source/installed setup gate. Neither changed file is in the additional selector plan's module map, so that plan and reader remain byte-identical with all 106 pins valid."
+  ],
+  "source_review": "PASS",
+  "corrected_execution": "NOT_RUN",
+  "other_product_and_model_bytes": "UNCHANGED"
+}

@@ -1,0 +1,319 @@
+{
+  "schema": "resonance.final-core-selector-union-review/1",
+  "status": "SOURCE_REVIEWED_NOT_EXECUTED",
+  "receiver_tree": "d2f45c18e84890ec478cafb9162d4b7790a8620c",
+  "logical_selector_preimages": {
+    "json": "75becb677a76010f3d892aea4bf6426f729bd98c",
+    "reader": "633b0d137317be2263bb8cf0f73ad3153706ee6d"
+  },
+  "source_manifests": {
+    "audio": "a8087543e8b45e033453123eaeeb8e5f78a66bb2",
+    "security": "606abc5e4731c763cf9cd542bcf63446332c62c9"
+  },
+  "counts": {
+    "source": 91,
+    "installed": 68,
+    "installed_media": 17,
+    "module_pins": 98
+  },
+  "entries": [
+    {
+      "path": "carr-library/scripts/final_core_windows_selectors.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b27538ca14fe6aa1a43df62629421d5dce315f54",
+      "preimage": "2aa42dbc5396b1693209f3f14d9c23408b53d076",
+      "logical_preimage": "75becb677a76010f3d892aea4bf6426f729bd98c",
+      "bytes": 24390,
+      "sha256": "f2dcdde52a04bfa2f4b6fe2f458607c1728820aa73b539e37c764d199a9370c5"
+    },
+    {
+      "path": "carr-library/scripts/final_core_selectors.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f976bf9eb55c4434db261c97312fefe83b714c2d",
+      "preimage": "b4adb1cc4ff7cd53409f779edf15041291b460c0",
+      "logical_preimage": "633b0d137317be2263bb8cf0f73ad3153706ee6d",
+      "bytes": 5393,
+      "sha256": "d3ad6a7fceb7639120268c7b99ffff5896a4d7c1a11c0367988247c81e87dda6"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_asf_conversion_boundary.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3b309dd3d6023c0fb5b4bcf774e9c60064e85827",
+      "preimage": "aa77668b3031c0f5186e78b45e1800479a0deb58",
+      "bytes": 5205,
+      "sha256": "b484c2d69929df6a251cf00caf8d845e44f8fed79ee04ff234b0475860576235",
+      "change": {
+        "old": "from test_res08_asf_extent import geometry, transform",
+        "new": "from tests.audio.test_res08_asf_extent import geometry, transform"
+      },
+      "exact_reverse": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res08_frame_navigation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "cd84bddb85511303256e88f1a1f8bbf78eb2d679",
+      "preimage": "b13c55697efc8118fe94b2ea994233a47f8ca2cd",
+      "bytes": 3063,
+      "sha256": "0140f541ccffa3a43e07d1f72e993015e4e73c08b5fead6ddc7c435d186ec899",
+      "change": {
+        "old": "from test_res08_repeat_arming import facade",
+        "new": "from tests.audio.test_res08_repeat_arming import facade"
+      },
+      "exact_reverse": true
+    },
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "845b0126894e0ac50f0e29fd053c9c6144a23fb9",
+      "preimage": "ade762f6c9996c2ceebd6644766a50c86058fd63",
+      "bytes": 35324,
+      "sha256": "17fb8fcb71dda7517a5985aa067d0660c2fdb1f6392114f79f759f62430304c2"
+    }
+  ],
+  "source_review": {
+    "old_selector_values": "Reversing the exact28 audio and five security additions, retained-module rows/pins, two Windows counterpart rows and their explicit Linux exclusion inventory recovers the entire prior parsed JSON exactly.",
+    "reader": "Only exact plan length/hash, three population counts and counterpart count/list constants change; reversing these exact substitutions recovers633b byte-for-byte. No runner, installed-origin or log-admission relaxation.",
+    "fixture_imports": "Only two bare sibling import statements become tests.audio-qualified imports. Reversal recovers both exact donor test blobs; every case body and assertion remains unchanged.",
+    "windows_nodes": "Only the two declared Windows descriptor functions are selected; six shared dispatch cases plus three actual Windows CreateFileW/CRT cases. Five POSIX-specific cases stay explicitly inventoried and unselected on Windows.",
+    "media": "Fifteen additional complete modules require actual FFmpeg/FFprobe and are selected in the existing sealed full-bundle installed media phase. The final transferred installation population does not acquire or use an added audio runtime.",
+    "retained_earlier": "Playback devices, player and playback-controls full modules stay in their existing source groups; devices and playback-controls stay in their existing installed groups. Player is newly selected in the final installed group, where it needs no external FFmpeg.",
+    "current_calibre": "All31 source pins independently compared against receiverd2: onlyaudio.jobs changed7d87bbd279ce2a8f100e790376e1e4e1bb06e99a→d542630569f30541e30fa628e3f3435fb19f746f. This sole40-character replacement reverses toade762 byte-for-byte; all30 remaining pins and verifier semantics unchanged. New composite runtime qualification remains NOT_RUN."
+  },
+  "audio_classification": [
+    {
+      "module": "tests/audio/test_bounded_seek.py",
+      "blob": "a9dddeb6fe71263d5515dd4254f6a5f4f31a22d5",
+      "source": "final source",
+      "installed": "final installed"
+    },
+    {
+      "module": "tests/audio/test_playback_devices.py",
+      "blob": "b555c8edea8c489724a6625f1c3c097794873bdb",
+      "source": "retained earlier full module",
+      "installed": "retained earlier full module"
+    },
+    {
+      "module": "tests/audio/test_player.py",
+      "blob": "2a2ea3e0085383a44917e8d69dda7c5f725b023e",
+      "source": "retained earlier full module",
+      "installed": "final installed"
+    },
+    {
+      "module": "tests/audio/test_res03_completion_receipt.py",
+      "blob": "c7f1da07299fb15f893407b61ce6f3d021bb4d7d",
+      "source": "final source",
+      "installed": "final installed"
+    },
+    {
+      "module": "tests/audio/test_res03_dialogue_admission.py",
+      "blob": "6e051224bc10a0414c0d7592ea9cac6d0ed26c18",
+      "source": "final source",
+      "installed": "final installed"
+    },
+    {
+      "module": "tests/audio/test_res04_dshow_inventory_authority.py",
+      "blob": "3e4d4056bdae6917ea4e4c7d0a7b40b03e5e6fed",
+      "source": "final source",
+      "installed": "final installed"
+    },
+    {
+      "module": "tests/audio/test_res08_adts_conversion_boundary.py",
+      "blob": "016a3abbba68af0b593a77f201c3a4991db21ea5",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_adts_extent.py",
+      "blob": "3608a893f2e12595b5035c32d8cac8cc9641ce6b",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_aiff_metadata.py",
+      "blob": "39557c29bfecdae94c25ee47da14f0ea16cc00e5",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_asf_conversion_boundary.py",
+      "blob": "3b309dd3d6023c0fb5b4bcf774e9c60064e85827",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_asf_extent.py",
+      "blob": "d8cf8c264b02fab363879304ac0131e9a9e1e597",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_configuration_validation.py",
+      "blob": "4eda58ecd1cacbdc43dda14c2b65c6d9bb18306b",
+      "source": "final source",
+      "installed": "final installed"
+    },
+    {
+      "module": "tests/audio/test_res08_flac_crc.py",
+      "blob": "c756b4bc4cd9b2b7da444118c664ee299e9b34e5",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_frame_navigation.py",
+      "blob": "cd84bddb85511303256e88f1a1f8bbf78eb2d679",
+      "source": "final source",
+      "installed": "final installed"
+    },
+    {
+      "module": "tests/audio/test_res08_mov_conversion_boundary.py",
+      "blob": "6da38a58f77ff09ffa3e1a7f8067998f3430a194",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_mov_extent.py",
+      "blob": "c9e35f5f82b7400aee55adb5cd81c60b8cfab12d",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_mov_video_extent.py",
+      "blob": "be3577c59e9cbdd9b718ecc0583f99a93b6a8b3b",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_ogg_extent.py",
+      "blob": "fd70362e4bc2110d7090bf7783a556af17282a38",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_player_state_commit.py",
+      "blob": "61fd36c926dee92267c569f697f059378a22e419",
+      "source": "final source",
+      "installed": "final installed"
+    },
+    {
+      "module": "tests/audio/test_res08_repeat_arming.py",
+      "blob": "1edd8aea53501e03de1aea84d626d6dfe0aac271",
+      "source": "final source",
+      "installed": "final installed"
+    },
+    {
+      "module": "tests/audio/test_res08_stereo_stream_identity.py",
+      "blob": "c1a92c6688bd50e24d5fe39fe77f6f9ae98c4ab3",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res08_vorbis_pages.py",
+      "blob": "15a480c7f654f7e9387b3f2f443fe1364c82e370",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/audio/test_res12_read_descriptor_adoption.py",
+      "blob": "0460252b04c9b2586d48c241ec98be8d96dc4796",
+      "source": [
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup"
+      ],
+      "installed": [
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_windows_reader_descriptor_transfer",
+        "tests/audio/test_res12_read_descriptor_adoption.py::test_actual_windows_native_descriptor_setup"
+      ],
+      "scope": "two explicit Windows counterparts; no full-module claim"
+    },
+    {
+      "module": "tests/test_res08_mp3_count_conversion.py",
+      "blob": "5efa2e7e12dd067771dc7cbabb93efb94f0bbec6",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/test_res08_mp3_frame_count.py",
+      "blob": "d4fe53306b07b99968d32ffa73d312a3344f2caf",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/test_res08_ogg_continuation.py",
+      "blob": "6f88113425c60e090ae81ae0a74d5b298f6754ce",
+      "source": "final source",
+      "installed": "sealed FFmpeg/FFprobe media"
+    },
+    {
+      "module": "tests/ui/test_playback_controls.py",
+      "blob": "232cbf3e946620a920f96d76ae834b420534305d",
+      "source": "retained earlier full module",
+      "installed": "retained earlier full module"
+    },
+    {
+      "module": "tests/ui/test_res08_selected_command.py",
+      "blob": "f19cafd1d1b5a4cc1f450d61bbeab23726cec2d0",
+      "source": "final source",
+      "installed": "final installed"
+    }
+  ],
+  "security_selectors": [
+    {
+      "selector": "tests/security/test_res14_anchor_primitives.py",
+      "blob": "41ee4be85e42108069698f2582cf48b670cbe863",
+      "expected_cases": 40,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    },
+    {
+      "selector": "tests/security/test_res14_envelope_bytes.py",
+      "blob": "dd7f8eda57394443c246a377465b417f66ca5536",
+      "expected_cases": 18,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    },
+    {
+      "selector": "tests/security/test_res14_policy_snapshot.py",
+      "blob": "ef8d75f208d534ba3a4acb9a80a3d514284aa14a",
+      "expected_cases": 37,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    },
+    {
+      "selector": "tests/security/test_res14_refresh_clock.py",
+      "blob": "1ebf60e6e3f2fe461751adddb67dd6b15a4272e2",
+      "expected_cases": 63,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    },
+    {
+      "selector": "tests/security/test_res14_update_admission.py",
+      "blob": "754185baab4df08d4d61b9b5982e204992ee488a",
+      "expected_cases": 60,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    }
+  ],
+  "pending_source_dependencies": [
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "staged": "af18019e4b967db6893db59b23806e6617f50a77",
+      "required": "8e081a57270cab22d03048160f4c653dbc4b54a8"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py",
+      "staged": "85b1f492a74098a865da46dbac0c1f32fab50bed",
+      "required": "d1ef1195b13ec9deff7a8fa75b9ad4d46d7af293"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_translation_setup.py",
+      "staged": null,
+      "required": "ec441fc4342f4c8fab8c8d629db9e5e772f9e539"
+    }
+  ],
+  "dependency_note": "The three deliberately retained pending HPLT/test-runner pins are unchanged from accepted75bec; this plan remains fail-closed until the separately reviewed full source graph is composed. No source overrides or omitted-file fallback are added.",
+  "exclusions": [
+    "The independent DER47 oracle requires SciPy and remains separate donor evidence, not an installed product dependency.",
+    "No current final source/installed execution or native model/driver/listening acceptance is claimed.",
+    "The failed HPLT80 and Qwen quality scopes remain unchanged."
+  ]
+}

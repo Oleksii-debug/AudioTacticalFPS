@@ -1,0 +1,237 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_ONLY_FIXTURE_SUCCESSOR_NOT_EXECUTED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "9bb2f02a974b165ce907636ef8ae188201046875",
+  "source_tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+  "workflow_blob": "8a603e29820dd844a7c91d3345f95b4696c25ddd",
+  "scope": "One selected test fixture descendant gains -B; no production, test selection, assertions, caps, locale settings, owner topology, seal checks or workflow changes.",
+  "change": {
+    "path": "carr-library/tests/packaging/test_local_model_setup.py",
+    "sha": "5166b1e93de16e962cb06fc63d362f5fa33dc522",
+    "bytes": 18799,
+    "sha256": "58e257f469757f72b030b7c7ca0b6b18e178224f0f58d3ab71349e28e8928e11",
+    "preimage_git_blob": "9545eb4e94160ad83ca00bcc597aed4f50c7b277",
+    "preimage_sha256": "919cb28e285ab9a007d52694a68a78e2313e13b4f1aa8895fa307b84c0b49eb1",
+    "preimage_bytes": 18794
+  },
+  "patch": {
+    "git_blob": "9312d41039ecb8b4d5dcbed51e3c3a39947b0c9d",
+    "bytes": 1017,
+    "sha256": "c1869830321503db6a7efcf321a73096fddb8e9986a6ccf44b1c1afdd9d76ad1",
+    "files": 1,
+    "hunks": 1,
+    "context_forward_exact": true,
+    "context_reverse_exact": true
+  },
+  "source_checks": {
+    "one_replacement_only": true,
+    "whole_file_forward_and_inverse_exact": true,
+    "all_assertion_lines_unchanged": true,
+    "assertion_line_count": 43,
+    "all_test_definition_and_decorator_lines_unchanged": true,
+    "full_remote_postimage_and_patch_readback_exact": true,
+    "python_parse_or_test_execution": "NOT_RUN"
+  },
+  "mechanism": {
+    "selected_case": "tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt",
+    "original_descendant_argv": "[sys.executable,\"-c\",child_code]",
+    "corrected_descendant_argv": "[sys.executable,\"-B\",\"-c\",child_code]",
+    "direct_owned_parent_argv": "[sys.executable, '-I', '-B', '-c', parent_code] (unchanged)",
+    "child_program": "Imports pathlib/time, writes only its explicit heartbeat in its own source; ordinary Python implicit bytecode writes were not disabled.",
+    "environment": "setup_local_model._own_session uses _environment, whose finite inherited variable allowlist omits all PYTHON variables, including PYTHONDONTWRITEBYTECODE.",
+    "interpretation": "This is an actually executed Python descendant permitted to write bytecode. Parent -B does not become a flag of its separate subprocess. The source change disables that implicit write path.",
+    "attribution": "Unique attribution of the observed copyreg.pyc mutation is NOT_ESTABLISHED. The retained original has no file-write telemetry; subsequent seal checks must establish the corrected result."
+  },
+  "actual_preimage_evidence": {
+    "run_id": 47285069956,
+    "job_id": 144879659777,
+    "overall_conclusion": "failure",
+    "original_log": {
+      "git_blob": "c3449c1c666613f10c8b68d226d0cdfff56e5607",
+      "bytes": 5506380,
+      "sha256": "9502915c9089af97004ff56e895487abc9ba79436bf4891417e5968a091ec609"
+    },
+    "original_two_parameterized_pass_lines": [
+      "2026-12-04T07:55:09.4046959Z tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False] PASSED [ 71%]\r",
+      "2026-12-04T07:55:09.4047706Z tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True] PASSED [ 74%]\r"
+    ],
+    "original_module_summary": "2026-12-04T07:55:09.4317743Z PASS: tests/packaging/test_local_model_setup.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.73\r",
+    "preimage_module_actual_cases": 35,
+    "interval": "The previous sealed verification passed after native diagnostics; test-only pip, five default-locale fixtures, these installed loopback groups, and installed sync ran before the next verifier failed. The later 233-module installed bulk had not run.",
+    "observed_failure": "ValueError: bundle checksum failed: runtime/Lib/__pycache__/copyreg.cpython-311.pyc",
+    "failure_time_utc": "2026-12-04T07:57:33.6138980Z",
+    "new_fixture_actual_execution": "NOT_RUN"
+  },
+  "unchanged_source_pins": [
+    {
+      "path": "carr-library/packaging/setup_local_model.py",
+      "git_blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "git_blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5"
+    },
+    {
+      "path": "carr-library/scripts/installed_sync_probe.py",
+      "git_blob": "e2c4a6650a32719e63afd5e1e1f4e63089afca0d"
+    },
+    {
+      "path": "carr-library/tests/conftest.py",
+      "git_blob": "2251b28b216497cf8a4b31a0bbef50d3c09ae58e"
+    },
+    {
+      "path": "carr-library/scripts/final_core_windows_selectors.json",
+      "git_blob": "2b41487c75bdbc9952282ff80fd5201b269375ec"
+    },
+    {
+      "path": "carr-library/scripts/final_core_selectors.py",
+      "git_blob": "edd9d9106a534e17fbf5d9c11ca004f1a3de10e7"
+    }
+  ],
+  "selector_binding": {
+    "plan_blob": "2b41487c75bdbc9952282ff80fd5201b269375ec",
+    "reader_blob": "edd9d9106a534e17fbf5d9c11ca004f1a3de10e7",
+    "module_pin_count": 109,
+    "affected_module_absent_from_plan_and_reader": true,
+    "old_blob_absent_from_plan_and_reader": true,
+    "required_plan_or_reader_refresh": false,
+    "public_workflow_selection": "The unchanged explicit source and installed --allow-loopback commands select the full test module from the exact checkout, without a literal 9545eb module hash."
+  },
+  "bounded_other_child_review": {
+    "scope": "Only the three actually executed installed loopback modules, the copied sync group and its direct policy/helpers; later installed bulk is excluded.",
+    "loopback_translation_children": "No Python subprocess/cache-write path found in the selected local-adapter or Qwen-adapter test files.",
+    "sync_files": [
+      {
+        "path": "carr-library/tests/sync/test_archive.py",
+        "git_blob": "8ccccc35cabdd18716018acf58c369abf5ca3a85",
+        "bytes": 6790
+      },
+      {
+        "path": "carr-library/tests/sync/test_cli.py",
+        "git_blob": "4ff0b925fc9bce4847f600275eadb8ae395447b8",
+        "bytes": 3408
+      },
+      {
+        "path": "carr-library/tests/sync/test_complete_state.py",
+        "git_blob": "a6f94130ad676f0fbe169ebd97de6ec69514eb5c",
+        "bytes": 3611
+      },
+      {
+        "path": "carr-library/tests/sync/test_crypto.py",
+        "git_blob": "00aa99dab26d45e2b696106ae82f17fc99306197",
+        "bytes": 16679
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_crypto_ownership.py",
+        "git_blob": "94d61c9ac7f85e3c53272fda86b0fb12071646b8",
+        "bytes": 7356
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_pending_transfer.py",
+        "git_blob": "711bf2f0d48b735d65f3ab5a1908b25a4742275d",
+        "bytes": 11760
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_portable_archive.py",
+        "git_blob": "ed9399d099ea33ce399ad3baa6262d7ca710a33c",
+        "bytes": 11355
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_portable_component_graph.py",
+        "git_blob": "f74f509fbff9ca0d8630c61908e74821fd8cd1ca",
+        "bytes": 11970
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_portable_pending_binding.py",
+        "git_blob": "992aa21c455274e703101792758c874d0da991dc",
+        "bytes": 6553
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_portable_restore_copy.py",
+        "git_blob": "c128405b6f0175e32dfb987c209805b111f3aa13",
+        "bytes": 5494
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_portable_tree_admission.py",
+        "git_blob": "0bc85181b752f39dee4aad05d8f994d20771c30a",
+        "bytes": 8547
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_portable_zip_boundary.py",
+        "git_blob": "b9a835bb47498e59ea9b6d51c4d87bc4bddad266",
+        "bytes": 4607
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_protected_archive.py",
+        "git_blob": "d4d2c20f34ebd315edd1f77c7c670a8ba318bca1",
+        "bytes": 6851
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_vault_manifest.py",
+        "git_blob": "0e39489f0be66a58f1dfae487378aad7894e8d82",
+        "bytes": 5208
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_vault_native_recovery.py",
+        "git_blob": "e1932d3ef2679973df9b391bf459e6f9e753017d",
+        "bytes": 8964
+      },
+      {
+        "path": "carr-library/tests/sync/test_service.py",
+        "git_blob": "b6be8d2d8c90f5d466271223a2483b2fcf9f096e",
+        "bytes": 11246
+      },
+      {
+        "path": "carr-library/tests/sync/test_service_commit_boundaries.py",
+        "git_blob": "31cb87d17269334fc6ad0e3f0d6f82da0db50551",
+        "bytes": 12511
+      },
+      {
+        "path": "carr-library/tests/sync/test_vault.py",
+        "git_blob": "793f6f61387bd50ca7b3571037bc93f07b2da62e",
+        "bytes": 25203
+      },
+      {
+        "path": "carr-library/scripts/sync_platform_policy.py",
+        "git_blob": "7ab9db11322f99b013c08f89445c54c5dfb66e84",
+        "bytes": 6143
+      },
+      {
+        "path": "carr-library/tests/audio/test_res12_media_graph.py",
+        "git_blob": "8816c71ef15320f944c8bb12aa26bf6eb2724013",
+        "bytes": 7174
+      },
+      {
+        "path": "carr-library/tests/storage/test_voice_backup_native_graph.py",
+        "git_blob": "5f07a91aca4a58a35b8848604791462ff3efdb6a",
+        "bytes": 7188
+      }
+    ],
+    "bare_sync_python_calls": [
+      {
+        "path": "carr-library/tests/sync/test_res12_pending_transfer.py",
+        "git_blob": "711bf2f0d48b735d65f3ab5a1908b25a4742275d",
+        "call_line": 119,
+        "guard": "Explicit source_child_path fixture sets inherited PYTHONDONTWRITEBYTECODE=1; the -c child has no -I."
+      },
+      {
+        "path": "carr-library/tests/sync/test_res12_portable_archive.py",
+        "git_blob": "ed9399d099ea33ce399ad3baa6262d7ca710a33c",
+        "call_line": 316,
+        "guard": "Same explicit source_child_path fixture and inherited PYTHONDONTWRITEBYTECODE=1; the case is also POSIX-specific."
+      }
+    ],
+    "remaining_sync_python_calls": "Other inspected selected sync Python subprocess calls already use -B. No intentional py_compile/compileall/cache write was found in this bounded set.",
+    "finding_scope": "Static source review, not proof of every possible writer or an additional test execution."
+  },
+  "actions": {
+    "new_blobs_only": true,
+    "refs_changed": false,
+    "commits_created": false,
+    "workflows_triggered": false,
+    "tests_run": false,
+    "models_run": false,
+    "product_runtime_changed": false
+  }
+}

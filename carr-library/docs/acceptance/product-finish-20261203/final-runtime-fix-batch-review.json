@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_ACCEPTED_CURRENT_EXECUTION_PENDING",
+  "base_commit": "78a92fc7836b60086c9ad2bab6405c17e9065d7c",
+  "base_tree": "cc0052e5bd7e6ad7e83eb9da13f35886b31601cf",
+  "previous_candidate": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+  "runtime_changes": [
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "before": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
+      "after": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+      "cause": "Actual NVDA named the correctly focused query after the preceding library field.",
+      "review": {
+        "status": "ACCEPT",
+        "baseCommit": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+        "oldBlob": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
+        "newBlob": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+        "testOldBlob": "2ce01e58a045c02d27c30fd8d40188fad6d8875b",
+        "testNewBlob": "46f449769a1e98ae4e574de2cfbd969701c27ec3",
+        "review": "Entire runtime diff reproduced by explicitly reviewed helper order, immediate factories, and details caption. All existing search callbacks, defaults, selections, focus policy, query semantics, localized caption dictionary, and code outside constructor unchanged. Existing tests retained with optional locale fixture; four parametrized constructor-order regression cases add actual creation order and focus policy checks.",
+        "execution": "Source review only; original equal-blob native NVDA failure preserved. Corrected-source constructor tests have donor evidence; actual corrected native NVDA has not run."
+      }
+    },
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before": "c9b539d07b44668b3cd1acf0c5679ec0d80b0e31",
+      "after": "e39d6514b6f99b1503472391bc1d833491985e2c",
+      "cause": "An actually stopped child can leave a hot rollback journal before its publication candidate exists; read-only access then fails until the existing guarded recovery opens the database.",
+      "review": {
+        "status": "ACCEPT",
+        "old_blob": "c9b539d07b44668b3cd1acf0c5679ec0d80b0e31",
+        "new_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+        "findings": [
+          "Complete file reproduced by two explicit substitutions only.",
+          "Candidate identity/attempt/revision/hash/manifest validation remains before initialization whenever a candidate exists.",
+          "Existing guarded LibraryApp recovery now also runs when a stopped child has left a rollback journal before creating a publication candidate.",
+          "Existing request identity validation is unchanged; no new publication, request completion, source adoption, schema or API is introduced.",
+          "Actual caller invokes reconciliation after _invoke confirms native child cleanup and native_finished releases parser resources; existing request lock remains in place.",
+          "Existing failures are preserved and no absent-candidate case is relabelled complete."
+        ],
+        "test_review": "Existing full test module restored exactly after removing only new barrier branch and three parametrized actual child-stop cases. Actual journal magic/SQLITE_READONLY before recovery, unchanged retained source after stop, and resumed real worker after source deletion are meaningful recovery gates.",
+        "main_review": "Exactly three additive spans; all original workflow bytes restored by inverse. Adds entire publication module to installed test invocation, all three required named cases, and worker module to before/after installed-origin verification.",
+        "dependency_review": "Independent review confirms exact complete 4,297-character LibraryApp constructor/DB guard/read/write block and same complete writer, storage and native process-owner modules.",
+        "evidence_limit": "No separate original failing whole-a17 run is claimed. Donor exact worker preimage plus real native pre-recovery failure assertions establish this narrow causal defect. Current composed installed execution remains required."
+      }
+    }
+  ],
+  "owner_research_nvda": {
+    "base_workflow": "0989c9781f4b6a4295315e9a735bca75d0f4f99b",
+    "result_workflow": "bcafbbb86daccf3229f484b87ec5ed0bfa30f9f2",
+    "exact_delta": "One 226-line stage inserted before archive creation; every original workflow byte retained.",
+    "reviewers": [
+      "root",
+      "readiness_audit"
+    ],
+    "status": "ACCEPT",
+    "criteria": [
+      "Same two exact unchanged probe/observer blobs.",
+      "Actual installed native application, both EN and UK, all twelve ordered speech observations per locale.",
+      "Pinned signed official NVDA stays outside transferable base.",
+      "Actual input/output origins, source hashes, owned native process/profile identity, event sequences/text and normal observer shutdown verified.",
+      "All existing owner native, archive member, rights and producer/artifact digest gates retained.",
+      "Original result/event diagnostics printed in finally and retained in evidence upload.",
+      "Original official Spy matrix remains a separate required gate."
+    ],
+    "execution": "NOT_RUN on composed source; no PowerShell/Python parse execution claimed without an executor.",
+    "limits": [
+      "No audio synthesis or human listening acceptance.",
+      "No physical keyboard, Braille, or user hardware acceptance."
+    ]
+  },
+  "main_installed_admission": {
+    "before": "df54f6d1e5d8876fcbd8914e03c5e1351c2dd20c",
+    "after": "69840d0398340c49cdd7de7d1ef5b2d6d065e15b",
+    "reviewers": [
+      "reader_convergence",
+      "root"
+    ],
+    "changes": [
+      "Whole stopped-import publication test module added to existing installed invocation.",
+      "All three new parametrized case names required in existing zero-failure/zero-skip receipt.",
+      "Worker added to before/after installed-origin verification."
+    ]
+  },
+  "preserved": [
+    "All original failed run logs and their NOT_RUN downstream scopes.",
+    "All original main jobs and owner archive guards.",
+    "Existing private-runtime policy and original Whisper implementation.",
+    "No unrelated incoming cloud features or audio/jobs.py change."
+  ]
+}

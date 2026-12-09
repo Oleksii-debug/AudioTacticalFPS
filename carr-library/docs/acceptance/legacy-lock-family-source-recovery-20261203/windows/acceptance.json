@@ -1,0 +1,343 @@
+{
+  "affinity_cpus": [
+    0,
+    1
+  ],
+  "build_requirements": [
+    "setuptools==84.2.1",
+    "wheel==0.48.0",
+    "packaging==26.0"
+  ],
+  "commands": [
+    {
+      "argv": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env"
+      ],
+      "cwd": "D:\\a\\_temp\\legacy-lock-family-Windows",
+      "elapsed_seconds": 3.703,
+      "family_quiescent": true,
+      "label": "create-source-venv",
+      "owned_launcher_pid": 2088,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "create-source-venv.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "file": "create-source-venv.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-compile",
+        "--index-url",
+        "https://pypi.org/simple",
+        "setuptools==84.2.1",
+        "wheel==0.48.0",
+        "packaging==26.0"
+      ],
+      "cwd": "D:\\a\\_temp\\legacy-lock-family-Windows",
+      "elapsed_seconds": 2.063,
+      "family_quiescent": true,
+      "label": "build-tools",
+      "owned_launcher_pid": 2952,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "build-tools.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 908,
+        "file": "build-tools.stdout.txt",
+        "sha256": "93d6a54a8b1134d13b5245275f5b2bf61867c534ec12cbcce1bb3c8d94a93828"
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "wheel",
+        "--no-build-isolation",
+        "--index-url",
+        "https://pypi.org/simple",
+        "--wheel-dir",
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\dependency-wheels",
+        "pypdf==7.1.1",
+        "pypdfium2==5.13.0",
+        "python-docx==1.2.0",
+        "platformdirs==4.10.0",
+        "filelock==3.29.0",
+        "Pillow==13.0.0",
+        "defusedxml==0.7.1",
+        "bibtexparser==2.1.0",
+        "pylatexenc==2.11",
+        "quickjs-ng==0.18.0.2",
+        "pytest==9.0.2",
+        "packaging==26.0"
+      ],
+      "cwd": "D:\\a\\_temp\\legacy-lock-family-Windows",
+      "elapsed_seconds": 3.64,
+      "family_quiescent": true,
+      "label": "prepare-core-test-wheels",
+      "owned_launcher_pid": 5216,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "prepare-core-test-wheels.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 5655,
+        "file": "prepare-core-test-wheels.stdout.txt",
+        "sha256": "5c77e5a2861715e750838c04074b36a449be5313bd9edaa4eeb28b1c9aabdb5b"
+      },
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-index",
+        "--no-compile",
+        "--find-links",
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\dependency-wheels",
+        "pypdf==7.1.1",
+        "pypdfium2==5.13.0",
+        "python-docx==1.2.0",
+        "platformdirs==4.10.0",
+        "filelock==3.29.0",
+        "Pillow==13.0.0",
+        "defusedxml==0.7.1",
+        "bibtexparser==2.1.0",
+        "pylatexenc==2.11",
+        "quickjs-ng==0.18.0.2",
+        "pytest==9.0.2",
+        "packaging==26.0"
+      ],
+      "cwd": "D:\\a\\_temp\\legacy-lock-family-Windows",
+      "elapsed_seconds": 1.484,
+      "family_quiescent": true,
+      "label": "install-source-dependencies",
+      "owned_launcher_pid": 2376,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "install-source-dependencies.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 2621,
+        "file": "install-source-dependencies.stdout.txt",
+        "sha256": "27eb53c5fc0b8786cc10c1983f96fd8d78e57307c64ab19eb7e02ed72a69cd80"
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "check"
+      ],
+      "cwd": "D:\\a\\_temp\\legacy-lock-family-Windows",
+      "elapsed_seconds": 0.375,
+      "family_quiescent": true,
+      "label": "source-pip-check",
+      "owned_launcher_pid": 6364,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-pip-check.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 31,
+        "file": "source-pip-check.stdout.txt",
+        "sha256": "672aec65a45bed50e70229c70934a7eebf0462595c459b83023027645d57cccf"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "\nimport hashlib, importlib.metadata, importlib.util, json, os, platform, struct, sys\nfrom pathlib import Path\nexpected = Path(sys.argv[1]).resolve(strict=True)\nexecutable = Path(sys.executable).resolve(strict=True)\nprefix, base = Path(sys.prefix).resolve(), Path(sys.base_prefix).resolve()\nassert sys.version_info[:3] == (3, 11, 9)\nassert platform.python_implementation() == \"CPython\" and struct.calcsize(\"P\") == 8\nassert prefix == expected and prefix != base\nassert executable == (expected / (\"Scripts/python.exe\" if os.name == \"nt\" else \"bin/python\")).resolve()\nassert importlib.util.find_spec(\"carr_library\") is None\nassert importlib.util.find_spec(\"bootstrap\") is None\nassert importlib.metadata.version(\"pytest\") == \"9.0.2\"\nassert importlib.metadata.version(\"filelock\") == \"3.29.0\"\nconfiguration = expected / \"pyvenv.cfg\"\nvalue = {\"version\": platform.python_version(), \"implementation\": platform.python_implementation(),\n    \"bits\": 64, \"executable\": str(executable), \"prefix\": str(prefix), \"base_prefix\": str(base),\n    \"base_executable\": str(Path(sys._base_executable).resolve(strict=True)),\n    \"pyvenv_cfg_sha256\": hashlib.sha256(configuration.read_bytes()).hexdigest(),\n    \"application_installed\": False, \"interpreter_pid\": os.getpid(),\n    \"pytest\": importlib.metadata.version(\"pytest\"), \"filelock\": importlib.metadata.version(\"filelock\")}\nprint(json.dumps(value, sort_keys=True))\n",
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env"
+      ],
+      "cwd": "D:\\a\\_temp\\legacy-lock-family-Windows",
+      "elapsed_seconds": 0.079,
+      "family_quiescent": true,
+      "label": "source-origin-before",
+      "owned_launcher_pid": 3076,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-origin-before.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 560,
+        "file": "source-origin-before.stdout.txt",
+        "sha256": "b52509ffe8dc43ae7f3213d204f536815d5267e7b9d390ee1234ac8cfcc0dcb7"
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "argv": [
+        "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env\\Scripts\\python.exe",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\product\\carr-library\\scripts\\ci_check.py",
+        "--jobs",
+        "1",
+        "tests/storage/test_legacy_transcription_recovery.py",
+        "tests/audio/test_owned_audio_processes.py",
+        "tests/audio/test_omnivoice_cpu_runtime.py",
+        "tests/packaging/test_omnivoice_cpu_setup.py",
+        "tests/audio/test_kx47_omnivoice.py"
+      ],
+      "cwd": "D:\\a\\_temp\\legacy-lock-family-Windows",
+      "elapsed_seconds": 70.078,
+      "family_quiescent": true,
+      "label": "complete-required-suites",
+      "owned_launcher_pid": 2304,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "complete-required-suites.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 55152,
+        "file": "complete-required-suites.stdout.txt",
+        "sha256": "f48aac7367bccdc8bf63bbc704f573699ef295d4c79ee07564d65a956b2e93f7"
+      },
+      "timeout_seconds": 1800
+    }
+  ],
+  "declared_core_requirements": [
+    "pypdf==7.1.1",
+    "pypdfium2==5.13.0",
+    "python-docx==1.2.0",
+    "platformdirs==4.10.0",
+    "filelock==3.29.0",
+    "Pillow==13.0.0",
+    "defusedxml==0.7.1",
+    "bibtexparser==2.1.0",
+    "pylatexenc==2.11",
+    "quickjs-ng==0.18.0.2"
+  ],
+  "error": "ValueError: A complete module collection differs from its strict JUnit count.",
+  "host": {
+    "executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "version": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]"
+  },
+  "not_run": [
+    "installed application",
+    "55-package desktop profile",
+    "GUI/NVDA",
+    "models/inference",
+    "physical audio/listening",
+    "full product acceptance"
+  ],
+  "original_failure": {
+    "job": 144449206898,
+    "observed": "Initial held-lock refusal/no-copy passed; backup after launcher wait still encountered the real lock. Original physical child PID was not captured.",
+    "raw_log_blob": "3844566b855aa1f6fb04984fb370a8787f3e1d07",
+    "raw_log_sha256": "1d87e16cbe0c87b51a3c5676cef8c4c256aaf7519e0297cb1b0ba8f3ed4e3e58",
+    "repository": "Oleksii-debug/kx-47",
+    "run": 47161303040,
+    "source_commit": "5c855dcea6b536aba860f6406bc1a40c2091b66a"
+  },
+  "platform": "win32",
+  "schema": "resonance.legacy-lock-family-qualification/1",
+  "scope": "Complete legacy156, owned-process27, CPU runtime35/setup16 and legacy OmniVoice source contracts; Windows3.11.9 venv redirector and Linux3.11.9.",
+  "source_commit": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+  "source_origin_before": {
+    "application_installed": false,
+    "base_executable": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+    "base_prefix": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64",
+    "bits": 64,
+    "executable": "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env\\Scripts\\python.exe",
+    "filelock": "3.29.0",
+    "implementation": "CPython",
+    "interpreter_pid": 7260,
+    "prefix": "D:\\a\\_temp\\legacy-lock-family-Windows\\source-env",
+    "pytest": "9.0.2",
+    "pyvenv_cfg_sha256": "0c5abd8eb29da5dbff6893ffe339fc00e077e7d1a4a1bbf0fe36512fd6da9f71",
+    "version": "3.11.9"
+  },
+  "source_tree": "80182c86ac018523abbc5d6e4da88ef2b1b11843",
+  "status": "FAIL",
+  "test_requirements": [
+    "pytest==9.0.2",
+    "packaging==26.0"
+  ],
+  "tracked_source_unchanged": true,
+  "venv_process_route": {
+    "actual_interpreter_pid": 7260,
+    "family_quiescent": true,
+    "owned_launcher_pid": 3076,
+    "redirector_child_observed": true
+  },
+  "workflow_commit": "cf7cabe2fad2d3e238fb83ec590a8a6c4ff449be"
+}

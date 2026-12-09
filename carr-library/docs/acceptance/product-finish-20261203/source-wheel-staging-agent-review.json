@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "status": "PREPARED_NOT_EXECUTED",
+  "scope": "QA-only full-checkout fixture staging budget; candidate not referenced by a branch",
+  "failed_source_commit": "32b6027a10069f673a260b73959c40b52c67f147",
+  "failed_source_tree": "8a5995981546471148d0285f45b2b8303f778d2f",
+  "run_id": 47091535246,
+  "job_id": 144201495952,
+  "original_log_blob": "e71173ac0976a0f9fd8377806aa0a61441568f42",
+  "failure": {
+    "suite": "tests/packaging/test_source_wheel.py",
+    "case": "test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads",
+    "source_line": 236,
+    "actual_staging_sum": 67116303,
+    "old_staging_cap": 67108864,
+    "stage": "Copying Git-tracked public checkout into a new test-only directory; build_sdist has not run yet.",
+    "source_module_result": {
+      "passed": 31,
+      "failed": 1,
+      "skipped": 0
+    }
+  },
+  "git_inventory": {
+    "recursive_tree_complete": true,
+    "tracked_project_regular_files": 3108,
+    "total_committed_file_bytes": 73707818,
+    "first_prefix_over_old_budget": {
+      "path": "carr-library/tests/ingest/test_res10_catalog_copy_cancellation.py",
+      "sha": "b248016cf2e16f3b6210258a887bc2205158ee76",
+      "size": 9435,
+      "cumulative": 67116303
+    },
+    "exact_match_to_logged_sum": true,
+    "previous_fe_tracked_bytes": 50767177,
+    "added_public_files_bytes": 22887855,
+    "changed_file_byte_delta": 52786,
+    "docs_log_files": 71,
+    "docs_log_bytes": 32752330,
+    "tracked_bytes_without_docs_logs": 40955488
+  },
+  "source_patch": {
+    "path": "carr-library/tests/packaging/test_source_wheel.py",
+    "old_blob": "89c8e8479ef4772e2720632044ac323836ff85c1",
+    "new_blob": "5be7e5a0d6f4d681a56843a7e0a64ab293c7cf97",
+    "unique_edit_spans": 1,
+    "before": "            assert total <= 64 * 1024 * 1024\n",
+    "after": "            # Retained public qualification logs accompany the full checkout.\n            # The delivered sdist keeps its separate 64 MiB limit below.\n            assert total <= 128 * 1024 * 1024\n",
+    "exact_inverse": true,
+    "readback_matches_prepared_text": true
+  },
+  "budget_distinction": {
+    "fixture_full_checkout_copy": {
+      "before_bytes": 67108864,
+      "after_bytes": 134217728,
+      "tracked_file_limit": 10000,
+      "private_untracked_input_policy": "unchanged: copy Git-tracked regular files only into new temporary tree"
+    },
+    "actual_delivered_sdist": {
+      "expanded_bytes": 67108864,
+      "compressed_bytes": 16777216,
+      "member_limit": 10000,
+      "unchanged": true
+    },
+    "required_member_content_checks": "unchanged",
+    "synthetic_private_payload_exclusions": "unchanged",
+    "runtime_wheel_inventory_exact_set": "unchanged"
+  },
+  "manifest": {
+    "path": "carr-library/MANIFEST.in",
+    "blob": "52aff1bfb489c21a7e0bbae66c1f366e6d1115ea",
+    "docs_rule": "recursive-include docs *.md *.json *.py *.txt",
+    "observation": "This unchanged docs rule does not select the preserved *.log histories, although the test fixture stages all tracked public files. The actual sdist and wheel are still built and checked by the unchanged remaining test body."
+  },
+  "unchanged": {
+    "all_32_collected_cases": true,
+    "all_remaining_test_bytes": true,
+    "existing_sdist_and_wheel_builds": true,
+    "private_payload_checks": true,
+    "source_runtime": true,
+    "packaging": true,
+    "bootstrap": true,
+    "manifest": true,
+    "pyproject": true,
+    "driver_600_second_deadline": true,
+    "workflow": true,
+    "academic_107_cases": true,
+    "owner_candidate": true
+  },
+  "executed_in_failed_run": {
+    "academic": {
+      "passed": 107,
+      "elapsed_seconds": 265.03
+    },
+    "streamed_backup": {
+      "passed": 9,
+      "elapsed_seconds": 143.58
+    },
+    "labels": {
+      "passed": 61,
+      "elapsed_seconds": 13.95
+    },
+    "ci_runner": {
+      "passed": 52,
+      "subtests_passed": 39,
+      "elapsed_seconds": 26.52
+    }
+  },
+  "review": "Root authorized this exact bounded QA repair; independent readiness review requested and pending when this proof was created.",
+  "limits": [
+    "No local executor or new native run was available/executed for this candidate.",
+    "No new runtime defect is inferred from this test fixture budget failure.",
+    "No branch ref, workflow trigger, test exclusion, case count, package admission budget, or source assertion other than the full-checkout staging cap was changed."
+  ]
+}

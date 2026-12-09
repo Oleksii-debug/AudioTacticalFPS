@@ -1,0 +1,39 @@
+{
+  "schema": "resonance-sapi4-shipped-guide-source-crosscheck/1",
+  "status": "DONE_SOURCE_CROSSCHECK",
+  "source": "ef54d1258461b9fa88a46410e65a286e904c9617",
+  "tree": "f964951ae4239c9dba8e2c06bf101c77223bcca0",
+  "guide": "carr-library/docs/SAPI4_COMPATIBILITY_UK.md",
+  "shipped_guide": "SAPI4_COMPATIBILITY_UK.txt",
+  "packager_copies_exact_guide": true,
+  "menu_route": "Tools > Local engine profiles > Review installed SAPI 4",
+  "crosschecked": [
+    "Existing guide gives the actual engine settings and setup route",
+    "Guide requires explicit already-installed voice selection, license review and real PCM registration",
+    "Native setup provides explicit discovery, voice selection, progress, stop and registration controls",
+    "The package builder already copies this guide to the stated installed filename"
+  ],
+  "source_files": [
+    {
+      "path": "carr-library/docs/SAPI4_COMPATIBILITY_UK.md",
+      "blob": "6698d33fae146c1aba1753ecf3aa355700c0f8df",
+      "sha256": "5e7480da62cb41a451801f73884835aedd5426b55099768eecfe5675003eecdc"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/sapi4_setup.py",
+      "blob": "7dd848b4349903409f9fb4918ca66d63688dd681",
+      "sha256": "785e38b920da542b3ac4ce531ec7cdc910fb7c8ffa0a643aac8846ffd5346429"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "blob": "14fea2b1335bc02cfe4a8a3fa76e273c59a1c688",
+      "sha256": "41f27a8940ba7673e35e47ce332a9ca3cddb09c8c85f65f302699d8c2a735fbc"
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "blob": "acbf875f6fec93c11f2284bde119aadc9ba60798",
+      "sha256": "b20aa30be15990ff3b548dcea154600e8d6eb6b55ad173a4795230eb090a32ea"
+    }
+  ],
+  "execution_limits": "Read-only exact-source crosscheck. No real licensed voice synthesis, installer execution, NVDA interaction or new test was performed by this crosscheck."
+}

@@ -1,0 +1,74 @@
+"""Bind FFmpeg score receipts to the executable throughout local rendering.
+
+Windows can retain the existing deny-write/delete payload reader. POSIX has
+no equivalent mandatory share mode here: retain the full digest at every
+boundary rather than trusting a timestamp or advisory lock.
+"""
+from contextlib import contextmanager, ExitStack
+import os
+
+from . import jobs
+from ..native_file_metadata import stream_change_time
+
+
+def _windows_lease_enabled():
+    return os.name == 'nt'
+
+
+@contextmanager
+def music_binary_guard(binary, *, cancelled):
+    def stop():
+        if cancelled():
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.')
+
+    stop()
+    identity = jobs.file_identity(jobs.regular_file(binary))
+
+    def full_read():
+        stop()
+        try:
+            return jobs.sha256_file(binary, cancelled=cancelled, expected_identity=identity)
+        except jobs.RenderCancelled as exc:
+            raise InterruptedError('Music generation cancelled; verified chunks are saved.') from exc
+
+    with ExitStack() as lease:
+        stream = None
+        if _windows_lease_enabled():
+            # verified_reader uses FILE_SHARE_READ only on Windows and checks
+            # the same descriptor, native change time and path at exit.
+            stream = lease.enter_context(jobs.verified_reader(binary, expected_identity=identity))
+            native_time = stream_change_time(stream)
+            if native_time is None:
+                raise RuntimeError('The selected FFmpeg executable has no usable native identity.')
+        digest = full_read()
+        finished = False
+
+        def changed():
+            raise RuntimeError('The selected FFmpeg executable changed during music generation.')
+
+        def check(*, final=False):
+            if finished:
+                raise RuntimeError('The music executable guard is already closed.')
+            stop()
+            if stream is not None:
+                if (jobs.file_identity(jobs.regular_file(binary)) != identity
+                        or jobs.file_identity(os.fstat(stream.fileno())) != identity
+                        or stream_change_time(stream) != native_time):
+                    changed()
+            if stream is None or final:
+                if full_read() != digest:
+                    changed()
+            stop()
+
+        def finish():
+            nonlocal finished
+            # Validate the final digest and close the reader *before* publication.
+            # A failed exit check must not turn a published result into a failure.
+            check(final=True)
+            lease.close()
+            finished = True
+            stop()
+
+        yield digest, check, finish
+        if not finished:
+            raise RuntimeError('The music executable guard was not finalized.')

@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS_ACTUAL_TRANSFER_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Bounded independent review of the shared artifact-download Accept header correction after the separate original-M reader reported HTTP415.",
+  "path": "carr-library/scripts/retain_owner_release.py",
+  "preimage": {
+    "bytes": 28708,
+    "sha256": "e083965f922d2883b9eda460d547264377dacd38f84f44d555a86b38ed9a14c2",
+    "git_blob": "9817a586e34de43caef56dc44f9202d6779bc4d8"
+  },
+  "postimage": {
+    "bytes": 28797,
+    "sha256": "9288d5d94682b6d6d4d202ff7099c7bbbea74c0a7c62a4be711612ee8faf24af",
+    "git_blob": "46d39057694bcd4e33a266654992d9f4934c5c6c"
+  },
+  "full_file_inverse": {
+    "exact": true,
+    "changed_sites": 1,
+    "removed_lines": 1,
+    "added_lines": 1,
+    "before": "headers[\"Accept\"] = \"application/octet-stream\"",
+    "after": "headers[\"Accept\"] = \"application/vnd.github+json\" if urlsplit(url).hostname.lower() == \"api.github.com\" else \"application/octet-stream\""
+  },
+  "primary_documentation": {
+    "url": "https://docs.github.com/en/rest/actions/artifacts#download-an-artifact",
+    "endpoint": "GET /repos/{owner}/{repo}/actions/artifacts/{artifact_id}/{archive_format}",
+    "recommendation": "The official endpoint documentation recommends application/vnd.github+json for Accept, describes a302 Location redirect, and requires archive_format zip.",
+    "permission": "Actions repository permission read",
+    "interpretation": "The API request obtains the download location; its recommended media type is distinct from the binary body's transport. The existing octet-stream header is retained for allowed non-API redirect hosts.",
+    "limit": "The documentation recommendation and source mismatch support this correction; they do not independently establish the unique cause of the observed415 or guarantee a corrected302/200 response."
+  },
+  "preserved": {
+    "connect_URL_TLS_host_and_authorized_repository_guards": true,
+    "permanent_authorization_removal_after_cross_host_redirect": true,
+    "no_token_restoration_if_a_later_hop_returns_to_API": true,
+    "api_version_2022_11_28": true,
+    "six_redirect_limit_and_existing_deadlines": true,
+    "exact_original_size_SHA256_ContentEncoding_ContentLength_checks": true,
+    "finite_chunk_stream_and_exclusive_part_file": true,
+    "owner_run_and_three_original_file_identities": true,
+    "full_run_preflight_and_release_mutation_admission": true,
+    "api_and_upload_methods_and_all_other_file_bytes": true,
+    "publisher_permissions_and_workflow_unchanged_by_this_blob": true
+  },
+  "future_publisher_effect": "The same Client.download method is used for the three owner artifacts, so the header correction applies to their eventual admitted preflight transfers. It does not alter raw body handling, original hashes, release creation, or asset upload.",
+  "earlier_route_review": "5af6d44354b19e59cec5b1813fe101aebd7811c8",
+  "observed_failure_reference": {
+    "run": 47361725494,
+    "job": 145140752201,
+    "raw_log_blob": "45b67ee100eda7cf2e76582f61c15aa64af86935",
+    "scope": "Root/OCR retained the successful27-contract step and separate reader415; this receipt does not relabel the overall failed run."
+  },
+  "acceptance_boundary": {
+    "source_blob_remote_readback_exact": true,
+    "actual_corrected_reader_transfer": "NOT_RUN",
+    "actual_owner_three_file_preflight": "NOT_RUN",
+    "original_M_first_F": "UNRESOLVED_PENDING_ORIGINAL_MEMBER_READ",
+    "python_execution_by_reviewer": false,
+    "refs_commits_or_jobs_changed": false
+  }
+}

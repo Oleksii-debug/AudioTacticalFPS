@@ -1,0 +1,268 @@
+name: RES-11 ISBN and optional OpenAlex source qualification
+
+on:
+  push:
+    branches: ['resonance/res11-acquisition-source-*', 'resonance/res11-convergence-finish-literal-20261203']
+    paths: ['carr-library/**', '.github/workflows/res11-acquisition-source.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-acquisition-source-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Record exact source and create an owned dependency environment
+        id: identity
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+
+          result = Path("acquisition-source-results")
+          result.mkdir(exist_ok=False)
+          source = subprocess.check_output(["git", "--no-replace-objects", "rev-parse", "HEAD"], text=True).strip()
+          assert source == os.environ["EXPECTED_SOURCE"]
+          (result / "tested-commit.txt").write_text(source + "\n", encoding="utf-8")
+          tree = subprocess.check_output(["git", "--no-replace-objects", "rev-parse", "HEAD:carr-library/src"], text=True).strip()
+          (result / "source-tree.txt").write_text(tree + "\n", encoding="utf-8")
+          suffix = os.environ["GITHUB_RUN_ID"] + "-" + os.environ["GITHUB_RUN_ATTEMPT"]
+          runtime = Path(os.environ["RUNNER_TEMP"]) / ("res11-acquisition-python-" + suffix)
+          assert not runtime.exists()
+          subprocess.check_call([sys.executable, "-I", "-B", "-X", "utf8", "-m", "venv", str(runtime)])
+          executable = runtime / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+          assert executable.is_file()
+          with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as output:
+              output.write("ACQUISITION_PYTHON=" + str(executable) + "\n")
+          (result / "scope.json").write_text(json.dumps(dict(
+              source_commit=source, source_tree=tree, application_build="NOT_RUN",
+              application_install="NOT_RUN", provider_network="SYNTHETIC_HTTP_BOUNDARY",
+              physical_keyboard="NOT_RUN", nvda="NOT_RUN"), indent=2) + "\n", encoding="utf-8")
+          PY
+      - name: Prepare declared Linux test dependencies without installing the application
+        id: linux_dependencies
+        if: ${{ runner.os == 'Linux' }}
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import os
+          from pathlib import Path
+          import subprocess
+          import tomllib
+          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          dependencies = project["dependencies"] + project["optional-dependencies"]["test"]
+          subprocess.check_call([os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-X", "utf8", "-m", "pip", "install", *dependencies])
+          PY
+      - name: Prepare hash-pinned Windows and native test dependencies only
+        id: windows_dependencies
+        if: ${{ runner.os == 'Windows' }}
+        shell: pwsh
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          & $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:ACQUISITION_PYTHON -I -B -X utf8 -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require exact uninstalled source and consistent dependency runtime
+        id: runtime
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee acquisition-source-results/runtime.txt
+          import os
+          from pathlib import Path
+          import subprocess
+          executable = os.environ["ACQUISITION_PYTHON"]
+          subprocess.check_call([executable, "-I", "-B", "-X", "utf8", "-m", "pip", "check"])
+          packages = subprocess.check_output([executable, "-I", "-B", "-X", "utf8", "-m", "pip", "list", "--format=json"])
+          Path("acquisition-source-results/dependencies.json").write_bytes(packages)
+          proof = """
+          import importlib.metadata as metadata
+          import json
+          from pathlib import Path
+          import platform
+          import sys
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import bootstrap
+          import carr_library
+          assert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"
+          assert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          result = dict(python=sys.version, operating_system=platform.platform(),
+                        source=str(root), application_installed=False, application_build="NOT_RUN")
+          if sys.platform == "win32":
+              assert metadata.version('reportlab') == '4.4.9'
+              assert metadata.version('charset-normalizer') == '3.5.3'
+              from reportlab.pdfgen.canvas import Canvas
+              import wx
+              import comtypes
+              result["wx"] = wx.version()
+              result["comtypes"] = comtypes.__version__
+          print(json.dumps(result), flush=True)
+          """
+          import textwrap
+          result = subprocess.check_output([executable, "-I", "-B", "-X", "utf8", "-c", textwrap.dedent(proof)])
+          Path("acquisition-source-results/source-runtime.json").write_bytes(result)
+          print(result.decode("utf-8"), end="")
+          PY
+      - name: Require all applicable complete acquisition and keyboard regression modules
+        id: contracts
+        if: ${{ always() && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY' 2>&1 | tee acquisition-source-results/complete-source-modules.txt
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import sys
+          modules = [
+              "tests/acquisition/test_providers.py",
+              "tests/acquisition/test_acquisition_security.py",
+              "tests/acquisition/test_acquisition_workflow.py",
+              "tests/acquisition/test_acquisition_cli.py",
+              "tests/ui/test_res13_academic_native_label_order.py",
+              "tests/ui/test_literal_static_text.py",
+              "tests/ui/test_res13_composed_menu_contract.py",
+              "tests/ui/test_res13_main_menu_caption_coverage.py",
+              "tests/ui/test_keyboard_manager.py",
+              "tests/storage/test_legacy_state_portability.py",
+          ]
+          if sys.platform == "win32":
+              modules.extend(["tests/ui/test_keyboard_labels.py", "tests/ui/test_native_acquisition.py"])
+          Path("acquisition-source-results/module-inventory.json").write_text(
+              json.dumps(dict(modules=modules, module_count=len(modules),
+                              complete_modules=True, node_selection=False,
+                              skips_allowed=False, expected_failures_allowed=False),
+                         indent=2) + "\n", encoding="utf-8")
+          command = [os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-X", "utf8", "scripts/ci_check.py", "--jobs", "2", *modules]
+          print(json.dumps(dict(command=command)), flush=True)
+          raise SystemExit(subprocess.call(command))
+          PY
+      - name: Require actual Windows keyboard and independent UIA MSAA observations in both locales
+        id: native
+        if: ${{ always() && runner.os == 'Windows' && steps.runtime.outcome == 'success' }}
+        shell: pwsh
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $outcomes = @()
+          foreach ($language in @('en', 'uk')) {
+            $code = 1
+            $exception = $null
+            $log = "acquisition-source-results/native-$language.txt"
+            try {
+              & $env:ACQUISITION_PYTHON -I -B -X utf8 tests/ui/native_acquisition_isbn_smoke.py --language $language --source-commit $env:EXPECTED_SOURCE --report "acquisition-source-results/native-$language.json" --timeout 90 2>&1 | Tee-Object $log
+              $code = $LASTEXITCODE
+            } catch {
+              $exception = $_.Exception.ToString()
+              $exception | Tee-Object -FilePath $log -Append
+            }
+            $outcomes += [ordered]@{ language = $language; exit_code = $code; exception = $exception; log = $log }
+          }
+          $outcomes | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 acquisition-source-results/native-outcomes.json
+          if ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
+            throw 'Both complete native acquisition flows must pass; both outcomes are retained.'
+          }
+      - name: Retain every outcome and require all source and platform gates
+        if: always()
+        env:
+          IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
+          LINUX_DEPENDENCIES: ${{ steps.linux_dependencies.outcome }}
+          WINDOWS_DEPENDENCIES: ${{ steps.windows_dependencies.outcome }}
+          RUNTIME_OUTCOME: ${{ steps.runtime.outcome }}
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          NATIVE_OUTCOME: ${{ steps.native.outcome }}
+        run: |
+          set -euo pipefail
+          python -I -B -X utf8 - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          result = Path("acquisition-source-results")
+          result.mkdir(exist_ok=True)
+          windows = os.environ["RUNNER_OS"] == "Windows"
+          outcomes = dict(source_commit=os.environ["EXPECTED_SOURCE"],
+              identity=os.environ["IDENTITY_OUTCOME"],
+              dependencies=os.environ["WINDOWS_DEPENDENCIES" if windows else "LINUX_DEPENDENCIES"],
+              runtime=os.environ["RUNTIME_OUTCOME"], complete_modules=os.environ["CONTRACTS_OUTCOME"],
+              native_windows_both_locales=os.environ["NATIVE_OUTCOME"] if windows else "NOT_APPLICABLE",
+              application_build="NOT_RUN", application_install="NOT_RUN", nvda="NOT_RUN",
+              physical_keyboard="NOT_RUN", provider_network="SYNTHETIC_HTTP_BOUNDARY")
+          (result / "outcomes.json").write_text(json.dumps(outcomes, indent=2) + "\n", encoding="utf-8")
+          for gate in ("identity", "dependencies", "runtime", "complete_modules"):
+              assert outcomes[gate] == "success", (gate, outcomes[gate])
+          subprocess.check_call([os.environ["ACQUISITION_PYTHON"], "-I", "-B", "-X", "utf8", "-c",
+              "import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"])
+          if windows:
+              assert outcomes["native_windows_both_locales"] == "success"
+              for language in ("en", "uk"):
+                  native = json.loads((result / ("native-" + language + ".json")).read_text(encoding="utf-8"))
+                  assert native["status"] == "PASS" and native["source_commit"] == outcomes["source_commit"]
+                  assert native["language"] == language and native["provider_network"] == "SYNTHETIC_HTTP_BOUNDARY"
+                  assert len(native["native_providers"]) == 3
+                  assert all(row["status"] == "PASS" for row in native["native_providers"])
+                  assert [request["provider"] for request in native["requests"]] == ["crossref", "openalex"]
+          subprocess.check_call(["git", "--no-replace-objects", "diff", "--exit-code", "HEAD",
+                                 "--", "src", "bootstrap", "scripts", "tests", "packaging", "pyproject.toml"])
+          print(json.dumps(outcomes), flush=True)
+          PY
+      - name: Preserve complete source logs and bounded synthetic native evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-acquisition-source-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/acquisition-source-results/
+          if-no-files-found: error
+          retention-days: 7

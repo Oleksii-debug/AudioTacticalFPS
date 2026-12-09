@@ -1,0 +1,647 @@
+{
+  "schema": "res02-reader-transport-acceptance/1",
+  "status": "DONE",
+  "scope": "Integrated source reader Pause/Stop/catalog lifecycle and held PCM source/read-boundary cancellation; full product release remains open.",
+  "date": "2026-12-02",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "branch": "resonance/res15-topic-projection-36f7022",
+  "merge_commit": "c1eb98a1d3bfd957c3c60bd514afa224dfad9a06",
+  "runtime_source_tree": "ee231848c387ba8b83f8da9de2ad0eea17b207e3",
+  "windows": {
+    "head": "e203f525781a237996b4ae96f08a9e98b7c923b5",
+    "tree": "2a3aada8879cbaa70de2fd03a5d36a658288b760",
+    "product_tree": "f4d3bc5f3c64943fdbd92b79cd84137f85692de9",
+    "run_id": 46782287465,
+    "job_id": 143123275010,
+    "required_modules": 40,
+    "rows": 40,
+    "passed": 1496,
+    "nonpass": [],
+    "native": [
+      {
+        "status": "PASS",
+        "checks": [
+          "named read-only native source control",
+          "required live reading actions are present and all buttons have native names",
+          "native emoji and newline selection identifies exact source",
+          "native Unicode cursor roundtrip 0",
+          "native Unicode cursor roundtrip 7",
+          "native Unicode cursor roundtrip 8",
+          "native Unicode cursor roundtrip 11",
+          "native Unicode cursor roundtrip 38",
+          "native Unicode cursor roundtrip 78",
+          "native reading range includes whole book",
+          "actual installed English SAPI voice enumerated",
+          "voice enumeration requires explicit selection",
+          "unsupported SAPI pitch control stays disabled",
+          "independent playback pitch remains available for SAPI",
+          "actual native keyboard focus reaches selected voice",
+          "actual SAPI utterance became prepared PCM",
+          "measured PCM and exact spoken source digest",
+          "prepared excerpt highlights exact native source range",
+          "preparing does not start a device or advance cursor",
+          "actual SAPI PCM receives independent FFmpeg playback controls",
+          "stretched reader labels original-time mapping as estimated",
+          "preparation retains controlled PCM and keeps exact original source",
+          "stop retains only the last completed text cursor",
+          "stop releases private utterance PCM",
+          "stop releases independent playback PCM",
+          "book resume is exact source-bound",
+          "speech resource reservation is released",
+          "restored cursor uses exact native character position",
+          "where-am-I is exposed through named native status",
+          "native modal exits only after reader owners settle",
+          "immutable source remains byte-identical after the native workflow"
+        ],
+        "actual_sapi_pcm": {
+          "frames": 59988,
+          "sample_rate": 24000,
+          "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+          "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+          "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+          "controlled_frames": 39992
+        },
+        "native_controls": "EXECUTED",
+        "physical_playback": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "word_alignment": "NOT_CLAIMED",
+        "language_quality": "NOT_CLAIMED"
+      },
+      {
+        "checks": 64,
+        "high_contrast": false,
+        "module_origins": {
+          "carr_library.reader.appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\appearance.py",
+          "carr_library.ui.paced_reading": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\paced_reading.py",
+          "carr_library.ui.reader_appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\reader_appearance.py"
+        },
+        "nvda": "NOT_RUN",
+        "os_picker_interaction": "NOT_RUN",
+        "package_mode": "source",
+        "speech_or_audio": "NOT_RUN",
+        "status": "PASS"
+      },
+      {
+        "status": "PASS",
+        "checks": 48,
+        "native_profile": "uk-UA",
+        "package_mode": "source",
+        "module_origins": {
+          "carr_library.reader.speech_normalization": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\speech_normalization.py",
+          "carr_library.ui.speech_preparation": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\speech_preparation.py"
+        },
+        "speech_or_voice": "NOT_RUN",
+        "physical_keys": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    ],
+    "artifact": {
+      "id": 15555924523,
+      "name": "res02-source-reading-e203f525781a237996b4ae96f08a9e98b7c923b5-1",
+      "size_in_bytes": 53772,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15555924523",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15555924523/zip",
+      "expired": false,
+      "created_at": "2026-12-02T00:53:10Z",
+      "expires_at": "2026-12-09T00:53:09Z",
+      "updated_at": "2026-12-02T00:53:10Z",
+      "digest": "sha256:6e94a30a1e86cb4b056f14dcda1694e5ea3efc446e1a800f07efbbcd61a74008",
+      "workflow_run": {
+        "id": 46782287465,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-source-pcm-20261202",
+        "head_sha": "e203f525781a237996b4ae96f08a9e98b7c923b5"
+      }
+    },
+    "suites": [
+      {
+        "path": "tests/reader/test_res02_publication_commit_guard.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_speech_commit_guard.py",
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_checkpoint_source_commit.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_unicode_units.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_navigation_admission.py",
+        "passed": 75,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_live_source_boundaries.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_native_newlines.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_live_reading.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_live_speech.py",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_live_transport.py",
+        "passed": 216,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_res02_discovery_handoff.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_res02_voice_status.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_reader_lifecycle.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_dictionary_admission.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/audio/test_res02_voice_inventory.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_reader_command_dispatch.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_res02_completion_worker.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/audio/test_pcm_windows_source.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/audio/test_pcm_read_cancellation.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/e2e/test_epub_reading_desk.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_historical_reader_integration.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/audio/test_res12_chunk_admission.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/storage/test_live_reading_backup.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/audio/test_res12_publication_json.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/audio/test_chunk_cache_budget.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/audio/test_res12_uncertain_receipt.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/audio/test_engines.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_pacing.py",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_res02_pacing_matrix.py",
+        "passed": 204,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_paced_reading.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_paced_reader_hooks.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_res02_paced_authority.py",
+        "passed": 295,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_speech_normalization.py",
+        "passed": 85,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_reader_appearance.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_speech_preparation_hooks.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_speech_preparation.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_appearance.py",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/ui/test_reader_playback_controls.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/reader/test_live_playback_controls.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "path": "tests/e2e/test_reader_local_speech_resume.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      }
+    ],
+    "source_identity": {
+      "schema": "res02-source-identity/1",
+      "commit": "e203f525781a237996b4ae96f08a9e98b7c923b5",
+      "product_tree": "f4d3bc5f3c64943fdbd92b79cd84137f85692de9",
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "platform": "Windows-10-10.0.20348-SP0",
+      "modules": {
+        "carr_library": {
+          "path": "src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        "carr_library.audio.jobs": {
+          "path": "src/carr_library/audio/jobs.py",
+          "sha256": "1b74c60af7a92464bcd71c44d0bb3e69d2b926e1351ea0f37b4b41a708b28e5b"
+        },
+        "carr_library.audio.engines": {
+          "path": "src/carr_library/audio/engines.py",
+          "sha256": "ed3f7a5dd2f11ac85947cdcdfcc2dbb3247569ec121caa51a8461fadcddc50bd"
+        },
+        "carr_library.audio.playback": {
+          "path": "src/carr_library/audio/playback.py",
+          "sha256": "deec8acfe3a0b9fa84932987e1421d877f9ea1702494a5a4d942bdf0dfc67d59"
+        },
+        "carr_library.reader.live_speech": {
+          "path": "src/carr_library/reader/live_speech.py",
+          "sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8"
+        },
+        "carr_library.reader.publication_state": {
+          "path": "src/carr_library/reader/publication_state.py",
+          "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815"
+        },
+        "carr_library.reader.pacing": {
+          "path": "src/carr_library/reader/pacing.py",
+          "sha256": "0ba1ec98fa315c8b65da82ced86bd110b31cde5c904443c0a25187288a750557"
+        },
+        "carr_library.reader.speech_normalization": {
+          "path": "src/carr_library/reader/speech_normalization.py",
+          "sha256": "756357f756979d6686fbe99fc657d15565e0bbef1bcca2af4086613612ca20e1"
+        },
+        "carr_library.ui.live_reading": {
+          "path": "src/carr_library/ui/live_reading.py",
+          "sha256": "981a28abd9550b60ed95ce2f2522270b695887e467514a999bde29d38f744a8d"
+        },
+        "carr_library.ui.reading_desk": {
+          "path": "src/carr_library/ui/reading_desk.py",
+          "sha256": "a6d05c54e3c73cbf077506093e497e40bd5833633a61170ea005dfc0d7f4018d"
+        },
+        "carr_library.ui.paced_reading": {
+          "path": "src/carr_library/ui/paced_reading.py",
+          "sha256": "fe658a7d84e63ae7b3c6fea25e89c0973c75849e354f3624504c9dbaed652cec"
+        },
+        "carr_library.ui.speech_preparation": {
+          "path": "src/carr_library/ui/speech_preparation.py",
+          "sha256": "a30e443546090d50cc1631fe91bd7bf5c0252da828e4cce4c56782ffc5547133"
+        }
+      },
+      "dependency_lock_sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c",
+      "locked_versions": {
+        "comtypes": "1.5.0",
+        "defusedxml": "0.7.1",
+        "filelock": "3.29.0",
+        "lxml": "6.1.3",
+        "numpy": "2.4.6",
+        "pillow": "13.0.0",
+        "platformdirs": "4.10.0",
+        "pypdf": "7.1.1",
+        "pypdfium2": "5.13.0",
+        "python-docx": "1.2.0",
+        "typing-extensions": "4.16.0",
+        "wxpython": "4.2.4",
+        "bibtexparser": "2.1.0",
+        "pylatexenc": "2.11",
+        "quickjs-ng": "0.18.0.2",
+        "cryptography": "50.0.2",
+        "cffi": "2.1.1",
+        "pycparser": "3.12"
+      },
+      "pytest": "9.0.2",
+      "application_installation": "NOT_RUN",
+      "release_build": "NOT_RUN",
+      "physical_playback": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "neural_inference": "NOT_RUN"
+    },
+    "outcomes": {
+      "commit": "e203f525781a237996b4ae96f08a9e98b7c923b5",
+      "dependencies": "success",
+      "pinned_ffmpeg": "success",
+      "source_reader_contracts": "success",
+      "source_paced_contracts": "success",
+      "source_playback_contracts": "success",
+      "optional_real_flite_e2e": "success",
+      "native_reader_and_sapi": "success",
+      "native_appearance": "success",
+      "native_preparation": "success",
+      "application_installation": "NOT_RUN",
+      "release_build": "NOT_RUN",
+      "physical_playback": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "neural_inference": "NOT_RUN"
+    }
+  },
+  "controls_prior_run": {
+    "head": "90d3a4f859f8079f548d44efef9266de5e681d57",
+    "run": 46780847422,
+    "job": 143118337531,
+    "modules": 38,
+    "cases": 1472,
+    "failed": 0,
+    "skipped": 0,
+    "native": [
+      {
+        "status": "PASS",
+        "checks": 31,
+        "actual_sapi_pcm": {
+          "frames": 59988,
+          "sample_rate": 24000,
+          "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+          "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+          "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+          "controlled_frames": 39992
+        },
+        "physical_playback": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      },
+      {
+        "status": "PASS",
+        "checks": 64,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "status": "PASS",
+        "checks": 48,
+        "native_profile": "uk-UA",
+        "nvda": "NOT_RUN"
+      }
+    ],
+    "artifact": {
+      "id": 15555903206,
+      "name": "res02-source-reading-90d3a4f859f8079f548d44efef9266de5e681d57-1",
+      "size_in_bytes": 53177,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15555903206",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15555903206/zip",
+      "expired": false,
+      "created_at": "2026-12-02T00:42:08Z",
+      "expires_at": "2026-12-09T00:42:07Z",
+      "updated_at": "2026-12-02T00:42:08Z",
+      "digest": "sha256:a4cfc6d4dc58146dbeedf86cba06d80a431faacb1190e59064c9f4019b5e8d53",
+      "workflow_run": {
+        "id": 46780847422,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/res02-source-controls-20261202",
+        "head_sha": "90d3a4f859f8079f548d44efef9266de5e681d57"
+      }
+    }
+  },
+  "raw_job_log_sha256": "b11bdd6da1fc34dffd594e037fc758609ee2456acf3f8ee98ee1ea7690ed9f78",
+  "source_tests": {
+    "controls": {
+      "commit": "54fad444dcf995f3f869cba349f0cdee5d03a9a4",
+      "passed": 138,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 4.28,
+      "junit_sha256": "480929e4f71235d7956ba411d91e7dbe90c82f1c23e00d05f0114f10ecf16bce"
+    },
+    "pcm": {
+      "commit": "7d2744870e0f701a2318e4082b123388e3ede6b9",
+      "passed": 392,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 3,
+      "seconds": 6.556,
+      "junit_sha256": "ce966ed85e957c4f221ec8d9c5daf47ee4323327c9f35d19c5a5b8483d132e19",
+      "skip_reasons": "Two actual Windows file-sharing cases and one actual WinMM environment case on Linux; Windows source wrapper separately passed its18 required cases."
+    },
+    "regressions": [
+      {
+        "name": "Changed during read, RIFF/RF64",
+        "before_fail": 4,
+        "after_pass": 4,
+        "before_junit_sha256": "24a14d30f49af13ed369f13d9c0697fea00c907b0a79e43286e0efb6e0e8bdf7"
+      },
+      {
+        "name": "Stop/Close during read and before native resume",
+        "before_fail": 6,
+        "after_pass": 6,
+        "before_junit_sha256": "5f817b99c1d9db60eb46a40f883ef7f8db5247258b8e796d471c76af09389064"
+      }
+    ]
+  },
+  "done_pull_requests": [
+    {
+      "number": 917,
+      "merge_commit": "587aee2050c0c0b8315192991011a07cd504cb9c"
+    },
+    {
+      "number": 918,
+      "merge_commit": "c1eb98a1d3bfd957c3c60bd514afa224dfad9a06"
+    },
+    {
+      "number": 321,
+      "state": "closed",
+      "resolution": "included by content and qualified in917; donor PR not merged"
+    },
+    {
+      "number": 327,
+      "state": "closed",
+      "resolution": "included by content and qualified in917; donor PR not merged"
+    }
+  ],
+  "independent_review": "Accepted exact source content, distinct suite totals, native results, 12 module hashes, dependency lock and acceptance limits.",
+  "application_selftest": {
+    "schema": "resonance-current-platform-selftest/1",
+    "source_commit": "6b767e75ccde6a279d70334d6fbde7451943ee00",
+    "root_tree": "2a3aada8879cbaa70de2fd03a5d36a658288b760",
+    "cwd": "/workspace/scratch/cf45c4b417be/reader-pcm-guard/carr-library",
+    "command": "PYTHONPATH=src:. CARR_FFMPEG=/usr/bin/ffmpeg /workspace/scratch/cf45c4b417be/test-env/bin/python -B -m carr_library --self-test",
+    "python_version": "3.12.16",
+    "exit_code": 0,
+    "status": "PASS",
+    "checks": [
+      "original import",
+      "scoped search",
+      "exact quotation",
+      "workspace isolation",
+      "saved research",
+      "reopen persistence",
+      "academic reading list",
+      "bibliography export",
+      "backup and restore"
+    ],
+    "workspace": "Existing self_test() creates and removes its own isolated TemporaryDirectory with synthetic data.",
+    "entrypoint": "src/carr_library/__main__.py",
+    "entrypoint_sha256": "fffeb4300849c892d09229b0b4e3e2ece354f075066823ff3c6311e37b386c6e",
+    "stdout": "res02-current-platform-app-selftest.json",
+    "stdout_sha256": "a0779b8129d9eff9a5f3ce82f4a15ac4f4081faa9f8832f1aeba9e8dd29961ae",
+    "stderr": "res02-current-platform-app-selftest.stderr",
+    "stderr_bytes": 0,
+    "ffmpeg_exercised": false,
+    "native_gui": "NOT_RUN",
+    "windows_nvda": "NOT_RUN",
+    "source_modifications": false
+  }
+}

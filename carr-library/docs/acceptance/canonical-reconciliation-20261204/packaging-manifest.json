@@ -1,0 +1,86 @@
+{
+  "schema": "resonance.canonical-packaging-overlay/1",
+  "status": "SOURCE_MERGED_AND_FINITE_REVIEW_PASS",
+  "source_base": "afa9bf03f8ed3964d5edc1114d731d5479740e05",
+  "canonical_donor": "fe740581582df483254887bb1fcdfa65713a17a9",
+  "merge_base": "5f517b42dfa1c208c13aff03cafbb0d378a7cfc0",
+  "entries": [
+    {
+      "path": "carr-library/packaging/SetupOnThisPC.cmd",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "27ded38ca43536533d296c713e5b24f68a5fe982",
+      "bytes": 529,
+      "sha256": "397a0eacd6038d0033ead69c8e16b5eaaa440aff615bdca646503211ed495bda",
+      "before_blob": null
+    },
+    {
+      "path": "carr-library/packaging/assemble_owner_delivery.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "002a832fdc47682172e58e57946c90c92c003342",
+      "bytes": 8124,
+      "sha256": "e94df958824c99ef292ec7a00875df118ffb5d95af657d768aba7332492a6530",
+      "before_blob": null
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a3853716f2db5edfc91a981d748eef1ad3342adb",
+      "bytes": 55996,
+      "sha256": "b9d7daf2e083f58ab43bfed3de55f68e379f9fb9fd58e0f9b6352d43439164ff",
+      "before_blob": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb"
+    },
+    {
+      "path": "carr-library/packaging/create_delivery.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a6b1dbe00e48d887924c8780531898431fb40138",
+      "bytes": 37895,
+      "sha256": "c443bcfd317b0a40ad9a661bf1d413a112d17b60213990ddc2288bc05dd593bd",
+      "before_blob": "ffe41d093931165d0ed0949d85dfc3d601fee150"
+    },
+    {
+      "path": "carr-library/packaging/local-install-helper.lock.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dccc22eccf88b9fe3946c3d00424df39562af77f",
+      "bytes": 938,
+      "sha256": "7a99a93c959b1bec599fca30fbe9683830cfe8eee2cf234206b326b56c7c001e",
+      "before_blob": null
+    },
+    {
+      "path": "carr-library/packaging/setup_local_install.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8a11189d6d30b9cd03fcd9e2f661ad474e4706b3",
+      "bytes": 29978,
+      "sha256": "b6e0ba2d1e0ff9bc50c40d1ae98e0c3ea393fcdcdcec3b028cac547f094c3202",
+      "before_blob": null
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reconciliation-20261204/packaging.patch",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "2154cd06112f8fc55128e9095105f1c269dbf78c",
+      "bytes": 61017,
+      "sha256": "3882e569dc98ba26190721613be0b7d36fd3801b550909697574a299fc981bae",
+      "before_blob": null
+    },
+    {
+      "path": "carr-library/docs/acceptance/canonical-reconciliation-20261204/packaging-source-review.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "39771841938f89371dcc845470b281a9dbd6b2c9",
+      "bytes": 5822,
+      "sha256": "0ee893fdff71a150e2718031cc4f4e6e9870f658c19051ae7b2948815f5eb9da",
+      "before_blob": null
+    }
+  ],
+  "functional_tests": "Owned by the separate combined-source test gate; not claimed by this manifest.",
+  "source_commits_created": 0,
+  "ref_mutations": 0,
+  "notes": "Only six packaging files changed by this owner. Three new canonical files are byte-identical; SetupOnThisPC.cmd changes only its 12 LF endings to CRLF to retain the existing shipped-CMD contract. Both builder additions and optional complete delivery retained; reviewed Setup.cmd priority preserves afa9 defaults. No lock repins.",
+  "supersedes": "f26bffb462950a6e473a744a0f3635b9b8a487b9"
+}

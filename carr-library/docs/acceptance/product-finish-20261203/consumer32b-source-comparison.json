@@ -1,0 +1,186 @@
+{
+  "schema": "resonance-source-comparison/1",
+  "status": "EXACT_SOURCE_REVIEW_DONE_EXECUTION_PENDING",
+  "current": {
+    "commit": "32b6027a10069f673a260b73959c40b52c67f147",
+    "tree": "8a5995981546471148d0285f45b2b8303f778d2f",
+    "parent": "7ada31537c954bb631f97112a3d9c582931181eb",
+    "previous_consumer": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+    "previous_main": "fe040a101140db52c12532fe94d3f3f506e3b573"
+  },
+  "previous_consumer": {
+    "commit": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+    "tree": "7ac698fefc7b58d1925c7db669dc284a56ab03ed"
+  },
+  "current_runtime_tree": "c9e3ddb5b30970625d0727512e96401dccbc2890",
+  "complete_trees": true,
+  "leaf_counts": {
+    "previous": 3120,
+    "current": 3157
+  },
+  "changed_leaf_count": 46,
+  "documentation_changes": 39,
+  "only_code_changes": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "before": "54fceacfdd960df079be325c208bc0f0c72517d5",
+      "after": "2672f3b20d2849aca1cfe8716ff34036ae92f45f",
+      "mode_before": "100644",
+      "mode_after": "100644"
+    },
+    {
+      "path": "carr-library/scripts/res09_argos_installed_evidence.py",
+      "before": "372a99797a84774ee3e3f050670fb113b2f37c32",
+      "after": "58a8970bb210e5736e70a2c20fd61819f7cab8f5",
+      "mode_before": "100644",
+      "mode_after": "100644"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "before": "f3531199c85109ee8eef923da98ebeb7b2a6d95b",
+      "after": "dc8592325b1a741262835489b65738771532b80d",
+      "mode_before": "100644",
+      "mode_after": "100644"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_argos_installed_evidence.py",
+      "before": "171ece2ecf488ced51f62660ea0094b04a24a69d",
+      "after": "95ec1f0ad66593510ba54d76fa787371fcbd4383",
+      "mode_before": "100644",
+      "mode_after": "100644"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_ci_check.py",
+      "before": "f0d8148851bc0697235fa40b4e37d84e1a157877",
+      "after": "012b030f6ec450286663873ff4b0f38eb785ce89",
+      "mode_before": "100644",
+      "mode_after": "100644"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_source_wheel.py",
+      "before": "72adc10ed7ae227af084fcd2e282359de04bf75b",
+      "after": "89c8e8479ef4772e2720632044ac323836ff85c1",
+      "mode_before": "100644",
+      "mode_after": "100644"
+    },
+    {
+      "path": "carr-library/tests/ui/test_federated_labels.py",
+      "before": "46f449769a1e98ae4e574de2cfbd969701c27ec3",
+      "after": "4b6dbd7021f75962489064a6102caf5785a5b592",
+      "mode_before": "100644",
+      "mode_after": "100644"
+    }
+  ],
+  "groups": [
+    {
+      "prefix": "carr-library/src/",
+      "files": 507,
+      "unchanged": 506,
+      "changed": [
+        "carr-library/src/carr_library/ui/federated_search.py"
+      ]
+    },
+    {
+      "prefix": "carr-library/packaging/",
+      "files": 94,
+      "unchanged": 94,
+      "changed": []
+    },
+    {
+      "prefix": "carr-library/bootstrap/",
+      "files": 22,
+      "unchanged": 22,
+      "changed": []
+    },
+    {
+      "prefix": ".github/workflows/",
+      "files": 46,
+      "unchanged": 46,
+      "changed": []
+    }
+  ],
+  "sealed_inputs": [
+    {
+      "path": "carr-library/pyproject.toml",
+      "expected": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "actual": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "identical": true
+    },
+    {
+      "path": "carr-library/README.md",
+      "expected": "2261ffe4f71f65a5ed7490ee87885946fe135232",
+      "actual": "2261ffe4f71f65a5ed7490ee87885946fe135232",
+      "identical": true
+    },
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "expected": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+      "actual": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+      "identical": true
+    },
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "expected": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481",
+      "actual": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481",
+      "identical": true
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "expected": "241dac88715ee332db916de78292f224caa064f6",
+      "actual": "241dac88715ee332db916de78292f224caa064f6",
+      "identical": true
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "expected": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+      "actual": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+      "identical": true
+    }
+  ],
+  "earlier_runtime_base": "8eb65f83edd42ae9c936fe68f6f5b449d886fe1c",
+  "total_runtime_changes_from_earlier_base": [
+    {
+      "path": "carr-library/src/carr_library/ingest/worker.py",
+      "before": "c9b539d07b44668b3cd1acf0c5679ec0d80b0e31",
+      "after": "e39d6514b6f99b1503472391bc1d833491985e2c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "before": "b49857a94f5b368fb20e161c952c5802c0e99d5f",
+      "after": "dc8592325b1a741262835489b65738771532b80d"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "before": "2f3440c9c681b0561b48ae24bff0244fe43917d1",
+      "after": "9bda7272486d550604322ab7e888fcb3627bd2e5"
+    }
+  ],
+  "source_reviews": {
+    "search_center": "search-center-checkbox-source-review.json",
+    "watchdog": "main-optional-watchdog-source-review.json",
+    "argos_and_sbom": "main-qa-joint-review.json"
+  },
+  "actual_nvda_reuse": {
+    "binding": "literature-f66-consumer32b-equivalence.json",
+    "closure_proof": "literature-f66-dependency-proof.json",
+    "qualification": "literature-f66/qualification.json",
+    "scope": "Only unchanged Literature controls and exact executed QA/install inputs; not execution of the later consumer wheel or modified Search Center."
+  },
+  "required_execution": {
+    "owner_run": 47091522117,
+    "owner_job": 144201446017,
+    "main_run": 47091535246,
+    "main_jobs": [
+      144201495567,
+      144201495952,
+      144201495958
+    ],
+    "status": "QUEUED",
+    "new_research_nvda": "Both languages and all original checked/unchecked/search/save/Escape predicates; unchanged actual installed-source authority."
+  },
+  "limits": [
+    "All previous actual failures remain unchanged.",
+    "No new native execution or consumer ZIP claimed by source comparison.",
+    "No changed workflows, collection, required gates or packaging."
+  ]
+}

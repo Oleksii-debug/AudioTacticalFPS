@@ -1,0 +1,75 @@
+{
+  "schema": "resonance.final-core-selector-pin-refresh/1",
+  "status": "SOURCE_PASS",
+  "candidate_source": "bbe8c13f60d4eece623e5f7f3bd724293078cf72",
+  "candidate_tree": "3c1ce3ad2c7636be72bc9ff2cc90ee2984874b2f",
+  "scope": "Refresh exact blob admission for two already-selected merged test modules; no selector or assertion changes.",
+  "changes": [
+    {
+      "path": "tests/packaging/test_ci_check.py",
+      "before_blob": "8e081a57270cab22d03048160f4c653dbc4b54a8",
+      "blob": "9ee570ed9d5dcb97a87c2ecd181ae0b0ce88f760",
+      "bytes": 56993,
+      "sha256": "ea78f43d5304b314b662174178504593cfed196032a2a81e204c9588a0c08b01"
+    },
+    {
+      "path": "tests/packaging/test_res14_staged_wheel_runtime.py",
+      "before_blob": "b07f27cff37d36ccb1121afbf6a070cce0768498",
+      "blob": "9332361ceda474cf3311b79843a0cec8efe5c7b7",
+      "bytes": 16564,
+      "sha256": "b71a5965071b6444a25a1211d3cc66deda041e8893f77a69f60f3674312b2cee"
+    }
+  ],
+  "entries": [
+    {
+      "path": "carr-library/scripts/final_core_windows_selectors.json",
+      "before": {
+        "blob": "40fb37d14436ada5ba58e8079d5d033cefa5a9e8",
+        "bytes": 30621,
+        "sha256": "b6926fbaa4614ad63aa2d98b302a5e25e99c74ba7c9559d515a41b13f1ae7bfd"
+      },
+      "after": {
+        "blob": "2b41487c75bdbc9952282ff80fd5201b269375ec",
+        "bytes": 30621,
+        "sha256": "466ccf1ee5397483fc97f950ca4c762c76a4e41d82695f0aeee77503da08c5d1"
+      },
+      "local_path": "/workspace/scratch/resonance-final-reconcile/main-union-preparation/selector-refresh/final_core_windows_selectors.json"
+    },
+    {
+      "path": "carr-library/scripts/final_core_selectors.py",
+      "before": {
+        "blob": "6a6062a2de24f1ca528928b9f56f09ee45d1b2c2",
+        "bytes": 5416,
+        "sha256": "b36f90c8727e8fab3a3cf5fcf5e278b4581c11cdb48d3b076ecb6a53b3b95c41"
+      },
+      "after": {
+        "blob": "edd9d9106a534e17fbf5d9c11ca004f1a3de10e7",
+        "bytes": 5416,
+        "sha256": "39571df3ecdf55a4dbef7c5f2ff2d058777ed63d60f573f292952baaeea9b34f"
+      },
+      "local_path": "/workspace/scratch/resonance-final-reconcile/main-union-preparation/selector-refresh/final_core_selectors.py"
+    }
+  ],
+  "plan_bytes": 30621,
+  "plan_sha256": "466ccf1ee5397483fc97f950ca4c762c76a4e41d82695f0aeee77503da08c5d1",
+  "selected_populations": {
+    "source": 105,
+    "installed": 81,
+    "installed_media": 19
+  },
+  "module_inventory": 109,
+  "windows_counterparts": 12,
+  "source_only": 8,
+  "all_non_pin_plan_fields_identical": true,
+  "reader_one_digest_literal_only": true,
+  "exact_forward_and_inverse": true,
+  "actual_reader_admitted_all_current_module_hashes": true,
+  "patch": {
+    "blob": "b955b28aa4f89bc519f60a83ae855599e35166e4",
+    "bytes": 1869,
+    "sha256": "1c5d4d363c6585cb9a4b38115efd3bee4353389c698c7144bd9f74c34c06a4d3"
+  },
+  "test_execution": "NOT_RUN; read-only selector admission only",
+  "candidate_mutation": false,
+  "ref_mutation": false
+}

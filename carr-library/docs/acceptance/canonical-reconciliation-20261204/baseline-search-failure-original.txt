@@ -1,0 +1,111 @@
+tests/e2e/test_search_operation_budget.py::test_initial_schema_sql_obeys_search_deadline PASSED [100%]
+
+================================== FAILURES ===================================
+_ test_busy_snapshot_fails_promptly_and_preserves_previous_selection[phrase] __
+
+self = <carr_library.application.LibraryApp object at 0x000001861BF12C50>
+workspace = '8054abd511f44ab6893e705f0eaed458', timeout = 0.05
+cancelled = <function LibraryApp.<lambda> at 0x000001861BC08900>
+
+    @contextmanager
+    def _search_read(self, workspace, timeout, cancelled, *, maximum=60.0):
+        budget = _SearchBudget(timeout, cancelled, maximum=maximum)
+        budget.check()
+        try:
+>           with self.read(workspace, budget=budget) as db:
+
+src\carr_library\application.py:243: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <carr_library.application.LibraryApp object at 0x000001861BF12C50>
+workspace = '8054abd511f44ab6893e705f0eaed458'
+
+    @contextmanager
+    def read(self, workspace=None, *, budget=None):
+        with closing(sqlite3.connect(self.database.as_uri() + '?mode=ro', uri=True,
+                                     isolation_level=None, timeout=0 if budget is not None else 5)) as db:
+            db.row_factory = sqlite3.Row
+            if budget is not None:
+                # Schema validation and authorization belong to the same
+                # cancellable operation as retrieval. A SQLite busy handler
+                # would otherwise sleep for five seconds without checking it.
+                db.set_progress_handler(lambda: int(budget.stopped()), 1000)
+            try:
+                db.execute('PRAGMA foreign_keys=ON')
+                db.execute('PRAGMA recursive_triggers=ON')
+                db.execute('PRAGMA query_only=ON')
+                db.execute('BEGIN')
+>               if db.execute('PRAGMA user_version').fetchone()[0] != CURRENT_SCHEMA_VERSION or _schema_signature(db) != _expected_signature(CURRENT_SCHEMA_VERSION):
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               sqlite3.OperationalError: database is locked
+
+src\carr_library\application.py:215: OperationalError
+
+The above exception was the direct cause of the following exception:
+
+research = (<carr_library.application.LibraryApp object at 0x000001861BF12C50>, '8054abd511f44ab6893e705f0eaed458')
+mode = 'phrase'
+
+    @pytest.mark.parametrize('mode', ['phrase', 'word', 'terms', 'thematic', 'semantic'])
+    def test_busy_snapshot_fails_promptly_and_preserves_previous_selection(research, mode):
+        app, workspace = research
+        previous, = app.search(workspace, 'history')
+        selections = dict(app._selections)
+        with closing(sqlite3.connect(app.database, isolation_level=None)) as writer:
+            assert writer.execute('PRAGMA journal_mode=DELETE').fetchone()[0] == 'delete'
+            writer.execute('BEGIN EXCLUSIVE')
+            try:
+                started = monotonic()
+                with pytest.raises(RuntimeError, match='busy.*Retry'):
+>                   app.search(workspace, 'history', mode=mode, timeout=.05)
+
+tests\e2e\test_search_operation_budget.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\carr_library\application.py:1010: in search
+    with self._search_read(workspace, timeout, cancelled) as (db, budget):
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <carr_library.application.LibraryApp object at 0x000001861BF12C50>
+workspace = '8054abd511f44ab6893e705f0eaed458', timeout = 0.05
+cancelled = <function LibraryApp.<lambda> at 0x000001861BC08900>
+
+    @contextmanager
+    def _search_read(self, workspace, timeout, cancelled, *, maximum=60.0):
+        budget = _SearchBudget(timeout, cancelled, maximum=maximum)
+        budget.check()
+        try:
+            with self.read(workspace, budget=budget) as db:
+                budget.check()
+                yield db, budget
+                budget.check()
+        except InterruptedError as exc:
+            if budget.stopped():
+                raise TimeoutError('Search cancelled or timed out.') from exc
+            raise
+        except sqlite3.OperationalError as exc:
+            # Include SQLite's extended BUSY/LOCKED codes in the same retry
+            # policy while preserving unrelated database errors.
+            code = (getattr(exc, 'sqlite_errorcode', 0) or 0) & 0xff
+            if budget.stopped() or code == sqlite3.SQLITE_INTERRUPT:
+>               raise TimeoutError('Search cancelled or timed out.') from exc
+E               TimeoutError: Search cancelled or timed out.
+
+src\carr_library\application.py:256: TimeoutError
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-o43v07ss\junit.xml -
+============================= slowest 5 durations =============================
+1.04s setup    tests/e2e/test_search_operation_budget.py::test_busy_snapshot_fails_promptly_and_preserves_previous_selection[semantic]
+0.89s setup    tests/e2e/test_search_operation_budget.py::test_cancel_before_search_does_not_read_the_catalog
+0.85s setup    tests/e2e/test_search_operation_budget.py::test_federated_name_lookup_obeys_budget_and_retains_completed_session
+0.78s setup    tests/e2e/test_search_operation_budget.py::test_invalid_operation_budget_is_rejected[0]
+0.78s setup    tests/e2e/test_search_operation_budget.py::test_cancel_during_attestation_publishes_no_partial_result
+=========================== short test summary info ===========================
+FAILED tests/e2e/test_search_operation_budget.py::test_busy_snapshot_fails_promptly_and_preserves_previous_selection[phrase] - TimeoutError: Search cancelled or timed out.
+======================== 1 failed, 33 passed in 24.44s ========================
+FAIL: tests/e2e/test_search_operation_budget.py: junit_passed=33, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=25.72

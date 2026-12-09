@@ -1,0 +1,12 @@
+PASS: restore leaves historical queue inactive
+PASS: restore preserves exact old queue bytes
+PASS: actual retained historical input exceeds 512 MiB
+PASS: saved order and historical coordinate survive explicit import
+PASS: old controls and device do not become current settings
+PASS: current project retains exact raw provenance
+PASS: current PCM is a separate unaliased retained file
+PASS: relocated managed queue preserves exact typed state
+PASS: relocated project preserves original provenance bytes
+PASS: relocated history preserves raw queue independently
+PASS: relocated PCM matches every original byte
+{"status": "PASS", "fixture": "physically_written_pcm16", "bytes": 537919532, "frames": 268959744, "sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79", "selected_mib": 513, "required_free_bytes": 6450839904, "observed_initial_free_bytes": 17105911808, "phases_seconds": {"create_empty_base": 0.126, "write_physical_pcm": 1.143, "hash_original": 0.354, "verify_actual_historical_backup": 1.517, "restore_inert_history": 5.227, "review_retained_history": 1.454, "import_current_managed_queue": 4.158, "verify_current_queue": 0.732, "complete_backup": 10.701, "verify_complete_backup": 3.481, "restore_complete_under_new_root": 5.524, "review_relocated_queue": 0.684, "hash_final_retained_pcm": 0.341}, "checks": ["restore leaves historical queue inactive", "restore preserves exact old queue bytes", "actual retained historical input exceeds 512 MiB", "saved order and historical coordinate survive explicit import", "old controls and device do not become current settings", "current project retains exact raw provenance", "current PCM is a separate unaliased retained file", "relocated managed queue preserves exact typed state", "relocated project preserves original provenance bytes", "relocated history preserves raw queue independently", "relocated PCM matches every original byte"], "historical_backup": "PASS", "explicit_current_import": "PASS", "complete_rebackup": "PASS", "actual_audio_output": "NOT_RUN", "nvda": "NOT_RUN", "four_gib_capacity": "NOT_RUN"}

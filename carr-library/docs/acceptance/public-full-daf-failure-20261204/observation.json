@@ -1,0 +1,2018 @@
+{
+  "schema": "resonance.public-full-failure-observation/1",
+  "identity": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "branch": "resonance/full-qualification-20261203",
+    "commit": "daf4a17752a72be2d324ad4e79de6954993c4780",
+    "tree": "1c8b0be95723ea52d74dd4e0d880fdd4d60dac3f",
+    "workflow_path": ".github/workflows/carr-windows.yml",
+    "workflow_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "workflow_sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6",
+    "run_id": 47296910831,
+    "run_number": 1185,
+    "workflow_id": 431790676
+  },
+  "overall_status": "FAILURE",
+  "observed_at_utc": "2026-12-04 09:37:18 UTC",
+  "originals": [
+    {
+      "role": "integrated",
+      "file": "integrated-original.log",
+      "blob": "36c577221309193a0d42b8acbb0a80d5cf59e3e5",
+      "bytes": 4924630,
+      "sha256": "ccf928d33ae8d01319318efc1d0243d7b53f5404d75fd7413a313751b6a15f70",
+      "chars": 4924612,
+      "job_id": 144918598540,
+      "run_id": 47296910831,
+      "readback_exact": true
+    },
+    {
+      "role": "keyboard",
+      "file": "keyboard-original.log",
+      "blob": "62e3b15be2c35128b368ecb4f032ab5a5fce79a9",
+      "bytes": 199459,
+      "sha256": "8dcfd5b4d9cf212765a69f8e44ddd9a469af24dfba07ee2541d493105cf207d2",
+      "job_id": 144918597867,
+      "run_id": 47296910831,
+      "readback_exact": true
+    },
+    {
+      "role": "linux",
+      "file": "linux-original.log",
+      "blob": "a105162bb42d78ecc6400aa652079f33b73dbd64",
+      "bytes": 1862307,
+      "sha256": "653b0529ecb045208f09971d7c540efa2e3be7f41f6ebb43f3778dc26463095e",
+      "job_id": 144918598381,
+      "run_id": 47296910831,
+      "readback_exact": true
+    }
+  ],
+  "jobs": [
+    {
+      "id": 144918597867,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "skipped_steps": []
+    },
+    {
+      "id": 144918598381,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "failed_steps": [],
+      "skipped_steps": []
+    },
+    {
+      "id": 144918598540,
+      "name": "Windows x64 / CPython 3.11 / integrated desktop",
+      "status": "completed",
+      "conclusion": "failure",
+      "failed_steps": [
+        {
+          "name": "Run required integrated source workflows",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 44
+        }
+      ],
+      "skipped_steps": [
+        {
+          "name": "Prepare the pinned local model through the existing upstream verifier",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 45
+        },
+        {
+          "name": "Build and execute the native launcher privately",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 46
+        },
+        {
+          "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 47
+        },
+        {
+          "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 48
+        },
+        {
+          "name": "Post Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 97
+        }
+      ]
+    }
+  ],
+  "first_failure": {
+    "step_number": 44,
+    "step_name": "Run required integrated source workflows",
+    "suite": "tests/research/test_academic_library.py",
+    "source_blob": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+    "source_sha256": "d4e1af792fb5ba8caefbd22a9b90eb7fd0b9ac99f52d58fd78d81b645fd601f4",
+    "checker_blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+    "checker_sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd",
+    "error_type": "subprocess.TimeoutExpired",
+    "deadline_seconds": 600,
+    "execution_mode": "source",
+    "network": "offline",
+    "python": "3.11.9",
+    "faulthandler_timeout_seconds": 120,
+    "run_log_timestamp": "2026-12-04T09:11:14.3263287Z",
+    "failure_log_timestamp": "2026-12-04T09:21:14.5618962Z",
+    "collected": 107,
+    "printed_case_passes": 89,
+    "next_printed_node": "test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[4-ris]",
+    "junit_completion": false,
+    "partial_cases_included_in_strict_total": false,
+    "academic_stack_retained": false,
+    "causal_limit": "The 600-second whole-module deadline expired. Per-case output is buffered and relayed after owned-family settlement; the final printed node is not proof of which operation consumed the time. The original has no academic faulthandler stack. Aggregate setup cost versus an individual stall is not established here.",
+    "other_stack_context": [
+      {
+        "timestamp": "2026-12-04T09:26:58.0660559Z",
+        "suite": "tests/reader/test_streamed_source_view.py",
+        "frame": "tests/reader/test_streamed_source_view.py:40 via ingest/worker.py:815",
+        "status": "PASS",
+        "passed": 8,
+        "elapsed_seconds": 160.76
+      },
+      {
+        "timestamp": "2026-12-04T09:27:44.3728081Z",
+        "suite": "tests/e2e/test_streamed_source_import.py",
+        "frame": "tests/e2e/test_streamed_source_import.py:129 via ingest/worker.py:815",
+        "status": "PASS",
+        "passed": 5,
+        "elapsed_seconds": 204.14
+      }
+    ],
+    "failure_original_line": "2026-12-04T09:21:14.5618962Z tests/research/test_academic_library.py::test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[4-ris] FAIL: tests/research/test_academic_library.py: required suite did not complete cleanly: TimeoutExpired: Command '['D:\\\\a\\\\_temp\\\\carr-windows-python\\\\Scripts\\\\python.exe', '-c', 'REQUIRE_ALL_COLLECTED = True\\n\\nimport sys\\nimport socket\\n\\nnetwork_mode = sys.argv.pop(1)\\nif network_mode not in (\\'offline\\', \\'numeric-loopback\\'):\\n    raise SystemExit(\\'Invalid required-test network policy\\')\\n\\ndef offline_network(*args, **kwargs):\\n    raise OSError(\\'Network access is disabled during offline verification\\')\\n\\ndef local_address(address):\\n    return (isinstance(address, tuple) and len(address) in (2, 4)\\n            and address[0] in (\\'127.0.0.1\\', \\'::1\\')\\n            and type(address[1]) is int and 0 <= address[1] <= 65535)\\n\\ndef checked_network(event, args):\\n    if event == \\'socket.getaddrinfo\\':\\n        if network_mode != \\'numeric-loopback\\' or args[0] not in (\\'127.0.0.1\\', \\'::1\\'):\\n            offline_network()\\n    elif event in (\\'socket.connect\\', \\'socket.bind\\', \\'socket.sendto\\', \\'socket.sendmsg\\'):\\n        if (network_mode != \\'numeric-loopback\\' or not local_address(args[1])\\n                or args[0].family not in (socket.AF_INET, socket.AF_INET6)\\n                or args[0].type != socket.SOCK_STREAM):\\n            offline_network()\\n    elif event in (\\'socket.gethostbyname\\', \\'socket.gethostbyaddr\\', \\'socket.getnameinfo\\'):\\n        offline_network()\\n\\nsys.addaudithook(checked_network)\\nif network_mode == \\'offline\\':\\n    socket.socket.connect = offline_network\\n    socket.socket.connect_ex = offline_network\\n    socket.create_connection = offline_network\\n    socket.getaddrinfo = offline_network\\n\\n\\ndef verify_packaged_python(source_checkout, selected_packages):\\n    \"\"\"Compare every declared/shipped Python file, excluding unshipped probes.\"\"\"\\n    import hashlib\\n    import tomllib\\n    from pathlib import Path\\n    source_checkout = Path(source_checkout).resolve(strict=True)\\n    configuration = tomllib.loads((source_checkout / \\'pyproject.toml\\').read_text(encoding=\\'utf-8\\'))\\n    declared = configuration[\\'tool\\'][\\'setuptools\\'][\\'packages\\']\\n    if (type(declared) is not list or not declared\\n            or any(type(name) is not str or not all(part.isidentifier() for part in name.split(\\'.\\'))\\n                   for name in declared)):\\n        raise SystemExit(\\'Installed acceptance requires the explicit package inventory\\')\\n    if set(selected_packages) != {\\'carr_library\\', \\'bootstrap\\'}:\\n        raise SystemExit(\\'Installed acceptance requires both application package roots\\')\\n    total = 0\\n    for name, relative in ((\\'carr_library\\', \\'src/carr_library\\'), (\\'bootstrap\\', \\'bootstrap\\')):\\n        source = source_checkout / relative\\n        selected = Path(selected_packages[name]).resolve(strict=True)\\n        if not source.is_dir() or selected == source.resolve():\\n            raise SystemExit(\\'Installed acceptance refused a missing source or source-shadowed package: \\' + name)\\n        expected = {}\\n        for package in declared:\\n            if package != name and not package.startswith(name + \\'.\\'):\\n                continue\\n            directory = source.joinpath(*package.split(\\'.\\')[1:])\\n            if not directory.is_dir():\\n                raise SystemExit(\\'Declared source package is missing: \\' + package)\\n            for original in directory.glob(\\'*.py\\'):\\n                expected[original.relative_to(source).as_posix()] = original\\n        actual = {path.relative_to(selected).as_posix(): path for path in selected.rglob(\\'*.py\\')}\\n        if not expected or set(expected) != set(actual):\\n            missing = sorted(set(expected) - set(actual))\\n            extra = sorted(set(actual) - set(expected))\\n            raise SystemExit(\\'Installed Python inventory differs for \\' + name +\\n                             \\': missing=\\' + repr(missing) + \\'; unexpected=\\' + repr(extra))\\n        for relative_path, original in expected.items():\\n            if (hashlib.sha256(original.read_bytes()).digest() !=\\n                    hashlib.sha256(actual[relative_path].read_bytes()).digest()):\\n                raise SystemExit(\\'Installed package differs from the tested source: \\' + relative_path)\\n        total += len(expected)\\n    return total\\n\\nexecution_mode, source_checkout = sys.argv.pop(1), sys.argv.pop(1)\\nif execution_mode not in (\\'source\\', \\'installed\\'):\\n    raise SystemExit(\\'Invalid required-test package origin\\')\\nif execution_mode == \\'installed\\':\\n    import importlib\\n    from pathlib import Path\\n    selected = {}\\n    for name in (\\'carr_library\\', \\'bootstrap\\'):\\n        package = importlib.import_module(name)\\n        selected[name] = Path(package.__file__).resolve(strict=True).parent\\n    checked = verify_packaged_python(source_checkout, selected)\\n    print(\\'PASS: isolated installed package bytes match this exact source checkout; \\'\\n          + str(checked) + \\' declared Python files\\', flush=True)\\n\\ntry:\\n    import onnxruntime\\nexcept ImportError:\\n    pass\\nelse:\\n    onnxruntime.disable_telemetry_events()\\n\\nimport pytest\\n\\nclass RejectExpectedFailures:\\n    seen = False\\n\\n    def pytest_runtest_logreport(self, report):\\n        if hasattr(report, \\'wasxfail\\'):\\n            self.seen = True\\n\\n    def pytest_deselected(self, items):\\n        if items and globals().get(\\'REQUIRE_ALL_COLLECTED\\', False):\\n            self.seen = True\\n\\npolicy = RejectExpectedFailures()\\nstatus = pytest.main(sys.argv[1:], plugins=[policy])\\nif policy.seen:\\n    print(\\'FAIL: pytest reported XFAIL or XPASS, or unexpected deselection\\', flush=True)\\n    if status == pytest.ExitCode.OK:\\n        status = pytest.ExitCode.TESTS_FAILED\\nraise SystemExit(status)\\n', 'offline', 'source', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library', '-o', 'addopts=', '-o', 'xfail_strict=true', '-o', 'faulthandler_timeout=120', '-vv', '--durations=5', '--junitxml', 'C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\carr-ci-ji65s2ma\\\\junit.xml', '--basetemp', 'C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\carr-ci-ji65s2ma\\\\pytest', '--', 'D:\\\\a\\\\AudioTacticalFPS\\\\AudioTacticalFPS\\\\carr-library\\\\tests\\\\research\\\\test_academic_library.py']' timed out after 600 seconds",
+    "corrective_changes_in_this_receipt": false
+  },
+  "strict_groups": [
+    {
+      "scope": "source",
+      "label": "supplied supervision, storage and recovery",
+      "original_line": 1651,
+      "module_results": 19,
+      "passed_module_results": 19,
+      "failed_module_results": 0,
+      "passed_cases": 771,
+      "strict_rows_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "shared tasks, publication, local profiles and scoped reading",
+      "original_line": 6807,
+      "module_results": 119,
+      "passed_module_results": 119,
+      "failed_module_results": 0,
+      "passed_cases": 2865,
+      "strict_rows_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "numeric-loopback fixtures",
+      "original_line": 7089,
+      "module_results": 4,
+      "passed_module_results": 4,
+      "failed_module_results": 0,
+      "passed_cases": 150,
+      "strict_rows_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "core-only fallback and offline startup",
+      "original_line": 7584,
+      "module_results": 2,
+      "passed_module_results": 2,
+      "failed_module_results": 0,
+      "passed_cases": 8,
+      "strict_rows_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "OCR script models and reviewed publication",
+      "original_line": 8139,
+      "module_results": 4,
+      "passed_module_results": 4,
+      "failed_module_results": 0,
+      "passed_cases": 250,
+      "strict_rows_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "capture and synchronized publication recovery",
+      "original_line": 9081,
+      "module_results": 24,
+      "passed_module_results": 24,
+      "failed_module_results": 0,
+      "passed_cases": 486,
+      "strict_rows_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "assistant policy checker",
+      "original_line": 10586,
+      "module_results": 1,
+      "passed_module_results": 1,
+      "failed_module_results": 0,
+      "passed_cases": 26,
+      "strict_rows_reconciled": true
+    },
+    {
+      "scope": "source",
+      "label": "required integrated source workflows",
+      "original_line": 32098,
+      "module_results": 271,
+      "passed_module_results": 270,
+      "failed_module_results": 1,
+      "passed_cases": 7462,
+      "strict_rows_reconciled": true
+    }
+  ],
+  "counts": {
+    "integrated_strict_pass_modules": 443,
+    "integrated_strict_pass_cases": 12018,
+    "integrated_incomplete_modules": 1,
+    "assistant_modules": 129,
+    "assistant_pass_cases": 5711,
+    "assistant_explicit_platform_deselections": 55,
+    "keyboard_strict_modules": 10,
+    "keyboard_pass_cases": 302,
+    "linux_strict_modules": 233,
+    "linux_pass_cases": 6341,
+    "linux_assistant_modules": 5,
+    "linux_assistant_pass_cases": 751,
+    "note": "Counts are observed executions in distinct gate groups, not a union of unique tests. The 89 printed academic PASS markers are excluded from strict passing-case totals."
+  },
+  "source_assistant_results": {
+    "status": "PASS",
+    "modules": 129,
+    "passed": 5711,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": [
+      {
+        "suite": "tests/assistant/test_backup_receipt_open.py",
+        "collected": 26,
+        "selected": 18,
+        "deselected_count": 8,
+        "platform": "win32"
+      },
+      {
+        "suite": "tests/assistant/test_res06_artifact_receipts.py",
+        "collected": 71,
+        "selected": 70,
+        "deselected_count": 1,
+        "platform": "win32"
+      },
+      {
+        "suite": "tests/assistant/test_res06_renderer_identity.py",
+        "collected": 17,
+        "selected": 16,
+        "deselected_count": 1,
+        "platform": "win32"
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+        "collected": 169,
+        "selected": 168,
+        "deselected_count": 1,
+        "platform": "win32"
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+        "collected": 468,
+        "selected": 424,
+        "deselected_count": 44,
+        "platform": "win32"
+      }
+    ],
+    "rows": [
+      {
+        "suite": "tests/assistant/test_res06_real_studio_production.py",
+        "passed": 16,
+        "network": "numeric-loopback",
+        "collected": 16,
+        "selected": 16,
+        "deselected": 0,
+        "source_sha256": "5c232b17d3a668d79a3a01593acd72dc46684e44a98ebfc11bd87f6bcbc26731"
+      },
+      {
+        "suite": "tests/assistant/test_backup_receipt_open.py",
+        "passed": 18,
+        "network": "offline",
+        "collected": 26,
+        "selected": 18,
+        "deselected": 8,
+        "source_sha256": "54af9a4b3753f5e0e9abfd77e7b0e9fea85ce606a2951215787400fe1a51cb3b"
+      },
+      {
+        "suite": "tests/assistant/test_backup_receipt.py",
+        "passed": 30,
+        "network": "offline",
+        "collected": 30,
+        "selected": 30,
+        "deselected": 0,
+        "source_sha256": "e14c7eac20ad97ba5bb5e64112979862a9bd4b90a96ca5884b4c3f3c8df07da4"
+      },
+      {
+        "suite": "tests/assistant/test_dialog_lifecycle.py",
+        "passed": 1,
+        "network": "offline",
+        "collected": 1,
+        "selected": 1,
+        "deselected": 0,
+        "source_sha256": "bc42dae807b3989551de378a0b73d9f247ead2ae6d9d361b973643d71a7c7423"
+      },
+      {
+        "suite": "tests/assistant/test_checkpoint_publication.py",
+        "passed": 17,
+        "network": "offline",
+        "collected": 17,
+        "selected": 17,
+        "deselected": 0,
+        "source_sha256": "65102e7f8ca446e30b96a83556cb89f38418c9b2c9b5a6a1652a179356cb719f"
+      },
+      {
+        "suite": "tests/assistant/test_execution_deadline.py",
+        "passed": 9,
+        "network": "offline",
+        "collected": 9,
+        "selected": 9,
+        "deselected": 0,
+        "source_sha256": "b3c362f95d4ebd63783e587e4d9876a80399c6ff4bf3ccaec247e71209851e1b"
+      },
+      {
+        "suite": "tests/assistant/test_local_llm.py",
+        "passed": 16,
+        "network": "offline",
+        "collected": 16,
+        "selected": 16,
+        "deselected": 0,
+        "source_sha256": "adf2b48fb1f2dbda8fc1e027953bd564e6960e92c32280b5adaac25ef66c03b1"
+      },
+      {
+        "suite": "tests/assistant/test_local_assistant.py",
+        "passed": 26,
+        "network": "offline",
+        "collected": 26,
+        "selected": 26,
+        "deselected": 0,
+        "source_sha256": "dfbff57871580cabc3003b04a53672c5484a35e2989650789a3583cf708e2c68"
+      },
+      {
+        "suite": "tests/assistant/test_planning_runtime.py",
+        "passed": 8,
+        "network": "offline",
+        "collected": 8,
+        "selected": 8,
+        "deselected": 0,
+        "source_sha256": "6bfbbabfc6b03490bd5d2fbff53424ec39c3bda4b4fb0e5a0066f5da06984ea4"
+      },
+      {
+        "suite": "tests/assistant/test_planning_handlers.py",
+        "passed": 23,
+        "network": "offline",
+        "collected": 23,
+        "selected": 23,
+        "deselected": 0,
+        "source_sha256": "2108a30fa4c771fd1b141a7fd12b761c1b5d0e7873bad333bcb9d1bed845f97c"
+      },
+      {
+        "suite": "tests/assistant/test_res06_artifact_receipts.py",
+        "passed": 70,
+        "network": "offline",
+        "collected": 71,
+        "selected": 70,
+        "deselected": 1,
+        "source_sha256": "7c94c0847a2ff1ae9721cdef2aec1b3cc115467679417137d08537d00047195e"
+      },
+      {
+        "suite": "tests/assistant/test_res06_asset_dispatch.py",
+        "passed": 10,
+        "network": "offline",
+        "collected": 10,
+        "selected": 10,
+        "deselected": 0,
+        "source_sha256": "977d832d1980ba068f35d10487106938ded81fb3992d9a03b44c8e0ca54eb3eb"
+      },
+      {
+        "suite": "tests/assistant/test_res06_audio_plan_studio_defaults.py",
+        "passed": 10,
+        "network": "offline",
+        "collected": 10,
+        "selected": 10,
+        "deselected": 0,
+        "source_sha256": "3b57ce6c26c7a94b64b1fec71026d1550a269dbc7f7fd5ed4f6b4ddd3a9dc7c1"
+      },
+      {
+        "suite": "tests/assistant/test_res06_audio_production_boundary.py",
+        "passed": 7,
+        "network": "offline",
+        "collected": 7,
+        "selected": 7,
+        "deselected": 0,
+        "source_sha256": "e68c6254cc597a840a23445d5d7a7311822f30c041c062f884fdb4c937f38f22"
+      },
+      {
+        "suite": "tests/assistant/test_canonical_backup.py",
+        "passed": 17,
+        "network": "offline",
+        "collected": 17,
+        "selected": 17,
+        "deselected": 0,
+        "source_sha256": "56029a0c51e0f325cbad036ae74f0c5fe41ffb3190328606488edc39b8b15f80"
+      },
+      {
+        "suite": "tests/assistant/test_res06_catalogue_refresh.py",
+        "passed": 11,
+        "network": "offline",
+        "collected": 11,
+        "selected": 11,
+        "deselected": 0,
+        "source_sha256": "54a3db6e7d3c54e6956fab6ee63afec117a82a0d054b9a3d95e8cb87e98403c2"
+      },
+      {
+        "suite": "tests/assistant/test_res06_checkpoint_admission.py",
+        "passed": 9,
+        "network": "offline",
+        "collected": 9,
+        "selected": 9,
+        "deselected": 0,
+        "source_sha256": "ca362262074ac4f0202aa73a9ca358e0447090ac576d9d5192a371aa0a9554f1"
+      },
+      {
+        "suite": "tests/assistant/test_res06_complex_model_replay.py",
+        "passed": 12,
+        "network": "offline",
+        "collected": 12,
+        "selected": 12,
+        "deselected": 0,
+        "source_sha256": "5f89e7d009e694fa10c4ab7e7cd736792c3d4a21d3f0b2324ab6017306fe9acf"
+      },
+      {
+        "suite": "tests/assistant/test_res06_concrete_sapi_voice.py",
+        "passed": 13,
+        "network": "offline",
+        "collected": 13,
+        "selected": 13,
+        "deselected": 0,
+        "source_sha256": "f7491ca95c2281dea9e1864b6f0cbe0f1c6495ad4be564a9ad62087595139ea5"
+      },
+      {
+        "suite": "tests/assistant/test_res06_control_admission.py",
+        "passed": 13,
+        "network": "offline",
+        "collected": 13,
+        "selected": 13,
+        "deselected": 0,
+        "source_sha256": "7d5adb30435a4b086b1dc026ab4902dd1da4810fb7cb13d003e8a880f019b222"
+      },
+      {
+        "suite": "tests/assistant/test_res06_cross_receipt.py",
+        "passed": 17,
+        "network": "offline",
+        "collected": 17,
+        "selected": 17,
+        "deselected": 0,
+        "source_sha256": "3d040b736d4aa95d4049635567eb21331ddbd1991f573f8f6574b7e0506a8bff"
+      },
+      {
+        "suite": "tests/assistant/test_production_bridge.py",
+        "passed": 4,
+        "network": "offline",
+        "collected": 4,
+        "selected": 4,
+        "deselected": 0,
+        "source_sha256": "1bb439d23f7cb3628171cdbf51851983b29191e20e824b461cc731798b9d62d9"
+      },
+      {
+        "suite": "tests/assistant/test_res06_durable_review_handoff.py",
+        "passed": 17,
+        "network": "numeric-loopback",
+        "collected": 17,
+        "selected": 17,
+        "deselected": 0,
+        "source_sha256": "75488054c32a7639f3d8a142e572232faa623c1b46443e759c00cf48af48f67c"
+      },
+      {
+        "suite": "tests/assistant/test_res06_final_model_review.py",
+        "passed": 12,
+        "network": "offline",
+        "collected": 12,
+        "selected": 12,
+        "deselected": 0,
+        "source_sha256": "d71b67869a203621008d6449e6b88f65bce60023201dabe4c56a77c9a5513205"
+      },
+      {
+        "suite": "tests/assistant/test_res06_final_review_admission.py",
+        "passed": 7,
+        "network": "offline",
+        "collected": 7,
+        "selected": 7,
+        "deselected": 0,
+        "source_sha256": "782a71487ccfeea31d1cf5c4a9c9218c55d2ea67b0f3af3ac6cf851d0ccf0bc6"
+      },
+      {
+        "suite": "tests/assistant/test_res06_guided_admission.py",
+        "passed": 22,
+        "network": "offline",
+        "collected": 22,
+        "selected": 22,
+        "deselected": 0,
+        "source_sha256": "65d90045bdb60c3c2363fb898123f5c2fc6cce722940415cb9188d1ddc903b78"
+      },
+      {
+        "suite": "tests/assistant/test_res06_guided_editable.py",
+        "passed": 21,
+        "network": "offline",
+        "collected": 21,
+        "selected": 21,
+        "deselected": 0,
+        "source_sha256": "0e80a980340fa2f8c436db35993f5a35ecfb4486418da1558fb9f967f2e62071"
+      },
+      {
+        "suite": "tests/assistant/test_res06_guided_geometry.py",
+        "passed": 7,
+        "network": "offline",
+        "collected": 7,
+        "selected": 7,
+        "deselected": 0,
+        "source_sha256": "77635ea231d8c17b1cb5bf38c517c5e6a9aec69d7dd947d7fbdc2807c012f822"
+      },
+      {
+        "suite": "tests/assistant/test_res06_guided_source.py",
+        "passed": 24,
+        "network": "offline",
+        "collected": 24,
+        "selected": 24,
+        "deselected": 0,
+        "source_sha256": "31dc154b221177c8f6bb37261d287ef2372672f479d3118141b8d16642823443"
+      },
+      {
+        "suite": "tests/assistant/test_res06_initial_preview_cancellation.py",
+        "passed": 10,
+        "network": "offline",
+        "collected": 10,
+        "selected": 10,
+        "deselected": 0,
+        "source_sha256": "c31364af3641f0d394632c4fcbec280bb67116ddc773bfe9aac5c4dd8b668b17"
+      },
+      {
+        "suite": "tests/assistant/test_res06_inspection_identity.py",
+        "passed": 16,
+        "network": "offline",
+        "collected": 16,
+        "selected": 16,
+        "deselected": 0,
+        "source_sha256": "f6819574853678319e9c8eb80e257f00a092f887d01191583520e4477f8554f0"
+      },
+      {
+        "suite": "tests/assistant/test_res06_integrated_review_handoff.py",
+        "passed": 6,
+        "network": "offline",
+        "collected": 6,
+        "selected": 6,
+        "deselected": 0,
+        "source_sha256": "2b61a40adee00250708dbfe81f9cd4523202dcd9d00c0511812b1e7af174e89f"
+      },
+      {
+        "suite": "tests/assistant/test_res06_editable_source_authority.py",
+        "passed": 284,
+        "network": "offline",
+        "collected": 284,
+        "selected": 284,
+        "deselected": 0,
+        "source_sha256": "5a1bc50bc0bc41c362f8ce831c0135b07577186d6dba656d046a24a697814483"
+      },
+      {
+        "suite": "tests/assistant/test_res06_language_admission.py",
+        "passed": 19,
+        "network": "offline",
+        "collected": 19,
+        "selected": 19,
+        "deselected": 0,
+        "source_sha256": "bdbf8635c5c4201b7563db677e22b0896eefc2bdb5e5cdbd6a5545e16077a891"
+      },
+      {
+        "suite": "tests/assistant/test_res06_json_object_planning.py",
+        "passed": 26,
+        "network": "offline",
+        "collected": 26,
+        "selected": 26,
+        "deselected": 0,
+        "source_sha256": "e9d49d3797ab09065fcf78ef2e6158ac917e9f97462466e8eb4b7ddbb07402b7"
+      },
+      {
+        "suite": "tests/assistant/test_res06_literal_mode_regression.py",
+        "passed": 20,
+        "network": "offline",
+        "collected": 20,
+        "selected": 20,
+        "deselected": 0,
+        "source_sha256": "412339db0719da5f5ab98633f1781c09f29002a71f3f7e129732acd8e6c0e828"
+      },
+      {
+        "suite": "tests/assistant/test_res06_local_budget_review_handoff.py",
+        "passed": 21,
+        "network": "numeric-loopback",
+        "collected": 21,
+        "selected": 21,
+        "deselected": 0,
+        "source_sha256": "b407b16cde61e91f82e31ca2b429fe1fcf47a58ef08102f69633b8524b548e44"
+      },
+      {
+        "suite": "tests/assistant/test_res06_local_envelope_budget.py",
+        "passed": 116,
+        "network": "offline",
+        "collected": 116,
+        "selected": 116,
+        "deselected": 0,
+        "source_sha256": "703706ee84b49b9bc6ea87c55154efa25b5e74cb635617f6d27ed783431e77dc"
+      },
+      {
+        "suite": "tests/assistant/test_res06_local_director_piper.py",
+        "passed": 25,
+        "network": "offline",
+        "collected": 25,
+        "selected": 25,
+        "deselected": 0,
+        "source_sha256": "baa9a9bbc09bc9384119c88c7f381b316608afb2bf2b78fb7a70b151f361a209"
+      },
+      {
+        "suite": "tests/assistant/test_res06_local_wire_budget.py",
+        "passed": 49,
+        "network": "numeric-loopback",
+        "collected": 49,
+        "selected": 49,
+        "deselected": 0,
+        "source_sha256": "490c122218cc9d0d40067e92a46c6091b38f431dc39448377eeaaa9db7c7b05c"
+      },
+      {
+        "suite": "tests/assistant/test_res06_managed_studio_handoff.py",
+        "passed": 39,
+        "network": "offline",
+        "collected": 39,
+        "selected": 39,
+        "deselected": 0,
+        "source_sha256": "d90ac54edb4b2bf0db78f9f054297c151f1b5f639af6376ab23e775c3e69194c"
+      },
+      {
+        "suite": "tests/assistant/test_res06_music_profile_files.py",
+        "passed": 78,
+        "network": "offline",
+        "collected": 78,
+        "selected": 78,
+        "deselected": 0,
+        "source_sha256": "5bf37725bc0f5a7b08838d5bbd57ccaec624e357d79a43e6f8977156a638c52c"
+      },
+      {
+        "suite": "tests/assistant/test_res06_plan_admission.py",
+        "passed": 29,
+        "network": "offline",
+        "collected": 29,
+        "selected": 29,
+        "deselected": 0,
+        "source_sha256": "7b199fe255eaf68c3edf9225228b9a662959c10f3e30b179d42f1364d20dca35"
+      },
+      {
+        "suite": "tests/assistant/test_res06_plan_file_roundtrip.py",
+        "passed": 8,
+        "network": "offline",
+        "collected": 8,
+        "selected": 8,
+        "deselected": 0,
+        "source_sha256": "fde3dc2671173e653ea5ebd15e0ef2b3e77e024190f84a5b0668d4ee64b8e80f"
+      },
+      {
+        "suite": "tests/assistant/test_res06_project_cache_budget.py",
+        "passed": 52,
+        "network": "offline",
+        "collected": 52,
+        "selected": 52,
+        "deselected": 0,
+        "source_sha256": "64f568f9deebb69b7e1dbdd53889017ad3e0bc33f8932099d491e6b891386df4"
+      },
+      {
+        "suite": "tests/assistant/test_res06_music_profile_admission.py",
+        "passed": 153,
+        "network": "numeric-loopback",
+        "collected": 153,
+        "selected": 153,
+        "deselected": 0,
+        "source_sha256": "3c229280e75f6d9458b5396963f1f6a5d736e1a26a51a8e0b4e26aecf651554c"
+      },
+      {
+        "suite": "tests/assistant/test_res06_bound_parser_language.py",
+        "passed": 271,
+        "network": "offline",
+        "collected": 271,
+        "selected": 271,
+        "deselected": 0,
+        "source_sha256": "dec744e9c201e93a00d060d89a47e33b0c5491c29a87d1a70e2fb37155a7e095"
+      },
+      {
+        "suite": "tests/assistant/test_res06_proposal_review_source.py",
+        "passed": 15,
+        "network": "offline",
+        "collected": 15,
+        "selected": 15,
+        "deselected": 0,
+        "source_sha256": "4c23243c7198dd087d7ee272044a1e3fafa6c24664b444a42ce18c9befbb9da2"
+      },
+      {
+        "suite": "tests/assistant/test_res06_prompt_studio_contract.py",
+        "passed": 222,
+        "network": "offline",
+        "collected": 222,
+        "selected": 222,
+        "deselected": 0,
+        "source_sha256": "5b77542adfec19633050b199fa9dc14992f717efbce0783d2a01fd26c035c619"
+      },
+      {
+        "suite": "tests/assistant/test_res06_queue_catalogue_admission.py",
+        "passed": 44,
+        "network": "offline",
+        "collected": 44,
+        "selected": 44,
+        "deselected": 0,
+        "source_sha256": "e483b7badfe886d6aa4127bdc0ebaf39098f0a7b63f50343594f1bb69ba977a1"
+      },
+      {
+        "suite": "tests/assistant/test_res06_real_loopback_review.py",
+        "passed": 10,
+        "network": "numeric-loopback",
+        "collected": 10,
+        "selected": 10,
+        "deselected": 0,
+        "source_sha256": "cd664557f05fd41e5721a2dc994fa81459b95e0bed2e11eba8502b64e657f8e1"
+      },
+      {
+        "suite": "tests/assistant/test_res06_proposal_authority.py",
+        "passed": 17,
+        "network": "numeric-loopback",
+        "collected": 17,
+        "selected": 17,
+        "deselected": 0,
+        "source_sha256": "4d9ed1b79600eb0d89e5988db7b493afd29c6b8d2b9a02f704f8b0beeb6543c5"
+      },
+      {
+        "suite": "tests/assistant/test_res06_render_dispatch_cancel.py",
+        "passed": 22,
+        "network": "offline",
+        "collected": 22,
+        "selected": 22,
+        "deselected": 0,
+        "source_sha256": "b169f656f4f6c9fa5ff082a8257a19b27df493965c6620eec5d29c0210164bd0"
+      },
+      {
+        "suite": "tests/assistant/test_res06_renderer_identity.py",
+        "passed": 16,
+        "network": "offline",
+        "collected": 17,
+        "selected": 16,
+        "deselected": 1,
+        "source_sha256": "f4c1386ea584d7ab3a36525c795c879c22659c59d31d5112fdd1d8aa5dc907ad"
+      },
+      {
+        "suite": "tests/assistant/test_res06_response_envelope.py",
+        "passed": 30,
+        "network": "offline",
+        "collected": 30,
+        "selected": 30,
+        "deselected": 0,
+        "source_sha256": "8436812ea83d3e5c4cfe4100bed3947c2a9a585b9c2a4ea4e01c995b0b23663d"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_caller_cancellation.py",
+        "passed": 10,
+        "network": "offline",
+        "collected": 10,
+        "selected": 10,
+        "deselected": 0,
+        "source_sha256": "b6ef1cbd83742699f4b336d81d75ff48b589e442814b595d2e167669884f6a97"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_cancellation.py",
+        "passed": 20,
+        "network": "offline",
+        "collected": 20,
+        "selected": 20,
+        "deselected": 0,
+        "source_sha256": "af63885c87a03a42e32a7a2ca6a180e5524b5d17804c5ed07177b54a3564ad87"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_edit_target.py",
+        "passed": 12,
+        "network": "offline",
+        "collected": 12,
+        "selected": 12,
+        "deselected": 0,
+        "source_sha256": "51b35b58d59a04228f36567b9f991196049344f126994c88aa410ed89634f53b"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_to_studio.py",
+        "passed": 1,
+        "network": "offline",
+        "collected": 1,
+        "selected": 1,
+        "deselected": 0,
+        "source_sha256": "5e9fa32b3c452c82f6f482da590a90bce8a510ee7db294635a671bbf2e923102"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_voice_binding.py",
+        "passed": 22,
+        "network": "offline",
+        "collected": 22,
+        "selected": 22,
+        "deselected": 0,
+        "source_sha256": "b4bd7f4f13a4b508768baf0377a7a459662cc30832fab07b804b91f223cf5ab3"
+      },
+      {
+        "suite": "tests/assistant/test_res06_review_voice_loopback.py",
+        "passed": 4,
+        "network": "numeric-loopback",
+        "collected": 4,
+        "selected": 4,
+        "deselected": 0,
+        "source_sha256": "f4ae4c7622e8843a7aeb1ce7ee7c3bfa3e09471142597238e797cc4656da662a"
+      },
+      {
+        "suite": "tests/assistant/test_res06_saved_job_review.py",
+        "passed": 12,
+        "network": "offline",
+        "collected": 12,
+        "selected": 12,
+        "deselected": 0,
+        "source_sha256": "83b08d6931dfb6ee2baa2780599aca17d8e6483007edf28032ff2f73aa6cca29"
+      },
+      {
+        "suite": "tests/assistant/test_res06_script_disk_budget.py",
+        "passed": 276,
+        "network": "numeric-loopback",
+        "collected": 276,
+        "selected": 276,
+        "deselected": 0,
+        "source_sha256": "5af37fbc657c4c569ce51c850bbf61f4d80a5562431acc1c9aae8241dd507653"
+      },
+      {
+        "suite": "tests/assistant/test_res06_studio_document_contract.py",
+        "passed": 319,
+        "network": "offline",
+        "collected": 319,
+        "selected": 319,
+        "deselected": 0,
+        "source_sha256": "af0712afffebe239b785f8e8d80e308dd4fa55ccc3d193996a2555954b575140"
+      },
+      {
+        "suite": "tests/assistant/test_res06_typed_scene_handoff.py",
+        "passed": 8,
+        "network": "offline",
+        "collected": 8,
+        "selected": 8,
+        "deselected": 0,
+        "source_sha256": "06754392fb5614d9f4538e885bf9ab529185616dc90905da25b8bf8f5aca83cb"
+      },
+      {
+        "suite": "tests/assistant/test_res06_unicode_scalar_boundary.py",
+        "passed": 67,
+        "network": "offline",
+        "collected": 67,
+        "selected": 67,
+        "deselected": 0,
+        "source_sha256": "bc88bdeef9f9bbde1b92df43dbfb2cacade37c51f1c5cb40eefc4bbaefb4b593"
+      },
+      {
+        "suite": "tests/assistant/test_res06_voice_inventory.py",
+        "passed": 25,
+        "network": "offline",
+        "collected": 25,
+        "selected": 25,
+        "deselected": 0,
+        "source_sha256": "5ce8d029076a6bdc70eafda44736919c076fa254c056d1825833d2cea6c06acf"
+      },
+      {
+        "suite": "tests/assistant/test_res07_assistant_checkpoint.py",
+        "passed": 58,
+        "network": "offline",
+        "collected": 58,
+        "selected": 58,
+        "deselected": 0,
+        "source_sha256": "f89e813c92a658fd874acdc38755bbb5908ae0d274ffc2b680931fd7e83dc721"
+      },
+      {
+        "suite": "tests/assistant/test_res09_archive_pair_cli.py",
+        "passed": 54,
+        "network": "offline",
+        "collected": 54,
+        "selected": 54,
+        "deselected": 0,
+        "source_sha256": "e906a3970070273dbf1cdcf29f30938fefcb3bd3043178f4686a9a62fe1ea4f8"
+      },
+      {
+        "suite": "tests/assistant/test_res09_archive_pair_content.py",
+        "passed": 12,
+        "network": "offline",
+        "collected": 12,
+        "selected": 12,
+        "deselected": 0,
+        "source_sha256": "d500ab62c91ab5d4e66750faed38ce39bb6f90d341cf01394eaa04388bd5c043"
+      },
+      {
+        "suite": "tests/assistant/test_res06_registered_profile_handoff.py",
+        "passed": 5,
+        "network": "offline",
+        "collected": 5,
+        "selected": 5,
+        "deselected": 0,
+        "source_sha256": "21698cf6bd67872b6b543789802b4db369686bcd59f6e823521b93adbad4e8a1"
+      },
+      {
+        "suite": "tests/assistant/test_res09_archive_pair_freshness.py",
+        "passed": 12,
+        "network": "offline",
+        "collected": 12,
+        "selected": 12,
+        "deselected": 0,
+        "source_sha256": "bbc76568ee5180b5f0c4c35c6986f02c97ee2d9c12c40cd1d2a50e1b62fb91fc"
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+        "passed": 168,
+        "network": "offline",
+        "collected": 169,
+        "selected": 168,
+        "deselected": 1,
+        "source_sha256": "2d806653ee3fd4dce21153dab71036c511de5f1426b30d6eeeb2a1a4698a6016"
+      },
+      {
+        "suite": "tests/assistant/test_res09_cache_commit.py",
+        "passed": 20,
+        "network": "offline",
+        "collected": 20,
+        "selected": 20,
+        "deselected": 0,
+        "source_sha256": "4acc44cee2238da9b80615c03d2cbfd07e81548c3a3b9d27babd7c8b629ee30d"
+      },
+      {
+        "suite": "tests/assistant/test_res09_capture_cancellation.py",
+        "passed": 15,
+        "network": "offline",
+        "collected": 15,
+        "selected": 15,
+        "deselected": 0,
+        "source_sha256": "b4297a9a1bcf896f5745f6866b3e044fd94c73cf5353580c04d84d1c2cf9c56d"
+      },
+      {
+        "suite": "tests/assistant/test_res09_capture_deadline.py",
+        "passed": 25,
+        "network": "offline",
+        "collected": 25,
+        "selected": 25,
+        "deselected": 0,
+        "source_sha256": "39638c0b3f096a30c73ab213aefc142265da81e0d63bf6da6cbbf641538e7c5d"
+      },
+      {
+        "suite": "tests/assistant/test_res09_catalog_and_ledger.py",
+        "passed": 44,
+        "network": "offline",
+        "collected": 44,
+        "selected": 44,
+        "deselected": 0,
+        "source_sha256": "410804fd987f91f34d0927f1c65a62b377ec9c4c483496c13a72684a8adb102e"
+      },
+      {
+        "suite": "tests/assistant/test_res09_cli_boundaries.py",
+        "passed": 22,
+        "network": "offline",
+        "collected": 22,
+        "selected": 22,
+        "deselected": 0,
+        "source_sha256": "bf2fe9072a1b00ae2e1c81311de998ac7dcc8ba562e5fa38f8f63d3ad84135ab"
+      },
+      {
+        "suite": "tests/assistant/test_res09_escaped_backticks.py",
+        "passed": 48,
+        "network": "offline",
+        "collected": 48,
+        "selected": 48,
+        "deselected": 0,
+        "source_sha256": "52dd209da54f38fb718e2fa4a8665addfecd1aed3b56cbe972f117e3d964c7df"
+      },
+      {
+        "suite": "tests/assistant/test_res09_escaped_shared_index.py",
+        "passed": 52,
+        "network": "offline",
+        "collected": 52,
+        "selected": 52,
+        "deselected": 0,
+        "source_sha256": "159f456f08867f9e4fe4df8c007ab153b5505e8e000ce2dbe1df9c5fd5d1bb1e"
+      },
+      {
+        "suite": "tests/assistant/test_res09_export_folder_binding.py",
+        "passed": 20,
+        "network": "offline",
+        "collected": 20,
+        "selected": 20,
+        "deselected": 0,
+        "source_sha256": "b5eb9555e3b929507e99f24a5742bde97a8459860b5bb6cbf23a98c7d82768fd"
+      },
+      {
+        "suite": "tests/assistant/test_res09_fence_boundaries.py",
+        "passed": 68,
+        "network": "offline",
+        "collected": 68,
+        "selected": 68,
+        "deselected": 0,
+        "source_sha256": "ea193e6c5ecd015dfef4a7afce7f82daa83014cca57f1a9f8d68a9d6d81463d8"
+      },
+      {
+        "suite": "tests/assistant/test_res09_gateway_loopback.py",
+        "passed": 19,
+        "network": "numeric-loopback",
+        "collected": 19,
+        "selected": 19,
+        "deselected": 0,
+        "source_sha256": "a0fbc663bab7a60df584f53067bf0cb57f11983741f7667c18c4f57b872ac658"
+      },
+      {
+        "suite": "tests/assistant/test_res09_identifier_punctuation_boundary.py",
+        "passed": 48,
+        "network": "offline",
+        "collected": 48,
+        "selected": 48,
+        "deselected": 0,
+        "source_sha256": "ff321e1d25f7625755bcd997be90e201c63d012b75f0449532479e1757afb58f"
+      },
+      {
+        "suite": "tests/assistant/test_res09_inline_literals.py",
+        "passed": 30,
+        "network": "offline",
+        "collected": 30,
+        "selected": 30,
+        "deselected": 0,
+        "source_sha256": "79e4bac4b698fe4d23fa77676ec700a0a624e43e49d8a25f45b0d324bc41b742"
+      },
+      {
+        "suite": "tests/assistant/test_res09_installed_ci.py",
+        "passed": 15,
+        "network": "offline",
+        "collected": 15,
+        "selected": 15,
+        "deselected": 0,
+        "source_sha256": "212d57e07ad00cc550aadc6422d4f6c49e0705b82b4a8ca61a1a96736fb04f14"
+      },
+      {
+        "suite": "tests/assistant/test_res09_inventory_case_boundaries.py",
+        "passed": 26,
+        "network": "offline",
+        "collected": 26,
+        "selected": 26,
+        "deselected": 0,
+        "source_sha256": "8d807a7d94a20771df57de466e1a88714842a9142b196af5416061d23116dbf6"
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+        "passed": 424,
+        "network": "offline",
+        "collected": 468,
+        "selected": 424,
+        "deselected": 44,
+        "source_sha256": "38cbe77946a5e1d030ca72582feb2181ba8263e3c588cebe5944ff25c0a89b62"
+      },
+      {
+        "suite": "tests/assistant/test_res09_literal_cancellation.py",
+        "passed": 29,
+        "network": "offline",
+        "collected": 29,
+        "selected": 29,
+        "deselected": 0,
+        "source_sha256": "41f1815c9183dd2de04b025b1a7d18d0da43660ed1d92954628ae6c4eb2d523d"
+      },
+      {
+        "suite": "tests/assistant/test_res09_literal_reconciliation.py",
+        "passed": 129,
+        "network": "offline",
+        "collected": 129,
+        "selected": 129,
+        "deselected": 0,
+        "source_sha256": "7100b03b2c1ada923638645ea2dfbb547e081c972f415cdc343a8089353d2630"
+      },
+      {
+        "suite": "tests/assistant/test_res09_ledger_inventory.py",
+        "passed": 30,
+        "network": "offline",
+        "collected": 30,
+        "selected": 30,
+        "deselected": 0,
+        "source_sha256": "0bd1f7ec8dce19cd313cda6622c9c06a3d5db0f25415aa8eeabbc0da328e2b4d"
+      },
+      {
+        "suite": "tests/assistant/test_res09_local_detection_receipts.py",
+        "passed": 21,
+        "network": "offline",
+        "collected": 21,
+        "selected": 21,
+        "deselected": 0,
+        "source_sha256": "7f52363a41bf951b32810fbc9b27c65cde7779003b533781bae99e1d8d9f7513"
+      },
+      {
+        "suite": "tests/assistant/test_res09_local_header_budget.py",
+        "passed": 24,
+        "network": "offline",
+        "collected": 24,
+        "selected": 24,
+        "deselected": 0,
+        "source_sha256": "75446dba420e82ec687799e1e21c55d3d36662f2b0c5369ec884ceedc1160fc0"
+      },
+      {
+        "suite": "tests/assistant/test_res09_observer_schema.py",
+        "passed": 224,
+        "network": "offline",
+        "collected": 224,
+        "selected": 224,
+        "deselected": 0,
+        "source_sha256": "5e69736097522aff08e6694036ace2615144e7426951470207bf098fb3a4b2e8"
+      },
+      {
+        "suite": "tests/assistant/test_res09_probe_export_binding.py",
+        "passed": 22,
+        "network": "offline",
+        "collected": 22,
+        "selected": 22,
+        "deselected": 0,
+        "source_sha256": "9febcc11d2dafd708c48f6f82366633b7545276d8c4752be22b0ff241124c1b3"
+      },
+      {
+        "suite": "tests/assistant/test_res09_quality_capture.py",
+        "passed": 15,
+        "network": "offline",
+        "collected": 15,
+        "selected": 15,
+        "deselected": 0,
+        "source_sha256": "143c3e4af7169bc2a352a883a5bc8c93e7aa7b201badcfe6ca810ca8ad7bf9b1"
+      },
+      {
+        "suite": "tests/assistant/test_res09_quality_cases.py",
+        "passed": 345,
+        "network": "offline",
+        "collected": 345,
+        "selected": 345,
+        "deselected": 0,
+        "source_sha256": "c5b3a7fa6f9aa0e23a2b79d25f387773284147350b12ea5ea8a7abba31e6b584"
+      },
+      {
+        "suite": "tests/assistant/test_res09_quality_literal_slices.py",
+        "passed": 32,
+        "network": "offline",
+        "collected": 32,
+        "selected": 32,
+        "deselected": 0,
+        "source_sha256": "4aea69f06bbb7be8657b521a2b8c1f5fa6a870d7532b7c2cdbb7ac42f3eea789"
+      },
+      {
+        "suite": "tests/assistant/test_res09_qwen_control_preflight.py",
+        "passed": 29,
+        "network": "offline",
+        "collected": 29,
+        "selected": 29,
+        "deselected": 0,
+        "source_sha256": "edbe8ee43766184e3f68e573ea1e5193d9922c9d049fe3c56f2a699924c303e9"
+      },
+      {
+        "suite": "tests/assistant/test_res09_live_catalog_receipt.py",
+        "passed": 48,
+        "network": "offline",
+        "collected": 48,
+        "selected": 48,
+        "deselected": 0,
+        "source_sha256": "2ddc722af792b5c4ee04f8ca839078cf780b388b8ac4441394c29e2a02916f3b"
+      },
+      {
+        "suite": "tests/assistant/test_res09_qwen_receipt_json.py",
+        "passed": 31,
+        "network": "offline",
+        "collected": 31,
+        "selected": 31,
+        "deselected": 0,
+        "source_sha256": "fde78a907579679c56c3a54d42c459099c71cfc2ddddb8758e6463f7683144bf"
+      },
+      {
+        "suite": "tests/assistant/test_res09_resume_admission.py",
+        "passed": 49,
+        "network": "offline",
+        "collected": 49,
+        "selected": 49,
+        "deselected": 0,
+        "source_sha256": "5ae2bbc564e37e1cd21ee7c5afa8d25d191d627df89a79a22ee308a68cc18794"
+      },
+      {
+        "suite": "tests/assistant/test_res09_runtime_probe.py",
+        "passed": 61,
+        "network": "offline",
+        "collected": 61,
+        "selected": 61,
+        "deselected": 0,
+        "source_sha256": "2ddf7979c1fde59fbed864b24bb92ba816981127e987f9c3b20423228aece9be"
+      },
+      {
+        "suite": "tests/assistant/test_res09_runtime_probe_wire.py",
+        "passed": 4,
+        "network": "numeric-loopback",
+        "collected": 4,
+        "selected": 4,
+        "deselected": 0,
+        "source_sha256": "8585353084008556bdafaf61160fad437a70026777ede3f0e440843a638c07bf"
+      },
+      {
+        "suite": "tests/assistant/test_res09_section_receipts.py",
+        "passed": 28,
+        "network": "offline",
+        "collected": 28,
+        "selected": 28,
+        "deselected": 0,
+        "source_sha256": "7d2ff89b4381dc6b2f790acf3d2072bf546c8235ccd6ee462f52f27140bc38ff"
+      },
+      {
+        "suite": "tests/assistant/test_res09_snapshot_cancel.py",
+        "passed": 21,
+        "network": "offline",
+        "collected": 21,
+        "selected": 21,
+        "deselected": 0,
+        "source_sha256": "05e0c66b7b85305bb28adfe94f5ea6e91cb0eacb13fd02a7a9fa74b781eff9a3"
+      },
+      {
+        "suite": "tests/assistant/test_res09_structure_admission.py",
+        "passed": 17,
+        "network": "offline",
+        "collected": 17,
+        "selected": 17,
+        "deselected": 0,
+        "source_sha256": "394afc24baaf3ee8805887fba45456989c62ffb7caa79c023d5782ae645527d2"
+      },
+      {
+        "suite": "tests/assistant/test_res09_resume_catalog.py",
+        "passed": 27,
+        "network": "offline",
+        "collected": 27,
+        "selected": 27,
+        "deselected": 0,
+        "source_sha256": "f89cd5d80a29375ad69e0250df036fb925732bb811761a8c939f4f89e23723b9"
+      },
+      {
+        "suite": "tests/assistant/test_res09_structured_export_cancellation.py",
+        "passed": 21,
+        "network": "offline",
+        "collected": 21,
+        "selected": 21,
+        "deselected": 0,
+        "source_sha256": "aba167e0f08a84e52d15df0f2223ccf7a1dd6df8962287684ab73f48fdcb6a8f"
+      },
+      {
+        "suite": "tests/assistant/test_res09_wire_response_binding.py",
+        "passed": 48,
+        "network": "offline",
+        "collected": 48,
+        "selected": 48,
+        "deselected": 0,
+        "source_sha256": "3f4b4e42a7464971a96792a88d0952290a146d05ad6ee7cb1614a4329aecdfc0"
+      },
+      {
+        "suite": "tests/assistant/test_res12_translation_preflight.py",
+        "passed": 28,
+        "network": "offline",
+        "collected": 28,
+        "selected": 28,
+        "deselected": 0,
+        "source_sha256": "f10979082693979181f41d27bd3b6f2e6b0bff47bedf952803e571807cea476c"
+      },
+      {
+        "suite": "tests/assistant/test_res15_combined_voice_checkpoint.py",
+        "passed": 8,
+        "network": "offline",
+        "collected": 8,
+        "selected": 8,
+        "deselected": 0,
+        "source_sha256": "c64496f69ed35e6b3a8b745e81e56bda2a4fa313c7fc2bcb3f6c598db7b535a1"
+      },
+      {
+        "suite": "tests/assistant/test_res09_structure_job_compatibility.py",
+        "passed": 6,
+        "network": "offline",
+        "collected": 6,
+        "selected": 6,
+        "deselected": 0,
+        "source_sha256": "f5e2c849828f9cb7bc8ccc92f0fb6150a28afb6cb719c72e2b7728b183baeb21"
+      },
+      {
+        "suite": "tests/assistant/test_scheduling_cli.py",
+        "passed": 11,
+        "network": "offline",
+        "collected": 11,
+        "selected": 11,
+        "deselected": 0,
+        "source_sha256": "cb64c40beeb91ca375987de55e7f7f146e7c13dd74b8dfa88f5b7ae8271e4c3a"
+      },
+      {
+        "suite": "tests/assistant/test_res06_render_stop_contract.py",
+        "passed": 8,
+        "network": "offline",
+        "collected": 8,
+        "selected": 8,
+        "deselected": 0,
+        "source_sha256": "8bbb6e8c04bc305072114d60d2c3b66c3f19a362589b9db7e81a3499e7454428"
+      },
+      {
+        "suite": "tests/assistant/test_scheduling.py",
+        "passed": 24,
+        "network": "offline",
+        "collected": 24,
+        "selected": 24,
+        "deselected": 0,
+        "source_sha256": "7ae56f15925f26e22f80413b03f9862ddf5af3a304064361764e19db37cb5aaf"
+      },
+      {
+        "suite": "tests/assistant/test_state_validation.py",
+        "passed": 14,
+        "network": "offline",
+        "collected": 14,
+        "selected": 14,
+        "deselected": 0,
+        "source_sha256": "489a0ba026e0b7069b93946a454aafe787c7106201d4217ee54f719dd4cfc7f8"
+      },
+      {
+        "suite": "tests/assistant/test_scheduling_handlers.py",
+        "passed": 10,
+        "network": "offline",
+        "collected": 10,
+        "selected": 10,
+        "deselected": 0,
+        "source_sha256": "c5d8d1d4caee40a07b767af4c47828f20f83b2a42458e603951dc4a9d3659fb9"
+      },
+      {
+        "suite": "tests/assistant/test_translation_advanced.py",
+        "passed": 17,
+        "network": "offline",
+        "collected": 17,
+        "selected": 17,
+        "deselected": 0,
+        "source_sha256": "feacf3382a4c09b56a0e39fca74058fb66676c46f25a12ebb6ea0c8ea980bc2b"
+      },
+      {
+        "suite": "tests/assistant/test_translation_checkpoint_validation.py",
+        "passed": 14,
+        "network": "offline",
+        "collected": 14,
+        "selected": 14,
+        "deselected": 0,
+        "source_sha256": "78495095850bb339fb715c3cfad6f4cc3a350227d9cc62bb0fb84fda9c3d4207"
+      },
+      {
+        "suite": "tests/assistant/test_translation_local_wire.py",
+        "passed": 34,
+        "network": "offline",
+        "collected": 34,
+        "selected": 34,
+        "deselected": 0,
+        "source_sha256": "2ac2bbb95b320f91d2c23b3da6e56aa4589ada8036ab99f8667627aeca81e97c"
+      },
+      {
+        "suite": "tests/assistant/test_translation_markdown_boundaries.py",
+        "passed": 49,
+        "network": "offline",
+        "collected": 49,
+        "selected": 49,
+        "deselected": 0,
+        "source_sha256": "972f263bb4fb7d31d539895d2cdbc247930d61836e1220d0380bc6e76a03f7d8"
+      },
+      {
+        "suite": "tests/assistant/test_translation_retained_page_fences.py",
+        "passed": 19,
+        "network": "offline",
+        "collected": 19,
+        "selected": 19,
+        "deselected": 0,
+        "source_sha256": "04fd9e6042876aee7a76f1eaa77f4ca837975e5077763b1a48023d7b380d57ba"
+      },
+      {
+        "suite": "tests/assistant/test_translation.py",
+        "passed": 41,
+        "network": "offline",
+        "collected": 41,
+        "selected": 41,
+        "deselected": 0,
+        "source_sha256": "59db80909b7c08d783c0e472c495f988dbbfa5bac59d0a8b7e8d24852cbd0b75"
+      },
+      {
+        "suite": "tests/assistant/test_translation_structure.py",
+        "passed": 17,
+        "network": "offline",
+        "collected": 17,
+        "selected": 17,
+        "deselected": 0,
+        "source_sha256": "6ba323c09ce52241e4dc99f6c6e118df422dabaddf0861ed987c88e566747322"
+      },
+      {
+        "suite": "tests/assistant/test_typed_local_tools.py",
+        "passed": 26,
+        "network": "offline",
+        "collected": 26,
+        "selected": 26,
+        "deselected": 0,
+        "source_sha256": "bcb574a95aca4c9f3026ec6b6c64c7f35d6fdc590903708df4c1916916322c01"
+      },
+      {
+        "suite": "tests/assistant/test_workflow_template_handlers.py",
+        "passed": 21,
+        "network": "offline",
+        "collected": 21,
+        "selected": 21,
+        "deselected": 0,
+        "source_sha256": "1b51947bb019c7446687a78bc98b214e2d86572d3694c273e7bad3466145836c"
+      },
+      {
+        "suite": "tests/assistant/test_transcription_tool.py",
+        "passed": 40,
+        "network": "offline",
+        "collected": 40,
+        "selected": 40,
+        "deselected": 0,
+        "source_sha256": "dcd0aa48a6663543612c2838fe2a192cd1240a26d42e216bf589d336208367a5"
+      },
+      {
+        "suite": "tests/assistant/test_workflow_templates.py",
+        "passed": 43,
+        "network": "offline",
+        "collected": 43,
+        "selected": 43,
+        "deselected": 0,
+        "source_sha256": "8e60ae6c9333ca1d408da1ca2ed37261c19a71315eee230c400dfb93e0b4a566"
+      }
+    ]
+  },
+  "pre_bundle_native_reports": [
+    {
+      "line": 514,
+      "status": "PASS",
+      "checks": 9,
+      "scopes": {
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 7117,
+      "status": "PASS",
+      "checks": null,
+      "scopes": {
+        "catalogue_models": {
+          "fast": 162,
+          "best": 162
+        },
+        "real_bundled_model_preparation": "NOT_REQUESTED",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 7203,
+      "status": "PASS",
+      "checks": 43,
+      "scopes": {
+        "language_quality": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 7296,
+      "status": "PASS",
+      "checks": 64,
+      "scopes": {
+        "nvda": "NOT_RUN",
+        "os_picker_interaction": "NOT_RUN",
+        "package_mode": "installed",
+        "speech_or_audio": "NOT_RUN"
+      }
+    },
+    {
+      "line": 7345,
+      "status": "PASS",
+      "checks": 48,
+      "scopes": {
+        "package_mode": "installed",
+        "speech_or_voice": "NOT_RUN",
+        "physical_keys": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 7440,
+      "status": "PASS",
+      "checks": 41,
+      "scopes": {
+        "external_viewer": "recording callback only",
+        "manual_keyboard": "NOT_RUN",
+        "native_file_pickers": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 7465,
+      "status": "PASS",
+      "checks": 18,
+      "scopes": {
+        "native_runtime_active": false,
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 7490,
+      "status": "PASS",
+      "checks": 12,
+      "scopes": {
+        "native_runtime_active": false,
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 7515,
+      "status": "PASS",
+      "checks": 9,
+      "scopes": {
+        "file_picker": "NOT_RUN",
+        "manual_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9289,
+      "status": "PASS",
+      "checks": 51,
+      "scopes": {
+        "voice_quality": "NOT_QUALIFIED",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9319,
+      "status": "PASS",
+      "checks": 29,
+      "scopes": {
+        "native_file_picker": "NOT_RUN",
+        "manual_nvda": "NOT_RUN",
+        "playback_device_acceptance": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9355,
+      "status": "PASS",
+      "checks": 35,
+      "scopes": {
+        "physical_playback": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "language_quality": "NOT_CLAIMED"
+      }
+    },
+    {
+      "line": 9401,
+      "status": "PASS",
+      "checks": 45,
+      "scopes": {
+        "physical_playback": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "language_quality": "NOT_CLAIMED"
+      }
+    },
+    {
+      "line": 9421,
+      "status": "PASS",
+      "checks": 19,
+      "scopes": {
+        "physical_keyboard": "NOT_RUN",
+        "physical_playback": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9452,
+      "status": "PASS",
+      "checks": 30,
+      "scopes": {
+        "physical_audio": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "scope": "Actual installed Windows media controls, synthetic PCM conversion and lifecycle."
+      }
+    },
+    {
+      "line": 9464,
+      "status": "PASS",
+      "checks": 11,
+      "scopes": {
+        "full_file_picker_flow": "NOT_RUN",
+        "manual_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9666,
+      "status": "PASS",
+      "checks": 108,
+      "scopes": {
+        "installer": "NOT_RUN",
+        "manual_keyboard": "NOT_RUN",
+        "native_file_pickers": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9719,
+      "status": "PASS",
+      "checks": null,
+      "scopes": {
+        "exact_scope_review": true,
+        "remote_model": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9732,
+      "status": "PASS",
+      "checks": 12,
+      "scopes": {
+        "physical_audio": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9745,
+      "status": "PASS",
+      "checks": 12,
+      "scopes": {
+        "physical_audio": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9746,
+      "status": "PASS",
+      "checks": null,
+      "scopes": {
+        "saved_without_scope_or_approval": true,
+        "separate_fresh_scope_preview_and_run": true,
+        "model_inference": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "restored_scope_inert": true
+      }
+    },
+    {
+      "line": 9747,
+      "status": "PASS",
+      "checks": 9,
+      "scopes": {
+        "file_picker": "NOT_RUN",
+        "manual_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9754,
+      "status": "PASS",
+      "checks": null,
+      "scopes": {
+        "nvda": "NOT_RUN",
+        "local_runtime_inference": "NOT_RUN",
+        "local_model_identity": "NOT_ATTESTED"
+      }
+    },
+    {
+      "line": 9761,
+      "status": "PASS",
+      "checks": null,
+      "scopes": {
+        "nvda": "NOT_RUN",
+        "local_runtime_inference": "NOT_RUN",
+        "local_model_identity": "NOT_ATTESTED"
+      }
+    },
+    {
+      "line": 9787,
+      "status": "PASS",
+      "checks": null,
+      "scopes": {
+        "nvda": "NOT_RUN",
+        "speech_synthesis": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9817,
+      "status": "PASS",
+      "checks": null,
+      "scopes": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9872,
+      "status": "PASS",
+      "checks": 26,
+      "scopes": {
+        "package_mode": "installed",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9890,
+      "status": "PASS",
+      "checks": 17,
+      "scopes": {
+        "installed_models": [],
+        "runtime_integrity": "unavailable",
+        "english_inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 9943,
+      "status": "PASS",
+      "checks": 27,
+      "scopes": {
+        "native_file_picker_operation": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "source_override": null
+      }
+    },
+    {
+      "line": 10050,
+      "status": "PASS",
+      "checks": 81,
+      "scopes": {
+        "manual_keyboard": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "models_installed": false,
+        "models_downloaded": false
+      }
+    },
+    {
+      "line": 10076,
+      "status": "PASS",
+      "checks": 8,
+      "scopes": {
+        "external_viewer": "recording callback only",
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 10129,
+      "status": "PASS",
+      "checks": 27,
+      "scopes": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 10155,
+      "status": "PASS",
+      "checks": 8,
+      "scopes": {
+        "windows_nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 10244,
+      "status": "PASS",
+      "checks": 63,
+      "scopes": {
+        "nvda": "NOT_RUN",
+        "os_file_picker": "NOT_EXERCISED"
+      }
+    },
+    {
+      "line": 10302,
+      "status": "PASS",
+      "checks": 32,
+      "scopes": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 10355,
+      "status": "PASS",
+      "checks": 27,
+      "scopes": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 10409,
+      "status": "PASS",
+      "checks": 28,
+      "scopes": {
+        "nvda": "NOT_RUN"
+      }
+    },
+    {
+      "line": 10435,
+      "status": "PASS",
+      "checks": 11,
+      "scopes": {
+        "windows_nvda": "NOT_RUN",
+        "ebook_model_sha256": "f0388e505baa9e7109720f2fac96f4a5e832d8486c65d3c0946e9cec4b0bb461"
+      }
+    },
+    {
+      "line": 10488,
+      "status": "PASS",
+      "checks": 27,
+      "scopes": {
+        "nvda": "NOT_RUN",
+        "source_override": null
+      }
+    },
+    {
+      "line": 10514,
+      "status": "PASS",
+      "checks": 20,
+      "scopes": {
+        "windows_nvda": "NOT_RUN"
+      }
+    }
+  ],
+  "other_jobs": {
+    "keyboard": {
+      "bytes": 199459,
+      "sha256": "8dcfd5b4d9cf212765a69f8e44ddd9a469af24dfba07ee2541d493105cf207d2",
+      "job_id": 144918597867,
+      "run_id": 47296910831,
+      "commit": "daf4a17752a72be2d324ad4e79de6954993c4780",
+      "status": "SUCCESS",
+      "strict_module_results": 10,
+      "junit_cases": 302,
+      "summaries": [
+        {
+          "modules": 10,
+          "passed": 10,
+          "failed": 0
+        }
+      ],
+      "rows": [
+        {
+          "suite": "tests/ui/test_command_registry.py",
+          "passed": 110
+        },
+        {
+          "suite": "tests/storage/test_keyboard_preferences.py",
+          "passed": 32
+        },
+        {
+          "suite": "tests/ui/test_keyboard_manager.py",
+          "passed": 44
+        },
+        {
+          "suite": "tests/ui/test_save_all.py",
+          "passed": 33
+        },
+        {
+          "suite": "tests/ui/test_save_all_current_drafts.py",
+          "passed": 3
+        },
+        {
+          "suite": "tests/ui/test_desktop_evidence_jobs.py",
+          "passed": 20
+        },
+        {
+          "suite": "tests/ui/test_reader_command_dispatch.py",
+          "passed": 17
+        },
+        {
+          "suite": "tests/ui/test_reader_keymap_context.py",
+          "passed": 11
+        },
+        {
+          "suite": "tests/storage/test_evidence_drafts.py",
+          "passed": 19
+        },
+        {
+          "suite": "tests/ui/test_evidence_draft_recovery.py",
+          "passed": 13
+        }
+      ],
+      "log_blob": "62e3b15be2c35128b368ecb4f032ab5a5fce79a9",
+      "remote_readback": true
+    },
+    "linux": {
+      "bytes": 1862307,
+      "sha256": "653b0529ecb045208f09971d7c540efa2e3be7f41f6ebb43f3778dc26463095e",
+      "job_id": 144918598381,
+      "run_id": 47296910831,
+      "commit": "daf4a17752a72be2d324ad4e79de6954993c4780",
+      "status": "SUCCESS",
+      "strict_module_results": 233,
+      "junit_cases": 6341,
+      "strict_summaries": [
+        {
+          "modules": 228,
+          "passed": 228,
+          "failed": 0
+        },
+        {
+          "modules": 4,
+          "passed": 4,
+          "failed": 0
+        },
+        {
+          "modules": 1,
+          "passed": 1,
+          "failed": 0
+        }
+      ],
+      "assistant_rows": [
+        {
+          "suite": "tests/assistant/test_res06_renderer_identity.py",
+          "status": "PASS",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "selection_collected": 17,
+          "deselected": []
+        },
+        {
+          "suite": "tests/assistant/test_res06_artifact_receipts.py",
+          "status": "PASS",
+          "passed": 71,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "selection_collected": 71,
+          "deselected": []
+        },
+        {
+          "suite": "tests/assistant/test_backup_receipt_open.py",
+          "status": "PASS",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "selection_collected": 26,
+          "deselected": []
+        },
+        {
+          "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+          "status": "PASS",
+          "passed": 169,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "selection_collected": 169,
+          "deselected": []
+        },
+        {
+          "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+          "status": "PASS",
+          "passed": 468,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "selection_collected": 468,
+          "deselected": []
+        }
+      ],
+      "log_blob": "a105162bb42d78ecc6400aa652079f33b73dbd64",
+      "remote_readback": true
+    }
+  },
+  "not_run_after_failure": [
+    {
+      "step": 45,
+      "name": "Prepare the pinned local model through the existing upstream verifier",
+      "status": "SKIPPED"
+    },
+    {
+      "step": 46,
+      "name": "Build and execute the native launcher privately",
+      "status": "SKIPPED"
+    },
+    {
+      "step": 47,
+      "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+      "status": "SKIPPED"
+    },
+    {
+      "step": 48,
+      "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+      "status": "SKIPPED"
+    }
+  ],
+  "limitations": [
+    "The overall run is FAILURE; completed source/native/keyboard/Linux scopes do not promote it to full acceptance.",
+    "The three additional bundle seal checks and the installed-bulk fixture corrections were not exercised because step47 was skipped.",
+    "The early freshly installed host package/native reports are distinct from the sealed complete bundle and standard installer.",
+    "No new Hy translation, model-quality, private-ZIP, manual NVDA, physical-audio, artifact-ZIP verification or publisher/private-producer acceptance is claimed.",
+    "All prior failures and this original failure remain evidence. No test, model, ref or job mutation was performed while retaining these originals."
+  ]
+}

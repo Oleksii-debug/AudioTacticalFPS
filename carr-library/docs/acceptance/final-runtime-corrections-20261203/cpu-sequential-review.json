@@ -1,0 +1,40 @@
+{
+  "schema": "resonance.omnivoice-sequential-admission-review/1",
+  "status": "PASS_SOURCE_REVIEW_ONLY",
+  "base_product": "5c855dcea6b536aba860f6406bc1a40c2091b66a",
+  "production": {
+    "path": "src/carr_library/audio/kx47_omnivoice.py",
+    "before_blob": "cad7b67d3a0f89a6c19a46731a008e3bc7bfae28",
+    "after_blob": "d82f7fcafa8208db9d9c99af3ab50a7c0d6daaab",
+    "before_sha256": "9484fea1b1293dd6b055bebb396de0592f66e1f80477178fc7b1312f824c24a9",
+    "after_sha256": "fce2c14ce20484f44062c59c73574b085f6195d980e207f00b413d81e461d7b0"
+  },
+  "regression": {
+    "path": "tests/audio/test_omnivoice_cpu_runtime.py",
+    "before_blob": "fcf690f0f0e394afce496e37c7fa6385d5ba1c1d",
+    "after_blob": "8af0a089184f276c035c2a3dbd5134fb2f48681c",
+    "original33_bytes_unchanged": true,
+    "added_cases": 2,
+    "total_cases": 35,
+    "fixture": "Real bounded nine-file runtime fixture and actual registry/output files; synthetic model worker, not model inference."
+  },
+  "findings": [
+    "Original installed stderr independently recovered and hashed; Errno24 occurs in final EngineProfileStore admission while the first5002-file runtime scope remains held.",
+    "An initially empty output ExitStack encloses the worker runtime scope.",
+    "All runtime files remain retained across the unchanged CPU probe and unchanged worker call.",
+    "Original and optional gain output readers remain held during geometry,full final registration re-admission,and manifest identity checks.",
+    "The first complete runtime scope closes before the final complete runtime re-admission. No two full descriptor sets overlap.",
+    "Output readers close before the unchanged cancellation,parent identity,and publish_noreplace exact-stage checks.",
+    "Original runtime/model/worker bytes,5002 inventory,CPU instruction policy,per-child600-second deadline and CRT limits are unchanged.",
+    "Regression enforces one active complete runtime scope and retained actual output streams during real final registry admission.",
+    "A second regression disables the actual registered profile after the worker and requires refusal with no published output or remaining temporary stage."
+  ],
+  "execution": "NOT_RUN",
+  "required": [
+    "Entire35-case CPU runtime module",
+    "Entire existing legacy OmniVoice module",
+    "Entire16-case CPU setup module",
+    "Actual fresh installed EN/UK ordinary model qualification",
+    "Final exact-source Windows product installation"
+  ]
+}

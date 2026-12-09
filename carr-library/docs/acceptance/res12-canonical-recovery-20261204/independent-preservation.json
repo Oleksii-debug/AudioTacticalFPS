@@ -1,0 +1,157 @@
+{
+  "base": "6d28b76d6dd4f7080465d3335b87e2862bb4a8fb",
+  "method_preservation": [
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "allowed_changes": [
+        "Storage.__init__",
+        "Storage.transaction",
+        "Storage.stage_revision"
+      ],
+      "all_other_ast_identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "allowed_changes": [
+        "_close_stage_resource"
+      ],
+      "all_other_ast_identical": true
+    }
+  ],
+  "retained_files": [
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd",
+      "unchanged": true
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "sha256": "280820f4a81b209302c6a38c4aa1157ec733c7c03f9c18cdcb7eff0d6e06f230",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ingest/test_pipeline.py",
+      "sha256": "a239541d5850c579a022043ace5b4a365ed623ebf87a8323efe1f60a22a8f769",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ingest/test_streamed_ingest.py",
+      "sha256": "0bc797ec9431958b86b91270fd2ec65d3cb6b3e833697ced941ba1a0200d39c2",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ingest/test_large_source_profiles.py",
+      "sha256": "236fbc23762fb376d416c692f5b99cfbc3b399517a71c17e4ff2cb6f866601f2",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ingest/test_publication_config_compatibility.py",
+      "sha256": "e5a1bf562b40a9f565efee6202fa475721996aa722cf24badce048964208b606",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res10_txt_checkpoint_source.py",
+      "sha256": "1c9259085af8a375b8f113f1c10c45b57cef525fb8c861d385dcdd198feb47e3",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ingest/test_res10_checkpoint_canonical.py",
+      "sha256": "f175761e495db79f92ad6a8abb611322d68ba3b6197be823b7574eaae008af9c",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_save_all.py",
+      "sha256": "dc4013cddb7283987132140bf0f5a4fa1422c791f5f770dd3da6ad9bf47e6c0a",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_save_all_current_drafts.py",
+      "sha256": "b3fb4a602a956f19d146ee33a5c5496cce7efe04f4d109f510ae511db9436e78",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_save_all_receipt_delivery.py",
+      "sha256": "669b0b47aefd927305f932cf61b067d99b946ec6412105dc646e06bfd6e23f0c",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res12_dirty_predicate_boundary.py",
+      "sha256": "410a152e27e7211018617ed73a1c4b433d94a3095a9676d5f248a083f2a9cc48",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res12_save_final_stop.py",
+      "sha256": "b88cdd93f65b11436ccc2a7bab5502be2c64c589d1a2b73e4f1df0f422f697ce",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res12_save_generation.py",
+      "sha256": "0a538e73f0845f458fea213b77e95c5d46154beefa0921ff82c2390d89157f75",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_res12_save_admission.py",
+      "sha256": "fe2fb902c89756132db600632acfe932b74b8ae89c6410b624dabe8f9a074fd4",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_real_complete_graph.py",
+      "sha256": "289cb5d32487940bfb974df5bf1c685d5754fb1053df51edc4967a2cd35778fb",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_unified_audio.py",
+      "sha256": "64381bbecfcf9da536d8c9257e4e9653e060b369c04e6f73c94143a43fc5db1e",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_transcription_backup.py",
+      "sha256": "4669f2eaf283ea8cd1c719a20a687a73adbbf89c1052815f4b7190c6dcea031a",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_complete_pending_backup.py",
+      "sha256": "059df14632292dc6f4526af5f4291a8b3c6c2ac7ccc0dd063ca287deef6fb3ac",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_backup_pending_integration.py",
+      "sha256": "5caf2b30ce6be754baf85d005c010c363fb7b6fe0f429e1e336e23090baf7c3a",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_pending_restore_route.py",
+      "sha256": "5f0e9badb360ddc134b5e78eb34004df62530e42cbac6d65c5788355551cdace",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_final_pending_recheck.py",
+      "sha256": "e3a29920a043d20cc27e45849663f52100ffc79cb0efde48ec983b9e9c08027f",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_restore_final_stop.py",
+      "sha256": "6cf3e4194d711cbe431557742faf39adda2cfabc532f88ad9cd5589ab15b4f2e",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_restore_tree_integrity.py",
+      "sha256": "9781f719e8e3637d8b725bec33cdbbdb627a0b1214d526d04f73d8dd7a551735",
+      "unchanged": true
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_snapshot_restore_route.py",
+      "sha256": "e42ae02aeaebd867d8d843cfd64d0329dd6ce222313170eac9022387adc7aed9",
+      "unchanged": true
+    }
+  ],
+  "production_sha256": {
+    "carr-library/src/carr_library/ingest/pipeline.py": "9541e9df65eea21de26dc564e0a11aa6563141862a4c0cabeb0cc7776802f593",
+    "carr-library/src/carr_library/ingest/streamed_ingest.py": "d3071d5f069dfd39faf1b2549adcbc415993ca7ecf1f3a491bda51e90fd7e824",
+    "carr-library/src/carr_library/ingest/file_pdf_ingest.py": "859e463d1bd4d047429730cb2580305f10d509b068e1e15fc03047c6952e13bf",
+    "carr-library/src/carr_library/storage/revisions.py": "b3a1854ae747113bd1c92f8f21bcff49b539b04b60a083feaa35a673dcb6742d",
+    "carr-library/src/carr_library/ui/save_all.py": "1522eeb9901f701062ec8ba3e74a29a9fd6ce42d471fc0834a2fe283913e7703",
+    "carr-library/src/carr_library/audio/jobs.py": "11595ffc3ea7df5b90c14322c1500aa1b01153c9b4fda43e6ea586078be4e51c"
+  },
+  "scope": "Read-only independent byte/AST check; source runtime and installed execution recorded separately."
+}

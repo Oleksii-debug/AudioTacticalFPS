@@ -1,0 +1,166 @@
+{
+  "schema": "resonance-vbcable-normal-kernel-preflight-review/1",
+  "status": "DONE_FOR_EXACT_READ_ONLY_KERNEL_PREFLIGHT",
+  "workflow_commit": "d84647cdc63fa471f9c356a4200a4cd242c29991",
+  "workflow_tree": "b242cf863d068d0c4401aff7058812124c364dd0",
+  "workflow_blob": "f34ea4ff8bb6d8fbf80861d4eb93e6ecceb64023",
+  "run_id": 47108218746,
+  "run_attempt": 1,
+  "job_id": 144259612779,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47108218746",
+  "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47108218746/job/144259612779",
+  "completed_at": "2026-12-03T13:09:56Z",
+  "operating_system": "Microsoft Windows NT 10.0.20348.0",
+  "runner": "windows-2022",
+  "real_result": {
+    "status": "PASS",
+    "whole_archive": {
+      "url": "https://download.vb-audio.com/Download_CABLE/VBCABLE_Driver_Pack46.zip",
+      "bytes": 1324680,
+      "sha256": "bc44e8974191a5a2427d6c979e2dab08dbb09925f3f435dfa2f0ba3e45b6eb90"
+    },
+    "all31_members": "EXACT_OBSERVED_INVENTORY",
+    "ordinary_authenticode": [
+      {
+        "path": "vbaudio_cable64_win10.cat",
+        "status": "Valid",
+        "signature_type": "Authenticode",
+        "thumbprint": "6022340C9F4CB00307DF8DB036D392ADAC766212"
+      },
+      {
+        "path": "vbaudio_cable64_win10.sys",
+        "status": "Valid",
+        "signature_type": "Authenticode",
+        "thumbprint": "762B6D6B2958E709F24C8DEA080150E2D4FB5889"
+      }
+    ],
+    "actual_sdk": {
+      "path": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\signtool.exe",
+      "bytes": 543184,
+      "sha256": "0d0189af3356554a462c2a60d0d59f6006b68d743f5c0cc93c530b083706f075",
+      "ordinary_authenticode": "Valid"
+    },
+    "kernel_policy": "CURRENT_HOST_DEFAULT_WITH_EXPLICIT_KP_AND_MATCHING_CATALOG",
+    "checks": [
+      {
+        "member": "vbMmeCable64_win10.inf",
+        "catalog": "vbaudio_cable64_win10.cat",
+        "executable": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\signtool.exe",
+        "argv": [
+          "verify",
+          "/kp",
+          "/v",
+          "/c",
+          "D:\\a\\_temp\\res02-vbcable-kernel-47108218746-1\\package\\vbaudio_cable64_win10.cat",
+          "D:\\a\\_temp\\res02-vbcable-kernel-47108218746-1\\package\\vbMmeCable64_win10.inf"
+        ],
+        "exit_code": 0,
+        "verified_files": 1,
+        "warnings": 0,
+        "errors": 0,
+        "stdout": {
+          "bytes": 2724,
+          "sha256": "b9764615a61b6c9cf1ff88392a814a5934eb8fe593c1a0731b7d58e6625e5780"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      },
+      {
+        "member": "vbaudio_cable64_win10.sys",
+        "catalog": "vbaudio_cable64_win10.cat",
+        "executable": "C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\signtool.exe",
+        "argv": [
+          "verify",
+          "/kp",
+          "/v",
+          "/c",
+          "D:\\a\\_temp\\res02-vbcable-kernel-47108218746-1\\package\\vbaudio_cable64_win10.cat",
+          "D:\\a\\_temp\\res02-vbcable-kernel-47108218746-1\\package\\vbaudio_cable64_win10.sys"
+        ],
+        "exit_code": 0,
+        "verified_files": 1,
+        "warnings": 0,
+        "errors": 0,
+        "stdout": {
+          "bytes": 2730,
+          "sha256": "f9a5d288f3dedf4db59ecbaa4ef95faa7ee10846e0c0eebfb699aa8d9651ae53"
+        },
+        "stderr": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      }
+    ],
+    "six_retained_native_streams": "BASE64_DECODED_LENGTH_AND_SHA256_MATCH",
+    "help_scope": "DIAGNOSTIC_ONLY_NOT_AN_ACCEPTANCE_RESULT",
+    "source_binding": "EXACT_D846_RUN1_AND_COMPLETE31_INVENTORY"
+  },
+  "prior_failure": {
+    "original_run_id": 47059074299,
+    "original_job_id": 144089700381,
+    "artifact_id": 15705446775,
+    "original_selected_kernel_scope": "EIGHT_ORIGINAL_LOGS_FAIL_AT_ARGUMENT_PARSING_BEFORE_KERNEL_TRUST_ASSESSMENT",
+    "original_full_inspection_scope": "34_FILE_SIGNATURE_INSPECTION_AND157_NONZERO_KERNEL_INVOCATIONS_ARE_RETAINED; DO_NOT_RECLASSIFY_AS157_ASSESSED_DRIVER_REJECTIONS",
+    "readback_run_id": 47102998503,
+    "readback_job_id": 144241330577,
+    "readback_log_blob": "271ea9f6951bfbd9dc4afe865ca1dfb5bc145688",
+    "original10member_index_blob": "1d1659c50870faba3bcb256da73deb073045bec3",
+    "scream4_scope": "ORIGINAL_SYS_AND_CAT_ORDINARY_AUTHENTICODE_EXPIRED_WITH_NO_TIMESTAMP; NOT_ADMITTED"
+  },
+  "implementation_candidate": {
+    "commit": "edf401632ecf143e2c7caf4f08e0df6743931588",
+    "tree": "b10d30b46ebf97deb1482a5d0e267b2a91c20eaa",
+    "scope": "Two existing helper files and the existing selected source contract module; candidate remains separate from this actual read-only run.",
+    "source_peer_review": "PASS_ROOT_AND_IMPORT_ACCEPTANCE",
+    "original_source_tests_preserved": 24,
+    "additional_source_cases_authored": 11,
+    "source35_execution": "NOT_RUN_AT_RECEIPT_CREATION",
+    "driver_installation": "NOT_RUN_AT_RECEIPT_CREATION",
+    "nvda_wasapi_acceptance": "NOT_RUN_AT_RECEIPT_CREATION"
+  },
+  "boundaries": {
+    "driver_installation": "NOT_RUN",
+    "downloaded_code_execution": "NOT_RUN",
+    "trust_store_changes": "NOT_RUN",
+    "signing_policy_changes": "NOT_RUN",
+    "nvda_execution": "NOT_RUN",
+    "audio_acceptance": "NOT_RUN",
+    "physical_hearing": "NOT_RUN"
+  },
+  "primary_command_reference": "https://learn.microsoft.com/en-us/windows-hardware/drivers/install/verifying-the-release-signature",
+  "original_artifacts": [
+    {
+      "path": "carr-library/docs/acceptance/vbcable-kernel-preflight-20261203/original-job.log",
+      "blob": "d33bab8afb9433d464fc2d9186ffc5f0225fa07f",
+      "bytes": 98202,
+      "sha256": "f91361554ee635c9b3e10b4974cd6e2c128193562ad2a7983dea4e2077f6c8e7"
+    },
+    {
+      "path": "carr-library/docs/acceptance/vbcable-kernel-preflight-20261203/original-result.json",
+      "blob": "657881399d397c5c1bf73f7a76cdb3aa84ebede4",
+      "bytes": 34717,
+      "sha256": "dc4563dc4a7ff3ed85cca1abbfadee90f976711e1b8ae47b63e717bf8005ea5f"
+    },
+    {
+      "path": "carr-library/docs/acceptance/vbcable-kernel-preflight-20261203/signtool-help.stderr.txt",
+      "blob": "c9af947c25e1b2a1c3444560a914c93bc34bd7f2",
+      "bytes": 4883,
+      "sha256": "fbbb8162cae44491274c28a4d2d68c2b719b21fa46943e506284d7a3360ad845"
+    },
+    {
+      "path": "carr-library/docs/acceptance/vbcable-kernel-preflight-20261203/vbMmeCable64_win10.inf-kernel.stdout.txt",
+      "blob": "0190147e9e02ade368392f8ec262f66bac201160",
+      "bytes": 2724,
+      "sha256": "b9764615a61b6c9cf1ff88392a814a5934eb8fe593c1a0731b7d58e6625e5780"
+    },
+    {
+      "path": "carr-library/docs/acceptance/vbcable-kernel-preflight-20261203/vbaudio_cable64_win10.sys-kernel.stdout.txt",
+      "blob": "4ff5cc38ea85cd43b5cdf31c7f74e8ac920c1289",
+      "bytes": 2730,
+      "sha256": "f9a5d288f3dedf4db59ecbaa4ef95faa7ee10846e0c0eebfb699aa8d9651ae53"
+    }
+  ],
+  "review_note": "Original timestamped stdout records were parsed separately from echoed workflow source. All31 observed file rows match the immutable package inventory. Every retained native byte stream was decoded and its original size/SHA256 verified. Both exact matching-catalog kernel commands returned actual integer zero and independently report one verified file, zero warnings and zero errors. No alternate OS target, Authenticode-policy substitution, signing-policy adjustment or trust import was used. The original raw job and complete result are retained without newline normalization."
+}

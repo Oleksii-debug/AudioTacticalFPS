@@ -1,0 +1,244 @@
+{
+  "schema": "resonance.original-installed-bulk-reader-e-observation/1",
+  "status": "ORIGINAL_READ_COMPLETE",
+  "reader": {
+    "source": "257bc0df67f06b97b7238d16a85f9fe37cd34093",
+    "tree": "6f9eb22c8a50d82753ca4118d8ea63264d50d636",
+    "run": 47384043693,
+    "attempt": 1,
+    "job": 145219507835,
+    "conclusion": "SUCCESS",
+    "steps": 11,
+    "all_steps_success": true,
+    "elapsed_seconds": 3.812999999999988,
+    "script": "7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9",
+    "workflow": "16dd2016a13c0691267c008c7225970b3e37031a",
+    "transport": "ecc42d1aa5aee912ce927955d599782c77acc5ac"
+  },
+  "original": {
+    "source": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+    "tree": "c1c00ea9b05b61abdea5681e036160314d05a996",
+    "run": 47365789504,
+    "attempt": 1,
+    "job": 145155079924,
+    "result": "FAILURE",
+    "artifact": 15862699206,
+    "bytes": 1303478,
+    "sha256": "a85bb0f637a4190764ab99bd3a128c2bef311182eba9bd2ee0ea3179c7d67546"
+  },
+  "reconstruction": {
+    "zip_bytes": 1303478,
+    "zip_sha256": "a85bb0f637a4190764ab99bd3a128c2bef311182eba9bd2ee0ea3179c7d67546",
+    "numbered_base64_chunks": 425,
+    "actual_reader_members": 432,
+    "actual_reader_expanded_bytes": 9818308,
+    "all_actual_reader_sizes_crc_sha": true,
+    "independent_whole_bytes_sha": true,
+    "independent_central_directory_matches": true,
+    "independent_member_decompression": "NOT_REPEATED",
+    "selected_count": 4,
+    "selected_bytes_hash_utf8": "EXACT",
+    "new_models_or_tests": false
+  },
+  "observed_first_failure": {
+    "nodeid": "tests/sync/test_vault.py::test_parent_compare_conflicts_preserve_current_generation",
+    "phase": "call",
+    "outcome": "failed",
+    "line": 154,
+    "assertion": "vault.list_snapshots() == (first, second)",
+    "actual_order": "(second, first)",
+    "equal_created_at": "2026-12-04T16:57:53.172527Z",
+    "first_snapshot": "d2bdbf7a9f9541dce2c20a7b87963081a8902c31694b6b38af962e08998522e4",
+    "second_snapshot": "5f8008b62cbe6b86e945261ac40b4ff0d970b89dae47dba87d486f438547f14a",
+    "prior_assertions_passed": [
+      "both stale-head publications refused with VaultConflict",
+      "second.parent equals first.snapshot_id",
+      "snapshot IDs differ",
+      "head equals second.snapshot_id"
+    ],
+    "classification": "Real recorded selected-test assertion; not the earlier pytest SubtestReport observer error or an outer timeout.",
+    "production_change_or_requalification": "NOT_PERFORMED_BY_THIS_READER"
+  },
+  "selected_originals": [
+    {
+      "path": "installed-bulk-workers/A/failure.json",
+      "bytes": 4522,
+      "sha256": "e5b19f182c68725b702f7fe43c13bc07e4148431779253b955a813c06282b468",
+      "status": "PRESENT",
+      "numbered_chunks": 2,
+      "independent_reconstruction": "EXACT"
+    },
+    {
+      "path": "installed-bulk-workers/result.json",
+      "bytes": 760,
+      "sha256": "873ebe2562632984932e5e2c90afbf31dbbe8098f72486a55600769ec1c9cdaf",
+      "status": "PRESENT",
+      "numbered_chunks": 1,
+      "independent_reconstruction": "EXACT"
+    },
+    {
+      "path": "installed-bulk-workers/B/result.json",
+      "bytes": 118,
+      "sha256": "5d9a69dba369469248fe5a18e808536d4b6cefa0cb42adecdb7ee2e3638f7c49",
+      "status": "PRESENT",
+      "numbered_chunks": 1,
+      "independent_reconstruction": "EXACT"
+    },
+    {
+      "path": "installed-bulk-workers/processes.json",
+      "bytes": 1005,
+      "sha256": "81100dd4506dc006e4ba6073cc9963af8713fb35127ad4c7fa92f096ee216fb0",
+      "status": "PRESENT",
+      "numbered_chunks": 1,
+      "independent_reconstruction": "EXACT"
+    }
+  ],
+  "absent_originals": [
+    "installed-bulk-workers/A/junit.xml",
+    "installed-bulk-workers/A/execution.json"
+  ],
+  "recorded_outcomes": {
+    "A": "Original call assertion failure; process exit1; family_quiescent true. Partial A case count is not accepted.",
+    "B": "Actual result PASS98,474 installed Python files,native DLL paths PASS; process exit0; family_quiescent true.",
+    "aggregate": "FAIL, merged_junit NOT_CREATED; no6610/final271/post-bulk-seal/standard-installer acceptance."
+  },
+  "limits": {
+    "reader_seconds": 110,
+    "step_seconds": 120,
+    "job_minutes": 3,
+    "members": 2048,
+    "expanded_bytes": 134217728,
+    "selected_member_bytes": 2097152,
+    "base64_chunk_characters": 4096
+  },
+  "scope": {
+    "api_and_archive_read_only": true,
+    "archive_members_extracted": false,
+    "archive_payload_executed": false,
+    "controller_27_repeated": false,
+    "application_tests_repeated": false,
+    "models_run": false,
+    "release_mutation": false,
+    "original_T_failure_preserved": true,
+    "original_M_and_N_failure_evidence_preserved": true
+  },
+  "wrapper_artifact": {
+    "id": 15865911921,
+    "node_id": "MDg6QXJ0aWZhY3QxNTg2NTkxMTkyMQ==",
+    "name": "resonance-installed-bulk-original-47384043693-1",
+    "size_in_bytes": 2579495,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15865911921",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15865911921/zip",
+    "expired": false,
+    "digest": "sha256:0897da4c7332ddc9bd5287dcd4fe6e82802e2f35da395ebadde32ae09defde61",
+    "created_at": "2026-12-04T17:10:52Z",
+    "updated_at": "2026-12-04T17:10:52Z",
+    "expires_at": "2026-12-11T17:10:50Z",
+    "workflow_run": {
+      "id": 47384043693,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/installed-bulk-original-reader-20261204",
+      "head_sha": "257bc0df67f06b97b7238d16a85f9fe37cd34093"
+    },
+    "independent_wrapper_zip_readback": "NOT_PERFORMED; original target ZIP was completely recovered instead."
+  },
+  "evidence": [
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/reader-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "abd3d14af1e09c99451d8a9b38d58f0dc6563e61",
+      "bytes": 1935401,
+      "sha256": "e8021930333d6a71955c96c19f89d2af48b3dde00e52cb7de60292378ac85cd3"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/run-api.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "b5c861222163b1cb0e44c58c73324abebe3da84d",
+      "bytes": 13608,
+      "sha256": "107e74c7124a4e4d16d0bf7a3675a264a0925d33e6034f2e200a48da981e2cea"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/jobs-api.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "c7e2c044c1ff83bec5ee9c77b2052711d6cc1450",
+      "bytes": 3050,
+      "sha256": "baa9e943290b8c7ef24983d4fe4009602ca21f8259686c790d26165f0fb2ed9c"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/artifacts.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "fc2af373cd80c0ee0878bc9f205c2b414a3a7d1f",
+      "bytes": 813,
+      "sha256": "c5e80f413ef77c35696c84f433cf13c7f22426aa402344c49036a641ffaac703"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/original-full-T.zip.base64",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "86da913c76c5aafc01cf6cd397a00fdc8a8ec7d5",
+      "bytes": 1737973,
+      "sha256": "3c05161d38a006cab2baf33d95715987170c6b4cd4800247f1a21588980b7432"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/member-manifest.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4cb9445db69202a8d5fc4a6bc8cc2bac3dbbb2bb",
+      "bytes": 114545,
+      "sha256": "5caba1d725cd628dc0e5fd336fa8bf74681139346878cc4b55a75650b44763e0"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/readback.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f97924913b4f40823b3364cdd12c14416eb4ba10",
+      "bytes": 2678,
+      "sha256": "dea2d0ef0b274641dc103b0f06badd36ddf76d60dbe0f105fd8d3a5b77b68aff"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/reconstruction.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "4924c8dd2a65595c156ce770fe4eeacd3ea2666a",
+      "bytes": 498,
+      "sha256": "f630a1380a12fafba5f83e94907042e5c4f8148cdaa2bf790c2ce9d904fbcad2"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/A-failure.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1dde0c9ae6a9ee5b0e75b0f12a75c95c9d9f6ab6",
+      "bytes": 4522,
+      "sha256": "e5b19f182c68725b702f7fe43c13bc07e4148431779253b955a813c06282b468"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/B-result.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7be835128a685a8e1a7ba34e491f39ae8a50d4a8",
+      "bytes": 118,
+      "sha256": "5d9a69dba369469248fe5a18e808536d4b6cefa0cb42adecdb7ee2e3638f7c49"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/bulk-result.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef1f8533e11302066fcfc5ac5fedd57baad022b0",
+      "bytes": 760,
+      "sha256": "873ebe2562632984932e5e2c90afbf31dbbe8098f72486a55600769ec1c9cdaf"
+    },
+    {
+      "path": "carr-library/docs/acceptance/installed-bulk-original-reader-e-20261204/processes.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e7aad7d1451f93ecfcd068fe00fb2ca703802312",
+      "bytes": 1005,
+      "sha256": "81100dd4506dc006e4ba6073cc9963af8713fb35127ad4c7fa92f096ee216fb0"
+    }
+  ]
+}

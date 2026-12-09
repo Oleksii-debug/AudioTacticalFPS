@@ -1,0 +1,189 @@
+{
+  "schema": 1,
+  "review": "Stopped-import hot SQLite rollback recovery: narrow donor reuse and installed admission",
+  "status": "ACCEPT_FOR_INTEGRATION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "current_release": {
+    "commit": "a17d99c14108338aa89ad8f5c69835d6d045224d",
+    "tree": "201aed713881ae4b85ccb9aeba008585368b02df",
+    "worker_blob": "c9b539d07b44668b3cd1acf0c5679ec0d80b0e31",
+    "publication_test_blob": "b66c75fb4ec87bc0cfc84e34bc9cd1ce72bd4c91",
+    "main_workflow_blob": "df54f6d1e5d8876fcbd8914e03c5e1351c2dd20c"
+  },
+  "donor": {
+    "commit": "63a729e1b6438e460910f3ce1297d87594f7762a",
+    "parent": "f1c8c1b5571a6af9199716b653fc20662f468d69",
+    "parent_worker_exactly_equals_current": true,
+    "worker_blob": "e39d6514b6f99b1503472391bc1d833491985e2c",
+    "publication_test_blob": "979bcf390352ae35661e19a453dc407cbff2e698",
+    "existing_acceptance_receipt_blob": "fa852d500f0adb8511ca58f008671ef8c2f93a6e"
+  },
+  "exact_delta": {
+    "worker_exact_two_hunks": true,
+    "tests_all_old_bytes_preserved": true,
+    "added_cases": [
+      "test_stopped_child_without_candidate_recovers_hot_journal_before_reading[cancel]",
+      "test_stopped_child_without_candidate_recovers_hot_journal_before_reading[crash]",
+      "test_stopped_child_without_candidate_recovers_hot_journal_before_reading[timeout]"
+    ],
+    "app_constructor_database_guards_read_write_exact": true,
+    "app_recovery_block_chars": 4297,
+    "catalog_publisher_exact": true,
+    "private_runtime_edits_count": 2,
+    "source_schema_api_changes": false
+  },
+  "recovery_dependencies": {
+    "full_library_app_not_identical": true,
+    "current_application_blob": "7ddd015488b71cb99310f7325b99aa7f3d6abb38",
+    "donor_application_blob": "6366e63900e1e14d2590d4d24abed5ec606ce580",
+    "identical_library_app_block": "Complete constructor, database path validation, authorization, read and write methods: 4297 characters.",
+    "identical_catalog_publisher_characters": 2484,
+    "identical_whole_modules": [
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "a17": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+        "donor": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/native_file_metadata.py",
+        "a17": "148a20112a70b0543d14782061c83a9426246a18",
+        "donor": "148a20112a70b0543d14782061c83a9426246a18",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/README.md",
+        "a17": "1b0bee8778f8dd6caef1484f18c58d6f9c0f1cbd",
+        "donor": "1b0bee8778f8dd6caef1484f18c58d6f9c0f1cbd",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/academic_schema.py",
+        "a17": "ef9bab592169cad321ca87e327dabf8fb7260340",
+        "donor": "ef9bab592169cad321ca87e327dabf8fb7260340",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/research_schema.py",
+        "a17": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+        "donor": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/revisions.py",
+        "a17": "fd631dc9493d93b3d5480d830fa602cb955923d8",
+        "donor": "fd631dc9493d93b3d5480d830fa602cb955923d8",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/storage/schema_identity.py",
+        "a17": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+        "donor": "2c72c6132969cb1076035a47ee87c4573ebd93be",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/writer_guard.py",
+        "a17": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+        "donor": "2445a40f97cdb45bd590e64da415a18fae31ce54",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/data_paths.py",
+        "a17": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+        "donor": "4eaa42c376d501f9d0f8f71e27d6a82724a00600",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/backup_files.py",
+        "a17": "fa2508198d9fcba91f410a909fa7f6f0cc9fcada",
+        "donor": "fa2508198d9fcba91f410a909fa7f6f0cc9fcada",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/retained_assets.py",
+        "a17": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+        "donor": "503bb0d2fe553e8e89fb87cb2c22d21e3b008464",
+        "same": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/pipeline.py",
+        "a17": "95e4eec9b7ec68bc4651d5901091af99a2531b2d",
+        "donor": "95e4eec9b7ec68bc4651d5901091af99a2531b2d",
+        "same": true
+      }
+    ],
+    "reviewed_order": [
+      "The unchanged _invoke invokes _stop for the complete owned process family, retaining its ExitStack streams and temporary request.",
+      "Unchanged stop_owned_process synchronously waits for pending cleanup before returning.",
+      "After _invoke returns, native_finished releases scarce parser admission; only then reconciliation may begin for a started cancelled, timed-out or failed worker.",
+      "The unchanged LibraryApp constructor takes exclusive_writer, validates both database paths and journal/WAL/SHM entries, then opens existing Storage.",
+      "The unchanged Storage opens writable SQLite and begins its existing IMMEDIATE transaction; rollback recovery precedes schema/data validation and subsequent read-only access.",
+      "Non-null candidate validation and exact publication receipt/source/workspace checks remain unchanged."
+    ]
+  },
+  "tests": {
+    "file": "carr-library/tests/e2e/test_import_worker_publication.py",
+    "existing_cases_preserved": 34,
+    "new_cases": 3,
+    "complete_module_cases": 37,
+    "names": [
+      "test_stopped_child_without_candidate_recovers_hot_journal_before_reading[cancel]",
+      "test_stopped_child_without_candidate_recovers_hot_journal_before_reading[crash]",
+      "test_stopped_child_without_candidate_recovers_hot_journal_before_reading[timeout]"
+    ],
+    "contract": [
+      "Actual owned worker cancellation, crash and timeout occur before the publication candidate is persisted.",
+      "After the original process stop completes, each case requires a real hot SQLite journal magic and a read-only SQLITE_READONLY failure before recovery.",
+      "Recovery leaves zero committed revisions/publication receipts and read-only browse succeeds.",
+      "Retained original bytes are unchanged.",
+      "After deleting the external original, the actual uninstrumented resumed worker uses retained bytes and publishes one edition with the original job identity."
+    ]
+  },
+  "observed_donor_windows": {
+    "run_id": 47007854366,
+    "job_id": 143917697116,
+    "source_commit": "63a729e1b6438e460910f3ce1297d87594f7762a",
+    "python": "3.11.9",
+    "passed": 89,
+    "failed": 0,
+    "skipped": 2,
+    "seconds": 218.83,
+    "skipped_scope": "Two pre-existing optional OCR cases in test_import_worker.py were skipped because this focused source job did not prepare OCR; none of the three new publication cases is skipped.",
+    "raw_log_blob": "f295a13452254af0dbd314cff922c2a358b65666",
+    "raw_log_characters": 45054,
+    "exact_decoded_log_readback": true,
+    "artifact": {
+      "id": 15676616208,
+      "bytes": 2248,
+      "reported_sha256": "3a2ae9217f0f9144f93cc30d9ec5e8385661551ba76d79094e02bb7da5fa5af0",
+      "independent_binary_download": "NOT_RUN"
+    },
+    "limitation": "No separate failing full-a17 or pre-fix native whole-job receipt was found. Causality is established by the exact bad worker preimage and each corrected native regression's explicit hot-journal plus SQLITE_READONLY assertion before recovery. This is corrected donor source execution, not a current composed installed-bundle pass."
+  },
+  "main_admission": {
+    "path": ".github/workflows/carr-windows.yml",
+    "prepared_blob": "69840d0398340c49cdd7de7d1ef5b2d6d065e15b",
+    "exact_decoded_readback": true,
+    "base_blob": "df54f6d1e5d8876fcbd8914e03c5e1351c2dd20c",
+    "source_gates_already_run_complete_module": true,
+    "installed_gate_previously_omitted_module": true,
+    "changes": [
+      "Add the complete 37-case publication module to the existing full installed bundle pytest invocation.",
+      "Add all three exact parametrized regression names to the existing required XML-case set, retaining zero failures/errors/skips.",
+      "Add carr_library.ingest.worker to the existing before-and-after installed-origin assertions."
+    ],
+    "exact_inverse_preserves_all_other_bytes": true,
+    "all_three_jobs_and_remaining_assertions_preserved": true
+  },
+  "excluded": [
+    "No audio/jobs.py change.",
+    "No unrelated donor application changes.",
+    "No new schema, API, migration, dependency, runtime acquisition or feature."
+  ],
+  "remaining": {
+    "current_composed_source": "NOT_RUN until root's final candidate qualification",
+    "current_installed_windows": "NOT_RUN until root's final full bundle gate",
+    "local_execution": "NOT_RUN: executor unavailable",
+    "branch_ref_or_workflow_dispatch": "NOT_PERFORMED"
+  }
+}

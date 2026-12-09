@@ -1,0 +1,155 @@
+{
+  "schema": "resonance-native-selection-qualification-source-proof/1",
+  "status": "SOURCE_REVIEW_ACCEPTED_NATIVE_EXECUTION_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "32b6027a10069f673a260b73959c40b52c67f147",
+  "base_tree": "8a5995981546471148d0285f45b2b8303f778d2f",
+  "review_only_unreferenced_commit": "d3c25607d93313ee466b45bf6599c9482f7676d6",
+  "review_tree": "907860aae4e363109ee2a7465649a84602c7be5a",
+  "publication": "No ref/run created by catalog agent. Root will compose the same three blobs onto its current evidence master and qualify owner only.",
+  "complete_tree_comparison": {
+    "truncated": false,
+    "base_leaves": 3157,
+    "candidate_leaves": 3158,
+    "changed_leaves": [
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "before": {
+          "sha": "bcafbbb86daccf3229f484b87ec5ed0bfa30f9f2",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "after": {
+          "sha": "39006402dcdaf4e675770bfef6b4cfe2b2dfb52d",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "before": {
+          "sha": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "after": {
+          "sha": "a4be90f978aff870f78efd6158a98ed9dcba5530",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/tests/ui/test_native_nvda_research_keyboard.py",
+        "before": null,
+        "after": {
+          "sha": "c58474e2b2bf89530845f27a35e5e5df2c871c2b",
+          "mode": "100644",
+          "type": "blob"
+        }
+      }
+    ],
+    "unchanged_existing_leaves": 3155
+  },
+  "preserved_shipped_inputs": [
+    {
+      "prefix": "carr-library/src/",
+      "leaves": 507,
+      "unchanged": true
+    },
+    {
+      "prefix": "carr-library/packaging/",
+      "leaves": 94,
+      "unchanged": true
+    },
+    {
+      "prefix": "carr-library/bootstrap/",
+      "leaves": 22,
+      "unchanged": true
+    }
+  ],
+  "f66_consumed_inputs": {
+    "count": 16,
+    "sha_mode_type": "ALL_UNCHANGED",
+    "proof": "3216844e6e6575156fcbd7e563769c3c51106628",
+    "success": "3f9aa3aa230f6267719da3d955533be10b71de3e",
+    "no_rerun": true
+  },
+  "original_failure": {
+    "evidence_commit": "67e2d2609112b45b721a312b6a9b214d3f274376",
+    "binding_blob": "03f079c9588ca36b08be308f14f6cfacbeb07375",
+    "raw_log_blob": "7c4d7bb024ff1c29b932683a31c5549abd699496",
+    "run_id": 47091522117,
+    "job_id": 144201446017,
+    "status": "FAIL_RETAINED",
+    "concrete_diagnosis": "Both locales passed21 checks including genuine checkbox state announcements. Event44 reported only635/655 selected characters after Ctrl+A; exact quotation was already verified in the correct readonly native control.",
+    "original_event_blobs": {
+      "en": "394a49504addc7b94aca75883b41b4e821b6c23f",
+      "uk": "b90f445ca1d30dfd481c57e56e235ea609ceb98b"
+    }
+  },
+  "upstream_primary": {
+    "repository": "nvaccess/nvda",
+    "source": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "speech_blob": "e6d9a402326e736f5fb6e25186ddffd732458dde",
+    "global_commands_blob": "e3bb3088a95fd6501dc26f569fd996b1a0ae6a04",
+    "config_blob": "ba5f32de45285e9f06b4872e725a5c0afa9fbfcc",
+    "keyboard_handler_blob": "e078e774330084b4ab58719cf5e8ad944de9f842",
+    "evidence": "Selected text is spoken only when length<512. Desktop NVDA+Shift+Up directly reads current native selection. Fresh profile defaults to desktop layout and both Insert NVDA keys; injected-key handling is enabled.",
+    "wxwidgets_ref": "v3.2.8",
+    "wx_action_common_blob": "86972f9a0abfd601fd9988d64097714a554de644",
+    "wx_action_msw_blob": "9860d76b33296a7264ccc73e81b90a60ccd7ade6",
+    "no_say_all_dependency": "The correction does not use Say All or rely on silence-driver index/completion callbacks."
+  },
+  "probe_change": {
+    "complete_inverse_restores_original": true,
+    "changed_spans": [
+      "Add NativeSelectionReader",
+      "Allow shared remaining speech budget and add read_selected_text",
+      "Replace details Ctrl+A with bounded native target selection",
+      "Replace context Ctrl+A with bounded full-original selection"
+    ],
+    "targets": {
+      "details": "QUOTE",
+      "context": "RAW_SOURCE"
+    },
+    "gesture_sequence": "One native chord per existing120ms event-loop tick: Ctrl+End, at most64 Shift+Up extensions, then actual Insert+Shift+Up report-current-selection.",
+    "selection_admission": "Actual GetStringSelection must contain the exact target; conservative Windows-CRLF-expanded length must remain strictly below512. No source truncation, direct selection setter, speech invocation, threshold override or observer change.",
+    "ownership": "Each key-down checks exact readonly native control, original HWND, current focus and foreground top-level owner. Every attempted key, including a call which fails, is released in reverse order in finally. Input and cleanup outcomes are recorded; cleanup continues after an individual release failure.",
+    "deadlines": "The original12-second speech allowance includes selection preparation and speech; the original180-second scenario timer is unchanged.",
+    "original_guards": [
+      {
+        "name": "owned_nvda_start",
+        "unchanged": true
+      },
+      {
+        "name": "owned_speech_filter",
+        "unchanged": true
+      },
+      {
+        "name": "exact_text_predicate",
+        "unchanged": true
+      },
+      {
+        "name": "original_keyboard_guard",
+        "unchanged": true
+      }
+    ],
+    "required_speech_predicates": "All12 exact required-text predicates unchanged.",
+    "downstream_acceptance": "Unchanged native clipboard, source bytes, saved-evidence equality, dirty-note retention, Escape/focus and teardown checks.",
+    "observer_blob_unchanged": "81461ceb09294396ce7ccbc39954719a38c2ab31"
+  },
+  "source_tests": {
+    "path": "carr-library/tests/ui/test_native_nvda_research_keyboard.py",
+    "blob": "c58474e2b2bf89530845f27a35e5e5df2c871c2b",
+    "expected_collected_cases": 26,
+    "scope": "Portable doubles verify native-input ownership, per-tick selection observation, strict635/655 rejection, CRLF512 boundary, finite traversal, every failure/release path and no repeated NVDA gesture. No executable, wx app, live NVDA or simulated speech success is created.",
+    "execution": "NOT_RUN; executor unavailable",
+    "owner_admission": "Append one complete module after all nine original source modules; full inverse restores original workflow. All subsequent owner gates remain byte-identical."
+  },
+  "independent_review": "Readiness ACCEPT of exact a4be90f978aff870f78efd6158a98ed9dcba5530, c58474e2b2bf89530845f27a35e5e5df2c871c2b and39006402dcdaf4e675770bfef6b4cfe2b2dfb52d; no execution claimed.",
+  "limitations": [
+    "Actual corrected EN/UK native owner run is still required.",
+    "The scenario preserves saved evidence and the dirty note and copies a quotation; it does not execute Copy citation, Save note or Save quotation.",
+    "No new manual NVDA, physical hearing or Braille claim."
+  ]
+}

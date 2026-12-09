@@ -1,0 +1,112 @@
+{
+  "schema": "res07-exact-push-independent-review/1",
+  "verdict": "APPROVE",
+  "reviewed_utc": "2026-12-04T23:02:52.990797+00:00",
+  "base_commit": "bcf24e310c96042f811f187e95e07ad8c6271151",
+  "source_files": {
+    ".github/workflows/res07-native-diarization.yml": {
+      "bytes": 14020,
+      "sha256": "2b76bb2cd5f00b067edebcaa9b16b5ccc6546182a3e2053b6fd4dfac6316bebf",
+      "git_blob": "e07fd17cdb66f88b4c97cfac70d0ebaee5e10cc4"
+    },
+    "carr-library/scripts/qualification/res07/native_diarization_probe.py": {
+      "bytes": 36907,
+      "sha256": "cc4d372d4d56092174d7c7f032425fc4885c76406dab3143d1cd6c0de071327b",
+      "git_blob": "41eaaa2a04f9faf28048a09db4a4c08a9846c085"
+    },
+    "carr-library/scripts/qualification/res07/fourth_speaker_diagnostic.py": {
+      "bytes": 10799,
+      "sha256": "8bf0264d26fbe1578c75b2b223d4fac6413233cdeea57857cd647a61675eaf87",
+      "git_blob": "82a4d6a22be1b871112de66242be35c644522bb9"
+    },
+    "carr-library/scripts/qualification/res07/test_fourth_speaker_diagnostic.py": {
+      "bytes": 11384,
+      "sha256": "6d9a4efffa6f0166b38598421b3c18315434e805e11b043d0a3fb1c1049ebe7e",
+      "git_blob": "0a900e62451112e94b3e16d2f24b93d5a962bb3e"
+    },
+    "carr-library/scripts/qualification/res07/FOURTH_SPEAKER_DIAGNOSTIC.md": {
+      "bytes": 9427,
+      "sha256": "c3f42082afe9afd2cd36a8b52539fdcf02fa26eb15b20acd0efef9cf7105dfad",
+      "git_blob": "45e0fe8b459647faf4c23e2a7b7f3eabab60f49c"
+    }
+  },
+  "evidence_files_read": [
+    {
+      "file": "README_UK.md",
+      "bytes": 4896,
+      "sha256": "fb08d44ae5e854e3eaf3137e334e634abc2932bb235be19488f0d4fd7073dc45"
+    },
+    {
+      "file": "fixed-interrupt-review.json",
+      "bytes": 1805,
+      "sha256": "c2b26422061d980a4dc2dbbb2315ca1515b119ed233bbac9d9eba4c1e2f6db7f"
+    },
+    {
+      "file": "independent-core-review.json",
+      "bytes": 3499,
+      "sha256": "9e73fba63fe5f469fd25a36f6c0286f80d4c5b6b864b22f1e3c7889e1ea77e90"
+    },
+    {
+      "file": "initial-interrupt-failure.json",
+      "bytes": 762,
+      "sha256": "21028a22ecf007434502be3a47e42b22bfac91388d48988bdf9837501f94decd"
+    },
+    {
+      "file": "source-identities.json",
+      "bytes": 1946,
+      "sha256": "fde8765ce4c323281fcafe401e7b4adc266d9e160864929f5833bafc62d7645b"
+    },
+    {
+      "file": "source-qualification.json",
+      "bytes": 3111,
+      "sha256": "2efe893ab26564e556b03d89c277e42d3a23dfc25ce20c2aa7cd3bc39a4fecf7"
+    },
+    {
+      "file": "synthetic39.log.gz",
+      "bytes": 1368,
+      "sha256": "a76060deea3a78648ea9016090b057c7755a31eb69ada7e643b7d39d110bc8f7"
+    },
+    {
+      "file": "trigger-validation.json",
+      "bytes": 7540,
+      "sha256": "4f07123ada07af56ff4490414f91d22a1c666654e89b07363d12ae4ae24dae85"
+    }
+  ],
+  "review_scope": "Read-only exact-push workflow delta, five source/doc identities and actual existing synthetic log readback; no test reruns, native inference, models, builds, remote writes or source edits by reviewer.",
+  "workflow_delta": {
+    "exact_branch": "res07/fourth-speaker-diagnostic-20261204",
+    "exact_ref": "refs/heads/res07/fourth-speaker-diagnostic-20261204",
+    "current_sha256": "2b76bb2cd5f00b067edebcaa9b16b5ccc6546182a3e2053b6fd4dfac6316bebf",
+    "reversed_sha256": "dae69035585ba52c87597c9745582c8f9e67d4f49fdc5d81a4f78f2741dfc72a",
+    "reversal_matches_previous_independent_review": true,
+    "one_exact_push_matrix_entry": true,
+    "old_matrix_suffix_permissions_timeouts_and_runner_unchanged": true,
+    "other_eleven_author_static_scenarios_unchanged": true
+  },
+  "source_review": {
+    "core_probe_wrapper_and_tests_equal_previous_approved_bytes": true,
+    "production_runtime_bootstrap_packaging_unchanged": true,
+    "git_diff_check_exit": 0,
+    "no_trailing_whitespace_in_commit_text": true
+  },
+  "synthetic_result_readback": {
+    "cases": 39,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "returncode": 0,
+    "unittest_seconds": 1.736,
+    "recorded_process_elapsed_seconds": 2.055869083000289,
+    "actual_log_sha256": "19c078a9a809508225f824f5cf92fb38bd179742576cb822df6b40939d582f99",
+    "compressed_log_hash_and_lossless_bytes_verified": true,
+    "scope": "Existing author-run synthetic modules; independently inspected, not re-executed."
+  },
+  "publication_scope": "Publish the approved exact branch via push only for this one four-invocation acceptance. Existing pull_request trigger to resonance/cloud-handoff and manual dispatch remain available and would be additional executions; no deduplication between push SHA and PR merge SHA is claimed.",
+  "not_run": [
+    "native model execution",
+    "model download",
+    "Windows/PowerShell execution",
+    "real firewall creation",
+    "quality acceptance"
+  ]
+}

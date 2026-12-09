@@ -1,0 +1,34 @@
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0
+rootdir: C:\Users\RUNNER~1\AppData\Local\Temp\carr-installed-sync-sta9c122
+configfile: pytest.ini
+collected 398 items / 15 deselected / 383 selected
+
+tests\sync\test_archive.py .........................                     [  6%]
+tests\sync\test_cli.py .....                                             [  7%]
+tests\sync\test_complete_state.py ..                                     [  8%]
+tests\sync\test_crypto.py .............................................. [ 20%]
+..........                                                               [ 22%]
+tests\sync\test_res12_crypto_ownership.py .......                        [ 24%]
+tests\sync\test_res12_pending_transfer.py .................              [ 29%]
+tests\sync\test_res12_portable_archive.py ......................         [ 34%]
+tests\sync\test_res12_portable_component_graph.py ...................... [ 40%]
+............                                                             [ 43%]
+tests\sync\test_res12_portable_pending_binding.py ...........            [ 46%]
+tests\sync\test_res12_portable_restore_copy.py .........                 [ 49%]
+tests\sync\test_res12_portable_tree_admission.py ....................... [ 55%]
+............                                                             [ 58%]
+tests\sync\test_res12_portable_zip_boundary.py ......................... [ 64%]
+..........                                                               [ 67%]
+tests\sync\test_res12_protected_archive.py .........                     [ 69%]
+tests\sync\test_res12_vault_manifest.py ...........................      [ 76%]
+tests\sync\test_res12_vault_native_recovery.py .......                   [ 78%]
+tests\sync\test_service.py ..................                            [ 83%]
+tests\sync\test_service_commit_boundaries.py ...............             [ 87%]
+tests\sync\test_vault.py ............................................... [ 99%]
+..                                                                       [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-installed-sync-sta9c122\results.xml -
+=============== 383 passed, 15 deselected in 135.60s (0:02:15) ================
+{"status": "PASS", "installed_module": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\sync\\service.py", "tests": 383, "failed_or_skipped": 0, "platform_selection": {"collected": 398, "deselected": ["tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup", "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]", "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]", "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]", "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]", "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]", "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]", "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]", "tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected", "tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang", "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]", "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]", "tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed", "tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation", "tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker"], "platform": "win32", "policy_sha256": "611c5cb8aea70a4e3e06c386053ab3d8555b33fe3d4e0722bd3bcadd545c6c3c", "posix_cases": ["tests/sync/test_crypto.py::test_private_stage_permissions_and_cancelled_parent_move_cleanup", "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-decrypt]", "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[False-encrypt]", "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-decrypt]", "tests/sync/test_res12_crypto_ownership.py::test_observed_foreign_stage_is_preserved[True-encrypt]", "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[directory]", "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[fifo]", "tests/sync/test_res12_crypto_ownership.py::test_replaced_source_rejects_and_closes_before_stream[regular]", "tests/sync/test_res12_portable_archive.py::test_archive_replacement_during_unpack_rejected", "tests/sync/test_res12_portable_archive.py::test_fifo_replacement_between_admission_and_open_does_not_hang", "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[hash]", "tests/sync/test_res12_portable_archive.py::test_path_replacement_during_read_rejected[metadata]", "tests/sync/test_res12_portable_archive.py::test_replaced_output_is_not_accepted_or_removed", "tests/sync/test_res12_portable_archive.py::test_replaced_output_not_removed_on_cancellation", "tests/sync/test_res12_vault_native_recovery.py::test_source_replaced_by_fifo_does_not_block_worker"], "selected": 383, "status": "PASS", "unexpected_skips": []}, "nvda": "NOT_RUN"}

@@ -1,0 +1,50 @@
+{
+  "schema": "resonance-comtypes-root-edges-proof/1",
+  "base": "345d30a83a2dee8173f5faf555317ed4c284c5f9",
+  "donor": "cd818fc125aca5c6d8e8536133d4985832158a91",
+  "scope": "two existing COM component root edges only; no dependency install/build or runtime change",
+  "profiles": [
+    {
+      "profile": "windows",
+      "components": 18,
+      "root_ref": "universal-research-library-runtime-1@0.2.0.dev3",
+      "added_edge": "comtypes@1.5.0",
+      "only_semantic_change_is_root_edge": true,
+      "all_component_objects_unchanged": true,
+      "all_other_dependency_edges_unchanged": true,
+      "source_before_sha256": "fa915d7fc5929818c612c6d4aa6dba5e17cdf8370bad72cf6e8e8b5e630c700d",
+      "source_after_sha256": "aef8b0445062f7e20812da0f2ab89bc232583c1b0f510b931cb138d8491e8717",
+      "components_canonical_sha256": "ac4cf6c52d066635f6b5995ec58548548f0352ddfb2144b951637a574ab6be0b",
+      "unchanged_lock_and_roots": {
+        "carr-library/packaging/windows-cp311.lock": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c",
+        "carr-library/packaging/windows-roots.in": "05ac9d702fae6ee1e3e1b2eee495418708648ba3fce81edd56ff82883762a8b3"
+      },
+      "py3langid_complete_object_and_numpy_edge_preserved": false,
+      "builder_load_and_validate": "PASS"
+    },
+    {
+      "profile": "windows-semantic",
+      "components": 55,
+      "root_ref": "universal-research-library-runtime-1@0.2.0.dev3",
+      "added_edge": "comtypes@1.5.0",
+      "only_semantic_change_is_root_edge": true,
+      "all_component_objects_unchanged": true,
+      "all_other_dependency_edges_unchanged": true,
+      "source_before_sha256": "2fd201333adf0e6bb01a2f0b3e387ad99c555c66ea030b0c3833b84af2d5435a",
+      "source_after_sha256": "9c80e1281d39ce1936c7b759aaf6a32676faa99f911556a5bd34c21866322bcd",
+      "components_canonical_sha256": "160e5d27354fbdd55cd55c1fc9597ceca135b30e72f5470a46fd6e9b58a56d83",
+      "unchanged_lock_and_roots": {
+        "carr-library/packaging/windows-semantic-cp311.lock": "85d04bb4ae6ffbb7f34e2fc0ae9c96467a11ed78a07c9a2cd9a9797903e680d7",
+        "carr-library/packaging/windows-semantic-roots.in": "8540b10018fe2f43ba24301d8f0b57288883e8b7bda923d501dd074bda283b6a"
+      },
+      "py3langid_complete_object_and_numpy_edge_preserved": true,
+      "builder_load_and_validate": "PASS"
+    }
+  ],
+  "changed_paths": [
+    "carr-library/packaging/windows-sbom.cdx.json",
+    "carr-library/packaging/windows-semantic-sbom.cdx.json"
+  ],
+  "validator_source_sha256": "a5fc6faabdd2a743ac9f3c22c242459a2d7096991dfcc6660ee754e5dd0deb70",
+  "whole_older_semantic_donor_not_copied": true
+}

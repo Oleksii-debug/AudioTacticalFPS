@@ -1,0 +1,97 @@
+{
+  "schema": 1,
+  "kind": "independent-modal-job-intrinsic-state-review",
+  "base_source": "70df7d6c9edb4c9cdcc6e23a972ae0c94c87af03",
+  "verdict": "ACCEPT_FOR_NATIVE_AND_REQUIRED_SOURCE_QUALIFICATION",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/ui/job_control_state.py",
+      "before": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+      "after": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_job_control_state.py",
+      "before": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+      "after": "12ec76c69317c97279f9b3593f7848ad7ead5f09"
+    }
+  ],
+  "original_native_failure_review": "5462af0fb68755e62178b977cfa2ab8906cd3446",
+  "independent_inverse": {
+    "runtime_exact_inverse": true,
+    "original_tests_exact_preserved": true,
+    "old_expected_cases": 259,
+    "new_expected_cases": 271,
+    "test_inverse_note": "After reverting the parent-aware Control, all previous259-case source is byte-identical except terminal separator newlines before the appended12-case function."
+  },
+  "primary_sources": [
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "include/wx/window.h",
+      "blob": "d7283458b1dd06356e629793aae0e362658c9938",
+      "meaning": "IsEnabled includes ancestor state; IsThisEnabled reads the intrinsic flag."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "src/common/wincmn.cpp",
+      "blob": "203bf70629fe1fa8bfb259fce10ae2d1d008af67",
+      "meaning": "1178–1180 implement inheritance.1203–1211 explicitly document modal top-level disable without changing child own flags. Enable changes m_isEnabled."
+    },
+    {
+      "repository": "wxWidgets/wxWidgets",
+      "ref": "v3.2.8",
+      "path": "interface/wx/window.h",
+      "blob": "2552fae5b28163d30191fcf5cc093e0118278835",
+      "meaning": "Public Doxygen interface declares IsThisEnabled at3946 with intrinsic-state meaning."
+    },
+    {
+      "repository": "wxWidgets/Phoenix",
+      "ref": "wxPython-4.2.4",
+      "path": "etg/window.py",
+      "blob": "8fb0b95599aa9fbdc815c285583967a4c396a398",
+      "meaning": "Imports Doxygen wxWindow through parseDoxyXML. No IsThisEnabled-specific ignore or replacement exists in this generator."
+    }
+  ],
+  "source_causality": [
+    "DesktopFrame0fd5270ec7e7aa55446dc0f2208ee3d2e88fa5ed run_job snapshots controls before lock, while a Search Center modal dialog has disabled the owner's ancestor.",
+    "The old snapshot stores inherited IsEnabled=False even for controls whose own flag is true. Lock then explicitly disables book/choice, and restore writes the captured false back as an intrinsic false.",
+    "WorkspaceFrame454e1986500ad9e886a22111f46613a55169e3fa creates the notebook under the host and evidence panel under that notebook. Disabling book prevents its still-enabled note descendant from receiving focus after the modal owner becomes enabled.",
+    "Actual70df both-locale event93/94 proves root-PANE focus/title after plain Escape, after11 successful speech observations and correct native gestures/clipboard. This source mechanism explains a persistent disabled editor without speculative timing changes."
+  ],
+  "accepted_changes": [
+    "Capture only intrinsic control flags with IsThisEnabled; all menu state, job locking, native identity comparison, stale/rebuilt control exclusion and error handling remain byte-identical.",
+    "The parent-aware test control now models the real wx own/effective distinction; its old behavior is unchanged when parent is absent.",
+    "All259 previous parameterized cases and assertions are preserved.12 additional real-AST run_job cases cover four own-state masks across success, worker failure and submission failure while the ancestor remains disabled, then re-enable it and check the note descendant's effective state.",
+    "Explicitly disabled controls remain disabled. The patch does not force-enable the editor, modify modal timing, weaken the final focus predicate, or alter source/evidence data."
+  ],
+  "bounded_adjacent_fixture_review": [
+    {
+      "path": "tests/ui/test_res13_job_status_locale.py",
+      "blob": "41dff8c88ada66b090ad98fec970258e5c61a483",
+      "finding": "Imports shared frame/setup from updated job-control fixture."
+    },
+    {
+      "path": "tests/ui/test_desktop_handlers.py",
+      "blob": "93fc313db7e248233d799e661adb4426f7bfd503",
+      "finding": "Exact run_job controls are unrestricted Mock objects; new getter remains callable as old getter."
+    },
+    {
+      "path": "tests/ui/test_operation_progress.py",
+      "blob": "c9209258424c446077748e987bb5fbb38ea8e587",
+      "finding": "Presentation Control does not reach JobControlState."
+    },
+    {
+      "path": "tests/ui/test_shared_progress.py",
+      "blob": "42de23fb0c4d5b852574018b42bf54438817408d",
+      "finding": "No desktop run_job snapshot path."
+    }
+  ],
+  "execution": {
+    "new_expected_source_cases": 271,
+    "local_python": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "corrected_windows_native": "NOT_RUN",
+    "limits": "Source review only; full required qualification and exact final consumer build remain necessary."
+  },
+  "mutation_by_reviewer": "Read-only source review and this evidence blob; no product source/ref/run changes."
+}

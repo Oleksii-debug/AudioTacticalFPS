@@ -1,0 +1,87 @@
+{
+  "schema": "conversion-remote-windows-source-receipt/1",
+  "recorded_utc": "2026-12-04T22:22:16.656451+00:00",
+  "observed_terminal_utc": "2026-12-04 22:21:41 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run_id": 47428773405,
+  "job_id": 145376200574,
+  "event": "push",
+  "head_sha": "d569ac8a6ba47cf03f099399750a0ebdb7981699",
+  "job_name": "Windows reading-text publication and actual worker handoff",
+  "job_conclusion": "success",
+  "suite_count": 3,
+  "passed_cases": 50,
+  "failed": 0,
+  "skipped": 0,
+  "suites": [
+    {
+      "status": "PASS",
+      "suite": "tests/conversion/test_publication_text_identity.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.17
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/conversion/test_conversion.py",
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 13.17
+    },
+    {
+      "status": "PASS",
+      "suite": "tests/conversion/test_reading_handoff.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 10.83
+    }
+  ],
+  "verbatim_harness_summary_lines": [
+    "2026-12-04T22:19:12.4837701Z Required suites complete: 3; passed=3; failed=0"
+  ],
+  "source_attestation": {
+    "schema": "res10-reading-publication-source/1",
+    "commit": "d569ac8a6ba47cf03f099399750a0ebdb7981699",
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.20348-SP0",
+    "modules": {
+      "carr_library.conversion.service": {
+        "path": "src/carr_library/conversion/service.py",
+        "sha256": "64fd22a628511991782d67e1c6048d595f9f4963f4f9b06834dadcbf1a67a0af"
+      },
+      "carr_library.ingest.worker": {
+        "path": "src/carr_library/ingest/worker.py",
+        "sha256": "497cdaef3f00ec11c488e97a9c2c92a864abf28fb1d5f1fd651612ec02a397fa"
+      },
+      "carr_library.audio.jobs": {
+        "path": "src/carr_library/audio/jobs.py",
+        "sha256": "6c4a4401912a018507c2ca15e5e785bd0cdf5e7fe12a1590f21a623d1e412e41"
+      }
+    },
+    "pytest": "9.0.2",
+    "installed_package": "NOT_RUN",
+    "final_installer": "NOT_RUN",
+    "manual_nvda": "NOT_RUN"
+  },
+  "scope": "Actual remote Windows source test execution on the conversion branch d569ac8a. This is not a new execution on canonical38; installed package/final installer/manual NVDA explicitly NOT_RUN in the original job attestation. Companion Linux source job passed 29 suites/824 cases separately.",
+  "artifact": {
+    "id": 15896316228,
+    "name": "res10-reading-publication-d569ac8a6ba47cf03f099399750a0ebdb7981699-1",
+    "bytes": 4822,
+    "reported_sha256": "c9f830bb828babc7b4a41471f29a1b329438467e4031a3fb574db78f00f23d19",
+    "provenance": "Observed upload log; artifact not independently downloaded by this reviewer."
+  },
+  "log_format": "Decoded GitHub workflow job log returned by the connector, saved as UTF-8 bytes. Not the raw HTTP/zip payload.",
+  "decoded_log_bytes": 50474,
+  "decoded_log_sha256": "58405a3286c8473a73d07a875bfadf136d8550713c522833d50df182c6d91e24",
+  "compressed_log": "conversion-windows-run-47428773405.decoded.log.gz",
+  "compressed_bytes": 11232,
+  "compressed_sha256": "734cd12556231939452c2191a253fe10db7024efff4e9437937bf935535c7f8b",
+  "lossless_round_trip_verified": true
+}

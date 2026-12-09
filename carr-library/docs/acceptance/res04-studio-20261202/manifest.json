@@ -1,0 +1,627 @@
+{
+  "schema": 1,
+  "scope": "RES-04 source qualification; not final platform acceptance",
+  "base_commit": "0260e38bb72e0ef4990559845e60bd711671ed50",
+  "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/901",
+  "local_composed_source": {
+    "published_source": "762852732186a699689c64f65c2d61e86148599e",
+    "repository_tree": "e98b9cb4967954e28aa250b6fb2b2b13c5079c1c",
+    "source_tree": "9d198f44b5b269e88152d9499c04ba5de065a731",
+    "local_head": "fa8cab63816bb5c78b2ae932f44394c7f6745678",
+    "command": "CARR_FFMPEG=/usr/bin/ffmpeg PYTHONPATH=src:. PYTHONDONTWRITEBYTECODE=1 python -m pytest -q tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_clips.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py --junitxml=integrated-source.xml",
+    "tests": 121,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "time_seconds": 170.003,
+    "xml_sha256": "98a6a8e005fe71958ac8a53cf68364318733a7d188d00194daa1b2f3291bda6a",
+    "environment": {
+      "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "dependencies": {
+        "pytest": "9.0.2",
+        "pypdf": "7.1.1",
+        "pypdfium2": "5.13.0",
+        "python-docx": "1.2.0",
+        "platformdirs": "4.10.0",
+        "filelock": "3.29.0",
+        "Pillow": "13.0.0",
+        "defusedxml": "0.7.1",
+        "bibtexparser": "2.1.0",
+        "pylatexenc": "2.11",
+        "quickjs-ng": "0.18.0.2"
+      },
+      "ffmpeg_sha256": "e8a8d46f5225f3062cec7c07fb145d58ae73c603cb740dcd5bad34bfb54e455a"
+    }
+  },
+  "windows_initial": {
+    "run_id": 46774720742,
+    "job_id": 143097100464,
+    "source_commit": "762852732186a699689c64f65c2d61e86148599e",
+    "conclusion": "FAIL",
+    "failed_step": "native effects smoke: installed-package assertion was incompatible with source-only workflow",
+    "strict_suites": [
+      {
+        "path": "tests/audio/test_res03_clip_scope.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.8
+      },
+      {
+        "path": "tests/audio/test_studio_clip_output_settings.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.56
+      },
+      {
+        "path": "tests/audio/test_recording_native_input.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.16
+      },
+      {
+        "path": "tests/ui/test_audio_clips.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.78
+      },
+      {
+        "path": "tests/audio/test_clips.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.42
+      },
+      {
+        "path": "tests/ui/test_res04_managed_controller_roundtrip.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.67
+      },
+      {
+        "path": "tests/audio/test_res04_limiter_file_native.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.91
+      },
+      {
+        "path": "tests/audio/test_res04_master_blend.py",
+        "passed": 224,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 18.53
+      },
+      {
+        "path": "tests/audio/test_res04_denoise_alignment.py",
+        "passed": 219,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 39.88
+      },
+      {
+        "path": "tests/audio/test_res04_master_delayed_blend.py",
+        "passed": 252,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 43.81
+      },
+      {
+        "path": "tests/audio/test_res04_short_voice_resample.py",
+        "passed": 172,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 27.17
+      },
+      {
+        "path": "tests/audio/test_master_cache_loudness.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.91
+      },
+      {
+        "path": "tests/audio/test_res04_dsp_cache_convergence.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 8.22
+      },
+      {
+        "path": "tests/audio/test_res04_scene_native.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 6.97
+      }
+    ],
+    "strict_total_passed": 1007,
+    "strict_total_failed": 0,
+    "strict_total_skipped": 0,
+    "native_clips": "PASS",
+    "native_effects": "FAIL",
+    "artifact_id": 15553123177,
+    "artifact_sha256": "7838a5f806a73cc765f839ec068c3bb3c938d08da2fbe7e0417b852d93481b87",
+    "environment": {
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "platform": "Windows-10-10.0.20348-SP0",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    "retained_files": {
+      "windows-initial/native-clips.txt": {
+        "bytes": 2256,
+        "sha256": "85d53354b3965a9c71d5c214895a29061b413a8a13cd42bd2e6127cf643b7155"
+      },
+      "windows-initial/native-environment.json": {
+        "bytes": 182,
+        "sha256": "b092214fbff145b5437755c6fe6a564d6d4dd9b09e9e38756d9737170bdd65c3"
+      },
+      "windows-initial/strict-studio.txt": {
+        "bytes": 21814,
+        "sha256": "631d88ac277a50499667edd238d5459fe90b0f030abcc8967e1df8f2e9b3f922"
+      },
+      "windows-initial/selected-ffmpeg.txt": {
+        "bytes": 128,
+        "sha256": "5cbd74701a35a17841c8603e3ca6b8c6fdb97a323e4da5bb8fd35d88ab483e1c"
+      },
+      "windows-initial/tested-commit.txt": {
+        "bytes": 42,
+        "sha256": "f66ccbeb8c406afe295ecb1c746df51adce54624b1711202b841797755db1b84"
+      },
+      "windows-initial/strict-dsp.txt": {
+        "bytes": 118953,
+        "sha256": "59f3cd5860bdf90cc3d6f279106667e979da618c5fa1281618bf95c94b482806"
+      }
+    }
+  },
+  "not_run": [
+    "physical microphone and playback devices",
+    "manual NVDA and Braille",
+    "listening acceptance",
+    "real-voice full episode",
+    "final installed package",
+    "signed delivery and rollback"
+  ],
+  "local_interrupted_redundant_sweep": {
+    "status": "INTERRUPTED",
+    "exit_code": 130,
+    "planned_tests": 873,
+    "observed_pass_markers": 219,
+    "final_junit_emitted": false,
+    "reason": "Stopped after the corresponding pinned Windows DSP suites completed successfully; not an aggregate PASS and not added to any total."
+  },
+  "windows_origin_fix_attempt": {
+    "status": "FAIL",
+    "source_commit": "ed95da4618ca9ac4d882252071b35a74f99b88ba",
+    "repository_tree": "b48a6355e615f543162ae6ee4effbd0b8537094e",
+    "local_equivalent_commit": "5dae736958e20b04f45d3784ae8658c757dbfde9",
+    "source_tree": "9d198f44b5b269e88152d9499c04ba5de065a731",
+    "changes": "Explicit source mode in native effects probe; installed default preserved. Eight provenance/CLI regressions; no production-source changes.",
+    "run_id": 46775810129,
+    "job_id": 143100848621,
+    "conclusion": "FAIL",
+    "failed_step": "native effects smoke: valid reader namespace package had no __file__",
+    "artifact_id": 15554136918,
+    "artifact_sha256": "d5df0e56479d46b5631c125cb869fb391e2ada869849ea9327097328a44c1b1c",
+    "strict_suites": [
+      {
+        "path": "tests/packaging/test_native_effects_probe_origin.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.55
+      },
+      {
+        "path": "tests/audio/test_res03_clip_scope.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.72
+      },
+      {
+        "path": "tests/audio/test_studio_clip_output_settings.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.01
+      },
+      {
+        "path": "tests/audio/test_recording_native_input.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.69
+      },
+      {
+        "path": "tests/audio/test_clips.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.66
+      },
+      {
+        "path": "tests/ui/test_audio_clips.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.0
+      },
+      {
+        "path": "tests/ui/test_res04_managed_controller_roundtrip.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.75
+      },
+      {
+        "path": "tests/audio/test_res04_limiter_file_native.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.99
+      },
+      {
+        "path": "tests/audio/test_res04_master_blend.py",
+        "passed": 224,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 20.89
+      },
+      {
+        "path": "tests/audio/test_res04_denoise_alignment.py",
+        "passed": 219,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 44.0
+      },
+      {
+        "path": "tests/audio/test_res04_master_delayed_blend.py",
+        "passed": 252,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 46.83
+      },
+      {
+        "path": "tests/audio/test_res04_short_voice_resample.py",
+        "passed": 172,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 28.64
+      },
+      {
+        "path": "tests/audio/test_master_cache_loudness.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.16
+      },
+      {
+        "path": "tests/audio/test_res04_dsp_cache_convergence.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 9.27
+      },
+      {
+        "path": "tests/audio/test_res04_scene_native.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 7.59
+      }
+    ],
+    "strict_total_passed": 1015,
+    "strict_total_failed": 0,
+    "strict_total_skipped": 0,
+    "native_clips": "PASS",
+    "native_effects": "FAIL",
+    "retained_files": {
+      "windows-origin-attempt/native-clips.txt": {
+        "bytes": 2256,
+        "sha256": "85d53354b3965a9c71d5c214895a29061b413a8a13cd42bd2e6127cf643b7155"
+      },
+      "windows-origin-attempt/strict-studio.txt": {
+        "bytes": 24196,
+        "sha256": "c8bf30c41268779054129e97129c22738c666d19b787ef357b42e1398753db0f"
+      },
+      "windows-origin-attempt/tested-commit.txt": {
+        "bytes": 42,
+        "sha256": "14bc69ea007429250c44f82b680c54fd716e5b2bed9f3c519cb87a0e8d77780e"
+      },
+      "windows-origin-attempt/strict-dsp.txt": {
+        "bytes": 118960,
+        "sha256": "f985f2af5ba20e6c0842f7aae91f0873699aece26c05d0d76d760afc8a288af6"
+      },
+      "windows-origin-attempt/native-effects.txt": {
+        "bytes": 160,
+        "sha256": "7fcefbab119072a66071e62fd4d0f6b975210cc3303cc4bc5bc25d1d900599f3"
+      }
+    }
+  },
+  "windows_corrected": {
+    "status": "PASS",
+    "source_commit": "3735aeb2824ce643f19a8db9ed1c59a7ad8f13c2",
+    "repository_tree": "af98a2faceec3a5c5a324b1c381de37d2886ce3d",
+    "local_equivalent_commit": "c04f1acdbdaf42dc620df385da6d038775de79c8",
+    "source_tree": "9d198f44b5b269e88152d9499c04ba5de065a731",
+    "run_id": 46776861654,
+    "local_origin_regression": {
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "independent_review": "APPROVE"
+    },
+    "conclusion": "success",
+    "job_id": 143104503358,
+    "strict_suites": [
+      {
+        "path": "tests/packaging/test_native_effects_probe_origin.py",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.34
+      },
+      {
+        "path": "tests/audio/test_res03_clip_scope.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.86
+      },
+      {
+        "path": "tests/audio/test_studio_clip_output_settings.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.66
+      },
+      {
+        "path": "tests/audio/test_recording_native_input.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.09
+      },
+      {
+        "path": "tests/audio/test_clips.py",
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.14
+      },
+      {
+        "path": "tests/ui/test_audio_clips.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.41
+      },
+      {
+        "path": "tests/ui/test_res04_managed_controller_roundtrip.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.02
+      },
+      {
+        "path": "tests/audio/test_res04_limiter_file_native.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.17
+      },
+      {
+        "path": "tests/audio/test_res04_master_blend.py",
+        "passed": 224,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 22.34
+      },
+      {
+        "path": "tests/audio/test_res04_denoise_alignment.py",
+        "passed": 219,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 49.89
+      },
+      {
+        "path": "tests/audio/test_res04_master_delayed_blend.py",
+        "passed": 252,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 49.58
+      },
+      {
+        "path": "tests/audio/test_res04_short_voice_resample.py",
+        "passed": 172,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 29.95
+      },
+      {
+        "path": "tests/audio/test_master_cache_loudness.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.8
+      },
+      {
+        "path": "tests/audio/test_res04_dsp_cache_convergence.py",
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 10.75
+      },
+      {
+        "path": "tests/audio/test_res04_scene_native.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 9.44
+      }
+    ],
+    "strict_total_passed": 1034,
+    "strict_total_failed": 0,
+    "strict_total_skipped": 0,
+    "studio_origin_cases": 145,
+    "dsp_cache_cases": 889,
+    "native_clips": {
+      "status": "PASS",
+      "checks": [
+        "edit: named controls in shown owned modal",
+        "invalid duration retains owned modal",
+        "numeric field retains native focus on the next event turn",
+        "native edit",
+        "move: named controls in shown owned modal",
+        "native move",
+        "duration: named controls in shown owned modal",
+        "native duration",
+        "remove: named controls in shown owned modal",
+        "native remove",
+        "preview: named controls in shown owned modal",
+        "native preview",
+        "copy: named controls in shown owned modal",
+        "native copy",
+        "cut: named controls in shown owned modal",
+        "native cut",
+        "paste: named controls in shown owned modal",
+        "native paste",
+        "split: named controls in shown owned modal",
+        "native split",
+        "join: named controls in shown owned modal",
+        "native join",
+        "consolidate: named controls in shown owned modal",
+        "native consolidate",
+        "crossfade: named controls in shown owned modal",
+        "invalid crossfade duration retains owned modal",
+        "native crossfade",
+        "cancel: named controls in shown owned modal",
+        "native cancel"
+      ],
+      "actual_pcm_processing": "SEPARATE_STRICT_SUITE",
+      "native_file_picker": "NOT_RUN",
+      "manual_nvda": "NOT_RUN",
+      "playback_device_acceptance": "NOT_RUN"
+    },
+    "native_effects": {
+      "cancellation": "PASS",
+      "checks": 152,
+      "implementation": "source",
+      "master_chain": "PASS",
+      "master_mix": "PASS",
+      "native_controls": "PASS",
+      "nvda": "NOT_RUN",
+      "preset_file_roundtrip": "PASS",
+      "preset_native_picker": "NOT_RUN",
+      "role_chain": "PASS",
+      "signal_rendering": "NOT_RUN",
+      "status": "PASS",
+      "typed_parameters": "PASS",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    "artifact_id": 15555655583,
+    "artifact_sha256": "d3b704587d1a269eda23ad858c3d17bed11db276c41709e14bc67ff410a77210",
+    "environment": {
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "platform": "Windows-10-10.0.20348-SP0",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    "retained_files": {
+      "windows-passed/native-clips.txt": {
+        "bytes": 2256,
+        "sha256": "85d53354b3965a9c71d5c214895a29061b413a8a13cd42bd2e6127cf643b7155"
+      },
+      "windows-passed/native-environment.json": {
+        "bytes": 182,
+        "sha256": "b092214fbff145b5437755c6fe6a564d6d4dd9b09e9e38756d9737170bdd65c3"
+      },
+      "windows-passed/dependencies.json": {
+        "bytes": 1152,
+        "sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b"
+      },
+      "windows-passed/strict-studio.txt": {
+        "bytes": 27028,
+        "sha256": "210023381b1f1fff7c15fb13da867a77dc934cd4f853d84daa78f374fbf93264"
+      },
+      "windows-passed/selected-ffmpeg.txt": {
+        "bytes": 128,
+        "sha256": "5cbd74701a35a17841c8603e3ca6b8c6fdb97a323e4da5bb8fd35d88ab483e1c"
+      },
+      "windows-passed/ffmpeg-runtime.json": {
+        "bytes": 8718,
+        "sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661"
+      },
+      "windows-passed/ffmpeg-version.txt": {
+        "bytes": 2400,
+        "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+      },
+      "windows-passed/tested-commit.txt": {
+        "bytes": 42,
+        "sha256": "653b129bcc66af3df02736c84c8ae37876f458341b40e438a39127c2d9a17dd6"
+      },
+      "windows-passed/strict-dsp.txt": {
+        "bytes": 118955,
+        "sha256": "75888f72ecbd2cc127dbf30921e0675ce7068eab099c988f484b188c59cc9d64"
+      },
+      "windows-passed/native-effects.txt": {
+        "bytes": 7278,
+        "sha256": "cece2be8edb8f56b7e91ddf2e324c5cd2240a38e96ffc4045160f57c5106a8ae"
+      }
+    }
+  },
+  "isolated_mp3_composition": {
+    "source": "mp3-composition/composition-manifest.json",
+    "status": "one corrected native audio scenario PASS; initial mixed suite FAIL retained separately",
+    "merged_tree": "8bf44de6a667cfec2955ffdcf1bb02794e8a55ef",
+    "not_final_aggregate_qualification": true
+  }
+}

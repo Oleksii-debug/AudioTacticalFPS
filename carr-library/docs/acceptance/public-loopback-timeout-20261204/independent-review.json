@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS_SINGLE_AGGREGATE_TIMEOUT_CORRECTION",
+  "reviewed_at_utc": "2026-12-04 04:09:56 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_parent": "e56b7926ee5c88a72066a96650868f100a14afbd",
+  "workflow_path": ".github/workflows/carr-windows.yml",
+  "before_blob": "0c16abc2c154ff3a1f73a731473f240c6c6d4e4e",
+  "after_blob": "b795d33f8217f380c217741e82a24f8c4887ff27",
+  "patch_blob": "292f7a0e4beedae3ae8782e5f71f36803a4868c4",
+  "after_bytes": 154318,
+  "after_sha256": "d3c927f059f65287aa2ce90240382ff49b75cd573ea243d8901dd143034ba705",
+  "exact_delta": {
+    "step": "Require the actual local HTTP planning fixture within numeric loopback",
+    "field": "timeout-minutes",
+    "from": 3,
+    "to": 6,
+    "forward_byte_exact": true,
+    "inverse_byte_exact": true,
+    "all_other_workflow_bytes_unchanged": true
+  },
+  "original_failure": {
+    "run": 47261873483,
+    "job": 144803022824,
+    "original_log_blob": "25bdc78669857e96e09543c891554fdf9bdd114e",
+    "original_log_bytes": 1089935,
+    "original_log_sha256": "7fc35046169e4b5eaf5b1f3f3fb81557a09116a1421fb1e4f1a45b839b06a182",
+    "observation_blob": "2db7be172f8c9e5434910ea6c2aa85a39a656c22",
+    "failure": "Actions outer step timeout after3minutes",
+    "first_three_complete_modules": [
+      {
+        "path": "tests/loopback/test_local_planning.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 38.48
+      },
+      {
+        "path": "tests/loopback/test_translation_local_adapter.py",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 49.8
+      },
+      {
+        "path": "tests/loopback/test_translation_qwen_adapter.py",
+        "passed": 38,
+        "failed": 0,
+        "skipped": 0,
+        "seconds": 89.75
+      }
+    ],
+    "total_completed_cases": 115,
+    "elapsed_first_three_seconds": 178.03,
+    "fourth_module": "tests/packaging/test_local_model_setup.py",
+    "fourth_start": "2026-12-04T04:03:58.3967723Z",
+    "timeout": "2026-12-04T04:04:00.0175381Z",
+    "fourth_windows_verdict": "NOT_COMPLETED",
+    "actual_control_lines": [
+      "2026-12-04T04:00:59.9386503Z ##[group]Run & $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'\r",
+      "2026-12-04T04:00:59.9388757Z \u001b[36;1m& $env:CARR_PYTHON scripts/ci_check.py --allow-loopback tests/loopback/test_local_planning.py tests/loopback/test_translation_local_adapter.py tests/loopback/test_translation_qwen_adapter.py tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object 'ci-results/local-planning-loopback.txt'\u001b[0m\r",
+      "2026-12-04T04:01:00.3780342Z RUN: required suite: tests/loopback/test_local_planning.py\r",
+      "2026-12-04T04:01:38.9323610Z PASS: tests/loopback/test_local_planning.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=38.48\r",
+      "2026-12-04T04:01:38.9324436Z RUN: required suite: tests/loopback/test_translation_local_adapter.py\r",
+      "2026-12-04T04:02:28.6574909Z PASS: tests/loopback/test_translation_local_adapter.py: junit_passed=60, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=49.80\r",
+      "2026-12-04T04:02:28.6578132Z RUN: required suite: tests/loopback/test_translation_qwen_adapter.py\r",
+      "2026-12-04T04:03:58.3963047Z PASS: tests/loopback/test_translation_qwen_adapter.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=89.75\r",
+      "2026-12-04T04:03:58.3967723Z RUN: required suite: tests/packaging/test_local_model_setup.py\r"
+    ],
+    "actual_timeout_line": "2026-12-04T04:04:00.0175381Z ##[error]The action 'Require the actual local HTTP planning fixture within numeric loopback' has timed out after 3 minutes.\r"
+  },
+  "preserved": [
+    "All four complete test modules and their order.",
+    "Exact ci_check argv, numeric-loopback scope and strict adverse-outcome checks.",
+    "Existing per-file600-second guard and owned cleanup.",
+    "All other step/job budgets, source/installed checks, workflow jobs and retention.",
+    "Original failed run and incomplete fourth-module outcome."
+  ],
+  "interpretation": "The observed failure was the aggregate Actions step deadline, not an assertion failure in the three completed modules. Six minutes is a bounded orchestration correction; this review does not assert the new run will succeed.",
+  "execution": {
+    "tests": "NOT_RUN_BY_REVIEWER",
+    "model_runs": false,
+    "refs_changed": false,
+    "workflow_activated": false
+  }
+}

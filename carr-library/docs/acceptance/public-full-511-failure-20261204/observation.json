@@ -1,0 +1,562 @@
+{
+  "schema": "resonance.public-full-qualification-observation/1",
+  "overall_status": "FAILURE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+  "source_tree": "de8771627c4d1c23dbe04e2abe7e8ee42d6153b5",
+  "control_workflow": {
+    "path": ".github/workflows/carr-windows.yml",
+    "blob": "b795d33f8217f380c217741e82a24f8c4887ff27",
+    "sha256": "d3c927f059f65287aa2ce90240382ff49b75cd573ea243d8901dd143034ba705"
+  },
+  "run": {
+    "id": 47274848013,
+    "number": 1182,
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47274848013"
+  },
+  "first_failed_step": {
+    "job_id": 144846003600,
+    "number": 47,
+    "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+    "timestamp": "2026-12-04T06:35:43.8935810Z",
+    "command": "installed Python -I -B scripts/windows_document_conversion_smoke.py --expect-installed --report ci-results/full-bundle-document-reading.json",
+    "original_report": {
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 308, in main\n    result = run_native(expect_installed=args.expect_installed)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 274, in run_native\n    raise AssertionError('\\n'.join(errors))\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 129, in chooser\n    press(buttons[wx.ID_CANCEL if state['case'] == 0 else wx.ID_OK])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 99, in press\n    check('enabled native action: ' + button.GetLabel(), button.IsEnabled())\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 43, in check\n    print('PASS:', label, flush=True)\n  File \"D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\runtime\\Lib\\encodings\\cp1252.py\", line 19, in encode\n    return codecs.charmap_encode(input,self.errors,encoding_table)[0]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'charmap' codec can't encode characters in position 23-30: character maps to <undefined>\n\n",
+      "manual_nvda": "NOT_RUN"
+    }
+  },
+  "diagnosis": {
+    "kind": "diagnostic Unicode stdout encoding failure",
+    "script": {
+      "path": "carr-library/scripts/windows_document_conversion_smoke.py",
+      "blob": "cef0ecaa644eb5f573523eed970354896001df47",
+      "function": "run_native.check",
+      "line": 43,
+      "observed_source": "print('PASS:', label, flush=True) prints the actual native button label after checking its enabled state."
+    },
+    "trace": "chooser line129 -> press line99 -> check line43 -> bundled runtime Lib/encodings/cp1252.py line19 -> UnicodeEncodeError for characters23-30.",
+    "launcher_options": "The exact installed invocation uses -I -B without explicit -X utf8. The job declares PYTHONUTF8=1, but the actual isolated-process traceback selects cp1252.",
+    "inference": "The diagnostic fails while printing the Ukrainian button label; this does not show a failed application conversion. The current Ukrainian chooser action has not completed because the print exception occurs before the native event dispatch. Root owns the narrow correction; no product guard change or rerun was made by this observer."
+  },
+  "windows_integrated": {
+    "status": "FAILURE",
+    "job_id": 144846003600,
+    "steps_1_through_46": "SUCCESS",
+    "strict_groups": [
+      {
+        "scope": "worker and transcription source contracts",
+        "summary_timestamp": "2026-12-04T05:42:12.6250707Z",
+        "suites_expected": 19,
+        "suites_observed": 19,
+        "passed_cases": 771,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "shared publication, acquisition and packaging source contracts",
+        "summary_timestamp": "2026-12-04T05:48:58.5606188Z",
+        "suites_expected": 119,
+        "suites_observed": 119,
+        "passed_cases": 2865,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "numeric-loopback planning, local translation, Qwen and model-setup contracts",
+        "summary_timestamp": "2026-12-04T05:51:21.6737729Z",
+        "suites_expected": 4,
+        "suites_observed": 4,
+        "passed_cases": 150,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "semantic fallback and offline startup",
+        "summary_timestamp": "2026-12-04T05:51:46.8790068Z",
+        "suites_expected": 2,
+        "suites_observed": 2,
+        "passed_cases": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "OCR languages, borrowed native runtime and delivery contracts",
+        "summary_timestamp": "2026-12-04T05:54:34.3108806Z",
+        "suites_expected": 4,
+        "suites_observed": 4,
+        "passed_cases": 250,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "capture, clips and publication/recovery source workflows",
+        "summary_timestamp": "2026-12-04T06:01:02.6789898Z",
+        "suites_expected": 24,
+        "suites_observed": 24,
+        "passed_cases": 486,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "assistant policy checker contracts",
+        "summary_timestamp": "2026-12-04T06:02:58.6706708Z",
+        "suites_expected": 1,
+        "suites_observed": 1,
+        "passed_cases": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "required integrated source workflows",
+        "summary_timestamp": "2026-12-04T06:31:51.1121264Z",
+        "suites_expected": 271,
+        "suites_observed": 271,
+        "passed_cases": 7569,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "strict_module_executions": 444,
+    "strict_passed_cases": 12125,
+    "strict_failed": 0,
+    "strict_skipped": 0,
+    "assistant": {
+      "whole_modules": 129,
+      "passed_cases": 5711,
+      "failed": 0,
+      "skipped": 0,
+      "explicit_windows_platform_deselections": 55,
+      "all_records_status": "PASS"
+    },
+    "total_passed_test_executions": 17836,
+    "counts_note": "Execution counts, not globally unique test identities; some explicit scopes revisit modules.",
+    "bundle_boundary": {
+      "base_bundle_build": "PASS",
+      "complete_bundle_manifest_sealing": "PASS",
+      "offline_production_install": "PASS",
+      "actual_installed_python": "3.11.18",
+      "pip_check": "PASS",
+      "native_dependency_checks": "PASS",
+      "application_self_test": "PASS",
+      "local_audio_plan_no_output": "PASS",
+      "installed_ocr_catalogue_and_real_bundled_preparation": "PASS",
+      "model_CMD_decline_gate": "PASS_6_CHECKS",
+      "installed_desktop": "PASS_23_CHECKS",
+      "native_document_conversion": "FAIL_DIAGNOSTIC_UK_STDOUT_ENCODING",
+      "remaining_installed_semantic_exercises": "NOT_RUN",
+      "final_complete_bundle_reverification": "NOT_RUN",
+      "later_installed_source_contracts": "NOT_RUN",
+      "standard_installer_install_repair_uninstall_step_48": "SKIPPED"
+    },
+    "firewall_evidence_limit": "The workflow validates its ActiveStore block before installation and contains finally cleanup. The terminal original does not independently report final rule/profile readback; no new cleanup claim is inferred from job post-steps.",
+    "evidence_upload_step_49": "SUCCESS",
+    "selected_installed_native_reports": [
+      {
+        "timestamp": "2026-12-04T06:34:20.5959712Z",
+        "status": "PASS",
+        "checks": 7,
+        "report_keys": [
+          "status",
+          "platform",
+          "machine",
+          "python",
+          "windows_execution",
+          "native_gui",
+          "windows_nvda",
+          "checks",
+          "semantic",
+          "ocr",
+          "bundle_target"
+        ]
+      },
+      {
+        "timestamp": "2026-12-04T06:34:22.1176399Z",
+        "status": "PASS",
+        "checks": 9,
+        "report_keys": [
+          "status",
+          "checks",
+          "native_gui",
+          "windows_nvda"
+        ]
+      },
+      {
+        "timestamp": "2026-12-04T06:34:24.1207425Z",
+        "status": "PASS",
+        "checks": 9,
+        "report_keys": [
+          "status",
+          "checks",
+          "native_gui",
+          "windows_nvda"
+        ]
+      },
+      {
+        "timestamp": "2026-12-04T06:34:25.8828091Z",
+        "status": "PASS",
+        "report_keys": [
+          "status",
+          "installed_package",
+          "platform",
+          "catalogue_models",
+          "module_cli",
+          "real_bundled_model_preparation",
+          "nvda"
+        ],
+        "nvda": "NOT_RUN"
+      },
+      {
+        "timestamp": "2026-12-04T06:34:31.4598963Z",
+        "status": "PASS",
+        "checks": 6,
+        "report_keys": [
+          "status",
+          "checks",
+          "cases",
+          "local_model_helpers",
+          "local_translator_helpers",
+          "cpu_voice_helper",
+          "model_inference",
+          "nvda"
+        ],
+        "local_model_helpers": "DECLINE_CHECKED",
+        "model_inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      },
+      {
+        "timestamp": "2026-12-04T06:34:34.0958768Z",
+        "status": "PASS",
+        "checks": 23,
+        "report_keys": [
+          "status",
+          "source_commit",
+          "checks",
+          "nvda",
+          "native_file_picker",
+          "physical_devices",
+          "manifest_sha256",
+          "interpreter",
+          "window",
+          "ukrainian_voice_setup",
+          "local_model_commands",
+          "local_translator_commands",
+          "local_audio_setup",
+          "cpu_voice_setup",
+          "installed_modules",
+          "source_sha256"
+        ],
+        "source_commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+        "nvda": "NOT_RUN"
+      },
+      {
+        "timestamp": "2026-12-04T06:35:04.8390799Z",
+        "status": "PASS",
+        "checks": 51,
+        "report_keys": [
+          "status",
+          "checks",
+          "native_order",
+          "native_prepare",
+          "actual_ffmpeg_receipt_reuse",
+          "native_close_settlement",
+          "native_measured_pcm",
+          "voice_quality",
+          "nvda"
+        ],
+        "nvda": "NOT_RUN"
+      },
+      {
+        "timestamp": "2026-12-04T06:35:17.9614432Z",
+        "status": "PASS",
+        "checks": 12,
+        "report_keys": [
+          "status",
+          "checks",
+          "wx",
+          "native_events",
+          "durable_queue",
+          "cursor_fixture",
+          "audio_output",
+          "physical_audio",
+          "nvda"
+        ],
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN"
+      },
+      {
+        "timestamp": "2026-12-04T06:35:20.7089186Z",
+        "status": "PASS",
+        "checks": 12,
+        "report_keys": [
+          "status",
+          "checks",
+          "wx",
+          "native_events",
+          "saved_cursor",
+          "audio_output",
+          "physical_audio",
+          "nvda"
+        ],
+        "nvda": "NOT_RUN",
+        "physical_audio": "NOT_RUN"
+      },
+      {
+        "timestamp": "2026-12-04T06:35:25.4678990Z",
+        "status": "PASS",
+        "checks": 9,
+        "report_keys": [
+          "status",
+          "exact_fragments",
+          "checks",
+          "file_picker",
+          "manual_nvda"
+        ]
+      },
+      {
+        "timestamp": "2026-12-04T06:35:37.1886226Z",
+        "status": "PASS",
+        "checks": 29,
+        "report_keys": [
+          "status",
+          "checks",
+          "actual_pcm_processing",
+          "native_file_picker",
+          "manual_nvda",
+          "playback_device_acceptance"
+        ]
+      },
+      {
+        "timestamp": "2026-12-04T06:35:39.8109899Z",
+        "status": "PASS",
+        "checks": 35,
+        "report_keys": [
+          "status",
+          "checks",
+          "ui_language",
+          "actual_sapi_pcm",
+          "native_controls",
+          "physical_playback",
+          "physical_keyboard",
+          "nvda",
+          "word_alignment",
+          "language_quality"
+        ],
+        "nvda": "NOT_RUN",
+        "physical_playback": "NOT_RUN",
+        "language_quality": "NOT_CLAIMED",
+        "actual_sapi_pcm": {
+          "voice": {
+            "engine": "sapi5",
+            "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+            "voice_name": "Microsoft David Desktop",
+            "language": "en-US",
+            "advertised_languages": [
+              "en-US"
+            ]
+          },
+          "frames": 59988,
+          "sample_rate": 24000,
+          "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+          "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+          "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+          "controlled_frames": 39992
+        }
+      }
+    ]
+  },
+  "windows_keyboard": {
+    "job_id": 144846004037,
+    "status": "SUCCESS",
+    "steps": 22,
+    "strict_module_executions": 10,
+    "passed_cases": 302,
+    "failed": 0,
+    "skipped": 0
+  },
+  "linux_portable": {
+    "job_id": 144846004019,
+    "status": "SUCCESS",
+    "steps": 13,
+    "strict_module_executions": 233,
+    "strict_passed_cases": 6341,
+    "strict_failed": 0,
+    "strict_skipped": 0,
+    "strict_groups": [
+      {
+        "suites": 228,
+        "status": "PASS"
+      },
+      {
+        "suites": 4,
+        "status": "PASS"
+      },
+      {
+        "suites": 1,
+        "status": "PASS"
+      }
+    ],
+    "assistant_mixed_modules": [
+      {
+        "suite": "tests/assistant/test_res06_renderer_identity.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 17,
+        "deselected": []
+      },
+      {
+        "suite": "tests/assistant/test_res06_artifact_receipts.py",
+        "passed": 71,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 71,
+        "deselected": []
+      },
+      {
+        "suite": "tests/assistant/test_backup_receipt_open.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 26,
+        "deselected": []
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+        "passed": 169,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 169,
+        "deselected": []
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+        "passed": 468,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 468,
+        "deselected": []
+      }
+    ],
+    "assistant_mixed_passed_cases": 751,
+    "assistant_mixed_failed": 0,
+    "assistant_mixed_skipped": 0
+  },
+  "originals": {
+    "integrated": {
+      "job_id": 144846003600,
+      "run_id": 47274848013,
+      "commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+      "status": "FAILURE",
+      "log_blob": "979bdc152fa908395290209c6a96043e75ff1887",
+      "bytes": 5301263,
+      "sha256": "c64867ed0287e05e40c2be75cbe4246ef8c7b0550ef103513578d64b599ca2a5",
+      "remote_readback": true
+    },
+    "keyboard": {
+      "bytes": 198889,
+      "sha256": "0f4f1a84bf29a1c4289871d08627c86d02c5d288d7d8a6b5104de4503dbee6eb",
+      "job_id": 144846004037,
+      "run_id": 47274848013,
+      "commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+      "status": "SUCCESS",
+      "strict_module_results": 10,
+      "junit_cases": 302,
+      "log_blob": "554f104ce9699e0ee3acce9af7fd927dfb05a7b5",
+      "remote_readback": true
+    },
+    "linux": {
+      "bytes": 1861063,
+      "sha256": "ea51ccc6aeebd9109cc7f4ed0c3d6afe26ba23ff00861b191d521c22e58dfe1d",
+      "job_id": 144846004019,
+      "run_id": 47274848013,
+      "commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+      "status": "SUCCESS",
+      "strict_module_results": 233,
+      "junit_cases": 6341,
+      "log_blob": "23b6f76eaf9abaf52ed6d7336fa56a3b16bfba99",
+      "remote_readback": true
+    },
+    "terminal_api": {
+      "blob": "c5b86ac75d45accd2e2e233bc3425bad5b09e203",
+      "bytes": 22006,
+      "sha256": "ad982d605c962212218d22f65f143ff070f6ed326c7928adfa46d766d4c9c2ea",
+      "remote_readback": true
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15815209027,
+      "name": "carr-windows-51164ddbee55094bfd581e9a740bdb9c99d42f4f-1",
+      "bytes": 905225,
+      "digest": "sha256:ad7a51990717ad6cd918118c306c4ca4f5144baa3b71b0105d4c9ed781969a28",
+      "run_id": 47274848013,
+      "head_sha": "51164ddbee55094bfd581e9a740bdb9c99d42f4f"
+    },
+    {
+      "id": 15813831285,
+      "name": "portable-shared-51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+      "bytes": 166357,
+      "digest": "sha256:d1226d62b2d0589cbd882b9242273f6a1eb601ae4ae42b5da1ee7b9ab5035e43",
+      "run_id": 47274848013,
+      "head_sha": "51164ddbee55094bfd581e9a740bdb9c99d42f4f"
+    },
+    {
+      "id": 15812712525,
+      "name": "carr-keyboard-51164ddbee55094bfd581e9a740bdb9c99d42f4f-1",
+      "bytes": 26431,
+      "digest": "sha256:d72780ff5a8def1b295477b578a725c335a47dad92ff051d3d5b7e49ff6e9a19",
+      "run_id": 47274848013,
+      "head_sha": "51164ddbee55094bfd581e9a740bdb9c99d42f4f"
+    }
+  ],
+  "artifact_validation_scope": "Original metadata only. No new artifact ZIP extraction/CRC/member verification was performed for this run.",
+  "prior_timeout_scope": {
+    "original_run": 47261873483,
+    "original_overall_status": "FAILURE",
+    "original_log_blob": "25bdc78669857e96e09543c891554fdf9bdd114e",
+    "correction": "Only step 12 outer timeout 3 to 6 minutes; assertions and per-file limits unchanged.",
+    "current_step12": "SUCCESS",
+    "current_four_modules": 4,
+    "current_cases": 150
+  },
+  "not_claimed": [
+    "Overall full CARR success",
+    "Completed native UK document-conversion workflow",
+    "Later installed semantic path and final bundle reverification",
+    "Standard-installer execution",
+    "New Hy/MusicGen/CPU/Qwen model qualification",
+    "Private ZIP recipient execution",
+    "Any change to the separately accepted exact e56 owner artifact"
+  ],
+  "actions": "Originals retained; no source edit, ref mutation or retry by this observer.",
+  "prior_stdin_scope": {
+    "original_run": 47264682033,
+    "original_overall_status": "FAILURE",
+    "original_log_blob": "551091b9d96844a2834181a264e55fdb31ca1429",
+    "corrected_script_blob": "92559bf3e5496eb41ac7fb117276f6a49ba60d18",
+    "current_exact_report": {
+      "timestamp": "2026-12-04T06:34:31.4598963Z",
+      "report": {
+        "status": "PASS",
+        "checks": 6,
+        "cases": [
+          "ResearchLibrary.cmd: incomplete install rejected",
+          "CheckInstallation.cmd: incomplete install rejected",
+          "ResearchLibrary.cmd: completed install passed",
+          "CheckInstallation.cmd: completed install passed",
+          "SetupLocalModel.cmd: installed interactive decline left all selected files unchanged",
+          "StartLocalModel.cmd: installed interactive decline left all selected files unchanged"
+        ],
+        "local_model_helpers": "DECLINE_CHECKED",
+        "local_translator_helpers": "NOT_RUN",
+        "cpu_voice_helper": "NOT_RUN",
+        "model_inference": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    },
+    "current_status": "PASS"
+  }
+}

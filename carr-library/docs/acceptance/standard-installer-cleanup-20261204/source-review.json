@@ -1,0 +1,68 @@
+{
+  "schema": "resonance.standard-installer-owned-release-finally-correction/1",
+  "status": "CONTROL_ONLY_SOURCE_REVIEW_NO_EXECUTION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_parent": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+  "source_parent_tree": "de8771627c4d1c23dbe04e2abe7e8ee42d6153b5",
+  "entries": [
+    {
+      "path": "carr-library/scripts/windows_standard_installer_smoke.py",
+      "mode": "100644",
+      "type": "blob",
+      "preimage": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+      "blob": "7aab9a35a658bf34f21d21b451a8ae287bc9a04a",
+      "before_bytes": 20747,
+      "before_sha256": "fdef711f3a5f5b3be507833449e636fb1feefb0bccfc9ca3cdef2d7f2646a713",
+      "bytes": 20751,
+      "sha256": "432382a2e6093f46143adb3a4a1880938e8c4fa7c89cf43039a280b30ccc3e70"
+    }
+  ],
+  "diagnosis_receipt": "939da6f3f2c5a327d65e1e2c37b88d18d8222ddc",
+  "change": "Move release.write_text('release') inside the existing try immediately before child.wait(timeout=10); preserve its existing finally stop_owned_process(child).",
+  "rationale": "A release-file write error or interruption must enter the same existing owned-family cleanup instead of skipping it. No product process API or guard is changed.",
+  "exact_replacement": {
+    "occurrences": 1,
+    "before": "    finally:\n        release.write_text('release')\n        try:\n            child.wait(timeout=10)\n        finally:\n            stop_owned_process(child)\n",
+    "after": "    finally:\n        try:\n            release.write_text('release')\n            child.wait(timeout=10)\n        finally:\n            stop_owned_process(child)\n"
+  },
+  "checks": {
+    "forward_full_string": "EXACT",
+    "inverse_full_string": "EXACT",
+    "git_apply_execution": "NOT_RUN",
+    "source_and_patch_remote_readback": "EXACT",
+    "original_and_candidate_lines": 439,
+    "changed_line_positions": [
+      317,
+      318
+    ],
+    "same_remaining_bytes": true,
+    "wait_timeout_seconds": 10,
+    "existing_stop_owned_process_unchanged": true,
+    "all_other_calls_assertions_and_timeouts_unchanged": true,
+    "successful_path_operation_order_unchanged": true
+  },
+  "patch": {
+    "blob": "910d285883dfee6dc440fc31c95ffbff37444dfb",
+    "bytes": 610,
+    "sha256": "38b6d7ef5f4fd92c06876ffdac0eaa4c2c75ee8f8fec6f5552544075fb99a135"
+  },
+  "qualification_scope": {
+    "current_full_run": 47274848013,
+    "current_source": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+    "current_probe_blob": "f7ad5d260eb4c30809cbcb536094c13cc7b4c023",
+    "candidate_probe_execution": "NOT_RUN",
+    "runtime_execution_claim": "NONE",
+    "note": "The active full run remains bound to its original511/f7ad inputs. This later control-only correction does not create a new runtime qualification claim and does not trigger a rerun."
+  },
+  "authority": "Root explicitly authorized this sole placement correction as a later canonical proof descendant; no tests or refs.",
+  "actions": {
+    "source_loose_blob": true,
+    "patch_loose_blob": true,
+    "receipt_loose_blob": true,
+    "commits": 0,
+    "ref_updates": 0,
+    "workflow_activations": 0,
+    "tests": 0,
+    "model_runs": 0
+  }
+}

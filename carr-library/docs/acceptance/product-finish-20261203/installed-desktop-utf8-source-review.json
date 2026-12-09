@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_ACCEPT",
+  "parent": "823d70466204038803d934ca116d082b6b2b956b",
+  "observed_failure": {
+    "source": "fdd784200817026b7d0edf12e06b7052e2b66e19",
+    "run_id": 47030416148,
+    "job_id": 143993599544,
+    "receipt": "owner-desktop-utf8-failure.json"
+  },
+  "corrected_file": "carr-library/scripts/windows_installed_desktop_smoke.py",
+  "old_blob": "672c6230d7107c920ca9c93484157bad87f9e41d",
+  "new_blob": "c27f68f23b19088c4808d633605da233e5223b68",
+  "exact_change": "The existing isolated owned child gains -X utf8 after -I -B; no other script byte changes.",
+  "preserved": "All real GUI, own HWND, source/module origin, manifest, SQLite, timeout, result-file, main-return and child-exit acceptance checks.",
+  "reviews": {
+    "author_readiness": "Prepared exact one-line correction",
+    "independent_reader": "ACCEPT exact full-file comparison",
+    "independent_root": "ACCEPT exact full-file substitution and source comparison"
+  },
+  "remaining_child_audit": "The remaining owner audio/live/media/reading probes run directly under explicit workflow -X utf8. No second demonstrated matching nested ensure_ascii=False diagnostic failure was found.",
+  "execution": "NOT_RUN for the correction until the next full main and owner source run. fdd's GUI opened and closed correctly but its required child exited nonzero; failure is not reclassified as a passing full probe.",
+  "runtime_packaging_sealed_guides": "Unchanged from 906."
+}

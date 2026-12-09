@@ -1,0 +1,115 @@
+{
+  "scope": "Historical exact-source qualification; does not qualify current c388 owner delivery. Original downloaded evidence archive API digest/size and ZIP CRCs verified; selected native JSON and JUnit independently inspected. Large payload archive was not downloaded.",
+  "run_id": 47421489836,
+  "head": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "status": "completed",
+  "conclusion": "success",
+  "terminal_updated_at": "2026-12-04T22:50:12Z",
+  "jobs": [
+    {
+      "id": 145350887692,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "recorded_steps": 22
+    },
+    {
+      "id": 145350888175,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "recorded_steps": 13
+    },
+    {
+      "id": 145350888194,
+      "name": "Windows x64 / CPython 3.11 / integrated desktop",
+      "status": "completed",
+      "conclusion": "success",
+      "recorded_steps": 52
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 15899006644,
+      "name": "carr-windows-01691ea24ea919b76aff8083a7fa489ac06ec506-1",
+      "bytes": 4749130,
+      "digest": "sha256:2b1018abf6b03be3b108944f86226f5e708029dc5bf70f56c5880e5b15419dc5",
+      "expires_at": "2026-12-11T22:50:03Z"
+    },
+    {
+      "id": 15891136042,
+      "name": "portable-shared-01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "bytes": 165654,
+      "digest": "sha256:0482220273753fd5adbd4724517720f4b1f610e5e01f8cdf3dc7759e35986329",
+      "expires_at": "2026-12-11T21:11:23Z"
+    },
+    {
+      "id": 15889055546,
+      "name": "carr-keyboard-01691ea24ea919b76aff8083a7fa489ac06ec506-1",
+      "bytes": 26419,
+      "digest": "sha256:15df34faecc3cd6049d1fe89a8d80be05621a37062e6aa84b1900d31100abe28",
+      "expires_at": "2026-12-11T20:45:52Z"
+    }
+  ],
+  "junit_readback": {
+    "members_checked": 2,
+    "testcase_records": 6610,
+    "distinct_classname_name_pairs": 6610,
+    "failure_elements": 0,
+    "error_elements": 0,
+    "skipped_elements": 0
+  },
+  "native_receipts": {
+    "full-bundle-installed-desktop.json": {
+      "status": "PASS",
+      "source_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "nvda": "NOT_RUN",
+      "native_file_picker": "NOT_RUN",
+      "physical_devices": "NOT_RUN",
+      "manifest_sha256": "501b9b9a0a6be4139758881b39ca30cd5595bf06ad242fef27ccca2373b11f57",
+      "interpreter": "D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\.venv\\Scripts\\python.exe",
+      "installed_modules": 272
+    },
+    "standard-installer/result.json": {
+      "schema": 1,
+      "status": "PASS",
+      "source_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+      "setup_sha256": "13978d5d1e49f1c79594daaf5559e16c2e43edd6e11a2f9d28b333b6eb64c158",
+      "bundle_manifest_sha256": "501b9b9a0a6be4139758881b39ca30cd5595bf06ad242fef27ccca2373b11f57",
+      "actual_inno_install": true,
+      "actual_offline_runtime_bootstrap": true,
+      "per_user_start_menu": true,
+      "per_user_repair_uninstall_registration": true,
+      "fresh_shortcut_collision_refused": true,
+      "uninstaller_wrapper_removed": true,
+      "native_launcher_prelaunch_lease": true,
+      "live_job_preserved": true,
+      "repair_retains_modified_and_foreign_files": true,
+      "actual_repair": true,
+      "actual_uninstall": true,
+      "populated_library_bytes_preserved": true,
+      "authenticode_verified": false,
+      "nvda_verified": false,
+      "unprivileged_account_qualification": "NOT_RUN",
+      "native_network_trace": "NOT_RUN",
+      "release_status": "unsigned-private-candidate"
+    },
+    "installed-bulk-workers/result.json": {
+      "status": "PASS",
+      "collected": 6610,
+      "completed": 6610,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "families_quiescent": true,
+      "installed_python_files_per_worker": 474
+    }
+  },
+  "limits": [
+    "No qualification is transferred to c388 or another tree.",
+    "Observed original receipts retain their explicit skipped/NOT_RUN/non-qualification fields.",
+    "Installer Authenticode and NVDA are false in these historical installer receipts; unprivileged-account and native-network-trace qualifications are NOT_RUN."
+  ]
+}

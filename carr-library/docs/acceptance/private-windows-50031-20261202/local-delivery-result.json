@@ -1,0 +1,270 @@
+{
+  "assembly": {
+    "allowed_identical_parsed_metadata_adapted": [
+      "native-runtime/native-manifest.json",
+      "notices/wheels/SOURCES.json",
+      "ocr/ocr-manifest.json"
+    ],
+    "cached_input_reuse": {
+      "bytes": 25307,
+      "name": "private-delivery-input-reuse.json",
+      "sha256": "4e5ba882445f756af2a81569816465351cac03813febafb532425cfd5fff40f1"
+    },
+    "cached_inputs_verified": 127,
+    "command": "python -B packaging/res10_private_package.py assemble --work <fresh-work> --source-commit 50031cc2fa12b8adc9a4583b6d7cfc37ef7c4a91 --wheel <exact-Windows-artifact-wheel>",
+    "exit_code": 0,
+    "log": {
+      "bytes": 16933,
+      "name": "private-delivery-50031-assembly.log",
+      "sha256": "e12575814b30882d9a90994d8659cb342758b6d80e1ba37a39dcd325c45aa93c"
+    },
+    "old_application_wheel_reused": false,
+    "payload_hashes_already_exact": 4318,
+    "working_directory": "exact source checkout/carr-library"
+  },
+  "both_archives_required": true,
+  "bundled_audio_runtime": false,
+  "bundled_native_exe_launcher": false,
+  "bundled_semantic_weights": false,
+  "delivered_files": [
+    {
+      "bytes": 1350,
+      "name": "START_HERE_UK.txt",
+      "sha256": "88d64702aeabb00c8499b01f9169abeac9741922f7153708ae8421abbcf2ed30"
+    },
+    {
+      "bytes": 139878579,
+      "name": "Universal-Research-Library-Application-50031cc2fa12.zip",
+      "sha256": "05b34df23478a4ba9a2639a9192f095188f80eb246d602af14e129c02a41d873"
+    },
+    {
+      "bytes": 311594934,
+      "name": "Universal-Research-Library-Sources-50031cc2fa12.zip",
+      "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243"
+    },
+    {
+      "bytes": 1550,
+      "name": "delivery-verification.json",
+      "sha256": "4a26a6067745336d10d68ea99078b1acaaffbd520d2180229bd6aaa1a3e0b2e0"
+    },
+    {
+      "bytes": 3506,
+      "name": "windows-qualification.json",
+      "sha256": "8e59bdc2e870e674c51cce9b48f0f0b442fa5620cd11d50d3f375be07405abe4"
+    }
+  ],
+  "delivery": {
+    "archive_prefix": "Universal-Research-Library/",
+    "archives": {
+      "application": {
+        "bytes": 139878579,
+        "entries": 4321,
+        "path": "Universal-Research-Library-Application-50031cc2fa12.zip",
+        "payload_bytes": 217677521,
+        "reused": false,
+        "sha256": "05b34df23478a4ba9a2639a9192f095188f80eb246d602af14e129c02a41d873"
+      },
+      "sources": {
+        "bytes": 311594934,
+        "entries": 1,
+        "path": "Universal-Research-Library-Sources-50031cc2fa12.zip",
+        "payload_bytes": 311715840,
+        "reused": false,
+        "sha256": "65ae1363e5f264887121f64ac7d64e659a720fd96678c5a6bd9fc89e857ce243"
+      }
+    },
+    "boundaries": {
+      "both_archives_required": true,
+      "inventory": "Only sealed files plus the exact bundle manifest",
+      "manifest_unchanged": true,
+      "model_inference": "NOT_RUN",
+      "native_execution": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "source_claim": "Matches the expected commit; upstream canonical builder verifies wheel source"
+    },
+    "instructions": "Extract both archives into the same destination so their shared Universal-Research-Library folder contains the complete manifest inventory. Only then run Install.cmd. The application ZIP alone is incomplete.",
+    "kind": "private-local-delivery",
+    "manifest_bytes": 542154,
+    "manifest_payload_files": 4321,
+    "manifest_sha256": "d47d9d5b31c1c4ac4b2fadbb8fd7057647889ff9e518cecd57da2b122e3d25b5",
+    "schema": 1,
+    "source_commit": "50031cc2fa12b8adc9a4583b6d7cfc37ef7c4a91",
+    "source_tree": "42be2a9d0dfed9f7ea5865b18c05369506731f16"
+  },
+  "delivery_invocations": [
+    {
+      "exit_code": 1,
+      "log": {
+        "bytes": 616,
+        "name": "private-delivery-50031-deliver.log",
+        "sha256": "dcd3f1a1f71a45ea47a1be2b894fbfee61bdf31ab36441b45fbfe2b785af9232"
+      },
+      "outcome": "FAIL_HOST_IMPORT",
+      "reason": "Fresh build-host invocation lacked carr_library import; no published output existed. Temporary staging was removed by the unchanged helper."
+    },
+    {
+      "command": "PYTHONPATH=src python -B packaging/res10_private_package.py deliver --bundle <fresh-work>/bundle --evidence <exact-Windows-public-evidence> --source-commit 50031cc2fa12b8adc9a4583b6d7cfc37ef7c4a91 --output <new-private-delivery>",
+      "correction": "Explicit existing source import root only; no source, receipt, payload or gate changes.",
+      "exit_code": 0,
+      "log": {
+        "bytes": 1601,
+        "name": "private-delivery-50031-deliver-sourcepath.log",
+        "sha256": "40a2c485a71d57d5c983502e1e8a5326088b9e7cca90b7adc9f7b8cbb9e7144c"
+      },
+      "outcome": "PASS",
+      "working_directory": "exact source checkout/carr-library"
+    }
+  ],
+  "extended_ukrainian_instructions": {
+    "bytes": 14328,
+    "name": "Resonance-START-HERE-50031cc2fa12-UK.txt",
+    "sha256": "62b79cb318bd122cc52a5ca73ea9a1d26def69306f63bcf1bd5ab2113212d907"
+  },
+  "full_platform": "NOT_ACCEPTED",
+  "independent_archive_review": {
+    "bytes": 1724,
+    "name": "private-delivery-50031-independent-archive-review.json",
+    "sha256": "5dec7a0fc62a0bc027eaee7db406ec88fed4ca905a48a4fb22569cf85cf767b6"
+  },
+  "local_audio_route": "Existing SetupLocalAudio.cmd; explicit user confirmation and fixed publisher size/hash; external directory; no audio payload in either ZIP.",
+  "local_native_execution": "NOT_RUN; actual Windows installed qualification is recorded separately above",
+  "manual_nvda": "NOT_RUN",
+  "qualification": {
+    "full_dependency_count": 55,
+    "installed_contracts": "PASS",
+    "installed_desktop": "PASS",
+    "installed_distinct_nodeids": 336,
+    "installed_failed": 0,
+    "installed_observed_suites": [
+      {
+        "elapsed_seconds": 1.77,
+        "failed": 0,
+        "passed": 222,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/test_res10_ocr_empty_candidates.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 3.95,
+        "failed": 0,
+        "passed": 14,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/extract/test_runtime_identity.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 7.28,
+        "failed": 0,
+        "passed": 15,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/extract/test_ocr_evidence_fidelity.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 12.19,
+        "failed": 0,
+        "passed": 9,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/extract/test_automatic_ocr_native.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 42.34,
+        "failed": 0,
+        "passed": 3,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/e2e/test_managed_ocr_import.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 11.72,
+        "failed": 0,
+        "passed": 1,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/e2e/test_import_batches_ocr.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 10.7,
+        "failed": 0,
+        "passed": 1,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/storage/test_pending_backup_ocr.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 26.58,
+        "failed": 0,
+        "passed": 32,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/ingest/test_automatic_ocr_persistence.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 1.08,
+        "failed": 0,
+        "passed": 5,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/packaging/test_ocr_language_detector_inventory.py",
+        "verdict": "PASS"
+      },
+      {
+        "elapsed_seconds": 167.08,
+        "failed": 0,
+        "passed": 34,
+        "pytest_exit": 0,
+        "skipped": 0,
+        "suite": "tests/e2e/test_import_worker_publication.py",
+        "verdict": "PASS"
+      }
+    ],
+    "installed_passed": 336,
+    "installed_payload_integrity": "PASS",
+    "installed_selected_suites": [
+      "tests/test_res10_ocr_empty_candidates.py",
+      "tests/extract/test_runtime_identity.py",
+      "tests/extract/test_automatic_ocr_native.py",
+      "tests/extract/test_ocr_evidence_fidelity.py",
+      "tests/e2e/test_managed_ocr_import.py",
+      "tests/e2e/test_import_worker_publication.py",
+      "tests/e2e/test_import_batches_ocr.py",
+      "tests/storage/test_pending_backup_ocr.py",
+      "tests/ingest/test_automatic_ocr_persistence.py",
+      "tests/packaging/test_ocr_language_detector_inventory.py"
+    ],
+    "installed_skipped": 0,
+    "manifest_sha256": "d47d9d5b31c1c4ac4b2fadbb8fd7057647889ff9e518cecd57da2b122e3d25b5",
+    "native_desktop_checks": 8,
+    "native_ocr_checks": 26,
+    "native_ocr_controls": "PASS",
+    "nvda": "NOT_RUN",
+    "offline_install": "PASS",
+    "platform": "win32",
+    "production_native_checks": "PASS",
+    "schema": 1,
+    "scope": "private OCR and document library",
+    "shipped_launchers": "PASS",
+    "signed_release": "NOT_RUN",
+    "source_commit": "50031cc2fa12b8adc9a4583b6d7cfc37ef7c4a91",
+    "source_tree": "42be2a9d0dfed9f7ea5865b18c05369506731f16",
+    "status": "PASS"
+  },
+  "schema": "resonance-qualified-private-delivery/1",
+  "signed_release": "NOT_RUN",
+  "source_commit": "50031cc2fa12b8adc9a4583b6d7cfc37ef7c4a91",
+  "source_tree": "42be2a9d0dfed9f7ea5865b18c05369506731f16",
+  "status": "PASS_EXACT_WINDOWS_PROFILE_RECONSTRUCTION",
+  "tracked_source_clean_after": true,
+  "windows_artifact_id": 15568032590,
+  "windows_job_id": 143199592255,
+  "windows_run_id": 46804677633
+}

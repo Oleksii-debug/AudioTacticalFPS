@@ -1,0 +1,348 @@
+{
+  "schema": "resonance.independent-original-reader-source-peer/1",
+  "status": "SOURCE_PEER_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "scope": "Finite independent review of the exact three-file failed-T reader projection. No reader, controller, application, test suite or model executed by this review.",
+  "inputs": {
+    "overlay": {
+      "git_blob": "f2369ec1b7fa288c8eb7c8d47e9417d6ea78187c",
+      "bytes": 2149,
+      "sha256": "53a706a4b56d8b6afe1ec31a512ae0eadbcbd34d5a477c05dac2025e62b505fa"
+    },
+    "source_review": {
+      "git_blob": "b7b5b38647adb65fc7138a52ed7ea5ff12f1847f",
+      "bytes": 6157,
+      "sha256": "8983ebda8a8d28c5fab0af355f5a58358139a2e2c66b7f8939cacd4bedfed322"
+    },
+    "supplied_patch": {
+      "git_blob": "cc43489b8aa582473aba1efdb6794f788b79697c",
+      "bytes": 8980,
+      "sha256": "22a13e37ad96c0b144952904761da50b9e7e1cc8d9fcb524446cf626c7daf869"
+    }
+  },
+  "changes": [
+    {
+      "key": "reader",
+      "preimage": "af6900d6e7dca4825c80ea2431847c6e3e9ee79a",
+      "result": "7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9",
+      "result_bytes": 12923,
+      "result_sha256": "42e00aa8985f4c94df90e4c8fdbbc5efa2e9750e7dcd7961a2bd06b11e5e37ad",
+      "substitutions": [
+        {
+          "from": "e0730143282e89d6dce82d64f50ffabdaf547ef1",
+          "to": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+          "count": 1,
+          "purpose": "original source"
+        },
+        {
+          "from": "7f85d0714ed4dbef3b09a6d4bb51c6194484ff03",
+          "to": "c1c00ea9b05b61abdea5681e036160314d05a996",
+          "count": 1,
+          "purpose": "original tree"
+        },
+        {
+          "from": "47340339987",
+          "to": "47365789504",
+          "count": 1,
+          "purpose": "original run"
+        },
+        {
+          "from": "145066232332",
+          "to": "145155079924",
+          "count": 1,
+          "purpose": "original job"
+        },
+        {
+          "from": "15853475331",
+          "to": "15862699206",
+          "count": 1,
+          "purpose": "original artifact"
+        },
+        {
+          "from": "1194075",
+          "to": "1303478",
+          "count": 1,
+          "purpose": "original artifact bytes"
+        },
+        {
+          "from": "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18",
+          "to": "a85bb0f637a4190764ab99bd3a128c2bef311182eba9bd2ee0ea3179c7d67546",
+          "count": 1,
+          "purpose": "original artifact SHA256"
+        },
+        {
+          "from": "installed-bulk-workers/A/junit.xml",
+          "to": "installed-bulk-workers/result.json",
+          "count": 1,
+          "purpose": "selected parent result"
+        },
+        {
+          "from": "installed-bulk-workers/A/execution.json",
+          "to": "installed-bulk-workers/B/result.json",
+          "count": 1,
+          "purpose": "selected worker B result"
+        },
+        {
+          "from": "original-full-M",
+          "to": "original-full-T",
+          "count": 2,
+          "purpose": "local diagnostic filename"
+        },
+        {
+          "from": "ORIGINAL_FULL_M",
+          "to": "ORIGINAL_FULL_T",
+          "count": 4,
+          "purpose": "lossless console marker"
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "key": "reader_workflow",
+      "preimage": "fe20cf920e504f2f75854608176a783d99d5f9ef",
+      "result": "16dd2016a13c0691267c008c7225970b3e37031a",
+      "result_bytes": 7017,
+      "result_sha256": "306d98d1a1ded0b6e035be06cb4b72ec889890b713721f0943d84c923c6f7c37",
+      "substitutions": [
+        {
+          "from": "af6900d6e7dca4825c80ea2431847c6e3e9ee79a",
+          "to": "7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9",
+          "count": 1,
+          "purpose": "reader Git pin"
+        },
+        {
+          "from": "03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce",
+          "to": "42e00aa8985f4c94df90e4c8fdbbc5efa2e9750e7dcd7961a2bd06b11e5e37ad",
+          "count": 1,
+          "purpose": "reader SHA256 pin"
+        },
+        {
+          "from": "15853475331",
+          "to": "15862699206",
+          "count": 1,
+          "purpose": "original artifact record"
+        },
+        {
+          "from": "e0730143282e89d6dce82d64f50ffabdaf547ef1",
+          "to": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+          "count": 1,
+          "purpose": "original source record"
+        },
+        {
+          "from": "failed M artifact",
+          "to": "failed T artifact",
+          "count": 1,
+          "purpose": "step label"
+        },
+        {
+          "from": "original-full-M-console.txt",
+          "to": "original-full-T-console.txt",
+          "count": 1,
+          "purpose": "console output name"
+        }
+      ],
+      "full_forward_inverse": true
+    },
+    {
+      "key": "contract_workflow",
+      "preimage": "eabe1235ac684068aefc26349def325c48e934a4",
+      "result": "25e56930626afde9e5813bb340b48526a648b303",
+      "result_bytes": 12615,
+      "result_sha256": "3274f957acef058279aea87d343e2a4eb53cb82f9af4f605f6d5276428695405",
+      "substitutions": [
+        {
+          "from": "af6900d6e7dca4825c80ea2431847c6e3e9ee79a",
+          "to": "7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9",
+          "count": 1,
+          "purpose": "reader Git pin"
+        },
+        {
+          "from": "03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce",
+          "to": "42e00aa8985f4c94df90e4c8fdbbc5efa2e9750e7dcd7961a2bd06b11e5e37ad",
+          "count": 1,
+          "purpose": "reader SHA256 pin"
+        },
+        {
+          "from": "failed M artifact",
+          "to": "failed T artifact",
+          "count": 1,
+          "purpose": "step label"
+        },
+        {
+          "from": "original-full-M-console.txt",
+          "to": "original-full-T-console.txt",
+          "count": 1,
+          "purpose": "console output name"
+        }
+      ],
+      "full_forward_inverse": true
+    }
+  ],
+  "total_exact_literal_occurrences": 25,
+  "verification": {
+    "all_six_preimage_and_postimage_raw_blobs_read": true,
+    "all_three_exact_forward_and_reverse_substitutions": true,
+    "all_nine_supplied_patch_hunks_exact_forward_and_reverse": true,
+    "all_three_candidate_byte_lengths_and_SHA256s_independently_recomputed": true,
+    "actual_Q2_preimage_entries_exact": true,
+    "all_other_executable_bytes_exact": true,
+    "all_684_product_blob_mode_type_entries_unchanged": true,
+    "no_runtime_test_or_model_source_change": true
+  },
+  "full_tree": {
+    "base_commit": "b20fd9fe799ed0e36a22ec1668e633604ab7d4f4",
+    "base_tree": "ab6ab926b3998370aaa290c6a0be231acdc5c49f",
+    "base_leaves": 4421,
+    "result_tree": "e5de0f18c2f95c110754207391c61968e1f7ce44",
+    "result_leaves": 4423,
+    "changes": 5,
+    "code_changes": 3,
+    "proof_additions": 2,
+    "deleted_paths": 0,
+    "unchanged_base_paths": 4418
+  },
+  "actual_original_binding": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "source": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+    "tree": "c1c00ea9b05b61abdea5681e036160314d05a996",
+    "run_id": 47365789504,
+    "job_id": 145155079924,
+    "attempt": 1,
+    "run_and_job_status": "completed",
+    "run_and_job_conclusion": "failure",
+    "failed_step": 47,
+    "standard_installer_step48": "skipped",
+    "workflow_path": ".github/workflows/carr-windows.yml",
+    "artifact_id": 15862699206,
+    "name": "carr-windows-a23d033720d1917d99fd27113c48e69ce02df9c2-1",
+    "bytes": 1303478,
+    "sha256": "a85bb0f637a4190764ab99bd3a128c2bef311182eba9bd2ee0ea3179c7d67546",
+    "repository_id": 1341777614,
+    "expired_at_retained_observation": false,
+    "retained_run_api": "f3a1b1b6b75a52090742c97bb3f872c1d7651fa1",
+    "retained_jobs_api": "00e78b921b721091512f061c92dfa80f585f5a08",
+    "retained_artifacts_api": "ca6ffcceac9fc8b88a459559868585fe4c6531f3",
+    "all_retained_metadata_raw_Git_hashes_independently_verified": true,
+    "no_new_run_polling": true
+  },
+  "dependency_closure": {
+    "transport": {
+      "git_blob": "ecc42d1aa5aee912ce927955d599782c77acc5ac",
+      "sha256": "71f9b7c33028899ee68c3aefcb0241a124ff9a60d1ce51da54f4517d4fda7bd1",
+      "bytes": 28797,
+      "unchanged": true
+    },
+    "all_eight_workflow_pins": [
+      {
+        "path": "carr-library/scripts/installed_bulk_qualification.py",
+        "sha": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e"
+      },
+      {
+        "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+        "sha": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "sha": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_process.py",
+        "sha": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/capture_types.py",
+        "sha": "a94b63e644f800b80b0cb507d52377c8416052bb"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/windows_job.py",
+        "sha": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+      },
+      {
+        "path": "carr-library/scripts/retain_owner_release.py",
+        "sha": "ecc42d1aa5aee912ce927955d599782c77acc5ac"
+      },
+      {
+        "path": "carr-library/scripts/read_installed_bulk_original.py",
+        "sha": "7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9"
+      }
+    ],
+    "reader_Git_pin": "7fb5aab31dc9bf68b753eccea4b6de33ed0ee9f9",
+    "reader_SHA256_pin": "42e00aa8985f4c94df90e4c8fdbbc5efa2e9750e7dcd7961a2bd06b11e5e37ad",
+    "both_workflow_reader_pins_exact": true,
+    "six_previous_controller_source_pins_unchanged": true
+  },
+  "finite_controls": {
+    "deadline_seconds": 110,
+    "step_minutes": 2,
+    "job_minutes": 3,
+    "members": 2048,
+    "expanded_bytes": 134217728,
+    "per_selected_bytes": 2097152,
+    "chunk_characters": 4096,
+    "reader_workflow_job_minutes": 3,
+    "future27_job_minutes_unchanged": 10,
+    "future27_outer_contracts_unchanged": 27,
+    "source_byte_preservation_before_checkout": true,
+    "checkout_setup_and_upload_action_pins_unchanged": true,
+    "event_ref_and_repository_guards_unchanged": true,
+    "permissions": [
+      "contents:read",
+      "actions:read"
+    ],
+    "github_token_scope": "Reader step only; unchanged.",
+    "python_version_selector": "3.11",
+    "interpreter_flags": "-I -B unchanged",
+    "transport_mode": "preflight; mutations_admitted false",
+    "transport_invocation": "Only Client.api and Client.download; perform/main are not called.",
+    "GET_provenance_checks": 4,
+    "no_archive_member_extraction_or_execution": true,
+    "no_consent_permission_budget_or_failure_policy_change": true
+  },
+  "selected_originals": {
+    "current": [
+      "installed-bulk-workers/A/failure.json",
+      "installed-bulk-workers/result.json",
+      "installed-bulk-workers/B/result.json",
+      "installed-bulk-workers/processes.json"
+    ],
+    "preserved_failure_record": "installed-bulk-workers/A/failure.json",
+    "two_changes": [
+      {
+        "before": "installed-bulk-workers/A/junit.xml",
+        "after": "installed-bulk-workers/result.json"
+      },
+      {
+        "before": "installed-bulk-workers/A/execution.json",
+        "after": "installed-bulk-workers/B/result.json"
+      }
+    ],
+    "all_original_ZIP_bytes_retained": true,
+    "all_members_read_for_size_CRC32_and_SHA256": true,
+    "unselected_A_junit_and_execution_remain_lossless_in_whole_archive_if_present": true,
+    "selected_missing_files_remain_explicit_ABSENT": true,
+    "selected_file_existence_not_claimed_before_execution": true
+  },
+  "output_and_failure_retention": {
+    "whole_ZIP_and_selected_files_emit_numbered_4096_character_base64_chunks": true,
+    "no_giant_selected_UTF8_console_line_added": true,
+    "member_inventory_and_complete_selected_originals_JSON_retained": true,
+    "original_FAILURE_predicates_unchanged": true,
+    "new_reader_error_still_returns_nonzero": true,
+    "always_retention_and_source_after_checks_unchanged": true,
+    "original_T_whole_result_stays_FAILURE": true,
+    "underlying_first_F_case_and_traceback": "PENDING_ACTUAL_ORIGINAL_READBACK"
+  },
+  "activation_boundary": {
+    "intended_only_branch": "resonance/installed-bulk-original-reader-20261204",
+    "controller27_branch_distinct_and_not_activated_by_this_review": true,
+    "full_CARR_rerun": false,
+    "private_R2_unchanged": true,
+    "refs_changed": false,
+    "commits_created": false,
+    "actions_runs_started": false,
+    "actual_reader_run": "NOT_RUN_BY_REVIEWER",
+    "actual_archive_byte_and_CRC_verification": "NOT_RUN_BY_REVIEWER",
+    "no_product_acceptance_inferred": true
+  },
+  "conclusion": "No concrete blocker remains in this finite projection. Exact artifact readback must still establish the first original failure; this source peer does not supply that result."
+}

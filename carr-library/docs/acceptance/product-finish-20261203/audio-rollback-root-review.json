@@ -1,0 +1,73 @@
+{
+  "status": "ACCEPT",
+  "preimage": "2f3440c9c681b0561b48ae24bff0244fe43917d1",
+  "donor_change": "3dca05d7c0c4dd7ffd9ae6ff52704f9527a04ac8",
+  "applied_hunks": [
+    {
+      "oldCharacters": 257,
+      "newCharacters": 410
+    },
+    {
+      "oldCharacters": 149,
+      "newCharacters": 183
+    },
+    {
+      "oldCharacters": 832,
+      "newCharacters": 930
+    },
+    {
+      "oldCharacters": 389,
+      "newCharacters": 1377
+    }
+  ],
+  "findings": [
+    "Exactly the original donor hunks apply uniquely to current jobs.py; no earlier donor close/alias changes copied.",
+    "Successful publish_new returns the owner captured from its original staging descriptor and the admitted parent identity, only after its existing finally cleanup.",
+    "ChunkCache.seal retains publication ownership receipts instead of bare paths.",
+    "Rollback reuses existing parent/file-owner checks, never recapturing ownership from a replacement output; absent/zero ownership conservatively retains the path.",
+    "The original error remains primary; rollback OSError and accounting failure become notes.",
+    "Possibly published receipt retention, normal success accounting, source bytes, output schema and cache get/recovery semantics remain unchanged."
+  ],
+  "internal_contract_change": "publish_new's formerly unused success return now supplies an optional ownership tuple; call sites that ignore its result retain their behavior.",
+  "execution": "No current composed-source execution yet; donor actual ownership tests must be bound and included in final source/installed gates.",
+  "runtime_result": "9bda7272486d550604322ab7e888fcb3627bd2e5",
+  "test_review": {
+    "status": "ACCEPT",
+    "scope": "Exact nine donor regressions exercise real ChunkCache and actual filesystem publication with bounded fault injection; five ownership cases plus four primary-error cases. They verify unchanged source/foreign bytes, actual own-output cleanup, exact exception identity, quarantine/retry and valid receipts."
+  },
+  "main_admission_review": {
+    "status": "ACCEPT",
+    "base": "69840d0398340c49cdd7de7d1ef5b2d6d065e15b",
+    "after": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+    "pure_additive_spans": 5,
+    "all_previous_workflow_bytes_retained": true
+  },
+  "independent_review": {
+    "reviewer": "readiness_audit",
+    "status": "ACCEPT",
+    "runtime_python_modules_read": 438,
+    "external_calls_ignoring_result": 18,
+    "findings": [
+      "Captured stage/parent receipt returned only after original publication and finally cleanup succeed.",
+      "Existing cleanup rejects substituted parents, links/reparse/nonregular targets, different owner identity and hardlinks; absent/zero ownership is retained.",
+      "Receipt-present or uncertain-publication preservation is unchanged.",
+      "Cleanup/accounting errors cannot replace the primary Stop/ENOSPC exception.",
+      "All 18 external current-runtime callers ignore the return value.",
+      "No other functions or original publication/admission checks changed."
+    ],
+    "execution": "Source review only."
+  },
+  "donor_execution": {
+    "source": "f518720e138f3a7ee5d34892f43af4839cd444f5",
+    "run_id": 47016114613,
+    "job_id": 143945910271,
+    "python": "3.13.17",
+    "new_relevant_cases": 9,
+    "failed": 0,
+    "skipped": 0,
+    "other_cases_in_same_run": 36,
+    "raw_log_blob": "b044fe114a27f7612db6fa7bca26f8692de9e5b5",
+    "limitation": "Only the nine exact selected rollback cases substantiate this fix; adjacent close/stream cases belong to broader donor changes not imported. Current CPython3.11 source/installed qualification remains pending."
+  },
+  "original_failure_limit": "Earlier five failing projection cases are not represented as an executed old whole-module acceptance. Reachability is established by the exact current source and independent control-flow review."
+}

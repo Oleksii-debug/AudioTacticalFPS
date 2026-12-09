@@ -1,0 +1,132 @@
+{
+  "schema": "resonance.carr-loopback-aggregate-timeout-correction/1",
+  "status": "SOURCE_ONLY_CORRECTION_PREPARED",
+  "parent_commit": "e56b7926ee5c88a72066a96650868f100a14afbd",
+  "owner_delivery_commit_unchanged": "e56b7926ee5c88a72066a96650868f100a14afbd",
+  "file": ".github/workflows/carr-windows.yml",
+  "before_blob": "0c16abc2c154ff3a1f73a731473f240c6c6d4e4e",
+  "candidate": {
+    "sha": "b795d33f8217f380c217741e82a24f8c4887ff27",
+    "sha256": "d3c927f059f65287aa2ce90240382ff49b75cd573ea243d8901dd143034ba705",
+    "bytes": 154318
+  },
+  "patch": {
+    "sha": "292f7a0e4beedae3ae8782e5f71f36803a4868c4",
+    "sha256": "8f1304041bea80ca11b48e834e915bebb0a9b7052864d4f7be1bd00159e750e3",
+    "bytes": 791
+  },
+  "exact_delta": {
+    "line": 272,
+    "step": "Require the actual local HTTP planning fixture within numeric loopback",
+    "before_minutes": 3,
+    "after_minutes": 6,
+    "whole_file_lines": 2008,
+    "inverse_byte_equal": true,
+    "all_other_bytes_unchanged": true
+  },
+  "originals": {
+    "run_id": 47261873483,
+    "integrated_job": 144803022824,
+    "run_conclusion": "failure",
+    "log": {
+      "bytes": 1089935,
+      "sha256": "7fc35046169e4b5eaf5b1f3f3fb81557a09116a1421fb1e4f1a45b839b06a182",
+      "job_id": 144803022824,
+      "run_id": 47261873483,
+      "commit": "e56b7926ee5c88a72066a96650868f100a14afbd",
+      "status": "FAILURE",
+      "remote_readback": true,
+      "strict_module_results": 141,
+      "junit_cases": 3751,
+      "failure": "Actions step12 outer timeout after3minutes while fourth module had started; first3 loopback modules produced strict PASS rows; later stages not run.",
+      "log_blob": "25bdc78669857e96e09543c891554fdf9bdd114e"
+    },
+    "terminal_api": {
+      "sha": "c5e7f60b8f336aeaa7675dc65f2d62f9c2a3d816",
+      "sha256": "50e075335735738e97b26e7a51e81ceb365f123bbc8d3a8c84c96cc7e162459b",
+      "bytes": 21782
+    },
+    "observation_receipt": "2db7be172f8c9e5434910ea6c2aa85a39a656c22"
+  },
+  "basis": {
+    "completed_modules": [
+      {
+        "cases": 17,
+        "seconds": 38.48
+      },
+      {
+        "cases": 60,
+        "seconds": 49.8
+      },
+      {
+        "cases": 38,
+        "seconds": 89.75
+      }
+    ],
+    "completed_module_seconds": 178.03,
+    "fourth_module": "tests/packaging/test_local_model_setup.py",
+    "fourth_windows_verdict": "NOT_COMPLETED",
+    "fourth_run_line": "2026-12-04T04:03:58.3967723Z",
+    "outer_timeout_line": "2026-12-04T04:04:00.0175381Z",
+    "error": "The action 'Require the actual local HTTP planning fixture within numeric loopback' has timed out after 3 minutes.",
+    "reason": "The aggregate deadline expired roughly1.62seconds after the fourth module started. Three preceding modules passed, with no failed assertion. Six minutes gives this finite sequential group headroom without changing any case verdict or inner budget."
+  },
+  "remaining_gates_review": {
+    "measure_method": "Elapsed between adjacent original logged Run-group timestamps; approximate process-step spans, not inferred CPU work.",
+    "completed_windows_shared119": {
+      "observed_seconds": 559.229,
+      "limit_minutes": 12,
+      "change": "NONE"
+    },
+    "completed_windows_worker19": {
+      "observed_seconds": 128.092,
+      "limit_minutes": 6,
+      "change": "NONE"
+    },
+    "completed_linux_portable": {
+      "observed_seconds": 252.903,
+      "limit_minutes": 20,
+      "change": "NONE"
+    },
+    "completed_linux_same_four_loopback_modules": {
+      "observed_seconds": 35.489,
+      "limit_minutes": 3,
+      "change": "NONE"
+    },
+    "completed_linux_mixed_assistant": {
+      "observed_seconds": 3.405,
+      "limit_minutes": 6,
+      "change": "NONE"
+    },
+    "keyboard": {
+      "job": "SUCCESS",
+      "all_native_steps": "SUCCESS",
+      "change": "NONE"
+    },
+    "installed_local_http": {
+      "enclosing_step_minutes": 60,
+      "separate_three_minute_limit": false,
+      "change": "NONE"
+    },
+    "later_windows_stages": {
+      "actual_status": "NOT_RUN in this failed integrated job",
+      "decision": "No evidence-based additional deterministic timeout mismatch established; no speculative broadening."
+    }
+  },
+  "preserved": {
+    "integrated_job_minutes": 165,
+    "integrated_source_minutes": 45,
+    "per_file_seconds": 600,
+    "all_four_required_modules": true,
+    "strict_junit_exit_no_skip_assertions": true,
+    "numeric_loopback_allowlist": true,
+    "owned_process_cleanup": true,
+    "source_and_product_bytes": true,
+    "keyboard_and_linux_jobs": true
+  },
+  "execution": {
+    "new_tests_models_or_workflow_runs": "NOT_RUN",
+    "ref_commit_or_branch_changes": false,
+    "candidate_blob_and_diff_readback": "EXACT"
+  }
+}

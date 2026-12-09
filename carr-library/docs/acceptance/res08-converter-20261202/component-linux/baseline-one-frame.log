@@ -1,0 +1,82 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_____________ test_short_lossless_resample[1-wav-mapping0-rates0] ______________
+tests/audio/test_res08_short_lossless_resampling.py:22: in test_short_lossless_resample
+    result, raw, expected, reference, command, source, original = convert(
+tests/audio/test_res08_short_lossless_resampling.py:147: in convert
+    result = worker.convert_item(job, definition, row, stage, cancelled=lambda: False, budget=budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/media_worker.py:531: in convert_item
+    pcm = wav_info(verified)
+          ^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/ffmpeg.py:140: in wav_info
+    raise ValueError('Duplicate, empty or invalid WAV audio data.')
+E   ValueError: Duplicate, empty or invalid WAV audio data.
+_____________ test_short_lossless_resample[1-wav-mapping0-rates1] ______________
+tests/audio/test_res08_short_lossless_resampling.py:22: in test_short_lossless_resample
+    result, raw, expected, reference, command, source, original = convert(
+tests/audio/test_res08_short_lossless_resampling.py:147: in convert
+    result = worker.convert_item(job, definition, row, stage, cancelled=lambda: False, budget=budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/media_worker.py:531: in convert_item
+    pcm = wav_info(verified)
+          ^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/ffmpeg.py:140: in wav_info
+    raise ValueError('Duplicate, empty or invalid WAV audio data.')
+E   ValueError: Duplicate, empty or invalid WAV audio data.
+_____________ test_short_lossless_resample[1-flac-mapping0-rates0] _____________
+tests/audio/test_res08_short_lossless_resampling.py:22: in test_short_lossless_resample
+    result, raw, expected, reference, command, source, original = convert(
+tests/audio/test_res08_short_lossless_resampling.py:147: in convert
+    result = worker.convert_item(job, definition, row, stage, cancelled=lambda: False, budget=budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/media_worker.py:531: in convert_item
+    pcm = wav_info(verified)
+          ^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/ffmpeg.py:140: in wav_info
+    raise ValueError('Duplicate, empty or invalid WAV audio data.')
+E   ValueError: Duplicate, empty or invalid WAV audio data.
+_____________ test_short_lossless_resample[1-flac-mapping0-rates1] _____________
+tests/audio/test_res08_short_lossless_resampling.py:22: in test_short_lossless_resample
+    result, raw, expected, reference, command, source, original = convert(
+tests/audio/test_res08_short_lossless_resampling.py:147: in convert
+    result = worker.convert_item(job, definition, row, stage, cancelled=lambda: False, budget=budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/media_worker.py:531: in convert_item
+    pcm = wav_info(verified)
+          ^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/ffmpeg.py:140: in wav_info
+    raise ValueError('Duplicate, empty or invalid WAV audio data.')
+E   ValueError: Duplicate, empty or invalid WAV audio data.
+_____________ test_short_lossless_resample[1-aiff-mapping0-rates0] _____________
+tests/audio/test_res08_short_lossless_resampling.py:22: in test_short_lossless_resample
+    result, raw, expected, reference, command, source, original = convert(
+tests/audio/test_res08_short_lossless_resampling.py:147: in convert
+    result = worker.convert_item(job, definition, row, stage, cancelled=lambda: False, budget=budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/media_worker.py:531: in convert_item
+    pcm = wav_info(verified)
+          ^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/ffmpeg.py:140: in wav_info
+    raise ValueError('Duplicate, empty or invalid WAV audio data.')
+E   ValueError: Duplicate, empty or invalid WAV audio data.
+_____________ test_short_lossless_resample[1-aiff-mapping0-rates1] _____________
+tests/audio/test_res08_short_lossless_resampling.py:22: in test_short_lossless_resample
+    result, raw, expected, reference, command, source, original = convert(
+tests/audio/test_res08_short_lossless_resampling.py:147: in convert
+    result = worker.convert_item(job, definition, row, stage, cancelled=lambda: False, budget=budget)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/media_worker.py:531: in convert_item
+    pcm = wav_info(verified)
+          ^^^^^^^^^^^^^^^^^^
+src/carr_library/audio/ffmpeg.py:140: in wav_info
+    raise ValueError('Duplicate, empty or invalid WAV audio data.')
+E   ValueError: Duplicate, empty or invalid WAV audio data.
+=========================== short test summary info ============================
+FAILED tests/audio/test_res08_short_lossless_resampling.py::test_short_lossless_resample[1-wav-mapping0-rates0]
+FAILED tests/audio/test_res08_short_lossless_resampling.py::test_short_lossless_resample[1-wav-mapping0-rates1]
+FAILED tests/audio/test_res08_short_lossless_resampling.py::test_short_lossless_resample[1-flac-mapping0-rates0]
+FAILED tests/audio/test_res08_short_lossless_resampling.py::test_short_lossless_resample[1-flac-mapping0-rates1]
+FAILED tests/audio/test_res08_short_lossless_resampling.py::test_short_lossless_resample[1-aiff-mapping0-rates0]
+FAILED tests/audio/test_res08_short_lossless_resampling.py::test_short_lossless_resample[1-aiff-mapping0-rates1]
+6 failed, 244 deselected in 6.12s

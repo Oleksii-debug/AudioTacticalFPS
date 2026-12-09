@@ -1,0 +1,83 @@
+{
+  "schema": "resonance.owner-zip-read-only-download-observation/1",
+  "status": "DOWNLOAD_REFUSED_BY_TOOL_SIZE_LIMIT",
+  "observed_utc": "2026-12-04 13:03:14 UTC",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "requested_artifact": {
+    "run_id": 47261873316,
+    "artifact_id": 15808002833,
+    "name": "Resonance-Windows-e56b7926ee5c.zip",
+    "bytes": 676686901,
+    "sha256": "943944bb5d4ae04d9b7e5039dec73e0d9f390e11453e3d758862f8c7248b9e94",
+    "source_commit": "e56b7926ee5c88a72066a96650868f100a14afbd"
+  },
+  "metadata_match": "EXACT",
+  "observed_artifact_metadata": {
+    "id": 15808002833,
+    "name": "Resonance-Windows-e56b7926ee5c.zip",
+    "size_in_bytes": 676686901,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15808002833",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15808002833/zip",
+    "expired": false,
+    "created_at": "2026-12-04T04:02:44Z",
+    "expires_at": "2027-01-03T04:02:39Z",
+    "updated_at": "2026-12-04T04:02:44Z",
+    "digest": "sha256:943944bb5d4ae04d9b7e5039dec73e0d9f390e11453e3d758862f8c7248b9e94",
+    "workflow_run": {
+      "id": 47261873316,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/owner-delivery-20261203",
+      "head_sha": "e56b7926ee5c88a72066a96650868f100a14afbd"
+    }
+  },
+  "download_request": {
+    "tool": "github.download_workflow_artifact",
+    "arguments": {
+      "repo_full_name": "Oleksii-debug/AudioTacticalFPS",
+      "artifact_id": 15808002833,
+      "file_name": "owner-e56-artifact-15808002833.zip"
+    }
+  },
+  "original_tool_response": {
+    "content": [
+      {
+        "type": "text",
+        "text": "InvalidInputException: Artifact exceeds max size of 536870912 bytes: 676686901 bytes."
+      }
+    ],
+    "structuredContent": {
+      "error": "InvalidInputException: Artifact exceeds max size of 536870912 bytes: 676686901 bytes.",
+      "error_code": "UNKNOWN"
+    },
+    "isError": true
+  },
+  "executor_read_only_observation": {
+    "command": "pwd",
+    "workdir": "/",
+    "shell": "/bin/bash",
+    "login": false,
+    "exit_code": 0,
+    "stdout": "/\n"
+  },
+  "checks": {
+    "actual_zip_bytes": "NOT_AVAILABLE",
+    "observed_zip_size": null,
+    "observed_zip_sha256": null,
+    "zip_sha256_check": "NOT_RUN",
+    "zip_crc_check": "NOT_RUN",
+    "archive_inventory": "NOT_RUN",
+    "archive_extraction": "NOT_RUN",
+    "archive_code_execution": "NOT_RUN",
+    "models": "NOT_RUN",
+    "hy_or_corpus": "NOT_RUN"
+  },
+  "interpretation": "The download tool explicitly refused its 536870912-byte maximum before returning ZIP bytes or a reusable file reference. This is not a CRC/digest failure, not an observed product defect, and not evidence about the unrelated private runner refusal. No small acceptance archive was substituted.",
+  "prior_owner_acceptance": "UNCHANGED; no new binary readback or whole-ZIP PASS is claimed",
+  "mutations": {
+    "source_edits": 0,
+    "commits": 0,
+    "refs": 0,
+    "workflow_triggers": 0
+  }
+}

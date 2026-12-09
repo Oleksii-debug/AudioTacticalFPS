@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "status": "SOURCE_ONLY_FIXED_CANDIDATE_NOT_EXECUTED",
+  "parent_commit": "2172b1cd56e3f77b5d0bcebebba7a7d49c9e9fe2",
+  "parent_tree": "1690def14bf22f96b91c86c7cb3347cf74187974",
+  "parent_leaves": 4278,
+  "original_diagnostic": {
+    "commit": "4237e60e83f568228c911a73a58f4cf2cb95137c",
+    "run": 47335420747,
+    "job": 145049414710,
+    "conclusion": "FAIL",
+    "cases": 79,
+    "passed": 78,
+    "failed": 1,
+    "skipped": 0,
+    "exact_traceback_line": 230
+  },
+  "changes": [
+    {
+      "path": "carr-library/tests/test_transcription_diarization.py",
+      "preimage": "a7ad976b94d38a922282051838e4e8d595cc38a3",
+      "git": "0b95a5285510df372986bbca29f7f047b332a641",
+      "bytes": 29683,
+      "sha256": "04835401f13c9a59138b98c74d897d66eee846d57049050f1a42f38afc5a3cb9"
+    },
+    {
+      "path": "carr-library/scripts/diagnose_installed_diarization.py",
+      "preimage": "e5a8875c948361188eed26b4af111b962dca8f6b",
+      "git": "ccb7d37ec0ff95d62486f6dd50564fe2b3d32397",
+      "bytes": 9895,
+      "sha256": "30c8d8a53da456d51663bbff394cb5804689fa030dddb3cf321ef5bca0b3af92"
+    },
+    {
+      "path": ".github/workflows/resonance-diarization-installed-diagnostic.yml",
+      "preimage": "f9f0ad7750fab87c03c340fbcdaa71104fca30c2",
+      "git": "a35d7d93da8dcf67f69cb6bed43965179248ae1a",
+      "bytes": 7940,
+      "sha256": "782f41c0c7612441497d3f9d2d593afadc8e1ca92e5e4eeeca4b9096e0f97b5e"
+    }
+  ],
+  "fixture_change": "Only two exported-JSON reads at lines 227 and 230 now explicitly decode UTF-8; exports are UTF-8. Removing those two keyword arguments restores the complete original a7ad fixture exactly.",
+  "control_change": "Controller replaces only the one test Git pin. Workflow replaces only the test pin, controller pin, and exact direct-parent literal. Every nonbinding byte remains exact.",
+  "preserved": {
+    "test_definitions": 33,
+    "ast_assertions": 86,
+    "worker_string_unchanged": true,
+    "test_case_target": 79,
+    "installed_python_files_target": 474,
+    "job_minutes": 25,
+    "diagnostic_step_minutes": 12,
+    "owned_process_seconds": 600,
+    "pytest_offline_and_strict_policy": true,
+    "isolated_child_arguments": "-I -B; no -X utf8",
+    "utf8_mode": 0,
+    "locale": "cp1252",
+    "checkout_fetch_depth": 2,
+    "product_runtime_bootstrap_packaging": "UNCHANGED",
+    "original_diagnostic_and_failure": "PRESERVED",
+    "no_ref_activation": true
+  },
+  "validation": {
+    "full_fixture_forward_inverse": "PASS",
+    "controller_literal_forward_inverse": "PASS",
+    "workflow_literal_forward_inverse": "PASS",
+    "python_ast": "PASS",
+    "yaml_parse": "PASS",
+    "remote_code_readbacks": "PASS",
+    "tests_or_models": "NOT_RUN"
+  }
+}

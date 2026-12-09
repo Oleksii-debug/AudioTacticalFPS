@@ -1,0 +1,681 @@
+RUN: required suite: tests/assistant/test_res06_catalogue_refresh.py
+RUN: required suite: tests/assistant/test_res06_concrete_sapi_voice.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/res06-fixture-repair-20261203/projection/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/assistant/test_res06_catalogue_refresh.py::test_voice_discovery_refreshes_injected_registry PASSED [  9%]
+tests/assistant/test_res06_catalogue_refresh.py::test_direct_review_rejects_stale_voice_catalogue[rows0] PASSED [ 18%]
+tests/assistant/test_res06_catalogue_refresh.py::test_direct_review_rejects_stale_voice_catalogue[rows1] PASSED [ 27%]
+tests/assistant/test_res06_catalogue_refresh.py::test_direct_review_rejects_stale_voice_catalogue[rows2] PASSED [ 36%]
+tests/assistant/test_res06_catalogue_refresh.py::test_newly_installed_voice_is_visible_at_review PASSED [ 45%]
+tests/assistant/test_res06_catalogue_refresh.py::test_implicit_language_uses_current_order_not_stale_cache PASSED [ 54%]
+tests/assistant/test_res06_catalogue_refresh.py::test_auto_registry_observes_changed_configured_engine_set PASSED [ 63%]
+tests/assistant/test_res06_catalogue_refresh.py::test_dispatch_rebuilds_auto_registry_after_review PASSED [ 72%]
+tests/assistant/test_res06_catalogue_refresh.py::test_legacy_registry_keeps_caller_owned_instance PASSED [ 81%]
+tests/assistant/test_res06_catalogue_refresh.py::test_cancelled_refresh_never_publishes_inventory PASSED [ 90%]
+tests/assistant/test_res06_catalogue_refresh.py::test_dispatch_reuses_exact_admitted_binary_for_catalogue_and_renderer PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-g0dvm0da/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/assistant/test_res06_catalogue_refresh.py::test_dispatch_reuses_exact_admitted_binary_for_catalogue_and_renderer
+0.00s setup    tests/assistant/test_res06_catalogue_refresh.py::test_voice_discovery_refreshes_injected_registry
+0.00s call     tests/assistant/test_res06_catalogue_refresh.py::test_dispatch_rebuilds_auto_registry_after_review
+0.00s call     tests/assistant/test_res06_catalogue_refresh.py::test_direct_review_rejects_stale_voice_catalogue[rows0]
+0.00s call     tests/assistant/test_res06_catalogue_refresh.py::test_direct_review_rejects_stale_voice_catalogue[rows1]
+============================== 11 passed in 0.20s ==============================
+PASS: tests/assistant/test_res06_catalogue_refresh.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+RUN: required suite: tests/assistant/test_res06_control_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/res06-fixture-repair-20261203/projection/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[literal-sapi5:default] PASSED [  7%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[literal-sapi5-32:default] PASSED [ 15%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[script-sapi5:default] PASSED [ 23%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[script-sapi5-32:default] PASSED [ 30%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[typed-sapi5:default] PASSED [ 38%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[typed-sapi5-32:default] PASSED [ 46%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_legacy_dispatch_cannot_use_unbound_default[sapi5:default] PASSED [ 53%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_legacy_dispatch_cannot_use_unbound_default[sapi5-32:default] PASSED [ 61%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_editable_plan_can_keep_default_without_speech_runtime[sapi5:default] PASSED [ 69%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_editable_plan_can_keep_default_without_speech_runtime[sapi5-32:default] PASSED [ 76%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_unselected_text_preview_stays_inert_until_voice_binding PASSED [ 84%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_unused_default_and_voice_free_script_are_not_blocked PASSED [ 92%]
+tests/assistant/test_res06_concrete_sapi_voice.py::test_sapi_integral_rate_is_accepted PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vgeqwnac/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/assistant/test_res06_concrete_sapi_voice.py::test_unselected_text_preview_stays_inert_until_voice_binding
+0.00s setup    tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[literal-sapi5:default]
+0.00s setup    tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[literal-sapi5-32:default]
+0.00s setup    tests/assistant/test_res06_concrete_sapi_voice.py::test_legacy_dispatch_cannot_use_unbound_default[sapi5-32:default]
+0.00s call     tests/assistant/test_res06_concrete_sapi_voice.py::test_direct_review_rejects_mutable_default[literal-sapi5:default]
+============================== 13 passed in 0.22s ==============================
+PASS: tests/assistant/test_res06_concrete_sapi_voice.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.52
+RUN: required suite: tests/assistant/test_res06_bound_parser_language.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/res06-fixture-repair-20261203/projection/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/assistant/test_res06_control_admission.py::test_review_rejects_unadvertised_native_control[rate=2-rate] PASSED [  7%]
+tests/assistant/test_res06_control_admission.py::test_review_rejects_unadvertised_native_control[pitch=-2-pitch] PASSED [ 15%]
+tests/assistant/test_res06_control_admission.py::test_review_rejects_unadvertised_native_control[volume=0.5-volume] PASSED [ 23%]
+tests/assistant/test_res06_control_admission.py::test_default_controls_do_not_require_native_adjustment[controls0] PASSED [ 30%]
+tests/assistant/test_res06_control_admission.py::test_default_controls_do_not_require_native_adjustment[controls1] PASSED [ 38%]
+tests/assistant/test_res06_control_admission.py::test_default_controls_do_not_require_native_adjustment[controls2] PASSED [ 46%]
+tests/assistant/test_res06_control_admission.py::test_supported_controls_and_structured_plan PASSED [ 53%]
+tests/assistant/test_res06_control_admission.py::test_dispatch_rechecks_removed_control PASSED [ 61%]
+tests/assistant/test_res06_control_admission.py::test_unused_role_and_dsp_delivery_do_not_require_native_controls PASSED [ 69%]
+tests/assistant/test_res06_control_admission.py::test_detached_plan_preserves_unavailable_native_control PASSED [ 76%]
+tests/assistant/test_res06_control_admission.py::test_malformed_control_inventory_is_rejected[volume] PASSED [ 84%]
+tests/assistant/test_res06_control_admission.py::test_malformed_control_inventory_is_rejected[controls1] PASSED [ 92%]
+tests/assistant/test_res06_control_admission.py::test_malformed_control_inventory_is_rejected[123] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-060ba67f/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/assistant/test_res06_control_admission.py::test_review_rejects_unadvertised_native_control[rate=2-rate]
+0.00s call     tests/assistant/test_res06_control_admission.py::test_review_rejects_unadvertised_native_control[rate=2-rate]
+0.00s call     tests/assistant/test_res06_control_admission.py::test_review_rejects_unadvertised_native_control[pitch=-2-pitch]
+0.00s call     tests/assistant/test_res06_control_admission.py::test_dispatch_rechecks_removed_control
+0.00s call     tests/assistant/test_res06_control_admission.py::test_review_rejects_unadvertised_native_control[volume=0.5-volume]
+============================== 13 passed in 0.19s ==============================
+PASS: tests/assistant/test_res06_control_admission.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38
+RUN: required suite: tests/assistant/test_res06_language_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/res06-fixture-repair-20261203/projection/carr-library
+configfile: pyproject.toml
+collecting ... collected 19 items
+
+tests/assistant/test_res06_language_admission.py::test_review_rejects_unadvertised_effective_language[arguments0] PASSED [  5%]
+tests/assistant/test_res06_language_admission.py::test_review_rejects_unadvertised_effective_language[arguments1] PASSED [ 10%]
+tests/assistant/test_res06_language_admission.py::test_review_rejects_unadvertised_effective_language[arguments2] PASSED [ 15%]
+tests/assistant/test_res06_language_admission.py::test_review_rejects_unadvertised_effective_language[arguments3] PASSED [ 21%]
+tests/assistant/test_res06_language_admission.py::test_review_rejects_unadvertised_effective_language[arguments4] PASSED [ 26%]
+tests/assistant/test_res06_language_admission.py::test_review_rejects_missing_or_malformed_language_inventory[languages0] PASSED [ 31%]
+tests/assistant/test_res06_language_admission.py::test_review_rejects_missing_or_malformed_language_inventory[None] PASSED [ 36%]
+tests/assistant/test_res06_language_admission.py::test_review_rejects_missing_or_malformed_language_inventory[uk] PASSED [ 42%]
+tests/assistant/test_res06_language_admission.py::test_review_rejects_missing_or_malformed_language_inventory[languages3] PASSED [ 47%]
+tests/assistant/test_res06_language_admission.py::test_dispatch_rechecks_removed_language_after_review PASSED [ 52%]
+tests/assistant/test_res06_language_admission.py::test_review_accepts_advertised_effective_languages[[language en-US]\nNarrator: Text.\nNarrator: \u0422\u0435\u043a\u0441\u0442.-uk-UA] PASSED [ 57%]
+tests/assistant/test_res06_language_admission.py::test_review_accepts_advertised_effective_languages[[role Actor voice=fixture:voice language=pl]\n[language uk]\nActor: \u0422\u0435\u043a\u0441\u0442.-uk] PASSED [ 63%]
+tests/assistant/test_res06_language_admission.py::test_review_accepts_advertised_effective_languages[[role Unused voice=fixture:voice language=pl]\nNarrator: \u0422\u0435\u043a\u0441\u0442.-uk] PASSED [ 68%]
+tests/assistant/test_res06_language_admission.py::test_detached_plan_can_keep_unavailable_language_for_manual_edit PASSED [ 73%]
+tests/assistant/test_res06_language_admission.py::test_invalid_effective_language_is_rejected_even_for_detached_plan[arguments0] PASSED [ 78%]
+tests/assistant/test_res06_language_admission.py::test_invalid_effective_language_is_rejected_even_for_detached_plan[arguments1] PASSED [ 84%]
+tests/assistant/test_res06_language_admission.py::test_invalid_effective_language_is_rejected_even_for_detached_plan[arguments2] PASSED [ 89%]
+tests/assistant/test_res06_language_admission.py::test_invalid_effective_language_is_rejected_even_for_detached_plan[arguments3] PASSED [ 94%]
+tests/assistant/test_res06_language_admission.py::test_invalid_unused_role_default_does_not_override_valid_line PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-jsmu7mds/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/assistant/test_res06_language_admission.py::test_dispatch_rechecks_removed_language_after_review
+0.00s call     tests/assistant/test_res06_language_admission.py::test_review_accepts_advertised_effective_languages[[role Actor voice=fixture:voice language=pl]\n[language uk]\nActor: \u0422\u0435\u043a\u0441\u0442.-uk]
+0.00s setup    tests/assistant/test_res06_language_admission.py::test_review_accepts_advertised_effective_languages[[language en-US]\nNarrator: Text.\nNarrator: \u0422\u0435\u043a\u0441\u0442.-uk-UA]
+0.00s setup    tests/assistant/test_res06_language_admission.py::test_review_rejects_unadvertised_effective_language[arguments0]
+0.00s setup    tests/assistant/test_res06_language_admission.py::test_review_accepts_advertised_effective_languages[[role Unused voice=fixture:voice language=pl]\nNarrator: \u0422\u0435\u043a\u0441\u0442.-uk]
+============================== 19 passed in 0.16s ==============================
+PASS: tests/assistant/test_res06_language_admission.py: junit_passed=19, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.37
+RUN: required suite: tests/assistant/test_res06_queue_catalogue_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/res06-fixture-repair-20261203/projection/carr-library
+configfile: pyproject.toml
+collecting ... collected 44 items
+
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[missing-False-narration] PASSED [  2%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[missing-False-script] PASSED [  4%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[missing-False-typed] PASSED [  6%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[missing-True-narration] PASSED [  9%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[missing-True-script] PASSED [ 11%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[missing-True-typed] PASSED [ 13%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[unavailable-False-narration] PASSED [ 15%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[unavailable-False-script] PASSED [ 18%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[unavailable-False-typed] PASSED [ 20%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[unavailable-True-narration] PASSED [ 22%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[unavailable-True-script] PASSED [ 25%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[unavailable-True-typed] PASSED [ 27%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[duplicate-False-narration] PASSED [ 29%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[duplicate-False-script] PASSED [ 31%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[duplicate-False-typed] PASSED [ 34%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[duplicate-True-narration] PASSED [ 36%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[duplicate-True-script] PASSED [ 38%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[duplicate-True-typed] PASSED [ 40%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[language-False-narration] PASSED [ 43%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[language-False-script] PASSED [ 45%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[language-False-typed] PASSED [ 47%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[language-True-narration] PASSED [ 50%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[language-True-script] PASSED [ 52%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[language-True-typed] PASSED [ 54%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[empty_languages-False-narration] PASSED [ 56%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[empty_languages-False-script] PASSED [ 59%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[empty_languages-False-typed] PASSED [ 61%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[empty_languages-True-narration] PASSED [ 63%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[empty_languages-True-script] PASSED [ 65%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_catalogue_changed_or_bypassed_review[empty_languages-True-typed] PASSED [ 68%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_removed_native_control_prevents_submission[False-script] PASSED [ 70%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_removed_native_control_prevents_submission[False-typed] PASSED [ 72%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_removed_native_control_prevents_submission[True-script] PASSED [ 75%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_removed_native_control_prevents_submission[True-typed] PASSED [ 77%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[False-narration] PASSED [ 79%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[False-script] PASSED [ 81%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[False-typed] PASSED [ 84%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[True-narration] PASSED [ 86%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[True-script] PASSED [ 88%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[True-typed] PASSED [ 90%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_editable_plan_can_keep_uninstalled_voice[script] PASSED [ 93%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_editable_plan_can_keep_uninstalled_voice[typed] PASSED [ 95%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_pause_only_queue_does_not_initialize_voice_catalogue PASSED [ 97%]
+tests/assistant/test_res06_queue_catalogue_admission.py::test_cancellation_during_catalogue_admission_prevents_queue_publication PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ovq7tsiy/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/assistant/test_res06_queue_catalogue_admission.py::test_editable_plan_can_keep_uninstalled_voice[script]
+0.01s call     tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[True-typed]
+0.00s call     tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[True-script]
+0.00s call     tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[False-narration]
+0.00s call     tests/assistant/test_res06_queue_catalogue_admission.py::test_valid_concrete_voice_queues_without_rendering[False-typed]
+============================== 44 passed in 0.30s ==============================
+PASS: tests/assistant/test_res06_queue_catalogue_admission.py: junit_passed=44, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+RUN: required suite: tests/assistant/test_res06_review_voice_binding.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/res06-fixture-repair-20261203/projection/carr-library
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/assistant/test_res06_review_voice_binding.py::test_implicit_language_becomes_part_of_reviewed_digest[audio.plan] PASSED [  4%]
+tests/assistant/test_res06_review_voice_binding.py::test_implicit_language_becomes_part_of_reviewed_digest[audio.produce] FAILED [  9%]
+tests/assistant/test_res06_review_voice_binding.py::test_direct_production_rejects_missing_unavailable_or_ambiguous_voice[rows0] PASSED [ 13%]
+tests/assistant/test_res06_review_voice_binding.py::test_direct_production_rejects_missing_unavailable_or_ambiguous_voice[rows1] PASSED [ 18%]
+tests/assistant/test_res06_review_voice_binding.py::test_direct_production_rejects_missing_unavailable_or_ambiguous_voice[rows2] PASSED [ 22%]
+tests/assistant/test_res06_review_voice_binding.py::test_no_invented_language_for_explicit_voice[languages0] PASSED [ 27%]
+tests/assistant/test_res06_review_voice_binding.py::test_no_invented_language_for_explicit_voice[uk] PASSED [ 31%]
+tests/assistant/test_res06_review_voice_binding.py::test_no_invented_language_for_explicit_voice[None] PASSED [ 36%]
+tests/assistant/test_res06_review_voice_binding.py::test_detached_explicit_plan_can_be_edited_without_installed_voice PASSED [ 40%]
+tests/assistant/test_res06_review_voice_binding.py::test_invented_role_in_structured_direct_production_rejected PASSED [ 45%]
+tests/assistant/test_res06_review_voice_binding.py::test_unstaged_asset_requires_studio_instead_of_direct_render[sound] PASSED [ 50%]
+tests/assistant/test_res06_review_voice_binding.py::test_unstaged_asset_requires_studio_instead_of_direct_render[clip] PASSED [ 54%]
+tests/assistant/test_res06_review_voice_binding.py::test_unstaged_asset_requires_studio_instead_of_direct_render[take] PASSED [ 59%]
+tests/assistant/test_res06_review_voice_binding.py::test_unused_role_and_voice_free_review_do_not_require_voice PASSED [ 63%]
+tests/assistant/test_res06_review_voice_binding.py::test_direct_review_checks_used_roles_not_unused_declarations FAILED [ 68%]
+tests/assistant/test_res06_review_voice_binding.py::test_cancelled_review_does_not_read_catalogue PASSED [ 72%]
+tests/assistant/test_res06_review_voice_binding.py::test_cancellation_during_legacy_catalogue_iteration PASSED [ 77%]
+tests/assistant/test_res06_review_voice_binding.py::test_dispatch_rechecks_actual_registry_not_stale_cache[rows0] PASSED [ 81%]
+tests/assistant/test_res06_review_voice_binding.py::test_dispatch_rechecks_actual_registry_not_stale_cache[rows1] PASSED [ 86%]
+tests/assistant/test_res06_review_voice_binding.py::test_dispatch_rechecks_actual_registry_not_stale_cache[rows2] PASSED [ 90%]
+tests/assistant/test_res06_review_voice_binding.py::test_valid_dispatch_preserves_existing_renderer_and_voice_free_path[True] FAILED [ 95%]
+tests/assistant/test_res06_review_voice_binding.py::test_valid_dispatch_preserves_existing_renderer_and_voice_free_path[False] PASSED [100%]
+
+=================================== FAILURES ===================================
+____ test_implicit_language_becomes_part_of_reviewed_digest[audio.produce] _____
+
+tmp_path = PosixPath('/tmp/carr-ci-v0ienh8h/pytest/test_implicit_language_becomes1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2e53ead7c0>
+tool = 'audio.produce'
+
+    @pytest.mark.parametrize('tool', ['audio.plan', 'audio.produce'])
+    def test_implicit_language_becomes_part_of_reviewed_digest(tmp_path, monkeypatch, tool):
+        adapter, engine, registry, output, calls = setup(tmp_path, monkeypatch, [voice()])
+        args = {'text': 'Привіт. Hello.', 'voice_ids': [VOICE]}
+>       service, original, approved = review(adapter, output, tool, args)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/assistant/test_res06_review_voice_binding.py:85: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/assistant/test_res06_review_voice_binding.py:78: in review
+    return service, draft, service.review(draft)
+                           ^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/assistant/service.py:107: in review
+    args = bind(step.arguments, max_bytes=plan.scope.max_bytes,
+src/carr_library/assistant/production.py:319: in review_audio_choices
+    _review_synthesis_controls(plan, selected, cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+plan = namespace(roles=(namespace(name='Narrator', voice='fixture:voice'), namespace(name='Unused', voice='fixture:unused')),...(), clips=()),), source_sha256='ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff', input_kind='script')
+selected = {'fixture:voice': Voice(id='fixture:voice', name='fixture:voice', languages=('uk', 'en'), engine='fixture', available=True, reason='', controls=('rate', 'volume'), license='Installed separately; voice-specific terms apply', revision='')}
+cancelled = <function AssistantService.review.<locals>.stopped at 0x7f2e53c37100>
+
+    def _review_synthesis_controls(plan, selected, cancelled):
+        # Native role settings are passed unchanged to engine.synthesize(). Delivery
+        # and effects are separate DSP operations and must not require engine controls.
+        used = plan.synthesis_roles
+        for role in plan.roles:
+            _cancelled(cancelled)
+            if role.name not in used:
+                continue
+            voice = selected.get(role.voice)
+            if voice is None or not hasattr(voice, 'controls'):
+                continue  # Historical SAPI alias or legacy custom catalogue.
+            controls = voice.controls
+            if (not isinstance(controls, (tuple, list))
+                    or any(not isinstance(value, str) or not value for value in controls)):
+                raise ValueError('The selected local voice does not advertise a valid native control inventory: '
+                                 + role.voice)
+            for control, default in (('rate', 0), ('pitch', 0), ('volume', 1)):
+>               if getattr(role, control) != default and control not in controls:
+                   ^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'types.SimpleNamespace' object has no attribute 'rate'
+
+src/carr_library/assistant/production.py:112: AttributeError
+_________ test_direct_review_checks_used_roles_not_unused_declarations _________
+
+tmp_path = PosixPath('/tmp/carr-ci-v0ienh8h/pytest/test_direct_review_checks_used0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2e53eafb30>
+
+    def test_direct_review_checks_used_roles_not_unused_declarations(tmp_path, monkeypatch):
+        adapter, _, _, output, _ = setup(tmp_path, monkeypatch, [voice()])
+>       _, draft, approved = review(adapter, output, 'audio.produce', {'script': {'synthetic': True}})
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/assistant/test_res06_review_voice_binding.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/assistant/test_res06_review_voice_binding.py:78: in review
+    return service, draft, service.review(draft)
+                           ^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/assistant/service.py:107: in review
+    args = bind(step.arguments, max_bytes=plan.scope.max_bytes,
+src/carr_library/assistant/production.py:319: in review_audio_choices
+    _review_synthesis_controls(plan, selected, cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+plan = namespace(roles=(namespace(name='Narrator', voice='fixture:voice'), namespace(name='Unused', voice='fixture:unused')),...(), clips=()),), source_sha256='ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff', input_kind='script')
+selected = {'fixture:voice': Voice(id='fixture:voice', name='fixture:voice', languages=('uk', 'en'), engine='fixture', available=True, reason='', controls=('rate', 'volume'), license='Installed separately; voice-specific terms apply', revision='')}
+cancelled = <function AssistantService.review.<locals>.stopped at 0x7f2e53be79c0>
+
+    def _review_synthesis_controls(plan, selected, cancelled):
+        # Native role settings are passed unchanged to engine.synthesize(). Delivery
+        # and effects are separate DSP operations and must not require engine controls.
+        used = plan.synthesis_roles
+        for role in plan.roles:
+            _cancelled(cancelled)
+            if role.name not in used:
+                continue
+            voice = selected.get(role.voice)
+            if voice is None or not hasattr(voice, 'controls'):
+                continue  # Historical SAPI alias or legacy custom catalogue.
+            controls = voice.controls
+            if (not isinstance(controls, (tuple, list))
+                    or any(not isinstance(value, str) or not value for value in controls)):
+                raise ValueError('The selected local voice does not advertise a valid native control inventory: '
+                                 + role.voice)
+            for control, default in (('rate', 0), ('pitch', 0), ('volume', 1)):
+>               if getattr(role, control) != default and control not in controls:
+                   ^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'types.SimpleNamespace' object has no attribute 'rate'
+
+src/carr_library/assistant/production.py:112: AttributeError
+__ test_valid_dispatch_preserves_existing_renderer_and_voice_free_path[True] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-v0ienh8h/pytest/test_valid_dispatch_preserves_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2e53cd8e60>
+speech = True
+
+    @pytest.mark.parametrize('speech', [True, False])
+    def test_valid_dispatch_preserves_existing_renderer_and_voice_free_path(tmp_path, monkeypatch, speech):
+        adapter, engine, registry, output, calls = setup(tmp_path, monkeypatch, [voice()], speech=speech)
+        def renderer(plan, destination, **kwargs):
+            destination.mkdir()
+            path = destination / 'master.wav'
+            with wave.open(str(path), 'wb') as stream:
+                stream.setnchannels(1)
+                stream.setsampwidth(2)
+                stream.setframerate(8000)
+                stream.writeframes(b'\x00\x00' * 80)
+            data = path.read_bytes()
+            return {'status': 'complete', 'output': str(path), 'files': [
+                {'name': path.name, 'size': len(data), 'sha256': sha256(data).hexdigest()}]}
+        monkeypatch.setattr(adapter, 'renderer', renderer)
+        args = {'operation_id': 'a'*32, '_artifact_budget_bytes': 2*MIB, 'language': 'uk'}
+>       result = adapter(args, output, lambda: False, lambda _: None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/assistant/test_res06_review_voice_binding.py:203: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/assistant/production.py:386: in __call__
+    _refresh_render_voices(plan, engine, cancelled)
+src/carr_library/assistant/production.py:152: in _refresh_render_voices
+    _review_synthesis_controls(plan, selected, cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+plan = namespace(roles=(namespace(name='Narrator', voice='fixture:voice'), namespace(name='Unused', voice='fixture:unused')),...(), clips=()),), source_sha256='ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff', input_kind='script')
+selected = {'fixture:voice': Voice(id='fixture:voice', name='fixture:voice', languages=('uk', 'en'), engine='fixture', available=True, reason='', controls=('rate', 'volume'), license='Installed separately; voice-specific terms apply', revision='')}
+cancelled = <function test_valid_dispatch_preserves_existing_renderer_and_voice_free_path.<locals>.<lambda> at 0x7f2e53be67a0>
+
+    def _review_synthesis_controls(plan, selected, cancelled):
+        # Native role settings are passed unchanged to engine.synthesize(). Delivery
+        # and effects are separate DSP operations and must not require engine controls.
+        used = plan.synthesis_roles
+        for role in plan.roles:
+            _cancelled(cancelled)
+            if role.name not in used:
+                continue
+            voice = selected.get(role.voice)
+            if voice is None or not hasattr(voice, 'controls'):
+                continue  # Historical SAPI alias or legacy custom catalogue.
+            controls = voice.controls
+            if (not isinstance(controls, (tuple, list))
+                    or any(not isinstance(value, str) or not value for value in controls)):
+                raise ValueError('The selected local voice does not advertise a valid native control inventory: '
+                                 + role.voice)
+            for control, default in (('rate', 0), ('pitch', 0), ('volume', 1)):
+>               if getattr(role, control) != default and control not in controls:
+                   ^^^^^^^^^^^^^^^^^^^^^^
+E               AttributeError: 'types.SimpleNamespace' object has no attribute 'rate'
+
+src/carr_library/assistant/production.py:112: AttributeError
+------------- generated xml file: /tmp/carr-ci-v0ienh8h/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/assistant/test_res06_review_voice_binding.py::test_implicit_language_becomes_part_of_reviewed_digest[audio.plan]
+0.00s call     tests/assistant/test_res06_review_voice_binding.py::test_valid_dispatch_preserves_existing_renderer_and_voice_free_path[False]
+0.00s setup    tests/assistant/test_res06_review_voice_binding.py::test_implicit_language_becomes_part_of_reviewed_digest[audio.plan]
+0.00s call     tests/assistant/test_res06_review_voice_binding.py::test_implicit_language_becomes_part_of_reviewed_digest[audio.produce]
+0.00s setup    tests/assistant/test_res06_review_voice_binding.py::test_unused_role_and_voice_free_review_do_not_require_voice
+=========================== short test summary info ============================
+FAILED tests/assistant/test_res06_review_voice_binding.py::test_implicit_language_becomes_part_of_reviewed_digest[audio.produce] - AttributeError: 'types.SimpleNamespace' object has no attribute 'rate'
+FAILED tests/assistant/test_res06_review_voice_binding.py::test_direct_review_checks_used_roles_not_unused_declarations - AttributeError: 'types.SimpleNamespace' object has no attribute 'rate'
+FAILED tests/assistant/test_res06_review_voice_binding.py::test_valid_dispatch_preserves_existing_renderer_and_voice_free_path[True] - AttributeError: 'types.SimpleNamespace' object has no attribute 'rate'
+========================= 3 failed, 19 passed in 0.29s =========================
+FAIL: tests/assistant/test_res06_review_voice_binding.py: junit_passed=19, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=0.51
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/0f16c91ba746/qa-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/res06-fixture-repair-20261203/projection/carr-library
+configfile: pyproject.toml
+collecting ... collected 271 items
+
+tests/assistant/test_res06_bound_parser_language.py::test_unreviewed_implicit_language_cannot_enter_durable_queue[narration-audio.plan] PASSED [  0%]
+tests/assistant/test_res06_bound_parser_language.py::test_unreviewed_implicit_language_cannot_enter_durable_queue[narration-audio.produce] PASSED [  0%]
+tests/assistant/test_res06_bound_parser_language.py::test_unreviewed_implicit_language_cannot_enter_durable_queue[script-audio.plan] PASSED [  1%]
+tests/assistant/test_res06_bound_parser_language.py::test_unreviewed_implicit_language_cannot_enter_durable_queue[script-audio.produce] PASSED [  1%]
+tests/assistant/test_res06_bound_parser_language.py::test_unbound_legacy_dispatch_does_not_infer_current_catalogue[audio.plan-narration] PASSED [  1%]
+tests/assistant/test_res06_bound_parser_language.py::test_unbound_legacy_dispatch_does_not_infer_current_catalogue[audio.plan-script] PASSED [  2%]
+tests/assistant/test_res06_bound_parser_language.py::test_unbound_legacy_dispatch_does_not_infer_current_catalogue[audio.produce-narration] PASSED [  2%]
+tests/assistant/test_res06_bound_parser_language.py::test_unbound_legacy_dispatch_does_not_infer_current_catalogue[audio.produce-script] PASSED [  2%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial0-audio.plan-narration] PASSED [  3%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial0-audio.plan-script] PASSED [  3%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial0-audio.produce-narration] PASSED [  4%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial0-audio.produce-script] PASSED [  4%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial1-audio.plan-narration] PASSED [  4%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial1-audio.plan-script] PASSED [  5%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial1-audio.produce-narration] PASSED [  5%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial1-audio.produce-script] PASSED [  5%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial2-audio.plan-narration] PASSED [  6%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial2-audio.plan-script] PASSED [  6%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial2-audio.produce-narration] PASSED [  7%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial2-audio.produce-script] PASSED [  7%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial0-audio.plan-narration] PASSED [  7%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial0-audio.plan-script] PASSED [  8%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial0-audio.produce-narration] PASSED [  8%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial0-audio.produce-script] PASSED [  8%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial1-audio.plan-narration] PASSED [  9%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial1-audio.plan-script] PASSED [  9%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial1-audio.produce-narration] PASSED [  9%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial1-audio.produce-script] PASSED [ 10%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial2-audio.plan-narration] PASSED [ 10%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial2-audio.plan-script] PASSED [ 11%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial2-audio.produce-narration] PASSED [ 11%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-flac-initial2-audio.produce-script] PASSED [ 11%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial0-audio.plan-narration] PASSED [ 12%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial0-audio.plan-script] PASSED [ 12%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial0-audio.produce-narration] PASSED [ 12%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial0-audio.produce-script] PASSED [ 13%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial1-audio.plan-narration] PASSED [ 13%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial1-audio.plan-script] PASSED [ 14%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial1-audio.produce-narration] PASSED [ 14%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial1-audio.produce-script] PASSED [ 14%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial2-audio.plan-narration] PASSED [ 15%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial2-audio.plan-script] PASSED [ 15%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial2-audio.produce-narration] PASSED [ 15%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial2-audio.produce-script] PASSED [ 16%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial0-audio.plan-narration] PASSED [ 16%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial0-audio.plan-script] PASSED [ 16%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial0-audio.produce-narration] PASSED [ 17%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial0-audio.produce-script] PASSED [ 17%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial1-audio.plan-narration] PASSED [ 18%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial1-audio.plan-script] PASSED [ 18%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial1-audio.produce-narration] PASSED [ 18%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial1-audio.produce-script] PASSED [ 19%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial2-audio.plan-narration] PASSED [ 19%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial2-audio.plan-script] PASSED [ 19%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial2-audio.produce-narration] PASSED [ 20%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial2-audio.produce-script] PASSED [ 20%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial0-audio.plan-narration] PASSED [ 21%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial0-audio.plan-script] PASSED [ 21%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial0-audio.produce-narration] PASSED [ 21%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial0-audio.produce-script] PASSED [ 22%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial1-audio.plan-narration] PASSED [ 22%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial1-audio.plan-script] PASSED [ 22%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial1-audio.produce-narration] PASSED [ 23%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial1-audio.produce-script] PASSED [ 23%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial2-audio.plan-narration] PASSED [ 23%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial2-audio.plan-script] PASSED [ 24%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial2-audio.produce-narration] PASSED [ 24%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial2-audio.produce-script] PASSED [ 25%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial0-audio.plan-narration] PASSED [ 25%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial0-audio.plan-script] PASSED [ 25%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial0-audio.produce-narration] PASSED [ 26%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial0-audio.produce-script] PASSED [ 26%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial1-audio.plan-narration] PASSED [ 26%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial1-audio.plan-script] PASSED [ 27%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial1-audio.produce-narration] PASSED [ 27%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial1-audio.produce-script] PASSED [ 28%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial2-audio.plan-narration] PASSED [ 28%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial2-audio.plan-script] PASSED [ 28%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial2-audio.produce-narration] PASSED [ 29%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4b-initial2-audio.produce-script] PASSED [ 29%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial0-audio.plan-narration] PASSED [ 29%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial0-audio.plan-script] PASSED [ 30%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial0-audio.produce-narration] PASSED [ 30%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial0-audio.produce-script] PASSED [ 30%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial1-audio.plan-narration] PASSED [ 31%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial1-audio.plan-script] PASSED [ 31%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial1-audio.produce-narration] PASSED [ 32%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial1-audio.produce-script] PASSED [ 32%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial2-audio.plan-narration] PASSED [ 32%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial2-audio.plan-script] PASSED [ 33%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial2-audio.produce-narration] PASSED [ 33%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aiff-initial2-audio.produce-script] PASSED [ 33%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial0-audio.plan-narration] PASSED [ 34%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial0-audio.plan-script] PASSED [ 34%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial0-audio.produce-narration] PASSED [ 35%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial0-audio.produce-script] PASSED [ 35%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial1-audio.plan-narration] PASSED [ 35%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial1-audio.plan-script] PASSED [ 36%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial1-audio.produce-narration] PASSED [ 36%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial1-audio.produce-script] PASSED [ 36%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial2-audio.plan-narration] PASSED [ 37%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial2-audio.plan-script] PASSED [ 37%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial2-audio.produce-narration] PASSED [ 38%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-ogg-initial2-audio.produce-script] PASSED [ 38%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial0-audio.plan-narration] PASSED [ 38%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial0-audio.plan-script] PASSED [ 39%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial0-audio.produce-narration] PASSED [ 39%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial0-audio.produce-script] PASSED [ 39%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial1-audio.plan-narration] PASSED [ 40%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial1-audio.plan-script] PASSED [ 40%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial1-audio.produce-narration] PASSED [ 40%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial1-audio.produce-script] PASSED [ 41%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial2-audio.plan-narration] PASSED [ 41%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial2-audio.plan-script] PASSED [ 42%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial2-audio.produce-narration] PASSED [ 42%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-aac-initial2-audio.produce-script] PASSED [ 42%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial0-audio.plan-narration] PASSED [ 43%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial0-audio.plan-script] PASSED [ 43%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial0-audio.produce-narration] PASSED [ 43%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial0-audio.produce-script] PASSED [ 44%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial1-audio.plan-narration] PASSED [ 44%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial1-audio.plan-script] PASSED [ 45%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial1-audio.produce-narration] PASSED [ 45%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial1-audio.produce-script] PASSED [ 45%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial2-audio.plan-narration] PASSED [ 46%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial2-audio.plan-script] PASSED [ 46%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial2-audio.produce-narration] PASSED [ 46%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wma-initial2-audio.produce-script] PASSED [ 47%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial0-audio.plan-narration] PASSED [ 47%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial0-audio.plan-script] PASSED [ 47%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial0-audio.produce-narration] PASSED [ 48%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial0-audio.produce-script] PASSED [ 48%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial1-audio.plan-narration] PASSED [ 49%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial1-audio.plan-script] PASSED [ 49%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial1-audio.produce-narration] PASSED [ 49%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial1-audio.produce-script] PASSED [ 50%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial2-audio.plan-narration] PASSED [ 50%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial2-audio.plan-script] PASSED [ 50%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial2-audio.produce-narration] PASSED [ 51%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wav-initial2-audio.produce-script] PASSED [ 51%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial0-audio.plan-narration] PASSED [ 52%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial0-audio.plan-script] PASSED [ 52%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial0-audio.produce-narration] PASSED [ 52%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial0-audio.produce-script] PASSED [ 53%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial1-audio.plan-narration] PASSED [ 53%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial1-audio.plan-script] PASSED [ 53%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial1-audio.produce-narration] PASSED [ 54%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial1-audio.produce-script] PASSED [ 54%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial2-audio.plan-narration] PASSED [ 54%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial2-audio.plan-script] PASSED [ 55%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial2-audio.produce-narration] PASSED [ 55%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-flac-initial2-audio.produce-script] PASSED [ 56%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial0-audio.plan-narration] PASSED [ 56%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial0-audio.plan-script] PASSED [ 56%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial0-audio.produce-narration] PASSED [ 57%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial0-audio.produce-script] PASSED [ 57%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial1-audio.plan-narration] PASSED [ 57%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial1-audio.plan-script] PASSED [ 58%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial1-audio.produce-narration] PASSED [ 58%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial1-audio.produce-script] PASSED [ 59%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial2-audio.plan-narration] PASSED [ 59%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial2-audio.plan-script] PASSED [ 59%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial2-audio.produce-narration] PASSED [ 60%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-mp3-initial2-audio.produce-script] PASSED [ 60%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial0-audio.plan-narration] PASSED [ 60%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial0-audio.plan-script] PASSED [ 61%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial0-audio.produce-narration] PASSED [ 61%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial0-audio.produce-script] PASSED [ 61%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial1-audio.plan-narration] PASSED [ 62%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial1-audio.plan-script] PASSED [ 62%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial1-audio.produce-narration] PASSED [ 63%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial1-audio.produce-script] PASSED [ 63%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial2-audio.plan-narration] PASSED [ 63%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial2-audio.plan-script] PASSED [ 64%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial2-audio.produce-narration] PASSED [ 64%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-opus-initial2-audio.produce-script] PASSED [ 64%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial0-audio.plan-narration] PASSED [ 65%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial0-audio.plan-script] PASSED [ 65%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial0-audio.produce-narration] PASSED [ 66%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial0-audio.produce-script] PASSED [ 66%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial1-audio.plan-narration] PASSED [ 66%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial1-audio.plan-script] PASSED [ 67%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial1-audio.produce-narration] PASSED [ 67%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial1-audio.produce-script] PASSED [ 67%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial2-audio.plan-narration] PASSED [ 68%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial2-audio.plan-script] PASSED [ 68%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial2-audio.produce-narration] PASSED [ 69%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4a-initial2-audio.produce-script] PASSED [ 69%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial0-audio.plan-narration] PASSED [ 69%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial0-audio.plan-script] PASSED [ 70%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial0-audio.produce-narration] PASSED [ 70%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial0-audio.produce-script] PASSED [ 70%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial1-audio.plan-narration] PASSED [ 71%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial1-audio.plan-script] PASSED [ 71%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial1-audio.produce-narration] PASSED [ 71%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial1-audio.produce-script] PASSED [ 72%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial2-audio.plan-narration] PASSED [ 72%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial2-audio.plan-script] PASSED [ 73%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial2-audio.produce-narration] PASSED [ 73%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-m4b-initial2-audio.produce-script] PASSED [ 73%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial0-audio.plan-narration] PASSED [ 74%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial0-audio.plan-script] PASSED [ 74%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial0-audio.produce-narration] PASSED [ 74%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial0-audio.produce-script] PASSED [ 75%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial1-audio.plan-narration] PASSED [ 75%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial1-audio.plan-script] PASSED [ 76%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial1-audio.produce-narration] PASSED [ 76%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial1-audio.produce-script] PASSED [ 76%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial2-audio.plan-narration] PASSED [ 77%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial2-audio.plan-script] PASSED [ 77%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial2-audio.produce-narration] PASSED [ 77%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aiff-initial2-audio.produce-script] PASSED [ 78%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial0-audio.plan-narration] PASSED [ 78%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial0-audio.plan-script] PASSED [ 78%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial0-audio.produce-narration] PASSED [ 79%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial0-audio.produce-script] PASSED [ 79%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial1-audio.plan-narration] PASSED [ 80%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial1-audio.plan-script] PASSED [ 80%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial1-audio.produce-narration] PASSED [ 80%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial1-audio.produce-script] PASSED [ 81%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial2-audio.plan-narration] PASSED [ 81%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial2-audio.plan-script] PASSED [ 81%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial2-audio.produce-narration] PASSED [ 82%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-ogg-initial2-audio.produce-script] PASSED [ 82%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial0-audio.plan-narration] PASSED [ 83%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial0-audio.plan-script] PASSED [ 83%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial0-audio.produce-narration] PASSED [ 83%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial0-audio.produce-script] PASSED [ 84%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial1-audio.plan-narration] PASSED [ 84%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial1-audio.plan-script] PASSED [ 84%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial1-audio.produce-narration] PASSED [ 85%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial1-audio.produce-script] PASSED [ 85%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial2-audio.plan-narration] PASSED [ 85%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial2-audio.plan-script] PASSED [ 86%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial2-audio.produce-narration] PASSED [ 86%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial2-audio.produce-script] PASSED [ 87%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial0-audio.plan-narration] PASSED [ 87%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial0-audio.plan-script] PASSED [ 87%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial0-audio.produce-narration] PASSED [ 88%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial0-audio.produce-script] PASSED [ 88%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial1-audio.plan-narration] PASSED [ 88%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial1-audio.plan-script] PASSED [ 89%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial1-audio.produce-narration] PASSED [ 89%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial1-audio.produce-script] PASSED [ 90%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial2-audio.plan-narration] PASSED [ 90%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial2-audio.plan-script] PASSED [ 90%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial2-audio.produce-narration] PASSED [ 91%]
+tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-wma-initial2-audio.produce-script] PASSED [ 91%]
+tests/assistant/test_res06_bound_parser_language.py::test_unselected_parser_default_is_deterministic_without_discovery[uk-narration] PASSED [ 91%]
+tests/assistant/test_res06_bound_parser_language.py::test_unselected_parser_default_is_deterministic_without_discovery[uk-script] PASSED [ 92%]
+tests/assistant/test_res06_bound_parser_language.py::test_unselected_parser_default_is_deterministic_without_discovery[de-narration] PASSED [ 92%]
+tests/assistant/test_res06_bound_parser_language.py::test_unselected_parser_default_is_deterministic_without_discovery[de-script] PASSED [ 92%]
+tests/assistant/test_res06_bound_parser_language.py::test_unselected_parser_default_is_deterministic_without_discovery[None-narration] PASSED [ 93%]
+tests/assistant/test_res06_bound_parser_language.py::test_unselected_parser_default_is_deterministic_without_discovery[None-script] PASSED [ 93%]
+tests/assistant/test_res06_bound_parser_language.py::test_unreviewed_assets_cannot_enter_render_queue[sound] PASSED [ 94%]
+tests/assistant/test_res06_bound_parser_language.py::test_unreviewed_assets_cannot_enter_render_queue[clip] PASSED [ 94%]
+tests/assistant/test_res06_bound_parser_language.py::test_unreviewed_assets_cannot_enter_render_queue[take] PASSED [ 94%]
+tests/assistant/test_res06_bound_parser_language.py::test_persisted_pre_fix_job_requires_new_review[narration-audio.plan] PASSED [ 95%]
+tests/assistant/test_res06_bound_parser_language.py::test_persisted_pre_fix_job_requires_new_review[narration-audio.produce] PASSED [ 95%]
+tests/assistant/test_res06_bound_parser_language.py::test_persisted_pre_fix_job_requires_new_review[script-audio.plan] PASSED [ 95%]
+tests/assistant/test_res06_bound_parser_language.py::test_persisted_pre_fix_job_requires_new_review[script-audio.produce] PASSED [ 96%]
+tests/assistant/test_res06_bound_parser_language.py::test_non_string_language_cannot_bypass_execution_guard[None-audio.plan] PASSED [ 96%]
+tests/assistant/test_res06_bound_parser_language.py::test_non_string_language_cannot_bypass_execution_guard[None-audio.produce] PASSED [ 97%]
+tests/assistant/test_res06_bound_parser_language.py::test_non_string_language_cannot_bypass_execution_guard[False-audio.plan] PASSED [ 97%]
+tests/assistant/test_res06_bound_parser_language.py::test_non_string_language_cannot_bypass_execution_guard[False-audio.produce] PASSED [ 97%]
+tests/assistant/test_res06_bound_parser_language.py::test_non_string_language_cannot_bypass_execution_guard[4-audio.plan] PASSED [ 98%]
+tests/assistant/test_res06_bound_parser_language.py::test_non_string_language_cannot_bypass_execution_guard[4-audio.produce] PASSED [ 98%]
+tests/assistant/test_res06_bound_parser_language.py::test_non_string_language_cannot_bypass_execution_guard[malformed3-audio.plan] PASSED [ 98%]
+tests/assistant/test_res06_bound_parser_language.py::test_non_string_language_cannot_bypass_execution_guard[malformed3-audio.produce] PASSED [ 99%]
+tests/assistant/test_res06_bound_parser_language.py::test_cancellation_after_authority_never_publishes_job[audio.plan] PASSED [ 99%]
+tests/assistant/test_res06_bound_parser_language.py::test_cancellation_after_authority_never_publishes_job[audio.produce] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-pyia7lxl/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[False-aac-initial2-audio.produce-script]
+0.04s call     tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-mp3-initial2-audio.produce-script]
+0.03s call     tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-opus-initial0-audio.produce-narration]
+0.03s call     tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-m4a-initial2-audio.produce-script]
+0.03s call     tests/assistant/test_res06_bound_parser_language.py::test_reviewed_defaults_survive_catalogue_reorder[True-wav-initial0-audio.produce-narration]
+============================= 271 passed in 4.44s ==============================
+PASS: tests/assistant/test_res06_bound_parser_language.py: junit_passed=271, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.65
+Required suites complete: 7; passed=6; failed=1

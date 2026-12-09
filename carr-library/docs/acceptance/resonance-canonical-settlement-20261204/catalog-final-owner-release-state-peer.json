@@ -1,0 +1,143 @@
+{
+  "schema": 1,
+  "verdict": "ACCEPT",
+  "reviewer": "/root/release_state",
+  "reviewed_at_utc": "2026-12-04 23:25:39 UTC",
+  "scope": "Independent read-only review of the final owner workflow, installed controller inventory update, helper-pin workflow, and owner proof ancestry. No test suites or GitHub mutations performed.",
+  "canonical_base": "4f08d75d1305667588c5649c6a5018d252933b3a",
+  "canonical_workflow_blob": "196e5382a846dd22caf619bb7c0bfc8d9b2d9aad",
+  "compiled_candidate_commit_reported_by_root": "09ecdb683c2d6b3b831d3a8de4d298dcd13f10c1",
+  "independently_verified_source_tree": "2e14aa828c76c71a3a0a2fcf5fb462c7284df8a3",
+  "reviewed_files": [
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/catalog-final-owner.yml",
+      "bytes": 61942,
+      "sha256": "1107f556d9cbbca935d8c35be2312415a6899476d9920939f00c7aa45c4d2aad",
+      "git_blob": "e96b2cf34643f747262ab87065aa20c3d3884f25"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/catalog-final-controller.py",
+      "bytes": 52663,
+      "sha256": "7f470209fe8a5b0b35f34277156d883549731e250fc7e7bb754a76a96e070767",
+      "git_blob": "cf5bf5ff83b2a86f9141e77ccfe87a455d5711b3"
+    },
+    {
+      "path": "/workspace/scratch/72bb2e44fd80/catalog-final-pin-workflow.yml",
+      "bytes": 12619,
+      "sha256": "802c164e09354c65147eb2053af79bfc4c7b08e55058f28f4710cc5a37f1ed67",
+      "git_blob": "ac49adca7e84be5a662143324f7cc894df096c51"
+    }
+  ],
+  "owner_workflow": {
+    "verdict": "ACCEPT",
+    "exact_reverse_proof": "Removing only the 12 added source selectors and 10 added installed selectors restores every byte of canonical workflow blob196e5382a846dd22caf619bb7c0bfc8d9b2d9aad.",
+    "all_other_workflow_bytes_unchanged": true,
+    "selectors": {
+      "native_command": 1,
+      "source_contracts": 70,
+      "source_numeric_loopback": 3,
+      "prepared_audio": 35,
+      "installed_contracts": 94,
+      "installed_numeric_loopback": 3,
+      "installed_integrity": 16
+    },
+    "every_command_selector_unique": true,
+    "all_previous_owner61_selectors_retained_in_order": true,
+    "all_current_canonical_selectors_retained_in_order": true,
+    "prepared_audio_and_integrity_selections_unchanged": true,
+    "added_catalog_modules": [
+      "tests/ingest/test_res12_catalog_acknowledgement.py",
+      "tests/ingest/test_res12_catalog_postcheck.py",
+      "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "tests/ingest/test_res12_terminal_receipt.py",
+      "tests/storage/test_res12_storage_transaction_owners.py",
+      "tests/ingest/test_res12_ingest_journal_owners.py",
+      "tests/storage/test_res12_revision_savepoint_owners.py",
+      "tests/ingest/test_res12_sqlite_commit_death.py",
+      "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "tests/ingest/test_res12_catalog_commit_ack.py"
+    ],
+    "source_only_runner_additions": [
+      "tests/packaging/test_ci_check.py",
+      "tests/packaging/test_ci_check_spawn_origins.py"
+    ],
+    "steps": 19,
+    "step_definitions_unchanged": true,
+    "existing_timeout_definitions_unchanged": true,
+    "timeout_minutes": {
+      "job": 90,
+      "native_command": 6,
+      "assembly": 35,
+      "advertised_setup": 15,
+      "bootstrap": 20,
+      "prepared_audio": 6,
+      "source_backup_dialogs_en_uk": 3,
+      "installed_native": 25,
+      "nvda": 15,
+      "evidence": 8
+    },
+    "source_book_receipt_flag_occurrences": 1,
+    "installed_book_receipt_flag_occurrences": 1,
+    "openpyxl_3_1_5_occurrences": 2,
+    "continue_on_error_present": false,
+    "preserved_guards": [
+      "All checkout/setup/upload action pins, permissions, triggers and concurrency.",
+      "Mandatory strict ci_check commands and nonzero exit propagation.",
+      "Advertised Setup.cmd, shipped bootstrap, source/wheel/installed identity and unchanged transferred-base checks.",
+      "All legacy and SAPI4 source/installed selectors, x86 ABI scope and real-licensed-voice NOT_RUN distinction.",
+      "Source backup-dialog EN/UK step and installed backup coverage.",
+      "Native probes, automatic runtime activation, firewall/egress blocking and owned cleanup.",
+      "Exact 16-module installed integrity gate and separately bounded numeric-loopback gates.",
+      "Both Book receipt fields and all existing success-only qualification fields.",
+      "Actual NVDA generated-text gates and unclaimed listening/synthesis distinctions.",
+      "Default-success archive gate, ZIP byte/hash checks and both consumer sidecar byte/hash checks."
+    ]
+  },
+  "controller": {
+    "verdict": "ACCEPT",
+    "prior_blob": "e1e0093d375d39e26ef2bff47f443ee675582aa8",
+    "final_blob": "cf5bf5ff83b2a86f9141e77ccfe87a455d5711b3",
+    "only_changed_line": "EXPECTED_PYTHON_FILES = 478 -> EXPECTED_PYTHON_FILES = 479",
+    "expected_python_files": 479,
+    "expected_cases": {
+      "A": 6532,
+      "B": 117,
+      "total": 6649
+    },
+    "all_selector_order_hashes_options_deadlines_and_execution_logic_unchanged": true,
+    "full_installed_6649_execution_claim": false
+  },
+  "pin_workflow": {
+    "verdict": "ACCEPT",
+    "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+    "prior_blob": "6c9bb9b62321b41effa37be012c2ce87144a49bd",
+    "final_blob": "ac49adca7e84be5a662143324f7cc894df096c51",
+    "only_two_pin_updates": [
+      {
+        "path": "carr-library/scripts/installed_bulk_qualification.py",
+        "before": "e1e0093d375d39e26ef2bff47f443ee675582aa8",
+        "after": "cf5bf5ff83b2a86f9141e77ccfe87a455d5711b3"
+      },
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "before": "d7f3c2c2f7bd08b7d16d8c4196e532b95ab0e6fb",
+        "after": "269ec41b58a8688b9ab743924ff755583be7e562"
+      }
+    ],
+    "both_new_pins_match_actual_candidate_tree": true,
+    "diagnostic_helper_blob_unchanged": "ccb7d37ec0ff95d62486f6dd50564fe2b3d32397",
+    "all_other_bytes_unchanged": true
+  },
+  "owner_lineage": {
+    "existing_owner_ref_readback": "61c575c582773001036c47bd374ff9286d558c3c",
+    "ref_readback_at_utc": "2026-12-04 23:21:47 UTC",
+    "independently_verified_proof_child": "e2f970c10ebb85eed076f0b1e135615a8c1e8e11",
+    "proof_child_tree": "948d44eb79fd0d92736af48c929130e90bbfe2c5",
+    "proof_child_single_parent": "61c575c582773001036c47bd374ff9286d558c3c",
+    "proof_child_delta": "Exactly9 added acceptance-document files; no source, tests, controller, or workflow change.",
+    "expected_preserved_owner_proof_blobs": 43,
+    "planned_conditional_fast_forward_expected_head": "61c575c582773001036c47bd374ff9286d558c3c",
+    "final_commit_ancestry_and_43_blob_readback": "To be checked after the parent creates the final proof-bearing commit; not asserted by this source-review receipt."
+  },
+  "execution_boundary": "This ACCEPT covers the reviewed composition and guards. It does not claim a new Windows run, complete installed6649 execution, new owner ZIP, or release publication."
+}

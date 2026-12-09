@@ -1,0 +1,715 @@
+{
+  "affinity_cpus": [
+    0,
+    1
+  ],
+  "build_requirements": [
+    "setuptools==84.2.1",
+    "wheel==0.48.0",
+    "packaging==26.0"
+  ],
+  "commands": [
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.11.9/x64/bin/python",
+        "-I",
+        "-B",
+        "-m",
+        "venv",
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 3.224,
+      "family_quiescent": true,
+      "label": "create-source-venv",
+      "owned_launcher_pid": 2589,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "create-source-venv.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 0,
+        "file": "create-source-venv.stdout.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "timeout_seconds": 300
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-compile",
+        "--index-url",
+        "https://pypi.org/simple",
+        "setuptools==84.2.1",
+        "wheel==0.48.0",
+        "packaging==26.0"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 2.004,
+      "family_quiescent": true,
+      "label": "build-tools",
+      "owned_launcher_pid": 2612,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "build-tools.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 1052,
+        "file": "build-tools.stdout.txt",
+        "sha256": "6f28b6b8b78ba4071aa110c6b4d6ec79f08100a39f7765d1022ec92274cdeb09"
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "wheel",
+        "--no-build-isolation",
+        "--index-url",
+        "https://pypi.org/simple",
+        "--wheel-dir",
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/dependency-wheels",
+        "pypdf==7.1.1",
+        "pypdfium2==5.13.0",
+        "python-docx==1.2.0",
+        "platformdirs==4.10.0",
+        "filelock==3.29.0",
+        "Pillow==13.0.0",
+        "defusedxml==0.7.1",
+        "bibtexparser==2.1.0",
+        "pylatexenc==2.11",
+        "quickjs-ng==0.18.0.2",
+        "pytest==9.0.2",
+        "packaging==26.0"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 2.505,
+      "family_quiescent": true,
+      "label": "prepare-core-test-wheels",
+      "owned_launcher_pid": 2634,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "prepare-core-test-wheels.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 6129,
+        "file": "prepare-core-test-wheels.stdout.txt",
+        "sha256": "641eceb32066b267ccb5602b5dd57388cc0c3449a876f1ef74c293d575b69a2c"
+      },
+      "timeout_seconds": 900
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "install",
+        "--no-index",
+        "--no-compile",
+        "--find-links",
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/dependency-wheels",
+        "pypdf==7.1.1",
+        "pypdfium2==5.13.0",
+        "python-docx==1.2.0",
+        "platformdirs==4.10.0",
+        "filelock==3.29.0",
+        "Pillow==13.0.0",
+        "defusedxml==0.7.1",
+        "bibtexparser==2.1.0",
+        "pylatexenc==2.11",
+        "quickjs-ng==0.18.0.2",
+        "pytest==9.0.2",
+        "packaging==26.0"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 1.667,
+      "family_quiescent": true,
+      "label": "install-source-dependencies",
+      "owned_launcher_pid": 2667,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "install-source-dependencies.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 2022,
+        "file": "install-source-dependencies.stdout.txt",
+        "sha256": "af9dcfcae463a5c551ac8c1c95690c4079e0f310d04f83cb32bb4998d25d2a27"
+      },
+      "timeout_seconds": 600
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
+        "check"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 0.633,
+      "family_quiescent": true,
+      "label": "source-pip-check",
+      "owned_launcher_pid": 2688,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-pip-check.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 30,
+        "file": "source-pip-check.stdout.txt",
+        "sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+      },
+      "timeout_seconds": 120
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "\nimport hashlib, importlib.metadata, importlib.util, json, os, platform, struct, sys\nfrom pathlib import Path\nexpected = Path(sys.argv[1]).resolve(strict=True)\nexecutable = Path(sys.executable).resolve(strict=True)\nprefix, base = Path(sys.prefix).resolve(), Path(sys.base_prefix).resolve()\nassert sys.version_info[:3] == (3, 11, 9)\nassert platform.python_implementation() == \"CPython\" and struct.calcsize(\"P\") == 8\nassert prefix == expected and prefix != base\nassert executable == (expected / (\"Scripts/python.exe\" if os.name == \"nt\" else \"bin/python\")).resolve()\nassert importlib.util.find_spec(\"carr_library\") is None\nassert importlib.util.find_spec(\"bootstrap\") is None\nassert importlib.metadata.version(\"pytest\") == \"9.0.2\"\nassert importlib.metadata.version(\"filelock\") == \"3.29.0\"\nconfiguration = expected / \"pyvenv.cfg\"\nvalue = {\"version\": platform.python_version(), \"implementation\": platform.python_implementation(),\n    \"bits\": 64, \"executable\": str(executable), \"prefix\": str(prefix), \"base_prefix\": str(base),\n    \"base_executable\": str(Path(sys._base_executable).resolve(strict=True)),\n    \"pyvenv_cfg_sha256\": hashlib.sha256(configuration.read_bytes()).hexdigest(),\n    \"application_installed\": False, \"interpreter_pid\": os.getpid(),\n    \"pytest\": importlib.metadata.version(\"pytest\"), \"filelock\": importlib.metadata.version(\"filelock\")}\nprint(json.dumps(value, sort_keys=True))\n",
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 0.201,
+      "family_quiescent": true,
+      "label": "source-origin-before",
+      "owned_launcher_pid": 2690,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-origin-before.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 532,
+        "file": "source-origin-before.stdout.txt",
+        "sha256": "a492cb3c15daddb63c3e677e99a024f28848a85cd40caf97ebcca529c9fb4c60"
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "tests/assistant/test_translation.py",
+        "tests/assistant/test_translation_advanced.py",
+        "tests/assistant/test_translation_structure.py",
+        "tests/storage/test_translation_structure_backup.py",
+        "tests/operations/test_facade.py",
+        "tests/assistant/test_res09_probe_export_binding.py",
+        "tests/storage/test_schema_boundary.py"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 9.979,
+      "family_quiescent": true,
+      "label": "complete-offline-suites",
+      "owned_launcher_pid": 2691,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "complete-offline-suites.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 24922,
+        "file": "complete-offline-suites.stdout.txt",
+        "sha256": "40ded8ea5da0e2030b47ae86faeba4eed297363ab989537815115db6a89a62f0"
+      },
+      "timeout_seconds": 1800
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/carr-library/scripts/ci_check.py",
+        "--jobs",
+        "1",
+        "--allow-loopback",
+        "tests/loopback/test_translation_local_adapter.py",
+        "tests/loopback/test_translation_qwen_adapter.py"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 23.795,
+      "family_quiescent": true,
+      "label": "complete-numeric-loopback-suites",
+      "owned_launcher_pid": 2824,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "complete-numeric-loopback-suites.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 98506,
+        "file": "complete-numeric-loopback-suites.stdout.txt",
+        "sha256": "443298025416f8543c83946e6963da25a3557fc520cf6ed41fb48c1aaa24c0d8"
+      },
+      "timeout_seconds": 1800
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "\nimport hashlib, importlib.metadata, importlib.util, json, os, platform, struct, sys\nfrom pathlib import Path\nexpected = Path(sys.argv[1]).resolve(strict=True)\nexecutable = Path(sys.executable).resolve(strict=True)\nprefix, base = Path(sys.prefix).resolve(), Path(sys.base_prefix).resolve()\nassert sys.version_info[:3] == (3, 11, 9)\nassert platform.python_implementation() == \"CPython\" and struct.calcsize(\"P\") == 8\nassert prefix == expected and prefix != base\nassert executable == (expected / (\"Scripts/python.exe\" if os.name == \"nt\" else \"bin/python\")).resolve()\nassert importlib.util.find_spec(\"carr_library\") is None\nassert importlib.util.find_spec(\"bootstrap\") is None\nassert importlib.metadata.version(\"pytest\") == \"9.0.2\"\nassert importlib.metadata.version(\"filelock\") == \"3.29.0\"\nconfiguration = expected / \"pyvenv.cfg\"\nvalue = {\"version\": platform.python_version(), \"implementation\": platform.python_implementation(),\n    \"bits\": 64, \"executable\": str(executable), \"prefix\": str(prefix), \"base_prefix\": str(base),\n    \"base_executable\": str(Path(sys._base_executable).resolve(strict=True)),\n    \"pyvenv_cfg_sha256\": hashlib.sha256(configuration.read_bytes()).hexdigest(),\n    \"application_installed\": False, \"interpreter_pid\": os.getpid(),\n    \"pytest\": importlib.metadata.version(\"pytest\"), \"filelock\": importlib.metadata.version(\"filelock\")}\nprint(json.dumps(value, sort_keys=True))\n",
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 0.201,
+      "family_quiescent": true,
+      "label": "source-origin-after",
+      "owned_launcher_pid": 3489,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-origin-after.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 532,
+        "file": "source-origin-after.stdout.txt",
+        "sha256": "ae4455a2bd02b6be54f1c533ca22c04ebe565a41f8787293bdd53ec0b9e92014"
+      },
+      "timeout_seconds": 60
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env/bin/python",
+        "-I",
+        "-B",
+        "-X",
+        "utf8",
+        "-c",
+        "\nimport importlib.metadata, json, platform, sys\nprint(json.dumps({\"python\": platform.python_version(), \"prefix\": sys.prefix,\n    \"distributions\": sorted([{\"name\": item.metadata[\"Name\"], \"version\": item.version}\n                            for item in importlib.metadata.distributions()], key=lambda row: row[\"name\"].lower())},\n    sort_keys=True))\n"
+      ],
+      "cwd": "/home/runner/work/_temp/hymt-translation-compat-Linux",
+      "elapsed_seconds": 0.201,
+      "family_quiescent": true,
+      "label": "source-dependency-record",
+      "owned_launcher_pid": 3490,
+      "returncode": 0,
+      "status": "PASS",
+      "stderr": {
+        "bytes": 0,
+        "file": "source-dependency-record.stderr.txt",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "stdout": {
+        "bytes": 976,
+        "file": "source-dependency-record.stdout.txt",
+        "sha256": "1628f1c4561873c10fe807f28bdab4875dd913975d1c07242c2d3b837dae3dbb"
+      },
+      "timeout_seconds": 60
+    }
+  ],
+  "declared_core_requirements": [
+    "pypdf==7.1.1",
+    "pypdfium2==5.13.0",
+    "python-docx==1.2.0",
+    "platformdirs==4.10.0",
+    "filelock==3.29.0",
+    "Pillow==13.0.0",
+    "defusedxml==0.7.1",
+    "bibtexparser==2.1.0",
+    "pylatexenc==2.11",
+    "quickjs-ng==0.18.0.2"
+  ],
+  "dependencies": {
+    "distributions": [
+      {
+        "name": "bibtexparser",
+        "version": "2.1.0"
+      },
+      {
+        "name": "defusedxml",
+        "version": "0.7.1"
+      },
+      {
+        "name": "filelock",
+        "version": "3.29.0"
+      },
+      {
+        "name": "iniconfig",
+        "version": "2.3.1"
+      },
+      {
+        "name": "lxml",
+        "version": "6.2.1"
+      },
+      {
+        "name": "packaging",
+        "version": "26.0"
+      },
+      {
+        "name": "pillow",
+        "version": "13.0.0"
+      },
+      {
+        "name": "pip",
+        "version": "24.0"
+      },
+      {
+        "name": "platformdirs",
+        "version": "4.10.0"
+      },
+      {
+        "name": "pluggy",
+        "version": "1.7.0"
+      },
+      {
+        "name": "Pygments",
+        "version": "2.21.0"
+      },
+      {
+        "name": "pylatexenc",
+        "version": "2.11"
+      },
+      {
+        "name": "pypdf",
+        "version": "7.1.1"
+      },
+      {
+        "name": "pypdfium2",
+        "version": "5.13.0"
+      },
+      {
+        "name": "pytest",
+        "version": "9.0.2"
+      },
+      {
+        "name": "python-docx",
+        "version": "1.2.0"
+      },
+      {
+        "name": "quickjs-ng",
+        "version": "0.18.0.2"
+      },
+      {
+        "name": "setuptools",
+        "version": "84.2.1"
+      },
+      {
+        "name": "typing_extensions",
+        "version": "4.16.0"
+      },
+      {
+        "name": "wheel",
+        "version": "0.48.0"
+      }
+    ],
+    "prefix": "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env",
+    "python": "3.11.9"
+  },
+  "host": {
+    "executable": "/opt/hostedtoolcache/Python/3.11.9/x64/bin/python",
+    "version": "3.11.9 (main, Jul 15 2024, 21:50:42) [GCC 13.2.0]"
+  },
+  "not_run": [
+    "installed application",
+    "55-package desktop profile",
+    "GUI/NVDA",
+    "models/inference",
+    "physical audio/listening",
+    "full product acceptance"
+  ],
+  "original_failure": {
+    "job": 144569367041,
+    "run": 47194678932,
+    "scope": "Original installed Hy ordinary resume failed. The separate observation-only rerun supplies the confirmed per-request cause; this source gate does not run the model.",
+    "source_commit": "fed8a0a6d1074e0bfd00c6337207b84e56a6281c",
+    "status": "FAIL"
+  },
+  "platform": "linux",
+  "schema": "resonance.hy-translation-compatibility-source/1",
+  "scope": "Nine complete durable translation compatibility modules; existing job schemas and newly confirmed regressions; exact CPython3.11.9 fresh-venv source-only on Windows and Linux.",
+  "source": {
+    "completed_full_modules": 9,
+    "failed_cases": 0,
+    "groups": {
+      "numeric_loopback": {
+        "evidence": "Original strict ci_check stdout; temporary JUnit was consumed and removed by ci_check.",
+        "failed_cases": 0,
+        "passed_cases": 98,
+        "required_regressions": [
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_new_jobs_bound_wire_bytes_and_keep_pause_reopen_export[en-uk-Olena keeps 42 names, source boundaries and exact words. -True]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_new_jobs_bound_wire_bytes_and_keep_pause_reopen_export[uk-en-\\u041e\\u043b\\u0435\\u043d\\u0430 \\u0437\\u0431\\u0435\\u0440\\u0456\\u0433\\u0430\\u0454 42 \\u043d\\u0430\\u0437\\u0432\\u0438, \\u043c\\u0435\\u0436\\u0456 \\u043e\\u0440\\u0438\\u0433\\u0456\\u043d\\u0430\\u043b\\u0443 \\u0439 \\u0442\\u043e\\u0447\\u043d\\u0456 \\u0441\\u043b\\u043e\\u0432\\u0430. \\U0001f642 -True]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[word \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\nnext]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \\U0001f642 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_legacy_schema4_keeps_the_original_partition",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[old_schema]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[model]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[provider]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[approval_calls]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[allocation]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_uncertain_local_request_keeps_intent_and_is_not_retried",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_schema6_backup_checks_historical_database_lineage[metadata]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_schema6_backup_checks_historical_database_lineage[workspace]",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_dashboard_counts_saved_schema6_parts_without_provider_construction",
+            "status": "PASS"
+          },
+          {
+            "executions": 1,
+            "node": "tests/loopback/test_translation_local_adapter.py::test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation[True]",
+            "status": "PASS"
+          }
+        ],
+        "skipped_cases": 0,
+        "suites": {
+          "tests/loopback/test_translation_local_adapter.py": {
+            "failed": 0,
+            "passed": 60,
+            "pytest_exit": 0,
+            "skipped": 0
+          },
+          "tests/loopback/test_translation_qwen_adapter.py": {
+            "failed": 0,
+            "passed": 38,
+            "pytest_exit": 0,
+            "skipped": 0
+          }
+        }
+      },
+      "offline": {
+        "evidence": "Original strict ci_check stdout; temporary JUnit was consumed and removed by ci_check.",
+        "failed_cases": 0,
+        "passed_cases": 122,
+        "required_regressions": [],
+        "skipped_cases": 0,
+        "suites": {
+          "tests/assistant/test_res09_probe_export_binding.py": {
+            "failed": 0,
+            "passed": 22,
+            "pytest_exit": 0,
+            "skipped": 0
+          },
+          "tests/assistant/test_translation.py": {
+            "failed": 0,
+            "passed": 41,
+            "pytest_exit": 0,
+            "skipped": 0
+          },
+          "tests/assistant/test_translation_advanced.py": {
+            "failed": 0,
+            "passed": 17,
+            "pytest_exit": 0,
+            "skipped": 0
+          },
+          "tests/assistant/test_translation_structure.py": {
+            "failed": 0,
+            "passed": 17,
+            "pytest_exit": 0,
+            "skipped": 0
+          },
+          "tests/operations/test_facade.py": {
+            "failed": 0,
+            "passed": 13,
+            "pytest_exit": 0,
+            "skipped": 0
+          },
+          "tests/storage/test_schema_boundary.py": {
+            "failed": 0,
+            "passed": 9,
+            "pytest_exit": 0,
+            "skipped": 0
+          },
+          "tests/storage/test_translation_structure_backup.py": {
+            "failed": 0,
+            "passed": 3,
+            "pytest_exit": 0,
+            "skipped": 0
+          }
+        }
+      }
+    },
+    "passed_cases": 220,
+    "skipped_cases": 0
+  },
+  "source_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+  "source_origin_after": {
+    "application_installed": false,
+    "base_executable": "/opt/hostedtoolcache/Python/3.11.9/x64/bin/python3.11",
+    "base_prefix": "/opt/hostedtoolcache/Python/3.11.9/x64",
+    "bits": 64,
+    "executable": "/opt/hostedtoolcache/Python/3.11.9/x64/bin/python3.11",
+    "filelock": "3.29.0",
+    "implementation": "CPython",
+    "interpreter_pid": 3489,
+    "prefix": "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env",
+    "pytest": "9.0.2",
+    "pyvenv_cfg_sha256": "6561b10ff6ab0ef8d3cfb452bbd39fefa8bffc4f3677657982cbcb86e67020a7",
+    "version": "3.11.9"
+  },
+  "source_origin_before": {
+    "application_installed": false,
+    "base_executable": "/opt/hostedtoolcache/Python/3.11.9/x64/bin/python3.11",
+    "base_prefix": "/opt/hostedtoolcache/Python/3.11.9/x64",
+    "bits": 64,
+    "executable": "/opt/hostedtoolcache/Python/3.11.9/x64/bin/python3.11",
+    "filelock": "3.29.0",
+    "implementation": "CPython",
+    "interpreter_pid": 2690,
+    "prefix": "/home/runner/work/_temp/hymt-translation-compat-Linux/source-env",
+    "pytest": "9.0.2",
+    "pyvenv_cfg_sha256": "6561b10ff6ab0ef8d3cfb452bbd39fefa8bffc4f3677657982cbcb86e67020a7",
+    "version": "3.11.9"
+  },
+  "source_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
+  "status": "PASS",
+  "test_requirements": [
+    "pytest==9.0.2",
+    "packaging==26.0"
+  ],
+  "tracked_source_unchanged": true,
+  "venv_process_route": {
+    "actual_interpreter_pid": 2690,
+    "family_quiescent": true,
+    "owned_launcher_pid": 2690,
+    "redirector_child_observed": false
+  },
+  "workflow_commit": "4929aaac5565ac20f7baa1c5ffc762d9165a9b29"
+}

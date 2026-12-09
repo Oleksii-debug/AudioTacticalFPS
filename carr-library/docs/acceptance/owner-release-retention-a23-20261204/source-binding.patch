@@ -1,0 +1,85 @@
+--- a/carr-library/scripts/retain_owner_release.py
++++ b/carr-library/scripts/retain_owner_release.py
+@@ -34,17 +34,17 @@
+     "jobs": {144803025494: "Windows x64 / real owner setup and transferred base"},
+ }
+ CARR = {
+-    "run": 47340339987,
+-    "source": "e0730143282e89d6dce82d64f50ffabdaf547ef1",
+-    "tree": "7f85d0714ed4dbef3b09a6d4bb51c6194484ff03",
++    "run": 47365789504,
++    "source": "a23d033720d1917d99fd27113c48e69ce02df9c2",
++    "tree": "c1c00ea9b05b61abdea5681e036160314d05a996",
+     "branch": "resonance/full-qualification-20261203",
+     "workflow_id": 431790676,
+     "workflow_path": ".github/workflows/carr-windows.yml",
+     "workflow_blob": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
+     "jobs": {
+-        145066232105: "Windows x64 / native commands and draft recovery",
+-        145066231840: "Linux / portable shared state and process boundaries",
+-        145066232332: "Windows x64 / CPython 3.11 / integrated desktop",
++        145155080661: "Windows x64 / native commands and draft recovery",
++        145155080743: "Linux / portable shared state and process boundaries",
++        145155079924: "Windows x64 / CPython 3.11 / integrated desktop",
+     },
+ }
+ FILES = (
+@@ -67,8 +67,8 @@
+     "Усі три файли збережено без перепакування з успішного owner run "
+     "47261873316, source e56b7926ee5c88a72066a96650868f100a14afbd, "
+     "tree e97f338c3d839aae660617f9528cbf910782077b.\n"
+-    "Обов'язкова повна перевірка: CARR run 47340339987, "
+-    "source e0730143282e89d6dce82d64f50ffabdaf547ef1.\n\n"
++    "Обов'язкова повна перевірка: CARR run 47365789504, "
++    "source a23d033720d1917d99fd27113c48e69ce02df9c2.\n\n"
+     "Owner перевірив установлення, нативні Windows-функції та дослідницьку "
+     "навігацію NVDA EN/UK з фактично згенерованим текстом. У цьому "
+     "дослідницькому NVDA-тесті синтез звуку не виконувався. Додаткові "
+--- a/carr-library/scripts/read_installed_bulk_original.py
++++ b/carr-library/scripts/read_installed_bulk_original.py
+@@ -23,8 +23,8 @@
+ ARTIFACT_NAME = "carr-windows-" + SOURCE + "-1"
+ ZIP_BYTES = 1194075
+ ZIP_SHA256 = "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18"
+-TRANSPORT_GIT = "46d39057694bcd4e33a266654992d9f4934c5c6c"
+-TRANSPORT_SHA256 = "9288d5d94682b6d6d4d202ff7099c7bbbea74c0a7c62a4be711612ee8faf24af"
++TRANSPORT_GIT = "ecc42d1aa5aee912ce927955d599782c77acc5ac"
++TRANSPORT_SHA256 = "71f9b7c33028899ee68c3aefcb0241a124ff9a60d1ce51da54f4517d4fda7bd1"
+ TARGETS = (
+     "installed-bulk-workers/A/failure.json",
+     "installed-bulk-workers/A/junit.xml",
+--- a/.github/workflows/resonance-installed-bulk-controller-windows.yml
++++ b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+@@ -189,8 +189,8 @@
+           $ErrorActionPreference = 'Stop'
+           $reader = 'carr-library/scripts/read_installed_bulk_original.py'
+           $observed = (git hash-object -- $reader).Trim()
+-          if ($LASTEXITCODE -ne 0 -or $observed -ne '560e46d7bf20dfe51b8287be2ccd7d9d170473e0') { throw 'The reviewed original-artifact reader changed.' }
+-          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '5476737dcecc851091faaab1173a24495f0e1d9513c181046e73917a184c260d') { throw 'The original-artifact reader digest changed.' }
++          if ($LASTEXITCODE -ne 0 -or $observed -ne 'af6900d6e7dca4825c80ea2431847c6e3e9ee79a') { throw 'The reviewed original-artifact reader changed.' }
++          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce') { throw 'The original-artifact reader digest changed.' }
+           & $env:CARR_CONTROLLER_PYTHON -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-M-console.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+--- a/.github/workflows/resonance-installed-bulk-original-reader.yml
++++ b/.github/workflows/resonance-installed-bulk-original-reader.yml
+@@ -61,8 +61,8 @@
+             'carr-library/src/carr_library/audio/windows_job.py' = '64953a31f6949c9f85ff5a2c6426f6126715e473'
+           }
+           $readerPins = [ordered]@{
+-            'carr-library/scripts/retain_owner_release.py' = '46d39057694bcd4e33a266654992d9f4934c5c6c'
+-            'carr-library/scripts/read_installed_bulk_original.py' = '560e46d7bf20dfe51b8287be2ccd7d9d170473e0'
++            'carr-library/scripts/retain_owner_release.py' = 'ecc42d1aa5aee912ce927955d599782c77acc5ac'
++            'carr-library/scripts/read_installed_bulk_original.py' = 'af6900d6e7dca4825c80ea2431847c6e3e9ee79a'
+           }
+           foreach ($pins in @($acceptedPins, $readerPins)) {
+             foreach ($path in $pins.Keys) {
+@@ -90,7 +90,7 @@
+         run: |
+           $ErrorActionPreference = 'Stop'
+           $reader = 'carr-library/scripts/read_installed_bulk_original.py'
+-          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '5476737dcecc851091faaab1173a24495f0e1d9513c181046e73917a184c260d') { throw 'The original-artifact reader digest changed.' }
++          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '03c8bfcb8ce981716e1eedae084819976efc0b533c130e2c8db26cbf3d4159ce') { throw 'The original-artifact reader digest changed.' }
+           & python -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-M-console.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 

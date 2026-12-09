@@ -1,0 +1,508 @@
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change5] PASSED [100%]
+
+================================== FAILURES ===================================
+____ test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it _____
+
+installed = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_manifest_capability_runs_0/Installe...ppData/Local/Temp/carr-ci-sphsph5w/pytest/test_manifest_capability_runs_0/Installed synthetic voices/runtime Україна'))
+tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_manifest_capability_runs_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001BAE3C8B610>
+
+    def test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it(installed, tmp_path, monkeypatch):
+        provider, record, denial, _ = native_installation(installed, tmp_path, monkeypatch)
+>       output = provider.synthesize('Public synthetic text.', tmp_path / 'voice.wav',
+                                     voice=VOICE, language='ru')
+
+tests\audio\test_dordiai_native_child.py:151: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\carr_library\audio\engines.py:915: in synthesize
+    self._stream(command, request, temporary, cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <carr_library.audio.engines.DordiaiVoicesEngine object at 0x000001BAE2C04D50>
+command = ['D:\\a\\_temp\\carr-windows-python\\Scripts\\python.exe', '-I', '-B', '-u', 'D:\\a\\kx-47\\kx-47\\carr-library\\src\\...i-sphsph5w\\pytest\\test_manifest_capability_runs_0\\Installed synthetic voices\\runtime Україна\\nvda_worker.py', ...]
+request = {'character': False, 'controls': {'pitch': 50, 'timbre': 50, 'volume': 100}, 'language': 'ru', 'mode': 'reference', ...}
+target = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_manifest_capability_runs_0/.speech-mukqbi7k/speech.wav')
+cancelled = <function DordiaiVoicesEngine.<lambda> at 0x000001BAE3882DE0>
+
+    def _stream(self, command, request, target, cancelled):
+        _cancelled(cancelled)
+        _timeout(self.timeout)
+        replies = queue.Queue(maxsize=2)
+        outgoing = queue.Queue(maxsize=2)
+        write_errors = queue.Queue(maxsize=1)
+        finished = threading.Event()
+        with tempfile.TemporaryFile() as errors:
+            process = start_owned_process([str(item) for item in command], stdin_pipe=True,
+                stdout=subprocess.PIPE, stderr=errors,
+                cwd=getattr(self, 'runtime_root', self.manifest.root), env=offline_environment())
+            reader = writer = None
+            try:
+                def read_replies():
+                    try:
+                        while not finished.is_set():
+                            line = process.stdout.readline(4 * 1024 * 1024 + 1)
+                            if not line:
+                                item = EngineUnavailable('dordiai-voices closed its response stream.')
+                            elif len(line) > 4 * 1024 * 1024:
+                                item = ValueError('dordiai-voices response exceeded its byte budget.')
+                            else:
+                                try:
+                                    item = json.loads(line, object_pairs_hook=_unique_object)
+                                except (ValueError, UnicodeError):
+                                    item = ValueError('dordiai-voices returned invalid JSON.')
+                            while not finished.is_set():
+                                try:
+                                    replies.put(item, timeout=.1)
+                                    break
+                                except queue.Full:
+                                    continue
+                            if isinstance(item, Exception):
+                                break
+                    except (OSError, ValueError):
+                        if not finished.is_set():
+                            try:
+                                replies.put_nowait(EngineUnavailable('dordiai-voices response stream failed.'))
+                            except queue.Full:
+                                pass
+                reader = None
+                def write_requests():
+                    while not finished.is_set():
+                        try:
+                            data = outgoing.get(timeout=.05)
+                        except queue.Empty:
+                            continue
+                        try:
+                            process.stdin.write(data)
+                            process.stdin.flush()
+                        except (OSError, ValueError):
+                            try:
+                                write_errors.put_nowait(EngineUnavailable('dordiai-voices request stream failed.'))
+                            except queue.Full:
+                                pass
+                            return
+                writer = None
+                def send(value):
+                    data = (json.dumps(value, ensure_ascii=True) + '\n').encode('ascii')
+                    if len(data) > 128 * 1024:
+                        raise ValueError('dordiai-voices request exceeds its byte budget.')
+                    try:
+                        outgoing.put_nowait(data)
+                    except queue.Full as exc:
+                        raise EngineUnavailable('dordiai-voices is not consuming bounded requests.') from exc
+                started = time.monotonic()
+                total = 0
+                def checked_reply():
+                    _cancelled(cancelled)
+                    if time.monotonic() - started > self.timeout:
+                        raise TimeoutError('dordiai-voices exceeded its per-segment time budget.')
+                    if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
+                        raise EngineUnavailable('dordiai-voices exceeded its diagnostic byte budget.')
+                reader = threading.Thread(target=read_replies, daemon=True, name='dordiai-voices PCM reader')
+                reader.start()
+                writer = threading.Thread(target=write_requests, daemon=True, name='dordiai-voices request writer')
+                writer.start()
+                send(request)
+                with wave.open(str(target), 'wb') as audio:
+                    audio.setnchannels(1)
+                    audio.setsampwidth(2)
+                    audio.setframerate(24000)
+                    while True:
+                        try:
+                            write_error = write_errors.get_nowait()
+                        except queue.Empty:
+                            write_error = None
+                        if write_error is not None:
+                            raise write_error
+                        if cancelled():
+                            try:
+                                send({'mode': 'cancel'})
+                                send({'mode': 'drop'})
+                            except (OSError, EngineUnavailable):
+                                pass
+                            raise InterruptedError('Speech operation cancelled.')
+                        if time.monotonic() - started > self.timeout:
+                            raise TimeoutError('dordiai-voices exceeded its per-segment time budget.')
+                        if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
+                            raise EngineUnavailable('dordiai-voices exceeded its diagnostic byte budget.')
+                        try:
+                            row = replies.get(timeout=.05)
+                        except queue.Empty:
+                            continue
+                        # The bounded queue wait can cross cancellation or the
+                        # deadline before a one-shot PCM/completion response.
+                        checked_reply()
+                        if isinstance(row, Exception):
+                            raise row
+                        if not isinstance(row, dict):
+                            raise ValueError('dordiai-voices response is not an object.')
+                        if 'error' in row:
+>                           raise EngineUnavailable('dordiai-voices rejected this local speech request.')
+E                           carr_library.audio.engines.EngineUnavailable: dordiai-voices rejected this local speech request.
+
+src\carr_library\audio\engines.py:1036: EngineUnavailable
+________ test_second_native_spawn_is_denied_and_first_child_is_reaped _________
+
+installed = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_second_native_spawn_is_de0/Installe...ppData/Local/Temp/carr-ci-sphsph5w/pytest/test_second_native_spawn_is_de0/Installed synthetic voices/runtime Україна'))
+tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_second_native_spawn_is_de0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001BAE3DA7190>
+
+    def test_second_native_spawn_is_denied_and_first_child_is_reaped(installed, tmp_path, monkeypatch):
+        provider, record, denial, _ = native_installation(installed, tmp_path, monkeypatch, attempt='repeat')
+        with pytest.raises(EngineUnavailable):
+            provider.synthesize('Synthetic text.', tmp_path / 'absent.wav', voice=VOICE, language='ru')
+>       assert json.loads(denial.read_text(encoding='utf-8'))['type'] == 'PermissionError'
+E       AssertionError: assert 'TimeoutError' == 'PermissionError'
+E         
+E         - PermissionError
+E         + TimeoutError
+
+tests\audio\test_dordiai_native_child.py:195: AssertionError
+_ test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure] __
+
+installed = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea0/Installe...ppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea0/Installed synthetic voices/runtime Україна'))
+tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001BAE3D99890>
+condition = 'failure'
+
+    @pytest.mark.parametrize('condition', ['failure', 'cancel', 'timeout'])
+    def test_owned_native_child_is_reaped_on_failed_or_interrupted_render(
+            installed, tmp_path, monkeypatch, condition):
+        provider, record, _, _ = native_installation(installed, tmp_path, monkeypatch,
+            mode='error' if condition == 'failure' else 'block', timeout=8)
+        provider.voices()
+        started = time.monotonic()
+        expected = {'failure': EngineUnavailable, 'cancel': InterruptedError, 'timeout': TimeoutError}[condition]
+        with pytest.raises(expected):
+            provider.synthesize('Synthetic text.', tmp_path / 'absent.wav', voice=VOICE, language='ru',
+                                 cancelled=record.exists if condition == 'cancel' else lambda: False)
+        assert time.monotonic() - started < 15
+>       no_live_child(record)
+
+tests\audio\test_dordiai_native_child.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+record = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea0/native-child.json')
+
+    def no_live_child(record):
+>       assert record.is_file(), 'The real native child did not enter its fixture.'
+E       AssertionError: The real native child did not enter its fixture.
+E       assert False
+E        +  where False = is_file()
+E        +    where is_file = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea0/native-child.json').is_file
+
+tests\audio\test_dordiai_native_child.py:145: AssertionError
+__ test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel] __
+
+installed = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea1/Installe...ppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea1/Installed synthetic voices/runtime Україна'))
+tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001BAE3D9AA50>
+condition = 'cancel'
+
+    @pytest.mark.parametrize('condition', ['failure', 'cancel', 'timeout'])
+    def test_owned_native_child_is_reaped_on_failed_or_interrupted_render(
+            installed, tmp_path, monkeypatch, condition):
+        provider, record, _, _ = native_installation(installed, tmp_path, monkeypatch,
+            mode='error' if condition == 'failure' else 'block', timeout=8)
+        provider.voices()
+        started = time.monotonic()
+        expected = {'failure': EngineUnavailable, 'cancel': InterruptedError, 'timeout': TimeoutError}[condition]
+        with pytest.raises(expected):
+>           provider.synthesize('Synthetic text.', tmp_path / 'absent.wav', voice=VOICE, language='ru',
+                                 cancelled=record.exists if condition == 'cancel' else lambda: False)
+
+tests\audio\test_dordiai_native_child.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\carr_library\audio\engines.py:915: in synthesize
+    self._stream(command, request, temporary, cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <carr_library.audio.engines.DordiaiVoicesEngine object at 0x000001BAE3C6D990>
+command = ['D:\\a\\_temp\\carr-windows-python\\Scripts\\python.exe', '-I', '-B', '-u', 'D:\\a\\kx-47\\kx-47\\carr-library\\src\\...i-sphsph5w\\pytest\\test_owned_native_child_is_rea1\\Installed synthetic voices\\runtime Україна\\nvda_worker.py', ...]
+request = {'character': False, 'controls': {'pitch': 50, 'timbre': 50, 'volume': 100}, 'language': 'ru', 'mode': 'reference', ...}
+target = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea1/.speech-mcl6k5sq/speech.wav')
+cancelled = <bound method Path.exists of WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea1/native-child.json')>
+
+    def _stream(self, command, request, target, cancelled):
+        _cancelled(cancelled)
+        _timeout(self.timeout)
+        replies = queue.Queue(maxsize=2)
+        outgoing = queue.Queue(maxsize=2)
+        write_errors = queue.Queue(maxsize=1)
+        finished = threading.Event()
+        with tempfile.TemporaryFile() as errors:
+            process = start_owned_process([str(item) for item in command], stdin_pipe=True,
+                stdout=subprocess.PIPE, stderr=errors,
+                cwd=getattr(self, 'runtime_root', self.manifest.root), env=offline_environment())
+            reader = writer = None
+            try:
+                def read_replies():
+                    try:
+                        while not finished.is_set():
+                            line = process.stdout.readline(4 * 1024 * 1024 + 1)
+                            if not line:
+                                item = EngineUnavailable('dordiai-voices closed its response stream.')
+                            elif len(line) > 4 * 1024 * 1024:
+                                item = ValueError('dordiai-voices response exceeded its byte budget.')
+                            else:
+                                try:
+                                    item = json.loads(line, object_pairs_hook=_unique_object)
+                                except (ValueError, UnicodeError):
+                                    item = ValueError('dordiai-voices returned invalid JSON.')
+                            while not finished.is_set():
+                                try:
+                                    replies.put(item, timeout=.1)
+                                    break
+                                except queue.Full:
+                                    continue
+                            if isinstance(item, Exception):
+                                break
+                    except (OSError, ValueError):
+                        if not finished.is_set():
+                            try:
+                                replies.put_nowait(EngineUnavailable('dordiai-voices response stream failed.'))
+                            except queue.Full:
+                                pass
+                reader = None
+                def write_requests():
+                    while not finished.is_set():
+                        try:
+                            data = outgoing.get(timeout=.05)
+                        except queue.Empty:
+                            continue
+                        try:
+                            process.stdin.write(data)
+                            process.stdin.flush()
+                        except (OSError, ValueError):
+                            try:
+                                write_errors.put_nowait(EngineUnavailable('dordiai-voices request stream failed.'))
+                            except queue.Full:
+                                pass
+                            return
+                writer = None
+                def send(value):
+                    data = (json.dumps(value, ensure_ascii=True) + '\n').encode('ascii')
+                    if len(data) > 128 * 1024:
+                        raise ValueError('dordiai-voices request exceeds its byte budget.')
+                    try:
+                        outgoing.put_nowait(data)
+                    except queue.Full as exc:
+                        raise EngineUnavailable('dordiai-voices is not consuming bounded requests.') from exc
+                started = time.monotonic()
+                total = 0
+                def checked_reply():
+                    _cancelled(cancelled)
+                    if time.monotonic() - started > self.timeout:
+                        raise TimeoutError('dordiai-voices exceeded its per-segment time budget.')
+                    if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
+                        raise EngineUnavailable('dordiai-voices exceeded its diagnostic byte budget.')
+                reader = threading.Thread(target=read_replies, daemon=True, name='dordiai-voices PCM reader')
+                reader.start()
+                writer = threading.Thread(target=write_requests, daemon=True, name='dordiai-voices request writer')
+                writer.start()
+                send(request)
+                with wave.open(str(target), 'wb') as audio:
+                    audio.setnchannels(1)
+                    audio.setsampwidth(2)
+                    audio.setframerate(24000)
+                    while True:
+                        try:
+                            write_error = write_errors.get_nowait()
+                        except queue.Empty:
+                            write_error = None
+                        if write_error is not None:
+                            raise write_error
+                        if cancelled():
+                            try:
+                                send({'mode': 'cancel'})
+                                send({'mode': 'drop'})
+                            except (OSError, EngineUnavailable):
+                                pass
+                            raise InterruptedError('Speech operation cancelled.')
+                        if time.monotonic() - started > self.timeout:
+                            raise TimeoutError('dordiai-voices exceeded its per-segment time budget.')
+                        if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
+                            raise EngineUnavailable('dordiai-voices exceeded its diagnostic byte budget.')
+                        try:
+                            row = replies.get(timeout=.05)
+                        except queue.Empty:
+                            continue
+                        # The bounded queue wait can cross cancellation or the
+                        # deadline before a one-shot PCM/completion response.
+                        checked_reply()
+                        if isinstance(row, Exception):
+                            raise row
+                        if not isinstance(row, dict):
+                            raise ValueError('dordiai-voices response is not an object.')
+                        if 'error' in row:
+>                           raise EngineUnavailable('dordiai-voices rejected this local speech request.')
+E                           carr_library.audio.engines.EngineUnavailable: dordiai-voices rejected this local speech request.
+
+src\carr_library\audio\engines.py:1036: EngineUnavailable
+_ test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout] __
+
+installed = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea2/Installe...ppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea2/Installed synthetic voices/runtime Україна'))
+tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x000001BAE3DA6E90>
+condition = 'timeout'
+
+    @pytest.mark.parametrize('condition', ['failure', 'cancel', 'timeout'])
+    def test_owned_native_child_is_reaped_on_failed_or_interrupted_render(
+            installed, tmp_path, monkeypatch, condition):
+        provider, record, _, _ = native_installation(installed, tmp_path, monkeypatch,
+            mode='error' if condition == 'failure' else 'block', timeout=8)
+        provider.voices()
+        started = time.monotonic()
+        expected = {'failure': EngineUnavailable, 'cancel': InterruptedError, 'timeout': TimeoutError}[condition]
+        with pytest.raises(expected):
+>           provider.synthesize('Synthetic text.', tmp_path / 'absent.wav', voice=VOICE, language='ru',
+                                 cancelled=record.exists if condition == 'cancel' else lambda: False)
+
+tests\audio\test_dordiai_native_child.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\carr_library\audio\engines.py:915: in synthesize
+    self._stream(command, request, temporary, cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <carr_library.audio.engines.DordiaiVoicesEngine object at 0x000001BAE3DA6ED0>
+command = ['D:\\a\\_temp\\carr-windows-python\\Scripts\\python.exe', '-I', '-B', '-u', 'D:\\a\\kx-47\\kx-47\\carr-library\\src\\...i-sphsph5w\\pytest\\test_owned_native_child_is_rea2\\Installed synthetic voices\\runtime Україна\\nvda_worker.py', ...]
+request = {'character': False, 'controls': {'pitch': 50, 'timbre': 50, 'volume': 100}, 'language': 'ru', 'mode': 'reference', ...}
+target = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea2/.speech-5rwzt88p/speech.wav')
+cancelled = <function test_owned_native_child_is_reaped_on_failed_or_interrupted_render.<locals>.<lambda> at 0x000001BAE3D425C0>
+
+    def _stream(self, command, request, target, cancelled):
+        _cancelled(cancelled)
+        _timeout(self.timeout)
+        replies = queue.Queue(maxsize=2)
+        outgoing = queue.Queue(maxsize=2)
+        write_errors = queue.Queue(maxsize=1)
+        finished = threading.Event()
+        with tempfile.TemporaryFile() as errors:
+            process = start_owned_process([str(item) for item in command], stdin_pipe=True,
+                stdout=subprocess.PIPE, stderr=errors,
+                cwd=getattr(self, 'runtime_root', self.manifest.root), env=offline_environment())
+            reader = writer = None
+            try:
+                def read_replies():
+                    try:
+                        while not finished.is_set():
+                            line = process.stdout.readline(4 * 1024 * 1024 + 1)
+                            if not line:
+                                item = EngineUnavailable('dordiai-voices closed its response stream.')
+                            elif len(line) > 4 * 1024 * 1024:
+                                item = ValueError('dordiai-voices response exceeded its byte budget.')
+                            else:
+                                try:
+                                    item = json.loads(line, object_pairs_hook=_unique_object)
+                                except (ValueError, UnicodeError):
+                                    item = ValueError('dordiai-voices returned invalid JSON.')
+                            while not finished.is_set():
+                                try:
+                                    replies.put(item, timeout=.1)
+                                    break
+                                except queue.Full:
+                                    continue
+                            if isinstance(item, Exception):
+                                break
+                    except (OSError, ValueError):
+                        if not finished.is_set():
+                            try:
+                                replies.put_nowait(EngineUnavailable('dordiai-voices response stream failed.'))
+                            except queue.Full:
+                                pass
+                reader = None
+                def write_requests():
+                    while not finished.is_set():
+                        try:
+                            data = outgoing.get(timeout=.05)
+                        except queue.Empty:
+                            continue
+                        try:
+                            process.stdin.write(data)
+                            process.stdin.flush()
+                        except (OSError, ValueError):
+                            try:
+                                write_errors.put_nowait(EngineUnavailable('dordiai-voices request stream failed.'))
+                            except queue.Full:
+                                pass
+                            return
+                writer = None
+                def send(value):
+                    data = (json.dumps(value, ensure_ascii=True) + '\n').encode('ascii')
+                    if len(data) > 128 * 1024:
+                        raise ValueError('dordiai-voices request exceeds its byte budget.')
+                    try:
+                        outgoing.put_nowait(data)
+                    except queue.Full as exc:
+                        raise EngineUnavailable('dordiai-voices is not consuming bounded requests.') from exc
+                started = time.monotonic()
+                total = 0
+                def checked_reply():
+                    _cancelled(cancelled)
+                    if time.monotonic() - started > self.timeout:
+                        raise TimeoutError('dordiai-voices exceeded its per-segment time budget.')
+                    if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
+                        raise EngineUnavailable('dordiai-voices exceeded its diagnostic byte budget.')
+                reader = threading.Thread(target=read_replies, daemon=True, name='dordiai-voices PCM reader')
+                reader.start()
+                writer = threading.Thread(target=write_requests, daemon=True, name='dordiai-voices request writer')
+                writer.start()
+                send(request)
+                with wave.open(str(target), 'wb') as audio:
+                    audio.setnchannels(1)
+                    audio.setsampwidth(2)
+                    audio.setframerate(24000)
+                    while True:
+                        try:
+                            write_error = write_errors.get_nowait()
+                        except queue.Empty:
+                            write_error = None
+                        if write_error is not None:
+                            raise write_error
+                        if cancelled():
+                            try:
+                                send({'mode': 'cancel'})
+                                send({'mode': 'drop'})
+                            except (OSError, EngineUnavailable):
+                                pass
+                            raise InterruptedError('Speech operation cancelled.')
+                        if time.monotonic() - started > self.timeout:
+                            raise TimeoutError('dordiai-voices exceeded its per-segment time budget.')
+                        if os.fstat(errors.fileno()).st_size > MAX_LOG_BYTES:
+                            raise EngineUnavailable('dordiai-voices exceeded its diagnostic byte budget.')
+                        try:
+                            row = replies.get(timeout=.05)
+                        except queue.Empty:
+                            continue
+                        # The bounded queue wait can cross cancellation or the
+                        # deadline before a one-shot PCM/completion response.
+                        checked_reply()
+                        if isinstance(row, Exception):
+                            raise row
+                        if not isinstance(row, dict):
+                            raise ValueError('dordiai-voices response is not an object.')
+                        if 'error' in row:
+>                           raise EngineUnavailable('dordiai-voices rejected this local speech request.')
+E                           carr_library.audio.engines.EngineUnavailable: dordiai-voices rejected this local speech request.
+
+src\carr_library\audio\engines.py:1036: EngineUnavailable
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-sphsph5w\junit.xml -
+============================= slowest 5 durations =============================
+8.66s call     tests/audio/test_dordiai_native_child.py::test_second_native_spawn_is_denied_and_first_child_is_reaped
+1.35s call     tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[missing-en]
+1.23s call     tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[wrong-profile-en]
+1.19s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout]
+1.11s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel]
+=========================== short test summary info ===========================
+FAILED tests/audio/test_dordiai_native_child.py::test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it - carr_library.audio.engines.EngineUnavailable: dordiai-voices rejected this local speech request.
+FAILED tests/audio/test_dordiai_native_child.py::test_second_native_spawn_is_denied_and_first_child_is_reaped - AssertionError: assert 'TimeoutError' == 'PermissionError'
+  
+  - PermissionError
+  + TimeoutError
+FAILED tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure] - AssertionError: The real native child did not enter its fixture.
+assert False
+ +  where False = is_file()
+ +    where is_file = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-sphsph5w/pytest/test_owned_native_child_is_rea0/native-child.json').is_file
+FAILED tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel] - carr_library.audio.engines.EngineUnavailable: dordiai-voices rejected this local speech request.
+FAILED tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout] - carr_library.audio.engines.EngineUnavailable: dordiai-voices rejected this local speech request.
+======================== 5 failed, 31 passed in 31.36s ========================
+FAIL: tests/audio/test_dordiai_native_child.py: junit_passed=31, failed=5, skipped=0, pytest_exit=1, elapsed_seconds=33.19

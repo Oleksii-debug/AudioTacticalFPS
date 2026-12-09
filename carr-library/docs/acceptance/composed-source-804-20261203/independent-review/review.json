@@ -1,0 +1,238 @@
+{
+  "schema": 1,
+  "status": "DONE",
+  "scope": "Independent static final gate and desktop merge review; raw source-result readback only",
+  "source_commit": "80463229c13c0931eccf0f804b134d0b19a0f73a",
+  "source_tree": "9914e90e960c959f93e8bb94b15060e4e61afd60",
+  "read_at_utc": "2026-12-03T03:19:31.576969+00:00",
+  "remote_readback": {
+    "provider": "GitHub connector",
+    "commit_response_sha": "80463229c13c0931eccf0f804b134d0b19a0f73a",
+    "workflow_ref": "80463229c13c0931eccf0f804b134d0b19a0f73a",
+    "workflow_path": ".github/workflows/carr-windows.yml",
+    "result": "The exact remote commit and complete workflow were read. All five added test paths occur in all three intended populations."
+  },
+  "git_blobs": {
+    ".github/workflows/carr-windows.yml": "3fba58a447e88f7a6d955da0e5f5cf0b7c04c26d",
+    ".github/workflows/resonance-windows-nvda.yml": "8c5f25b4be5326c9c1210ff54330cfaf4d525a56",
+    "carr-library/src/carr_library/ui/desktop_app.py": "a0ce441e86f1d2a01ada97231df3b0fd4b701840",
+    "carr-library/scripts/windows_translation_smoke.py": "62d8411bf70fccebb92943cc675345557e06743f",
+    "carr-library/scripts/windows_document_conversion_smoke.py": "cef0ecaa644eb5f573523eed970354896001df47",
+    "carr-library/scripts/windows_nvda_smoke.py": "a5d4b2b4ff8a865a0da835ca0a682fde9a8a74b8",
+    "carr-library/scripts/nvda_speech_observer.py": "52e1bf42e7d8469a1a3d5b73c42416221597386c",
+    "carr-library/tests/ui/test_nvda_probe_contracts.py": "192bceeaa7db2bbb4de05da11e37caa43bcf873e"
+  },
+  "source_selectors": {
+    "tests/research/test_academic_editions.py": [
+      {
+        "line": 601,
+        "step": "Run required integrated source workflows"
+      },
+      {
+        "line": 1334,
+        "step": "Build, install and exercise the complete bundle with runtime egress blocked"
+      },
+      {
+        "line": 1836,
+        "step": "Require portable publication, recovery and resource contracts"
+      }
+    ],
+    "tests/storage/test_academic_edition_backup.py": [
+      {
+        "line": 602,
+        "step": "Run required integrated source workflows"
+      },
+      {
+        "line": 1335,
+        "step": "Build, install and exercise the complete bundle with runtime egress blocked"
+      },
+      {
+        "line": 1837,
+        "step": "Require portable publication, recovery and resource contracts"
+      }
+    ],
+    "tests/storage/test_res11_bibliographic_edition_compat.py": [
+      {
+        "line": 603,
+        "step": "Run required integrated source workflows"
+      },
+      {
+        "line": 1336,
+        "step": "Build, install and exercise the complete bundle with runtime egress blocked"
+      },
+      {
+        "line": 1838,
+        "step": "Require portable publication, recovery and resource contracts"
+      }
+    ],
+    "tests/ui/test_res11_academic_edition.py": [
+      {
+        "line": 604,
+        "step": "Run required integrated source workflows"
+      },
+      {
+        "line": 1337,
+        "step": "Build, install and exercise the complete bundle with runtime egress blocked"
+      },
+      {
+        "line": 1839,
+        "step": "Require portable publication, recovery and resource contracts"
+      }
+    ],
+    "tests/ui/test_api_connections_locale.py": [
+      {
+        "line": 544,
+        "step": "Run required integrated source workflows"
+      },
+      {
+        "line": 1392,
+        "step": "Build, install and exercise the complete bundle with runtime egress blocked"
+      },
+      {
+        "line": 1909,
+        "step": "Require portable publication, recovery and resource contracts"
+      }
+    ]
+  },
+  "installed_native_invocations": {
+    "local_translation": "Both installed and full-bundle commands pass --local. This calls check_api_profile_locales before the translation flow: en/uk crossed with LibreTranslate/Qwen, four mandatory native cases. Receipt retains native_connection_profiles.",
+    "conversion_reading": "Full bundle calls windows_document_conversion_smoke.py --expect-installed; committed bytes equal 407c0caf9ebbea49b95c76e3405bd2310ced3fe6 and include real conversion completion plus nested reader job."
+  },
+  "desktop_merge": {
+    "against_a7": "Only received 9ff native sibling-label ordering hunks differ.",
+    "against_9ff": "Only retained localized New library prompts differ.",
+    "result": "No dropped behavior in these reviewed hunks."
+  },
+  "nvda": {
+    "source_and_workflow_equal": "a27f9306d89ecbd4e11f5cbd3e120341b9b86cf5",
+    "separate_trigger": "carr/v3-acceptance-* matches both full CARR Windows and actual NVDA workflows. The checkpoint release-work branch alone does not start them.",
+    "actual_run": "47022867717",
+    "prior_run": "47020395245",
+    "last_polled_utc": "2026-12-03T03:16:31Z",
+    "both_jobs_each_run": "queued",
+    "actual_windows": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "auditory_quality": "NOT_RUN",
+    "physical_braille": "NOT_RUN"
+  },
+  "raw_result_readback": [
+    {
+      "directory": "composed-804-locale-companion-20261203",
+      "testcases": 70,
+      "passing_subtests": 9,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "suite_attributes": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "79",
+          "time": "1.951",
+          "timestamp": "2026-12-03T03:15:53.096551+00:00",
+          "hostname": "10e91d98536f"
+        }
+      ],
+      "files": {
+        "junit.xml": {
+          "bytes": 13026,
+          "sha256": "31ea8322f468ab09f61f5fcf60da2af036c1b8e6fcc25ee7ba849d9cfe0f4467"
+        },
+        "command.json": {
+          "bytes": 802,
+          "sha256": "58bcd0f4e387f0c3fcab961e7513f371c32827fedd8e85bd8ec6a6b435114062"
+        },
+        "run.log": {
+          "bytes": 189,
+          "sha256": "f2e729e96d1caf195119ccd0bd701f5759c95cb78437c253b71909953d2cf181"
+        }
+      },
+      "command": {
+        "source": "80463229c13c0931eccf0f804b134d0b19a0f73a",
+        "tree": "9914e90e960c959f93e8bb94b15060e4e61afd60",
+        "host_system_site_packages": true,
+        "command": [
+          "/workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-ra",
+          "--tb=short",
+          "--junitxml=/workspace/scratch/fc3f3d8214b3/evidence/composed-804-locale-companion-20261203/junit.xml",
+          "--basetemp=/tmp/resonance-804-locale-companion-tests",
+          "tests/packaging/test_supplied_asr_companion.py",
+          "tests/ui/test_api_connections_locale.py",
+          "tests/ui/test_api_connections.py",
+          "tests/ui/test_translation_advanced.py",
+          "tests/ui/test_translation_locale.py"
+        ],
+        "cwd": "/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library"
+      },
+      "review_method": "Parsed existing raw XML, read command and console output; no test rerun by reviewer."
+    },
+    {
+      "directory": "composed-804-editions-20261203",
+      "testcases": 237,
+      "passing_subtests": 0,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "suite_attributes": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "237",
+          "time": "4.436",
+          "timestamp": "2026-12-03T03:16:31.786855+00:00",
+          "hostname": "10e91d98536f"
+        }
+      ],
+      "files": {
+        "junit.xml": {
+          "bytes": 37609,
+          "sha256": "be343727a0f29330da6409e1d5bc7487fff5975ed7b45724423ef46da127f08b"
+        },
+        "command.json": {
+          "bytes": 914,
+          "sha256": "1cb57951ee19d75483a7d1bb0c4124af48fd710c8557d46e8a60d3dcb58f013f"
+        },
+        "run.log": {
+          "bytes": 340,
+          "sha256": "4b0e52a27aab9d4853689313059f8fc55fd0490148671173927a29e365ec2557"
+        }
+      },
+      "command": {
+        "source": "80463229c13c0931eccf0f804b134d0b19a0f73a",
+        "tree": "9914e90e960c959f93e8bb94b15060e4e61afd60",
+        "host_system_site_packages": true,
+        "command": [
+          "/workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python",
+          "-B",
+          "-m",
+          "pytest",
+          "-q",
+          "-ra",
+          "--tb=short",
+          "--junitxml=/workspace/scratch/fc3f3d8214b3/evidence/composed-804-editions-20261203/junit.xml",
+          "--basetemp=/tmp/resonance-804-editions-tests",
+          "tests/research/test_academic_editions.py",
+          "tests/storage/test_academic_edition_backup.py",
+          "tests/storage/test_res11_bibliographic_edition_compat.py",
+          "tests/ui/test_res11_academic_edition.py",
+          "tests/ui/test_federated_labels.py",
+          "tests/ui/test_search_panel_accessibility.py",
+          "tests/research/test_res11_export_preflight.py"
+        ],
+        "cwd": "/workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library"
+      },
+      "review_method": "Parsed existing raw XML, read command and console output; no test rerun by reviewer."
+    }
+  ],
+  "full_product_acceptance": "NOT_RUN",
+  "reviewer": "native_voice_verify"
+}

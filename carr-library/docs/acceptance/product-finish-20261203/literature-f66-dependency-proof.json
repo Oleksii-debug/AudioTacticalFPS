@@ -1,0 +1,93 @@
+{
+  "schema": "resonance-literature-nvda-source-dependency-scope/1",
+  "status": "SOURCE_REVIEW_ONLY",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "tested_source": "f66eb79b80e33f2c680008792863e0738e19832c",
+  "tested_tree": "690e8fcd07af0fb8c20ace384f6264390b982393",
+  "base_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "actual_run": 47068105250,
+  "actual_job": 144120221950,
+  "actual_status_at_proof": "QUEUED",
+  "product_modules": {
+    "carr-library/src/carr_library/__init__.py": "e1c00d8eef35e3406c7bf4240adea8fd61a2793f",
+    "carr-library/src/carr_library/offline_policy.py": "8af7970729ebdbad82c2ebc6888b78efd140bbe5",
+    "carr-library/src/carr_library/ui/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "carr-library/src/carr_library/ui/literature_matrix.py": "c2d328e998c3a49e9186a03a00a0ce0af1787d72",
+    "carr-library/src/carr_library/ui/studio_dialog_language.py": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066"
+  },
+  "qualification_inputs": {
+    ".github/workflows/res13-nvda-qualification.yml": "ed02098a0c127fba3a8e25c3293a68d1c27c80dd",
+    "carr-library/tests/nvda/ResonanceNvda.py": "988ee42eae6a8ae4b44c7f7deceb38e0020e16a6",
+    "carr-library/tests/nvda/fixture_host.py": "d584c60df854297b1512548eea3cff5238e054ae",
+    "carr-library/tests/nvda/receipt.py": "32787460765ebaef53e70bd7097bf544c135b9e7",
+    "carr-library/tests/nvda/qualification.robot": "81fc9f262b76e76b493e426ce99737bcd262bb0d",
+    "carr-library/tests/nvda/pins.json": "4c5dbace7ddd37e3fd61caa123ce9f07c8ff43a8",
+    "carr-library/tests/nvda/requirements.lock": "27ea2da6db32160c9062feae96b79ef023f7723f",
+    "carr-library/tests/ui/test_res13_nvda_receipt_admission.py": "90dd2944b66f31175b3ba5526ad6e6d71ed67ae1",
+    "carr-library/tests/ui/probe_literature_matrix_providers.py": "4d5b343342df48771ee579839a2bcd99385e0c6a"
+  },
+  "installation_inputs": {
+    "carr-library/pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "carr-library/packaging/windows-cp311.lock": "70203838a49053d37fb3f3edc79bcdf223a40f4b"
+  },
+  "versions": {
+    "application": "0.2.0.dev3",
+    "application_interpreter": "isolated x64 CPython 3.11, selected venv and base verified by real preflight",
+    "robot_interpreter": "CPython 3.13",
+    "wxpython": "4.2.4",
+    "setuptools": "84.2.1",
+    "wheel": "0.48.0",
+    "robot_lock": "# Pinned upstream NVDA system-test dependencies, source 4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42 uv.lock.\nrobotframework==7.5 --hash=sha256:5a194db36524604fafa1da89adebc837db9a95adf15ffd746e09ce98251e6c68\nrobotremoteserver==1.1.1 --hash=sha256:a344051d4e2bf435e0970365d4051cda13100395e072ff88cb740f9c363206bf",
+    "nvda": {
+      "schema": "resonance-nvda-qualification-pins/1",
+      "version": "2026.3.2",
+      "release_url": "https://github.com/nvaccess/nvda/releases/tag/release-2026.3.2",
+      "installer_url": "https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe",
+      "installer_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+      "installer_size": 70215952,
+      "release_asset_id": 820914597,
+      "source_repository": "https://github.com/nvaccess/nvda",
+      "source_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+      "license": "GPL-2.0-or-later with the two exceptions in upstream copying.txt",
+      "source_blobs": {
+        "copying.txt": "014d8f7e9f95474cfa4e2705dee0486acf262700",
+        "tests/system/libraries/NvdaLib.py": "6fa805da8ec19283d0ea58d45f2d24c454d2f01d",
+        "tests/system/libraries/SystemTestSpy/__init__.py": "4fd5700d5e95936d4eca8f7e5668bf7283a90ff5",
+        "tests/system/libraries/SystemTestSpy/configManager.py": "669f3b00b75cb01611b154997a8b52b8227c5c71",
+        "tests/system/libraries/SystemTestSpy/speechSpyGlobalPlugin.py": "48b6bfaa889050e9e0a8ce7efd684d7c98f783bd",
+        "tests/system/libraries/SystemTestSpy/speechSpySynthDriver.py": "994865f480671d1037ff8e2526063e5df74592a3",
+        "tests/system/nvdaSettingsFiles/standard-dontShowWelcomeDialog.ini": "c259ecf3a89c0885b82b8f04817eb28a52f777ba"
+      },
+      "qualifications": {
+        "automated_nvda_announcement_text": "REQUIRED",
+        "physical_hearing": "NOT_RUN",
+        "manual_nvda": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "braille": "NOT_RUN"
+      }
+    }
+  },
+  "exercised_structure": [
+    "fixture_host.installed_origins explicitly imports only carr_library.ui.literature_matrix and carr_library.ui.studio_dialog_language, then checks exact selected-venv paths and source bytes.",
+    "Importing carr_library runs configure_offline_process from offline_policy; that called function only updates the fixed telemetry/offline environment. Its optional ONNX loading function is not called.",
+    "carr_library.ui.__init__ is empty. literature_matrix imports dataclasses and studio_dialog_language; constructing its dialog additionally imports wx.",
+    "The provider fixture is loaded from the exact reviewed file and only fixture() is called. It constructs SimpleNamespace synthetic source/evidence data using standard-library types. Its standalone native()/observe() entrypoints are not called.",
+    "The host is a plain wx.Frame with ui_language set, not DesktopFrame. make_matrix_dialog receives the immutable synthetic data directly. There is no application/controller callback into Search Center.",
+    "The adapter launches only the explicit fixture path and selects the two fixed installed module names. No executed dynamic import or dispatch targets federated_search or DesktopFrame."
+  ],
+  "excluded_product_path": "carr-library/src/carr_library/ui/federated_search.py",
+  "exclusion_basis": "Not imported, instantiated, accessed by the synthetic matrix data or called through the host. The proposed Search Center accessibility correction is confined to this separate module and its source tests.",
+  "reuse_condition": "Root must compare the final candidate with f66 and require every listed product module, qualification input, third-party lock/version and exercised behavior to remain unchanged. Any changed consumed input invalidates this bounded reuse proof.",
+  "scope": "A successful f66 run may qualify only the unchanged Literature dialog's two six-observation real NVDA scenarios. It is not execution of a later consumer wheel or proof of modified Search Center controls.",
+  "required_separate_acceptance": "The corrected Search Center and the new consumer wheel require their actual installed owner/native gate and complete main qualification on their own exact source identities.",
+  "limitations": {
+    "runtime_import_trace": "NOT_CAPTURED; this is full source review of the small executed import/call path",
+    "new_consumer_source": "NOT_BOUND_YET; root will add final source and complete allowed-change comparison",
+    "actual_nvda_result": "PENDING",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "braille": "NOT_RUN"
+  },
+  "reviews": "Catalog agent independently inspected the complete fixture, provider data constructor, product import closure, adapter and workflow. Root agreed with the bounded scope and will independently bind final consumer changes. No predicate/deadline changes or new run were created."
+}

@@ -1,0 +1,14 @@
+{
+  "source": "canonical-res12 candidate at base6d28 six-production-file backport",
+  "scenario": "First dirty predicate dispatches an edit to Second on the final reverse-pass callback during deferred-close verification",
+  "second_unsaved": true,
+  "closed": [
+    true
+  ],
+  "first_dirty_calls_during_close": 2,
+  "summary_complete": true,
+  "reports": [
+    "Waiting for the current saves before closing. A failure or newer edit keeps this window open."
+  ],
+  "scope": "Same residual exists in the exact d78 donor logic. This is not a backport-specific regression."
+}

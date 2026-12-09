@@ -1,0 +1,133 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS",
+  "scope": "Independent finite source review; no test, model, workflow or ref execution by this reviewer",
+  "reviewed_at_utc": "2026-12-04T20:40:26.782Z",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline": {
+    "commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+    "tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580",
+    "branch": "carr-library"
+  },
+  "files": [
+    {
+      "path": "carr-library/tests/audio/test_dordiai_native_child.py",
+      "before": {
+        "sha": "eccda2a4640aafeb59410c880e5e71d2e8094863",
+        "bytes": 13646,
+        "sha256": "0f2f22aea4f5a89ed1c04dd817f830fd8f0a9fc037a257eaea4f77bb72d1a3d1"
+      },
+      "after": {
+        "sha": "61d1b58af9d0ff1ecb653957f53e6e83edb8fe2d",
+        "bytes": 13670,
+        "sha256": "677a9735e4c2e7896503d3f8877f88f711aac3c33e84bb1041cb22212f723c0e"
+      }
+    },
+    {
+      "path": "carr-library/tests/audio/test_local_setup_runtime.py",
+      "before": {
+        "sha": "cb0baacf734276edd07ae38d14c7a1a565ace522",
+        "bytes": 11108,
+        "sha256": "79cfa6fade176b4e2c8980691a11fb75ddaaf3cdc7b264f9b02319be7fc17149"
+      },
+      "after": {
+        "sha": "94fd612185fbffc949de7c3a687d90fb00ea1ec3",
+        "bytes": 11186,
+        "sha256": "19e02a0048e26fb73964b946f4f3489ea11a492353109424c974575e6e940c36"
+      }
+    }
+  ],
+  "patch": {
+    "sha": "cda75cadbdd6ade2ed285a31afb3418dfcda9da6",
+    "bytes": 1584,
+    "sha256": "fb1273c70d520e662b93405ffbef59d82936c3c827e0e0fe98d532864e7f43d2",
+    "files": 2,
+    "hunks": 2,
+    "strict_forward_and_reverse": "PASS"
+  },
+  "author_source_review": "a62797cf0954af60e1d099ab851c5877dca986ea",
+  "independent_checks": {
+    "complete_remote_bytes_sha1_sha256_verified": true,
+    "forward_inverse_allowed_operations": [
+      "Qualify two sibling imports as tests.audio.test_dordiai_discovery and tests.audio.test_owned_audio_processes.",
+      "Add exactly four short explicit raw-parameter IDs: empty, invalid-json, array, oversized."
+    ],
+    "all_other_bytes_exact": true,
+    "normalized_AST_exact": true,
+    "assertions_exact": {
+      "native_child": 18,
+      "setup_runtime": 23,
+      "total": 41
+    },
+    "all_function_bodies_exact": {
+      "native_child": 11,
+      "setup_runtime": 21
+    },
+    "test_definition_counts_unchanged": {
+      "native_child": 9,
+      "setup_runtime": 16
+    },
+    "raw_inputs_and_expressions_unchanged": true,
+    "native_helper_signatures_and_call_sites_unchanged": true,
+    "source_correspondence": [
+      {
+        "path": "carr-library/tests/__init__.py",
+        "sha": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+        "finding": "The repository tests package exists; audio is its existing namespace subdirectory. No audio __init__.py is claimed or added."
+      },
+      {
+        "path": "carr-library/tests/audio/test_dordiai_discovery.py",
+        "sha": "2b579fc2486cc39d64c914d9bf3f6d06fd0f5599"
+      },
+      {
+        "path": "carr-library/tests/audio/test_owned_audio_processes.py",
+        "sha": "7933c55f8e7240766e18ec2c5b803411648055d0"
+      },
+      {
+        "path": "carr-library/scripts/ci_audio_check.py",
+        "sha": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+        "finding": "Existing collection guard counts UTF-16 units of the full PYTEST_CURRENT_TEST assignment with teardown suffix/NUL. Limit32767 and failure behavior remain unchanged; only affected item IDs are shortened."
+      }
+    ],
+    "product_tests_selectors_caps_unchanged": "Product files, all assertion bodies, raw parameter inputs, pytest selectors, runtime/collection guards and workflow caps remain unchanged."
+  },
+  "existing_author_execution_evidence_read": {
+    "note": "Read original local logs and execution metadata; no duplicate execution. These Linux results are not an actual future Windows result.",
+    "installed_two_modules": {
+      "original_git_sha": "513206d120e78a80f5d1802d51c496cf2c274034",
+      "bytes": 12992,
+      "sha256": "408d346d49e7f6ce3200f75cba63d250e9933ac3259e09c24ff9f9af2a303b6c",
+      "exit_code": 0,
+      "total": 76,
+      "failed": 0,
+      "skipped": 0,
+      "installed_identity_declared_files": 474,
+      "counts": [
+        36,
+        40
+      ]
+    },
+    "full_unchanged_selection_collection": {
+      "original_git_sha": "f8370ea9261dad81d66648b8d48d89e64e183f7a",
+      "bytes": 2376120,
+      "sha256": "233474cf1e55e4547fcc0152d5a2e7cb449d57ad6ed8a730d79eddac2cc9cb55",
+      "exit_code": 0,
+      "collected": 25127,
+      "oversized_count": 0,
+      "max_assignment_utf16_units_with_nul": 25548,
+      "limit": 32767,
+      "case_execution_markers": 0,
+      "execution": "COLLECTION_ONLY"
+    },
+    "local_logs_bytes_hashes_match_execution_metadata": true,
+    "platform": "Linux CPython3.11.18; Windows successor remains a future normal CI result."
+  },
+  "boundaries": {
+    "runtime_changed": false,
+    "workflow_changed": false,
+    "tests_rerun_by_reviewer": false,
+    "models_run": false,
+    "ref_mutation": false,
+    "closure": "No blocking source finding. Root owns composition/activation."
+  }
+}

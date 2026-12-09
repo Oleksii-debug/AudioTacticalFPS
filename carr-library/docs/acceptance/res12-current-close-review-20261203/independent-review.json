@@ -1,0 +1,260 @@
+{
+  "schema": "resonance.res12-current-close-review/1",
+  "status": "SOURCE_REVIEW_AND_ORIGINAL_TARGETED_CI_READBACK_PASS",
+  "review_source": {
+    "canonical_commit": "5aae909f01e4ba90da4b10dceacdbae927fca935",
+    "canonical_tree": "680dde2974dfc03fb70259f41e55984b84254f5a",
+    "root_preimage_tree": "a41ac477ffb0f058c35b4f050847662cb1adbebf",
+    "new_execution": "NOT_RUN"
+  },
+  "scope": "Three accepted resource/ZIP-close corrections and their existing regression modules; no production rewrite or new workflow trigger.",
+  "exact_incoming_entries": [
+    {
+      "path": "carr-library/src/carr_library/operations/_locks.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "7db0208259f6292dca7a60314ffc4a290b036812",
+      "preimage": "8927deb860224e99719a640384ce2320f71a77d6"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_state.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+      "preimage": "13ad19819a7ddc2fc8f1e5369edb1c9d8cd7e783"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "85e5663866019309604452d073c3f182dc241c22",
+      "preimage": "20c4bddb0ec84019665203ddb9ff4dbc9436b8bd"
+    },
+    {
+      "path": "carr-library/tests/test_res12_native_validation_cleanup.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0bca1a87216c1bcb1110b2dad3b7ef11b60a3767",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/tests/test_res12_resource_metadata_close.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "946e96277b3af89a740b9ad8e051b6c5228741fd",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_project_restore_close.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "241c92f4822bae1fb70d8ffc91dcfb15b1581f34",
+      "preimage": null
+    }
+  ],
+  "helper_updates": [
+    {
+      "path": "carr-library/scripts/current_calibre_acceptance.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ade762f6c9996c2ceebd6644766a50c86058fd63",
+      "preimage": "8e1266ded321ba71700f5eec6a3c903c3abb65f5",
+      "bytes": 35324,
+      "sha256": "1510feec55c1f3dc59c06485a5cd53d962aba5aa0f9fdd5cc510d2c943e5d703"
+    },
+    {
+      "path": "carr-library/scripts/final_core_windows_selectors.json",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "8b5e2e9066e22e92a2e9ea5cd5b508e303990c57",
+      "preimage": "767f109f6b14fe7a76e9fa08079fa1772def1326",
+      "bytes": 15012,
+      "sha256": "43b45866d3b0d09582fe27039538aaca943ae408b5b13b24a52bc297ef31e268"
+    },
+    {
+      "path": "carr-library/scripts/final_core_selectors.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6245c0ad1649a6aa05374ddafe7fea3cbdd1d107",
+      "preimage": "4c3885fdb7ee9bfed50c24433d26901ef29134a4",
+      "bytes": 5386,
+      "sha256": "431ffccdcc2800e7961e848032d8304d356a6363e77f561d68c5c8f634f1f454"
+    }
+  ],
+  "preserved": {
+    "schema_transition_snapshot": "7745ab621d563ad4f57b1b53c150cc337bdf18b8",
+    "ignored_canonical_snapshot": "5dbe94d6a1af10721326e71a1388c8dcf6c19dfb",
+    "reason": "The canonical snapshot is not a new72a-to5aae change. Root7745 already preserves the qualified exact empty runtime/resources/.admission.lock without reading byte zero under its held Windows mutex. Replacing it by5dbe would undo that fix.",
+    "root_other_paths": "No other root source/test/workflow/WORK_STATUS entries changed by this candidate.",
+    "calibre": "Exactly the operations._locks and operations._state Git-blob pins changed; all29 other MODULE_PINS and all verifier code are identical. All31 pins independently matched the proposed root union.",
+    "selectors": "All52 source and43 installed original selectors remain as exact ordered prefixes. Added only3 complete portable modules; installed_media2, seven source-only exclusions, retained58-method test_ci_check, explicit Windows1/7/1 nodes and the entire private workflow are unchanged. Reader changes only its exact JSON byte count/SHA and population counts."
+  },
+  "source_review": [
+    "NativeLock acquire/release validation now detaches owned descriptors on BaseException, preserves the primary error if close also fails, and never invokes pathname-based release for an unvalidated leaf. Contention and normal successful release remain unchanged.",
+    "Resource zero-identity metadata fallback reuses the existing _close_stage_resource guard. The metadata regression deliberately simulates that branch on both hosts while using and closing an actual OS descriptor; it does not claim an induced native Windows sharing conflict.",
+    "Studio ZIP read/write/relocation/sync boundaries reuse the existing close guard. Manifest/graph validation, restore publication and retained source formats are unchanged. Tests use actual synthetic snapshots, retained file bytes and successful clean retries."
+  ],
+  "original_ci": [
+    {
+      "product_commit": "3ea04b1226b66e7807aa4f88933a6bc780f175ce",
+      "diagnostic_commit": "27e1e770e9d1bded5af66f32604c8a98aa4e4ece",
+      "product_pr": 1641,
+      "diagnostic_pr": 1642,
+      "run_id": 47109578094,
+      "source_blob": "7db0208259f6292dca7a60314ffc4a290b036812",
+      "test_blob": "0bca1a87216c1bcb1110b2dad3b7ef11b60a3767",
+      "linux": {
+        "job_id": 144264408463,
+        "python": "3.13.18",
+        "new_cases_passed": 8,
+        "new_cases_failed": 0,
+        "new_cases_skipped": 0,
+        "adjacent_passed": 48,
+        "posix_extra_passed": 7,
+        "adjacent_skipped": 0,
+        "negative_baseline": {
+          "expected_failed": 7,
+          "unchanged_passed": 1
+        }
+      },
+      "windows": {
+        "job_id": 144264408869,
+        "python": "3.13.17",
+        "new_cases_passed": 8,
+        "new_cases_failed": 0,
+        "new_cases_skipped": 0,
+        "adjacent_passed": 46,
+        "adjacent_skipped": 2,
+        "skip_reason": "Existing POSIX-only held-native-leaf rename controls.",
+        "negative_baseline": {
+          "expected_failed": 7,
+          "unchanged_passed": 1
+        }
+      }
+    },
+    {
+      "product_commit": "62fb22fb45aee84cd771c860facf3093284e00d0",
+      "diagnostic_commit": "707a350402ded48121b5ee52de3ba99671810d0f",
+      "product_pr": 1643,
+      "diagnostic_pr": 1644,
+      "run_id": 47110636982,
+      "source_blob": "85e5663866019309604452d073c3f182dc241c22",
+      "test_blob": "241c92f4822bae1fb70d8ffc91dcfb15b1581f34",
+      "linux": {
+        "job_id": 144268163627,
+        "python": "3.13.18",
+        "new_cases_passed": 22,
+        "new_cases_failed": 0,
+        "new_cases_skipped": 0,
+        "adjacent_passed": 35,
+        "adjacent_skipped": 1,
+        "skip_reason": "Existing project-backup streaming-render portability case requires FFmpeg, absent from this source job.",
+        "negative_baseline": {
+          "expected_failed": 11,
+          "unchanged_passed": 11
+        }
+      },
+      "windows": {
+        "job_id": 144268164225,
+        "python": "3.13.17",
+        "new_cases_passed": 22,
+        "new_cases_failed": 0,
+        "new_cases_skipped": 0,
+        "adjacent_passed": 35,
+        "adjacent_skipped": 1,
+        "skip_reason": "Existing project-backup streaming-render portability case requires FFmpeg, absent from this source job.",
+        "negative_baseline": {
+          "expected_failed": 11,
+          "unchanged_passed": 11
+        }
+      }
+    },
+    {
+      "product_commit": "890e5fa824e6ea3bd9ab4d22cd1d4384518607b3",
+      "diagnostic_commit": "aa194458e811cb210eeddb56b6e906bc0ef5c9c2",
+      "product_pr": 1647,
+      "diagnostic_pr": 1648,
+      "run_id": 47114285579,
+      "source_blob": "eb550c3b067f250043c12bfa45b2e5e475cfa741",
+      "test_blob": "946e96277b3af89a740b9ad8e051b6c5228741fd",
+      "linux": {
+        "job_id": 144280978584,
+        "python": "3.13.18",
+        "new_cases_passed": 6,
+        "new_cases_failed": 0,
+        "new_cases_skipped": 0,
+        "adjacent_passed": 53,
+        "adjacent_skipped": 0,
+        "negative_baseline": {
+          "expected_failed": 4,
+          "unchanged_passed": 2
+        }
+      },
+      "windows": {
+        "job_id": 144280978250,
+        "python": "3.13.17",
+        "new_cases_passed": 6,
+        "new_cases_failed": 0,
+        "new_cases_skipped": 0,
+        "adjacent_passed": 53,
+        "adjacent_skipped": 0,
+        "negative_baseline": {
+          "expected_failed": 4,
+          "unchanged_passed": 2
+        }
+      }
+    }
+  ],
+  "proof_method": "All six original complete job logs read, exact tested commit/production/test git rev-parse assertions checked, actual pytest summaries and expected baseline failures inspected. Each job status was completed/success. All six original UTF-8 log blobs were read back byte-for-byte; no JUnit was reconstructed.",
+  "original_logs": [
+    {
+      "job_id": "144264408463",
+      "bytes": 567314,
+      "sha256": "1825e8af172f6d554d9190048d850bee573ebff56346c55552b7a801946155c4",
+      "blob": "c1dfb8c7957644b7fb0f7a4322e86cd3cf879b09",
+      "path": "carr-library/docs/acceptance/res12-current-close-review-20261203/native-validation-linux-original.log"
+    },
+    {
+      "job_id": "144264408869",
+      "bytes": 568396,
+      "sha256": "fe0ff003c483df0acbc1bb70b0f93a6cfdfdef8c823e0bf66aa4295db371d7ed",
+      "blob": "823d79973c101bb60fe928d375eea80d10cca4f2",
+      "path": "carr-library/docs/acceptance/res12-current-close-review-20261203/native-validation-windows-original.log"
+    },
+    {
+      "job_id": "144268163627",
+      "bytes": 606083,
+      "sha256": "e6b2aaa96b495b670c0dcdd5c3ac2953a788aecc61b34e19517d0df6d506e3b4",
+      "blob": "773bde7737bd571145032449e9786046247b5087",
+      "path": "carr-library/docs/acceptance/res12-current-close-review-20261203/project-restore-linux-original.log"
+    },
+    {
+      "job_id": "144268164225",
+      "bytes": 608921,
+      "sha256": "b6376dc2e049ff7878c204ee843cc3e2e858893cb22020f061a097137e6ce0a2",
+      "blob": "fc8dd2784c05b1af8369b7da6ce8f925db023655",
+      "path": "carr-library/docs/acceptance/res12-current-close-review-20261203/project-restore-windows-original.log"
+    },
+    {
+      "job_id": "144280978250",
+      "bytes": 568874,
+      "sha256": "8e1c33906f21dabd9891d6e21588bcbced237415598faa896501431d5008364d",
+      "blob": "7c6a84f163c5a3a607dd8b708946fe787272654a",
+      "path": "carr-library/docs/acceptance/res12-current-close-review-20261203/resource-metadata-windows-original.log"
+    },
+    {
+      "job_id": "144280978584",
+      "bytes": 567259,
+      "sha256": "3592c9cbcaa6db9691b1f5fde1ae19b4e9827fe3a5cd0f7818caa0f18cfa55c6",
+      "blob": "707015d922fd37fd2b07e07a820d36465c6f6e90",
+      "path": "carr-library/docs/acceptance/res12-current-close-review-20261203/resource-metadata-linux-original.log"
+    }
+  ],
+  "remaining": {
+    "issue_1586": "OPEN: out-of-band replacement of a UUID lease leaf between final identity observation and upstream pathname unlink remains possible. This patch does not change successful UUID release. Existing normal callers serialize under the retained admission gate; no ordinary final-app failure is inferred, and no full UUID-path reproduction is newly claimed.",
+    "composed_source_execution": "NOT_RUN",
+    "final_installed_windows_execution": "NOT_RUN",
+    "native_media_or_model_execution": "NOT_RUN",
+    "whole_res12_completion": "NOT_CLAIMED"
+  }
+}

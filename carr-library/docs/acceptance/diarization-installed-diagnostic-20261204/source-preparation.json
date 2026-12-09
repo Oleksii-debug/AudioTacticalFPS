@@ -1,0 +1,151 @@
+{
+  "schema": "resonance.installed-diarization-diagnostic-source-preparation/1",
+  "status": "PREPARED_SOURCE_ONLY_NOT_EXECUTED",
+  "parent": {
+    "commit": "5f17bbfd8b7bd3035600bd8d89949c69fa0bdb59",
+    "tree": "ed9adaadcbb50eac602e17ec62249bc47424f237",
+    "leaves": 4262
+  },
+  "public_product_source": {
+    "commit": "65ec843fea6818857064a5a8d48ab76b8fa6b8c9",
+    "tree": "8df4647d593d0371a2eda129a722b483ada5fc15"
+  },
+  "observed_failure": {
+    "run": 47312156486,
+    "job": 144969953186,
+    "original_blob": "8029da940d841f64dc6a3db569e6b9d5ec9c871f",
+    "original_sha256": "f401220b313b151878981b7b721e216cafbaefb497442dfcd9a1ca1c0f91cb9c",
+    "bulk_collected": 6610,
+    "one_printed_F_in_diarization": true,
+    "traceback_missing_due_outer_60_minute_cutoff": true,
+    "failing_case_identity": "NOT_ESTABLISHED",
+    "cause": "NOT_ESTABLISHED"
+  },
+  "branch": "resonance/diarization-installed-diagnostic-20261204",
+  "files": [
+    {
+      "path": "carr-library/scripts/diagnose_installed_diarization.py",
+      "git": "e5a8875c948361188eed26b4af111b962dca8f6b",
+      "sha256": "4e0148ea2442962536ffc4b52153ab83d39902d760d8f5d44b63dbc04552ae11",
+      "bytes": 9895
+    },
+    {
+      "path": ".github/workflows/resonance-diarization-installed-diagnostic.yml",
+      "git": "f9f0ad7750fab87c03c340fbcdaa71104fca30c2",
+      "sha256": "f45aa5c55510356bf4b5f1f9fc336913c0a7b74c00ec8e32495fd2b0474a8936",
+      "bytes": 7940
+    }
+  ],
+  "patch": {
+    "git": "765f5bca01ac41f49eecd7dedb5b13fee33e877d",
+    "sha256": "0f932ebb54cdbb38d89c028b582296a76ab94f87b98044255468ed11fc3a10f7",
+    "bytes": 18877
+  },
+  "unchanged_reviewed_inputs": {
+    "tests/test_transcription_diarization.py": "a7ad976b94d38a922282051838e4e8d595cc38a3",
+    "tests/test_transcription_subtitles.py": "5b7eb42df7f903819cd67bd7b2eeae424e1a6014",
+    "tests/test_transcription_service.py": "cf68daa2327eccc2621671df914735f885548f69",
+    "scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+    "src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+    "src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "pyproject.toml": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+    "packaging/windows-cp311.lock": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+    "packaging/supplied-asr-build-requirements.txt": "ca4555842f98f51c6dd9f056ecee6440e1fc1027"
+  },
+  "exact_test_scope": {
+    "suite": "tests/test_transcription_diarization.py",
+    "git_blob": "a7ad976b94d38a922282051838e4e8d595cc38a3",
+    "expected_cases": 79,
+    "case_count_source": "Existing retained source result supplied for this diagnostic; no new collection performed",
+    "fixture_edits": 0,
+    "assertion_edits": 0,
+    "selected_academic_cases": 0
+  },
+  "donor": {
+    "workflow": "8ac418ff76904aad82575689a98071d5a4927bd0",
+    "path": ".github/workflows/resonance-academic-fixture-windows.yml",
+    "fresh_package_preparation_byte_identical": false,
+    "actions_pins_unchanged": true,
+    "python_version_setting": "3.11",
+    "not_claiming_exact_31118": true,
+    "fresh_package_preparation_body_byte_identical": true,
+    "separator_only_extra_newline": 1
+  },
+  "execution_contract": {
+    "job_minutes": 25,
+    "module_step_minutes": 12,
+    "owned_child_seconds": 600,
+    "owner": "unchanged scripts/ci_check.py::_run_test_process",
+    "output_limit_bytes_per_stream": 16777216,
+    "child_flags": [
+      "-I",
+      "-B"
+    ],
+    "utf8_flag_added": false,
+    "assert_utf8_mode": 0,
+    "assert_locale": "cp1252",
+    "pytest_addopts": "",
+    "pytest_pythonpath": "",
+    "import_mode": "importlib",
+    "traceback": "long",
+    "durations": 79,
+    "plugin_autoload": "disabled",
+    "network_policy": "existing offline policy",
+    "strict_xfail_xpass_and_deselection_rejection": "unchanged PYTEST_CHILD",
+    "expected_installed_python_files": 474,
+    "installed_identity": "existing full declared-source/file-inventory/byte comparison, plus recorded actual file size and SHA256 rows",
+    "full_bundle_qualification": "NOT_RUN",
+    "real_models_or_inference": "NOT_RUN",
+    "expected_failure_does_not_pass_job": true
+  },
+  "evidence": {
+    "always_upload": true,
+    "retention_days": 7,
+    "files": [
+      "diarization-source.json",
+      "installed-packages.json",
+      "native-runtime.json",
+      "diarization-installed-identity.json",
+      "diarization-junit.xml",
+      "diarization-result.json",
+      "diarization-module.txt",
+      "diarization-invocation.json"
+    ],
+    "junit_retained_on_test_failure": true,
+    "source_input_readback_after_child": true,
+    "report_never_relabels_failed_test_as_expected_pass": true
+  },
+  "source_validation": {
+    "controller_ast": "PASS",
+    "rendered_child_ast": "PASS",
+    "yaml_parse": "PASS",
+    "job_count": 1,
+    "step_count": 7,
+    "max_inline_run_characters": 2833,
+    "original_child_sha256": "858521872b88cd89d6424bb036ca69354a8ee531010486e27387e092d690f647",
+    "remove_diagnostic_insertion_recovers_original_pytest_child_exactly": true,
+    "git_apply_forward_check": "PASS (read-only --check on exact65ec checkout; both new paths absent)",
+    "git_apply_reverse_check": "PASS (read-only --check --reverse against prepared exact after-files)",
+    "corrected_yaml_parse": "PASS; fetch-depth2, branch, caps and always-retain verified"
+  },
+  "import_resolution_review": {
+    "source": "https://github.com/pytest-dev/pytest/blob/9.0.2/src/_pytest/pathlib.py",
+    "source_sha256": "c483986bc125cb2a43d814ee4b6ffc6e1e8ec83e038cf7c13ae9641714396f54",
+    "finding": "importlib mode recursively loads tests/__init__.py before the selected test; its package __path__ admits sibling test helpers without adding checkout/src to sys.path",
+    "tests_init_blob": "6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331",
+    "actual_local_79_case_collection": "NOT_RUN; local interpreter has neither pytest nor the installed application"
+  },
+  "closed_preparation_finding": {
+    "superseded_workflow": "2ca19c70fba79d2fa6475f3607acacee2d59a8a9",
+    "finding": "Default checkout depth 1 makes HEAD shallow and cannot satisfy the exact direct-parent guard",
+    "correction": "Only add fetch-depth: 2; retain the exact parent guard",
+    "corrected_workflow": "f9f0ad7750fab87c03c340fbcdaa71104fca30c2"
+  },
+  "no_activation": {
+    "commit_created": false,
+    "ref_changed": false,
+    "workflow_run_triggered": false,
+    "product_executed": false,
+    "models_executed": false
+  }
+}

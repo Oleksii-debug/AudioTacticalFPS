@@ -1,0 +1,227 @@
+{
+  "schema": "resonance.ordinary-cpu-service-root-review/1",
+  "status": "DONE_ACTUAL_ORDINARY_SERVICE",
+  "source": {
+    "commit": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+    "tree": "80182c86ac018523abbc5d6e4da88ef2b1b11843"
+  },
+  "actual": {
+    "id": 47169913695,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "success",
+    "job_id": 144480087306,
+    "successful_steps": 14,
+    "completed_at": "2026-12-03T18:19:25Z"
+  },
+  "original_log": {
+    "blob": "5510d491bd0d5da3b081ead9ddfc9f2f45fc7780",
+    "bytes": 88109,
+    "sha256": "54c09ce4641cebdf682acf485b8efbfbed273ecc55ba7eed48193c52f1c82ca6"
+  },
+  "retained_private_proof": "db6043dae20ef7e49184fca4492fffa4633a39b9",
+  "result": {
+    "actual_model_inferences": 2,
+    "application_commit": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+    "application_tree": "80182c86ac018523abbc5d6e4da88ef2b1b11843",
+    "full_desktop_installation": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "receipt": {
+      "bytes": 33755,
+      "sha256": "43d5eccc74bd5232d6481d06b08ca99110b51cccd57bbca260b4a9697c65bef1"
+    },
+    "result_metrics": [
+      {
+        "elapsed_seconds": 165.515,
+        "language": "en",
+        "pcm": {
+          "bytes": 144044,
+          "channels": 1,
+          "format": "PCM16_FROM_UNCHANGED_PRODUCTION_WORKER",
+          "frames": 72000,
+          "human_listening": "NOT_RUN",
+          "peak": 0.5,
+          "rms": 0.0539910779209265,
+          "sample_rate": 24000,
+          "sample_width": 2,
+          "seconds": 3,
+          "sha256": "a784725292e12886863cda2219b2d839292af80a34a12ac78acec11627fe0d1b"
+        }
+      },
+      {
+        "elapsed_seconds": 158.75,
+        "language": "uk",
+        "pcm": {
+          "bytes": 132524,
+          "channels": 1,
+          "format": "PCM16_FROM_UNCHANGED_PRODUCTION_WORKER",
+          "frames": 66240,
+          "human_listening": "NOT_RUN",
+          "peak": 0.5,
+          "rms": 0.049613257326054025,
+          "sample_rate": 24000,
+          "sample_width": 2,
+          "seconds": 2.76,
+          "sha256": "79fa5b5ed9df4b0ca5f46cfcb1dc7a4c5ed3a6dcca49f6ab9128f5b52d9849b2"
+        }
+      }
+    ],
+    "scope": "actual_shipped_setup_and_installed_ordinary_voice_registry",
+    "status": "PASS"
+  },
+  "archive": {
+    "release": 468160751,
+    "asset": 828445295,
+    "bytes": 404817,
+    "sha256": "15355f8177fae955a4aee1f5e9393b032e074660cf46ada28682b842db34821b",
+    "members": 40
+  },
+  "root_verification": [
+    "Independently read exact original full log and compared bytes/SHA.",
+    "Parsed original OMNIVOICE_PRODUCT_SERVICE_RESULT and exactly matched the retained acceptance; both EN/UK lengths, rates, channels, nonzero RMS and original immutable PCM hashes match.",
+    "Parsed original complete40-member private archive inventory; all expected readback pins match it.",
+    "Verified every939 non-doc/non-test file in ab594 matches the actual f53 runtime/packaging/helpers without changes."
+  ],
+  "scope": [
+    "Original retained CPU package setup with all5002 files",
+    "Actual isolated installed first-party wheel with complete source equality",
+    "Saved EngineProfileStore registration and fresh reopen",
+    "Fresh EN and UK StudioController registry dispatch through VoiceRegistry.synthesize",
+    "Owned native process family, actual offline policy and cleanup gate"
+  ],
+  "independent_archive_pcm_readback": {
+    "run": 47176850244,
+    "job": 144504954430,
+    "source": "f308e2a89bb61d564343216e83e19976106ae56c",
+    "root_source_peer": "35548416a42297c5bda8d21adbd52e45b5a512cc",
+    "status": "SUCCESS_ORIGINALS_INDEPENDENTLY_VERIFIED",
+    "raw_bytes": 102468,
+    "raw_sha256": "a73514191f223dcd1d1a0cf4064e3d872b096039baed9bc81068b9b31b68cc3a",
+    "summary": {
+      "actual_policy_rules": 66,
+      "application_commit": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+      "application_tree": "80182c86ac018523abbc5d6e4da88ef2b1b11843",
+      "archive": {
+        "bytes": 404817,
+        "sha256": "15355f8177fae955a4aee1f5e9393b032e074660cf46ada28682b842db34821b"
+      },
+      "complete_original_members": 40,
+      "completed_ordinary_results": 2,
+      "full_studio_mix_export": "NOT_RUN",
+      "full_transferable_desktop": "NOT_RUN",
+      "human_listening": "NOT_RUN",
+      "installed_python_files": 471,
+      "new_builds": 0,
+      "new_model_calls": 0,
+      "original_job": 144480087306,
+      "original_pcm_remeasured": [
+        {
+          "language": "en",
+          "pcm": {
+            "bytes": 144044,
+            "channels": 1,
+            "frames": 72000,
+            "original_bytes_remeasured": true,
+            "peak": 0.5,
+            "rms": 0.0539910779209265,
+            "sample_rate": 24000,
+            "sample_width": 2,
+            "seconds": 3,
+            "sha256": "a784725292e12886863cda2219b2d839292af80a34a12ac78acec11627fe0d1b"
+          }
+        },
+        {
+          "language": "uk",
+          "pcm": {
+            "bytes": 132524,
+            "channels": 1,
+            "frames": 66240,
+            "original_bytes_remeasured": true,
+            "peak": 0.5,
+            "rms": 0.049613257326054025,
+            "sample_rate": 24000,
+            "sample_width": 2,
+            "seconds": 2.76,
+            "sha256": "79fa5b5ed9df4b0ca5f46cfcb1dc7a4c5ed3a6dcca49f6ab9128f5b52d9849b2"
+          }
+        }
+      ],
+      "original_policy_cleanup": true,
+      "original_policy_status": "PASS",
+      "original_qualification": "PASS",
+      "original_registration": "PASS",
+      "original_run": 47169913695,
+      "original_workflow": "765434bd321ccba316af3c7eaaf65059e5d5c64e",
+      "owner_voice_quality": "NOT_RUN",
+      "runtime_files": 5002,
+      "selected_original_texts": 10,
+      "status": "ORIGINAL_SUCCESS_VERIFIED"
+    },
+    "original_texts": [
+      {
+        "name": "evidence/actual-shipped-setup.owner.json",
+        "bytes": 753,
+        "sha256": "a36c2fcdb8c7519e75e4cf667dd948461d094009340abc84f6c4aede554550a1"
+      },
+      {
+        "name": "evidence/actual-shipped-setup.stdout.log",
+        "bytes": 2121,
+        "sha256": "3904ee9b6249936f64e87d208ffe195b5fee89d954d16b93b8b3515e62c1980e"
+      },
+      {
+        "name": "evidence/ordinary-en.json",
+        "bytes": 5824,
+        "sha256": "40e620b1e4fa6ea1952bf153861f111378fed34bdec64a354284d6f4da7d221c"
+      },
+      {
+        "name": "evidence/ordinary-register.owner.json",
+        "bytes": 652,
+        "sha256": "dec0b9a96d6ac08844891acd00412a3869eef34f65469082af9f694e8d7c6949"
+      },
+      {
+        "name": "evidence/ordinary-render-en.owner.json",
+        "bytes": 679,
+        "sha256": "f476af045b0d4193c9cb0e355be43e0aa7c978475d350d28cb19ede4555b6796"
+      },
+      {
+        "name": "evidence/ordinary-render-uk.owner.json",
+        "bytes": 678,
+        "sha256": "847c4109c8cb136878e37399eecd91db7401b13026624cc98dea98eda911f830"
+      },
+      {
+        "name": "evidence/ordinary-uk.json",
+        "bytes": 5826,
+        "sha256": "d6a2a838bd4ce82c67326fd69d5154c51cf49992d93e4a81902d094e8843cf5a"
+      },
+      {
+        "name": "evidence/qualification.json",
+        "bytes": 33755,
+        "sha256": "43d5eccc74bd5232d6481d06b08ca99110b51cccd57bbca260b4a9697c65bef1"
+      },
+      {
+        "name": "evidence/registration.json",
+        "bytes": 5099,
+        "sha256": "96342dd0a5dd3db2ff3785d8931c14d0d600be33c0b5110cdbc89001fd1bcacd"
+      },
+      {
+        "name": "evidence/windows-egress-isolation.json",
+        "bytes": 17147,
+        "sha256": "7e9b1abf62a60cbb36252056726aafa39b03d5f50eb2f350dfd4dc00ac76e25d"
+      }
+    ]
+  },
+  "limits": {
+    "full_transferable_desktop": "NOT_RUN_BY_THIS_JOB",
+    "full_studio_mix_export": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "owner_voice_quality": "NOT_RUN",
+    "independent_archive_pcm_remeasurement": "PASS_ORIGINALS_ONLY_NO_MODEL_REEXECUTION"
+  },
+  "retained_private_readback_proof": {
+    "commit": "50cad749cf63424e6d8192e834e1991b24357ca5",
+    "tree": "96e51534b3eec729b220687fe3c92e3d6b1c0fc4",
+    "receipt": "662fa7cf8c60cb90be1e3b8fc40a0df84015fbc0",
+    "new_paths": 12,
+    "source_and_full_tree_verified": true
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "verdict": "ACCEPT",
+  "probe_blob": "a4be90f978aff870f78efd6158a98ed9dcba5530",
+  "tests_blob": "c58474e2b2bf89530845f27a35e5e5df2c871c2b",
+  "workflow_blob": "39006402dcdaf4e675770bfef6b4cfe2b2dfb52d",
+  "base_probe_blob": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+  "base_workflow_blob": "bcafbbb86daccf3229f484b87ec5ed0bfa30f9f2",
+  "exact_four_span_probe_inverse": true,
+  "exact_one_module_workflow_inverse": true,
+  "review": [
+    "Native Ctrl+End then bounded Shift+Up observes actual GetStringSelection only after existing120ms GUI tick; no direct text/range/speech mutation.",
+    "Strict Windows CRLF-expanded selection length<512 preserves pinned NVDA selection limit; target is exact unchanged QUOTE/details or RAW_SOURCE/context.",
+    "Real desktop Insert+Shift+Up gesture is documented in pinned NVDA globalCommands.py and uses ordinary text provider; no Say All callback dependency.",
+    "Exact read-only control, HWND and foreground checked before each keydown; every attempted key is released in reverse in finally even after false/raise/focus loss, with action results retained. Primary input exceptions survive cleanup failures.",
+    "Original speech predicates, report ownership/source identity, observer/profile/driver, read-only source and context, clipboard/draft/copy/escape checks preserved.",
+    "One shared12-second selection+speech budget, original180-second global deadline and finite64 extension limit; no retry or relaxed timeout.",
+    "26 portable cases cover native-turn separation, both fixed targets, focus/HWND/read-only loss, all keydown/keyup failure boundaries, primary error, real635/655 negative sizes, CRLF512 edge and finite/idempotent behavior.",
+    "Only new source-contract module appended to existing strict owner step4; all native/install/archive/rights/directZIP gates byte-identical."
+  ],
+  "runtime_change": "None among these three proposed files; parent must keep application/packaging/locked inputs and f66/main inputs unchanged in composition.",
+  "execution": "NOT_RUN locally; require actual new owner source and native workflow.",
+  "no_ref_change": "Reviewer made no ref change; parent separately published the reviewed owner-only composition.",
+  "schema": 1,
+  "kind": "independent-owner-nvda-selection-qa-review",
+  "reviewed_utc": "2026-12-03 12:18:36 UTC",
+  "original_failure_evidence_commit": "67e2d2609112b45b721a312b6a9b214d3f274376",
+  "original_failure_job_log_blob": "7c4d7bb024ff1c29b932683a31c5549abd699496",
+  "pinned_primary_sources": [
+    {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/speech/speech.py",
+      "blob": "e6d9a402326e736f5fb6e25186ddffd732458dde",
+      "supports": "512-character strict selection reporting threshold."
+    },
+    {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/globalCommands.py",
+      "blob": "e3bb3088a95fd6501dc26f569fd996b1a0ae6a04",
+      "supports": "Desktop NVDA+Shift+Up reports actual selected native text through speakTextSelected."
+    },
+    {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/config/configSpec.py",
+      "blob": "ba5f32de45285e9f06b4872e725a5c0afa9fbfcc",
+      "supports": "Default desktop keyboard and Insert NVDA modifiers."
+    },
+    {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/synthDrivers/silence.py",
+      "blob": "d692f12828e2a64fc8abc1a93c6551e9afb1e3e5",
+      "supports": "Unchanged No speech driver lacks index/done callbacks; selected short text does not need Say All advancement."
+    }
+  ],
+  "parent_published_consumer_source": "d738e0b98393459f4214bd1f39d0dd6f9d8715c2",
+  "parent_published_consumer_tree": "b165240f55d2051c7b0392a3ec4475c47a544120"
+}

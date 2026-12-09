@@ -1,0 +1,112 @@
+{
+  "schema": "resonance.installed-bulk-controller-windows-source/1",
+  "status": "SOURCE_READY_ACTUAL_WINDOWS_NOT_RUN",
+  "workflow": {
+    "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+    "mode": "100644",
+    "type": "blob",
+    "preimage": null,
+    "bytes": 11644,
+    "git_blob": "f6c1c0097da83f5f444034d3a0f8180520f059cd",
+    "sha256": "b7a6cb419e8d9858dfe38aebb287fe2ec381e1f34fbdd07cb9a88dae56b3bd96"
+  },
+  "scope": "One narrow real Windows process-controller contract qualification, before any complete application/model qualification. No application installation, weights or inference.",
+  "source_review": {
+    "worktree_base": "5f17bbfd8b7bd3035600bd8d89949c69fa0bdb59",
+    "reviewed_pending_helper": "7699072b1c076a298cf145937d6d056e1950969f",
+    "reviewed_pending_tests": "01d7a00ee7ce72df226f2dfb86fe4509350e11d9",
+    "reviewed_pending_carr_workflow": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
+    "independent_bulk_source_peer": "ad75664e9d91d0af3ee547dee997a1b3b6fae1c8",
+    "final_integration_commit": "NOT_CREATED_BY_THIS_PACKET",
+    "same_final_source_after_probe": "Root will activate the exact same reviewed candidate on the existing full branch only after actual Windows20 acceptance."
+  },
+  "trigger_review": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "event": "push",
+    "branch": "resonance/installed-bulk-controller-qualification-20261204",
+    "job_if": "same repository + exact push + exact refs/heads branch",
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency_cancel_in_progress": false,
+    "reviewed_existing_workflows": 74,
+    "existing_push_workflows": 54,
+    "existing_branch_matches": [],
+    "full_header_rows": {
+      "path": "controller-trigger-rows.json",
+      "bytes": 31452,
+      "git_blob": "5b9ac8c579546fd69c57a836713166df7a25aa23",
+      "sha256": "7e4c540998d899f464bb3b93168884ce8e829fdd0bf407c1fc704bca6afa2401"
+    },
+    "not_claimed": "No workflow_body re-audit or any branch/ref mutation."
+  },
+  "execution_contract": {
+    "runs_on": "windows-2022",
+    "python": "x64 CPython3.11 via existing pinned setup action",
+    "job_timeout_minutes": 10,
+    "test_step_timeout_minutes": 5,
+    "owned_test_deadline_seconds": 180,
+    "command": [
+      "python",
+      "-B",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "carr-library/tests/packaging",
+      "-p",
+      "test_installed_bulk_qualification.py",
+      "-v"
+    ],
+    "required_outer_tests": 20,
+    "only_extra_dependency": "pytest==9.0.2 and its normal binary dependencies in a fresh venv",
+    "process_owner": "existing scripts/ci_check.py _run_test_process with original native-family owner and 16MiB bounded spools",
+    "source_before_after_pins": {
+      "carr-library/scripts/installed_bulk_qualification.py": "7699072b1c076a298cf145937d6d056e1950969f",
+      "carr-library/tests/packaging/test_installed_bulk_qualification.py": "01d7a00ee7ce72df226f2dfb86fe4509350e11d9",
+      "carr-library/scripts/ci_check.py": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+      "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    },
+    "success_requires": [
+      "outer exit0 and completed existing owned-process call",
+      "all20 exact named method IDs once",
+      "one Ran20 summary and final plain OK, with no outer skip/failure summary",
+      "all six source hashes and event commit unchanged after execution"
+    ],
+    "negative_contracts": "Nested synthetic pytest failure/skip/XFAIL and original tracebacks are expected evidence. No blanket FAIL-word rejection.",
+    "default_locale": "No -X utf8 or PYTHONUTF8 override; no application diagnostic change.",
+    "artifact": "Only source/identity/runtime/invocation/original text/qualification proof; pinned upload-artifact,7days."
+  },
+  "finite_local_validation": {
+    "yaml_parse": "PASS",
+    "embedded_python_ast": "PASS",
+    "source_pins": "all six exact local byte checks PASS",
+    "acceptance_regex_replay": "all20 outer IDs plus final Ran20/OK matched retained original Linux contract log; no test rerun",
+    "run_block_characters": [
+      88,
+      1743,
+      955,
+      5445
+    ],
+    "largest_run_below21000": true,
+    "powershell_parser_or_execution": "NOT_RUN",
+    "windows_safety_execution": "NOT_RUN",
+    "complete_installed6610": "NOT_RUN"
+  },
+  "patch": {
+    "path": "controller-workflow.patch",
+    "bytes": 11937,
+    "git_blob": "195064c17ae5642e111244e4d11550feff239033",
+    "sha256": "85482529294313b9007407d1aa48c29334325da0e4074c64fb5559001807c9d6"
+  },
+  "mutations": {
+    "loose_public_blobs_only": true,
+    "repository_files_runtime_or_existing_workflow_changed": false,
+    "commits": 0,
+    "refs": 0,
+    "jobs": 0,
+    "models": 0
+  }
+}

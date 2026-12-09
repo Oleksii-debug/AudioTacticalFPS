@@ -1,0 +1,42 @@
+{
+  "cwd": "/workspace/scratch/72bb2e44fd80/canonical-openvoice-reconcile-77/carr-library",
+  "argv": [
+    "/workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "--tb=short",
+    "tests/audio/test_openvoice_direct_semantics.py",
+    "tests/audio/test_res01_direct_stage_authority.py",
+    "tests/audio/test_openvoice_npz_dispatch.py",
+    "tests/audio/test_openvoice_reference_signal.py",
+    "tests/audio/test_openvoice_pcm_output.py",
+    "tests/audio/test_kx47_voice_profile.py",
+    "tests/audio/test_res01_voice_final_admission.py",
+    "tests/audio/test_openvoice_cancel.py",
+    "tests/audio/test_kx47_input_cancellation.py",
+    "tests/audio/test_res01_named_publication.py",
+    "tests/audio/test_res01_named_manifest_authority.py",
+    "tests/audio/test_openvoice_admission_boundaries.py",
+    "tests/audio/test_res01_copy_enrollment.py",
+    "tests/audio/test_res01_omnivoice_reference_abi.py",
+    "tests/audio/test_voice_profiles.py",
+    "tests/audio/test_voiceworkshop_complete_pcm.py",
+    "tests/audio/test_voiceworkshop_contour_seal.py",
+    "tests/audio/test_res01_ci_scope.py",
+    "tests/audio/test_res01_named_openvoice_output_authority.py",
+    "tests/packaging/test_installed_bulk_qualification.py",
+    "--junitxml=/workspace/scratch/72bb2e44fd80/openvoice77-source.xml"
+  ],
+  "environment": {
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+    "PYTHONPATH": "src:.",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "CARR_FFMPEG": "/usr/bin/ffmpeg"
+  }
+}

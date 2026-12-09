@@ -1,0 +1,599 @@
+RUN: required suite: tests/ui/test_save_all.py
+RUN: required suite: tests/ui/test_save_all_current_drafts.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 33 items
+
+tests/ui/test_save_all.py::test_coordinator_follows_native_parent_links_and_rejects_a_cycle PASSED [  3%]
+tests/ui/test_save_all.py::test_many_clean_documents_do_not_exhaust_the_ui_stack PASSED [  6%]
+tests/ui/test_save_all.py::test_many_synchronous_durable_saves_finish_once_without_recursion PASSED [  9%]
+tests/ui/test_save_all.py::test_cancel_check_failure_releases_busy_and_retains_drafts PASSED [ 12%]
+tests/ui/test_save_all.py::test_async_completion_waits_for_durable_result_and_preserves_newer_edit PASSED [ 15%]
+tests/ui/test_save_all.py::test_failure_does_not_skip_other_drafts_or_claim_all_saved PASSED [ 18%]
+tests/ui/test_save_all.py::test_newly_opened_dirty_document_prevents_false_complete PASSED [ 21%]
+tests/ui/test_save_all.py::test_cancellation_after_one_completed_draft_reports_remaining PASSED [ 24%]
+tests/ui/test_save_all.py::test_unregister_is_lease_scoped_and_replacement_is_not_lost PASSED [ 27%]
+tests/ui/test_save_all.py::test_truthy_return_is_not_a_completed_save PASSED [ 30%]
+tests/ui/test_save_all.py::test_close_waits_for_successful_completion_and_rechecks_at_dispatch PASSED [ 33%]
+tests/ui/test_save_all.py::test_failed_save_cancels_pending_close_and_preserves_dirty_state PASSED [ 36%]
+tests/ui/test_save_all.py::test_edit_between_save_confirmation_and_close_dispatch_keeps_window_open PASSED [ 39%]
+tests/ui/test_save_all.py::test_late_save_completion_never_touches_a_destroyed_window PASSED [ 42%]
+tests/ui/test_save_all.py::test_late_close_dispatch_never_touches_a_destroyed_window PASSED [ 45%]
+tests/ui/test_save_all.py::test_close_validation_failure_is_visible_and_cannot_destroy_the_window PASSED [ 48%]
+tests/ui/test_save_all.py::test_forced_shutdown_is_not_falsely_claimed_to_be_delayed PASSED [ 51%]
+tests/ui/test_save_all.py::test_late_cancel_after_final_durable_save_is_complete PASSED [ 54%]
+tests/ui/test_save_all.py::test_late_cancel_with_clean_tail_is_complete PASSED [ 57%]
+tests/ui/test_save_all.py::test_cancel_before_saving_clean_drafts_does_not_invent_unsaved_changes PASSED [ 60%]
+tests/ui/test_save_all.py::test_cancel_with_newer_edits_still_reports_unsaved_changes PASSED [ 63%]
+tests/ui/test_save_all.py::test_cancel_after_failed_save_not_misreported_as_complete PASSED [ 66%]
+tests/ui/test_save_all.py::test_failed_old_save_does_not_hide_replacement_draft PASSED [ 69%]
+tests/ui/test_save_all.py::test_failed_old_save_does_not_focus_clean_replacement PASSED [ 72%]
+tests/ui/test_save_all.py::test_queued_replacement_is_reported_separately_and_never_saved_under_old_registration PASSED [ 75%]
+tests/ui/test_save_all.py::test_focus_rechecks_registration_after_completion_notification PASSED [ 78%]
+tests/ui/test_save_all.py::test_live_failed_registration_retains_its_own_focus PASSED [ 81%]
+tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[none-expected0] PASSED [ 84%]
+tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[raises-expected1] PASSED [ 87%]
+tests/ui/test_save_all.py::test_focus_chooses_first_usable_live_failed_draft[works-expected2] PASSED [ 90%]
+tests/ui/test_save_all.py::test_focus_skips_replaced_registration_and_unavailable_target PASSED [ 93%]
+tests/ui/test_save_all.py::test_late_cancel_after_durable_save_still_settles_pending_close PASSED [ 96%]
+tests/ui/test_save_all.py::test_completion_observer_registration_change_precedes_failed_focus PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-9m8gx605/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_save_all.py::test_many_synchronous_durable_saves_finish_once_without_recursion
+0.00s call     tests/ui/test_save_all.py::test_many_clean_documents_do_not_exhaust_the_ui_stack
+0.00s setup    tests/ui/test_save_all.py::test_close_waits_for_successful_completion_and_rechecks_at_dispatch
+0.00s setup    tests/ui/test_save_all.py::test_late_cancel_after_durable_save_still_settles_pending_close
+0.00s setup    tests/ui/test_save_all.py::test_coordinator_follows_native_parent_links_and_rejects_a_cycle
+============================== 33 passed in 0.14s ==============================
+PASS: tests/ui/test_save_all.py: junit_passed=33, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35
+RUN: required suite: tests/ui/test_save_all_receipt_delivery.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[int] PASSED [  8%]
+tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[string] PASSED [ 16%]
+tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[list] PASSED [ 25%]
+tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[null-status] PASSED [ 33%]
+tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[null-message] PASSED [ 41%]
+tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[int-message] PASSED [ 50%]
+tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[invalid-failure-message] PASSED [ 58%]
+tests/ui/test_save_all_receipt_delivery.py::test_faulty_notifications_do_not_strand_other_observers_or_focus[primary] PASSED [ 66%]
+tests/ui/test_save_all_receipt_delivery.py::test_faulty_notifications_do_not_strand_other_observers_or_focus[first-observer] PASSED [ 75%]
+tests/ui/test_save_all_receipt_delivery.py::test_faulty_notifications_do_not_strand_other_observers_or_focus[both] PASSED [ 83%]
+tests/ui/test_save_all_receipt_delivery.py::test_broken_window_dispatch_does_not_strand_another_pending_close PASSED [ 91%]
+tests/ui/test_save_all_receipt_delivery.py::test_disk_full_draft_does_not_prevent_other_durable_write PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rugx5t6k/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_save_all_receipt_delivery.py::test_broken_window_dispatch_does_not_strand_another_pending_close
+0.00s setup    tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[int]
+0.00s call     tests/ui/test_save_all_receipt_delivery.py::test_faulty_notifications_do_not_strand_other_observers_or_focus[first-observer]
+0.00s setup    tests/ui/test_save_all_receipt_delivery.py::test_disk_full_draft_does_not_prevent_other_durable_write
+0.00s setup    tests/ui/test_save_all_receipt_delivery.py::test_malformed_receipt_is_never_confirmed_or_allowed_to_close[string]
+============================== 12 passed in 0.06s ==============================
+PASS: tests/ui/test_save_all_receipt_delivery.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.23
+RUN: required suite: tests/ui/test_res12_dirty_predicate_boundary.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits PASSED [ 33%]
+tests/ui/test_save_all_current_drafts.py::test_studio_conflict_retains_the_other_writer_and_saves_other_open_drafts PASSED [ 66%]
+tests/ui/test_save_all_current_drafts.py::test_running_studio_job_is_reported_as_pending_without_a_concurrent_save PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ky9_qakq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits
+0.02s call     tests/ui/test_save_all_current_drafts.py::test_studio_conflict_retains_the_other_writer_and_saves_other_open_drafts
+0.01s call     tests/ui/test_save_all_current_drafts.py::test_running_studio_job_is_reported_as_pending_without_a_concurrent_save
+0.00s setup    tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits
+0.00s setup    tests/ui/test_save_all_current_drafts.py::test_studio_conflict_retains_the_other_writer_and_saves_other_open_drafts
+============================== 3 passed in 0.38s ===============================
+PASS: tests/ui/test_save_all_current_drafts.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+RUN: required suite: tests/ui/test_res12_save_final_stop.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[False-1] PASSED [ 12%]
+tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[False-2] PASSED [ 25%]
+tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[True-1] PASSED [ 37%]
+tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[True-2] PASSED [ 50%]
+tests/ui/test_res12_dirty_predicate_boundary.py::test_truth_compatible_dirty_predicates_keep_existing_behavior[0] PASSED [ 62%]
+tests/ui/test_res12_dirty_predicate_boundary.py::test_truth_compatible_dirty_predicates_keep_existing_behavior[1] PASSED [ 75%]
+tests/ui/test_res12_dirty_predicate_boundary.py::test_truth_compatible_dirty_predicates_keep_existing_behavior[truth2] PASSED [ 87%]
+tests/ui/test_res12_dirty_predicate_boundary.py::test_truth_compatible_dirty_predicates_keep_existing_behavior[truth3] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-742kssn7/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[False-1]
+0.00s setup    tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[False-2]
+0.00s setup    tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[True-1]
+0.00s setup    tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[True-2]
+0.00s call     tests/ui/test_res12_dirty_predicate_boundary.py::test_dirty_truth_failure_settles_without_losing_other_saved_draft[False-1]
+============================== 8 passed in 0.05s ===============================
+PASS: tests/ui/test_res12_dirty_predicate_boundary.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.22
+RUN: required suite: tests/ui/test_res12_save_generation.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/test_res12_save_final_stop.py::test_clean_draft_final_verification_observes_stop[False] PASSED [ 14%]
+tests/ui/test_res12_save_final_stop.py::test_clean_draft_final_verification_observes_stop[True] PASSED [ 28%]
+tests/ui/test_res12_save_final_stop.py::test_final_stop_retains_durable_write_and_newer_edit[False] PASSED [ 42%]
+tests/ui/test_res12_save_final_stop.py::test_final_stop_retains_durable_write_and_newer_edit[True] PASSED [ 57%]
+tests/ui/test_res12_save_final_stop.py::test_final_stop_probe_registration_change_cannot_authorize_close PASSED [ 71%]
+tests/ui/test_res12_save_final_stop.py::test_stop_already_observed_is_not_polled_again PASSED [ 85%]
+tests/ui/test_res12_save_final_stop.py::test_final_stop_after_saved_draft_registers_new_document PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-xyzzp6ie/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res12_save_final_stop.py::test_final_stop_retains_durable_write_and_newer_edit[False]
+0.00s setup    tests/ui/test_res12_save_final_stop.py::test_final_stop_retains_durable_write_and_newer_edit[True]
+0.00s setup    tests/ui/test_res12_save_final_stop.py::test_clean_draft_final_verification_observes_stop[False]
+0.00s call     tests/ui/test_res12_save_final_stop.py::test_final_stop_retains_durable_write_and_newer_edit[False]
+0.00s setup    tests/ui/test_res12_save_final_stop.py::test_final_stop_after_saved_draft_registers_new_document
+============================== 7 passed in 0.07s ===============================
+PASS: tests/ui/test_res12_save_final_stop.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+RUN: required suite: tests/ui/test_res12_save_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[primary-success] PASSED [  6%]
+tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[primary-failure] PASSED [ 12%]
+tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[primary-pending] PASSED [ 18%]
+tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[observer-success] PASSED [ 25%]
+tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[observer-failure] PASSED [ 31%]
+tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[observer-pending] PASSED [ 37%]
+tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[observer-success] PASSED [ 43%]
+tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[observer-failure] PASSED [ 50%]
+tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[observer-cancelled] PASSED [ 56%]
+tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[before_dispatch-success] PASSED [ 62%]
+tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[before_dispatch-failure] PASSED [ 68%]
+tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[before_dispatch-cancelled] PASSED [ 75%]
+tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[during_validation-success] PASSED [ 81%]
+tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[during_validation-failure] PASSED [ 87%]
+tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[during_validation-cancelled] PASSED [ 93%]
+tests/ui/test_res12_save_generation.py::test_ordinary_save_and_close_still_work PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-e9x7c4om/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[primary-success]
+0.00s setup    tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[observer-pending]
+0.00s call     tests/ui/test_res12_save_generation.py::test_deferred_close_cannot_reuse_old_success[observer-success]
+0.00s setup    tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[observer-failure]
+0.00s setup    tests/ui/test_res12_save_generation.py::test_old_failed_focus_does_not_override_new_save[primary-failure]
+============================== 16 passed in 0.06s ==============================
+PASS: tests/ui/test_res12_save_generation.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25
+RUN: required suite: tests/ui/test_res12_final_stop_dirty_recheck.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 14 items
+
+tests/ui/test_res12_save_admission.py::test_stop_after_dirty_before_write[False] PASSED [  7%]
+tests/ui/test_res12_save_admission.py::test_stop_after_dirty_before_write[True] PASSED [ 14%]
+tests/ui/test_res12_save_admission.py::test_dirty_callback_changes_registration[False] PASSED [ 21%]
+tests/ui/test_res12_save_admission.py::test_dirty_callback_changes_registration[True] PASSED [ 28%]
+tests/ui/test_res12_save_admission.py::test_stop_probe_replaces_registration PASSED [ 35%]
+tests/ui/test_res12_save_admission.py::test_final_verification_registers_new_dirty_draft PASSED [ 42%]
+tests/ui/test_res12_save_admission.py::test_has_unsaved_fails_closed_for_changed_snapshot[new] PASSED [ 50%]
+tests/ui/test_res12_save_admission.py::test_has_unsaved_fails_closed_for_changed_snapshot[replace] PASSED [ 57%]
+tests/ui/test_res12_save_admission.py::test_has_unsaved_fails_closed_for_changed_snapshot[remove] PASSED [ 64%]
+tests/ui/test_res12_save_admission.py::test_deferred_close_new_registration_during_final_check PASSED [ 71%]
+tests/ui/test_res12_save_admission.py::test_prior_durable_write_remains_after_late_stop PASSED [ 78%]
+tests/ui/test_res12_save_admission.py::test_clean_deferred_close_and_confirmed_write_still_work PASSED [ 85%]
+tests/ui/test_res12_save_admission.py::test_deferred_close_rechecks_busy_and_alive[new_save] PASSED [ 92%]
+tests/ui/test_res12_save_admission.py::test_deferred_close_rechecks_busy_and_alive[destroyed] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zirw6bje/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res12_save_admission.py::test_stop_after_dirty_before_write[False]
+0.00s setup    tests/ui/test_res12_save_admission.py::test_stop_after_dirty_before_write[True]
+0.00s setup    tests/ui/test_res12_save_admission.py::test_deferred_close_rechecks_busy_and_alive[new_save]
+0.00s setup    tests/ui/test_res12_save_admission.py::test_deferred_close_rechecks_busy_and_alive[destroyed]
+0.00s setup    tests/ui/test_res12_save_admission.py::test_dirty_callback_changes_registration[True]
+============================== 14 passed in 0.09s ==============================
+PASS: tests/ui/test_res12_save_admission.py: junit_passed=14, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+RUN: required suite: tests/ui/test_res12_cross_draft_reentry.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_stop_callback_preserves_existing_new_edit[False-False] PASSED [ 20%]
+tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_stop_callback_preserves_existing_new_edit[False-True] PASSED [ 40%]
+tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_stop_callback_preserves_existing_new_edit[True-False] PASSED [ 60%]
+tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_stop_callback_preserves_existing_new_edit[True-True] PASSED [ 80%]
+tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_recheck_preserves_original_write_error PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6bne40uq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_stop_callback_preserves_existing_new_edit[False-False]
+0.00s setup    tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_stop_callback_preserves_existing_new_edit[True-False]
+0.00s setup    tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_stop_callback_preserves_existing_new_edit[False-True]
+0.00s setup    tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_stop_callback_preserves_existing_new_edit[True-True]
+0.00s call     tests/ui/test_res12_final_stop_dirty_recheck.py::test_final_stop_callback_preserves_existing_new_edit[True-True]
+============================== 5 passed in 0.06s ===============================
+PASS: tests/ui/test_res12_final_stop_dirty_recheck.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.28
+RUN: required suite: tests/ui/test_res12_save_revision.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-False] PASSED [ 10%]
+tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-True] PASSED [ 20%]
+tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-False] PASSED [ 30%]
+tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-True] PASSED [ 40%]
+tests/ui/test_res12_cross_draft_reentry.py::test_has_unsaved_observes_edit_from_later_predicate PASSED [ 50%]
+tests/ui/test_res12_cross_draft_reentry.py::test_deferred_close_retains_cross_draft_edit PASSED [ 60%]
+tests/ui/test_res12_cross_draft_reentry.py::test_recheck_error_preserves_confirmed_save_without_clean_summary PASSED [ 70%]
+tests/ui/test_res12_cross_draft_reentry.py::test_clean_observation_invalidated_by_reentrant_save_generation PASSED [ 80%]
+tests/ui/test_res12_cross_draft_reentry.py::test_visible_registration_churn_fails_closed_without_loop[False] PASSED [ 90%]
+tests/ui/test_res12_cross_draft_reentry.py::test_visible_registration_churn_fails_closed_without_loop[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rd4x_njm/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-False]
+0.00s setup    tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[False-True]
+0.00s call     tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-False]
+0.00s setup    tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-False]
+0.00s setup    tests/ui/test_res12_cross_draft_reentry.py::test_final_verification_retains_earlier_saved_draft_edit[True-True]
+============================== 10 passed in 0.06s ==============================
+PASS: tests/ui/test_res12_cross_draft_reentry.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.25
+RUN: required suite: tests/ui/test_productivity.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 35 items
+
+tests/ui/test_productivity.py::test_shortcut_normalization[ctrl + shift + s-Ctrl+Shift+S] PASSED [  2%]
+tests/ui/test_productivity.py::test_shortcut_normalization[f12-F12] PASSED [  5%]
+tests/ui/test_productivity.py::test_shortcut_normalization[SHIFT+alt+f8-Alt+Shift+F8] PASSED [  8%]
+tests/ui/test_productivity.py::test_shortcut_normalization[Ctrl+PageUp-Ctrl+PageUp] PASSED [ 11%]
+tests/ui/test_productivity.py::test_shortcut_normalization[-] PASSED     [ 14%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[S] PASSED [ 17%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Shift+S] PASSED [ 20%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Alt+F] PASSED [ 22%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Ctrl+O] PASSED [ 25%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl++S] PASSED [ 28%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+C] PASSED [ 31%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+V] PASSED [ 34%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Z] PASSED [ 37%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Alt+F4] PASSED [ 40%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Alt+Delete] PASSED [ 42%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[F25] PASSED [ 45%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Tab] PASSED [ 48%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Shift+Tab] PASSED [ 51%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Win+R] PASSED [ 54%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+Enter;shutdown] PASSED [ 57%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[True] PASSED [ 60%]
+tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Ctrl+\xc9] PASSED [ 62%]
+tests/ui/test_productivity.py::test_conflict_check_is_atomic_and_explains_owner PASSED [ 65%]
+tests/ui/test_productivity.py::test_preferences_survive_reopen_and_conflict_keeps_old_file PASSED [ 68%]
+tests/ui/test_productivity.py::test_preferences_reject_duplicate_fields_and_untrusted_data PASSED [ 71%]
+tests/ui/test_productivity.py::test_preferences_atomic_write_failure_keeps_previous PASSED [ 74%]
+tests/ui/test_productivity.py::test_preferences_refuse_linked_target PASSED [ 77%]
+tests/ui/test_productivity.py::test_dynamic_menu_inventory_keeps_fixed_shortcut_and_nested_ids PASSED [ 80%]
+tests/ui/test_productivity.py::test_legacy_preferences_export_keeps_newer_external_file[new] PASSED [ 82%]
+tests/ui/test_productivity.py::test_legacy_preferences_export_keeps_newer_external_file[confirmed-existing] PASSED [ 85%]
+tests/ui/test_productivity.py::test_keyboard_reload_invalid_file_falls_back_without_erasing_it PASSED [ 88%]
+tests/ui/test_productivity.py::test_failed_keymap_persistence_does_not_change_active_keys PASSED [ 91%]
+tests/ui/test_productivity.py::test_save_routes_dirty_note_without_premature_success PASSED [ 94%]
+tests/ui/test_productivity.py::test_save_during_operation_keeps_draft_and_reports_no_success PASSED [ 97%]
+tests/ui/test_productivity.py::test_save_no_draft_is_honest_about_modal_editors PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-x6fvhu4l/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_productivity.py::test_preferences_survive_reopen_and_conflict_keeps_old_file
+0.00s teardown tests/ui/test_productivity.py::test_typing_system_and_malformed_keys_are_rejected[Win+R]
+0.00s call     tests/ui/test_productivity.py::test_preferences_atomic_write_failure_keeps_previous
+0.00s call     tests/ui/test_productivity.py::test_legacy_preferences_export_keeps_newer_external_file[confirmed-existing]
+0.00s call     tests/ui/test_productivity.py::test_legacy_preferences_export_keeps_newer_external_file[new]
+============================== 35 passed in 0.11s ==============================
+PASS: tests/ui/test_productivity.py: junit_passed=35, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.31
+RUN: required suite: tests/ui/test_audio_studio.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 45 items
+
+tests/ui/test_res12_save_revision.py::test_last_reverse_edit_retains_real_draft_and_allows_next_explicit_save[retained-edit-finish] PASSED [  2%]
+tests/ui/test_res12_save_revision.py::test_last_reverse_edit_retains_real_draft_and_allows_next_explicit_save[retained-edit-deferred-close] PASSED [  4%]
+tests/ui/test_res12_save_revision.py::test_last_reverse_edit_retains_real_draft_and_allows_next_explicit_save[edit-and-undo-finish] PASSED [  6%]
+tests/ui/test_res12_save_revision.py::test_last_reverse_edit_retains_real_draft_and_allows_next_explicit_save[edit-and-undo-deferred-close] PASSED [  8%]
+tests/ui/test_res12_save_revision.py::test_legacy_registration_keeps_documented_bounded_observation_limit PASSED [ 11%]
+tests/ui/test_res12_save_revision.py::test_equal_immutable_revision_snapshots_allow_clean_observation[None] PASSED [ 13%]
+tests/ui/test_res12_save_revision.py::test_equal_immutable_revision_snapshots_allow_clean_observation[False] PASSED [ 15%]
+tests/ui/test_res12_save_revision.py::test_equal_immutable_revision_snapshots_allow_clean_observation[0] PASSED [ 17%]
+tests/ui/test_res12_save_revision.py::test_equal_immutable_revision_snapshots_allow_clean_observation[-21] PASSED [ 20%]
+tests/ui/test_res12_save_revision.py::test_equal_immutable_revision_snapshots_allow_clean_observation[0.5] PASSED [ 22%]
+tests/ui/test_res12_save_revision.py::test_equal_immutable_revision_snapshots_allow_clean_observation[draft0] PASSED [ 24%]
+tests/ui/test_res12_save_revision.py::test_equal_immutable_revision_snapshots_allow_clean_observation[draft1] PASSED [ 26%]
+tests/ui/test_res12_save_revision.py::test_equal_immutable_revision_snapshots_allow_clean_observation[value7] PASSED [ 28%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[observation-list] PASSED [ 31%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[observation-dict] PASSED [ 33%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[observation-nested-list] PASSED [ 35%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[observation-nan] PASSED [ 37%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[observation-object-equality] PASSED [ 40%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[observation-int-subclass] PASSED [ 42%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[saved-receipt-list] PASSED [ 44%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[saved-receipt-dict] PASSED [ 46%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[saved-receipt-nested-list] PASSED [ 48%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[saved-receipt-nan] PASSED [ 51%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[saved-receipt-object-equality] PASSED [ 53%]
+tests/ui/test_res12_save_revision.py::test_unsafe_revision_values_fail_closed_without_losing_durable_receipt[saved-receipt-int-subclass] PASSED [ 55%]
+tests/ui/test_res12_save_revision.py::test_revision_equality_keeps_scalar_types_distinct[False-0] PASSED [ 57%]
+tests/ui/test_res12_save_revision.py::test_revision_equality_keeps_scalar_types_distinct[True-1] PASSED [ 60%]
+tests/ui/test_res12_save_revision.py::test_revision_equality_keeps_scalar_types_distinct[1-1.0] PASSED [ 62%]
+tests/ui/test_res12_save_revision.py::test_revision_equality_keeps_scalar_types_distinct[before3-after3] PASSED [ 64%]
+tests/ui/test_res12_save_revision.py::test_revision_reader_failure_retains_first_error_and_confirmed_save[observation-OSError] PASSED [ 66%]
+tests/ui/test_res12_save_revision.py::test_revision_reader_failure_retains_first_error_and_confirmed_save[observation-InterruptedError] PASSED [ 68%]
+tests/ui/test_res12_save_revision.py::test_revision_reader_failure_retains_first_error_and_confirmed_save[observation-ValueError] PASSED [ 71%]
+tests/ui/test_res12_save_revision.py::test_revision_reader_failure_retains_first_error_and_confirmed_save[capture-OSError] PASSED [ 73%]
+tests/ui/test_res12_save_revision.py::test_revision_reader_failure_retains_first_error_and_confirmed_save[capture-InterruptedError] PASSED [ 75%]
+tests/ui/test_res12_save_revision.py::test_revision_reader_failure_retains_first_error_and_confirmed_save[capture-ValueError] PASSED [ 77%]
+tests/ui/test_res12_save_revision.py::test_revision_reader_failure_retains_first_error_and_confirmed_save[final-read-OSError] PASSED [ 80%]
+tests/ui/test_res12_save_revision.py::test_revision_reader_failure_retains_first_error_and_confirmed_save[final-read-InterruptedError] PASSED [ 82%]
+tests/ui/test_res12_save_revision.py::test_revision_reader_failure_retains_first_error_and_confirmed_save[final-read-ValueError] PASSED [ 84%]
+tests/ui/test_res12_save_revision.py::test_equal_revision_does_not_authorize_changed_registration[replacement] PASSED [ 86%]
+tests/ui/test_res12_save_revision.py::test_equal_revision_does_not_authorize_changed_registration[unregister] PASSED [ 88%]
+tests/ui/test_res12_save_revision.py::test_new_save_generation_invalidates_old_deferred_close_even_with_equal_revisions PASSED [ 91%]
+tests/ui/test_res12_save_revision.py::test_real_note_handler_counter_changes_registered_pure_snapshot[edit] PASSED [ 93%]
+tests/ui/test_res12_save_revision.py::test_real_note_handler_counter_changes_registered_pure_snapshot[edit-undo] PASSED [ 95%]
+tests/ui/test_res12_save_revision.py::test_real_studio_handler_counter_is_observed_after_last_other_callback[edit] PASSED [ 97%]
+tests/ui/test_res12_save_revision.py::test_real_studio_handler_counter_is_observed_after_last_other_callback[edit-return-original] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-xe4e7f9o/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s setup    tests/ui/test_res12_save_revision.py::test_real_note_handler_counter_changes_registered_pure_snapshot[edit]
+0.04s call     tests/ui/test_res12_save_revision.py::test_real_note_handler_counter_changes_registered_pure_snapshot[edit-undo]
+0.04s setup    tests/ui/test_res12_save_revision.py::test_real_note_handler_counter_changes_registered_pure_snapshot[edit-undo]
+0.03s call     tests/ui/test_res12_save_revision.py::test_real_studio_handler_counter_is_observed_after_last_other_callback[edit]
+0.01s call     tests/ui/test_res12_save_revision.py::test_last_reverse_edit_retains_real_draft_and_allows_next_explicit_save[retained-edit-finish]
+============================== 45 passed in 0.48s ==============================
+PASS: tests/ui/test_res12_save_revision.py: junit_passed=45, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/ui/test_narration_editor.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 47 items
+
+tests/ui/test_audio_studio.py::test_untouched_new_studio_project_has_no_unsaved_changes PASSED [  2%]
+tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state PASSED [  4%]
+tests/ui/test_audio_studio.py::test_project_never_imports_an_executable_or_remote_mode PASSED [  6%]
+tests/ui/test_audio_studio.py::test_save_conflict_disk_failure_cancel_preserve_old_project PASSED [  8%]
+tests/ui/test_audio_studio.py::test_recovery_is_bound_to_exact_saved_base_and_does_not_claim_commit PASSED [ 10%]
+tests/ui/test_audio_studio.py::test_recovery_refuses_unrelated_file_and_external_changes PASSED [ 12%]
+tests/ui/test_audio_studio.py::test_private_outputs_and_network_destinations_fail_before_renderer PASSED [ 14%]
+tests/ui/test_audio_studio.py::test_controller_passes_cancel_and_progress_and_checks_real_output_path PASSED [ 17%]
+tests/ui/test_audio_studio.py::test_controller_rejects_incomplete_service_and_concurrent_render PASSED [ 19%]
+tests/ui/test_audio_studio.py::test_readable_preview_and_voice_choices_no_wx_dependency PASSED [ 21%]
+tests/ui/test_audio_studio.py::test_literal_mode_preserves_source_that_looks_like_script PASSED [ 23%]
+tests/ui/test_audio_studio.py::test_saved_interpretation_and_legacy_projects_are_unambiguous PASSED [ 25%]
+tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[narration] PASSED [ 27%]
+tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[script] PASSED [ 29%]
+tests/ui/test_audio_studio.py::test_original_imported_file_cannot_be_replaced_by_project_or_reading_export PASSED [ 31%]
+tests/ui/test_audio_studio.py::test_saved_reading_copy_requires_its_exact_save_digest_before_studio_mutation PASSED [ 34%]
+tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original PASSED [ 36%]
+tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision PASSED [ 38%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save] PASSED [ 40%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save_as] PASSED [ 42%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[recovery] PASSED [ 44%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[reading_copy] PASSED [ 46%]
+tests/ui/test_audio_studio.py::test_invalid_new_project_does_not_replace_current_draft PASSED [ 48%]
+tests/ui/test_audio_studio.py::test_selecting_ffmpeg_refreshes_only_owned_runtime_registry PASSED [ 51%]
+tests/ui/test_audio_studio.py::test_controller_voice_discovery_forwards_cancel_to_local_registry PASSED [ 53%]
+tests/ui/test_audio_studio.py::test_output_folder_uses_shared_local_drive_guard_before_accepting PASSED [ 55%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[save_as] PASSED [ 57%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[recovery] PASSED [ 59%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[reading_copy] PASSED [ 61%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[CON.json] PASSED [ 63%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json:stream] PASSED [ 65%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json.] PASSED [ 68%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-save_as] PASSED [ 70%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-export_copy] PASSED [ 72%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-save_as] PASSED [ 74%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-export_copy] PASSED [ 76%]
+tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[save_as] PASSED [ 78%]
+tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[export_copy] PASSED [ 80%]
+tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[save_as] PASSED [ 82%]
+tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[export_copy] PASSED [ 85%]
+tests/ui/test_audio_studio.py::test_reading_copy_captures_before_hashing_an_existing_destination PASSED [ 87%]
+tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[save_as] PASSED [ 89%]
+tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[reading_copy] PASSED [ 91%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[reading-copy] PASSED [ 93%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[project-save-as] PASSED [ 95%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[text-open] PASSED [ 97%]
+tests/ui/test_audio_studio.py::test_assistant_plan_opens_as_an_exact_editable_studio_project PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-s7vyjlwm/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision
+0.05s call     tests/ui/test_audio_studio.py::test_literal_mode_preserves_source_that_looks_like_script
+0.01s call     tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state
+0.01s call     tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[narration]
+0.01s call     tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original
+============================== 47 passed in 0.40s ==============================
+PASS: tests/ui/test_audio_studio.py: junit_passed=47, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.65
+RUN: required suite: tests/ui/test_managed_playback_queue.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/ui/test_narration_editor.py::test_pending_typing_is_one_revision_and_recovery_does_not_claim_manual_save PASSED [  4%]
+tests/ui/test_narration_editor.py::test_failed_save_leaves_pending_text_and_dirty_state PASSED [  9%]
+tests/ui/test_narration_editor.py::test_stale_writer_cannot_silently_overwrite_other_editor PASSED [ 13%]
+tests/ui/test_narration_editor.py::test_controller_undo_redo_and_transform_keep_source PASSED [ 18%]
+tests/ui/test_narration_editor.py::test_save_as_new_identity_does_not_overwrite_prior_project PASSED [ 22%]
+tests/ui/test_narration_editor.py::test_revoked_guard_blocks_save_and_draft PASSED [ 27%]
+tests/ui/test_narration_editor.py::test_narration_export_retains_destination_approval_across_candidate_preparation[new] PASSED [ 31%]
+tests/ui/test_narration_editor.py::test_narration_export_retains_destination_approval_across_candidate_preparation[confirmed-existing] PASSED [ 36%]
+tests/ui/test_narration_editor.py::test_programmatic_narration_new_export_keeps_file_created_during_preparation PASSED [ 40%]
+tests/ui/test_narration_editor.py::test_dictionary_interchange_rejects_unexpected_fields_and_duplicates PASSED [ 45%]
+tests/ui/test_narration_editor.py::test_project_picker_explicitly_recovers_draft_and_preserves_saved_lease PASSED [ 50%]
+tests/ui/test_narration_editor.py::test_picker_can_choose_last_saved_text_or_cancel_without_deleting_recovery PASSED [ 54%]
+tests/ui/test_narration_editor.py::test_draft_only_project_recovery_and_no_saved_project_message PASSED [ 59%]
+tests/ui/test_narration_editor.py::test_picker_rechecks_loaded_project_and_recovery_source_workspace[False] PASSED [ 63%]
+tests/ui/test_narration_editor.py::test_picker_rechecks_loaded_project_and_recovery_source_workspace[True] PASSED [ 68%]
+tests/ui/test_narration_editor.py::test_picker_without_library_only_exposes_independent_authored_projects PASSED [ 72%]
+tests/ui/test_narration_editor.py::test_save_to_studio_keeps_original_derivative_and_exact_saved_provenance PASSED [ 77%]
+tests/ui/test_narration_editor.py::test_studio_handoff_requires_successful_save_and_current_scope PASSED [ 81%]
+tests/ui/test_narration_editor.py::test_native_multiline_normalization_only_enters_saved_text_after_an_edit[False-False] PASSED [ 86%]
+tests/ui/test_narration_editor.py::test_native_multiline_normalization_only_enters_saved_text_after_an_edit[False-True] PASSED [ 90%]
+tests/ui/test_narration_editor.py::test_native_multiline_normalization_only_enters_saved_text_after_an_edit[True-False] PASSED [ 95%]
+tests/ui/test_narration_editor.py::test_native_multiline_normalization_only_enters_saved_text_after_an_edit[True-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-kfdi0y2j/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s call     tests/ui/test_narration_editor.py::test_save_to_studio_keeps_original_derivative_and_exact_saved_provenance
+0.03s call     tests/ui/test_narration_editor.py::test_pending_typing_is_one_revision_and_recovery_does_not_claim_manual_save
+0.01s call     tests/ui/test_narration_editor.py::test_native_multiline_normalization_only_enters_saved_text_after_an_edit[False-False]
+0.01s call     tests/ui/test_narration_editor.py::test_native_multiline_normalization_only_enters_saved_text_after_an_edit[False-True]
+0.00s call     tests/ui/test_narration_editor.py::test_native_multiline_normalization_only_enters_saved_text_after_an_edit[True-False]
+============================== 22 passed in 0.29s ==============================
+PASS: tests/ui/test_narration_editor.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+RUN: required suite: tests/ui/test_evidence_draft_recovery.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/ui/test_evidence_draft_recovery.py::test_explicit_recover_restores_editor_only_after_authorization PASSED [  7%]
+tests/ui/test_evidence_draft_recovery.py::test_discard_and_keep_choices_do_not_replace_saved_note[1] PASSED [ 15%]
+tests/ui/test_evidence_draft_recovery.py::test_discard_and_keep_choices_do_not_replace_saved_note[2] PASSED [ 23%]
+tests/ui/test_evidence_draft_recovery.py::test_revocation_during_native_confirmation_never_reveals_draft PASSED [ 30%]
+tests/ui/test_evidence_draft_recovery.py::test_changed_note_baseline_can_only_be_reviewed_without_replacing_editor PASSED [ 38%]
+tests/ui/test_evidence_draft_recovery.py::test_stale_confirmation_never_overwrites_newer_recovery_revision PASSED [ 46%]
+tests/ui/test_evidence_draft_recovery.py::test_successful_save_removes_only_saved_checkpoint PASSED [ 53%]
+tests/ui/test_evidence_draft_recovery.py::test_newer_edit_during_save_is_checkpointed_against_new_saved_baseline PASSED [ 61%]
+tests/ui/test_evidence_draft_recovery.py::test_failed_note_commit_preserves_exact_recovery_revision PASSED [ 69%]
+tests/ui/test_evidence_draft_recovery.py::test_panel_destruction_flushes_cached_pending_text_without_reading_controls PASSED [ 76%]
+tests/ui/test_evidence_draft_recovery.py::test_explicit_discard_does_not_recreate_draft_during_destruction PASSED [ 84%]
+tests/ui/test_evidence_draft_recovery.py::test_corrupt_recovery_storage_reports_error_and_keeps_editor PASSED [ 92%]
+tests/ui/test_evidence_draft_recovery.py::test_declined_or_failed_discard_keeps_scope_open PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-nq2iqblh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s setup    tests/ui/test_evidence_draft_recovery.py::test_explicit_recover_restores_editor_only_after_authorization
+0.05s setup    tests/ui/test_evidence_draft_recovery.py::test_revocation_during_native_confirmation_never_reveals_draft
+0.05s setup    tests/ui/test_evidence_draft_recovery.py::test_corrupt_recovery_storage_reports_error_and_keeps_editor
+0.05s setup    tests/ui/test_evidence_draft_recovery.py::test_changed_note_baseline_can_only_be_reviewed_without_replacing_editor
+0.05s setup    tests/ui/test_evidence_draft_recovery.py::test_failed_note_commit_preserves_exact_recovery_revision
+============================== 13 passed in 0.77s ==============================
+PASS: tests/ui/test_evidence_draft_recovery.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.97
+RUN: required suite: tests/ui/test_desktop_evidence_jobs.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/ui/test_desktop_evidence_jobs.py::test_refresh_and_selection_resolve_sources_outside_the_ui_thread PASSED [  5%]
+tests/ui/test_desktop_evidence_jobs.py::test_queued_initial_load_does_not_touch_a_closed_frame PASSED [ 10%]
+tests/ui/test_desktop_evidence_jobs.py::test_note_commits_in_worker_and_updates_ui_only_after_commit PASSED [ 15%]
+tests/ui/test_desktop_evidence_jobs.py::test_commit_failure_preserves_draft_and_allows_retry PASSED [ 20%]
+tests/ui/test_desktop_evidence_jobs.py::test_late_refresh_never_replaces_closed_or_changed_view[scope] PASSED [ 25%]
+tests/ui/test_desktop_evidence_jobs.py::test_late_refresh_never_replaces_closed_or_changed_view[epoch] PASSED [ 30%]
+tests/ui/test_desktop_evidence_jobs.py::test_late_refresh_never_replaces_closed_or_changed_view[closed] PASSED [ 35%]
+tests/ui/test_desktop_evidence_jobs.py::test_cancelled_refresh_keeps_the_existing_draft PASSED [ 40%]
+tests/ui/test_desktop_evidence_jobs.py::test_cancelled_selection_restores_draft_row_for_immediate_save_retry PASSED [ 45%]
+tests/ui/test_desktop_evidence_jobs.py::test_newer_draft_is_not_replaced_by_an_earlier_refresh PASSED [ 50%]
+tests/ui/test_desktop_evidence_jobs.py::test_save_completion_is_acknowledged_only_after_the_real_transaction PASSED [ 55%]
+tests/ui/test_desktop_evidence_jobs.py::test_save_all_keeps_real_newer_note_edits_and_reports_the_remaining_draft PASSED [ 60%]
+tests/ui/test_desktop_evidence_jobs.py::test_save_completion_failure_keeps_the_actual_transaction_rolled_back PASSED [ 65%]
+tests/ui/test_desktop_evidence_jobs.py::test_late_saved_note_acknowledges_changed_view_without_overwriting_it[scope] PASSED [ 70%]
+tests/ui/test_desktop_evidence_jobs.py::test_late_saved_note_acknowledges_changed_view_without_overwriting_it[epoch] PASSED [ 75%]
+tests/ui/test_desktop_evidence_jobs.py::test_late_saved_note_acknowledges_changed_view_without_overwriting_it[closed] PASSED [ 80%]
+tests/ui/test_desktop_evidence_jobs.py::test_save_requested_after_closing_never_starts_a_worker PASSED [ 85%]
+tests/ui/test_desktop_evidence_jobs.py::test_synchronous_note_submission_failure_settles_once_and_retains_draft[start-rejected] PASSED [ 90%]
+tests/ui/test_desktop_evidence_jobs.py::test_synchronous_note_submission_failure_settles_once_and_retains_draft[already-reported] PASSED [ 95%]
+tests/ui/test_desktop_evidence_jobs.py::test_invalid_note_completion_is_rejected_before_recovery_or_submission PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-udj85tco/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.17s setup    tests/ui/test_desktop_evidence_jobs.py::test_cancelled_refresh_keeps_the_existing_draft
+0.06s setup    tests/ui/test_desktop_evidence_jobs.py::test_late_saved_note_acknowledges_changed_view_without_overwriting_it[scope]
+0.05s setup    tests/ui/test_desktop_evidence_jobs.py::test_late_refresh_never_replaces_closed_or_changed_view[closed]
+0.05s setup    tests/ui/test_desktop_evidence_jobs.py::test_save_completion_is_acknowledged_only_after_the_real_transaction
+0.04s setup    tests/ui/test_desktop_evidence_jobs.py::test_refresh_and_selection_resolve_sources_outside_the_ui_thread
+============================== 20 passed in 1.09s ==============================
+PASS: tests/ui/test_desktop_evidence_jobs.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.27
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/res12-save-epoch/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/ui/test_managed_playback_queue.py::test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement PASSED [  5%]
+tests/ui/test_managed_playback_queue.py::test_save_all_keeps_dirty_cursor_after_failed_durable_publication PASSED [ 10%]
+tests/ui/test_managed_playback_queue.py::test_later_observed_position_is_not_erased_by_older_save_completion PASSED [ 15%]
+tests/ui/test_managed_playback_queue.py::test_failed_thread_admission_cannot_replay_queue_write_after_later_submission PASSED [ 20%]
+tests/ui/test_managed_playback_queue.py::test_restore_is_inert_and_explicit_resume_uses_fresh_output_choice PASSED [ 25%]
+tests/ui/test_managed_playback_queue.py::test_external_player_unknown_cursor_refuses_resume_without_fabricated_position PASSED [ 30%]
+tests/ui/test_managed_playback_queue.py::test_autosave_uses_same_worker_without_stopping_current_playback PASSED [ 35%]
+tests/ui/test_managed_playback_queue.py::test_project_switch_discards_in_memory_activation_only_after_bounded_save PASSED [ 40%]
+tests/ui/test_managed_playback_queue.py::test_library_switch_revokes_queued_write_and_still_settles_save_all PASSED [ 45%]
+tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[closed-before-worker] PASSED [ 50%]
+tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[closed-after-commit] PASSED [ 55%]
+tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[stale] PASSED [ 60%]
+tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[destroyed] PASSED [ 65%]
+tests/ui/test_managed_playback_queue.py::test_native_completion_observer_failure_cannot_leave_save_all_waiting PASSED [ 70%]
+tests/ui/test_managed_playback_queue.py::test_save_all_adopts_committed_receipt_and_requires_review_without_repeating_write PASSED [ 75%]
+tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[success] PASSED [ 80%]
+tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed] PASSED [ 85%]
+tests/ui/test_managed_playback_queue.py::test_append_postcommit_failure_keeps_receipt_without_auto_install_or_retry PASSED [ 90%]
+tests/ui/test_managed_playback_queue.py::test_historical_cursor_is_explicit_and_remains_inert_until_resume PASSED [ 95%]
+tests/ui/test_managed_playback_queue.py::test_destroyed_native_window_cannot_receive_save_all_failure_focus PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-0pjzue32/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.19s setup    tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[stale]
+0.10s setup    tests/ui/test_managed_playback_queue.py::test_external_player_unknown_cursor_refuses_resume_without_fabricated_position
+0.09s setup    tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[closed-after-commit]
+0.07s setup    tests/ui/test_managed_playback_queue.py::test_save_all_adopts_committed_receipt_and_requires_review_without_repeating_write
+0.07s setup    tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[closed-before-worker]
+============================== 20 passed in 2.35s ==============================
+PASS: tests/ui/test_managed_playback_queue.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.59
+Required suites complete: 16; passed=16; failed=0

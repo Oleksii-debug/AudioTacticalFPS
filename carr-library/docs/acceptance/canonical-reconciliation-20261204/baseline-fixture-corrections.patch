@@ -1,0 +1,48 @@
+--- a/carr-library/tests/e2e/test_search_operation_budget.py
++++ b/carr-library/tests/e2e/test_search_operation_budget.py
+@@ -154,7 +154,7 @@
+ 
+ 
+ @pytest.mark.parametrize('mode', ['phrase', 'word', 'terms', 'thematic', 'semantic'])
+-def test_busy_snapshot_fails_promptly_and_preserves_previous_selection(research, mode):
++def test_busy_snapshot_fails_promptly_and_preserves_previous_selection(research, mode, monkeypatch):
+     app, workspace = research
+     previous, = app.search(workspace, 'history')
+     selections = dict(app._selections)
+@@ -163,8 +163,13 @@
+         writer.execute('BEGIN EXCLUSIVE')
+         try:
+             started = monotonic()
+-            with pytest.raises(RuntimeError, match='busy.*Retry'):
+-                app.search(workspace, 'history', mode=mode, timeout=.05)
++            # Isolate the busy-specific verdict from host scheduling latency.
++            # The real elapsed-time assertion below still detects a busy wait;
++            # cancellation and deadline priority have separate real SQL cases.
++            with monkeypatch.context() as patch:
++                patch.setattr(application, 'monotonic', lambda: started)
++                with pytest.raises(RuntimeError, match='busy.*Retry'):
++                    app.search(workspace, 'history', mode=mode, timeout=.05)
+             assert monotonic() - started < 1.0
+             assert app._selections == selections
+         finally:
+--- a/carr-library/tests/audio/test_dordiai_native_child.py
++++ b/carr-library/tests/audio/test_dordiai_native_child.py
+@@ -1,6 +1,6 @@
+ """Public synthetic native-child contracts; no owner implementation or voice assets.
+ 
+-The test interpreter is copied as a stand-in executable. It reads the synthetic
++The physical base interpreter is copied as a stand-in executable. It reads the synthetic
+ serve-pipe script from the manifest-owned cwd. The actual adapter, admission
+ bridge, subprocess and owned-family cleanup all run without process mocks.
+ """
+@@ -111,7 +111,9 @@
+     profiles.mkdir()
+     (profiles / 'fixture-profile.bin').write_bytes(b'synthetic independent profile')
+     executable = model / 'voice-child.exe'
+-    shutil.copy2(Path(sys.executable).resolve(), executable)
++    # Windows venv python.exe is a redirector that requires pyvenv.cfg beside
++    # it or its parent. Copy the actual interpreter for this standalone child.
++    shutil.copy2(Path(sys._base_executable).resolve(), executable)
+     executable.chmod(executable.stat().st_mode | 0o100)
+     # The synthetic copied interpreter uses the same trusted standard library.
+     # This does not represent or provision any separately installed voice Python.

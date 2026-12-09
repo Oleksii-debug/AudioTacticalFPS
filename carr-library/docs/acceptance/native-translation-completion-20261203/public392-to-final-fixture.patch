@@ -1,0 +1,47 @@
+--- a/carr-library/scripts/windows_translation_smoke.py
++++ b/carr-library/scripts/windows_translation_smoke.py
+@@ -46,6 +46,7 @@
+                 endpoint = 'http://127.0.0.1:55123'
+                 deadline = monotonic() + 30
+                 phase, active, timer, errors = [0], [True], [None], []
++                cleanup_timers = []
+                 checked = {}
+                 def owned_dialogs():
+                     rows = []
+@@ -77,7 +78,7 @@
+                     # An outer modal loop is suspended while its child is active.
+                     # Unwind one innermost loop, then return to wx before the next.
+                     max(pending, key=modal_depth).EndModal(wx.ID_CANCEL)
+-                    wx.CallAfter(close_owned_modals)
++                    cleanup_timers.append(wx.CallLater(40, close_owned_modals))
+                 def click(dialog, caption):
+                     button = wx.FindWindowByName(accessible_caption(label(caption)), dialog)
+                     if not isinstance(button, wx.Button) or not button.IsEnabled():
+@@ -182,7 +183,7 @@
+                         errors.append(type(exc).__name__ + ': ' + str(exc))
+                         active[0] = False
+                         timer[0].Stop()
+-                        wx.CallAfter(close_owned_modals)
++                        cleanup_timers.append(wx.CallLater(40, close_owned_modals))
+                 timer[0] = wx.CallLater(40, drive)
+                 try:
+                     with patch.object(providers.DirectTransport, 'get', side_effect=AssertionError(
+@@ -202,6 +203,9 @@
+                     active[0] = False
+                     timer[0].Stop()
+                     close_owned_modals()
++                    for cleanup_timer in cleanup_timers:
++                        cleanup_timer.Stop()
++                    assert not owned_dialogs(), 'Native profile owners must settle before host destruction.'
+                     host.Destroy()
+     return {'schema': 'carr-native-api-profile-locales/1', 'status': 'PASS', 'cases': results,
+             'installed_module': str(module), 'module_sha256': sha256(module.read_bytes()).hexdigest(),
+@@ -545,7 +549,7 @@
+                  transport='Injected synthetic responses; actual loopback transport has a separate strict suite')
+     args.output.parent.mkdir(parents=True, exist_ok=True)
+     args.output.write_text(json.dumps(final, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+-    print(json.dumps(final, ensure_ascii=False))
++    print(json.dumps(final, ensure_ascii=True))
+ 
+ 
+ if __name__ == '__main__':

@@ -1,0 +1,69 @@
+{
+  "schema": "resonance.original-M-first-failure-diagnosis/1",
+  "status": "ACTUAL_ORIGINAL_REPORTING_CAUSE_IDENTIFIED",
+  "original_source": "e0730143282e89d6dce82d64f50ffabdaf547ef1",
+  "original_run": 47340339987,
+  "original_job": 145066232332,
+  "original_artifact": 15853475331,
+  "original_junit": {
+    "path": "installed-bulk-workers/A/junit.xml",
+    "git_blob": "36e355bdb8d655a01ca5fb6d56daa3358cb7b3f4",
+    "bytes": 122127,
+    "sha256": "471e1455a3990c4c421cc72c0970053305c231dc8d5359d4487d01516a6fcce9",
+    "testcase_elements": 753,
+    "suite_header": {
+      "tests": 755,
+      "failures": 1,
+      "errors": 1,
+      "skipped": 0
+    },
+    "accepted_full_result": false
+  },
+  "first_failure": {
+    "classname": "tests.ui.probe_catalog_insights_actions.CatalogInsightsActionsTests",
+    "name": "test_all_matrix_formats_use_real_renderer_without_notes_or_quotes",
+    "test_line": 360,
+    "trigger": "with self.subTest(format=format)",
+    "exception": "RuntimeError: Repeated or unknown test phase.",
+    "trace_chain": [
+      "_pytest/unittest.py:438 addSubTest: self.ihook.pytest_runtest_logreport(report=sub_report)",
+      "scripts/installed_bulk_qualification.py:373 pytest_runtest_logreport",
+      "scripts/installed_bulk_qualification.py:234 require"
+    ],
+    "application_assertion_in_failure_trace": false
+  },
+  "second_error": {
+    "classname": "pytest",
+    "name": "internal",
+    "exception": "RuntimeError: Repeated or unknown test phase.",
+    "same_observer_line": 373
+  },
+  "failure_marker": {
+    "git_blob": "8a5cedbd11d01bea9edea58e7f6f5d1b1a1c67a3",
+    "meaning": "The worker's post-pytest policy.finish validation refused pytest_exit3. It is not evidence of an independent earlier product assertion.",
+    "reason": "Worker did not complete its original installed/native checks."
+  },
+  "execution": {
+    "git_blob": "b75d47616e9c3ffcc491605a4b8052929c7967f7",
+    "pytest_exit": 3,
+    "collected": 6512,
+    "completed": 751,
+    "adverse": [],
+    "last_completed_node": "tests/ui/test_academic_export_handler.py::test_suffix_handling_inspects_only_the_final_selected_destination"
+  },
+  "cleanup": {
+    "git_blob": "b024552d7a3d2bcf632b523952a3bf2505b2b67e",
+    "both_owned_families_quiescent": true,
+    "exit_codes": [
+      {
+        "worker": "A",
+        "code": 1
+      },
+      {
+        "worker": "B",
+        "code": 1
+      }
+    ]
+  },
+  "scope": "The concrete initial F and following internal error are observer reporting failures. This does not accept unexecuted cases, change original M FAILURE, or claim the corrected full6610 workflow has run."
+}

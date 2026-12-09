@@ -1,0 +1,120 @@
+{
+  "schema": "resonance.ocr-qualification-failure/1",
+  "tested_source_commit": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+  "correction_parent": "71098fca059e80bf582626f7d5c8b8817448cba0",
+  "original_conclusion": "FAIL",
+  "failing_test": "tests/e2e/test_managed_ocr_import.py::test_real_managed_ocr_survives_v5_backup_review_publication_and_second_restore",
+  "failure": {
+    "line": 238,
+    "observed_sqlite_user_version": 6,
+    "stale_expected_sqlite_user_version": 5,
+    "exception": "AssertionError: assert 6 == 5"
+  },
+  "runs": [
+    {
+      "run_id": 47045563202,
+      "job_id": 144044344112,
+      "populations": [
+        {
+          "kind": "source",
+          "required_modules": 16,
+          "passed_modules": 15,
+          "failed_modules": 1,
+          "failing_module_passed_cases": 6,
+          "failing_module_failed_cases": 1,
+          "failing_module_skipped_cases": 0
+        },
+        {
+          "kind": "installed",
+          "required_modules": 12,
+          "passed_modules": 11,
+          "failed_modules": 1,
+          "failing_module_passed_cases": 6,
+          "failing_module_failed_cases": 1,
+          "failing_module_skipped_cases": 0
+        }
+      ],
+      "native_ocr_controls": {
+        "source": "PASS",
+        "installed": "PASS"
+      },
+      "log": {
+        "path": "source-and-installed.log",
+        "git_blob": "be0aceabd35a29eab29e368615725d0a5042fb61",
+        "representation": "Original GitHub decoded job log, unchanged UTF-8 text"
+      },
+      "artifact": {
+        "id": 15699278241,
+        "bytes": 38876,
+        "github_reported_sha256": "623a5e16349fcee90ccb9ab9c9e39d52fa1226b0de324022b4b703685eddf65d",
+        "archive_readback": "NOT_RUN_EXECUTOR_UNAVAILABLE"
+      }
+    },
+    {
+      "run_id": 47045563201,
+      "job_id": 144044344145,
+      "populations": [
+        {
+          "kind": "private OCR profile installed",
+          "required_modules": 10,
+          "passed_modules": 9,
+          "failed_modules": 1,
+          "failing_module_passed_cases": 6,
+          "failing_module_failed_cases": 1,
+          "failing_module_skipped_cases": 0
+        }
+      ],
+      "source_packaging_contract_cases": 22,
+      "shipped_launcher_checks": 4,
+      "log": {
+        "path": "private-profile-installed.log",
+        "git_blob": "1f358d740928d6e8f2b3da486c1422deb173d85f",
+        "representation": "Original GitHub decoded job log, unchanged UTF-8 text"
+      },
+      "artifact": {
+        "id": 15698578664,
+        "bytes": 2860132,
+        "github_reported_sha256": "768a9965f27f551484d03e11a0637f911c5fe803ff1f54330cf6efcabc9d600a",
+        "archive_readback": "NOT_RUN_EXECUTOR_UNAVAILABLE"
+      }
+    }
+  ],
+  "authority": {
+    "sqlite_schema": {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "constant": "CURRENT_SCHEMA_VERSION",
+      "value": 6
+    },
+    "backup_format": {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "git_blob": "b0ded444493d4270ab38acb11d14f09515530230",
+      "rule": "Pending-import state selects backup format version5 without an explicit capacity profile. The separate schema_version records CURRENT_SCHEMA_VERSION."
+    },
+    "distinction": "Backup format version and SQLite user_version are separate contracts."
+  },
+  "correction": {
+    "path": "carr-library/tests/e2e/test_managed_ocr_import.py",
+    "git_blob": "2a13a16931869782e62b52763dd462b8c9034303",
+    "changes": [
+      "Import the existing authoritative CURRENT_SCHEMA_VERSION.",
+      "Preserve both literal backup-format version5 assertions.",
+      "Assert both backup manifests retain the current SQLite schema_version.",
+      "Use CURRENT_SCHEMA_VERSION for the restored SQLite PRAGMA assertion."
+    ],
+    "unchanged": [
+      "Native OCR/model execution",
+      "All source bytes and review/checksum requirements",
+      "No implicit quotation authority",
+      "Passive restore worker refusal",
+      "Publication identity and row counts",
+      "Second restore, asset bytes, foreign keys and integrity assertions",
+      "Production modules and workflows"
+    ]
+  },
+  "remaining": {
+    "corrected_source_execution": "NOT_RUN",
+    "corrected_windows_execution": "NOT_RUN",
+    "original_second_restore_after_line238": "NOT_REACHED",
+    "full_product_acceptance": "NOT_ESTABLISHED"
+  }
+}

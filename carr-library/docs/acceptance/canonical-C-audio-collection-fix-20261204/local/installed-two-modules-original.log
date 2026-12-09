@@ -1,0 +1,115 @@
+RUN: required suite: tests/audio/test_dordiai_native_child.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/canonical-audio-collection-fix-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/audio/test_dordiai_native_child.py::test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it PASSED [  2%]
+tests/audio/test_dordiai_native_child.py::test_no_capability_does_not_advertise_russian_child_route PASSED [  5%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-executable] PASSED [  8%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[extra-argument] PASSED [ 11%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-config] PASSED [ 13%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-profiles] PASSED [ 16%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-cwd] PASSED [ 19%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[custom-environment] PASSED [ 22%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[shell] PASSED [ 25%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[executable-override] PASSED [ 27%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[breakaway] PASSED [ 30%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[new-session] PASSED [ 33%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[preexec] PASSED [ 36%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[pass-fds] PASSED [ 38%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[redirect-output] PASSED [ 41%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[os-system] PASSED [ 44%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[network] PASSED [ 47%]
+tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-executable] PASSED [ 50%]
+tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-config] PASSED [ 52%]
+tests/audio/test_dordiai_native_child.py::test_second_native_spawn_is_denied_and_first_child_is_reaped PASSED [ 55%]
+tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure] PASSED [ 58%]
+tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel] PASSED [ 61%]
+tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout] PASSED [ 63%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[baseline-en] PASSED [ 66%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[baseline-ru] PASSED [ 69%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[missing-en] PASSED [ 72%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[missing-ru] PASSED [ 75%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[wrong-profile-en] PASSED [ 77%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[wrong-profile-ru] PASSED [ 80%]
+tests/audio/test_dordiai_native_child.py::test_native_english_fallback_is_refused_without_child_capability PASSED [ 83%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change0] PASSED [ 86%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change1] PASSED [ 88%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change2] PASSED [ 91%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change3] PASSED [ 94%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change4] PASSED [ 97%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change5] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-j4618mzg/junit.xml --------------
+============================= slowest 5 durations ==============================
+8.23s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout]
+0.49s call     tests/audio/test_dordiai_native_child.py::test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it
+0.40s call     tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-executable]
+0.33s call     tests/audio/test_dordiai_native_child.py::test_second_native_spawn_is_denied_and_first_child_is_reaped
+0.30s call     tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[extra-argument]
+============================= 36 passed in 15.95s ==============================
+PASS: tests/audio/test_dordiai_native_child.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=16.49
+RUN: required suite: tests/audio/test_local_setup_runtime.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/canonical-audio-collection-fix-20261204/checkout/carr-library
+configfile: pyproject.toml
+collecting ... collected 40 items
+
+tests/audio/test_local_setup_runtime.py::test_complete_setup_activates_without_writes_or_environment_changes PASSED [  2%]
+tests/audio/test_local_setup_runtime.py::test_missing_setup_preserves_ordinary_runtime_discovery[receipt] PASSED [  5%]
+tests/audio/test_local_setup_runtime.py::test_missing_setup_preserves_ordinary_runtime_discovery[manifest] PASSED [  7%]
+tests/audio/test_local_setup_runtime.py::test_no_audio_consent_and_revocation_do_not_activate PASSED [ 10%]
+tests/audio/test_local_setup_runtime.py::test_explicit_and_environment_choices_keep_precedence PASSED [ 12%]
+tests/audio/test_local_setup_runtime.py::test_unrelated_receipt_cannot_configure_another_installation PASSED [ 15%]
+tests/audio/test_local_setup_runtime.py::test_source_working_directory_is_never_an_activation_location PASSED [ 17%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[schema-True] PASSED [ 20%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[schema-2] PASSED [ 22%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[status-FAIL] PASSED [ 25%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[status-INTERRUPTED] PASSED [ 27%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[installation-NOT_RUN] PASSED [ 30%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[audio-FAIL] PASSED [ 32%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[audio-NOT_RUN] PASSED [ 35%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[audio-None] PASSED [ 37%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[source_commit-None] PASSED [ 40%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[source_commit-cccccccccccccccccccccccccccccccccccccccc] PASSED [ 42%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[installed_manifest_sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 45%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[installed_python-elsewhere/python.exe] PASSED [ 47%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[audio_runtime-elsewhere/runtime] PASSED [ 50%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[ffmpeg-elsewhere/ffmpeg.exe] PASSED [ 52%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[audio_archive_sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 55%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_or_changed_bound_receipt_never_falls_back[audio_source_commit-0000000000000000000000000000000000000000] PASSED [ 57%]
+tests/audio/test_local_setup_runtime.py::test_not_requested_cannot_hide_a_registered_runtime PASSED [ 60%]
+tests/audio/test_local_setup_runtime.py::test_receipt_read_is_bounded_and_typed[empty] PASSED [ 62%]
+tests/audio/test_local_setup_runtime.py::test_receipt_read_is_bounded_and_typed[invalid-json] PASSED [ 65%]
+tests/audio/test_local_setup_runtime.py::test_receipt_read_is_bounded_and_typed[array] PASSED [ 67%]
+tests/audio/test_local_setup_runtime.py::test_receipt_read_is_bounded_and_typed[oversized] PASSED [ 70%]
+tests/audio/test_local_setup_runtime.py::test_duplicate_receipt_fields_are_not_admitted PASSED [ 72%]
+tests/audio/test_local_setup_runtime.py::test_receipt_aliases_do_not_activate[symlink] PASSED [ 75%]
+tests/audio/test_local_setup_runtime.py::test_receipt_aliases_do_not_activate[hardlink] PASSED [ 77%]
+tests/audio/test_local_setup_runtime.py::test_every_registered_runtime_member_is_reverified_on_each_use[ffmpeg.exe] PASSED [ 80%]
+tests/audio/test_local_setup_runtime.py::test_every_registered_runtime_member_is_reverified_on_each_use[ffprobe.exe] PASSED [ 82%]
+tests/audio/test_local_setup_runtime.py::test_every_registered_runtime_member_is_reverified_on_each_use[ffplay.exe] PASSED [ 85%]
+tests/audio/test_local_setup_runtime.py::test_every_registered_runtime_member_is_reverified_on_each_use[FFmpeg-LICENSE.txt] PASSED [ 87%]
+tests/audio/test_local_setup_runtime.py::test_changed_installation_manifest_invalidates_previous_registration PASSED [ 90%]
+tests/audio/test_local_setup_runtime.py::test_incomplete_installation_does_not_activate PASSED [ 92%]
+tests/audio/test_local_setup_runtime.py::test_receipt_is_retained_until_runtime_verification_finishes[write] PASSED [ 95%]
+tests/audio/test_local_setup_runtime.py::test_receipt_is_retained_until_runtime_verification_finishes[replace] PASSED [ 97%]
+tests/audio/test_local_setup_runtime.py::test_fresh_process_discovers_then_observes_registration_revocation PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-dy8vrdvq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.12s call     tests/audio/test_local_setup_runtime.py::test_fresh_process_discovers_then_observes_registration_revocation
+0.01s call     tests/audio/test_local_setup_runtime.py::test_complete_setup_activates_without_writes_or_environment_changes
+0.00s call     tests/audio/test_local_setup_runtime.py::test_explicit_and_environment_choices_keep_precedence
+0.00s call     tests/audio/test_local_setup_runtime.py::test_every_registered_runtime_member_is_reverified_on_each_use[ffplay.exe]
+0.00s call     tests/audio/test_local_setup_runtime.py::test_every_registered_runtime_member_is_reverified_on_each_use[ffmpeg.exe]
+============================== 40 passed in 0.26s ==============================
+PASS: tests/audio/test_local_setup_runtime.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.66
+Required suites complete: 2; passed=2; failed=0

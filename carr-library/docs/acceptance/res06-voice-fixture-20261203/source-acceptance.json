@@ -1,0 +1,341 @@
+{
+  "schema": "resonance.res06-voice-fixture-source-acceptance/1",
+  "status": "PASS",
+  "scope": "Local Linux source-only repair of stale RES06 synthetic catalogue fixtures. No runtime change, installed/native/model rerun or release claim.",
+  "source_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+  "source_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
+  "observed_original_failure": {
+    "run_id": 47211466572,
+    "job_id": 144629687054,
+    "source_stage": "original main step47 assistant contracts",
+    "modules": 8,
+    "cases": 397,
+    "failed": 309,
+    "passed": 88,
+    "skipped": 0,
+    "failed_by_module": {
+      "carr-library/tests/assistant/test_res06_catalogue_refresh.py": 6,
+      "carr-library/tests/assistant/test_res06_concrete_sapi_voice.py": 3,
+      "carr-library/tests/assistant/test_res06_control_admission.py": 12,
+      "carr-library/tests/assistant/test_res06_bound_parser_language.py": 241,
+      "carr-library/tests/assistant/test_res06_language_admission.py": 14,
+      "carr-library/tests/assistant/test_res06_queue_catalogue_admission.py": 25,
+      "carr-library/tests/assistant/test_res06_review_voice_binding.py": 7,
+      "carr-library/tests/assistant/test_res06_review_voice_loopback.py": 1
+    },
+    "whole_main_scope": "129 modules:5379 passed/324 failed/0 skipped. The remaining15 failures belong to separately reviewed RES09 wrapper drift.",
+    "original_private_log_blob": "7302ff189fcb21ffe00f63be33ad0dbe0675ebfb",
+    "private_log_not_copied_to_public_proof": true
+  },
+  "cause": {
+    "registry_blob": "c7c2e833d83feae405b7a80414a472c46241307a",
+    "assistant_production_blob": "8d9c769d2edd23b3bead4c976629d3ee224d6a5d",
+    "role_model_blob": "2dc03547d827c82df53f18cd834151bd111c6d8e",
+    "description": "The current atomic registry correctly refuses non-Voice catalogue rows and mismatched engine/id prefixes. Seven stale test producers supplied SimpleNamespace rows, so intended language/control/review checks saw an empty catalogue. One mock mixed sapi5:default into the fixture engine; a shared mock role also omitted ordinary rate/pitch/volume defaults.",
+    "correction": "Use actual Voice records with matching engine and unchanged controlled values; keep sapi5:default under a separate synthetic SAPI engine; add normal0/0/1 role defaults. Every existing test body, decorator, assertion, alias, malformed input and cancellation boundary is preserved."
+  },
+  "changes": [
+    {
+      "path": "carr-library/tests/assistant/test_res06_catalogue_refresh.py",
+      "preimage": {
+        "blob": "b91621a98e34816282b8733d3ff7692643ca5722",
+        "bytes": 7701,
+        "sha256": "ddf307ae53a146f27471f5a782381757339ea5d4d2cc28607b3364436dbf467d"
+      },
+      "candidate": {
+        "blob": "cf7d4430e079a23e5c5d15ce4ca08f870f5036c2",
+        "bytes": 7748,
+        "sha256": "54a3db6e7d3c54e6956fab6ee63afec117a82a0d054b9a3d95e8cb87e98403c2"
+      },
+      "test_functions": 9,
+      "assertions": 22,
+      "all_test_bodies_decorators_and_assertions_unchanged": true,
+      "test_function_source_text_unchanged": true,
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_concrete_sapi_voice.py",
+      "preimage": {
+        "blob": "aa462117d8083e98f346d4ddaddfabbeb0287f27",
+        "bytes": 5411,
+        "sha256": "7fe847f621d52562408213e4f67e57ef1c6e56df202e7f45afddb86b0fabe14d"
+      },
+      "candidate": {
+        "blob": "bd69b428c63b90c477f4c5dcdc5889830f5aab92",
+        "bytes": 5413,
+        "sha256": "f7491ca95c2281dea9e1864b6f0cbe0f1c6495ad4be564a9ad62087595139ea5"
+      },
+      "test_functions": 6,
+      "assertions": 18,
+      "all_test_bodies_decorators_and_assertions_unchanged": true,
+      "test_function_source_text_unchanged": true,
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_control_admission.py",
+      "preimage": {
+        "blob": "1077ca524385cabdeb8af65f9b3b1f10718a521d",
+        "bytes": 4284,
+        "sha256": "42f3dee52aac86124bcd3ad4f4472ce95d0f0ff77c957c8abb404e55cfe6a0fd"
+      },
+      "candidate": {
+        "blob": "af8faf18187227a38a9feb285542d39a447f1b28",
+        "bytes": 4299,
+        "sha256": "7d5adb30435a4b086b1dc026ab4902dd1da4810fb7cb13d003e8a880f019b222"
+      },
+      "test_functions": 7,
+      "assertions": 7,
+      "all_test_bodies_decorators_and_assertions_unchanged": true,
+      "test_function_source_text_unchanged": true,
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_language_admission.py",
+      "preimage": {
+        "blob": "6112aeea2ba73ad87485d8fc083599c410187216",
+        "bytes": 5141,
+        "sha256": "dbb33bd2ff45c0e5065cf70867488dc29bff04a271eea9b4fc1933103ef02110"
+      },
+      "candidate": {
+        "blob": "8523012e4138f725a6f1aa4cbfa6f5895c5fa5c0",
+        "bytes": 5188,
+        "sha256": "bdbf8635c5c4201b7563db677e22b0896eefc2bdb5e5cdbd6a5545e16077a891"
+      },
+      "test_functions": 7,
+      "assertions": 9,
+      "all_test_bodies_decorators_and_assertions_unchanged": true,
+      "test_function_source_text_unchanged": true,
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_queue_catalogue_admission.py",
+      "preimage": {
+        "blob": "8ada00d7dad4f791f42d479c09958a5e4868d31a",
+        "bytes": 6149,
+        "sha256": "1cc92d1aec34b4543090dee638592e34661af510b587ea19405ede35a57302e3"
+      },
+      "candidate": {
+        "blob": "2114e829ae335800829effd667106fbaaefa4a1c",
+        "bytes": 6196,
+        "sha256": "e483b7badfe886d6aa4127bdc0ebaf39098f0a7b63f50343594f1bb69ba977a1"
+      },
+      "test_functions": 6,
+      "assertions": 13,
+      "all_test_bodies_decorators_and_assertions_unchanged": true,
+      "test_function_source_text_unchanged": true,
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_review_voice_binding.py",
+      "preimage": {
+        "blob": "1c263bedb31d7acb9532e93cb30469e6ba929053",
+        "bytes": 9426,
+        "sha256": "531bf502b2cd4907f957589809253ecbe2dd68854b10b2bc1ba04e32ad65bdbb"
+      },
+      "candidate": {
+        "blob": "5a811590835687047b087ab1f5a0da14665ca759",
+        "bytes": 9527,
+        "sha256": "b4bd7f4f13a4b508768baf0377a7a459662cc30832fab07b804b91f223cf5ab3"
+      },
+      "test_functions": 12,
+      "assertions": 18,
+      "all_test_bodies_decorators_and_assertions_unchanged": true,
+      "test_function_source_text_unchanged": true,
+      "mode": "100644",
+      "type": "blob"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res06_bound_parser_language.py",
+      "preimage": {
+        "blob": "ac10cd79a0da22c8efcb5b3d38662c1f809b7580",
+        "bytes": 9645,
+        "sha256": "68a2153390ba01fece817ed67660338da3f3d4b39964d2597805d984c3d33daf"
+      },
+      "candidate": {
+        "blob": "062a6c593f3081d0cb40cf9f00b1096b51a88c35",
+        "bytes": 9968,
+        "sha256": "dec744e9c201e93a00d060d89a47e33b0c5491c29a87d1a70e2fb37155a7e095"
+      },
+      "test_functions": 8,
+      "assertions": 24,
+      "all_test_bodies_decorators_and_assertions_unchanged": true,
+      "test_function_source_text_unchanged": true,
+      "mode": "100644",
+      "type": "blob"
+    }
+  ],
+  "unchanged_dependent_module": {
+    "path": "carr-library/tests/assistant/test_res06_review_voice_loopback.py",
+    "blob": "577b6af489129df6210bd71afd4a254d75f3cbc1",
+    "bytes": 4754,
+    "sha256": "f4ae4c7622e8843a7aeb1ce7ee7c3bfa3e09471142597238e797cc4656da662a",
+    "reason": "The four real numeric-loopback cases use the repaired shared review fixture."
+  },
+  "invariants": {
+    "changed_files": 7,
+    "runtime_files_changed": 0,
+    "test_function_bodies_and_decorators_unchanged": 55,
+    "assertion_asts_unchanged": 111,
+    "new_or_removed_cases": 0,
+    "runtime_and_bootstrap_files_current_before_after": 547,
+    "runtime_snapshot_sha256": "1f0db5dd355d21f40306e63da3dee14b7ef9f682498cdff8e443a48faa64d403",
+    "all_projection_files_before_after_equal": true,
+    "projection_files": 560,
+    "network_allowlist_unchanged": true,
+    "ci_check_blob": "8d34103e95bd52863b54789f56646abaeefdfc5f"
+  },
+  "execution": {
+    "schema": "resonance.res06-fixture-source-execution/1",
+    "status": "PASS",
+    "source_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+    "source_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
+    "source_projection_files": 560,
+    "runtime_files": 525,
+    "runtime_changes": 0,
+    "fixture_files": 7,
+    "source_before_after_equal": true,
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "python": "Python 3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "groups": [
+      {
+        "mode": "offline",
+        "command": [
+          "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+          "-B",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "tests/assistant/test_res06_catalogue_refresh.py",
+          "tests/assistant/test_res06_concrete_sapi_voice.py",
+          "tests/assistant/test_res06_control_admission.py",
+          "tests/assistant/test_res06_bound_parser_language.py",
+          "tests/assistant/test_res06_language_admission.py",
+          "tests/assistant/test_res06_queue_catalogue_admission.py",
+          "tests/assistant/test_res06_review_voice_binding.py"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 5.081,
+        "status": "PASS",
+        "cases": {
+          "tests/assistant/test_res06_concrete_sapi_voice.py": 13,
+          "tests/assistant/test_res06_catalogue_refresh.py": 11,
+          "tests/assistant/test_res06_control_admission.py": 13,
+          "tests/assistant/test_res06_language_admission.py": 19,
+          "tests/assistant/test_res06_queue_catalogue_admission.py": 44,
+          "tests/assistant/test_res06_review_voice_binding.py": 22,
+          "tests/assistant/test_res06_bound_parser_language.py": 271
+        },
+        "expected_cases": {
+          "tests/assistant/test_res06_catalogue_refresh.py": 11,
+          "tests/assistant/test_res06_concrete_sapi_voice.py": 13,
+          "tests/assistant/test_res06_control_admission.py": 13,
+          "tests/assistant/test_res06_bound_parser_language.py": 271,
+          "tests/assistant/test_res06_language_admission.py": 19,
+          "tests/assistant/test_res06_queue_catalogue_admission.py": 44,
+          "tests/assistant/test_res06_review_voice_binding.py": 22
+        },
+        "log": "strict-offline.log",
+        "log_bytes": 68750,
+        "log_sha256": "8a8b064f75e3e49739eb3e6dad4b5ca12ec5c0922236abe7132aea0fcb23eef7"
+      },
+      {
+        "mode": "numeric_loopback",
+        "command": [
+          "/workspace/scratch/0f16c91ba746/qa-venv/bin/python",
+          "-B",
+          "scripts/ci_check.py",
+          "--jobs",
+          "2",
+          "--allow-loopback",
+          "tests/assistant/test_res06_review_voice_loopback.py"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.466,
+        "status": "PASS",
+        "cases": {
+          "tests/assistant/test_res06_review_voice_loopback.py": 4
+        },
+        "expected_cases": {
+          "tests/assistant/test_res06_review_voice_loopback.py": 4
+        },
+        "log": "strict-numeric_loopback.log",
+        "log_bytes": 2032,
+        "log_sha256": "3249c1547f9276a7c2d530b1bed10ccb5f9cf9073bc05054ffce26c97ba8563d"
+      }
+    ],
+    "total_cases": 397,
+    "scope": "Local Linux source-only exact current runtime; no Windows/installed/model claim."
+  },
+  "actual_individual_nodes": {
+    "count": 397,
+    "unique": 397,
+    "by_module": {
+      "carr-library/tests/assistant/test_res06_concrete_sapi_voice.py": 13,
+      "carr-library/tests/assistant/test_res06_catalogue_refresh.py": 11,
+      "carr-library/tests/assistant/test_res06_control_admission.py": 13,
+      "carr-library/tests/assistant/test_res06_language_admission.py": 19,
+      "carr-library/tests/assistant/test_res06_queue_catalogue_admission.py": 44,
+      "carr-library/tests/assistant/test_res06_review_voice_binding.py": 22,
+      "carr-library/tests/assistant/test_res06_bound_parser_language.py": 271,
+      "carr-library/tests/assistant/test_res06_review_voice_loopback.py": 4
+    },
+    "sorted_node_lines_sha256": "74e0d5b5090a2c5bc1e51fc6438d40ddea6667c1aebf9713d6c9bc4c2238ff99",
+    "all_nodes_retained_verbatim_in_original_logs": true
+  },
+  "prior_local_attempt": {
+    "status": "FAIL",
+    "cases": 397,
+    "passed": 394,
+    "failed": 3,
+    "skipped": 0,
+    "cause": "The newly valid Voice correctly reached native-control admission; the shared synthetic role lacked rate/pitch/volume.",
+    "superseded_review_binding": {
+      "blob": "7d2ac4b414d3c51d2aff68b2312f3c0ceb98e5cb",
+      "bytes": 9473,
+      "sha256": "540d048dfbcec06b90c7f21a9678e7558b2e3e7b05dcd049e04f3c15c5cd1489"
+    },
+    "original_receipt_note": "The first receipt's total_cases=394 is the sum of junit_passed, not its397 collected cases. Original receipt is retained unchanged; the three failures are explicit in the original offline stdout.",
+    "raw_logs_and_receipt_retained_unchanged": true
+  },
+  "evidence_files": {
+    "fixture-only.patch": {
+      "blob": "ba2099c59916051419e8fa1c90a872c01981dbad",
+      "bytes": 7663,
+      "sha256": "9f094278438965e43dfaa44bd85abd2ab78142375d6b299ef56d78456ab485a1"
+    },
+    "strict-offline.log": {
+      "blob": "de6f0683073287986d8fca9dc673ae011b4da7fd",
+      "bytes": 68750,
+      "sha256": "8a8b064f75e3e49739eb3e6dad4b5ca12ec5c0922236abe7132aea0fcb23eef7"
+    },
+    "strict-numeric_loopback.log": {
+      "blob": "f24600dd86d5c41a790fb18c414640855e03afe4",
+      "bytes": 2032,
+      "sha256": "3249c1547f9276a7c2d530b1bed10ccb5f9cf9073bc05054ffce26c97ba8563d"
+    },
+    "first-attempt-strict-offline.log": {
+      "blob": "4a116b5aa7b89ab933dd15456f118757468a944d",
+      "bytes": 79739,
+      "sha256": "56c3d42ae2de236cac88e69c1c78ee66e554820721f562ebce162a35f8633e1d"
+    },
+    "first-attempt-strict-numeric_loopback.log": {
+      "blob": "d698370a95f33eda4f2969113c1692adbf92e374",
+      "bytes": 2032,
+      "sha256": "cb9e244b93198c47f9faeb126a28006522d62d3442472e9b44c205ed3e00a0e8"
+    },
+    "first-attempt-strict-acceptance.json": {
+      "blob": "9b7d2792a42a7244b735a91f9cf012d14163fb1d",
+      "bytes": 3162,
+      "sha256": "b7c837921ddbdefb3c8a9879ff7b5d0671618c0a145b8a40cff524052abe5b84"
+    }
+  },
+  "next_acceptance": "Root-owned complete nine-module Windows/Linux source gate and subsequent final installed core/recipient. No new workflow triggered by this repair."
+}

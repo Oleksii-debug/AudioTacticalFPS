@@ -1,0 +1,244 @@
+{"base_prefix": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64", "dont_write_bytecode": true, "executable": "D:\\a\\_temp\\carr-windows-python\\Scripts\\python.exe", "full_bundle_qualification": "NOT_RUN", "hosted_python_311_x": true, "ignore_environment": 1, "installed_origins": {"bootstrap": "D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\bootstrap", "carr_library": "D:\\a\\_temp\\carr-windows-python\\Lib\\site-packages\\carr_library"}, "isolated": 1, "locale_encoding": "cp1252", "models": "NOT_RUN", "platform": "win32", "pointer_bits": 64, "preferred_encoding": "cp1252", "prefix": "D:\\a\\_temp\\carr-windows-python", "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]", "schema": "resonance.diarization-installed-identity/1", "source_commit": "4237e60e83f568228c911a73a58f4cf2cb95137c", "source_tree": "579eedb75731e2aa6bdc6ce3a409db9958035eb9", "status": "PASS", "stdout_encoding": "cp1252", "utf8_mode": 0, "verified_python_files": 474}
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\carr-windows-python\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 79 items
+
+tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process PASSED [  1%]
+tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted] PASSED [  2%]
+tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights] PASSED [  3%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin] PASSED [  5%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model] PASSED [  6%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra] PASSED [  7%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[setting] PASSED [  8%]
+tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform] PASSED [ 10%]
+tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation FAILED [ 11%]
+tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence PASSED [ 12%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure] PASSED [ 13%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8] PASSED [ 15%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing] PASSED [ 16%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow] PASSED [ 17%]
+tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow] PASSED [ 18%]
+tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes] PASSED [ 20%]
+tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration] PASSED [ 21%]
+tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch PASSED [ 22%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project] PASSED [ 24%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original] PASSED [ 25%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model] PASSED [ 26%]
+tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel] PASSED [ 27%]
+tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release PASSED [ 29%]
+tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged PASSED [ 30%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[\xff] PASSED [ 31%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER wrong 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 32%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 2 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 34%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 -0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 35%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.0001 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 36%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 0.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 37%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 4.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 39%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 0.100 1.000 <NA> <NA> A;B <NA> <NA>\n] PASSED [ 40%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_wrong_recording_invalid_times_and_labels[SPEAKER recording 1 NaN 1.000 <NA> <NA> speaker_1 <NA> <NA>\n] PASSED [ 41%]
+tests/test_transcription_diarization.py::test_native_rttm_enforces_model_speaker_count_and_byte_budget PASSED [ 43%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256] PASSED [ 44%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope] PASSED [ 45%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime] PASSED [ 46%]
+tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation] PASSED [ 48%]
+tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False] PASSED [ 49%]
+tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True] PASSED [ 50%]
+tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run PASSED [ 51%]
+tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library] PASSED [ 53%]
+tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli] PASSED [ 54%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[17] PASSED [ 55%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[39] PASSED [ 56%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_refuses_unavailable_os_processor_feature[40] PASSED [ 58%]
+tests/test_transcription_diarization.py::test_windows_native_preflight_checks_all_three_documented_features PASSED [ 59%]
+tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable PASSED [ 60%]
+tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False] PASSED [ 62%]
+tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True] PASSED [ 63%]
+tests/test_transcription_diarization.py::test_shared_or_linked_runtime_files_are_refused_before_execution PASSED [ 64%]
+tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering PASSED [ 65%]
+tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker PASSED [ 67%]
+tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract PASSED [ 68%]
+tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract PASSED [ 69%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True] PASSED [ 70%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True] PASSED [ 72%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False] PASSED [ 73%]
+tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False] PASSED [ 74%]
+tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization PASSED [ 75%]
+tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg PASSED [ 77%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\r] PASSED [ 78%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\r\r\n] PASSED [ 79%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[ \t\r\r\n] PASSED [ 81%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r] PASSED [ 82%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[SPEAKER recording 1 0.100 1.000 <NA> <NA> speaker_1 <NA> <NA>\r\r\n] PASSED [ 83%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 \n] PASSED [ 84%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t\t] PASSED [ 86%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\x00\n] PASSED [ 87%]
+tests/test_transcription_diarization.py::test_native_rttm_rejects_malformed_line_endings_and_overlong_blank_rows[\xc2\x85\n] PASSED [ 88%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[] PASSED [ 89%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\n] PASSED [ 91%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_multilingual_rows[\r\n] PASSED [ 92%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[] PASSED [ 93%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\n] PASSED [ 94%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[\r\n] PASSED [ 96%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[ \t\r\n\n] PASSED [ 97%]
+tests/test_transcription_diarization.py::test_native_rttm_preserves_valid_empty_observations[                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                \n] PASSED [ 98%]
+tests/test_transcription_diarization.py::test_native_rttm_honors_cancel_before_decoding PASSED [100%]
+
+================================== FAILURES ===================================
+_ test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation _
+
+environment = {'broker': <carr_library.operations.broker.ResourceBroker object at 0x000002D44222BDD0>, 'calls': [(('D:\\a\\_temp\\ca.../a/_temp/carr-diarization-installed-ictocnd8/pytest/test_actual_owned_child_applie0/reviewed-pack/manifest.json'), ...}
+tmp_path = WindowsPath('D:/a/_temp/carr-diarization-installed-ictocnd8/pytest/test_actual_owned_child_applie0')
+
+    def test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation(environment, tmp_path):
+        env = environment
+        before = deepcopy(env['project'])
+        revised = env['run']()
+        assert env['project'] == before
+        assert [cue['speakers'] for cue in revised['cues']] == [
+            ['speaker_1', 'speaker_2'], ['speaker_2'], ['speaker_1']]
+        annotation = revised['speaker_annotation']
+        assert annotation['mode'] == 'native_intervals'
+        assert annotation['scope'] == 'observed_intervals'
+        assert annotation['sha256'] == subtitles._observation_digest(annotation['observation'])
+        assert annotation['runtime']['manifest_sha256'] == env['pin']
+        assert annotation['runtime']['model_sha256'] == sha256(env['model'].read_bytes()).hexdigest()
+        assert len(env['calls']) == 1
+        args, options = env['calls'][0]
+        assert args[1] == 'diarize' and '--offline' not in args
+        assert options['env']['PATH'] == str(env['executable'].parent)
+        assert options['budget'].max_log_bytes == 65536
+        assert options['budget'].max_output_bytes == native.MAX_RTTM_BYTES
+        assert options['watch'] == (options['cwd'],)
+        assert options['env']['NEMO_SPEECH_MODEL_DIR'] == str(options['cwd'] / 'cache')
+        saved = tmp_path / 'speakers.json'
+        subtitles.save_project(revised, saved, private_root=env['root'])
+        reopened, _ = subtitles.load_project(saved)
+        assert reopened == revised
+        # Later edits preserve the observed snapshot, not a claim about current labels.
+        edited = subtitles.revise_cue(reopened, 0, text='\u0412\u0438\u043f\u0440\u0430\u0432\u043b\u0435\u043d\u043e', start_ms=100,
+            end_ms=1500, speakers=['\u041e\u043b\u0435\u043d\u0430'])
+        assert edited['speaker_annotation'] == annotation
+        subtitles.export_project(edited, tmp_path / 'export', private_root=env['root'])
+        receipt = json.loads((tmp_path / 'export/edited-export.json').read_text())
+        assert receipt['inference_performed'] is False
+        assert receipt['speaker_labels'] == 'project_edits_with_native_observation'
+>       assert json.loads((tmp_path / 'export/subtitle-project.json').read_text()) == edited
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_transcription_diarization.py:230: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('D:/a/_temp/carr-diarization-installed-ictocnd8/pytest/test_actual_owned_child_applie0/export/subtitle-project.json')
+encoding = 'locale', errors = None
+
+    def read_text(self, encoding=None, errors=None):
+        """
+        Open the file in text mode, read it, and close the file.
+        """
+        encoding = io.text_encoding(encoding)
+        with self.open(mode='r', encoding=encoding, errors=errors) as f:
+>           return f.read()
+                   ^^^^^^^^
+
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\pathlib.py:1059: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <encodings.cp1252.IncrementalDecoder object at 0x000002D4421FD650>
+input = b'{\n  "schema": "carr-transcription-subtitle-project/1",\n  "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",\n  "title": "\x...xd0\xb5\xd0\xbf\xd0\xbb\xd1\x96\xd0\xba\xd0\xb0.",\n      "speakers": [\n        "speaker_1"\n      ]\n    }\n  ]\n}\n'
+final = True
+
+    def decode(self, input, final=False):
+>       return codecs.charmap_decode(input,self.errors,decoding_table)[0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 124: character maps to <undefined>
+
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\encodings\cp1252.py:23: UnicodeDecodeError
+- generated xml file: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\ci-results\diarization-junit.xml -
+============================ slowest 79 durations =============================
+1.12s call     tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged
+0.46s call     tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]
+0.45s call     tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]
+0.39s call     tests/test_transcription_diarization.py::test_cli_refuses_new_output_when_opened_project_changed_during_run
+0.37s call     tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True]
+0.36s call     tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[False]
+0.35s call     tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True]
+0.31s call     tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg
+0.31s call     tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation
+0.30s call     tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True]
+0.30s call     tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence
+0.30s call     tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project]
+0.30s call     tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release
+0.28s call     tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization
+0.27s call     tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation]
+0.27s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow]
+0.26s call     tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime]
+0.26s call     tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering
+0.26s call     tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope]
+0.26s call     tests/test_transcription_diarization.py::test_empty_time_cue_does_not_acquire_a_detected_speaker
+0.26s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8]
+0.26s call     tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256]
+0.26s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing]
+0.25s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow]
+0.25s call     tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original]
+0.25s call     tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model]
+0.25s call     tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure]
+0.25s call     tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel]
+0.22s call     tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract
+0.19s call     tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library]
+0.19s call     tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli]
+0.19s call     tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch
+0.18s call     tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False]
+0.18s call     tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False]
+0.18s call     tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes]
+0.18s call     tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration]
+0.16s call     tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract
+0.09s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[missing]
+0.09s setup    tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5001-False]
+0.08s setup    tests/test_transcription_diarization.py::test_complete_inspection_does_not_start_a_process
+0.07s setup    tests/test_transcription_diarization.py::test_auxiliary_runtime_replacement_and_byte_restore_cannot_pass_finalization
+0.07s setup    tests/test_transcription_diarization.py::test_actual_native_child_cancellation_settles_before_temp_and_resource_release
+0.07s setup    tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[trusted_weights]
+0.07s setup    tests/test_transcription_diarization.py::test_pcm_direct_route_does_not_resolve_optional_ffmpeg
+0.07s setup    tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5000-False]
+0.07s setup    tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[cancel]
+0.07s setup    tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80007-5000-True]
+0.07s setup    tests/test_transcription_diarization.py::test_decoded_duration_uses_source_contract_half_up_millisecond_rounding[80008-5001-True]
+0.07s setup    tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[model]
+0.07s setup    tests/test_transcription_diarization.py::test_no_native_launch_when_cpu_capability_is_unavailable
+0.07s setup    tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library.transcription_cli]
+0.07s setup    tests/test_transcription_diarization.py::test_runtime_requires_explicit_license_and_trust[license_accepted]
+0.07s setup    tests/test_transcription_diarization.py::test_successful_empty_native_output_is_valid_silence
+0.07s setup    tests/test_transcription_diarization.py::test_runtime_changed_after_inspection_is_rechecked_before_launch
+0.07s setup    tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[False]
+0.07s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[bad_utf8]
+0.07s setup    tests/test_transcription_diarization.py::test_actual_cli_registry_help_exposes_native_routes[carr_library]
+0.07s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[failure]
+0.07s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[log_overflow]
+0.07s setup    tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[scope]
+0.07s setup    tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[model]
+0.07s setup    tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[original]
+0.07s setup    tests/test_transcription_diarization.py::test_postprocess_stale_or_cancelled_result_is_not_accepted[project]
+0.07s setup    tests/test_transcription_diarization.py::test_portable_observation_digest_survives_json_field_reordering
+0.07s setup    tests/test_transcription_diarization.py::test_common_media_conversion_keeps_original_identity_and_fixed_local_decoder_options[True]
+0.07s setup    tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[pin]
+0.07s setup    tests/test_transcription_diarization.py::test_native_failure_or_invalid_output_never_applies_partial_labels[output_overflow]
+0.07s setup    tests/test_transcription_diarization.py::test_stop_inside_existing_media_probe_uses_public_cancellation_contract
+0.07s setup    tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation
+0.07s setup    tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[extra]
+0.07s setup    tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[duration]
+0.07s setup    tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[sha256]
+0.07s setup    tests/test_transcription_diarization.py::test_original_media_hash_and_decoded_duration_must_both_match[bytes]
+0.07s setup    tests/test_transcription_diarization.py::test_cli_review_diarize_save_and_export_uses_current_service[True]
+0.07s setup    tests/test_transcription_diarization.py::test_actual_native_child_deadline_keeps_project_unchanged
+0.07s setup    tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[runtime]
+0.07s setup    tests/test_transcription_diarization.py::test_changed_or_incomplete_runtime_never_launches[platform]
+0.07s setup    tests/test_transcription_diarization.py::test_native_provenance_corruption_is_refused[observation]
+0.07s setup    tests/test_transcription_diarization.py::test_stop_during_actual_immutable_copy_uses_public_cancellation_contract
+=========================== short test summary info ===========================
+FAILED tests/test_transcription_diarization.py::test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation - UnicodeDecodeError: 'charmap' codec can't decode byte 0x81 in position 124: character maps to <undefined>
+======================== 1 failed, 78 passed in 14.69s ========================
+{"errors": [], "execution_mode": "isolated-installed", "expected_cases": 79, "failed": 1, "failed_cases": [{"classname": "tests.test_transcription_diarization", "name": "test_actual_owned_child_applies_overlaps_and_retains_portable_native_observation"}], "full_bundle_qualification": "NOT_RUN", "installed_identity_sha256": "7f2c8c6ef335a13acd7344ce15ae01d74c16eed7f7208f2178ceff9e96a8caf1", "job": "diarization-installed", "junit_cases": 79, "junit_sha256": "008111fa702f9d55cee31d654bd8a51bd74b556680b2060100f89dca17951244", "models": "NOT_RUN", "module_timeout_seconds": 600, "network_policy": "offline", "passed": 78, "pytest_exit": 1, "python_scope": "hosted Windows x64 CPython 3.11.x; actual version recorded", "run_attempt": "1", "run_id": "47335420747", "schema": "resonance.diarization-installed-diagnostic/1", "skipped": 0, "source_commit": "4237e60e83f568228c911a73a58f4cf2cb95137c", "source_tree": "579eedb75731e2aa6bdc6ce3a409db9958035eb9", "status": "FAIL", "suite": "tests/test_transcription_diarization.py", "wall_seconds": 15.438000000000017}

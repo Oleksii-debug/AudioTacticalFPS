@@ -1,0 +1,64 @@
+# Reusable steps, NOT an automatically triggered workflow.
+# Caller: exact clean checkout, pinned Windows CPython 3.11.18 already prepared
+# as CARR_SDK_BUILDER_PYTHON, and existing Windows runner MSYS2/make.
+# No SDK/runtime/model/audio binary or private payload upload belongs here.
+steps:
+  - name: Enter existing x64 MSVC environment for the source-bound SDK
+    shell: pwsh
+    run: |
+      $ErrorActionPreference = 'Stop'
+      $vswhere = Join-Path ([Environment]::GetFolderPath('ProgramFilesX86')) 'Microsoft Visual Studio\Installer\vswhere.exe'
+      $vs = & $vswhere -latest -products '*' -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+      if ($LASTEXITCODE -ne 0 -or -not $vs) { throw 'Existing x64 MSVC tools not found.' }
+      Import-Module (Join-Path $vs 'Common7\Tools\Microsoft.VisualStudio.DevShell.dll')
+      Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+      if ($env:VSCMD_ARG_TGT_ARCH -ne 'x64') { throw 'MSVC x64 environment was not selected.' }
+      # Preserve the reviewed developer environment for this owned job only.
+      foreach ($name in @('PATH','INCLUDE','LIB','LIBPATH','VCToolsInstallDir','VCToolsVersion',
+                           'VisualStudioVersion','WindowsSDKVersion','VSCMD_ARG_TGT_ARCH',
+                           'WindowsSdkDir','WindowsSdkBinPath','UniversalCRTSdkDir','UCRTVersion')) {
+        $value = [Environment]::GetEnvironmentVariable($name)
+        if ($value -match '[\r\n]') { throw "Unexpected multiline developer variable: $name" }
+        if ($null -ne $value) { "$name=$value" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append }
+      }
+
+  - name: Admit the pinned original FFmpeg 6.0 release archive
+    shell: pwsh
+    run: |
+      $ErrorActionPreference = 'Stop'
+      if (-not (Test-Path -LiteralPath $env:CARR_SDK_BUILDER_PYTHON -PathType Leaf)) {
+        throw 'Use the already prepared pinned controller Python.'
+      }
+      $inputRoot = Join-Path $env:RUNNER_TEMP ('ffmpeg6-input-' + $env:GITHUB_SHA + '-' + $env:GITHUB_RUN_ATTEMPT)
+      if (Test-Path -LiteralPath $inputRoot) { throw 'FFmpeg input directory already exists.' }
+      New-Item -ItemType Directory -Path $inputRoot | Out-Null
+      $archive = Join-Path $inputRoot 'ffmpeg-6.0.tar.xz'
+      Invoke-WebRequest -Uri 'https://ffmpeg.org/releases/ffmpeg-6.0.tar.xz' -OutFile $archive -TimeoutSec 180 -MaximumRedirection 0
+      if ((Get-Item -LiteralPath $archive).Length -ne 10234012) { throw 'Wrong FFmpeg source size.' }
+      if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne
+          '57be87c22d9b49c112b6d24bc67d42508660e6b718b3db89c44e47e289137082') {
+        throw 'Wrong FFmpeg source SHA256.'
+      }
+      "CARR_FFMPEG6_ARCHIVE=$archive" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      "CARR_FFMPEG6_WORK=$(Join-Path $env:RUNNER_TEMP ('ffmpeg6-work-' + $env:GITHUB_SHA + '-' + $env:GITHUB_RUN_ATTEMPT))" |
+        Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      "CARR_FFMPEG6_SDK=$(Join-Path $env:RUNNER_TEMP ('ffmpeg6-sdk-' + $env:GITHUB_SHA + '-' + $env:GITHUB_RUN_ATTEMPT))" |
+        Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+  - name: Check the source SDK boundary and build its seven core libraries
+    working-directory: ${{ github.workspace }}
+    timeout-minutes: 35
+    shell: pwsh
+    run: |
+      $ErrorActionPreference = 'Stop'
+      & $env:CARR_SDK_BUILDER_PYTHON -I -B carr-library/scripts/check_ffmpeg6_msvc_sdk.py
+      if ($LASTEXITCODE -ne 0) { throw 'Source SDK boundary checks failed.' }
+      $sdkArgs = @('-I','-B','carr-library/scripts/build_ffmpeg6_msvc_sdk.py',
+        '--source-archive',$env:CARR_FFMPEG6_ARCHIVE,'--source-commit',$env:GITHUB_SHA,
+        '--msys2-root','C:\msys64','--work',$env:CARR_FFMPEG6_WORK,'--output',$env:CARR_FFMPEG6_SDK)
+      & $env:CARR_SDK_BUILDER_PYTHON @sdkArgs
+      if ($LASTEXITCODE -ne 0) { throw 'Source-bound FFmpeg SDK build failed; inspect its retained owned work/logs.' }
+      & $env:CARR_SDK_BUILDER_PYTHON -I -B carr-library/scripts/build_ffmpeg6_msvc_sdk.py --verify-sdk $env:CARR_FFMPEG6_SDK
+      if ($LASTEXITCODE -ne 0) { throw 'SDK readback failed.' }
+      # Existing MusicGen builder may select this SDK ONLY through exact
+      # verify_sdk admission. PyAV import and real inference remain gates.

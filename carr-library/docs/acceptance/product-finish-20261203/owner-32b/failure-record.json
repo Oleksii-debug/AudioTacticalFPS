@@ -1,0 +1,863 @@
+{
+  "schema": 1,
+  "status": "FAIL",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "32b6027a10069f673a260b73959c40b52c67f147",
+  "source_tree": "8a5995981546471148d0285f45b2b8303f778d2f",
+  "run_id": 47091522117,
+  "job_id": 144201446017,
+  "failed_step": "Qualify installed Search Center with actual NVDA text in both languages",
+  "raw_log": {
+    "git_blob": "7c4d7bb024ff1c29b932683a31c5549abd699496",
+    "bytes": 365113,
+    "sha256": "b218bbbb267c2e47e792824a5f03d0400940ce72ea64aea5df08285c37df4282",
+    "characters": 361504
+  },
+  "artifact_metadata": [
+    {
+      "id": 15714597830,
+      "name": "Resonance-owner-install-evidence-32b6027a10069f673a260b73959c40b52c67f147",
+      "size_in_bytes": 286686,
+      "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15714597830",
+      "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15714597830/zip",
+      "expired": false,
+      "created_at": "2026-12-03T11:55:28Z",
+      "expires_at": "2027-01-02T11:55:27Z",
+      "updated_at": "2026-12-03T11:55:28Z",
+      "digest": "sha256:4ebb81113cf2a64c9702e01bbfa4dc3207e9509a148c9c3b95d406937b519783",
+      "workflow_run": {
+        "id": 47091522117,
+        "repository_id": 1341777614,
+        "head_repository_id": 1341777614,
+        "head_branch": "resonance/owner-delivery-20261203",
+        "head_sha": "32b6027a10069f673a260b73959c40b52c67f147"
+      }
+    }
+  ],
+  "artifact_digest_scope": "API-reported artifact digest; raw artifact ZIP was not downloaded. Individual original diagnostic file bytes below were independently reconstructed and checked against producer byte counts and SHA256.",
+  "source_contracts": {
+    "suites": [
+      {
+        "suite": "tests/packaging/test_owner_delivery_assembly.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.59
+      },
+      {
+        "suite": "tests/packaging/test_local_install_setup.py",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 5.56
+      },
+      {
+        "suite": "tests/packaging/test_delivery_archive.py",
+        "passed": 91,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 6.77
+      },
+      {
+        "suite": "tests/packaging/test_res14_runtime_transfer_rights.py",
+        "passed": 36,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.06
+      },
+      {
+        "suite": "tests/packaging/test_windows_bundle.py",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.55
+      },
+      {
+        "suite": "tests/packaging/test_native_launcher_bundle.py",
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 3.3
+      },
+      {
+        "suite": "tests/test_transcription_setup.py",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 9.2
+      },
+      {
+        "suite": "tests/ui/test_transcription_setup.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.62
+      },
+      {
+        "suite": "tests/ui/test_reader_localization.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.86
+      }
+    ],
+    "passed": 274,
+    "failed": 0,
+    "skipped": 0,
+    "subtests_passed": 19
+  },
+  "installed_contracts": {
+    "suites": [
+      {
+        "suite": "tests/e2e/test_semantic_runtime.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 6.99
+      },
+      {
+        "suite": "tests/e2e/test_epub_import.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 24.83
+      },
+      {
+        "suite": "tests/reader/test_res02_long_language_route.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 13.22
+      },
+      {
+        "suite": "tests/test_transcription_setup.py",
+        "passed": 39,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 10.97
+      },
+      {
+        "suite": "tests/ui/test_transcription_setup.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.25
+      },
+      {
+        "suite": "tests/ui/test_reader_localization.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 2.45
+      },
+      {
+        "suite": "tests/e2e/test_managed_ocr_import.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 106.7
+      }
+    ],
+    "passed": 105,
+    "failed": 0,
+    "skipped": 0
+  },
+  "base_assembly": "PASS",
+  "bundled_python_setup_with_native_and_audio": "PASS",
+  "native_reports": [
+    {
+      "line": 1446,
+      "status": "PASS",
+      "checks": [
+        "wx desktop extension",
+        "PDFium renderer",
+        "lxml document parser",
+        "Pillow image extension",
+        "ONNX Runtime offline initialization",
+        "tokenizers native extension",
+        "bundled OCR engine"
+      ],
+      "windows_execution": "PASS",
+      "ocr": {
+        "status": "PASS",
+        "engine": "tesseract 5.5.4",
+        "languages": [
+          "eng",
+          "osd",
+          "slk",
+          "ukr"
+        ],
+        "runtime": "portable",
+        "manifest_sha256": "a81c4297303078d5ca0f1ab12adee792ef97f426128140f266f8eb12428ebe8c",
+        "synthetic_recognition": "RESEARCH",
+        "platform": "win32",
+        "windows_execution": "PASS"
+      },
+      "python": "3.11.18",
+      "keys": [
+        "status",
+        "platform",
+        "machine",
+        "python",
+        "windows_execution",
+        "native_gui",
+        "windows_nvda",
+        "checks",
+        "semantic",
+        "ocr",
+        "bundle_target"
+      ]
+    },
+    {
+      "line": 1447,
+      "status": "PASS",
+      "checks": [
+        "original import",
+        "scoped search",
+        "exact quotation",
+        "workspace isolation",
+        "saved research",
+        "reopen persistence",
+        "academic reading list",
+        "bibliography export",
+        "backup and restore"
+      ],
+      "keys": [
+        "status",
+        "checks",
+        "native_gui",
+        "windows_nvda"
+      ]
+    },
+    {
+      "line": 1448,
+      "status": "PASS",
+      "checks": [
+        "real installed main entrypoint",
+        "actual wxMSW event loop",
+        "visible Ukrainian DesktopFrame and menus",
+        "isolated SQLite data and preferences",
+        "exact installed module origins and candidate bytes",
+        "ordinary owned window shutdown",
+        "main returned zero",
+        "SQLite integrity"
+      ],
+      "source_commit": "32b6027a10069f673a260b73959c40b52c67f147",
+      "keys": [
+        "status",
+        "source_commit",
+        "checks",
+        "nvda",
+        "native_file_picker",
+        "physical_devices",
+        "manifest_sha256",
+        "interpreter",
+        "window",
+        "installed_modules",
+        "source_sha256"
+      ]
+    },
+    {
+      "line": 1449,
+      "status": "PASS",
+      "checks": 4,
+      "keys": [
+        "status",
+        "checks",
+        "cases",
+        "nvda"
+      ]
+    },
+    {
+      "line": 1464,
+      "status": "PASS",
+      "source_commit": "32b6027a10069f673a260b73959c40b52c67f147",
+      "automatic_activation": true,
+      "selected_ffmpeg": "D:\\a\\_temp\\Owner Resonance Україна\\audio\\runtime\\ffmpeg.exe",
+      "keys": [
+        "status",
+        "source_commit",
+        "selected_ffmpeg",
+        "automatic_activation"
+      ]
+    },
+    {
+      "line": 1465,
+      "status": "PASS",
+      "helpers": {
+        "tools/transcription-setup/prepare_supplied_asr.py": "ab8f6cc55e78d88dc16a66ce749d543e2d7c12b6bd096cb040c6f140cddce344",
+        "tools/transcription-setup/supplied_asr_v43_bridge.py": "5cd0c149d85a7cfc321725480becd7b6dad5f96139c8e452b7acbdbfda17e5fc"
+      },
+      "inference": "NOT_RUN",
+      "keys": [
+        "helpers",
+        "inference",
+        "installed_module",
+        "schema",
+        "status"
+      ]
+    },
+    {
+      "line": 1466,
+      "status": "PASS",
+      "checks": [
+        "actual SAPI synthesis",
+        "actual FFmpeg music and stereo render",
+        "measured duration and clipping",
+        "chapter, subtitle and stem output",
+        "immutable source",
+        "verified complete output reused without resynthesis",
+        "actual Windows Credential Manager round-trip and destination isolation",
+        "actual local assistant to SAPI/FFmpeg production and verified resume",
+        "native Studio named controls",
+        "real editable script focus",
+        "native voice list",
+        "native plan preview",
+        "project save and readback",
+        "native playback device, position and status controls",
+        "native retained queue append/clear and persisted readback without device playback",
+        "native A–B, segment and sleep controls; standalone project and rendered original unchanged",
+        "native assistant plan preview, actual scoped execution and budget controls"
+      ],
+      "keys": [
+        "status",
+        "checks",
+        "sapi_voices_available",
+        "distinct_voices_used",
+        "duration_seconds",
+        "measurements",
+        "manual_nvda",
+        "physical_playback_device",
+        "neural_music",
+        "native_ukrainian_slovak_quality"
+      ]
+    },
+    {
+      "line": 1494,
+      "status": "PASS",
+      "checks": 27,
+      "keys": [
+        "checks",
+        "nvda",
+        "origins",
+        "platform",
+        "source_override",
+        "status",
+        "ui_language",
+        "wx"
+      ]
+    },
+    {
+      "line": 1530,
+      "status": "PASS",
+      "checks": [
+        "named read-only native source control",
+        "required live reading actions are present and all buttons have native names",
+        "live reading names and choices follow the owner interface language",
+        "interface language does not silently select a speech voice or speech language",
+        "native emoji and newline selection identifies exact source",
+        "native Unicode cursor roundtrip 0",
+        "native Unicode cursor roundtrip 7",
+        "native Unicode cursor roundtrip 8",
+        "native Unicode cursor roundtrip 11",
+        "native Unicode cursor roundtrip 38",
+        "native Unicode cursor roundtrip 78",
+        "native reading range includes whole book",
+        "actual installed English SAPI voice enumerated",
+        "voice enumeration requires explicit selection",
+        "unsupported SAPI pitch control stays disabled",
+        "independent playback pitch remains available for SAPI",
+        "actual native keyboard focus reaches selected voice",
+        "actual SAPI utterance became prepared PCM",
+        "actual prepared SAPI voice and requested English locale agree",
+        "prepared status follows interface language while speech locale remains explicit",
+        "measured PCM and exact spoken source digest",
+        "prepared excerpt highlights exact native source range",
+        "preparing does not start a device or advance cursor",
+        "actual SAPI PCM receives independent FFmpeg playback controls",
+        "stretched reader labels original-time mapping as estimated",
+        "preparation retains controlled PCM and keeps exact original source",
+        "stop retains only the last completed text cursor",
+        "stop releases private utterance PCM",
+        "stop releases independent playback PCM",
+        "book resume is exact source-bound",
+        "speech resource reservation is released",
+        "restored cursor uses exact native character position",
+        "where-am-I is exposed through named native status",
+        "native modal exits only after reader owners settle",
+        "immutable source remains byte-identical after the native workflow"
+      ],
+      "keys": [
+        "status",
+        "checks",
+        "ui_language",
+        "actual_sapi_pcm",
+        "native_controls",
+        "physical_playback",
+        "physical_keyboard",
+        "nvda",
+        "word_alignment",
+        "language_quality"
+      ]
+    },
+    {
+      "line": 1561,
+      "status": "PASS",
+      "checks": [
+        "actual Windows wx controls",
+        "media UI comes from the installed package",
+        "owned real media modal",
+        "all eight output settings have distinct accessible names",
+        "actual typed audio choices and bitrate spin",
+        "distinct native media action mnemonics",
+        "enabled named media button: inspect",
+        "native media command dispatch: inspect",
+        "actual FFprobe inspection retains Unicode original",
+        "inspection does not silently prepare or start",
+        "enabled named media button: apply",
+        "native media command dispatch: apply",
+        "native choices become the exact typed 24-bit FLAC request",
+        "enabled named media button: prepare",
+        "native media command dispatch: prepare",
+        "Prepare retains sources and freezes all output controls without conversion",
+        "prepared title and source preserve exact Unicode",
+        "enabled named media button: start",
+        "native media command dispatch: start",
+        "actual FFmpeg conversion and complete decode accepted one exact output",
+        "original bytes stay unchanged and native resources are quiescent",
+        "enabled named media button: new",
+        "native media command dispatch: new",
+        "New unlocks controls without changing the saved complete job",
+        "enabled named media button: inspect",
+        "native media command dispatch: inspect",
+        "enabled named media button: close",
+        "native media command dispatch: close",
+        "closing retains native controls until the active operation settles",
+        "close completed only after operation cancellation was acknowledged"
+      ],
+      "keys": [
+        "status",
+        "checks",
+        "actual_ffmpeg",
+        "physical_audio",
+        "nvda",
+        "scope"
+      ]
+    }
+  ],
+  "diagnosis": {
+    "classification": "QA-only keyboard observation assumption; exact-source NVDA behavior corroborated by both actual event streams.",
+    "unchanged_probe": {
+      "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+      "blob": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+      "lines": [
+        330,
+        337
+      ],
+      "action": "Ctrl+A in full native read-only source details then demand QUOTE from generated speech."
+    },
+    "observed": "Both locales passed21 checks, including actual checkbox unchecked/checked speech, result identity, details caption, native exact immutable quotation membership and read-only style. Full selection is635 English/655 Ukrainian characters; NVDA event44 announced only the corresponding character count.",
+    "upstream_primary": {
+      "repository": "nvaccess/nvda",
+      "ref": "release-2026.3.2",
+      "path": "source/speech/speech.py",
+      "blob": "e6d9a402326e736f5fb6e25186ddffd732458dde",
+      "lines": [
+        1291,
+        1316,
+        1322
+      ],
+      "url": "https://github.com/nvaccess/nvda/blob/release-2026.3.2/source/speech/speech.py",
+      "behavior": "MAX_LENGTH_FOR_SELECTION_REPORTING=512; shorter selected strings are spoken, longer strings are reported as character counts."
+    },
+    "correction_not_applied": "Use actual native keyboard reading or bounded quotation selection, preserving exact quotation/generated-speech/PID/HWND predicates. Do not change runtime provider or accept count-only speech as source evidence.",
+    "callback_diagnostic_boundary": "No federated_search/GetRole/GetState traceback appears in collected NVDA excerpts. No independent full app-stderr file was available through this log.",
+    "downstream_not_run": [
+      "exact quotation speech acceptance",
+      "fresh original context reading and its speech",
+      "verified clipboard copy and source-focus restoration",
+      "unsaved research draft restoration",
+      "complete consumer archive",
+      "direct raw ZIP upload/digest admission"
+    ]
+  },
+  "locales": [
+    {
+      "language": "en",
+      "status": "FAIL",
+      "checks": [
+        "initial evidence load",
+        "initial unsaved research note",
+        "Search Center accelerator",
+        "native accelerator opens the production Search Center",
+        "initial query focus",
+        "NVDA speech: dialog and search input",
+        "Shift+Tab to libraries",
+        "NVDA speech: selected source library",
+        "the current library alone starts checked",
+        "Space unchecks source",
+        "NVDA speech: unchecked source state",
+        "Space checks source",
+        "NVDA speech: checked source state",
+        "Tab returns to query",
+        "typed query",
+        "source search and result focus",
+        "NVDA speech: source result identity",
+        "Tab to source details",
+        "NVDA speech: read-only details name",
+        "details contain the exact immutable quotation",
+        "source details are native read-only text"
+      ],
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 413, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: exact quotation in native details\n",
+        "NVDA keyboard acceptance exceeded 180 seconds."
+      ],
+      "origins": {
+        "carr_library.application": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\application.py",
+          "sha256": "f7c2f32862d5b6fd49b1acda5c937da083e8c59b1ff1b996fc413d290c231a37"
+        },
+        "carr_library.ui.desktop_app": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+          "sha256": "01ced53cf14e41201ff43fdb3390d45199bd7a3b8647db8697fc3bb0fc72d0d6"
+        },
+        "carr_library.ui.federated_search": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\federated_search.py",
+          "sha256": "c6af79ae95861a91cc9271ff2b648be117c51ffd1fedd7c91d78f53c997c044e"
+        }
+      },
+      "speech_assertions": [
+        {
+          "name": "dialog and search input",
+          "required_text": [
+            "Research Search Center",
+            "Search query (Enter starts search)"
+          ],
+          "sequences": [
+            14,
+            17
+          ],
+          "actual_text": [
+            "Research Search Center dialog Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.",
+            "Search query (Enter starts search) edit blank"
+          ]
+        },
+        {
+          "name": "selected source library",
+          "required_text": [
+            "NVDA synthetic library"
+          ],
+          "sequences": [
+            18,
+            21,
+            23,
+            25
+          ],
+          "actual_text": [
+            "Libraries to search (Space selects) list",
+            "NVDA synthetic library check box not selected checked",
+            "NVDA synthetic library check box not selected checked",
+            "NVDA synthetic library check box checked"
+          ]
+        },
+        {
+          "name": "unchecked source state",
+          "required_text": [
+            "not checked"
+          ],
+          "sequences": [
+            27
+          ],
+          "actual_text": [
+            "not checked"
+          ]
+        },
+        {
+          "name": "checked source state",
+          "required_text": [
+            "checked"
+          ],
+          "sequences": [
+            29
+          ],
+          "actual_text": [
+            "checked"
+          ]
+        },
+        {
+          "name": "source result identity",
+          "required_text": [
+            "NVDA source title",
+            "NVDA synthetic author"
+          ],
+          "sequences": [
+            35,
+            37,
+            40
+          ],
+          "actual_text": [
+            "edit read only multi line 1 results. NVDA synthetic library: 1. Up to 50 results per library. Results are grouped by selected library, not ranked across libraries. This request inspected 1 segments in 1 of 1 ",
+            "Results — grouped by source library list",
+            "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Unknown edition | Segment 1 (unpaginated) | Verified source"
+          ]
+        },
+        {
+          "name": "read-only details name",
+          "required_text": [
+            "Selected source details, excerpt and verification status"
+          ],
+          "sequences": [
+            42
+          ],
+          "actual_text": [
+            "Selected source details, excerpt and verification status edit read only multi line Library: NVDA synthetic library\r\n"
+          ]
+        }
+      ],
+      "generated_selection_event": {
+        "sequence": 44,
+        "kind": "generated_speech",
+        "pid": 6968,
+        "monotonic": 2532.5412954,
+        "text": "635 characters selected",
+        "commands": [],
+        "synth": "silence",
+        "focus": {
+          "name": "Selected source details, excerpt and verification status",
+          "role": "EDITABLETEXT",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED",
+            "MULTILINE",
+            "READONLY"
+          ],
+          "process_id": 6732,
+          "window_handle": 131862,
+          "app_name": "python"
+        }
+      },
+      "event_count": 52
+    },
+    {
+      "language": "uk",
+      "status": "FAIL",
+      "checks": [
+        "initial evidence load",
+        "initial unsaved research note",
+        "Search Center accelerator",
+        "native accelerator opens the production Search Center",
+        "initial query focus",
+        "NVDA speech: dialog and search input",
+        "Shift+Tab to libraries",
+        "NVDA speech: selected source library",
+        "the current library alone starts checked",
+        "Space unchecks source",
+        "NVDA speech: unchecked source state",
+        "Space checks source",
+        "NVDA speech: checked source state",
+        "Tab returns to query",
+        "typed query",
+        "source search and result focus",
+        "NVDA speech: source result identity",
+        "Tab to source details",
+        "NVDA speech: read-only details name",
+        "details contain the exact immutable quotation",
+        "source details are native read-only text"
+      ],
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 413, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: exact quotation in native details\n",
+        "NVDA keyboard acceptance exceeded 180 seconds."
+      ],
+      "origins": {
+        "carr_library.application": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\application.py",
+          "sha256": "f7c2f32862d5b6fd49b1acda5c937da083e8c59b1ff1b996fc413d290c231a37"
+        },
+        "carr_library.ui.desktop_app": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+          "sha256": "01ced53cf14e41201ff43fdb3390d45199bd7a3b8647db8697fc3bb0fc72d0d6"
+        },
+        "carr_library.ui.federated_search": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\federated_search.py",
+          "sha256": "c6af79ae95861a91cc9271ff2b648be117c51ffd1fedd7c91d78f53c997c044e"
+        }
+      },
+      "speech_assertions": [
+        {
+          "name": "dialog and search input",
+          "required_text": [
+            "Центр наукового пошуку",
+            "Пошуковий запит (Enter запускає пошук)"
+          ],
+          "sequences": [
+            14,
+            17
+          ],
+          "actual_text": [
+            "Центр наукового пошуку dialog Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати\nможна зберігати лише в її темах.",
+            "Пошуковий запит (Enter запускає пошук) edit blank"
+          ]
+        },
+        {
+          "name": "selected source library",
+          "required_text": [
+            "NVDA synthetic library"
+          ],
+          "sequences": [
+            18,
+            21,
+            23,
+            25
+          ],
+          "actual_text": [
+            "Бібліотеки для пошуку (пробіл позначає) list",
+            "NVDA synthetic library check box not selected checked",
+            "NVDA synthetic library check box not selected checked",
+            "NVDA synthetic library check box checked"
+          ]
+        },
+        {
+          "name": "unchecked source state",
+          "required_text": [
+            "not checked"
+          ],
+          "sequences": [
+            27
+          ],
+          "actual_text": [
+            "not checked"
+          ]
+        },
+        {
+          "name": "checked source state",
+          "required_text": [
+            "checked"
+          ],
+          "sequences": [
+            29
+          ],
+          "actual_text": [
+            "checked"
+          ]
+        },
+        {
+          "name": "source result identity",
+          "required_text": [
+            "NVDA source title",
+            "NVDA synthetic author"
+          ],
+          "sequences": [
+            35,
+            37,
+            40
+          ],
+          "actual_text": [
+            "edit read only multi line Результатів: 1. NVDA synthetic library: 1. До 50 результатів на бібліотеку. Результати згруповано за вибраними бібліотеками, а не ранжовано між ними. Цей запит ",
+            "Результати — згруповано за джерельною бібліотекою list",
+            "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Невідоме видання | Segment 1 (unpaginated) | Перевірене джерело"
+          ]
+        },
+        {
+          "name": "read-only details name",
+          "required_text": [
+            "Відомості про джерело, уривок і стан перевірки"
+          ],
+          "sequences": [
+            42
+          ],
+          "actual_text": [
+            "Відомості про джерело, уривок і стан перевірки edit read only multi line Бібліотека: NVDA synthetic library\r\n"
+          ]
+        }
+      ],
+      "generated_selection_event": {
+        "sequence": 44,
+        "kind": "generated_speech",
+        "pid": 5484,
+        "monotonic": 2717.1576988,
+        "text": "655 characters selected",
+        "commands": [],
+        "synth": "silence",
+        "focus": {
+          "name": "Відомості про джерело, уривок і стан перевірки",
+          "role": "EDITABLETEXT",
+          "states": [
+            "FOCUSABLE",
+            "FOCUSED",
+            "MULTILINE",
+            "READONLY"
+          ],
+          "process_id": 7640,
+          "window_handle": 197446,
+          "app_name": "python"
+        }
+      },
+      "event_count": 52
+    }
+  ],
+  "recovered_original_files": [
+    {
+      "language": "en",
+      "path": "research-nvda/en/result.json",
+      "bytes": 6445,
+      "sha256": "33dcf4bfbc39b8a6143716544cd626f61a856909ff1665bfeaf73e4ebde6c65c",
+      "recovery_method": "Decoded original JSON diagnostic text without reformatting."
+    },
+    {
+      "language": "en",
+      "path": "research-nvda/en/resonance-speech.jsonl",
+      "bytes": 19583,
+      "sha256": "cd4c677e20fa6f698d4efc6c92c33bffd580436c763e41c9249df179f66ffb58",
+      "recovery_method": "Restore only CRLF and final CRLF removed by diagnostic splitlines/join; require exact original producer byte count and SHA256."
+    },
+    {
+      "language": "uk",
+      "path": "research-nvda/uk/result.json",
+      "bytes": 7020,
+      "sha256": "71fff19637aba89034c33f1a30d85dfcaffce11a14f865ba9cd69e88148f3793",
+      "recovery_method": "Decoded original JSON diagnostic text without reformatting."
+    },
+    {
+      "language": "uk",
+      "path": "research-nvda/uk/resonance-speech.jsonl",
+      "bytes": 21147,
+      "sha256": "e40e04f8e8a38ae1bd5464c04b34baee4f4d84768137f9cbf1bfbbaf70700cee",
+      "recovery_method": "Restore only CRLF and final CRLF removed by diagnostic splitlines/join; require exact original producer byte count and SHA256."
+    }
+  ],
+  "nvda_log_excerpts": [
+    {
+      "language": "en",
+      "file": "nvda.log",
+      "original_bytes": 15531,
+      "original_sha256": "276d0811bf32e0b063d5f656e36473d4d34362027c1c925aabe2d3f377d645f2",
+      "scope": "Only bounded normalized tail retained inside original job.log; no full original nvda.log reconstructed."
+    },
+    {
+      "language": "uk",
+      "file": "nvda.log",
+      "original_bytes": 16081,
+      "original_sha256": "c9d9adcaf861fc4c990aa5d4f76f752e7bf7dbb581a7f1ab559c1b25ee601f30",
+      "scope": "Only bounded normalized tail retained inside original job.log; no full original nvda.log reconstructed."
+    }
+  ],
+  "delivery_archive": "NOT_RUN",
+  "direct_upload": "NOT_RUN",
+  "final_consumer_qualification": "FAIL; no final consumer ZIP exists for this run."
+}

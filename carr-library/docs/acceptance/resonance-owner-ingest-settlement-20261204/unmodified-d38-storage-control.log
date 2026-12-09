@@ -1,0 +1,884 @@
+RUN: required suite: tests/storage/test_res12_storage_transaction_owners.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /tmp/resonance-owner-d38-validation/baseline-d38/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-row-factory] FAILED [  8%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-pragma] FAILED [ 16%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-schema] FAILED [ 25%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-row-factory] FAILED [ 33%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-pragma] FAILED [ 41%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-schema] FAILED [ 50%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[sqlite-body] FAILED [ 58%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[sqlite-commit] FAILED [ 66%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-body] FAILED [ 75%]
+tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-commit] FAILED [ 83%]
+tests/storage/test_res12_storage_transaction_owners.py::test_failed_nested_begin_does_not_rollback_outer_transaction PASSED [ 91%]
+tests/storage/test_res12_storage_transaction_owners.py::test_normal_body_error_rolls_back_without_cleanup_note PASSED [100%]
+
+=================================== FAILURES ===================================
+________ test_failed_storage_admission_closes_once[sqlite-row-factory] _________
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_failed_storage_admission_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0144a120>
+route = 'row-factory', kind = 'sqlite'
+
+    @pytest.mark.parametrize("route", ["row-factory", "pragma", "schema"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_failed_storage_admission_closes_once(tmp_path, monkeypatch, route, kind):
+        source = tmp_path / "source.db"
+        with closing(revisions.Storage(source, schema_version=2)) as original:
+            original.db.execute("INSERT INTO workspace(id) VALUES ('original')")
+        original_bytes = source.read_bytes()
+        real_connect = revisions.sqlite3.connect
+        real_check = revisions.Storage._check_schema
+        primary = OSError(errno.ENOSPC, "injected admission")
+        secondary = (sqlite3.OperationalError("injected close") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected close"))
+        opened, closes = [], []
+    
+        class Admission(sqlite3.Connection):
+            @property
+            def row_factory(self):
+                return sqlite3.Connection.row_factory.__get__(self)
+    
+            @row_factory.setter
+            def row_factory(self, value):
+                if route == "row-factory":
+                    raise primary
+                sqlite3.Connection.row_factory.__set__(self, value)
+    
+            def execute(self, sql, *args):
+                if route == "pragma" and sql == "PRAGMA foreign_keys=ON":
+                    raise primary
+                return super().execute(sql, *args)
+    
+            def close(self):
+                closes.append(self)
+                super().close()
+                raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == source:
+                kwargs["factory"] = Admission
+                db = real_connect(database, *args, **kwargs)
+                opened.append(db)
+                return db
+            return real_connect(database, *args, **kwargs)
+    
+        def check(value):
+            if route == "schema" and isinstance(value.db, Admission):
+                raise primary
+            return real_check(value)
+    
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(revisions.sqlite3, "connect", connect)
+                patch.setattr(revisions.Storage, "_check_schema", check)
+                with pytest.raises(OSError) as caught:
+                    revisions.Storage(source, schema_version=2)
+                assert caught.value is primary
+>               assert len(opened) == 1 and closes == opened
+E               assert (1 == 1 and [] == [<test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01490850>]
+E                +  where 1 = len([<test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01490850>])
+E                 
+E                 Right contains one more item: <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01490850>
+E                 
+E                 Full diff:
+E                 + []
+E                 - [
+E                 -     <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01490850>,
+E                 - ])
+
+tests/storage/test_res12_storage_transaction_owners.py:66: AssertionError
+___________ test_failed_storage_admission_closes_once[sqlite-pragma] ___________
+
+self = <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01491650>
+sql = 'PRAGMA foreign_keys=ON', args = ()
+
+    def execute(self, sql, *args):
+        if route == "pragma" and sql == "PRAGMA foreign_keys=ON":
+>           raise primary
+E           OSError: [Errno 28] injected admission
+
+tests/storage/test_res12_storage_transaction_owners.py:38: OSError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_failed_storage_admission_1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e01448a10>
+route = 'pragma', kind = 'sqlite'
+
+    @pytest.mark.parametrize("route", ["row-factory", "pragma", "schema"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_failed_storage_admission_closes_once(tmp_path, monkeypatch, route, kind):
+        source = tmp_path / "source.db"
+        with closing(revisions.Storage(source, schema_version=2)) as original:
+            original.db.execute("INSERT INTO workspace(id) VALUES ('original')")
+        original_bytes = source.read_bytes()
+        real_connect = revisions.sqlite3.connect
+        real_check = revisions.Storage._check_schema
+        primary = OSError(errno.ENOSPC, "injected admission")
+        secondary = (sqlite3.OperationalError("injected close") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected close"))
+        opened, closes = [], []
+    
+        class Admission(sqlite3.Connection):
+            @property
+            def row_factory(self):
+                return sqlite3.Connection.row_factory.__get__(self)
+    
+            @row_factory.setter
+            def row_factory(self, value):
+                if route == "row-factory":
+                    raise primary
+                sqlite3.Connection.row_factory.__set__(self, value)
+    
+            def execute(self, sql, *args):
+                if route == "pragma" and sql == "PRAGMA foreign_keys=ON":
+                    raise primary
+                return super().execute(sql, *args)
+    
+            def close(self):
+                closes.append(self)
+                super().close()
+                raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == source:
+                kwargs["factory"] = Admission
+                db = real_connect(database, *args, **kwargs)
+                opened.append(db)
+                return db
+            return real_connect(database, *args, **kwargs)
+    
+        def check(value):
+            if route == "schema" and isinstance(value.db, Admission):
+                raise primary
+            return real_check(value)
+    
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(revisions.sqlite3, "connect", connect)
+                patch.setattr(revisions.Storage, "_check_schema", check)
+                with pytest.raises(OSError) as caught:
+>                   revisions.Storage(source, schema_version=2)
+
+tests/storage/test_res12_storage_transaction_owners.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/storage/revisions.py:227: in __init__
+    self.db.close()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01491650>
+
+    def close(self):
+        closes.append(self)
+        super().close()
+>       raise secondary
+E       sqlite3.OperationalError: injected close
+
+tests/storage/test_res12_storage_transaction_owners.py:44: OperationalError
+___________ test_failed_storage_admission_closes_once[sqlite-schema] ___________
+
+value = <carr_library.storage.revisions.Storage object at 0x7f8e0146d190>
+
+    def check(value):
+        if route == "schema" and isinstance(value.db, Admission):
+>           raise primary
+E           OSError: [Errno 28] injected admission
+
+tests/storage/test_res12_storage_transaction_owners.py:56: OSError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_failed_storage_admission_2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0146dfd0>
+route = 'schema', kind = 'sqlite'
+
+    @pytest.mark.parametrize("route", ["row-factory", "pragma", "schema"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_failed_storage_admission_closes_once(tmp_path, monkeypatch, route, kind):
+        source = tmp_path / "source.db"
+        with closing(revisions.Storage(source, schema_version=2)) as original:
+            original.db.execute("INSERT INTO workspace(id) VALUES ('original')")
+        original_bytes = source.read_bytes()
+        real_connect = revisions.sqlite3.connect
+        real_check = revisions.Storage._check_schema
+        primary = OSError(errno.ENOSPC, "injected admission")
+        secondary = (sqlite3.OperationalError("injected close") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected close"))
+        opened, closes = [], []
+    
+        class Admission(sqlite3.Connection):
+            @property
+            def row_factory(self):
+                return sqlite3.Connection.row_factory.__get__(self)
+    
+            @row_factory.setter
+            def row_factory(self, value):
+                if route == "row-factory":
+                    raise primary
+                sqlite3.Connection.row_factory.__set__(self, value)
+    
+            def execute(self, sql, *args):
+                if route == "pragma" and sql == "PRAGMA foreign_keys=ON":
+                    raise primary
+                return super().execute(sql, *args)
+    
+            def close(self):
+                closes.append(self)
+                super().close()
+                raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == source:
+                kwargs["factory"] = Admission
+                db = real_connect(database, *args, **kwargs)
+                opened.append(db)
+                return db
+            return real_connect(database, *args, **kwargs)
+    
+        def check(value):
+            if route == "schema" and isinstance(value.db, Admission):
+                raise primary
+            return real_check(value)
+    
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(revisions.sqlite3, "connect", connect)
+                patch.setattr(revisions.Storage, "_check_schema", check)
+                with pytest.raises(OSError) as caught:
+>                   revisions.Storage(source, schema_version=2)
+
+tests/storage/test_res12_storage_transaction_owners.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/storage/revisions.py:227: in __init__
+    self.db.close()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01492450>
+
+    def close(self):
+        closes.append(self)
+        super().close()
+>       raise secondary
+E       sqlite3.OperationalError: injected close
+
+tests/storage/test_res12_storage_transaction_owners.py:44: OperationalError
+__________ test_failed_storage_admission_closes_once[io-row-factory] ___________
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_failed_storage_admission_3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0146d670>
+route = 'row-factory', kind = 'io'
+
+    @pytest.mark.parametrize("route", ["row-factory", "pragma", "schema"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_failed_storage_admission_closes_once(tmp_path, monkeypatch, route, kind):
+        source = tmp_path / "source.db"
+        with closing(revisions.Storage(source, schema_version=2)) as original:
+            original.db.execute("INSERT INTO workspace(id) VALUES ('original')")
+        original_bytes = source.read_bytes()
+        real_connect = revisions.sqlite3.connect
+        real_check = revisions.Storage._check_schema
+        primary = OSError(errno.ENOSPC, "injected admission")
+        secondary = (sqlite3.OperationalError("injected close") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected close"))
+        opened, closes = [], []
+    
+        class Admission(sqlite3.Connection):
+            @property
+            def row_factory(self):
+                return sqlite3.Connection.row_factory.__get__(self)
+    
+            @row_factory.setter
+            def row_factory(self, value):
+                if route == "row-factory":
+                    raise primary
+                sqlite3.Connection.row_factory.__set__(self, value)
+    
+            def execute(self, sql, *args):
+                if route == "pragma" and sql == "PRAGMA foreign_keys=ON":
+                    raise primary
+                return super().execute(sql, *args)
+    
+            def close(self):
+                closes.append(self)
+                super().close()
+                raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == source:
+                kwargs["factory"] = Admission
+                db = real_connect(database, *args, **kwargs)
+                opened.append(db)
+                return db
+            return real_connect(database, *args, **kwargs)
+    
+        def check(value):
+            if route == "schema" and isinstance(value.db, Admission):
+                raise primary
+            return real_check(value)
+    
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(revisions.sqlite3, "connect", connect)
+                patch.setattr(revisions.Storage, "_check_schema", check)
+                with pytest.raises(OSError) as caught:
+                    revisions.Storage(source, schema_version=2)
+                assert caught.value is primary
+>               assert len(opened) == 1 and closes == opened
+E               assert (1 == 1 and [] == [<test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01492850>]
+E                +  where 1 = len([<test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01492850>])
+E                 
+E                 Right contains one more item: <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01492850>
+E                 
+E                 Full diff:
+E                 + []
+E                 - [
+E                 -     <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01492850>,
+E                 - ])
+
+tests/storage/test_res12_storage_transaction_owners.py:66: AssertionError
+_____________ test_failed_storage_admission_closes_once[io-pragma] _____________
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_failed_storage_admission_4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0146d880>
+route = 'pragma', kind = 'io'
+
+    @pytest.mark.parametrize("route", ["row-factory", "pragma", "schema"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_failed_storage_admission_closes_once(tmp_path, monkeypatch, route, kind):
+        source = tmp_path / "source.db"
+        with closing(revisions.Storage(source, schema_version=2)) as original:
+            original.db.execute("INSERT INTO workspace(id) VALUES ('original')")
+        original_bytes = source.read_bytes()
+        real_connect = revisions.sqlite3.connect
+        real_check = revisions.Storage._check_schema
+        primary = OSError(errno.ENOSPC, "injected admission")
+        secondary = (sqlite3.OperationalError("injected close") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected close"))
+        opened, closes = [], []
+    
+        class Admission(sqlite3.Connection):
+            @property
+            def row_factory(self):
+                return sqlite3.Connection.row_factory.__get__(self)
+    
+            @row_factory.setter
+            def row_factory(self, value):
+                if route == "row-factory":
+                    raise primary
+                sqlite3.Connection.row_factory.__set__(self, value)
+    
+            def execute(self, sql, *args):
+                if route == "pragma" and sql == "PRAGMA foreign_keys=ON":
+                    raise primary
+                return super().execute(sql, *args)
+    
+            def close(self):
+                closes.append(self)
+                super().close()
+                raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == source:
+                kwargs["factory"] = Admission
+                db = real_connect(database, *args, **kwargs)
+                opened.append(db)
+                return db
+            return real_connect(database, *args, **kwargs)
+    
+        def check(value):
+            if route == "schema" and isinstance(value.db, Admission):
+                raise primary
+            return real_check(value)
+    
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(revisions.sqlite3, "connect", connect)
+                patch.setattr(revisions.Storage, "_check_schema", check)
+                with pytest.raises(OSError) as caught:
+                    revisions.Storage(source, schema_version=2)
+>               assert caught.value is primary
+E               AssertionError: assert OSError(5, 'injected close') is OSError(28, 'injected admission')
+E                +  where OSError(5, 'injected close') = <ExceptionInfo OSError(5, 'injected close') tblen=3>.value
+
+tests/storage/test_res12_storage_transaction_owners.py:65: AssertionError
+_____________ test_failed_storage_admission_closes_once[io-schema] _____________
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_failed_storage_admission_5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0146e690>
+route = 'schema', kind = 'io'
+
+    @pytest.mark.parametrize("route", ["row-factory", "pragma", "schema"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_failed_storage_admission_closes_once(tmp_path, monkeypatch, route, kind):
+        source = tmp_path / "source.db"
+        with closing(revisions.Storage(source, schema_version=2)) as original:
+            original.db.execute("INSERT INTO workspace(id) VALUES ('original')")
+        original_bytes = source.read_bytes()
+        real_connect = revisions.sqlite3.connect
+        real_check = revisions.Storage._check_schema
+        primary = OSError(errno.ENOSPC, "injected admission")
+        secondary = (sqlite3.OperationalError("injected close") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected close"))
+        opened, closes = [], []
+    
+        class Admission(sqlite3.Connection):
+            @property
+            def row_factory(self):
+                return sqlite3.Connection.row_factory.__get__(self)
+    
+            @row_factory.setter
+            def row_factory(self, value):
+                if route == "row-factory":
+                    raise primary
+                sqlite3.Connection.row_factory.__set__(self, value)
+    
+            def execute(self, sql, *args):
+                if route == "pragma" and sql == "PRAGMA foreign_keys=ON":
+                    raise primary
+                return super().execute(sql, *args)
+    
+            def close(self):
+                closes.append(self)
+                super().close()
+                raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == source:
+                kwargs["factory"] = Admission
+                db = real_connect(database, *args, **kwargs)
+                opened.append(db)
+                return db
+            return real_connect(database, *args, **kwargs)
+    
+        def check(value):
+            if route == "schema" and isinstance(value.db, Admission):
+                raise primary
+            return real_check(value)
+    
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(revisions.sqlite3, "connect", connect)
+                patch.setattr(revisions.Storage, "_check_schema", check)
+                with pytest.raises(OSError) as caught:
+                    revisions.Storage(source, schema_version=2)
+>               assert caught.value is primary
+E               AssertionError: assert OSError(5, 'injected close') is OSError(28, 'injected admission')
+E                +  where OSError(5, 'injected close') = <ExceptionInfo OSError(5, 'injected close') tblen=3>.value
+
+tests/storage/test_res12_storage_transaction_owners.py:65: AssertionError
+_____ test_transaction_preserves_failure_after_real_rollback[sqlite-body] ______
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_transaction_preserves_fai0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0146e5d0>
+route = 'body', kind = 'sqlite'
+
+    @pytest.mark.parametrize("route", ["body", "commit"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_transaction_preserves_failure_after_real_rollback(tmp_path, monkeypatch, route, kind):
+        path = tmp_path / "source.db"
+        real_connect = revisions.sqlite3.connect
+        primary = InterruptedError("injected Stop")
+        secondary = (sqlite3.OperationalError("injected rollback") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected rollback"))
+        armed = False
+        rollbacks = []
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                if armed and route == "commit":
+                    raise primary
+                return super().commit()
+    
+            def rollback(self):
+                super().rollback()
+                if armed:
+                    rollbacks.append("rollback")
+                    raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == path:
+                kwargs["factory"] = Fault
+            return real_connect(database, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(revisions.sqlite3, "connect", connect)
+            with closing(revisions.Storage(path, schema_version=2)) as source:
+                original = path.read_bytes()
+                armed = True
+                try:
+                    with pytest.raises(InterruptedError) as caught:
+                        with source.transaction():
+                            source.db.execute("INSERT INTO workspace(id) VALUES ('uncommitted')")
+                            if route == "body":
+>                               raise primary
+E                               InterruptedError: injected Stop
+
+tests/storage/test_res12_storage_transaction_owners.py:118: InterruptedError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_transaction_preserves_fai0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0146e5d0>
+route = 'body', kind = 'sqlite'
+
+    @pytest.mark.parametrize("route", ["body", "commit"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_transaction_preserves_failure_after_real_rollback(tmp_path, monkeypatch, route, kind):
+        path = tmp_path / "source.db"
+        real_connect = revisions.sqlite3.connect
+        primary = InterruptedError("injected Stop")
+        secondary = (sqlite3.OperationalError("injected rollback") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected rollback"))
+        armed = False
+        rollbacks = []
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                if armed and route == "commit":
+                    raise primary
+                return super().commit()
+    
+            def rollback(self):
+                super().rollback()
+                if armed:
+                    rollbacks.append("rollback")
+                    raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == path:
+                kwargs["factory"] = Fault
+            return real_connect(database, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(revisions.sqlite3, "connect", connect)
+            with closing(revisions.Storage(path, schema_version=2)) as source:
+                original = path.read_bytes()
+                armed = True
+                try:
+                    with pytest.raises(InterruptedError) as caught:
+>                       with source.transaction():
+                             ^^^^^^^^^^^^^^^^^^^^
+
+tests/storage/test_res12_storage_transaction_owners.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+src/carr_library/storage/revisions.py:247: in transaction
+    self.db.rollback()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_storage_transaction_owners.test_transaction_preserves_failure_after_real_rollback.<locals>.Fault object at 0x7f8e01493750>
+
+    def rollback(self):
+        super().rollback()
+        if armed:
+            rollbacks.append("rollback")
+>           raise secondary
+E           sqlite3.OperationalError: injected rollback
+
+tests/storage/test_res12_storage_transaction_owners.py:101: OperationalError
+____ test_transaction_preserves_failure_after_real_rollback[sqlite-commit] _____
+
+self = <test_res12_storage_transaction_owners.test_transaction_preserves_failure_after_real_rollback.<locals>.Fault object at 0x7f8e01493150>
+
+    def commit(self):
+        if armed and route == "commit":
+>           raise primary
+E           InterruptedError: injected Stop
+
+tests/storage/test_res12_storage_transaction_owners.py:94: InterruptedError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_transaction_preserves_fai1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0146f7d0>
+route = 'commit', kind = 'sqlite'
+
+    @pytest.mark.parametrize("route", ["body", "commit"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_transaction_preserves_failure_after_real_rollback(tmp_path, monkeypatch, route, kind):
+        path = tmp_path / "source.db"
+        real_connect = revisions.sqlite3.connect
+        primary = InterruptedError("injected Stop")
+        secondary = (sqlite3.OperationalError("injected rollback") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected rollback"))
+        armed = False
+        rollbacks = []
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                if armed and route == "commit":
+                    raise primary
+                return super().commit()
+    
+            def rollback(self):
+                super().rollback()
+                if armed:
+                    rollbacks.append("rollback")
+                    raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == path:
+                kwargs["factory"] = Fault
+            return real_connect(database, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(revisions.sqlite3, "connect", connect)
+            with closing(revisions.Storage(path, schema_version=2)) as source:
+                original = path.read_bytes()
+                armed = True
+                try:
+                    with pytest.raises(InterruptedError) as caught:
+>                       with source.transaction():
+                             ^^^^^^^^^^^^^^^^^^^^
+
+tests/storage/test_res12_storage_transaction_owners.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:247: in transaction
+    self.db.rollback()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_storage_transaction_owners.test_transaction_preserves_failure_after_real_rollback.<locals>.Fault object at 0x7f8e01493150>
+
+    def rollback(self):
+        super().rollback()
+        if armed:
+            rollbacks.append("rollback")
+>           raise secondary
+E           sqlite3.OperationalError: injected rollback
+
+tests/storage/test_res12_storage_transaction_owners.py:101: OperationalError
+_______ test_transaction_preserves_failure_after_real_rollback[io-body] ________
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_transaction_preserves_fai2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0146dfa0>
+route = 'body', kind = 'io'
+
+    @pytest.mark.parametrize("route", ["body", "commit"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_transaction_preserves_failure_after_real_rollback(tmp_path, monkeypatch, route, kind):
+        path = tmp_path / "source.db"
+        real_connect = revisions.sqlite3.connect
+        primary = InterruptedError("injected Stop")
+        secondary = (sqlite3.OperationalError("injected rollback") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected rollback"))
+        armed = False
+        rollbacks = []
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                if armed and route == "commit":
+                    raise primary
+                return super().commit()
+    
+            def rollback(self):
+                super().rollback()
+                if armed:
+                    rollbacks.append("rollback")
+                    raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == path:
+                kwargs["factory"] = Fault
+            return real_connect(database, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(revisions.sqlite3, "connect", connect)
+            with closing(revisions.Storage(path, schema_version=2)) as source:
+                original = path.read_bytes()
+                armed = True
+                try:
+                    with pytest.raises(InterruptedError) as caught:
+                        with source.transaction():
+                            source.db.execute("INSERT INTO workspace(id) VALUES ('uncommitted')")
+                            if route == "body":
+>                               raise primary
+E                               InterruptedError: injected Stop
+
+tests/storage/test_res12_storage_transaction_owners.py:118: InterruptedError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_transaction_preserves_fai2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0146dfa0>
+route = 'body', kind = 'io'
+
+    @pytest.mark.parametrize("route", ["body", "commit"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_transaction_preserves_failure_after_real_rollback(tmp_path, monkeypatch, route, kind):
+        path = tmp_path / "source.db"
+        real_connect = revisions.sqlite3.connect
+        primary = InterruptedError("injected Stop")
+        secondary = (sqlite3.OperationalError("injected rollback") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected rollback"))
+        armed = False
+        rollbacks = []
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                if armed and route == "commit":
+                    raise primary
+                return super().commit()
+    
+            def rollback(self):
+                super().rollback()
+                if armed:
+                    rollbacks.append("rollback")
+                    raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == path:
+                kwargs["factory"] = Fault
+            return real_connect(database, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(revisions.sqlite3, "connect", connect)
+            with closing(revisions.Storage(path, schema_version=2)) as source:
+                original = path.read_bytes()
+                armed = True
+                try:
+                    with pytest.raises(InterruptedError) as caught:
+>                       with source.transaction():
+                             ^^^^^^^^^^^^^^^^^^^^
+
+tests/storage/test_res12_storage_transaction_owners.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+src/carr_library/storage/revisions.py:247: in transaction
+    self.db.rollback()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_storage_transaction_owners.test_transaction_preserves_failure_after_real_rollback.<locals>.Fault object at 0x7f8e01492e50>
+
+    def rollback(self):
+        super().rollback()
+        if armed:
+            rollbacks.append("rollback")
+>           raise secondary
+E           OSError: [Errno 5] injected rollback
+
+tests/storage/test_res12_storage_transaction_owners.py:101: OSError
+______ test_transaction_preserves_failure_after_real_rollback[io-commit] _______
+
+self = <test_res12_storage_transaction_owners.test_transaction_preserves_failure_after_real_rollback.<locals>.Fault object at 0x7f8e01492a50>
+
+    def commit(self):
+        if armed and route == "commit":
+>           raise primary
+E           InterruptedError: injected Stop
+
+tests/storage/test_res12_storage_transaction_owners.py:94: InterruptedError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = PosixPath('/tmp/carr-ci-tgz06du0/pytest/test_transaction_preserves_fai3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8e0144aba0>
+route = 'commit', kind = 'io'
+
+    @pytest.mark.parametrize("route", ["body", "commit"])
+    @pytest.mark.parametrize("kind", ["sqlite", "io"])
+    def test_transaction_preserves_failure_after_real_rollback(tmp_path, monkeypatch, route, kind):
+        path = tmp_path / "source.db"
+        real_connect = revisions.sqlite3.connect
+        primary = InterruptedError("injected Stop")
+        secondary = (sqlite3.OperationalError("injected rollback") if kind == "sqlite"
+                     else OSError(errno.EIO, "injected rollback"))
+        armed = False
+        rollbacks = []
+    
+        class Fault(sqlite3.Connection):
+            def commit(self):
+                if armed and route == "commit":
+                    raise primary
+                return super().commit()
+    
+            def rollback(self):
+                super().rollback()
+                if armed:
+                    rollbacks.append("rollback")
+                    raise secondary
+    
+        def connect(database, *args, **kwargs):
+            if database == path:
+                kwargs["factory"] = Fault
+            return real_connect(database, *args, **kwargs)
+    
+        with monkeypatch.context() as patch:
+            patch.setattr(revisions.sqlite3, "connect", connect)
+            with closing(revisions.Storage(path, schema_version=2)) as source:
+                original = path.read_bytes()
+                armed = True
+                try:
+                    with pytest.raises(InterruptedError) as caught:
+>                       with source.transaction():
+                             ^^^^^^^^^^^^^^^^^^^^
+
+tests/storage/test_res12_storage_transaction_owners.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:247: in transaction
+    self.db.rollback()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_res12_storage_transaction_owners.test_transaction_preserves_failure_after_real_rollback.<locals>.Fault object at 0x7f8e01492a50>
+
+    def rollback(self):
+        super().rollback()
+        if armed:
+            rollbacks.append("rollback")
+>           raise secondary
+E           OSError: [Errno 5] injected rollback
+
+tests/storage/test_res12_storage_transaction_owners.py:101: OSError
+------------- generated xml file: /tmp/carr-ci-tgz06du0/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-row-factory]
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_nested_begin_does_not_rollback_outer_transaction
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-row-factory]
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-schema]
+0.00s call     tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-body]
+=========================== short test summary info ============================
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-row-factory] - assert (1 == 1 and [] == [<test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01490850>]
+ +  where 1 = len([<test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01490850>])
+  
+  Right contains one more item: <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01490850>
+  
+  Full diff:
+  + []
+  - [
+  -     <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01490850>,
+  - ])
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-pragma] - sqlite3.OperationalError: injected close
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[sqlite-schema] - sqlite3.OperationalError: injected close
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-row-factory] - assert (1 == 1 and [] == [<test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01492850>]
+ +  where 1 = len([<test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01492850>])
+  
+  Right contains one more item: <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01492850>
+  
+  Full diff:
+  + []
+  - [
+  -     <test_res12_storage_transaction_owners.test_failed_storage_admission_closes_once.<locals>.Admission object at 0x7f8e01492850>,
+  - ])
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-pragma] - AssertionError: assert OSError(5, 'injected close') is OSError(28, 'injected admission')
+ +  where OSError(5, 'injected close') = <ExceptionInfo OSError(5, 'injected close') tblen=3>.value
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_failed_storage_admission_closes_once[io-schema] - AssertionError: assert OSError(5, 'injected close') is OSError(28, 'injected admission')
+ +  where OSError(5, 'injected close') = <ExceptionInfo OSError(5, 'injected close') tblen=3>.value
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[sqlite-body] - sqlite3.OperationalError: injected rollback
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[sqlite-commit] - sqlite3.OperationalError: injected rollback
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-body] - OSError: [Errno 5] injected rollback
+FAILED tests/storage/test_res12_storage_transaction_owners.py::test_transaction_preserves_failure_after_real_rollback[io-commit] - OSError: [Errno 5] injected rollback
+========================= 10 failed, 2 passed in 0.17s =========================
+FAIL: tests/storage/test_res12_storage_transaction_owners.py: junit_passed=2, failed=10, skipped=0, pytest_exit=1, elapsed_seconds=0.45
+Required suites complete: 1; passed=0; failed=1

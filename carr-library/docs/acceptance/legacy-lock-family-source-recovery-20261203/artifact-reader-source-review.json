@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS",
+  "reviewer": "native_voice_verify",
+  "candidate": "c6bed612fc56e7668c180df8169916e698cc7b27",
+  "baseline": "8a3e9e1262556f92cffb7f9d9d337b827ee453c6",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "original_run": 47167548953,
+  "original_head": "cf7cabe2fad2d3e238fb83ec590a8a6c4ff449be",
+  "product": "f53bea7e118cc79288c6f9c834b24ef9b7ea19db",
+  "artifact_metadata_independently_read": [
+    {
+      "id": 15756129810,
+      "name": "legacy-lock-family-windows-2022-47167548953",
+      "bytes": 587292,
+      "sha256": "1c95534be7a4a292ecf46831f3eb90a5876f855e9e72ad2fad1e2a239f53fb0b",
+      "expired": false,
+      "run": 47167548953,
+      "head": "cf7cabe2fad2d3e238fb83ec590a8a6c4ff449be"
+    },
+    {
+      "id": 15755994834,
+      "name": "legacy-lock-family-ubuntu-24.04-47167548953",
+      "bytes": 587123,
+      "sha256": "c778eefd6597b08827af407b0e5cf6943d64ce492e6063a0c10f7335b5781d9b",
+      "expired": false,
+      "run": 47167548953,
+      "head": "cf7cabe2fad2d3e238fb83ec590a8a6c4ff449be"
+    }
+  ],
+  "checks": [
+    "Entire API-token and anonymous storage redirect transport compares byte-for-byte to the executed baseline.",
+    "All original archive member admission checks and finite64-member/4MiB-member/16MiB-expanded bounds are unchanged.",
+    "Exactly six named original text members per artifact, aggregate512KiB output; JSON escaping retained.",
+    "Original complete source-before/after bytes are compared; only their count, lengths and SHA256 are printed.",
+    "Exact executed source_snapshot returns deterministic source_commit/source_tree/file_count/bytes/files fields; write_json emits sorted UTF8/LF without timestamps. The3705-file reader schema matches.",
+    "Source snapshots are included in the same archive expansion bound and read only after the full archive expected length/SHA admission.",
+    "No extraction, imports of artifact code, native invocation, models or product tests."
+  ],
+  "original_failure": "PRESERVED",
+  "execution": "NOT_RUN_BY_REVIEWER",
+  "artifact_bytes": "NOT_DOWNLOADED_BY_REVIEWER",
+  "findings": []
+}

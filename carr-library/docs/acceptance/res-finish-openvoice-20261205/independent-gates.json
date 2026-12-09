@@ -1,0 +1,156 @@
+{
+  "status": "ACCEPT_SOURCE_GATE_INVENTORY_REVIEW",
+  "source_commit": "bc1fd254bd7ab86534e8ff5c6818d3334a71e86f",
+  "tree": "c84f400d248fb951507f10a35d16f1bae799f866",
+  "receiver": "944c8a5eba8c33f015d6dccff9feec823faa448e",
+  "prior_reviewed_openvoice": "29711731fa647cefdc52faab4d1ac8aa1c1f9f39",
+  "fresh_paths": [
+    ".github/workflows/carr-windows.yml",
+    ".github/workflows/resonance-owner-install.yml",
+    "carr-library/src/carr_library/audio/clip_consolidation.py",
+    "carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py"
+  ],
+  "exact_receiver_paths": [
+    ".github/workflows/carr-windows.yml",
+    "carr-library/src/carr_library/audio/clip_consolidation.py",
+    "carr-library/tests/audio/test_res04_consolidation_receipt_bounds.py"
+  ],
+  "all_prior_openvoice_paths_except_composed_owner_unchanged": true,
+  "owner_reverse_delta_exact": true,
+  "owner_sha256": "f00115c64bc8439801579b5b5b561434cebf5add8e798c099dd9dfd97dbe81b2",
+  "pins": {
+    "carr-library/scripts/installed_bulk_qualification.py": "e1e0093d375d39e26ef2bff47f443ee675582aa8",
+    "carr-library/tests/packaging/test_installed_bulk_qualification.py": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+    "carr-library/scripts/ci_check.py": "d7f3c2c2f7bd08b7d16d8c4196e532b95ab0e6fb",
+    "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+    "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+  },
+  "plan_bytes": 30621,
+  "plan_sha256": "eb90342ee3a2aea92d235eb60b18a086cfcac55cc07d61103943599f6a1d2c3e",
+  "bound_modules": 109,
+  "expected_python_files": 478,
+  "expected_cases": {
+    "A": 6532,
+    "B": 117
+  },
+  "expected_total": 6649,
+  "partition_occurrences": {
+    "A": 234,
+    "B": 6
+  },
+  "wheel_payload": 550,
+  "required_python": 478,
+  "owner_preflight": [
+    {
+      "line": 52,
+      "selectors": 1,
+      "installed": false,
+      "allow_loopback": false,
+      "jobs": 1,
+      "exit": 0
+    },
+    {
+      "line": 66,
+      "selectors": 58,
+      "installed": false,
+      "allow_loopback": false,
+      "jobs": 1,
+      "exit": 0
+    },
+    {
+      "line": 68,
+      "selectors": 3,
+      "installed": false,
+      "allow_loopback": true,
+      "jobs": 2,
+      "exit": 0
+    },
+    {
+      "line": 137,
+      "selectors": 35,
+      "installed": false,
+      "allow_loopback": false,
+      "jobs": 2,
+      "exit": 0
+    },
+    {
+      "line": 272,
+      "selectors": 84,
+      "installed": true,
+      "allow_loopback": false,
+      "jobs": 2,
+      "exit": 0
+    },
+    {
+      "line": 274,
+      "selectors": 3,
+      "installed": true,
+      "allow_loopback": true,
+      "jobs": 2,
+      "exit": 0
+    },
+    {
+      "line": 294,
+      "selectors": 16,
+      "installed": true,
+      "allow_loopback": false,
+      "jobs": 1,
+      "exit": 0
+    }
+  ],
+  "changed_carr_windows_preflight": [
+    {
+      "line": 378,
+      "selectors": 26,
+      "installed": false,
+      "allow_loopback": false,
+      "jobs": 3,
+      "exit": 0
+    },
+    {
+      "line": 1194,
+      "selectors": 2,
+      "installed": true,
+      "allow_loopback": false,
+      "jobs": 2,
+      "exit": 0
+    },
+    {
+      "line": 1501,
+      "selectors": 233,
+      "installed": false,
+      "allow_loopback": false,
+      "jobs": 3,
+      "exit": 0
+    }
+  ],
+  "finite_preflight": {
+    "source": {
+      "selectors": 105,
+      "installed": false,
+      "allow_loopback": false,
+      "jobs": 1,
+      "exit": 0
+    },
+    "installed": {
+      "selectors": 81,
+      "installed": true,
+      "allow_loopback": false,
+      "jobs": 1,
+      "exit": 0
+    },
+    "installed_media": {
+      "selectors": 19,
+      "installed": true,
+      "allow_loopback": false,
+      "jobs": 1,
+      "exit": 0
+    }
+  },
+  "tests_launched_by_review": false,
+  "new_bounds_cases_static": 33,
+  "existing_consolidation_cases_static": 24,
+  "dependencies": "New33: pytest, standard library and existing product imports. Existing24 requires prepared FFmpeg; current owner places both after verified audio bootstrap. No new dependency pin is required.",
+  "limits": "Recording-only preflight and source/inventory review; no product test, native Windows, model or installed-runtime execution claimed."
+}

@@ -1,0 +1,2178 @@
+{
+  "schema": "resonance.public-full-installed-timing/1",
+  "identity": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "source_commit": "65ec843fea6818857064a5a8d48ab76b8fa6b8c9",
+    "source_tree": "8df4647d593d0371a2eda129a722b483ada5fc15",
+    "branch": "resonance/full-qualification-20261203",
+    "run_id": 47312156486,
+    "run_number": 1186,
+    "workflow_id": 431790676,
+    "workflow_path": ".github/workflows/carr-windows.yml",
+    "workflow_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "workflow_sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6",
+    "jobs": {
+      "Windows x64 / native commands and draft recovery": 144969952585,
+      "Linux / portable shared state and process boundaries": 144969952973,
+      "Windows x64 / CPython 3.11 / integrated desktop": 144969953186
+    }
+  },
+  "original_log": {
+    "job_id": 144969953186,
+    "run_id": 47312156486,
+    "bytes": 5554588,
+    "sha256": "f401220b313b151878981b7b721e216cafbaefb497442dfcd9a1ca1c0f91cb9c",
+    "commit": "65ec843fea6818857064a5a8d48ab76b8fa6b8c9",
+    "status": "FAILURE",
+    "log_blob": "8029da940d841f64dc6a3db569e6b9d5ec9c871f",
+    "remote_readback": true
+  },
+  "source44_complete": {
+    "line": 32130,
+    "original": "2026-12-04T11:01:54.9014118Z Required suites complete: 271; passed=271; failed=0",
+    "time": "2026-12-04T11:01:54.9014118Z"
+  },
+  "step45_start": {
+    "line": 32131,
+    "original": "2026-12-04T11:01:54.9519055Z ##[group]Run $model = Join-Path $env:RUNNER_TEMP 'carr-model-ci/minilm'",
+    "time": "2026-12-04T11:01:54.9519055Z"
+  },
+  "step45_approved_model": {
+    "line": 32187,
+    "original": "2026-12-04T11:02:05.8011810Z PASS: exact approved local model",
+    "time": "2026-12-04T11:02:05.8011810Z"
+  },
+  "step46_start": {
+    "line": 32188,
+    "original": "2026-12-04T11:02:05.8694540Z ##[group]Run $ErrorActionPreference = 'Stop'",
+    "time": "2026-12-04T11:02:05.8694540Z"
+  },
+  "step47_start": {
+    "line": 7743,
+    "original": "2026-12-04T10:17:40.9225910Z ##[group]Run $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'",
+    "time": "2026-12-04T10:17:40.9225910Z"
+  },
+  "bundle_sealed_metadata": {
+    "line": 33235,
+    "original": "2026-12-04T11:04:25.7363974Z {\"manifest_sha256\": \"867d495f4d4d1d16bd9ce129b3c3c7dd956b6ad98dca3143503abb90b9f5f8be\", \"metadata_files\": 13, \"source_commit\": \"65ec843fea6818857064a5a8d48ab76b8fa6b8c9\", \"source_tree\": \"8df4647d593d0371a2eda129a722b483ada5fc15\", \"status\": \"SEALED_NOT_INSTALLED\", \"wheel_sha256\": \"9ab35c31bccd05080cb52d42850b5f1362c7242159fa20227b4be7d413a9204f\"}",
+    "time": "2026-12-04T11:04:25.7363974Z"
+  },
+  "installation_complete": {
+    "line": 33345,
+    "original": "2026-12-04T11:04:51.6732358Z Installation complete. Open ResearchLibrary.exe. Research data has not been changed.",
+    "time": "2026-12-04T11:04:51.6732358Z"
+  },
+  "seals": [
+    {
+      "name": "full-bundle-verified.json",
+      "status": "PASS",
+      "line": 34731,
+      "original": "2026-12-04T11:07:53.7689621Z {\"status\": \"PASS\", \"runtime_sbom\": \"VERIFIED\", \"python\": \"3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]\", \"manifest_unchanged\": true, \"sealed_files_verified\": true, \"model\": \"INCLUDED\", \"ocr\": \"INCLUDED\", \"private_native_runtime\": \"INCLUDED\", \"audio_runtime\": \"INCLUDED\", \"nvda\": \"NOT_RUN\"}",
+      "time": "2026-12-04T11:07:53.7689621Z"
+    },
+    {
+      "name": "full-bundle-after-test-dependencies-seal.txt",
+      "status": "PASS",
+      "line": 34745,
+      "original": "2026-12-04T11:07:58.4289857Z PASS: sealed bundle unchanged after test dependency installation",
+      "time": "2026-12-04T11:07:58.4289857Z"
+    },
+    {
+      "name": "full-bundle-after-embedded-fixtures-seal.txt",
+      "status": "PASS",
+      "line": 34759,
+      "original": "2026-12-04T11:08:04.2244163Z PASS: sealed bundle unchanged after five unmasked embedded fixtures",
+      "time": "2026-12-04T11:08:04.2244163Z"
+    },
+    {
+      "name": "full-bundle-after-local-translation-seal.txt",
+      "status": "PASS",
+      "line": 34952,
+      "original": "2026-12-04T11:10:24.2444212Z PASS: sealed bundle unchanged after installed loopback and setup contracts",
+      "time": "2026-12-04T11:10:24.2444212Z"
+    },
+    {
+      "name": "before-installed-bulk full seal",
+      "status": "PASS",
+      "line": 34987,
+      "original": "2026-12-04T11:13:33.4744806Z PASS: sealed bundle unchanged before installed bulk workflows",
+      "time": "2026-12-04T11:13:33.4744806Z"
+    },
+    {
+      "name": "after-native-inference-and-OCR-workflows full seal",
+      "status": "NOT_RUN",
+      "line": null,
+      "time": null,
+      "reason": "Placed after the interrupted bulk invocation; no actual result emitted."
+    }
+  ],
+  "bulk_source": {
+    "workflow_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "body_first_line": 1202,
+    "body_last_line": 1477,
+    "invocation_line": 1478,
+    "body": "          $runInstalledTests = @'\n          import ctypes, json, os, pathlib, sys\n          from ctypes import wintypes\n          import carr_library\n          from carr_library.native_runtime import activate_bundled_runtime\n          root = pathlib.Path(sys.argv[1]).resolve()\n          # Tests that invoke the actual CLI use only the selected bundle's engine\n          # and model directory. This environment change is confined to this child.\n          os.environ['PATH'] = str(root / 'ocr') + os.pathsep + os.environ.get('PATH', '')\n          os.environ['TESSDATA_PREFIX'] = str(root / 'ocr' / 'tessdata')\n          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / '.venv')\n          manifest = json.loads((root / 'bundle-manifest.json').read_text())\n          assert manifest['bundled_model'] and manifest['bundled_ocr'] and manifest['bundled_native_runtime']\n          runtime_handle = activate_bundled_runtime(bundle_root=root)\n          assert runtime_handle is not None\n          import carr_library.acquisition.service, carr_library.acquisition.transport\n          import carr_library.acquisition.providers, carr_library.ui.acquisition_dialog\n          for component in (carr_library.acquisition.service, carr_library.acquisition.transport,\n                            carr_library.acquisition.providers, carr_library.ui.acquisition_dialog):\n              assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv')\n          import carr_library.extract.ocr_runtime\n          assert pathlib.Path(carr_library.extract.ocr_runtime.__file__).resolve().is_relative_to(root / '.venv')\n          import importlib\n          streamed_modules = ('carr_library.ingest.worker', 'carr_library.audio.jobs',\n                              'carr_library.ui.job_control_state',\n                              'carr_library.ingest.streamed_text', 'carr_library.ingest.streamed_ingest',\n                              'carr_library.citations.streamed_text_attestation', 'carr_library.streamed_import_cli',\n                              'carr_library.pending_backup', 'carr_library.ui.import_center',\n                              'carr_library.reader.source_file', 'carr_library.ui.source_launch',\n                              'carr_library.reader.appearance', 'carr_library.ui.reader_appearance',\n                              'carr_library.reader.pacing', 'carr_library.ui.paced_reading',\n                              'carr_library.reader.book_source',\n                              'carr_library.assistant.translation_structure', 'carr_library.translation_cli',\n                              'carr_library.assistant.translation_local',\n                              'carr_library.audio.book_cli', 'carr_library.audio.measured_audio',\n                              'carr_library.audio.playlist', 'carr_library.ui.playback_queue',\n                              'carr_library.assistant.templates', 'carr_library.ui.assistant_templates',\n                              'carr_library.assistant.transcription', 'carr_library.assistant.transcription_model',\n                              'carr_library.ingest.source_profiles', 'carr_library.backup_capacity',\n                              'carr_library.ui.backup_capacity', 'carr_library.large_import_cli',\n                              'carr_library.ui.translation_sources',\n                              'carr_library.audio.book_audio', 'carr_library.audio.book_batch',\n                              'carr_library.audio.book_plan', 'carr_library.audio.book_store',\n                              'carr_library.audio.book_export', 'carr_library.ui.book_batch_dialog',\n                              'carr_library.conversion.calibre', 'carr_library.assistant.local_tools',\n                              'carr_library.assistant.scheduling', 'carr_library.assistant.schedule_model',\n                              'carr_library.reader.speech_normalization', 'carr_library.ui.speech_preparation',\n                              'carr_library.transcription_cli', 'carr_library.transcription_exports',\n                              'carr_library.transcription_diarization', 'carr_library.ui.transcription_diarization',\n                              'carr_library.audio.playback_devices', 'carr_library.audio.recording_monitor',\n                              'carr_library.legacy_transcription', 'carr_library.legacy_transcription_schema',\n                              'carr_library.legacy_transcription_values', 'carr_library.ui.legacy_transcription',\n                              'carr_library.audio.playback_processing', 'carr_library.ui.playback_controls',\n                              'carr_library.reader.live_speech', 'carr_library.reader.media_overlay',\n                              'carr_library.ui.live_reading', 'carr_library.ui.media_overlay_dialog',\n                              'carr_library.incremental_backup', 'carr_library.incremental_backup_cli',\n                              'carr_library.ui.incremental_backup_dialog', 'carr_library.sync.vault',\n                              'carr_library.sync.service',\n                              'bootstrap.vendor.cairn_extractors.hasher')\n          for name in streamed_modules:\n              component = importlib.import_module(name)\n              assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv'), name\n          print(json.dumps({'installed_package': True, 'source_commit': manifest['source_commit']}), flush=True)\n          import pytest\n          # Keep the shared workflow list intact while exercising the additive\n          # contents reader in this same installed-package/native-runtime process.\n          contents_suites = ['tests/reader/test_ebook_contents.py',\n                            'tests/test_installed_setup.py',\n                            'tests/ui/test_engine_settings.py',\n                            'tests/e2e/test_desktop_preferences.py',\n                            'tests/ui/test_res13_interface_language_dialog.py',\n                            'tests/audio/test_res03_receipt_provenance.py',\n                            'tests/audio/test_collection_import_modes.py',\n                            'tests/packaging/test_ocr_language_detector_inventory.py',\n                            'tests/test_transcription_receipt.py',\n                            'tests/test_transcription_service.py',\n                            'tests/test_res07_runtime_finalization.py',\n                            'tests/test_res07_timing_cancellation.py',\n                            'tests/test_transcription_subtitles.py',\n                            'tests/test_transcription_subtitle_safety.py',\n                            'tests/test_transcription_terminal_diagnostics.py',\n                            'tests/ui/test_transcription_dialog_language.py',\n                            'tests/ui/test_transcription_subtitle_editor.py',\n                            'tests/test_transcription_diarization.py',\n                            'tests/ui/test_transcription_diarization.py',\n                            'tests/packaging/test_nemo_diarization_package.py',\n                            'tests/audio/test_model_manifest.py',\n                            'tests/test_transcription_cli.py',\n                            'tests/test_transcription_exports.py',\n                            'tests/storage/test_transcription_backup.py',\n                            'tests/storage/test_legacy_transcription_recovery.py',\n                            'tests/ui/test_legacy_transcription_recovery.py',\n                            'tests/ui/test_transcription_dialog.py',\n                            'tests/e2e/test_epub_library.py', 'tests/e2e/test_epub_reading_desk.py',\n                            'tests/reader/test_narration.py', 'tests/ui/test_narration_editor.py',\n                            'tests/ui/test_save_all.py',\n                            'tests/ui/test_save_all_current_drafts.py',\n                            'tests/ui/test_shared_progress.py',\n                            'tests/ui/test_operation_progress.py',\n                            'tests/ui/test_res13_job_control_state.py',\n                            'tests/e2e/test_import_progress.py',\n                            'tests/ui/test_productivity.py', 'tests/storage/test_backup_reading_state.py',\n                            'tests/storage/test_backup_source_binding_review.py',\n                            'tests/extract/test_ocr_languages.py', 'tests/ui/test_ocr_language_dialog.py',\n                            'tests/extract/test_ocr_model_catalog.py', 'tests/extract/test_ocr_model_cli.py',\n                            'tests/extract/test_ocr_model_store.py', 'tests/extract/test_managed_ocr.py',\n                            'tests/extract/test_ocr_runtime.py::test_unreadable_directory_rejects_entire_inventory',\n                            'tests/extract/test_ocr_runtime.py::test_empty_directory_inventory_has_a_bound',\n                            'tests/extract/test_ocr_runtime.py::test_directory_inventory_checks_budget_between_entries',\n                            'tests/e2e/test_managed_ocr_import.py',\n                            'tests/ingest/test_import_metadata_shape.py',\n                            'tests/ui/test_ocr_selection.py', 'tests/ui/test_ocr_model_manager.py',\n                            'tests/acquisition/test_providers.py',\n                            'tests/acquisition/test_acquisition_security.py',\n                            'tests/acquisition/test_acquisition_workflow.py',\n                            'tests/acquisition/test_acquisition_cli.py',\n                            'tests/ui/test_native_acquisition.py',\n                            'tests/extract/test_ocr_packs.py',\n                            'tests/audio/test_audio_backup.py',\n                            'tests/audio/test_res12_chunk_rollback_owner.py',\n                            'tests/audio/test_res12_chunk_rollback_primary.py',\n                            'tests/audio/test_res12_manifest_close.py',\n                            'tests/storage/test_res12_backup_writer_close.py',\n                            'tests/audio/test_managed_projects.py',\n                            'tests/audio/test_canonical_project_import.py',\n                            'tests/ui/test_legacy_studio_import.py',\n                            'tests/audio/test_audio_signal_measurements.py',\n                            'tests/audio/test_extended_effects.py',\n                            'tests/audio/test_clips.py',\n                            'tests/ui/test_audio_clips.py',\n                            'tests/reader/test_live_speech.py',\n                            'tests/reader/test_res02_long_language_route.py',\n                            'tests/ui/test_live_reading.py',\n                            'tests/ui/test_media_overlay.py',\n                            'tests/reader/test_publication_state.py',\n                            'tests/reader/test_appearance.py',\n                            'tests/ui/test_reader_appearance.py',\n                            'tests/reader/test_pacing.py',\n                            'tests/reader/test_book_source.py',\n                            'tests/reader/test_speech_normalization.py',\n                            'tests/ui/test_speech_preparation.py',\n                            'tests/ui/test_speech_preparation_hooks.py',\n                            'tests/ui/test_paced_reading.py',\n                            'tests/ui/test_paced_reader_hooks.py',\n                            'tests/storage/test_incremental_backup.py',\n                            'tests/storage/test_incremental_backup_cli.py',\n                            'tests/ui/test_incremental_backup_dialog.py',\n                            'tests/sync/test_vault.py',\n                            'tests/sync/test_service_commit_boundaries.py',\n                            'tests/spelling/test_component.py',\n                            'tests/spelling/test_spellcheck.py',\n                            'tests/spelling/test_session.py',\n                            'tests/spelling/test_handlers.py',\n                            'tests/spelling/test_reader_hook.py',\n                            'tests/storage/test_live_reading_backup.py',\n                            'tests/storage/test_optional_backup_roots.py',\n                            'tests/audio/test_effect_editing.py',\n                            'tests/audio/test_master_effects.py',\n                            'tests/reader/test_media_overlay.py',\n                            'tests/audio/test_playback_processing.py',\n                            'tests/audio/test_playback_configuration.py',\n                            'tests/ui/test_playback_controls.py',\n                            'tests/reader/test_live_playback_controls.py',\n                            'tests/reader/test_recorded_playback_controls.py',\n                            'tests/audio/test_recording_controls.py',\n                            'tests/ui/test_recording_dialog.py::test_pause_request_is_not_acknowledged_until_actual_worker_notice',\n                            'tests/audio/test_recording_monitor.py',\n                            'tests/audio/test_playback_devices.py',\n                            'tests/ui/test_reader_playback_controls.py',\n                            'tests/audio/test_media_conversion.py',\n                            'tests/storage/test_media_conversion_backup.py',\n                            'tests/ui/test_media_conversion.py',\n                            'tests/audio/test_clip_input_ownership.py',\n                            'tests/audio/test_clip_consolidation.py',\n                            'tests/ui/test_audio_effect_editing.py',\n                            'tests/storage/test_backup_unified_audio.py',\n                            'tests/storage/test_backup_content_revalidation.py',\n                            'tests/citations/test_csl.py',\n                            'tests/citations/test_custom_csl.py',\n                            'tests/citations/test_documents.py',\n                            'tests/citations/test_bibliography_workbench.py',\n                            'tests/research/test_academic_editions.py',\n                            'tests/storage/test_academic_edition_backup.py',\n                            'tests/storage/test_res11_bibliographic_edition_compat.py',\n                            'tests/ui/test_res11_academic_edition.py',\n                            'tests/citations/test_custom_workbench.py',\n                            'tests/citations/test_csl_contexts.py',\n                            'tests/ui/test_citation_styles_jobs.py',\n                            'tests/reader/test_export_no_clobber.py',\n                            'tests/reader/test_export_change_time.py',\n                            'tests/reader/test_export_publication_boundary.py',\n                            'tests/reader/test_export_reconciliation.py',\n                            'tests/storage/test_pending_backup.py',\n                            'tests/storage/test_complete_pending_backup.py',\n                            'tests/storage/test_canonical_common_backup.py',\n                            'tests/storage/test_backup_pending_integration.py',\n                            'tests/storage/test_pending_backup_ocr.py',\n                            'tests/assistant/test_local_llm.py',\n                            'tests/assistant/test_execution_deadline.py',\n                            'tests/assistant/test_translation.py',\n                            'tests/assistant/test_translation_structure.py',\n                            'tests/ui/test_translation_structure.py',\n                            'tests/test_translation_cli.py',\n                            'tests/storage/test_translation_structure_backup.py',\n                            'tests/test_open_existing_library.py',\n                            'tests/assistant/test_workflow_templates.py',\n                            'tests/assistant/test_workflow_template_handlers.py',\n                            'tests/assistant/test_transcription_tool.py',\n                            'tests/audio/test_book_cli.py',\n                            'tests/audio/test_managed_playback_queue.py',\n                            'tests/storage/test_legacy_playlist_backup.py',\n                            'tests/audio/test_legacy_playlist.py',\n                            'tests/ui/test_legacy_playlist_controls.py',\n                            'tests/storage/test_legacy_playlist_acceptance.py',\n                            'tests/ui/test_managed_playback_queue.py',\n                            'tests/ui/test_measured_book_dialog.py',\n                            'tests/ingest/test_large_source_profiles.py',\n                            'tests/storage/test_large_source_backup.py',\n                            'tests/e2e/test_large_import_cli.py',\n                            'tests/e2e/test_large_source_fixture.py',\n                            'tests/ui/test_large_source_import.py',\n                            'tests/ui/test_backup_capacity.py',\n                            'tests/audio/test_measured_book_audio.py',\n                            'tests/audio/test_publication_cleanup.py',\n                            'tests/audio/test_book_duration_cli.py',\n                            'tests/audio/test_book_plans.py',\n                            'tests/storage/test_book_audio_backup.py',\n                            'tests/ui/test_book_batch_dialog.py',\n                            'tests/conversion/test_calibre_selection.py',\n                            'tests/conversion/test_calibre_process_ownership.py',\n                            'tests/assistant/test_typed_local_tools.py',\n                            'tests/assistant/test_scheduling.py',\n                            'tests/assistant/test_scheduling_cli.py',\n                            'tests/assistant/test_scheduling_handlers.py',\n                            'tests/storage/test_scoped_locator_capacity.py',\n                            'tests/packaging/test_library_corpus_benchmark.py',\n                            'tests/audio/test_book_batch.py',\n                            'tests/e2e/test_google_translation_gateway.py',\n                            'tests/ui/test_translation_dialog.py',\n                            'tests/ui/test_api_connections_locale.py',\n                            'tests/test_delivery_contract.py',\n                            'tests/ui/test_export_destination_approval.py',\n                            'tests/citations/test_regeneration.py',\n                            'tests/conversion/test_conversion.py',\n                            'tests/conversion/test_selected_adapters.py',\n                            'tests/conversion/test_office_selection.py',\n                            'tests/audio/test_publication_fsync.py',\n                            'tests/audio/test_res12_chunk_rollback_owner.py',\n                            'tests/audio/test_res12_chunk_rollback_primary.py',\n                            'tests/conversion/test_selected_adapters_native.py::test_real_existing_ocr_bridge_reads_every_selected_image_frame',\n                            'tests/conversion/test_selected_adapters_native.py::test_cancel_settles_existing_ocr_family_before_removing_its_private_files',\n                            'tests/storage/test_legacy_ui_preferences.py',\n                            'tests/ingest/test_worker_publication_boundary.py',\n                            'tests/conversion/test_conversion_ui.py',\n                            'tests/search/test_semantic_cache.py',\n                            'tests/search/test_semantic_cache_boundary.py']\n          status = pytest.main([*sys.argv[2:], *contents_suites])\n          if status:\n              raise SystemExit(status)\n          for name in streamed_modules:\n              component = importlib.import_module(name)\n              assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv'), name\n          kernel = ctypes.WinDLL('kernel32', use_last_error=True)\n          kernel.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]\n          kernel.GetModuleHandleW.restype = wintypes.HMODULE\n          kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]\n          kernel.GetModuleFileNameW.restype = wintypes.DWORD\n          for name in ('msvcp140.dll', 'msvcp140_1.dll'):\n              module = kernel.GetModuleHandleW(name)\n              assert module, name + ' was not loaded by the native workflow'\n              actual = ctypes.create_unicode_buffer(32768)\n              length = kernel.GetModuleFileNameW(module, actual, len(actual))\n              assert 0 < length < len(actual)\n              assert pathlib.Path(actual.value).samefile(root / 'native-runtime' / 'bin' / name), name + ' loaded outside the private bundle'\n          print(json.dumps({'status': 'PASS', 'private_native_dll_paths': 'PASS'}), flush=True)\n          '@",
+    "invocation": "          $runInstalledTests | & $python -I -B - $bundle -o addopts= -o pythonpath= -o xfail_strict=true --import-mode=importlib --junitxml=ci-results/full-bundle-workflows.xml tests/e2e/test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source tests/e2e/test_semantic_runtime.py tests/e2e/test_import_worker.py tests/e2e/test_import_batches_ocr.py tests/e2e/test_notebook_research_workflow.py tests/e2e/test_epub_import.py tests/e2e/test_extended_document_workflows.py tests/reader/test_ebook_reader.py tests/e2e/test_catalog_insights_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_academic_workflow.py tests/e2e/test_academic_document_export.py tests/e2e/test_result_presentation.py tests/e2e/test_advanced_research_search.py tests/search/test_advanced_search.py tests/search/test_source_pagination.py tests/search/test_federated_pagination.py tests/e2e/test_search_pages_cli.py tests/ui/test_search_paging.py tests/ingest/test_scan_pagination.py tests/e2e/test_import_scan_pages.py tests/storage/test_scan_pages_backup.py tests/ui/test_import_scan_pages.py tests/ingest/test_streamed_text.py tests/ingest/test_streamed_ingest.py tests/citations/test_streamed_text_attestation.py tests/reader/test_streamed_source_view.py tests/ui/test_source_launch.py tests/ui/test_source_open_handler.py tests/e2e/test_streamed_source_import.py tests/storage/test_streamed_source_backup.py tests/e2e/test_streamed_import_cli.py tests/ui/test_streamed_import.py tests/ui/test_academic_actions.py tests/ui/test_academic_library_dialog.py tests/ui/test_catalog_tools_dialog.py tests/ui/test_reading_desk_actions.py tests/ui/test_import_center.py tests/ui/test_academic_export_handler.py tests/ui/probe_catalog_insights_actions.py tests/e2e/test_import_worker_publication.py 2>&1 | Tee-Object 'ci-results/full-bundle-workflows.txt'",
+    "following": "          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & $python -I -B -c \"import json,xml.etree.ElementTree as E; cases=list(E.parse('ci-results/full-bundle-workflows.xml').iter('testcase')); failed=sum(any(c.find(t) is not None for t in ('failure','error')) for c in cases); skipped=sum(c.find('skipped') is not None for c in cases); passed=len(cases)-failed-skipped; required={'test_rollback_preserves_replaced_component[.wav]','test_rollback_preserves_replaced_component[.mid]','test_rollback_preserves_replaced_cache_directory','test_rollback_preserves_foreign_hardlink','test_rollback_preserves_foreign_output_after_write_conflict','test_precommit_rollback_continues_and_preserves_enospc','test_accounting_error_does_not_replace_receipt_failure[False]','test_accounting_error_does_not_replace_receipt_failure[True]','test_stop_remains_primary_after_rollback_error','test_stopped_child_without_candidate_recovers_hot_journal_before_reading[cancel]','test_stopped_child_without_candidate_recovers_hot_journal_before_reading[crash]','test_stopped_child_without_candidate_recovers_hot_journal_before_reading[timeout]','test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime','test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job','test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime','test_post_move_directory_sync_failure_requires_successful_verified_retry','test_guided_native_help_and_cli_explain_the_exact_runtime_contract','test_actual_owned_copies_cursor_controls_restart_and_inert_review','test_complete_backup_different_root_rebackup_and_inert_copies','test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement','test_destroyed_native_window_cannot_receive_save_all_failure_focus','test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm]','test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt','test_restored_measured_archive_verifies_without_engine_or_old_paths','test_isolated_review_publish_verify_and_offline_batch_reexport','test_large_v6_real_restore_resume_keeps_exact_owned_source[prepared]','test_large_v6_real_restore_resume_keeps_exact_owned_source[partial]','test_large_v6_real_restore_resume_keeps_exact_owned_source[complete]','test_current_pdf_parsers_use_independent_held_cursors_and_original_hash','test_loaded_workflow_requires_fresh_preview_and_separate_actual_run','test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]','test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]','test_late_queued_save_cannot_cross_changed_or_closed_owner[root]','test_late_queued_save_cannot_cross_changed_or_closed_owner[close]','test_actual_render_resume_independent_export_and_recorded_status','test_restored_completed_books_export_without_any_live_engine_or_ffmpeg','test_source_revoked_after_engine_work_blocks_final_publication','test_scoped_locator_validation_does_not_scan_unrelated_books','test_fixture_creates_distinct_retained_books_and_exact_source_segments','test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views','test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits','test_shared_operation_cancel_stops_the_real_retained_source_capture','test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text','test_exact_markdown_boundaries_and_literal_code_survive_real_job_export','test_accepted_structured_chunks_resume_without_repeating_remote_calls','test_library_batch_preserves_selected_order_and_revalidates_original_authority','test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections','test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources','test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer','test_isolated_installed_translation_origin_matches_exact_source','test_complete_structured_backup_restores_exact_sources_and_offline_exports_only','test_rehashed_structured_history_must_match_the_copied_database[metadata]','test_rehashed_structured_history_must_match_the_copied_database[workspace]','test_existing_reader_never_constructs_storage_or_takes_writer','test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal','test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted','test_exact_saved_outputs_export_offline_as_independent_files','test_post_move_sync_failure_is_explicit_and_retains_published_directory','test_stop_after_commit_does_not_relabel_completed_export','test_top_level_route_and_isolated_installed_origin','test_explicit_profile_and_selected_scope_apply_and_undo_current_history','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[crlf-native]','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[lf-native]','test_forged_shared_replacements_are_bounded_before_reconstruction','test_actual_pause_closes_capture_then_resume_retains_exact_segment_frames','test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input','test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture','test_pause_request_is_not_acknowledged_until_actual_worker_notice','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[revoked-source]','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[invalid-derivative]','test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime','test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion','test_actual_prepare_commit_survives_a_following_definition_read_failure','test_explicit_capture_and_selected_import_use_current_worker_boundary','test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor','test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor','test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech','test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners','test_recorded_reader_maps_observed_frames_to_original_intervals_and_saves_original_time','test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm','test_live_play_and_seek_use_controlled_pcm_and_original_coordinates','test_recorded_controls_stay_pinned_through_deferred_native_action_and_close','test_full_library_backup_restores_exact_preferences_without_active_lock','test_other_window_save_is_rejected_without_changing_current_view','test_unicode_crlf_selection_is_exact_and_original_bytes_never_change','test_slow_gui_never_skips_groups_or_catches_up_without_display_time','test_native_owner_destruction_stops_timer_before_late_callbacks','test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking','test_actual_process_death_preserves_older_snapshot_and_commit_boundary[head-73]','test_prepared_pending_source_restores_without_external_original','test_current_completed_translation_remains_passive_and_exports_after_incremental_restore','test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot','test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions','test_ui_actions_use_real_canonical_repository_and_never_switch_library','test_restore_flush_failure_keeps_exact_destination_and_recovery_code','test_history_read_rejects_foreign_folder_without_adding_vault_files','test_capture_cancelled_before_open','test_native_export_handler_retains_text_return_and_cleanup_notice','test_reading_export_honours_cancellation_during_final_staging','test_import_report_preserves_success_and_cleanup_notice','test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows]','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic]','test_actual_large_original_view_streams_retries_preserves_edits_and_rechecks_authority','test_actual_byte_validation_stays_on_worker_and_readers_survive_gui_handoff','test_actual_worker_waits_and_native_action_runs_only_on_driving_thread','test_source_worker_never_reads_native_selection_controls_or_opens_the_viewer','test_expired_event_is_refused_before_worker_poll_observes_timeout[exact-deadline]','test_actual_video_extraction_uses_explicit_selected_audio_stream','test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost','test_modal_close_waits_for_settled_operation_and_discards_late_callbacks','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[epub]','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[daisy]','test_complete_backup_restores_external_publication_positions_without_reopening_audio','test_close_waits_for_actual_worker_and_disposes_late_prepared_result','test_revoked_frame_guard_still_releases_actual_reader_and_finishes_close','test_snapshot_rechecks_earlier_component_after_last_hash','test_real_over_64_mib_source_has_bounded_python_memory_and_exact_identity','test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments','test_same_timestamp_change_outside_quote_invalidates_an_already_warm_action','test_actual_over_64_mib_source_imports_without_the_legacy_byte_api','test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted','test_actual_large_prepared_request_restore_resume_rebackup_and_verified_quote','test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive','test_cli_import_and_reopened_resume_keep_profile_and_original','test_native_handler_captures_profile_and_waits_for_real_worker_completion','test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor','test_verified_pcm_stays_owned_through_delayed_media_handoff','test_live_reading_checkpoint_roundtrips_source_page_and_exact_text_cursor','test_real_master_delay_crosses_chapters_once_and_partitions_are_byte_exact','test_completed_master_survives_full_library_backup_and_exported_publication','test_positive_available_budget_still_completes_a_real_operation[1e+300]', 'test_empty_directory_inventory_has_a_bound', 'test_exact_deadline_before_dispatch_expires_inclusively', 'test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication', 'test_valid_unicode_metadata_is_stored_by_real_import[tuple]', 'test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes', 'test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion', 'test_cancel_settles_existing_ocr_family_before_removing_its_private_files', 'test_completed_step_is_retained_and_resumed_without_duplicate_mutation', 'test_actual_multilingual_ranker_and_complete_token_coverage', 'test_actual_semantic_snapshot_survives_concurrent_membership_revocation', 'test_isolated_cli_reopens_and_reaches_every_retained_source_segment', 'test_real_601_edition_catalog_all_results_reachable_and_exact', 'test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation', 'test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page', 'test_actual_5003_files_form_finite_saved_successors_after_reopen', 'test_tampered_managed_model_blocks_reviewed_resume_without_publication', 'test_positive_available_budget_still_completes_a_real_operation[1.0]', 'test_cli_pages_all_twenty_five_explicitly_selected_libraries', 'test_unreadable_directory_rejects_entire_inventory', 'test_reviewed_import_rejects_changed_approval_without_publishing', 'test_positive_available_budget_still_completes_a_real_operation[1]', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[unicode-png]', 'test_academic_reference_roundtrip_preserves_source_evidence', 'test_academic_import_is_atomic_and_exports_preserve_metadata', 'test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker', 'test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation', 'test_valid_unicode_metadata_is_stored_by_real_import[list]', 'test_actual_application_semantic_scope_and_original_quotes', 'test_notebook_search_fresh_navigation_and_backup_restore', 'test_directory_inventory_checks_budget_between_entries', 'test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[two-frame-tiff]'} | {'test_long_ascii_source_search_copy_and_context_use_exact_tail['+mode+'-'+retrieval+']' for mode in ('short','thematic') for retrieval in ('thematic','semantic')} | {'test_application_exports_the_selected_topic_with_readable_title['+format+']' for format in ('docx','html')}; required |= {'test_modal_parent_does_not_latch_intrinsically_enabled_controls['+outcome+'-'+str(mask)+']' for outcome in ('success','failure','submit_error') for mask in (0,1,4,5)}; job_cases=[c for c in cases if c.get('classname','').split('.')[-1]=='test_res13_job_control_state']; assert len(job_cases)==271; assert required<={c.get('name') for c in cases} and failed==skipped==0; print(json.dumps(dict(status='PASS',passed=passed,failed=failed,skipped=skipped,semantic_inference='PASS',scanned_source_workflow='PASS',import_batch_review='PASS',academic_workflow='PASS',notebook_research='PASS',large_source_presentation='PASS',streamed_original_import='PASS',streamed_cross_root_recovery='PASS',academic_documents='PASS',nvda='NOT_RUN')))\" | Tee-Object 'ci-results/full-bundle-workflows.json'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n          & (Join-Path $bundle 'runtime/python.exe') -I -B -c \"import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after native inference and OCR workflows')\" $bundle"
+  },
+  "bulk_session_start": {
+    "line": 34989,
+    "original": "2026-12-04T11:13:43.1289182Z ============================= test session starts =============================",
+    "time": "2026-12-04T11:13:43.1289182Z"
+  },
+  "bulk_collection": {
+    "line": 34993,
+    "original": "2026-12-04T11:13:43.1291508Z collected 6610 items",
+    "time": "2026-12-04T11:13:43.1291508Z"
+  },
+  "bulk_installed_identity": {
+    "line": 34988,
+    "original": "2026-12-04T11:13:34.3024920Z {\"installed_package\": true, \"source_commit\": \"65ec843fea6818857064a5a8d48ab76b8fa6b8c9\"}",
+    "time": "2026-12-04T11:13:34.3024920Z"
+  },
+  "outer_timeout": {
+    "line": 35307,
+    "original": "2026-12-04T12:03:32.1492624Z ##[error]The action 'Build, install and exercise the complete bundle with runtime egress blocked' has timed out after 60 minutes.",
+    "time": "2026-12-04T12:03:32.1492624Z"
+  },
+  "largest_observed_module_output_intervals": [
+    {
+      "time": "2026-12-04T12:02:04.3681561Z",
+      "module": "tests\\audio\\test_book_batch.py",
+      "output": "...........                               [ 93%]",
+      "line": 35290,
+      "seconds_since_previous_module_output": 151.289,
+      "previous_module": "tests\\packaging\\test_library_corpus_benchmark.py"
+    },
+    {
+      "time": "2026-12-04T11:25:48.1669139Z",
+      "module": "tests\\e2e\\test_import_worker_publication.py",
+      "output": "............................ [ 12%]",
+      "line": 35044,
+      "seconds_since_previous_module_output": 130.184,
+      "previous_module": "tests\\ui\\probe_catalog_insights_actions.py"
+    },
+    {
+      "time": "2026-12-04T11:42:05.5623413Z",
+      "module": "tests\\audio\\test_media_conversion.py",
+      "output": "................................... [ 71%]",
+      "line": 35205,
+      "seconds_since_previous_module_output": 101.448,
+      "previous_module": "tests\\ui\\test_reader_playback_controls.py"
+    },
+    {
+      "time": "2026-12-04T11:56:25.6660016Z",
+      "module": "tests\\audio\\test_measured_book_audio.py",
+      "output": "...............                  [ 90%]",
+      "line": 35275,
+      "seconds_since_previous_module_output": 96.824,
+      "previous_module": "tests\\ui\\test_backup_capacity.py"
+    },
+    {
+      "time": "2026-12-04T11:43:38.1942042Z",
+      "module": "tests\\storage\\test_media_conversion_backup.py",
+      "output": "....................       [ 72%]",
+      "line": 35207,
+      "seconds_since_previous_module_output": 92.632,
+      "previous_module": "tests\\audio\\test_media_conversion.py"
+    },
+    {
+      "time": "2026-12-04T11:57:56.0299810Z",
+      "module": "tests\\audio\\test_publication_cleanup.py",
+      "output": "..............                   [ 90%]",
+      "line": 35276,
+      "seconds_since_previous_module_output": 90.363,
+      "previous_module": "tests\\audio\\test_measured_book_audio.py"
+    },
+    {
+      "time": "2026-12-04T11:47:15.6631763Z",
+      "module": "tests\\citations\\test_bibliography_workbench.py",
+      "output": "......................... [ 77%]",
+      "line": 35220,
+      "seconds_since_previous_module_output": 84.869,
+      "previous_module": "tests\\citations\\test_documents.py"
+    },
+    {
+      "time": "2026-12-04T11:32:49.5362762Z",
+      "module": "tests\\e2e\\test_managed_ocr_import.py",
+      "output": ".......                             [ 41%]",
+      "line": 35120,
+      "seconds_since_previous_module_output": 77.741,
+      "previous_module": "tests\\extract\\test_ocr_runtime.py"
+    },
+    {
+      "time": "2026-12-04T11:15:08.4209958Z",
+      "module": "tests\\e2e\\test_import_worker.py",
+      "output": "...........                              [  0%]",
+      "line": 34997,
+      "seconds_since_previous_module_output": 74.075,
+      "previous_module": "tests\\e2e\\test_semantic_runtime.py"
+    },
+    {
+      "time": "2026-12-04T11:36:10.8672307Z",
+      "module": "tests\\storage\\test_incremental_backup.py",
+      "output": "............................... [ 63%]",
+      "line": 35173,
+      "seconds_since_previous_module_output": 61.212,
+      "previous_module": "tests\\ui\\test_paced_reader_hooks.py"
+    },
+    {
+      "time": "2026-12-04T11:48:11.1981614Z",
+      "module": "tests\\research\\test_academic_editions.py",
+      "output": "..............                  [ 77%]",
+      "line": 35222,
+      "seconds_since_previous_module_output": 55.535,
+      "previous_module": "tests\\citations\\test_bibliography_workbench.py"
+    },
+    {
+      "time": "2026-12-04T11:21:52.3146611Z",
+      "module": "tests\\e2e\\test_streamed_source_import.py",
+      "output": ".....                           [  7%]",
+      "line": 35028,
+      "seconds_since_previous_module_output": 51.671,
+      "previous_module": "tests\\ui\\test_source_open_handler.py"
+    },
+    {
+      "time": "2026-12-04T11:22:40.3422403Z",
+      "module": "tests\\storage\\test_streamed_source_backup.py",
+      "output": ".........                   [  7%]",
+      "line": 35029,
+      "seconds_since_previous_module_output": 48.028,
+      "previous_module": "tests\\e2e\\test_streamed_source_import.py"
+    },
+    {
+      "time": "2026-12-04T11:44:30.8057709Z",
+      "module": "tests\\audio\\test_clip_consolidation.py",
+      "output": "........................          [ 73%]",
+      "line": 35210,
+      "seconds_since_previous_module_output": 46.769,
+      "previous_module": "tests\\audio\\test_clip_input_ownership.py"
+    },
+    {
+      "time": "2026-12-04T11:26:28.9247090Z",
+      "module": "tests\\reader\\test_ebook_contents.py",
+      "output": ".......................              [ 12%]",
+      "line": 35046,
+      "seconds_since_previous_module_output": 40.758,
+      "previous_module": "tests\\e2e\\test_import_worker_publication.py"
+    },
+    {
+      "time": "2026-12-04T11:20:08.5502713Z",
+      "module": "tests\\e2e\\test_import_scan_pages.py",
+      "output": "...........                          [  5%]",
+      "line": 35018,
+      "seconds_since_previous_module_output": 40.302,
+      "previous_module": "tests\\ingest\\test_scan_pagination.py"
+    },
+    {
+      "time": "2026-12-04T11:52:15.7942971Z",
+      "module": "tests\\assistant\\test_transcription_tool.py",
+      "output": "............................. [ 86%]",
+      "line": 35257,
+      "seconds_since_previous_module_output": 39.112,
+      "previous_module": "tests\\assistant\\test_workflow_template_handlers.py"
+    },
+    {
+      "time": "2026-12-04T11:29:45.8830637Z",
+      "module": "tests\\storage\\test_legacy_transcription_recovery.py",
+      "output": ".................... [ 27%]",
+      "line": 35083,
+      "seconds_since_previous_module_output": 38.752,
+      "previous_module": "tests\\storage\\test_transcription_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:36:48.4846610Z",
+      "module": "tests\\storage\\test_incremental_backup_cli.py",
+      "output": "....                        [ 64%]",
+      "line": 35175,
+      "seconds_since_previous_module_output": 37.617,
+      "previous_module": "tests\\storage\\test_incremental_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:38:51.9823642Z",
+      "module": "tests\\reader\\test_media_overlay.py",
+      "output": ".........................             [ 68%]",
+      "line": 35192,
+      "seconds_since_previous_module_output": 37.03,
+      "previous_module": "tests\\audio\\test_master_effects.py"
+    }
+  ],
+  "complete_module_output_timeline": [
+    {
+      "time": "2026-12-04T11:13:47.9677085Z",
+      "module": "tests\\e2e\\test_research_search_cli.py",
+      "output": "......                             [  0%]",
+      "line": 34995
+    },
+    {
+      "time": "2026-12-04T11:13:54.3458353Z",
+      "module": "tests\\e2e\\test_semantic_runtime.py",
+      "output": "..........                            [  0%]",
+      "line": 34996,
+      "seconds_since_previous_module_output": 6.378,
+      "previous_module": "tests\\e2e\\test_research_search_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:15:08.4209958Z",
+      "module": "tests\\e2e\\test_import_worker.py",
+      "output": "...........                              [  0%]",
+      "line": 34997,
+      "seconds_since_previous_module_output": 74.075,
+      "previous_module": "tests\\e2e\\test_semantic_runtime.py"
+    },
+    {
+      "time": "2026-12-04T11:15:17.0302904Z",
+      "module": "tests\\e2e\\test_import_batches_ocr.py",
+      "output": ".                                   [  0%]",
+      "line": 34998,
+      "seconds_since_previous_module_output": 8.61,
+      "previous_module": "tests\\e2e\\test_import_worker.py"
+    },
+    {
+      "time": "2026-12-04T11:15:45.8163225Z",
+      "module": "tests\\e2e\\test_notebook_research_workflow.py",
+      "output": "...........                 [  0%]",
+      "line": 34999,
+      "seconds_since_previous_module_output": 28.786,
+      "previous_module": "tests\\e2e\\test_import_batches_ocr.py"
+    },
+    {
+      "time": "2026-12-04T11:16:04.9006243Z",
+      "module": "tests\\e2e\\test_epub_import.py",
+      "output": ".............                              [  0%]",
+      "line": 35000,
+      "seconds_since_previous_module_output": 19.084,
+      "previous_module": "tests\\e2e\\test_notebook_research_workflow.py"
+    },
+    {
+      "time": "2026-12-04T11:16:34.5301586Z",
+      "module": "tests\\e2e\\test_extended_document_workflows.py",
+      "output": ".......................... [  1%]",
+      "line": 35001,
+      "seconds_since_previous_module_output": 29.63,
+      "previous_module": "tests\\e2e\\test_epub_import.py"
+    },
+    {
+      "time": "2026-12-04T11:16:59.4040697Z",
+      "module": "tests\\reader\\test_ebook_reader.py",
+      "output": ".............                          [  1%]",
+      "line": 35003,
+      "seconds_since_previous_module_output": 24.874,
+      "previous_module": "tests\\e2e\\test_extended_document_workflows.py"
+    },
+    {
+      "time": "2026-12-04T11:17:15.6859419Z",
+      "module": "tests\\e2e\\test_catalog_insights_workflow.py",
+      "output": ".................            [  1%]",
+      "line": 35004,
+      "seconds_since_previous_module_output": 16.281,
+      "previous_module": "tests\\reader\\test_ebook_reader.py"
+    },
+    {
+      "time": "2026-12-04T11:17:17.7871273Z",
+      "module": "tests\\e2e\\test_academic_workflows.py",
+      "output": "....                                [  1%]",
+      "line": 35005,
+      "seconds_since_previous_module_output": 2.102,
+      "previous_module": "tests\\e2e\\test_catalog_insights_workflow.py"
+    },
+    {
+      "time": "2026-12-04T11:17:19.6270394Z",
+      "module": "tests\\e2e\\test_academic_workflow.py",
+      "output": "......                               [  1%]",
+      "line": 35006,
+      "seconds_since_previous_module_output": 1.84,
+      "previous_module": "tests\\e2e\\test_academic_workflows.py"
+    },
+    {
+      "time": "2026-12-04T11:17:25.0574276Z",
+      "module": "tests\\e2e\\test_academic_document_export.py",
+      "output": "..........                    [  2%]",
+      "line": 35007,
+      "seconds_since_previous_module_output": 5.43,
+      "previous_module": "tests\\e2e\\test_academic_workflow.py"
+    },
+    {
+      "time": "2026-12-04T11:17:30.9372000Z",
+      "module": "tests\\e2e\\test_result_presentation.py",
+      "output": ".................................. [  2%]",
+      "line": 35008,
+      "seconds_since_previous_module_output": 5.88,
+      "previous_module": "tests\\e2e\\test_academic_document_export.py"
+    },
+    {
+      "time": "2026-12-04T11:17:35.1515005Z",
+      "module": "tests\\e2e\\test_advanced_research_search.py",
+      "output": "..........                    [  2%]",
+      "line": 35010,
+      "seconds_since_previous_module_output": 4.214,
+      "previous_module": "tests\\e2e\\test_result_presentation.py"
+    },
+    {
+      "time": "2026-12-04T11:17:35.2040150Z",
+      "module": "tests\\search\\test_advanced_search.py",
+      "output": "................................... [  3%]",
+      "line": 35011,
+      "seconds_since_previous_module_output": 0.053,
+      "previous_module": "tests\\e2e\\test_advanced_research_search.py"
+    },
+    {
+      "time": "2026-12-04T11:18:00.9033784Z",
+      "module": "tests\\search\\test_source_pagination.py",
+      "output": ".......................           [  4%]",
+      "line": 35013,
+      "seconds_since_previous_module_output": 25.699,
+      "previous_module": "tests\\search\\test_advanced_search.py"
+    },
+    {
+      "time": "2026-12-04T11:18:09.1701791Z",
+      "module": "tests\\search\\test_federated_pagination.py",
+      "output": ".........                      [  4%]",
+      "line": 35014,
+      "seconds_since_previous_module_output": 8.267,
+      "previous_module": "tests\\search\\test_source_pagination.py"
+    },
+    {
+      "time": "2026-12-04T11:18:35.8856143Z",
+      "module": "tests\\e2e\\test_search_pages_cli.py",
+      "output": "..........                            [  4%]",
+      "line": 35015,
+      "seconds_since_previous_module_output": 26.715,
+      "previous_module": "tests\\search\\test_federated_pagination.py"
+    },
+    {
+      "time": "2026-12-04T11:19:06.8210683Z",
+      "module": "tests\\ui\\test_search_paging.py",
+      "output": "......                                    [  4%]",
+      "line": 35016,
+      "seconds_since_previous_module_output": 30.936,
+      "previous_module": "tests\\e2e\\test_search_pages_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:19:28.2481343Z",
+      "module": "tests\\ingest\\test_scan_pagination.py",
+      "output": "..................                  [  5%]",
+      "line": 35017,
+      "seconds_since_previous_module_output": 21.427,
+      "previous_module": "tests\\ui\\test_search_paging.py"
+    },
+    {
+      "time": "2026-12-04T11:20:08.5502713Z",
+      "module": "tests\\e2e\\test_import_scan_pages.py",
+      "output": "...........                          [  5%]",
+      "line": 35018,
+      "seconds_since_previous_module_output": 40.302,
+      "previous_module": "tests\\ingest\\test_scan_pagination.py"
+    },
+    {
+      "time": "2026-12-04T11:20:17.4307153Z",
+      "module": "tests\\storage\\test_scan_pages_backup.py",
+      "output": "......                           [  5%]",
+      "line": 35019,
+      "seconds_since_previous_module_output": 8.88,
+      "previous_module": "tests\\e2e\\test_import_scan_pages.py"
+    },
+    {
+      "time": "2026-12-04T11:20:18.2937496Z",
+      "module": "tests\\ui\\test_import_scan_pages.py",
+      "output": "........                              [  5%]",
+      "line": 35020,
+      "seconds_since_previous_module_output": 0.863,
+      "previous_module": "tests\\storage\\test_scan_pages_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:20:19.0291337Z",
+      "module": "tests\\ingest\\test_streamed_text.py",
+      "output": "............................          [  5%]",
+      "line": 35021,
+      "seconds_since_previous_module_output": 0.736,
+      "previous_module": "tests\\ui\\test_import_scan_pages.py"
+    },
+    {
+      "time": "2026-12-04T11:20:21.1667959Z",
+      "module": "tests\\ingest\\test_streamed_ingest.py",
+      "output": "..........                          [  5%]",
+      "line": 35022,
+      "seconds_since_previous_module_output": 2.137,
+      "previous_module": "tests\\ingest\\test_streamed_text.py"
+    },
+    {
+      "time": "2026-12-04T11:20:21.9600986Z",
+      "module": "tests\\citations\\test_streamed_text_attestation.py",
+      "output": "....                   [  6%]",
+      "line": 35023,
+      "seconds_since_previous_module_output": 0.794,
+      "previous_module": "tests\\ingest\\test_streamed_ingest.py"
+    },
+    {
+      "time": "2026-12-04T11:20:58.7286212Z",
+      "module": "tests\\reader\\test_streamed_source_view.py",
+      "output": "........                       [  6%]",
+      "line": 35024,
+      "seconds_since_previous_module_output": 36.768,
+      "previous_module": "tests\\citations\\test_streamed_text_attestation.py"
+    },
+    {
+      "time": "2026-12-04T11:20:58.8986477Z",
+      "module": "tests\\ui\\test_source_launch.py",
+      "output": "..................                        [  6%]",
+      "line": 35025,
+      "seconds_since_previous_module_output": 0.17,
+      "previous_module": "tests\\reader\\test_streamed_source_view.py"
+    },
+    {
+      "time": "2026-12-04T11:21:00.6430276Z",
+      "module": "tests\\ui\\test_source_open_handler.py",
+      "output": "................................... [  6%]",
+      "line": 35026,
+      "seconds_since_previous_module_output": 1.745,
+      "previous_module": "tests\\ui\\test_source_launch.py"
+    },
+    {
+      "time": "2026-12-04T11:21:52.3146611Z",
+      "module": "tests\\e2e\\test_streamed_source_import.py",
+      "output": ".....                           [  7%]",
+      "line": 35028,
+      "seconds_since_previous_module_output": 51.671,
+      "previous_module": "tests\\ui\\test_source_open_handler.py"
+    },
+    {
+      "time": "2026-12-04T11:22:40.3422403Z",
+      "module": "tests\\storage\\test_streamed_source_backup.py",
+      "output": ".........                   [  7%]",
+      "line": 35029,
+      "seconds_since_previous_module_output": 48.028,
+      "previous_module": "tests\\e2e\\test_streamed_source_import.py"
+    },
+    {
+      "time": "2026-12-04T11:22:46.1655384Z",
+      "module": "tests\\e2e\\test_streamed_import_cli.py",
+      "output": "........                           [  7%]",
+      "line": 35030,
+      "seconds_since_previous_module_output": 5.823,
+      "previous_module": "tests\\storage\\test_streamed_source_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:22:48.7434825Z",
+      "module": "tests\\ui\\test_streamed_import.py",
+      "output": ".......                                 [  7%]",
+      "line": 35031,
+      "seconds_since_previous_module_output": 2.578,
+      "previous_module": "tests\\e2e\\test_streamed_import_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:22:49.0061517Z",
+      "module": "tests\\ui\\test_academic_actions.py",
+      "output": "...................................... [  8%]",
+      "line": 35032,
+      "seconds_since_previous_module_output": 0.263,
+      "previous_module": "tests\\ui\\test_streamed_import.py"
+    },
+    {
+      "time": "2026-12-04T11:22:53.2373243Z",
+      "module": "tests\\ui\\test_academic_library_dialog.py",
+      "output": "............................... [  8%]",
+      "line": 35034,
+      "seconds_since_previous_module_output": 4.231,
+      "previous_module": "tests\\ui\\test_academic_actions.py"
+    },
+    {
+      "time": "2026-12-04T11:22:55.4881145Z",
+      "module": "tests\\ui\\test_catalog_tools_dialog.py",
+      "output": ".................................. [  9%]",
+      "line": 35036,
+      "seconds_since_previous_module_output": 2.251,
+      "previous_module": "tests\\ui\\test_academic_library_dialog.py"
+    },
+    {
+      "time": "2026-12-04T11:23:04.7165666Z",
+      "module": "tests\\ui\\test_reading_desk_actions.py",
+      "output": ".................................  [ 10%]",
+      "line": 35038,
+      "seconds_since_previous_module_output": 9.228,
+      "previous_module": "tests\\ui\\test_catalog_tools_dialog.py"
+    },
+    {
+      "time": "2026-12-04T11:23:04.8273490Z",
+      "module": "tests\\ui\\test_import_center.py",
+      "output": ".........................                 [ 10%]",
+      "line": 35039,
+      "seconds_since_previous_module_output": 0.111,
+      "previous_module": "tests\\ui\\test_reading_desk_actions.py"
+    },
+    {
+      "time": "2026-12-04T11:23:16.8124536Z",
+      "module": "tests\\ui\\test_academic_export_handler.py",
+      "output": "............................... [ 11%]",
+      "line": 35040,
+      "seconds_since_previous_module_output": 11.985,
+      "previous_module": "tests\\ui\\test_import_center.py"
+    },
+    {
+      "time": "2026-12-04T11:23:37.9827231Z",
+      "module": "tests\\ui\\probe_catalog_insights_actions.py",
+      "output": "............................. [ 11%]",
+      "line": 35042,
+      "seconds_since_previous_module_output": 21.17,
+      "previous_module": "tests\\ui\\test_academic_export_handler.py"
+    },
+    {
+      "time": "2026-12-04T11:25:48.1669139Z",
+      "module": "tests\\e2e\\test_import_worker_publication.py",
+      "output": "............................ [ 12%]",
+      "line": 35044,
+      "seconds_since_previous_module_output": 130.184,
+      "previous_module": "tests\\ui\\probe_catalog_insights_actions.py"
+    },
+    {
+      "time": "2026-12-04T11:26:28.9247090Z",
+      "module": "tests\\reader\\test_ebook_contents.py",
+      "output": ".......................              [ 12%]",
+      "line": 35046,
+      "seconds_since_previous_module_output": 40.758,
+      "previous_module": "tests\\e2e\\test_import_worker_publication.py"
+    },
+    {
+      "time": "2026-12-04T11:26:30.2386935Z",
+      "module": "tests\\test_installed_setup.py",
+      "output": ".......................................... [ 13%]",
+      "line": 35047,
+      "seconds_since_previous_module_output": 1.314,
+      "previous_module": "tests\\reader\\test_ebook_contents.py"
+    },
+    {
+      "time": "2026-12-04T11:26:31.0651124Z",
+      "module": "tests\\ui\\test_engine_settings.py",
+      "output": "...........................             [ 14%]",
+      "line": 35049,
+      "seconds_since_previous_module_output": 0.827,
+      "previous_module": "tests\\test_installed_setup.py"
+    },
+    {
+      "time": "2026-12-04T11:26:33.5731756Z",
+      "module": "tests\\e2e\\test_desktop_preferences.py",
+      "output": ".................................. [ 14%]",
+      "line": 35050,
+      "seconds_since_previous_module_output": 2.508,
+      "previous_module": "tests\\ui\\test_engine_settings.py"
+    },
+    {
+      "time": "2026-12-04T11:26:33.8585647Z",
+      "module": "tests\\ui\\test_res13_interface_language_dialog.py",
+      "output": "....................... [ 15%]",
+      "line": 35052,
+      "seconds_since_previous_module_output": 0.285,
+      "previous_module": "tests\\e2e\\test_desktop_preferences.py"
+    },
+    {
+      "time": "2026-12-04T11:26:35.7532447Z",
+      "module": "tests\\audio\\test_res03_receipt_provenance.py",
+      "output": "........................... [ 15%]",
+      "line": 35054,
+      "seconds_since_previous_module_output": 1.895,
+      "previous_module": "tests\\ui\\test_res13_interface_language_dialog.py"
+    },
+    {
+      "time": "2026-12-04T11:26:46.7143116Z",
+      "module": "tests\\audio\\test_collection_import_modes.py",
+      "output": ".                            [ 18%]",
+      "line": 35058,
+      "seconds_since_previous_module_output": 10.961,
+      "previous_module": "tests\\audio\\test_res03_receipt_provenance.py"
+    },
+    {
+      "time": "2026-12-04T11:26:46.7524524Z",
+      "module": "tests\\packaging\\test_ocr_language_detector_inventory.py",
+      "output": ".....            [ 18%]",
+      "line": 35059,
+      "seconds_since_previous_module_output": 0.038,
+      "previous_module": "tests\\audio\\test_collection_import_modes.py"
+    },
+    {
+      "time": "2026-12-04T11:26:49.3130944Z",
+      "module": "tests\\test_transcription_receipt.py",
+      "output": ".................................... [ 18%]",
+      "line": 35060,
+      "seconds_since_previous_module_output": 2.561,
+      "previous_module": "tests\\packaging\\test_ocr_language_detector_inventory.py"
+    },
+    {
+      "time": "2026-12-04T11:27:03.3929305Z",
+      "module": "tests\\test_transcription_service.py",
+      "output": ".................................... [ 20%]",
+      "line": 35063,
+      "seconds_since_previous_module_output": 14.079,
+      "previous_module": "tests\\test_transcription_receipt.py"
+    },
+    {
+      "time": "2026-12-04T11:27:28.8299555Z",
+      "module": "tests\\test_res07_runtime_finalization.py",
+      "output": ".....................           [ 21%]",
+      "line": 35065,
+      "seconds_since_previous_module_output": 25.437,
+      "previous_module": "tests\\test_transcription_service.py"
+    },
+    {
+      "time": "2026-12-04T11:27:28.8841689Z",
+      "module": "tests\\test_res07_timing_cancellation.py",
+      "output": "......                           [ 21%]",
+      "line": 35066,
+      "seconds_since_previous_module_output": 0.055,
+      "previous_module": "tests\\test_res07_runtime_finalization.py"
+    },
+    {
+      "time": "2026-12-04T11:27:33.0750448Z",
+      "module": "tests\\test_transcription_subtitles.py",
+      "output": ".................................. [ 21%]",
+      "line": 35067,
+      "seconds_since_previous_module_output": 4.191,
+      "previous_module": "tests\\test_res07_timing_cancellation.py"
+    },
+    {
+      "time": "2026-12-04T11:27:35.1715261Z",
+      "module": "tests\\test_transcription_subtitle_safety.py",
+      "output": "..........................   [ 22%]",
+      "line": 35069,
+      "seconds_since_previous_module_output": 2.096,
+      "previous_module": "tests\\test_transcription_subtitles.py"
+    },
+    {
+      "time": "2026-12-04T11:27:42.0133694Z",
+      "module": "tests\\test_transcription_terminal_diagnostics.py",
+      "output": "....................... [ 22%]",
+      "line": 35070,
+      "seconds_since_previous_module_output": 6.842,
+      "previous_module": "tests\\test_transcription_subtitle_safety.py"
+    },
+    {
+      "time": "2026-12-04T11:27:42.0642474Z",
+      "module": "tests\\ui\\test_transcription_dialog_language.py",
+      "output": "..............            [ 22%]",
+      "line": 35072,
+      "seconds_since_previous_module_output": 0.051,
+      "previous_module": "tests\\test_transcription_terminal_diagnostics.py"
+    },
+    {
+      "time": "2026-12-04T11:27:42.2627024Z",
+      "module": "tests\\ui\\test_transcription_subtitle_editor.py",
+      "output": "................          [ 23%]",
+      "line": 35073,
+      "seconds_since_previous_module_output": 0.198,
+      "previous_module": "tests\\ui\\test_transcription_dialog_language.py"
+    },
+    {
+      "time": "2026-12-04T11:27:51.2908173Z",
+      "module": "tests\\test_transcription_diarization.py",
+      "output": "........F....................... [ 23%]",
+      "line": 35074,
+      "seconds_since_previous_module_output": 9.028,
+      "previous_module": "tests\\ui\\test_transcription_subtitle_editor.py"
+    },
+    {
+      "time": "2026-12-04T11:28:02.2738130Z",
+      "module": "tests\\ui\\test_transcription_diarization.py",
+      "output": "........................      [ 24%]",
+      "line": 35076,
+      "seconds_since_previous_module_output": 10.983,
+      "previous_module": "tests\\test_transcription_diarization.py"
+    },
+    {
+      "time": "2026-12-04T11:28:04.2773886Z",
+      "module": "tests\\packaging\\test_nemo_diarization_package.py",
+      "output": "...................     [ 25%]",
+      "line": 35077,
+      "seconds_since_previous_module_output": 2.004,
+      "previous_module": "tests\\ui\\test_transcription_diarization.py"
+    },
+    {
+      "time": "2026-12-04T11:28:18.9520393Z",
+      "module": "tests\\audio\\test_model_manifest.py",
+      "output": "........................              [ 25%]",
+      "line": 35078,
+      "seconds_since_previous_module_output": 14.675,
+      "previous_module": "tests\\packaging\\test_nemo_diarization_package.py"
+    },
+    {
+      "time": "2026-12-04T11:28:25.4983016Z",
+      "module": "tests\\test_transcription_cli.py",
+      "output": "...................                      [ 25%]",
+      "line": 35079,
+      "seconds_since_previous_module_output": 6.546,
+      "previous_module": "tests\\audio\\test_model_manifest.py"
+    },
+    {
+      "time": "2026-12-04T11:28:42.8558985Z",
+      "module": "tests\\test_transcription_exports.py",
+      "output": "............                         [ 25%]",
+      "line": 35080,
+      "seconds_since_previous_module_output": 17.357,
+      "previous_module": "tests\\test_transcription_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:29:07.1314637Z",
+      "module": "tests\\storage\\test_transcription_backup.py",
+      "output": "............................. [ 26%]",
+      "line": 35081,
+      "seconds_since_previous_module_output": 24.276,
+      "previous_module": "tests\\test_transcription_exports.py"
+    },
+    {
+      "time": "2026-12-04T11:29:45.8830637Z",
+      "module": "tests\\storage\\test_legacy_transcription_recovery.py",
+      "output": ".................... [ 27%]",
+      "line": 35083,
+      "seconds_since_previous_module_output": 38.752,
+      "previous_module": "tests\\storage\\test_transcription_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:30:02.1255085Z",
+      "module": "tests\\ui\\test_legacy_transcription_recovery.py",
+      "output": "............              [ 29%]",
+      "line": 35086,
+      "seconds_since_previous_module_output": 16.242,
+      "previous_module": "tests\\storage\\test_legacy_transcription_recovery.py"
+    },
+    {
+      "time": "2026-12-04T11:30:02.2562178Z",
+      "module": "tests\\ui\\test_transcription_dialog.py",
+      "output": "...............................    [ 29%]",
+      "line": 35087,
+      "seconds_since_previous_module_output": 0.131,
+      "previous_module": "tests\\ui\\test_legacy_transcription_recovery.py"
+    },
+    {
+      "time": "2026-12-04T11:30:05.8869717Z",
+      "module": "tests\\e2e\\test_epub_library.py",
+      "output": "........                                  [ 30%]",
+      "line": 35088,
+      "seconds_since_previous_module_output": 3.63,
+      "previous_module": "tests\\ui\\test_transcription_dialog.py"
+    },
+    {
+      "time": "2026-12-04T11:30:07.7896259Z",
+      "module": "tests\\e2e\\test_epub_reading_desk.py",
+      "output": ".                                    [ 30%]",
+      "line": 35089,
+      "seconds_since_previous_module_output": 1.903,
+      "previous_module": "tests\\e2e\\test_epub_library.py"
+    },
+    {
+      "time": "2026-12-04T11:30:08.2009275Z",
+      "module": "tests\\reader\\test_narration.py",
+      "output": "......................................... [ 30%]",
+      "line": 35090,
+      "seconds_since_previous_module_output": 0.411,
+      "previous_module": "tests\\e2e\\test_epub_reading_desk.py"
+    },
+    {
+      "time": "2026-12-04T11:30:10.8858570Z",
+      "module": "tests\\ui\\test_narration_editor.py",
+      "output": "......................                 [ 31%]",
+      "line": 35092,
+      "seconds_since_previous_module_output": 2.685,
+      "previous_module": "tests\\reader\\test_narration.py"
+    },
+    {
+      "time": "2026-12-04T11:30:10.9312488Z",
+      "module": "tests\\ui\\test_save_all.py",
+      "output": ".................................              [ 31%]",
+      "line": 35093,
+      "seconds_since_previous_module_output": 0.046,
+      "previous_module": "tests\\ui\\test_narration_editor.py"
+    },
+    {
+      "time": "2026-12-04T11:30:11.3086410Z",
+      "module": "tests\\ui\\test_save_all_current_drafts.py",
+      "output": "...                             [ 31%]",
+      "line": 35094,
+      "seconds_since_previous_module_output": 0.377,
+      "previous_module": "tests\\ui\\test_save_all.py"
+    },
+    {
+      "time": "2026-12-04T11:30:11.3951936Z",
+      "module": "tests\\ui\\test_shared_progress.py",
+      "output": "...................                     [ 31%]",
+      "line": 35095,
+      "seconds_since_previous_module_output": 0.087,
+      "previous_module": "tests\\ui\\test_save_all_current_drafts.py"
+    },
+    {
+      "time": "2026-12-04T11:30:12.5100550Z",
+      "module": "tests\\ui\\test_operation_progress.py",
+      "output": "..........................           [ 32%]",
+      "line": 35096,
+      "seconds_since_previous_module_output": 1.115,
+      "previous_module": "tests\\ui\\test_shared_progress.py"
+    },
+    {
+      "time": "2026-12-04T11:30:13.6437725Z",
+      "module": "tests\\ui\\test_res13_job_control_state.py",
+      "output": "............................... [ 32%]",
+      "line": 35097,
+      "seconds_since_previous_module_output": 1.133,
+      "previous_module": "tests\\ui\\test_operation_progress.py"
+    },
+    {
+      "time": "2026-12-04T11:30:26.3137499Z",
+      "module": "tests\\e2e\\test_import_progress.py",
+      "output": "...........                            [ 36%]",
+      "line": 35102,
+      "seconds_since_previous_module_output": 12.67,
+      "previous_module": "tests\\ui\\test_res13_job_control_state.py"
+    },
+    {
+      "time": "2026-12-04T11:30:26.4228297Z",
+      "module": "tests\\ui\\test_productivity.py",
+      "output": "...................................        [ 37%]",
+      "line": 35103,
+      "seconds_since_previous_module_output": 0.109,
+      "previous_module": "tests\\e2e\\test_import_progress.py"
+    },
+    {
+      "time": "2026-12-04T11:31:03.0098907Z",
+      "module": "tests\\storage\\test_backup_reading_state.py",
+      "output": "............................. [ 37%]",
+      "line": 35104,
+      "seconds_since_previous_module_output": 36.587,
+      "previous_module": "tests\\ui\\test_productivity.py"
+    },
+    {
+      "time": "2026-12-04T11:31:17.4149245Z",
+      "module": "tests\\storage\\test_backup_source_binding_review.py",
+      "output": "...                   [ 37%]",
+      "line": 35106,
+      "seconds_since_previous_module_output": 14.405,
+      "previous_module": "tests\\storage\\test_backup_reading_state.py"
+    },
+    {
+      "time": "2026-12-04T11:31:17.4417739Z",
+      "module": "tests\\extract\\test_ocr_languages.py",
+      "output": ".................................... [ 38%]",
+      "line": 35107,
+      "seconds_since_previous_module_output": 0.027,
+      "previous_module": "tests\\storage\\test_backup_source_binding_review.py"
+    },
+    {
+      "time": "2026-12-04T11:31:20.8038028Z",
+      "module": "tests\\ui\\test_ocr_language_dialog.py",
+      "output": "................................... [ 39%]",
+      "line": 35110,
+      "seconds_since_previous_module_output": 3.362,
+      "previous_module": "tests\\extract\\test_ocr_languages.py"
+    },
+    {
+      "time": "2026-12-04T11:31:21.9478516Z",
+      "module": "tests\\extract\\test_ocr_model_catalog.py",
+      "output": "................................ [ 40%]",
+      "line": 35112,
+      "seconds_since_previous_module_output": 1.144,
+      "previous_module": "tests\\ui\\test_ocr_language_dialog.py"
+    },
+    {
+      "time": "2026-12-04T11:31:22.7949088Z",
+      "module": "tests\\extract\\test_ocr_model_cli.py",
+      "output": "...............                      [ 40%]",
+      "line": 35114,
+      "seconds_since_previous_module_output": 0.847,
+      "previous_module": "tests\\extract\\test_ocr_model_catalog.py"
+    },
+    {
+      "time": "2026-12-04T11:31:24.9476177Z",
+      "module": "tests\\extract\\test_ocr_model_store.py",
+      "output": ".................................. [ 41%]",
+      "line": 35115,
+      "seconds_since_previous_module_output": 2.153,
+      "previous_module": "tests\\extract\\test_ocr_model_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:31:31.2698775Z",
+      "module": "tests\\extract\\test_managed_ocr.py",
+      "output": "...................................... [ 41%]",
+      "line": 35117,
+      "seconds_since_previous_module_output": 6.322,
+      "previous_module": "tests\\extract\\test_ocr_model_store.py"
+    },
+    {
+      "time": "2026-12-04T11:31:31.7957129Z",
+      "module": "tests\\extract\\test_ocr_runtime.py",
+      "output": "...                                    [ 41%]",
+      "line": 35119,
+      "seconds_since_previous_module_output": 0.526,
+      "previous_module": "tests\\extract\\test_managed_ocr.py"
+    },
+    {
+      "time": "2026-12-04T11:32:49.5362762Z",
+      "module": "tests\\e2e\\test_managed_ocr_import.py",
+      "output": ".......                             [ 41%]",
+      "line": 35120,
+      "seconds_since_previous_module_output": 77.741,
+      "previous_module": "tests\\extract\\test_ocr_runtime.py"
+    },
+    {
+      "time": "2026-12-04T11:32:51.4557109Z",
+      "module": "tests\\ingest\\test_import_metadata_shape.py",
+      "output": "............................. [ 42%]",
+      "line": 35121,
+      "seconds_since_previous_module_output": 1.919,
+      "previous_module": "tests\\e2e\\test_managed_ocr_import.py"
+    },
+    {
+      "time": "2026-12-04T11:32:54.2666989Z",
+      "module": "tests\\ui\\test_ocr_selection.py",
+      "output": "...............................           [ 43%]",
+      "line": 35123,
+      "seconds_since_previous_module_output": 2.811,
+      "previous_module": "tests\\ingest\\test_import_metadata_shape.py"
+    },
+    {
+      "time": "2026-12-04T11:32:54.3904594Z",
+      "module": "tests\\ui\\test_ocr_model_manager.py",
+      "output": "............................          [ 43%]",
+      "line": 35124,
+      "seconds_since_previous_module_output": 0.124,
+      "previous_module": "tests\\ui\\test_ocr_selection.py"
+    },
+    {
+      "time": "2026-12-04T11:32:54.4205906Z",
+      "module": "tests\\acquisition\\test_providers.py",
+      "output": ".................................... [ 44%]",
+      "line": 35125,
+      "seconds_since_previous_module_output": 0.03,
+      "previous_module": "tests\\ui\\test_ocr_model_manager.py"
+    },
+    {
+      "time": "2026-12-04T11:32:54.5635852Z",
+      "module": "tests\\acquisition\\test_acquisition_security.py",
+      "output": "......................... [ 46%]",
+      "line": 35128,
+      "seconds_since_previous_module_output": 0.143,
+      "previous_module": "tests\\acquisition\\test_providers.py"
+    },
+    {
+      "time": "2026-12-04T11:33:10.9690617Z",
+      "module": "tests\\acquisition\\test_acquisition_workflow.py",
+      "output": "......................... [ 47%]",
+      "line": 35130,
+      "seconds_since_previous_module_output": 16.406,
+      "previous_module": "tests\\acquisition\\test_acquisition_security.py"
+    },
+    {
+      "time": "2026-12-04T11:33:16.2337916Z",
+      "module": "tests\\acquisition\\test_acquisition_cli.py",
+      "output": ".............................. [ 48%]",
+      "line": 35132,
+      "seconds_since_previous_module_output": 5.264,
+      "previous_module": "tests\\acquisition\\test_acquisition_workflow.py"
+    },
+    {
+      "time": "2026-12-04T11:33:16.5458744Z",
+      "module": "tests\\ui\\test_native_acquisition.py",
+      "output": ".................................... [ 49%]",
+      "line": 35134,
+      "seconds_since_previous_module_output": 0.312,
+      "previous_module": "tests\\acquisition\\test_acquisition_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:33:36.3303133Z",
+      "module": "tests\\extract\\test_ocr_packs.py",
+      "output": "..................................       [ 50%]",
+      "line": 35137,
+      "seconds_since_previous_module_output": 19.785,
+      "previous_module": "tests\\ui\\test_native_acquisition.py"
+    },
+    {
+      "time": "2026-12-04T11:33:46.3398750Z",
+      "module": "tests\\audio\\test_audio_backup.py",
+      "output": "..                                      [ 50%]",
+      "line": 35138,
+      "seconds_since_previous_module_output": 10.009,
+      "previous_module": "tests\\extract\\test_ocr_packs.py"
+    },
+    {
+      "time": "2026-12-04T11:33:46.7495920Z",
+      "module": "tests\\audio\\test_res12_chunk_rollback_owner.py",
+      "output": ".....                     [ 50%]",
+      "line": 35139,
+      "seconds_since_previous_module_output": 0.41,
+      "previous_module": "tests\\audio\\test_audio_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:33:47.5702615Z",
+      "module": "tests\\audio\\test_res12_chunk_rollback_primary.py",
+      "output": "....                    [ 50%]",
+      "line": 35140,
+      "seconds_since_previous_module_output": 0.821,
+      "previous_module": "tests\\audio\\test_res12_chunk_rollback_owner.py"
+    },
+    {
+      "time": "2026-12-04T11:33:47.7320594Z",
+      "module": "tests\\audio\\test_res12_manifest_close.py",
+      "output": "..                              [ 51%]",
+      "line": 35141,
+      "seconds_since_previous_module_output": 0.162,
+      "previous_module": "tests\\audio\\test_res12_chunk_rollback_primary.py"
+    },
+    {
+      "time": "2026-12-04T11:33:47.9507560Z",
+      "module": "tests\\storage\\test_res12_backup_writer_close.py",
+      "output": "..............           [ 51%]",
+      "line": 35142,
+      "seconds_since_previous_module_output": 0.218,
+      "previous_module": "tests\\audio\\test_res12_manifest_close.py"
+    },
+    {
+      "time": "2026-12-04T11:33:48.8715567Z",
+      "module": "tests\\audio\\test_managed_projects.py",
+      "output": "...........                         [ 51%]",
+      "line": 35143,
+      "seconds_since_previous_module_output": 0.921,
+      "previous_module": "tests\\storage\\test_res12_backup_writer_close.py"
+    },
+    {
+      "time": "2026-12-04T11:33:51.8877472Z",
+      "module": "tests\\audio\\test_canonical_project_import.py",
+      "output": "........................... [ 51%]",
+      "line": 35144,
+      "seconds_since_previous_module_output": 3.016,
+      "previous_module": "tests\\audio\\test_managed_projects.py"
+    },
+    {
+      "time": "2026-12-04T11:33:55.1217957Z",
+      "module": "tests\\ui\\test_legacy_studio_import.py",
+      "output": "............                       [ 52%]",
+      "line": 35146,
+      "seconds_since_previous_module_output": 3.234,
+      "previous_module": "tests\\audio\\test_canonical_project_import.py"
+    },
+    {
+      "time": "2026-12-04T11:33:59.2965269Z",
+      "module": "tests\\audio\\test_audio_signal_measurements.py",
+      "output": ".....                      [ 52%]",
+      "line": 35147,
+      "seconds_since_previous_module_output": 4.175,
+      "previous_module": "tests\\ui\\test_legacy_studio_import.py"
+    },
+    {
+      "time": "2026-12-04T11:34:16.2094667Z",
+      "module": "tests\\audio\\test_extended_effects.py",
+      "output": "................................... [ 52%]",
+      "line": 35148,
+      "seconds_since_previous_module_output": 16.913,
+      "previous_module": "tests\\audio\\test_audio_signal_measurements.py"
+    },
+    {
+      "time": "2026-12-04T11:34:27.8339449Z",
+      "module": "tests\\audio\\test_clips.py",
+      "output": ".............................................. [ 53%]",
+      "line": 35150,
+      "seconds_since_previous_module_output": 11.624,
+      "previous_module": "tests\\audio\\test_extended_effects.py"
+    },
+    {
+      "time": "2026-12-04T11:34:29.9819901Z",
+      "module": "tests\\ui\\test_audio_clips.py",
+      "output": ".........                                   [ 54%]",
+      "line": 35152,
+      "seconds_since_previous_module_output": 2.148,
+      "previous_module": "tests\\audio\\test_clips.py"
+    },
+    {
+      "time": "2026-12-04T11:34:34.8185461Z",
+      "module": "tests\\reader\\test_live_speech.py",
+      "output": "....................................... [ 55%]",
+      "line": 35153,
+      "seconds_since_previous_module_output": 4.837,
+      "previous_module": "tests\\ui\\test_audio_clips.py"
+    },
+    {
+      "time": "2026-12-04T11:34:47.6394046Z",
+      "module": "tests\\reader\\test_res02_long_language_route.py",
+      "output": "....................      [ 55%]",
+      "line": 35155,
+      "seconds_since_previous_module_output": 12.821,
+      "previous_module": "tests\\reader\\test_live_speech.py"
+    },
+    {
+      "time": "2026-12-04T11:34:52.7362277Z",
+      "module": "tests\\ui\\test_live_reading.py",
+      "output": "......................................     [ 56%]",
+      "line": 35156,
+      "seconds_since_previous_module_output": 5.097,
+      "previous_module": "tests\\reader\\test_res02_long_language_route.py"
+    },
+    {
+      "time": "2026-12-04T11:34:53.4761153Z",
+      "module": "tests\\ui\\test_media_overlay.py",
+      "output": "..................                        [ 56%]",
+      "line": 35157,
+      "seconds_since_previous_module_output": 0.74,
+      "previous_module": "tests\\ui\\test_live_reading.py"
+    },
+    {
+      "time": "2026-12-04T11:34:55.1501369Z",
+      "module": "tests\\reader\\test_publication_state.py",
+      "output": "...................               [ 56%]",
+      "line": 35158,
+      "seconds_since_previous_module_output": 1.674,
+      "previous_module": "tests\\ui\\test_media_overlay.py"
+    },
+    {
+      "time": "2026-12-04T11:34:55.6614301Z",
+      "module": "tests\\reader\\test_appearance.py",
+      "output": "........................................ [ 57%]",
+      "line": 35159,
+      "seconds_since_previous_module_output": 0.511,
+      "previous_module": "tests\\reader\\test_publication_state.py"
+    },
+    {
+      "time": "2026-12-04T11:34:57.9127653Z",
+      "module": "tests\\ui\\test_reader_appearance.py",
+      "output": "..................................... [ 58%]",
+      "line": 35161,
+      "seconds_since_previous_module_output": 2.251,
+      "previous_module": "tests\\reader\\test_appearance.py"
+    },
+    {
+      "time": "2026-12-04T11:34:58.0163428Z",
+      "module": "tests\\reader\\test_pacing.py",
+      "output": "...............................              [ 58%]",
+      "line": 35163,
+      "seconds_since_previous_module_output": 0.104,
+      "previous_module": "tests\\ui\\test_reader_appearance.py"
+    },
+    {
+      "time": "2026-12-04T11:35:07.0586419Z",
+      "module": "tests\\reader\\test_book_source.py",
+      "output": ".....................                   [ 59%]",
+      "line": 35164,
+      "seconds_since_previous_module_output": 9.042,
+      "previous_module": "tests\\reader\\test_pacing.py"
+    },
+    {
+      "time": "2026-12-04T11:35:07.0833908Z",
+      "module": "tests\\reader\\test_speech_normalization.py",
+      "output": ".............................. [ 59%]",
+      "line": 35165,
+      "seconds_since_previous_module_output": 0.025,
+      "previous_module": "tests\\reader\\test_book_source.py"
+    },
+    {
+      "time": "2026-12-04T11:35:08.5412686Z",
+      "module": "tests\\ui\\test_speech_preparation.py",
+      "output": ".......................              [ 62%]",
+      "line": 35169,
+      "seconds_since_previous_module_output": 1.458,
+      "previous_module": "tests\\reader\\test_speech_normalization.py"
+    },
+    {
+      "time": "2026-12-04T11:35:09.0278459Z",
+      "module": "tests\\ui\\test_speech_preparation_hooks.py",
+      "output": ".............                  [ 63%]",
+      "line": 35170,
+      "seconds_since_previous_module_output": 0.486,
+      "previous_module": "tests\\ui\\test_speech_preparation.py"
+    },
+    {
+      "time": "2026-12-04T11:35:09.2492001Z",
+      "module": "tests\\ui\\test_paced_reading.py",
+      "output": "..............                            [ 63%]",
+      "line": 35171,
+      "seconds_since_previous_module_output": 0.222,
+      "previous_module": "tests\\ui\\test_speech_preparation_hooks.py"
+    },
+    {
+      "time": "2026-12-04T11:35:09.6551477Z",
+      "module": "tests\\ui\\test_paced_reader_hooks.py",
+      "output": "......                               [ 63%]",
+      "line": 35172,
+      "seconds_since_previous_module_output": 0.406,
+      "previous_module": "tests\\ui\\test_paced_reading.py"
+    },
+    {
+      "time": "2026-12-04T11:36:10.8672307Z",
+      "module": "tests\\storage\\test_incremental_backup.py",
+      "output": "............................... [ 63%]",
+      "line": 35173,
+      "seconds_since_previous_module_output": 61.212,
+      "previous_module": "tests\\ui\\test_paced_reader_hooks.py"
+    },
+    {
+      "time": "2026-12-04T11:36:48.4846610Z",
+      "module": "tests\\storage\\test_incremental_backup_cli.py",
+      "output": "....                        [ 64%]",
+      "line": 35175,
+      "seconds_since_previous_module_output": 37.617,
+      "previous_module": "tests\\storage\\test_incremental_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:36:58.2724345Z",
+      "module": "tests\\ui\\test_incremental_backup_dialog.py",
+      "output": "....................          [ 64%]",
+      "line": 35176,
+      "seconds_since_previous_module_output": 9.788,
+      "previous_module": "tests\\storage\\test_incremental_backup_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:37:05.3489609Z",
+      "module": "tests\\sync\\test_vault.py",
+      "output": "............................................... [ 65%]",
+      "line": 35177,
+      "seconds_since_previous_module_output": 7.076,
+      "previous_module": "tests\\ui\\test_incremental_backup_dialog.py"
+    },
+    {
+      "time": "2026-12-04T11:37:20.9683308Z",
+      "module": "tests\\sync\\test_service_commit_boundaries.py",
+      "output": "...............             [ 65%]",
+      "line": 35179,
+      "seconds_since_previous_module_output": 15.62,
+      "previous_module": "tests\\sync\\test_vault.py"
+    },
+    {
+      "time": "2026-12-04T11:37:22.4320541Z",
+      "module": "tests\\spelling\\test_component.py",
+      "output": ".............                           [ 65%]",
+      "line": 35180,
+      "seconds_since_previous_module_output": 1.464,
+      "previous_module": "tests\\sync\\test_service_commit_boundaries.py"
+    },
+    {
+      "time": "2026-12-04T11:37:44.7753235Z",
+      "module": "tests\\spelling\\test_spellcheck.py",
+      "output": "...................................... [ 66%]",
+      "line": 35181,
+      "seconds_since_previous_module_output": 22.343,
+      "previous_module": "tests\\spelling\\test_component.py"
+    },
+    {
+      "time": "2026-12-04T11:37:45.0414793Z",
+      "module": "tests\\spelling\\test_session.py",
+      "output": ".                                         [ 66%]",
+      "line": 35183,
+      "seconds_since_previous_module_output": 0.266,
+      "previous_module": "tests\\spelling\\test_spellcheck.py"
+    },
+    {
+      "time": "2026-12-04T11:37:53.1356332Z",
+      "module": "tests\\spelling\\test_handlers.py",
+      "output": ".................                        [ 66%]",
+      "line": 35184,
+      "seconds_since_previous_module_output": 8.094,
+      "previous_module": "tests\\spelling\\test_session.py"
+    },
+    {
+      "time": "2026-12-04T11:37:56.8055325Z",
+      "module": "tests\\spelling\\test_reader_hook.py",
+      "output": ".........                             [ 66%]",
+      "line": 35185,
+      "seconds_since_previous_module_output": 3.67,
+      "previous_module": "tests\\spelling\\test_handlers.py"
+    },
+    {
+      "time": "2026-12-04T11:38:01.3410516Z",
+      "module": "tests\\storage\\test_live_reading_backup.py",
+      "output": ".......                        [ 66%]",
+      "line": 35186,
+      "seconds_since_previous_module_output": 4.536,
+      "previous_module": "tests\\spelling\\test_reader_hook.py"
+    },
+    {
+      "time": "2026-12-04T11:38:05.4457243Z",
+      "module": "tests\\storage\\test_optional_backup_roots.py",
+      "output": "............................ [ 67%]",
+      "line": 35187,
+      "seconds_since_previous_module_output": 4.104,
+      "previous_module": "tests\\storage\\test_live_reading_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:38:07.0559215Z",
+      "module": "tests\\audio\\test_effect_editing.py",
+      "output": "..................................    [ 67%]",
+      "line": 35189,
+      "seconds_since_previous_module_output": 1.61,
+      "previous_module": "tests\\storage\\test_optional_backup_roots.py"
+    },
+    {
+      "time": "2026-12-04T11:38:14.9523244Z",
+      "module": "tests\\audio\\test_master_effects.py",
+      "output": "..................................... [ 68%]",
+      "line": 35190,
+      "seconds_since_previous_module_output": 7.897,
+      "previous_module": "tests\\audio\\test_effect_editing.py"
+    },
+    {
+      "time": "2026-12-04T11:38:51.9823642Z",
+      "module": "tests\\reader\\test_media_overlay.py",
+      "output": ".........................             [ 68%]",
+      "line": 35192,
+      "seconds_since_previous_module_output": 37.03,
+      "previous_module": "tests\\audio\\test_master_effects.py"
+    },
+    {
+      "time": "2026-12-04T11:39:22.0806054Z",
+      "module": "tests\\audio\\test_playback_processing.py",
+      "output": "...............................  [ 69%]",
+      "line": 35193,
+      "seconds_since_previous_module_output": 30.098,
+      "previous_module": "tests\\reader\\test_media_overlay.py"
+    },
+    {
+      "time": "2026-12-04T11:39:22.7872261Z",
+      "module": "tests\\audio\\test_playback_configuration.py",
+      "output": ".......                       [ 69%]",
+      "line": 35194,
+      "seconds_since_previous_module_output": 0.707,
+      "previous_module": "tests\\audio\\test_playback_processing.py"
+    },
+    {
+      "time": "2026-12-04T11:39:24.6296596Z",
+      "module": "tests\\ui\\test_playback_controls.py",
+      "output": "................                      [ 69%]",
+      "line": 35195,
+      "seconds_since_previous_module_output": 1.842,
+      "previous_module": "tests\\audio\\test_playback_configuration.py"
+    },
+    {
+      "time": "2026-12-04T11:39:32.6036956Z",
+      "module": "tests\\reader\\test_live_playback_controls.py",
+      "output": "......                       [ 69%]",
+      "line": 35196,
+      "seconds_since_previous_module_output": 7.974,
+      "previous_module": "tests\\ui\\test_playback_controls.py"
+    },
+    {
+      "time": "2026-12-04T11:39:41.0069834Z",
+      "module": "tests\\reader\\test_recorded_playback_controls.py",
+      "output": "......                   [ 69%]",
+      "line": 35197,
+      "seconds_since_previous_module_output": 8.403,
+      "previous_module": "tests\\reader\\test_live_playback_controls.py"
+    },
+    {
+      "time": "2026-12-04T11:40:17.3006779Z",
+      "module": "tests\\audio\\test_recording_controls.py",
+      "output": "................................. [ 70%]",
+      "line": 35198,
+      "seconds_since_previous_module_output": 36.294,
+      "previous_module": "tests\\reader\\test_recorded_playback_controls.py"
+    },
+    {
+      "time": "2026-12-04T11:40:18.1103597Z",
+      "module": "tests\\ui\\test_recording_dialog.py",
+      "output": ".                                      [ 70%]",
+      "line": 35200,
+      "seconds_since_previous_module_output": 0.81,
+      "previous_module": "tests\\audio\\test_recording_controls.py"
+    },
+    {
+      "time": "2026-12-04T11:40:18.1992655Z",
+      "module": "tests\\audio\\test_recording_monitor.py",
+      "output": "....................               [ 70%]",
+      "line": 35201,
+      "seconds_since_previous_module_output": 0.089,
+      "previous_module": "tests\\ui\\test_recording_dialog.py"
+    },
+    {
+      "time": "2026-12-04T11:40:18.2243438Z",
+      "module": "tests\\audio\\test_playback_devices.py",
+      "output": "................................... [ 71%]",
+      "line": 35202,
+      "seconds_since_previous_module_output": 0.025,
+      "previous_module": "tests\\audio\\test_recording_monitor.py"
+    },
+    {
+      "time": "2026-12-04T11:40:24.1143293Z",
+      "module": "tests\\ui\\test_reader_playback_controls.py",
+      "output": ".....                          [ 71%]",
+      "line": 35204,
+      "seconds_since_previous_module_output": 5.89,
+      "previous_module": "tests\\audio\\test_playback_devices.py"
+    },
+    {
+      "time": "2026-12-04T11:42:05.5623413Z",
+      "module": "tests\\audio\\test_media_conversion.py",
+      "output": "................................... [ 71%]",
+      "line": 35205,
+      "seconds_since_previous_module_output": 101.448,
+      "previous_module": "tests\\ui\\test_reader_playback_controls.py"
+    },
+    {
+      "time": "2026-12-04T11:43:38.1942042Z",
+      "module": "tests\\storage\\test_media_conversion_backup.py",
+      "output": "....................       [ 72%]",
+      "line": 35207,
+      "seconds_since_previous_module_output": 92.632,
+      "previous_module": "tests\\audio\\test_media_conversion.py"
+    },
+    {
+      "time": "2026-12-04T11:43:38.3399064Z",
+      "module": "tests\\ui\\test_media_conversion.py",
+      "output": "...................                    [ 72%]",
+      "line": 35208,
+      "seconds_since_previous_module_output": 0.145,
+      "previous_module": "tests\\storage\\test_media_conversion_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:43:44.0363881Z",
+      "module": "tests\\audio\\test_clip_input_ownership.py",
+      "output": "........                        [ 72%]",
+      "line": 35209,
+      "seconds_since_previous_module_output": 5.697,
+      "previous_module": "tests\\ui\\test_media_conversion.py"
+    },
+    {
+      "time": "2026-12-04T11:44:30.8057709Z",
+      "module": "tests\\audio\\test_clip_consolidation.py",
+      "output": "........................          [ 73%]",
+      "line": 35210,
+      "seconds_since_previous_module_output": 46.769,
+      "previous_module": "tests\\audio\\test_clip_input_ownership.py"
+    },
+    {
+      "time": "2026-12-04T11:44:31.5746805Z",
+      "module": "tests\\ui\\test_audio_effect_editing.py",
+      "output": "...................                [ 73%]",
+      "line": 35211,
+      "seconds_since_previous_module_output": 0.769,
+      "previous_module": "tests\\audio\\test_clip_consolidation.py"
+    },
+    {
+      "time": "2026-12-04T11:44:59.4209415Z",
+      "module": "tests\\storage\\test_backup_unified_audio.py",
+      "output": "..................            [ 73%]",
+      "line": 35212,
+      "seconds_since_previous_module_output": 27.846,
+      "previous_module": "tests\\ui\\test_audio_effect_editing.py"
+    },
+    {
+      "time": "2026-12-04T11:45:00.5592943Z",
+      "module": "tests\\storage\\test_backup_content_revalidation.py",
+      "output": "...                    [ 73%]",
+      "line": 35213,
+      "seconds_since_previous_module_output": 1.139,
+      "previous_module": "tests\\storage\\test_backup_unified_audio.py"
+    },
+    {
+      "time": "2026-12-04T11:45:18.0017002Z",
+      "module": "tests\\citations\\test_csl.py",
+      "output": "............................................ [ 74%]",
+      "line": 35214,
+      "seconds_since_previous_module_output": 17.442,
+      "previous_module": "tests\\storage\\test_backup_content_revalidation.py"
+    },
+    {
+      "time": "2026-12-04T11:45:19.3919133Z",
+      "module": "tests\\citations\\test_custom_csl.py",
+      "output": "..................................... [ 75%]",
+      "line": 35216,
+      "seconds_since_previous_module_output": 1.39,
+      "previous_module": "tests\\citations\\test_csl.py"
+    },
+    {
+      "time": "2026-12-04T11:45:50.7948135Z",
+      "module": "tests\\citations\\test_documents.py",
+      "output": ".........                              [ 76%]",
+      "line": 35219,
+      "seconds_since_previous_module_output": 31.403,
+      "previous_module": "tests\\citations\\test_custom_csl.py"
+    },
+    {
+      "time": "2026-12-04T11:47:15.6631763Z",
+      "module": "tests\\citations\\test_bibliography_workbench.py",
+      "output": "......................... [ 77%]",
+      "line": 35220,
+      "seconds_since_previous_module_output": 84.869,
+      "previous_module": "tests\\citations\\test_documents.py"
+    },
+    {
+      "time": "2026-12-04T11:48:11.1981614Z",
+      "module": "tests\\research\\test_academic_editions.py",
+      "output": "..............                  [ 77%]",
+      "line": 35222,
+      "seconds_since_previous_module_output": 55.535,
+      "previous_module": "tests\\citations\\test_bibliography_workbench.py"
+    },
+    {
+      "time": "2026-12-04T11:48:16.5641692Z",
+      "module": "tests\\storage\\test_academic_edition_backup.py",
+      "output": ".                          [ 77%]",
+      "line": 35223,
+      "seconds_since_previous_module_output": 5.366,
+      "previous_module": "tests\\research\\test_academic_editions.py"
+    },
+    {
+      "time": "2026-12-04T11:48:22.6216341Z",
+      "module": "tests\\storage\\test_res11_bibliographic_edition_compat.py",
+      "output": "............... [ 77%]",
+      "line": 35224,
+      "seconds_since_previous_module_output": 6.057,
+      "previous_module": "tests\\storage\\test_academic_edition_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:48:26.1424411Z",
+      "module": "tests\\ui\\test_res11_academic_edition.py",
+      "output": ".....................            [ 78%]",
+      "line": 35226,
+      "seconds_since_previous_module_output": 3.521,
+      "previous_module": "tests\\storage\\test_res11_bibliographic_edition_compat.py"
+    },
+    {
+      "time": "2026-12-04T11:48:27.5710643Z",
+      "module": "tests\\citations\\test_custom_workbench.py",
+      "output": "....................            [ 78%]",
+      "line": 35227,
+      "seconds_since_previous_module_output": 1.429,
+      "previous_module": "tests\\ui\\test_res11_academic_edition.py"
+    },
+    {
+      "time": "2026-12-04T11:48:29.0571570Z",
+      "module": "tests\\citations\\test_csl_contexts.py",
+      "output": "................................... [ 79%]",
+      "line": 35228,
+      "seconds_since_previous_module_output": 1.486,
+      "previous_module": "tests\\citations\\test_custom_workbench.py"
+    },
+    {
+      "time": "2026-12-04T11:48:29.6627380Z",
+      "module": "tests\\ui\\test_citation_styles_jobs.py",
+      "output": ".................................. [ 80%]",
+      "line": 35230,
+      "seconds_since_previous_module_output": 0.605,
+      "previous_module": "tests\\citations\\test_csl_contexts.py"
+    },
+    {
+      "time": "2026-12-04T11:48:37.0200234Z",
+      "module": "tests\\reader\\test_export_no_clobber.py",
+      "output": "................................. [ 80%]",
+      "line": 35232,
+      "seconds_since_previous_module_output": 7.358,
+      "previous_module": "tests\\ui\\test_citation_styles_jobs.py"
+    },
+    {
+      "time": "2026-12-04T11:48:37.5357461Z",
+      "module": "tests\\reader\\test_export_change_time.py",
+      "output": "........................         [ 81%]",
+      "line": 35234,
+      "seconds_since_previous_module_output": 0.515,
+      "previous_module": "tests\\reader\\test_export_no_clobber.py"
+    },
+    {
+      "time": "2026-12-04T11:48:38.2957419Z",
+      "module": "tests\\reader\\test_export_publication_boundary.py",
+      "output": "......                  [ 81%]",
+      "line": 35235,
+      "seconds_since_previous_module_output": 0.76,
+      "previous_module": "tests\\reader\\test_export_change_time.py"
+    },
+    {
+      "time": "2026-12-04T11:48:38.6828223Z",
+      "module": "tests\\reader\\test_export_reconciliation.py",
+      "output": "....................          [ 81%]",
+      "line": 35236,
+      "seconds_since_previous_module_output": 0.387,
+      "previous_module": "tests\\reader\\test_export_publication_boundary.py"
+    },
+    {
+      "time": "2026-12-04T11:49:00.4195558Z",
+      "module": "tests\\storage\\test_pending_backup.py",
+      "output": "................................... [ 82%]",
+      "line": 35237,
+      "seconds_since_previous_module_output": 21.737,
+      "previous_module": "tests\\reader\\test_export_reconciliation.py"
+    },
+    {
+      "time": "2026-12-04T11:49:21.4581650Z",
+      "module": "tests\\storage\\test_complete_pending_backup.py",
+      "output": "..                         [ 82%]",
+      "line": 35239,
+      "seconds_since_previous_module_output": 21.039,
+      "previous_module": "tests\\storage\\test_pending_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:49:54.4853713Z",
+      "module": "tests\\storage\\test_canonical_common_backup.py",
+      "output": ".......................... [ 82%]",
+      "line": 35240,
+      "seconds_since_previous_module_output": 33.027,
+      "previous_module": "tests\\storage\\test_complete_pending_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:50:12.6202861Z",
+      "module": "tests\\storage\\test_backup_pending_integration.py",
+      "output": "................        [ 83%]",
+      "line": 35242,
+      "seconds_since_previous_module_output": 18.135,
+      "previous_module": "tests\\storage\\test_canonical_common_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:50:20.9191405Z",
+      "module": "tests\\storage\\test_pending_backup_ocr.py",
+      "output": ".                               [ 83%]",
+      "line": 35243,
+      "seconds_since_previous_module_output": 8.299,
+      "previous_module": "tests\\storage\\test_backup_pending_integration.py"
+    },
+    {
+      "time": "2026-12-04T11:50:22.7165275Z",
+      "module": "tests\\assistant\\test_local_llm.py",
+      "output": "................                       [ 83%]",
+      "line": 35244,
+      "seconds_since_previous_module_output": 1.797,
+      "previous_module": "tests\\storage\\test_pending_backup_ocr.py"
+    },
+    {
+      "time": "2026-12-04T11:50:24.8737430Z",
+      "module": "tests\\assistant\\test_execution_deadline.py",
+      "output": ".........                     [ 83%]",
+      "line": 35245,
+      "seconds_since_previous_module_output": 2.157,
+      "previous_module": "tests\\assistant\\test_local_llm.py"
+    },
+    {
+      "time": "2026-12-04T11:50:33.9656321Z",
+      "module": "tests\\assistant\\test_translation.py",
+      "output": ".................................... [ 84%]",
+      "line": 35246,
+      "seconds_since_previous_module_output": 9.092,
+      "previous_module": "tests\\assistant\\test_execution_deadline.py"
+    },
+    {
+      "time": "2026-12-04T11:50:47.9896848Z",
+      "module": "tests\\assistant\\test_translation_structure.py",
+      "output": ".................          [ 84%]",
+      "line": 35248,
+      "seconds_since_previous_module_output": 14.024,
+      "previous_module": "tests\\assistant\\test_translation.py"
+    },
+    {
+      "time": "2026-12-04T11:51:00.3160587Z",
+      "module": "tests\\ui\\test_translation_structure.py",
+      "output": ".........                         [ 84%]",
+      "line": 35249,
+      "seconds_since_previous_module_output": 12.327,
+      "previous_module": "tests\\assistant\\test_translation_structure.py"
+    },
+    {
+      "time": "2026-12-04T11:51:04.1441720Z",
+      "module": "tests\\test_translation_cli.py",
+      "output": "............                               [ 84%]",
+      "line": 35250,
+      "seconds_since_previous_module_output": 3.828,
+      "previous_module": "tests\\ui\\test_translation_structure.py"
+    },
+    {
+      "time": "2026-12-04T11:51:09.4189908Z",
+      "module": "tests\\storage\\test_translation_structure_backup.py",
+      "output": "...                   [ 85%]",
+      "line": 35251,
+      "seconds_since_previous_module_output": 5.274,
+      "previous_module": "tests\\test_translation_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:51:09.9370100Z",
+      "module": "tests\\test_open_existing_library.py",
+      "output": "....                                 [ 85%]",
+      "line": 35252,
+      "seconds_since_previous_module_output": 0.519,
+      "previous_module": "tests\\storage\\test_translation_structure_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:51:27.1353317Z",
+      "module": "tests\\assistant\\test_workflow_templates.py",
+      "output": "............................. [ 85%]",
+      "line": 35253,
+      "seconds_since_previous_module_output": 17.198,
+      "previous_module": "tests\\test_open_existing_library.py"
+    },
+    {
+      "time": "2026-12-04T11:51:36.6825556Z",
+      "module": "tests\\assistant\\test_workflow_template_handlers.py",
+      "output": "..................... [ 86%]",
+      "line": 35255,
+      "seconds_since_previous_module_output": 9.547,
+      "previous_module": "tests\\assistant\\test_workflow_templates.py"
+    },
+    {
+      "time": "2026-12-04T11:52:15.7942971Z",
+      "module": "tests\\assistant\\test_transcription_tool.py",
+      "output": "............................. [ 86%]",
+      "line": 35257,
+      "seconds_since_previous_module_output": 39.112,
+      "previous_module": "tests\\assistant\\test_workflow_template_handlers.py"
+    },
+    {
+      "time": "2026-12-04T11:52:40.0237667Z",
+      "module": "tests\\audio\\test_book_cli.py",
+      "output": "...........                                 [ 86%]",
+      "line": 35259,
+      "seconds_since_previous_module_output": 24.229,
+      "previous_module": "tests\\assistant\\test_transcription_tool.py"
+    },
+    {
+      "time": "2026-12-04T11:53:01.4920812Z",
+      "module": "tests\\audio\\test_managed_playback_queue.py",
+      "output": "............................. [ 87%]",
+      "line": 35260,
+      "seconds_since_previous_module_output": 21.469,
+      "previous_module": "tests\\audio\\test_book_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:53:27.0341577Z",
+      "module": "tests\\storage\\test_legacy_playlist_backup.py",
+      "output": ".....................       [ 87%]",
+      "line": 35262,
+      "seconds_since_previous_module_output": 25.542,
+      "previous_module": "tests\\audio\\test_managed_playback_queue.py"
+    },
+    {
+      "time": "2026-12-04T11:53:52.8894404Z",
+      "module": "tests\\audio\\test_legacy_playlist.py",
+      "output": ".....................                [ 88%]",
+      "line": 35263,
+      "seconds_since_previous_module_output": 25.855,
+      "previous_module": "tests\\storage\\test_legacy_playlist_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:53:53.0193899Z",
+      "module": "tests\\ui\\test_legacy_playlist_controls.py",
+      "output": "........                       [ 88%]",
+      "line": 35264,
+      "seconds_since_previous_module_output": 0.13,
+      "previous_module": "tests\\audio\\test_legacy_playlist.py"
+    },
+    {
+      "time": "2026-12-04T11:53:53.1030018Z",
+      "module": "tests\\storage\\test_legacy_playlist_acceptance.py",
+      "output": "......                  [ 88%]",
+      "line": 35265,
+      "seconds_since_previous_module_output": 0.084,
+      "previous_module": "tests\\ui\\test_legacy_playlist_controls.py"
+    },
+    {
+      "time": "2026-12-04T11:54:09.4552700Z",
+      "module": "tests\\ui\\test_managed_playback_queue.py",
+      "output": "....................             [ 88%]",
+      "line": 35266,
+      "seconds_since_previous_module_output": 16.352,
+      "previous_module": "tests\\storage\\test_legacy_playlist_acceptance.py"
+    },
+    {
+      "time": "2026-12-04T11:54:12.1031452Z",
+      "module": "tests\\ui\\test_measured_book_dialog.py",
+      "output": ".......                            [ 88%]",
+      "line": 35267,
+      "seconds_since_previous_module_output": 2.648,
+      "previous_module": "tests\\ui\\test_managed_playback_queue.py"
+    },
+    {
+      "time": "2026-12-04T11:54:21.5211819Z",
+      "module": "tests\\ingest\\test_large_source_profiles.py",
+      "output": "............................. [ 89%]",
+      "line": 35268,
+      "seconds_since_previous_module_output": 9.418,
+      "previous_module": "tests\\ui\\test_measured_book_dialog.py"
+    },
+    {
+      "time": "2026-12-04T11:54:38.3924829Z",
+      "module": "tests\\storage\\test_large_source_backup.py",
+      "output": ".................              [ 89%]",
+      "line": 35270,
+      "seconds_since_previous_module_output": 16.871,
+      "previous_module": "tests\\ingest\\test_large_source_profiles.py"
+    },
+    {
+      "time": "2026-12-04T11:54:44.5853458Z",
+      "module": "tests\\e2e\\test_large_import_cli.py",
+      "output": "........                              [ 89%]",
+      "line": 35271,
+      "seconds_since_previous_module_output": 6.193,
+      "previous_module": "tests\\storage\\test_large_source_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:54:45.0850714Z",
+      "module": "tests\\e2e\\test_large_source_fixture.py",
+      "output": ".....                             [ 89%]",
+      "line": 35272,
+      "seconds_since_previous_module_output": 0.5,
+      "previous_module": "tests\\e2e\\test_large_import_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:54:48.8375899Z",
+      "module": "tests\\ui\\test_large_source_import.py",
+      "output": ".........                           [ 89%]",
+      "line": 35273,
+      "seconds_since_previous_module_output": 3.752,
+      "previous_module": "tests\\e2e\\test_large_source_fixture.py"
+    },
+    {
+      "time": "2026-12-04T11:54:48.8420437Z",
+      "module": "tests\\ui\\test_backup_capacity.py",
+      "output": "......                                  [ 90%]",
+      "line": 35274,
+      "seconds_since_previous_module_output": 0.005,
+      "previous_module": "tests\\ui\\test_large_source_import.py"
+    },
+    {
+      "time": "2026-12-04T11:56:25.6660016Z",
+      "module": "tests\\audio\\test_measured_book_audio.py",
+      "output": "...............                  [ 90%]",
+      "line": 35275,
+      "seconds_since_previous_module_output": 96.824,
+      "previous_module": "tests\\ui\\test_backup_capacity.py"
+    },
+    {
+      "time": "2026-12-04T11:57:56.0299810Z",
+      "module": "tests\\audio\\test_publication_cleanup.py",
+      "output": "..............                   [ 90%]",
+      "line": 35276,
+      "seconds_since_previous_module_output": 90.363,
+      "previous_module": "tests\\audio\\test_measured_book_audio.py"
+    },
+    {
+      "time": "2026-12-04T11:58:10.2581509Z",
+      "module": "tests\\audio\\test_book_duration_cli.py",
+      "output": ".                                  [ 90%]",
+      "line": 35277,
+      "seconds_since_previous_module_output": 14.229,
+      "previous_module": "tests\\audio\\test_publication_cleanup.py"
+    },
+    {
+      "time": "2026-12-04T11:58:15.6271130Z",
+      "module": "tests\\audio\\test_book_plans.py",
+      "output": "................                          [ 90%]",
+      "line": 35278,
+      "seconds_since_previous_module_output": 5.369,
+      "previous_module": "tests\\audio\\test_book_duration_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:58:28.3805696Z",
+      "module": "tests\\storage\\test_book_audio_backup.py",
+      "output": "........                         [ 90%]",
+      "line": 35279,
+      "seconds_since_previous_module_output": 12.753,
+      "previous_module": "tests\\audio\\test_book_plans.py"
+    },
+    {
+      "time": "2026-12-04T11:58:30.2308453Z",
+      "module": "tests\\ui\\test_book_batch_dialog.py",
+      "output": "........                              [ 90%]",
+      "line": 35280,
+      "seconds_since_previous_module_output": 1.85,
+      "previous_module": "tests\\storage\\test_book_audio_backup.py"
+    },
+    {
+      "time": "2026-12-04T11:58:32.0848553Z",
+      "module": "tests\\conversion\\test_calibre_selection.py",
+      "output": "............................. [ 91%]",
+      "line": 35281,
+      "seconds_since_previous_module_output": 1.854,
+      "previous_module": "tests\\ui\\test_book_batch_dialog.py"
+    },
+    {
+      "time": "2026-12-04T11:58:43.4813946Z",
+      "module": "tests\\conversion\\test_calibre_process_ownership.py",
+      "output": "...........           [ 92%]",
+      "line": 35283,
+      "seconds_since_previous_module_output": 11.397,
+      "previous_module": "tests\\conversion\\test_calibre_selection.py"
+    },
+    {
+      "time": "2026-12-04T11:58:54.0304939Z",
+      "module": "tests\\assistant\\test_typed_local_tools.py",
+      "output": "..........................     [ 92%]",
+      "line": 35284,
+      "seconds_since_previous_module_output": 10.549,
+      "previous_module": "tests\\conversion\\test_calibre_process_ownership.py"
+    },
+    {
+      "time": "2026-12-04T11:58:59.5150555Z",
+      "module": "tests\\assistant\\test_scheduling.py",
+      "output": "........................              [ 93%]",
+      "line": 35285,
+      "seconds_since_previous_module_output": 5.485,
+      "previous_module": "tests\\assistant\\test_typed_local_tools.py"
+    },
+    {
+      "time": "2026-12-04T11:59:00.6639079Z",
+      "module": "tests\\assistant\\test_scheduling_cli.py",
+      "output": "...........                       [ 93%]",
+      "line": 35286,
+      "seconds_since_previous_module_output": 1.148,
+      "previous_module": "tests\\assistant\\test_scheduling.py"
+    },
+    {
+      "time": "2026-12-04T11:59:01.9738649Z",
+      "module": "tests\\assistant\\test_scheduling_handlers.py",
+      "output": "..........                   [ 93%]",
+      "line": 35287,
+      "seconds_since_previous_module_output": 1.31,
+      "previous_module": "tests\\assistant\\test_scheduling_cli.py"
+    },
+    {
+      "time": "2026-12-04T11:59:02.8523183Z",
+      "module": "tests\\storage\\test_scoped_locator_capacity.py",
+      "output": "....                       [ 93%]",
+      "line": 35288,
+      "seconds_since_previous_module_output": 0.879,
+      "previous_module": "tests\\assistant\\test_scheduling_handlers.py"
+    },
+    {
+      "time": "2026-12-04T11:59:33.0794349Z",
+      "module": "tests\\packaging\\test_library_corpus_benchmark.py",
+      "output": ".....                   [ 93%]",
+      "line": 35289,
+      "seconds_since_previous_module_output": 30.227,
+      "previous_module": "tests\\storage\\test_scoped_locator_capacity.py"
+    },
+    {
+      "time": "2026-12-04T12:02:04.3681561Z",
+      "module": "tests\\audio\\test_book_batch.py",
+      "output": "...........                               [ 93%]",
+      "line": 35290,
+      "seconds_since_previous_module_output": 151.289,
+      "previous_module": "tests\\packaging\\test_library_corpus_benchmark.py"
+    },
+    {
+      "time": "2026-12-04T12:02:05.6876542Z",
+      "module": "tests\\e2e\\test_google_translation_gateway.py",
+      "output": "........................... [ 94%]",
+      "line": 35291,
+      "seconds_since_previous_module_output": 1.319,
+      "previous_module": "tests\\audio\\test_book_batch.py"
+    },
+    {
+      "time": "2026-12-04T12:02:08.6496753Z",
+      "module": "tests\\ui\\test_translation_dialog.py",
+      "output": "................                     [ 94%]",
+      "line": 35293,
+      "seconds_since_previous_module_output": 2.962,
+      "previous_module": "tests\\e2e\\test_google_translation_gateway.py"
+    },
+    {
+      "time": "2026-12-04T12:02:09.3163379Z",
+      "module": "tests\\ui\\test_api_connections_locale.py",
+      "output": "................                 [ 94%]",
+      "line": 35294,
+      "seconds_since_previous_module_output": 0.667,
+      "previous_module": "tests\\ui\\test_translation_dialog.py"
+    },
+    {
+      "time": "2026-12-04T12:02:09.3415694Z",
+      "module": "tests\\test_delivery_contract.py",
+      "output": "........................................ [ 95%]",
+      "line": 35295,
+      "seconds_since_previous_module_output": 0.025,
+      "previous_module": "tests\\ui\\test_api_connections_locale.py"
+    },
+    {
+      "time": "2026-12-04T12:02:09.5867290Z",
+      "module": "tests\\ui\\test_export_destination_approval.py",
+      "output": "..............              [ 96%]",
+      "line": 35297,
+      "seconds_since_previous_module_output": 0.245,
+      "previous_module": "tests\\test_delivery_contract.py"
+    },
+    {
+      "time": "2026-12-04T12:02:30.3289150Z",
+      "module": "tests\\citations\\test_regeneration.py",
+      "output": ".....................               [ 96%]",
+      "line": 35298,
+      "seconds_since_previous_module_output": 20.742,
+      "previous_module": "tests\\ui\\test_export_destination_approval.py"
+    },
+    {
+      "time": "2026-12-04T12:02:42.9234235Z",
+      "module": "tests\\conversion\\test_conversion.py",
+      "output": "..............................       [ 97%]",
+      "line": 35299,
+      "seconds_since_previous_module_output": 12.595,
+      "previous_module": "tests\\citations\\test_regeneration.py"
+    },
+    {
+      "time": "2026-12-04T12:02:45.1087101Z",
+      "module": "tests\\conversion\\test_selected_adapters.py",
+      "output": "......................        [ 97%]",
+      "line": 35300,
+      "seconds_since_previous_module_output": 2.185,
+      "previous_module": "tests\\conversion\\test_conversion.py"
+    },
+    {
+      "time": "2026-12-04T12:02:46.9663774Z",
+      "module": "tests\\conversion\\test_office_selection.py",
+      "output": "......................         [ 97%]",
+      "line": 35301,
+      "seconds_since_previous_module_output": 1.858,
+      "previous_module": "tests\\conversion\\test_selected_adapters.py"
+    },
+    {
+      "time": "2026-12-04T12:02:47.2575965Z",
+      "module": "tests\\audio\\test_publication_fsync.py",
+      "output": "...........                        [ 97%]",
+      "line": 35302,
+      "seconds_since_previous_module_output": 0.291,
+      "previous_module": "tests\\conversion\\test_office_selection.py"
+    },
+    {
+      "time": "2026-12-04T12:02:50.7706590Z",
+      "module": "tests\\conversion\\test_selected_adapters_native.py",
+      "output": "...                    [ 97%]",
+      "line": 35303,
+      "seconds_since_previous_module_output": 3.513,
+      "previous_module": "tests\\audio\\test_publication_fsync.py"
+    },
+    {
+      "time": "2026-12-04T12:02:51.3093213Z",
+      "module": "tests\\storage\\test_legacy_ui_preferences.py",
+      "output": "............................ [ 98%]",
+      "line": 35304,
+      "seconds_since_previous_module_output": 0.539,
+      "previous_module": "tests\\conversion\\test_selected_adapters_native.py"
+    },
+    {
+      "time": "2026-12-04T12:03:24.0775693Z",
+      "module": "tests\\ingest\\test_worker_publication_boundary.py",
+      "output": "....................... [ 98%]",
+      "line": 35306,
+      "seconds_since_previous_module_output": 32.768,
+      "previous_module": "tests\\storage\\test_legacy_ui_preferences.py"
+    }
+  ],
+  "interpretation": [
+    "Timestamps are emitted output times, not a per-case duration profile. Long modules can span multiple output lines.",
+    "The single pytest.main invocation emitted an actual F before the GitHub step timeout. The installed failed node and assertion are NOT_ESTABLISHED from the retained outputs.",
+    "No partial bulk output is accepted as a completed JUnit result.",
+    "No workflow, timeout, selector, product, reference or test was changed by this evidence readback."
+  ],
+  "marker_scan": {
+    "range": {
+      "first_line": 34994,
+      "last_line": 35306
+    },
+    "rule": "Only actual timestamp-stripped progress lines between the 6610-item collection and terminal outer-timeout; optional module path or continuation, exact [.FEsxX]+ plus percent. Script echo is outside this interval.",
+    "matched_progress_rows": 306,
+    "partial_counts_not_accepted_as_JUnit_pass": {
+      "passed_dots": 6531,
+      "failed_F": 1,
+      "error_E": 0,
+      "skipped_s": 0,
+      "xfail_x": 0,
+      "xpass_X": 0
+    },
+    "events": [
+      {
+        "line": 35074,
+        "original": "2026-12-04T11:27:51.2908173Z tests\\test_transcription_diarization.py ........F....................... [ 23%]",
+        "module": "tests\\test_transcription_diarization.py",
+        "symbols": "........F.......................",
+        "percent": 23,
+        "markerPositions": [
+          {
+            "symbol": "F",
+            "offset_one_based": 9
+          }
+        ]
+      }
+    ],
+    "unclassified_candidate_lines": []
+  }
+}

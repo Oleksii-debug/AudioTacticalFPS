@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "kind": "owner-install-route-scope-addendum",
+  "status": "CLARIFICATION_OF_EXISTING_ACTUAL_PASS",
+  "source_commit": "e56b7926ee5c88a72066a96650868f100a14afbd",
+  "source_tree": "e97f338c3d839aae660617f9528cbf910782077b",
+  "run_id": 47261873316,
+  "job_id": 144803025494,
+  "workflow_blob": "167264bec72708b653c76758b1ca2bfae9fc2fd8",
+  "original_acceptance_blob": "d8be6a4304589f590fe745d6ad11fad4303b9d76",
+  "original_job_log": {
+    "blob": "20a98c72983fb2561542c5952666621f796b6a4f",
+    "bytes": 659129,
+    "sha256": "ceff8cbe29aed457c0a7ac3ea2fd672f65e2437f3ef762d35fc6a6012ed85223"
+  },
+  "advertised_route": {
+    "step": 6,
+    "entrypoint": "Setup.cmd",
+    "status": "ACTUAL_PASS",
+    "target": "Fresh sealed copy in RUNNER_TEMP/Owner Setup CMD Україна",
+    "behavior": "Runs the shipped Microsoft-prerequisite helper, then Install.cmd in that copy. The application Python/wheels are already included.",
+    "installed_python_files_checked": 474,
+    "no_ffmpeg_preparation_by_this_entrypoint": true,
+    "qualification_boundary": "This separate gate establishes the advertised core setup and installed identity. It is not the origin of the later native-audio acceptance."
+  },
+  "bootstrap_route": {
+    "step": 7,
+    "entrypoint": "runtime/python.exe -I -B -X utf8 tools/install-setup/setup_local_install.py --download --with-audio",
+    "status": "ACTUAL_PASS",
+    "output": "D:\\a\\_temp\\Owner Resonance Україна",
+    "installed_bundle": "D:\\a\\_temp\\Owner Resonance Україна\\bundle",
+    "prepared_audio": "D:\\a\\_temp\\Owner Resonance Україна\\audio\\runtime",
+    "separate_downloads": [
+      {
+        "name": "zstandard-0.25.0-cp311-cp311-win_amd64.whl",
+        "bytes": 506183,
+        "sha256": "daab68faadb847063d0c56f361a289c4f268706b598afbf9ad113cbe5c38b6b2",
+        "purpose": "Temporary owner-local preparation helper"
+      },
+      {
+        "name": "vc14_runtime-14.52.37029-hfcedb63_45.conda",
+        "bytes": 836810,
+        "sha256": "fc56758530ae98573f0caf9a1270a4e2c77f3c53a2662bac5a6ccd0998f5c94b",
+        "purpose": "Reviewed supplemental native runtime attached only to the local copied bundle"
+      },
+      {
+        "name": "ffmpeg-9.1-full_build.zip",
+        "bytes": 264268459,
+        "sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+        "purpose": "Owner-local audio runtime after explicit with-audio selection"
+      }
+    ],
+    "native_acceptance_steps": [
+      8,
+      9
+    ],
+    "actual_ffmpeg_selection": "D:\\a\\_temp\\Owner Resonance Україна\\audio\\runtime\\ffmpeg.exe",
+    "automatic_activation": true,
+    "automatic_activation_condition": "Completed source-bound local-install-receipt.json beside that exact installed bundle; no CARR_FFMPEG override.",
+    "scope": "Installed native desktop/SAPI/FFmpeg/media/reader, semantic/OCR and EN/UK research NVDA evidence is bound to this post-bootstrap installed directory, not to a claim that Setup.cmd alone prepared audio."
+  },
+  "shipped_transfer_base": {
+    "archive": "Resonance-Windows-e56b7926ee5c.zip",
+    "archive_bytes": 676686901,
+    "archive_sha256": "943944bb5d4ae04d9b7e5039dec73e0d9f390e11453e3d758862f8c7248b9e94",
+    "archive_prefix": "Universal-Research-Library/",
+    "manifest_sha256": "ff7f111195388cf0d079b97fbea97ce20fee0a3598a4408eb4e4243c5c4bb2a6",
+    "payload_files": 4385,
+    "payload_summary": [
+      {
+        "path": "runtime/",
+        "contents": "Pinned CPython 3.11.18 Windows x64, with original runtime provenance/notices"
+      },
+      {
+        "path": "ResearchLibrary.exe",
+        "contents": "Compiled native application launcher"
+      },
+      {
+        "path": "wheelhouse/",
+        "contents": "Exact application wheel, all 55 dependencies from windows-semantic-cp311.lock, plus reviewed spelling component; includes native dependencies such as wxPython/ONNX Runtime"
+      },
+      {
+        "path": "models/minilm/",
+        "contents": "All nine pinned multilingual MiniLM ONNX/tokenizer/config/model-card files",
+        "repository": "Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q",
+        "revision": "faf4aa4225822f3bc6376869cb1164e8e3feedd0"
+      },
+      {
+        "path": "ocr/",
+        "contents": "Tesseract 5.5.4 Windows x64; 205 locked payload files plus ocr-manifest.json, including 40 DLLs, configs, notices/provenance and eng/ukr/slk/osd traineddata"
+      },
+      {
+        "path": "ocr-corresponding-source.tar",
+        "bytes": 311715840,
+        "sha256": "11a0045ed934c2d96b85ec1f78e60abb6bea21ee2c8b7af8ee91ad3b989bbab0"
+      },
+      {
+        "path": "tools/",
+        "contents": "Sealed first-party installation/audio/voice/model/translation/transcription preparation helpers, locks and notices"
+      }
+    ],
+    "excluded_local_additions": [
+      "Prepared .venv",
+      "The separately attached vc14_runtime supplement",
+      "FFmpeg archive and prepared audio runtime",
+      "Optional CPU/Piper/Qwen/Hy-MT3/MusicGen/ASR model-runtime companions"
+    ],
+    "archive_source": "The unchanged original transfer-base was archived after qualification. The completed owner-local installed bundle and audio directory were not archived.",
+    "derivation": "Exact source assembly/builder/lock definitions plus the original successful assembly, transfer-manifest and direct-archive gates; no fresh ZIP download or extraction performed for this addendum."
+  },
+  "source_pins": {
+    "packaging/assemble_owner_delivery.py": "002a832fdc47682172e58e57946c90c92c003342",
+    "packaging/build_windows_bundle.py": "a3853716f2db5edfc91a981d748eef1ad3342adb",
+    "packaging/Setup.cmd": "29b284598eebfa45444aa52204613c63f710ead5",
+    "packaging/SetupOnThisPC.cmd": "27ded38ca43536533d296c713e5b24f68a5fe982",
+    "packaging/setup_local_install.py": "8a11189d6d30b9cd03fcd9e2f661ad474e4706b3",
+    "packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+    "packaging/windows-semantic-cp311.lock": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+    "packaging/windows-ocr.lock.json": "7311c6bed03dea727f63cd369d95be44a8bb93e3",
+    "packaging/model_bundle.py": "9108bcd44fd3ebedec4d288bd6927b0cb4caab0a",
+    "src/carr_library/audio/runtime.py": "6f318d73c57f1fd6e1cfbc1245ff777ea0117088"
+  },
+  "mutation_scope": {
+    "original_evidence_changed": false,
+    "original_zip_or_sidecar_bytes_changed": false,
+    "application_or_launcher_changes": false,
+    "runtime_executions": 0,
+    "model_executions": 0
+  }
+}

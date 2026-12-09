@@ -1,0 +1,406 @@
+{
+  "schema": "resonance-canonical-legacy-fixture-correction/2",
+  "status": "LOCAL_FUNCTIONAL_PASS_REMOTE_WINDOWS_SUCCESS_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+    "tree": "f6a3b10ad9dca81edbf227aa3af02ed124da0580",
+    "leaf_count": 4536
+  },
+  "source": {
+    "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+    "sha": "f380f932d497c2bf42aacfa5c8718437b05d8c1f",
+    "bytes": 12755,
+    "sha256": "87737e8cf1934fb9ed024740201c13b360c88e3812c8ddcb3438a723ea89f630"
+  },
+  "preimage": {
+    "sha": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+    "bytes": 11210,
+    "sha256": "0e55c8af1c0a6e4c6870f2bd7b54a2aad1c5c1a54885c0ba0d1286d00d7aa3aa"
+  },
+  "patch": {
+    "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/fixture-only-v2.patch",
+    "sha": "df85cc5fe5b16f741e50a2cd8251baddc4d96e0a",
+    "bytes": 3223,
+    "sha256": "5462cd1d278a8ff26a1573899c5fecc0ad63fd42743266d1a5b09a1a1e3d4335"
+  },
+  "actual_original_C_failures": {
+    "run_id": 47416735755,
+    "attempt": 1,
+    "source_commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+    "head_branch": "carr-library",
+    "jobs": [
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/originals/job-145334322867.log",
+        "sha": "55a4b8260018de90c8572060789989df97fd3444",
+        "bytes": 68492,
+        "sha256": "377f17f1b2451a9f0f41da8479294b36f44183a4b60966a7f6ab4bbbce45683b",
+        "job_id": 145334322867,
+        "run_id": 47416735755,
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "path": "carr-library/docs/acceptance/canonical-C-capacity-large-sources-20261204/originals/job-145334322547.log",
+        "sha": "6b1556c5f0ca2526d112b4eeb24548a038248392",
+        "bytes": 70004,
+        "sha256": "96e1b90cdfe848f7729d6d5892d097542d63ce91a106820577498fbdf9b2cba3",
+        "job_id": 145334322547,
+        "run_id": 47416735755,
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    "exception": "ValueError: Unsupported historical state manifest.",
+    "contracts_per_job": {
+      "modules": 4,
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "installed_python_files": 474
+    },
+    "original_artifacts": [
+      {
+        "artifact_id": 15884816531,
+        "job_id": 145334322867,
+        "bytes": 4009,
+        "sha256": "4b99db06c23b60abe2e06d6a5c2e86176a537f2c27d7a351d1fb5cb7af52c753",
+        "independent_exact_download": true,
+        "all_member_crc_verified": true,
+        "members": 4,
+        "lossless_zip": {
+          "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/original-artifacts/15884816531/original.zip.base64.txt",
+          "sha": "0c4098cab3573ef48c88ab3c62413b1781ffe9b1",
+          "bytes": 5349,
+          "sha256": "9c6eabfa1470ca87dc95e59a7d1602351473ae8dc2d5e111fac9a69dd26ccc39"
+        },
+        "lossless_member_records": {
+          "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/original-artifacts/15884816531/members.json",
+          "sha": "0a13145a972f77adac35e1222e3bc417685bca26",
+          "bytes": 24996,
+          "sha256": "a40901f545fd59e4f6d809e347ad8a8784514346f97fd5316a2eb8ac88b107a5"
+        }
+      },
+      {
+        "artifact_id": 15885122803,
+        "job_id": 145334322547,
+        "bytes": 4088,
+        "sha256": "922022ca6356d3124ae91ee2c31274dfbe6832b58ace2b6be7cb314e62dbecb8",
+        "independent_exact_download": true,
+        "all_member_crc_verified": true,
+        "members": 4,
+        "lossless_zip": {
+          "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/original-artifacts/15885122803/original.zip.base64.txt",
+          "sha": "19dfb6810c25cb93c86ac922893199e37c61e89f",
+          "bytes": 5453,
+          "sha256": "f4b888555b74ec73dfcde6a28036d9388b9cbcfd7969ae11b8ea7c5cb11c4067"
+        },
+        "lossless_member_records": {
+          "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/original-artifacts/15885122803/members.json",
+          "sha": "7df23df2f10de2a7ea4b9c2cf0563976fe880d16",
+          "bytes": 25162,
+          "sha256": "3acf58c2e5e2e9ab8f9ee7d6557c9eed4d93e6771e59499220542b33bf0c58ae"
+        }
+      }
+    ]
+  },
+  "two_fixture_seams": [
+    {
+      "source": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "defect": "Current catalog schema6 was embedded in the historical version4 envelope that accepts released schema3/4/5 only.",
+      "correction": "Construct actual V5 source and snapshot under the existing compatibility-fixture pattern; assert both real SQLite schema identities and restore the current product before verification."
+    },
+    {
+      "source": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+      "actual_result": "FAIL",
+      "execution": {
+        "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v1/actual-513-execution.json",
+        "sha": "7dfe3b5cf6a8683e73ec7c15a4282447eeecb214",
+        "bytes": 952,
+        "sha256": "c9fa8ecdb60206475a2c3de09eee0eed57554c2385addf33edd57643892e00db"
+      },
+      "original": {
+        "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v1/actual-513-mib-original.log",
+        "sha": "0e50ddb4b2c3c7aa6689b774575f69c07b764fa5",
+        "bytes": 1154,
+        "sha256": "0076141be9436a396c5c9d6c1067c05e4495e5d5d981e36f224344fb5ad9ff14"
+      },
+      "defect": "The old read-only current-schema opener was used immediately after genuine V5 restore, so it correctly refused the older schema.",
+      "correction": "Use the normal LibraryApp(restored_path) constructor once after the explicit test-owned restore, matching the accepted historical roundtrip fixture. Keep the final current-schema read-only open unchanged."
+    }
+  ],
+  "operations": [
+    {
+      "kind": "insert_exactly_once",
+      "before": "def main(argv=None):\n",
+      "after": "def _historical_base(root, archive, stopping):\n    \"\"\"Create a genuine V5 fixture, then restore the current installed reader.\"\"\"\n    from contextlib import closing\n    import sqlite3\n    from unittest.mock import patch\n\n    from carr_library import application, library_backup\n    from carr_library.storage.schema_identity import schema_fingerprint\n\n    # Match the existing real compatibility fixtures: build V5 database bytes,\n    # never relabel a current V6 snapshot as an older historical envelope.\n    with patch.object(application, 'CURRENT_SCHEMA_VERSION', 5), \\\n            patch.object(library_backup, 'CURRENT_SCHEMA_VERSION', 5):\n        app = application.LibraryApp(root)\n        library_backup.create_backup(app, archive, cancelled=stopping)\n    expected = 'c445a077a95ba6e52384646ea91854dcea4522dab6a14388b654bfbf82311220'\n    manifest = json.loads((archive / 'manifest.json').read_bytes())\n    if manifest['schema_version'] != 5 or manifest['schema_fingerprint'] != expected:\n        raise AssertionError('The historical fixture requires an exact V5 catalog manifest.')\n    for database in (app.database, archive / 'library.sqlite'):\n        stopping()\n        with closing(sqlite3.connect(Path(database).resolve().as_uri() + '?mode=ro',\n                                      uri=True, isolation_level=None)) as db:\n            if (db.execute('PRAGMA user_version').fetchone()[0] != 5\n                    or schema_fingerprint(db) != expected):\n                raise AssertionError('The historical fixture requires real V5 database bytes.')\n    return app\n\n\ndef main(argv=None):\n"
+    },
+    {
+      "kind": "replace_exactly_once",
+      "before": "    app = LibraryApp(work / 'source-library')\n    archive = work / 'canonical-backup'\n    phase('create_empty_base', lambda: create_backup(app, archive, cancelled=stopping))\n",
+      "after": "    archive = work / 'canonical-backup'\n    app = phase('create_empty_base', lambda: _historical_base(\n        work / 'source-library', archive, stopping))\n"
+    },
+    {
+      "kind": "replace_exactly_once",
+      "before": "    restored = open_existing_library(restored_path)\n",
+      "after": "    restored = LibraryApp(restored_path)\n"
+    }
+  ],
+  "source_correspondence": [
+    {
+      "path": "carr-library/scripts/legacy_playlist_acceptance.py",
+      "sha": "2742a69fef641e3f1cfe7bb27e612103ff4eb905",
+      "sha256": "0e55c8af1c0a6e4c6870f2bd7b54a2aad1c5c1a54885c0ba0d1286d00d7aa3aa"
+    },
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "sha": "7f601b8114b187ed6efba7822c2a66eeae627070",
+      "sha256": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "sha": "b11d33d2da0aecad41db80652624561836a65162",
+      "sha256": "81d868b08e017a0cb6187f1189c1ddcacbc5da3caa7829718c15a7374c29a452"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "sha": "465051d14b498b37de0268d7f46fd390b64c912e",
+      "sha256": "f4644ce2fb23633cd1f76df8774e52d389ea26fce0cadc3d3010b4a20ba522de"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_historical.py",
+      "sha": "22f867c0866f8fe132e483962bc4ca35b25de3e9",
+      "sha256": "860658622ea83a6d5aa7f77d856ac50a3ebb81c718ca20f28216caa261da63fa"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_state_portability.py",
+      "sha": "9af28f3ee7a7e900dc70481979fdc2ebc264ef9b",
+      "sha256": "f1696bd5d8beb7094bfaa85571f747846a35b3b365cbf0ce5ea582a852cbbc81"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_backup.py",
+      "sha": "2760f5bd89443b845b6ce909dc16d69cd0141992",
+      "sha256": "9297c8b69ddf72ae3eb3eb85ed0718add21791f6b39eddfbb5760dbda3a0a43c"
+    },
+    {
+      "path": "carr-library/tests/storage/test_legacy_playlist_acceptance.py",
+      "sha": "68c5bf5810760abaaadae1f905fd085e23f8e1be",
+      "sha256": "60376a24c72f2be773e0c5726d6c9284a00aa2fedba71901e265153a6b10f5fd"
+    },
+    {
+      "path": ".github/workflows/carr-large-sources.yml",
+      "sha": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
+      "sha256": "575fafc41c40eddcf43f2909bf3b414b84ab9b31a5a158d261cd41ddc5de8f20"
+    }
+  ],
+  "static_verification": {
+    "exact_three_operation_forward_inverse": "PASS",
+    "supplied_three_hunk_patch_forward_reverse": "PASS",
+    "python_ast": "PASS",
+    "all_11_existing_acceptance_checks_unchanged": true,
+    "original_main_guards_unchanged": true,
+    "original_four_helpers_unchanged": true,
+    "final_read_only_open_unchanged": true,
+    "all_physical_byte_and_time_caps_unchanged": true,
+    "runtime_bootstrap_packaging_tests_and_workflows_changes": 0
+  },
+  "local_strict_evidence": {
+    "status": "PASS",
+    "executed_controller": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+    "runtime_and_test_source": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+    "interpreter": "CPython3.11.18",
+    "pytest": "9.0.2",
+    "execution": {
+      "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v1/strict-execution.json",
+      "sha": "9eb90e7680c5ba40fbabcfba512c6dcfa9938d11",
+      "bytes": 576,
+      "sha256": "cf721fd66046e47f4323afd1057b6b13792ad9185744bb058e31490b1d0af131"
+    },
+    "original": {
+      "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v1/strict-original.log",
+      "sha": "135a179810fd1a8431532af4c9d5bcca5bcd7ef4",
+      "bytes": 13965,
+      "sha256": "79f20de783ccd4eca9afd7a2a66916eb02471662d92a9877e21f48dd6ae47ecc"
+    },
+    "environment": {
+      "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v1/environment.json",
+      "sha": "d68dcaac829db018646029a4a970ec358b655b41",
+      "bytes": 2975,
+      "sha256": "d58170a34d3c3ab383789b45837874c8a165e31136b52996320b6ee566516d4b"
+    },
+    "dependency_check": {
+      "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v1/dependency-check.log",
+      "sha": "d84564a979709ad8126f37542d7e197750a57228",
+      "bytes": 173,
+      "sha256": "d7bac441f3c19ba0d381485d537ce96916a2d604c87cfd6e2f083dd049259d98"
+    },
+    "module_rows": [
+      {
+        "path": "tests/ui/test_legacy_playlist_controls.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "seconds": 0.61
+      },
+      {
+        "path": "tests/storage/test_legacy_playlist_acceptance.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "seconds": 0.99
+      },
+      {
+        "path": "tests/storage/test_legacy_playlist_backup.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "seconds": 2.49
+      },
+      {
+        "path": "tests/audio/test_legacy_playlist.py",
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0,
+        "exit_code": 0,
+        "seconds": 3.93
+      }
+    ],
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "exact_passed_nodeids": [
+      "tests/ui/test_legacy_playlist_controls.py::test_review_confirmation_only_admits_worker_after_exact_native_choice",
+      "tests/ui/test_legacy_playlist_controls.py::test_cancel_or_changed_library_during_modal_never_imports",
+      "tests/ui/test_legacy_playlist_controls.py::test_changed_project_cancels_queued_work_before_service_admission",
+      "tests/ui/test_legacy_playlist_controls.py::test_committed_project_identity_survives_stale_callbacks_and_is_not_replayed",
+      "tests/ui/test_legacy_playlist_controls.py::test_declined_current_unsaved_replacement_still_reports_new_durable_project",
+      "tests/ui/test_legacy_playlist_controls.py::test_busy_or_closed_owner_does_not_start_another_import",
+      "tests/ui/test_legacy_playlist_controls.py::test_real_worker_result_retains_identity_when_stale_native_callback_is_suppressed",
+      "tests/ui/test_legacy_playlist_controls.py::test_committed_cleanup_failure_keeps_warning_even_after_confirmed_durable_publication",
+      "tests/storage/test_legacy_playlist_acceptance.py::test_explicit_physical_queue_budget_covers_all_concurrent_copies[513]",
+      "tests/storage/test_legacy_playlist_acceptance.py::test_explicit_physical_queue_budget_covers_all_concurrent_copies[1024]",
+      "tests/storage/test_legacy_playlist_acceptance.py::test_explicit_physical_queue_budget_covers_all_concurrent_copies[3072]",
+      "tests/storage/test_legacy_playlist_acceptance.py::test_actual_harness_refuses_disk_shortage_before_any_pcm_or_library_is_created",
+      "tests/storage/test_legacy_playlist_acceptance.py::test_physical_fixture_writer_streams_real_complete_nonempty_pcm",
+      "tests/storage/test_legacy_playlist_acceptance.py::test_physical_fixture_creation_preserves_existing_files_and_honours_cancellation",
+      "tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm8]",
+      "tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm16]",
+      "tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm24]",
+      "tests/storage/test_legacy_playlist_backup.py::test_historical_queue_exact_pcm_and_raw_settings_survive_restore_and_rebackup[pcm32]",
+      "tests/storage/test_legacy_playlist_backup.py::test_historical_queue_rejects_missing_or_changed_media[missing]",
+      "tests/storage/test_legacy_playlist_backup.py::test_historical_queue_rejects_missing_or_changed_media[wrong-sha]",
+      "tests/storage/test_legacy_playlist_backup.py::test_historical_queue_rejects_missing_or_changed_media[wrong-size]",
+      "tests/storage/test_legacy_playlist_backup.py::test_historical_queue_rejects_missing_or_changed_media[wrong-pcm]",
+      "tests/storage/test_legacy_playlist_backup.py::test_queue_schema_limits_precede_item_construction",
+      "tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[bool-frame]",
+      "tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[negative-index]",
+      "tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[nan-volume]",
+      "tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[infinite-balance]",
+      "tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[skips]",
+      "tests/storage/test_legacy_playlist_backup.py::test_queue_bad_passive_fields_never_become_device_or_cursor_authority[output]",
+      "tests/storage/test_legacy_playlist_backup.py::test_queue_duplicate_json_fields_and_traversal_fail_before_path_use",
+      "tests/storage/test_legacy_playlist_backup.py::test_declared_large_input_allowance_is_conditional_on_exact_queue_references",
+      "tests/storage/test_legacy_playlist_backup.py::test_cancelled_queue_hash_never_acknowledges_or_rewrites_original",
+      "tests/storage/test_legacy_playlist_backup.py::test_standalone_pcm_verification_refuses_actual_close_boundary_rewrite",
+      "tests/storage/test_legacy_playlist_backup.py::test_standalone_pcm_rechecks_bytes_when_final_metadata_pin_is_unchanged",
+      "tests/storage/test_legacy_playlist_backup.py::test_standalone_pcm_second_content_pass_remains_cancellable",
+      "tests/audio/test_legacy_playlist.py::test_review_import_and_current_store_use_exact_originals_without_starting_audio",
+      "tests/audio/test_legacy_playlist.py::test_current_broker_is_used_for_private_staging_not_a_second_policy",
+      "tests/audio/test_legacy_playlist.py::test_changes_after_review_never_publish_a_new_project[saved-queue]",
+      "tests/audio/test_legacy_playlist.py::test_changes_after_review_never_publish_a_new_project[original-pcm]",
+      "tests/audio/test_legacy_playlist.py::test_cancellation_at_final_publication_keeps_source_and_existing_projects",
+      "tests/audio/test_legacy_playlist.py::test_postmove_failure_retains_one_exact_project_and_acknowledges_its_identity",
+      "tests/audio/test_legacy_playlist.py::test_new_project_collision_never_replaces_an_existing_directory",
+      "tests/audio/test_legacy_playlist.py::test_backups_preserve_raw_queue_and_originals_even_after_current_queue_is_cleared",
+      "tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm8]",
+      "tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm24]",
+      "tests/audio/test_legacy_playlist.py::test_unrepresentable_original_width_is_preserved_and_requires_explicit_conversion[pcm32]",
+      "tests/audio/test_legacy_playlist.py::test_archived_queue_import_never_needs_old_absolute_root_or_source_device",
+      "tests/audio/test_legacy_playlist.py::test_actual_original_change_after_copy_with_restored_mtime_is_refused",
+      "tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[document]",
+      "tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[provenance]",
+      "tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[queue]",
+      "tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[pcm]",
+      "tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[extra-member]",
+      "tests/audio/test_legacy_playlist.py::test_final_private_tree_pin_rejects_payload_mutation_inside_unchanged_directories[same-byte-replacement]",
+      "tests/audio/test_legacy_playlist.py::test_empty_imported_queue_keeps_provenance_through_exact_project_snapshot",
+      "tests/audio/test_legacy_playlist.py::test_last_publication_boundary_has_no_external_callback_after_any_staged_pin"
+    ],
+    "not_repeated_for_one_line_v2": true
+  },
+  "local_actual_v2": {
+    "status": "PASS",
+    "source": "f380f932d497c2bf42aacfa5c8718437b05d8c1f",
+    "execution": {
+      "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v2/actual-513-v2-execution.json",
+      "sha": "c9ff5d9b0caf56b4ce4061fa8f3bcfe1d6117446",
+      "bytes": 958,
+      "sha256": "36d345106db585395bf7a6c00866072e7936a195ee5b0c9a904a2e7bcf82d93c"
+    },
+    "original": {
+      "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v2/actual-513-mib-v2-original.log",
+      "sha": "1a301a845e5f3c5409946d3ab053f93122d9ae8d",
+      "bytes": 2098,
+      "sha256": "b254c31993fad6fb00ad80ec27b43c5ae7346faca68d06cda941ad8fb7ee9f30"
+    },
+    "report": {
+      "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v2/actual-513-mib-v2.json",
+      "sha": "03e13a10a3cba4a0d3d5c2e2c0214a6b78456896",
+      "bytes": 1490,
+      "sha256": "dbebf9182ca3d8b8a72c0581945a0b40f684f49cbf8aa5f1501650622f128209"
+    },
+    "seconds": 36.09279517799996,
+    "physical_bytes": 537919532,
+    "physical_sha256": "639ade9a011316f226aeafd9e453a21183ffaea75e2c42ba1fd3fe3bf6f92b79",
+    "checks": [
+      "restore leaves historical queue inactive",
+      "restore preserves exact old queue bytes",
+      "actual retained historical input exceeds 512 MiB",
+      "saved order and historical coordinate survive explicit import",
+      "old controls and device do not become current settings",
+      "current project retains exact raw provenance",
+      "current PCM is a separate unaliased retained file",
+      "relocated managed queue preserves exact typed state",
+      "relocated project preserves original provenance bytes",
+      "relocated history preserves raw queue independently",
+      "relocated PCM matches every original byte"
+    ],
+    "declared_cap_seconds": 3600,
+    "post_identity": {
+      "path": "carr-library/docs/acceptance/canonical-C-legacy-fixture-fix-20261204/local-v2/post-run-identity.json",
+      "sha": "5580d23c916b012c3986da687c76d5b4134fa034",
+      "bytes": 745,
+      "sha256": "b21622f494763ce19f144293b339246d08f84644505658e4ebfdd66e65c106ad"
+    },
+    "installed_python_files": 474,
+    "models_audio_device_NVDA": "NOT_RUN",
+    "four_gib_claim": "NOT_RUN"
+  },
+  "independent_source_peers": [
+    {
+      "sha": "af21dcdeab066be070b2de853ccacd53738eb0f8",
+      "scope": "Initial source-only genuineV5 fixture proposal; later local FAIL retained."
+    },
+    {
+      "sha": "30af626f1695cbe8bb3763c4c62a39aae8b57b41",
+      "scope": "Exact additional first-open line only, supported current migration after explicit V5 restore."
+    }
+  ],
+  "boundaries": {
+    "production_projection": "UNCHANGED",
+    "fixed_hosted_Windows_or_CI": "NOT_RUN",
+    "canonical_ref_mutation": false,
+    "workflow_trigger": false,
+    "blind_retry": false,
+    "old_failures_immutable": true,
+    "one_actual_v2_run_only": true,
+    "initial_v1_source_packet": {
+      "sha": "1f094e0af802c55afc0a6a419c6d781c00a1394a",
+      "bytes": 2044,
+      "sha256": "51fa836bd9a38d205a8428f5b2681c4b80947296241926893c332c8dc0e3cc89"
+    }
+  }
+}

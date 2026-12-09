@@ -1,0 +1,500 @@
+﻿2026-12-03T21:47:10.7210182Z Current runner version: '2.338.2'
+2026-12-03T21:47:10.7229315Z ##[group]Runner Image Provisioner
+2026-12-03T21:47:10.7229944Z Hosted Compute Agent
+2026-12-03T21:47:10.7230369Z Version: 20261111.635
+2026-12-03T21:47:10.7230892Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T21:47:10.7231410Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T21:47:10.7231898Z Worker ID: {73e12375-979b-4625-be7d-bc8187c1485e}
+2026-12-03T21:47:10.7232391Z Region: us-east-1
+2026-12-03T21:47:10.7232779Z Cloud: AWS
+2026-12-03T21:47:10.7233169Z ##[endgroup]
+2026-12-03T21:47:10.7234069Z ##[group]Operating System
+2026-12-03T21:47:10.7234503Z Ubuntu
+2026-12-03T21:47:10.7235077Z 24.04.5
+2026-12-03T21:47:10.7235472Z LTS
+2026-12-03T21:47:10.7235873Z ##[endgroup]
+2026-12-03T21:47:10.7236258Z ##[group]Runner Image
+2026-12-03T21:47:10.7236721Z Image: ubuntu-24.04
+2026-12-03T21:47:10.7237130Z Version: 20261129.29.1
+2026-12-03T21:47:10.7238063Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T21:47:10.7239744Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T21:47:10.7240580Z ##[endgroup]
+2026-12-03T21:47:10.7241638Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T21:47:10.7243832Z Contents: read
+2026-12-03T21:47:10.7244353Z Metadata: read
+2026-12-03T21:47:10.7245086Z ##[endgroup]
+2026-12-03T21:47:10.7247275Z Secret source: Actions
+2026-12-03T21:47:10.7248158Z Cache mode: write
+2026-12-03T21:47:10.7248786Z Prepare workflow directory
+2026-12-03T21:47:10.7661035Z Prepare all required actions
+2026-12-03T21:47:10.7735331Z Getting action download info
+2026-12-03T21:47:11.0476621Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T21:47:12.9545985Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T21:47:13.2322401Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T21:47:13.5375761Z Complete job name: CPython 3.11.9 fresh venv - ubuntu-24.04
+2026-12-03T21:47:13.5941941Z ##[group]Run git config --global core.autocrlf false
+2026-12-03T21:47:13.5942762Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-03T21:47:13.5943561Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Cannot preserve exact Git bytes.' }[0m
+2026-12-03T21:47:14.1339070Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T21:47:14.1339856Z env:
+2026-12-03T21:47:14.1340126Z   PYTHONUTF8: 1
+2026-12-03T21:47:14.1340449Z   PYTHONIOENCODING: utf-8
+2026-12-03T21:47:14.1340766Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:47:14.1341086Z   OMP_THREAD_LIMIT: 1
+2026-12-03T21:47:14.1341389Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T21:47:14.1341665Z   MKL_NUM_THREADS: 1
+2026-12-03T21:47:14.1341972Z ##[endgroup]
+2026-12-03T21:47:19.1277166Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T21:47:19.1277624Z with:
+2026-12-03T21:47:19.1277918Z   ref: 4929aaac5565ac20f7baa1c5ffc762d9165a9b29
+2026-12-03T21:47:19.1278183Z   path: control
+2026-12-03T21:47:19.1278434Z   persist-credentials: false
+2026-12-03T21:47:19.1278724Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:47:19.1280733Z   token: ***
+2026-12-03T21:47:19.1280957Z   ssh-strict: true
+2026-12-03T21:47:19.1281191Z   ssh-user: git
+2026-12-03T21:47:19.1281423Z   clean: true
+2026-12-03T21:47:19.1281663Z   sparse-checkout-cone-mode: true
+2026-12-03T21:47:19.1281920Z   fetch-depth: 1
+2026-12-03T21:47:19.1282143Z   fetch-tags: false
+2026-12-03T21:47:19.1282365Z   show-progress: true
+2026-12-03T21:47:19.1282613Z   lfs: false
+2026-12-03T21:47:19.1282886Z   submodules: false
+2026-12-03T21:47:19.1283100Z   set-safe-directory: true
+2026-12-03T21:47:19.1283360Z   allow-unsafe-pr-checkout: false
+2026-12-03T21:47:19.1283638Z env:
+2026-12-03T21:47:19.1283915Z   PYTHONUTF8: 1
+2026-12-03T21:47:19.1284154Z   PYTHONIOENCODING: utf-8
+2026-12-03T21:47:19.1284571Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:47:19.1284991Z   OMP_THREAD_LIMIT: 1
+2026-12-03T21:47:19.1285229Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T21:47:19.1285508Z   MKL_NUM_THREADS: 1
+2026-12-03T21:47:19.1285769Z ##[endgroup]
+2026-12-03T21:47:21.8039870Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:47:21.8041527Z ##[group]Getting Git version info
+2026-12-03T21:47:21.8042234Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control'
+2026-12-03T21:47:21.8043059Z [command]/usr/bin/git version
+2026-12-03T21:47:21.8043491Z git version 2.56.1
+2026-12-03T21:47:21.8052041Z ##[endgroup]
+2026-12-03T21:47:21.8056757Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/5f89da3e-b3a1-4290-a696-1dadfb7bec5f/.gitconfig'
+2026-12-03T21:47:21.8061731Z Temporarily overriding HOME='/home/runner/work/_temp/5f89da3e-b3a1-4290-a696-1dadfb7bec5f' before making global git config changes
+2026-12-03T21:47:21.8062883Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T21:47:21.8065808Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T21:47:21.8095352Z ##[group]Determining repository object format
+2026-12-03T21:47:21.8096996Z ##[endgroup]
+2026-12-03T21:47:21.8097486Z ##[group]Initializing the repository
+2026-12-03T21:47:21.8100402Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T21:47:21.9618029Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T21:47:21.9618621Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T21:47:21.9619440Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T21:47:21.9619850Z hint: call:
+2026-12-03T21:47:21.9620176Z hint:
+2026-12-03T21:47:21.9620561Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T21:47:21.9620889Z hint:
+2026-12-03T21:47:21.9621182Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T21:47:21.9621606Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T21:47:21.9621962Z hint:
+2026-12-03T21:47:21.9622243Z hint: 	git branch -m <name>
+2026-12-03T21:47:21.9622564Z hint:
+2026-12-03T21:47:21.9622867Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T21:47:21.9628856Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/
+2026-12-03T21:47:21.9638203Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:47:21.9698132Z ##[endgroup]
+2026-12-03T21:47:21.9698692Z ##[group]Disabling automatic garbage collection
+2026-12-03T21:47:21.9700626Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T21:47:21.9725732Z ##[endgroup]
+2026-12-03T21:47:21.9726398Z ##[group]Setting up auth
+2026-12-03T21:47:21.9726783Z Removing SSH command configuration
+2026-12-03T21:47:21.9730019Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T21:47:21.9757702Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T21:47:22.3266363Z Removing HTTP extra header
+2026-12-03T21:47:22.3271106Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T21:47:22.3297883Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T21:47:22.3447607Z Removing includeIf entries pointing to credentials config files
+2026-12-03T21:47:22.3459186Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T21:47:22.3484042Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T21:47:22.3634320Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T21:47:22.3665519Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path /home/runner/work/_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config
+2026-12-03T21:47:22.3689319Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config
+2026-12-03T21:47:22.3714161Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git.path /github/runner_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config
+2026-12-03T21:47:22.3737617Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/control/.git/worktrees/*.path /github/runner_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config
+2026-12-03T21:47:22.3758982Z ##[endgroup]
+2026-12-03T21:47:22.3759497Z ##[group]Fetching the repository
+2026-12-03T21:47:22.3765239Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4929aaac5565ac20f7baa1c5ffc762d9165a9b29
+2026-12-03T21:47:24.9149462Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:47:24.9150057Z  * branch            4929aaac5565ac20f7baa1c5ffc762d9165a9b29 -> FETCH_HEAD
+2026-12-03T21:47:24.9158567Z [command]/usr/bin/git rev-parse --verify --quiet 4929aaac5565ac20f7baa1c5ffc762d9165a9b29^{object}
+2026-12-03T21:47:24.9186165Z 4929aaac5565ac20f7baa1c5ffc762d9165a9b29
+2026-12-03T21:47:24.9188432Z ##[endgroup]
+2026-12-03T21:47:24.9189027Z ##[group]Determining the checkout info
+2026-12-03T21:47:24.9189645Z ##[endgroup]
+2026-12-03T21:47:24.9193715Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T21:47:24.9257798Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T21:47:24.9280777Z ##[group]Checking out the ref
+2026-12-03T21:47:24.9283320Z [command]/usr/bin/git checkout --progress --force 4929aaac5565ac20f7baa1c5ffc762d9165a9b29
+2026-12-03T21:47:25.2172919Z Note: switching to '4929aaac5565ac20f7baa1c5ffc762d9165a9b29'.
+2026-12-03T21:47:25.2173297Z 
+2026-12-03T21:47:25.2173690Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T21:47:25.2174138Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T21:47:25.2174526Z state without impacting any branches by switching back to a branch.
+2026-12-03T21:47:25.2174790Z 
+2026-12-03T21:47:25.2175198Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T21:47:25.2175922Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T21:47:25.2176205Z 
+2026-12-03T21:47:25.2176340Z   git switch -c <new-branch-name>
+2026-12-03T21:47:25.2176641Z 
+2026-12-03T21:47:25.2176766Z Or undo this operation with:
+2026-12-03T21:47:25.2176901Z 
+2026-12-03T21:47:25.2177012Z   git switch -
+2026-12-03T21:47:25.2177132Z 
+2026-12-03T21:47:25.2177369Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T21:47:25.2177599Z 
+2026-12-03T21:47:25.2177812Z HEAD is now at 4929aaa Qualify durable Hy translation compatibility on Windows and Linux
+2026-12-03T21:47:25.2199026Z ##[endgroup]
+2026-12-03T21:47:25.2241069Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T21:47:25.2262632Z 4929aaac5565ac20f7baa1c5ffc762d9165a9b29
+2026-12-03T21:47:25.2278566Z ##[group]Removing auth
+2026-12-03T21:47:25.2279102Z Removing SSH command configuration
+2026-12-03T21:47:25.2279792Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T21:47:25.2296846Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T21:47:25.2451059Z Removing HTTP extra header
+2026-12-03T21:47:25.2454409Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T21:47:25.2477842Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T21:47:25.2625387Z Removing includeIf entries pointing to credentials config files
+2026-12-03T21:47:25.2628025Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T21:47:25.2650743Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T21:47:25.2651751Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T21:47:25.2652441Z includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T21:47:25.2652913Z includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T21:47:25.2657917Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path
+2026-12-03T21:47:25.2675452Z /home/runner/work/_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config
+2026-12-03T21:47:25.2682329Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-e42585bb\-d3ab\-4687\-994e\-e920deb816d5\.config
+2026-12-03T21:47:25.2712561Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path
+2026-12-03T21:47:25.2730136Z /home/runner/work/_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config
+2026-12-03T21:47:25.2736733Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-e42585bb\-d3ab\-4687\-994e\-e920deb816d5\.config
+2026-12-03T21:47:25.2761047Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git.path
+2026-12-03T21:47:25.2777848Z /github/runner_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config
+2026-12-03T21:47:25.2782900Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git.path \/github\/runner_temp\/git\-credentials\-e42585bb\-d3ab\-4687\-994e\-e920deb816d5\.config
+2026-12-03T21:47:25.2807154Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/control/.git/worktrees/*.path
+2026-12-03T21:47:25.2825105Z /github/runner_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config
+2026-12-03T21:47:25.2829364Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/control/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e42585bb\-d3ab\-4687\-994e\-e920deb816d5\.config
+2026-12-03T21:47:25.2852757Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T21:47:25.2999044Z Removing credentials config '/home/runner/work/_temp/git-credentials-e42585bb-d3ab-4687-994e-e920deb816d5.config'
+2026-12-03T21:47:25.3008757Z ##[endgroup]
+2026-12-03T21:47:25.3152765Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T21:47:25.3153093Z with:
+2026-12-03T21:47:25.3153469Z   ref: 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c
+2026-12-03T21:47:25.3153779Z   path: product
+2026-12-03T21:47:25.3154071Z   persist-credentials: false
+2026-12-03T21:47:25.3154321Z   fetch-depth: 1
+2026-12-03T21:47:25.3154557Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:47:25.3157019Z   token: ***
+2026-12-03T21:47:25.3157243Z   ssh-strict: true
+2026-12-03T21:47:25.3157640Z   ssh-user: git
+2026-12-03T21:47:25.3157897Z   clean: true
+2026-12-03T21:47:25.3158143Z   sparse-checkout-cone-mode: true
+2026-12-03T21:47:25.3158431Z   fetch-tags: false
+2026-12-03T21:47:25.3158661Z   show-progress: true
+2026-12-03T21:47:25.3158885Z   lfs: false
+2026-12-03T21:47:25.3159110Z   submodules: false
+2026-12-03T21:47:25.3159358Z   set-safe-directory: true
+2026-12-03T21:47:25.3159644Z   allow-unsafe-pr-checkout: false
+2026-12-03T21:47:25.3159890Z env:
+2026-12-03T21:47:25.3160196Z   PYTHONUTF8: 1
+2026-12-03T21:47:25.3160433Z   PYTHONIOENCODING: utf-8
+2026-12-03T21:47:25.3160665Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:47:25.3161002Z   OMP_THREAD_LIMIT: 1
+2026-12-03T21:47:25.3161229Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T21:47:25.3161467Z   MKL_NUM_THREADS: 1
+2026-12-03T21:47:25.3161698Z ##[endgroup]
+2026-12-03T21:47:25.3777709Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:47:25.3778607Z ##[group]Getting Git version info
+2026-12-03T21:47:25.3779295Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product'
+2026-12-03T21:47:25.3799455Z [command]/usr/bin/git version
+2026-12-03T21:47:25.3828289Z git version 2.56.1
+2026-12-03T21:47:25.3841132Z ##[endgroup]
+2026-12-03T21:47:25.3845354Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/0b05996d-66f0-4d58-a897-ccb61b96584d/.gitconfig'
+2026-12-03T21:47:25.3852297Z Temporarily overriding HOME='/home/runner/work/_temp/0b05996d-66f0-4d58-a897-ccb61b96584d' before making global git config changes
+2026-12-03T21:47:25.3853625Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T21:47:25.3856032Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T21:47:25.3881937Z ##[group]Determining repository object format
+2026-12-03T21:47:25.3883256Z ##[endgroup]
+2026-12-03T21:47:25.3883736Z ##[group]Initializing the repository
+2026-12-03T21:47:25.3887302Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T21:47:25.3917263Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T21:47:25.3918088Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T21:47:25.3918664Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T21:47:25.3919007Z hint: call:
+2026-12-03T21:47:25.3919203Z hint:
+2026-12-03T21:47:25.3919497Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T21:47:25.3919800Z hint:
+2026-12-03T21:47:25.3920117Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T21:47:25.3920536Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T21:47:25.3920868Z hint:
+2026-12-03T21:47:25.3921095Z hint: 	git branch -m <name>
+2026-12-03T21:47:25.3921343Z hint:
+2026-12-03T21:47:25.3921628Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T21:47:25.3922132Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/
+2026-12-03T21:47:25.3929837Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:47:25.3953178Z ##[endgroup]
+2026-12-03T21:47:25.3953850Z ##[group]Disabling automatic garbage collection
+2026-12-03T21:47:25.3955829Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T21:47:25.3978075Z ##[endgroup]
+2026-12-03T21:47:25.3978848Z ##[group]Setting up auth
+2026-12-03T21:47:25.3979242Z Removing SSH command configuration
+2026-12-03T21:47:25.3981355Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T21:47:25.4003721Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T21:47:25.4173752Z Removing HTTP extra header
+2026-12-03T21:47:25.4177586Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T21:47:25.4202338Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T21:47:25.4371565Z Removing includeIf entries pointing to credentials config files
+2026-12-03T21:47:25.4375790Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T21:47:25.4401645Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T21:47:25.4553049Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T21:47:25.4592583Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path /home/runner/work/_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config
+2026-12-03T21:47:25.4611652Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config
+2026-12-03T21:47:25.4636402Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git.path /github/runner_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config
+2026-12-03T21:47:25.4658785Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/product/.git/worktrees/*.path /github/runner_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config
+2026-12-03T21:47:25.4681606Z ##[endgroup]
+2026-12-03T21:47:25.4682047Z ##[group]Fetching the repository
+2026-12-03T21:47:25.4686301Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c
+2026-12-03T21:47:27.9882043Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T21:47:27.9882508Z  * branch            7244551aecb0d0bb32792c63ffa5f1738a0d3a4c -> FETCH_HEAD
+2026-12-03T21:47:27.9889995Z [command]/usr/bin/git rev-parse --verify --quiet 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c^{object}
+2026-12-03T21:47:27.9913034Z 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c
+2026-12-03T21:47:27.9915560Z ##[endgroup]
+2026-12-03T21:47:27.9916073Z ##[group]Determining the checkout info
+2026-12-03T21:47:27.9916508Z ##[endgroup]
+2026-12-03T21:47:27.9921015Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T21:47:27.9950304Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T21:47:27.9972676Z ##[group]Checking out the ref
+2026-12-03T21:47:27.9976379Z [command]/usr/bin/git checkout --progress --force 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c
+2026-12-03T21:47:28.2836372Z Note: switching to '7244551aecb0d0bb32792c63ffa5f1738a0d3a4c'.
+2026-12-03T21:47:28.2836810Z 
+2026-12-03T21:47:28.2837025Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T21:47:28.2837526Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T21:47:28.2838071Z state without impacting any branches by switching back to a branch.
+2026-12-03T21:47:28.2838335Z 
+2026-12-03T21:47:28.2838492Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T21:47:28.2839121Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T21:47:28.2839342Z 
+2026-12-03T21:47:28.2839448Z   git switch -c <new-branch-name>
+2026-12-03T21:47:28.2839623Z 
+2026-12-03T21:47:28.2839749Z Or undo this operation with:
+2026-12-03T21:47:28.2839899Z 
+2026-12-03T21:47:28.2840040Z   git switch -
+2026-12-03T21:47:28.2840154Z 
+2026-12-03T21:47:28.2840357Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T21:47:28.2840576Z 
+2026-12-03T21:47:28.2840977Z HEAD is now at 7244551 Finish Hy-MT3 bounded requests, preserve historical jobs, and integrate verified native completion
+2026-12-03T21:47:28.2849108Z ##[endgroup]
+2026-12-03T21:47:28.2884451Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T21:47:28.2908064Z 7244551aecb0d0bb32792c63ffa5f1738a0d3a4c
+2026-12-03T21:47:28.2916640Z ##[group]Removing auth
+2026-12-03T21:47:28.2917068Z Removing SSH command configuration
+2026-12-03T21:47:28.2917506Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T21:47:28.2945021Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T21:47:28.3101579Z Removing HTTP extra header
+2026-12-03T21:47:28.3104126Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T21:47:28.3130144Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T21:47:28.3279128Z Removing includeIf entries pointing to credentials config files
+2026-12-03T21:47:28.3282074Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T21:47:28.3301146Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T21:47:28.3302051Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T21:47:28.3302663Z includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T21:47:28.3303090Z includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T21:47:28.3308303Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path
+2026-12-03T21:47:28.3333373Z /home/runner/work/_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config
+2026-12-03T21:47:28.3340472Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b282b2c5\-11e6\-412f\-836f\-de7df160e6f7\.config
+2026-12-03T21:47:28.3392985Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path
+2026-12-03T21:47:28.3411987Z /home/runner/work/_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config
+2026-12-03T21:47:28.3417280Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b282b2c5\-11e6\-412f\-836f\-de7df160e6f7\.config
+2026-12-03T21:47:28.3441516Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git.path
+2026-12-03T21:47:28.3459379Z /github/runner_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config
+2026-12-03T21:47:28.3464104Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git.path \/github\/runner_temp\/git\-credentials\-b282b2c5\-11e6\-412f\-836f\-de7df160e6f7\.config
+2026-12-03T21:47:28.3489178Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/product/.git/worktrees/*.path
+2026-12-03T21:47:28.3507359Z /github/runner_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config
+2026-12-03T21:47:28.3511982Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/product/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b282b2c5\-11e6\-412f\-836f\-de7df160e6f7\.config
+2026-12-03T21:47:28.3537127Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T21:47:28.3684407Z Removing credentials config '/home/runner/work/_temp/git-credentials-b282b2c5-11e6-412f-836f-de7df160e6f7.config'
+2026-12-03T21:47:28.3691009Z ##[endgroup]
+2026-12-03T21:47:28.3814111Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T21:47:28.3814462Z with:
+2026-12-03T21:47:28.3814696Z   python-version: 3.11.9
+2026-12-03T21:47:28.3815126Z   architecture: x64
+2026-12-03T21:47:28.3815341Z   check-latest: false
+2026-12-03T21:47:28.3817381Z   token: ***
+2026-12-03T21:47:28.3817681Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T21:47:28.3818037Z   update-environment: true
+2026-12-03T21:47:28.3818281Z   allow-prereleases: false
+2026-12-03T21:47:28.3818499Z   freethreaded: false
+2026-12-03T21:47:28.3818750Z env:
+2026-12-03T21:47:28.3818955Z   PYTHONUTF8: 1
+2026-12-03T21:47:28.3819212Z   PYTHONIOENCODING: utf-8
+2026-12-03T21:47:28.3819457Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:47:28.3819707Z   OMP_THREAD_LIMIT: 1
+2026-12-03T21:47:28.3819951Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T21:47:28.3820179Z   MKL_NUM_THREADS: 1
+2026-12-03T21:47:28.3820409Z ##[endgroup]
+2026-12-03T21:47:28.4687463Z ##[group]Installed versions
+2026-12-03T21:47:28.5058637Z Version 3.11.9 was not found in the local cache
+2026-12-03T21:47:29.1213677Z Version 3.11.9 is available for downloading
+2026-12-03T21:47:29.1214273Z Download from "https://github.com/actions/python-versions/releases/download/3.11.9-9947079978/python-3.11.9-linux-24.04-x64.tar.gz"
+2026-12-03T21:47:30.3872983Z Extract downloaded archive
+2026-12-03T21:47:30.3984149Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /home/runner/work/_temp/7df002aa-c3a9-4218-a91f-80eb4acb2df1 -f /home/runner/work/_temp/3d05d7d1-f7e9-41ac-98f3-698edb95f77b
+2026-12-03T21:47:32.1621225Z Execute installation script
+2026-12-03T21:47:32.1698076Z Check if Python hostedtoolcache folder exist...
+2026-12-03T21:47:32.1698523Z Create Python 3.11.9 folder
+2026-12-03T21:47:32.1706660Z Copy Python binaries to hostedtoolcache folder
+2026-12-03T21:47:32.3946813Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-12-03T21:47:32.3976975Z Upgrading pip...
+2026-12-03T21:47:34.4198037Z Looking in links: /tmp/tmp1l1tmr0p
+2026-12-03T21:47:34.4206268Z Requirement already satisfied: setuptools in /opt/hostedtoolcache/Python/3.11.9/x64/lib/python3.11/site-packages (65.5.0)
+2026-12-03T21:47:34.4210189Z Requirement already satisfied: pip in /opt/hostedtoolcache/Python/3.11.9/x64/lib/python3.11/site-packages (24.0)
+2026-12-03T21:47:36.0169614Z Collecting pip
+2026-12-03T21:47:36.0467454Z Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+2026-12-03T21:47:36.0524653Z Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+2026-12-03T21:47:36.0944301Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 49.5 MB/s eta 0:00:00
+2026-12-03T21:47:36.0944678Z 
+2026-12-03T21:47:36.1249026Z Installing collected packages: pip
+2026-12-03T21:47:36.1249526Z Attempting uninstall: pip
+2026-12-03T21:47:36.1260740Z Found existing installation: pip 24.0
+2026-12-03T21:47:36.1463318Z Uninstalling pip-24.0:
+2026-12-03T21:47:36.1497187Z Successfully uninstalled pip-24.0
+2026-12-03T21:47:36.6972441Z Successfully installed pip-26.3
+2026-12-03T21:47:36.7586309Z Create complete file
+2026-12-03T21:47:36.7613227Z Successfully set up CPython (3.11.9)
+2026-12-03T21:47:36.7613923Z ##[endgroup]
+2026-12-03T21:47:36.7718481Z ##[group]Run $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt_translation_compat.py'
+2026-12-03T21:47:36.7719218Z [36;1m$controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt_translation_compat.py'[0m
+2026-12-03T21:47:36.7719633Z [36;1m$check = @'[0m
+2026-12-03T21:47:36.7719908Z [36;1mimport ast, pathlib, sys[0m
+2026-12-03T21:47:36.7720198Z [36;1massert sys.version_info[:3] == (3, 11, 9)[0m
+2026-12-03T21:47:36.7720543Z [36;1msource = pathlib.Path(sys.argv[1]).read_text(encoding='utf-8')[0m
+2026-12-03T21:47:36.7720920Z [36;1mcompile(source, sys.argv[1], 'exec')[0m
+2026-12-03T21:47:36.7721325Z [36;1mfound = {}[0m
+2026-12-03T21:47:36.7721590Z [36;1mfor node in ast.parse(source).body:[0m
+2026-12-03T21:47:36.7721880Z [36;1m    if isinstance(node, ast.Assign):[0m
+2026-12-03T21:47:36.7722160Z [36;1m        for target in node.targets:[0m
+2026-12-03T21:47:36.7722624Z [36;1m            if isinstance(target, ast.Name) and target.id in {'IDENTITY', 'DEPENDENCIES'}:[0m
+2026-12-03T21:47:36.7723050Z [36;1m                found[target.id] = ast.literal_eval(node.value)[0m
+2026-12-03T21:47:36.7723398Z [36;1massert set(found) == {'IDENTITY', 'DEPENDENCIES'}[0m
+2026-12-03T21:47:36.7723707Z [36;1mfor name, program in found.items():[0m
+2026-12-03T21:47:36.7724033Z [36;1m    compile(program, '<' + name + '>', 'exec')[0m
+2026-12-03T21:47:36.7724489Z [36;1mprint('PASS: controller and both isolated Python programs parse before acquisition')[0m
+2026-12-03T21:47:36.7725022Z [36;1m'@[0m
+2026-12-03T21:47:36.7725282Z [36;1mpython -I -B -X utf8 -c $check $controller[0m
+2026-12-03T21:47:36.7725647Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Qualification source syntax failed.' }[0m
+2026-12-03T21:47:36.7747230Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T21:47:36.7747569Z env:
+2026-12-03T21:47:36.7747812Z   PYTHONUTF8: 1
+2026-12-03T21:47:36.7748017Z   PYTHONIOENCODING: utf-8
+2026-12-03T21:47:36.7748596Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:47:36.7748845Z   OMP_THREAD_LIMIT: 1
+2026-12-03T21:47:36.7749161Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T21:47:36.7749400Z   MKL_NUM_THREADS: 1
+2026-12-03T21:47:36.7749672Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:47:36.7750079Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib/pkgconfig
+2026-12-03T21:47:36.7750465Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:47:36.7750792Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:47:36.7751128Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:47:36.7751461Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib
+2026-12-03T21:47:36.7751792Z ##[endgroup]
+2026-12-03T21:47:37.3998956Z PASS: controller and both isolated Python programs parse before acquisition
+2026-12-03T21:47:37.4324295Z ##[group]Run $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt_translation_compat.py'
+2026-12-03T21:47:37.4325179Z [36;1m$controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/scripts/qualify_hymt_translation_compat.py'[0m
+2026-12-03T21:47:37.4325662Z [36;1m$product = Join-Path $env:GITHUB_WORKSPACE 'product'[0m
+2026-12-03T21:47:37.4326198Z [36;1m$work = Join-Path $env:RUNNER_TEMP ('hymt-translation-compat-' + $env:RUNNER_OS)[0m
+2026-12-03T21:47:37.4326760Z [36;1mif (Test-Path -LiteralPath $work) { throw 'Qualification requires a fresh external work directory.' }[0m
+2026-12-03T21:47:37.4327345Z [36;1m[IO.File]::AppendAllText($env:GITHUB_ENV, 'HY_COMPAT_WORK=' + $work + [Environment]::NewLine, [Text.UTF8Encoding]::new($false))[0m
+2026-12-03T21:47:37.4327902Z [36;1mpython -I -B -X utf8 $controller --product $product --work $work[0m
+2026-12-03T21:47:37.4328469Z [36;1mif ($LASTEXITCODE -ne 0) { throw 'Required source qualification failed; preserve original evidence.' }[0m
+2026-12-03T21:47:37.4348444Z shell: /usr/bin/pwsh -command ". '{0}'"
+2026-12-03T21:47:37.4348771Z env:
+2026-12-03T21:47:37.4349068Z   PYTHONUTF8: 1
+2026-12-03T21:47:37.4349369Z   PYTHONIOENCODING: utf-8
+2026-12-03T21:47:37.4349638Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:47:37.4349890Z   OMP_THREAD_LIMIT: 1
+2026-12-03T21:47:37.4350157Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T21:47:37.4350393Z   MKL_NUM_THREADS: 1
+2026-12-03T21:47:37.4350681Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:47:37.4351094Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib/pkgconfig
+2026-12-03T21:47:37.4351473Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:47:37.4351814Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:47:37.4352445Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:47:37.4352774Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib
+2026-12-03T21:47:37.4353111Z ##[endgroup]
+2026-12-03T21:48:23.5312072Z {"status": "PASS", "source_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c", "source_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0", "platform": "linux", "source": {"groups": {"offline": {"suites": {"tests/assistant/test_translation.py": {"passed": 41, "failed": 0, "skipped": 0, "pytest_exit": 0}, "tests/assistant/test_translation_advanced.py": {"passed": 17, "failed": 0, "skipped": 0, "pytest_exit": 0}, "tests/assistant/test_translation_structure.py": {"passed": 17, "failed": 0, "skipped": 0, "pytest_exit": 0}, "tests/storage/test_translation_structure_backup.py": {"passed": 3, "failed": 0, "skipped": 0, "pytest_exit": 0}, "tests/operations/test_facade.py": {"passed": 13, "failed": 0, "skipped": 0, "pytest_exit": 0}, "tests/assistant/test_res09_probe_export_binding.py": {"passed": 22, "failed": 0, "skipped": 0, "pytest_exit": 0}, "tests/storage/test_schema_boundary.py": {"passed": 9, "failed": 0, "skipped": 0, "pytest_exit": 0}}, "passed_cases": 122, "failed_cases": 0, "skipped_cases": 0, "required_regressions": [], "evidence": "Original strict ci_check stdout; temporary JUnit was consumed and removed by ci_check."}, "numeric_loopback": {"suites": {"tests/loopback/test_translation_local_adapter.py": {"passed": 60, "failed": 0, "skipped": 0, "pytest_exit": 0}, "tests/loopback/test_translation_qwen_adapter.py": {"passed": 38, "failed": 0, "skipped": 0, "pytest_exit": 0}}, "passed_cases": 98, "failed_cases": 0, "skipped_cases": 0, "required_regressions": [{"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_new_jobs_bound_wire_bytes_and_keep_pause_reopen_export[en-uk-Olena keeps 42 names, source boundaries and exact words. -True]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_new_jobs_bound_wire_bytes_and_keep_pause_reopen_export[uk-en-\\u041e\\u043b\\u0435\\u043d\\u0430 \\u0437\\u0431\\u0435\\u0440\\u0456\\u0433\\u0430\\u0454 42 \\u043d\\u0430\\u0437\\u0432\\u0438, \\u043c\\u0435\\u0436\\u0456 \\u043e\\u0440\\u0438\\u0433\\u0456\\u043d\\u0430\\u043b\\u0443 \\u0439 \\u0442\\u043e\\u0447\\u043d\\u0456 \\u0441\\u043b\\u043e\\u0432\\u0430. \\U0001f642 -True]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642\\U0001f642]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416\\u0416]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[word \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\n \\t\\u2003\\r\\nnext]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003\\u2003]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_unicode_and_boundary_whitespace_pieces_are_bounded[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \\U0001f642 bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_legacy_schema4_keeps_the_original_partition", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[old_schema]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[model]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[provider]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[approval_calls]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_job_policy_cannot_reinterpret_approved_requests[allocation]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_uncertain_local_request_keeps_intent_and_is_not_retried", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_schema6_complete_backup_preserves_exact_jobs_and_offline_exports", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_schema6_backup_checks_historical_database_lineage[metadata]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_schema6_backup_checks_historical_database_lineage[workspace]", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_dashboard_counts_saved_schema6_parts_without_provider_construction", "executions": 1, "status": "PASS"}, {"node": "tests/loopback/test_translation_local_adapter.py::test_hymt_full_ordinary_probe_uses_saved_policy_for_strict_export_validation[True]", "executions": 1, "status": "PASS"}], "evidence": "Original strict ci_check stdout; temporary JUnit was consumed and removed by ci_check."}}, "passed_cases": 220, "failed_cases": 0, "skipped_cases": 0, "completed_full_modules": 9}, "venv_process_route": {"owned_launcher_pid": 2690, "actual_interpreter_pid": 2690, "redirector_child_observed": false, "family_quiescent": true}, "tracked_source_unchanged": true, "error": null, "source_readback_error": null}
+2026-12-03T21:48:23.5679494Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T21:48:23.5679907Z with:
+2026-12-03T21:48:23.5680208Z   name: hymt-translation-compat-ubuntu-24.04-47210350993
+2026-12-03T21:48:23.5680788Z   path: /home/runner/work/_temp/hymt-translation-compat-Linux/evidence/*.json
+/home/runner/work/_temp/hymt-translation-compat-Linux/evidence/*.txt
+
+2026-12-03T21:48:23.5681313Z   if-no-files-found: error
+2026-12-03T21:48:23.5681558Z   retention-days: 14
+2026-12-03T21:48:23.5681811Z   include-hidden-files: false
+2026-12-03T21:48:23.5682105Z   compression-level: 6
+2026-12-03T21:48:23.5682334Z   overwrite: false
+2026-12-03T21:48:23.5682554Z   archive: true
+2026-12-03T21:48:23.5682799Z env:
+2026-12-03T21:48:23.5683022Z   PYTHONUTF8: 1
+2026-12-03T21:48:23.5683246Z   PYTHONIOENCODING: utf-8
+2026-12-03T21:48:23.5683499Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T21:48:23.5683754Z   OMP_THREAD_LIMIT: 1
+2026-12-03T21:48:23.5684004Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T21:48:23.5684327Z   MKL_NUM_THREADS: 1
+2026-12-03T21:48:23.5684712Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:48:23.5685270Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib/pkgconfig
+2026-12-03T21:48:23.5685648Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:48:23.5685965Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:48:23.5686335Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.9/x64
+2026-12-03T21:48:23.5686673Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.9/x64/lib
+2026-12-03T21:48:23.5687049Z   HY_COMPAT_WORK: /home/runner/work/_temp/hymt-translation-compat-Linux
+2026-12-03T21:48:23.5687377Z ##[endgroup]
+2026-12-03T21:48:23.6817114Z With the provided path, there will be 25 files uploaded
+2026-12-03T21:48:23.6820853Z Artifact name is valid!
+2026-12-03T21:48:23.6821244Z Root directory input is valid!
+2026-12-03T21:48:23.9771877Z Uploading artifact: hymt-translation-compat-ubuntu-24.04-47210350993.zip
+2026-12-03T21:48:23.9798785Z Beginning upload of artifact content to blob storage
+2026-12-03T21:48:24.2115268Z Uploaded bytes 602073
+2026-12-03T21:48:24.2313631Z Finished uploading artifact content to blob storage!
+2026-12-03T21:48:24.2314309Z SHA256 digest of uploaded artifact is ed5cf6a3f1d1493751e35213b6a24640aff601ca44932d661cfc1cc49237a564
+2026-12-03T21:48:24.2315394Z Finalizing artifact upload
+2026-12-03T21:48:24.6453479Z Artifact hymt-translation-compat-ubuntu-24.04-47210350993 successfully finalized. Artifact ID 15775703906
+2026-12-03T21:48:24.6454248Z Artifact hymt-translation-compat-ubuntu-24.04-47210350993 has been successfully uploaded! Final size is 602073 bytes. Artifact ID is 15775703906
+2026-12-03T21:48:24.6456070Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47210350993/artifacts/15775703906
+2026-12-03T21:48:24.6592103Z Post job cleanup.
+2026-12-03T21:48:24.7588324Z Post job cleanup.
+2026-12-03T21:48:24.8282430Z [command]/usr/bin/git version
+2026-12-03T21:48:24.8314547Z git version 2.56.1
+2026-12-03T21:48:24.8341371Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/4456135f-d804-4ea6-8d31-913e034e250a/.gitconfig'
+2026-12-03T21:48:24.8351862Z Temporarily overriding HOME='/home/runner/work/_temp/4456135f-d804-4ea6-8d31-913e034e250a' before making global git config changes
+2026-12-03T21:48:24.8353134Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T21:48:24.8357087Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/product
+2026-12-03T21:48:24.8383469Z Removing SSH command configuration
+2026-12-03T21:48:24.8387616Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T21:48:24.8411216Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T21:48:24.8592667Z Removing HTTP extra header
+2026-12-03T21:48:24.8597944Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T21:48:24.8634179Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T21:48:24.8903004Z Removing includeIf entries pointing to credentials config files
+2026-12-03T21:48:24.8908741Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T21:48:24.8985342Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T21:48:24.9331198Z Post job cleanup.
+2026-12-03T21:48:25.0018100Z [command]/usr/bin/git version
+2026-12-03T21:48:25.0046612Z git version 2.56.1
+2026-12-03T21:48:25.0065854Z Copying '/home/runner/.gitconfig' to '/home/runner/work/_temp/de79fffe-f793-4f76-b10c-45f014c1b72a/.gitconfig'
+2026-12-03T21:48:25.0073298Z Temporarily overriding HOME='/home/runner/work/_temp/de79fffe-f793-4f76-b10c-45f014c1b72a' before making global git config changes
+2026-12-03T21:48:25.0074489Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T21:48:25.0076570Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/control
+2026-12-03T21:48:25.0099502Z Removing SSH command configuration
+2026-12-03T21:48:25.0103744Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T21:48:25.0127539Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T21:48:25.0312333Z Removing HTTP extra header
+2026-12-03T21:48:25.0327433Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T21:48:25.0362934Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T21:48:25.0542842Z Removing includeIf entries pointing to credentials config files
+2026-12-03T21:48:25.0547632Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T21:48:25.0571393Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T21:48:25.0869186Z Cleaning up orphan processes

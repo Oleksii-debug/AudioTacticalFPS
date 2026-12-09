@@ -1,0 +1,104 @@
+import hashlib
+import json
+import wave
+import pytest
+from score_observation import score, SCHEMA
+
+
+@pytest.fixture
+def case(tmp_path):
+    media = tmp_path / 'sample.wav'
+    with wave.open(str(media), 'wb') as stream:
+        stream.setparams((1, 2, 16000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\0\0' * 16000)
+    def speaker(label, start, end):
+        return dict(speaker=label, start_ms=start, end_ms=end)
+    base = dict(schema=SCHEMA, origin='synthetic_control',
+                media_sha256=hashlib.sha256(media.read_bytes()).hexdigest(),
+                duration_ms=1000, text='Привіт world',
+                cues=[dict(id='a', start_ms=100, end_ms=400)],
+                speakers=[speaker('A', 100, 500), speaker('B', 300, 500)])
+    ref = dict(base, role='reference')
+    hyp = dict(base, role='hypothesis', text='Привіт hello',
+               cues=[dict(id='a', start_ms=120, end_ms=390)],
+               speakers=[speaker('x', 100, 500)])
+    paths = (media, tmp_path/'ref.json', tmp_path/'hyp.json')
+    def save():
+        for path, obj in zip(paths[1:], (ref, hyp)):
+            path.write_text(json.dumps(obj), encoding='utf-8')
+    save()
+    return paths, ref, hyp, save
+
+
+def test_independent_metrics(case):
+    paths, *_ = case
+    result = score(*paths)
+    m = result['metrics']
+    assert m['wer']['result']['word_error_rate'] == .5
+    assert m['cue_timing']['result']['mean_absolute_boundary_error_ms'] == 15
+    assert m['der']['result']['der'] == pytest.approx(1/3)
+    assert m['der']['result']['missed_speaker_ms'] == 200
+    assert result['inference'] == 'NOT_RUN' and result['acceptance'] == 'NOT_CERTIFIED'
+    assert result['reference_sha256'] == hashlib.sha256(paths[1].read_bytes()).hexdigest()
+    assert result['hypothesis_sha256'] == hashlib.sha256(paths[2].read_bytes()).hexdigest()
+
+
+def test_empty_and_absent_are_distinct(case):
+    paths, ref, hyp, save = case
+    ref.update(text='', cues=None, speakers=[])
+    hyp.update(text='hello', cues=None, speakers=[])
+    save()
+    m = score(*paths)['metrics']
+    assert m['wer']['result']['word_error_rate'] is None
+    assert m['wer']['result']['insertions'] == 1
+    assert m['cue_timing']['status'] == 'NOT_RUN'
+    assert m['der']['status'] == 'MEASURED' and m['der']['result']['der'] is None
+
+
+@pytest.mark.parametrize('key,value', [('media_sha256','0'*64), ('duration_ms',True),
+    ('duration_ms',999), ('role','reference'), ('origin','independent_review'),
+    ('text',42), ('cues',{}), ('speakers',None), ('schema','wrong'), ('extra',1)])
+def test_reject_mismatches(case, key, value):
+    paths, ref, hyp, save = case
+    hyp[key] = value
+    save()
+    with pytest.raises(ValueError):
+        score(*paths)
+
+
+@pytest.mark.parametrize('extra', ['"role":"hypothesis"', '"unused":NaN', '"unused":1e999'])
+def test_strict_json(case, extra):
+    paths, *_ = case
+    p = paths[2]
+    p.write_text(p.read_text()[:-1]+','+extra+'}', encoding='utf-8')
+    with pytest.raises(ValueError):
+        score(*paths)
+
+
+def test_media_changed(case):
+    paths, *_ = case
+    paths[0].write_bytes(paths[0].read_bytes()+b'x')
+    with pytest.raises(ValueError, match='media bytes'):
+        score(*paths)
+
+
+def test_cancelled(case):
+    paths, *_ = case
+    with pytest.raises(InterruptedError):
+        score(*paths, cancelled=lambda: True)
+
+
+def test_surrogate_rejected(case):
+    paths, _, hyp, save = case
+    hyp['speakers'][0]['speaker'] = '\ud800'
+    save()
+    with pytest.raises(UnicodeError):
+        score(*paths)
+
+
+def test_symlink_rejected(case, tmp_path):
+    paths, *_ = case
+    link = tmp_path/'link.json'
+    link.symlink_to(paths[2])
+    with pytest.raises(ValueError):
+        score(paths[0], paths[1], link)

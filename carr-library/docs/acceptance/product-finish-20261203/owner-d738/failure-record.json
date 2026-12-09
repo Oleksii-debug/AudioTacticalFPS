@@ -1,0 +1,309 @@
+{
+  "schema": 1,
+  "kind": "owner_installation_actual_failure_binding",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "d738e0b98393459f4214bd1f39d0dd6f9d8715c2",
+    "tree": "b165240f55d2051c7b0392a3ec4475c47a544120",
+    "production_tree": "c9e3ddb5b30970625d0727512e96401dccbc2890"
+  },
+  "actions": {
+    "run_id": 47104280689,
+    "job_id": 144245798876,
+    "attempt": 1,
+    "event": "push",
+    "branch": "resonance/owner-delivery-20261203",
+    "workflow": ".github/workflows/resonance-owner-install.yml",
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47104280689",
+    "created_at": "2026-12-03T12:18:12Z",
+    "completed_at": "2026-12-03T12:38:18Z"
+  },
+  "original_job_log": {
+    "blob": "ff47265d9e1fcc761579e31f4ee933990cc7c5ce",
+    "characters": 291047,
+    "utf8_bytes": 292187,
+    "sha256": "09f13b7ec6268f419ae2ee7507f0d86a8a53304ad8f52378c17621ff1eb1c87a",
+    "readback_exact": true,
+    "line_endings": "preserved from decoded original job-log response",
+    "independent_parent_hash_confirmation": true
+  },
+  "first_failing_gate": {
+    "step": 8,
+    "name": "Qualify installed Search Center with actual NVDA text in both languages",
+    "stage": "helper Git-blob identity preflight, before NVDA startup",
+    "error": "The existing research NVDA probe or observer changed.",
+    "cause": "Workflow retained the old probe Git-blob pin after the independently reviewed native-keyboard QA correction was committed.",
+    "expected_stale_probe_blob": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+    "actual_reviewed_probe_blob": "a4be90f978aff870f78efd6158a98ed9dcba5530",
+    "unchanged_observer_blob": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+    "actual_nvda": "NOT_RUN",
+    "en_result": "NOT_CREATED",
+    "uk_result": "NOT_CREATED",
+    "en_event_stream": "NOT_CREATED",
+    "uk_event_stream": "NOT_CREATED",
+    "production_defect_evidenced": false
+  },
+  "completed_execution": {
+    "source": {
+      "status": "PASS",
+      "top_level_passed": 300,
+      "subtests_passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "suite": "tests/packaging/test_owner_delivery_assembly.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.45
+        },
+        {
+          "suite": "tests/packaging/test_local_install_setup.py",
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.12
+        },
+        {
+          "suite": "tests/packaging/test_delivery_archive.py",
+          "passed": 91,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.44
+        },
+        {
+          "suite": "tests/packaging/test_res14_runtime_transfer_rights.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.92
+        },
+        {
+          "suite": "tests/packaging/test_windows_bundle.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.77
+        },
+        {
+          "suite": "tests/packaging/test_native_launcher_bundle.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.42
+        },
+        {
+          "suite": "tests/test_transcription_setup.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.64
+        },
+        {
+          "suite": "tests/ui/test_transcription_setup.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.53
+        },
+        {
+          "suite": "tests/ui/test_reader_localization.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.03
+        },
+        {
+          "suite": "tests/ui/test_native_nvda_research_keyboard.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.41
+        }
+      ]
+    },
+    "installed": {
+      "status": "PASS",
+      "top_level_passed": 105,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "suite": "tests/e2e/test_semantic_runtime.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.99
+        },
+        {
+          "suite": "tests/e2e/test_epub_import.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 23.64
+        },
+        {
+          "suite": "tests/reader/test_res02_long_language_route.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 12.34
+        },
+        {
+          "suite": "tests/test_transcription_setup.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.66
+        },
+        {
+          "suite": "tests/ui/test_transcription_setup.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.17
+        },
+        {
+          "suite": "tests/ui/test_reader_localization.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 2.5
+        },
+        {
+          "suite": "tests/e2e/test_managed_ocr_import.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 88.08
+        }
+      ]
+    },
+    "new_native_keyboard_contracts": {
+      "status": "PASS",
+      "top_level_passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.41,
+      "scope": "Portable source-contract cases executed on Windows; no wx/NVDA speech execution claimed for these tests."
+    },
+    "native_or_installed_reports": [
+      {
+        "name": "installed native runtime and OCR engine",
+        "status": "PASS",
+        "checks": 7,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "name": "offline research and persistence",
+        "status": "PASS",
+        "checks": 9,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "name": "real installed Ukrainian main entrypoint and native window shutdown",
+        "status": "PASS",
+        "checks": 8,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "name": "shipped launcher incomplete/complete installation guards",
+        "status": "PASS",
+        "checks": 4,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "name": "automatic exact FFmpeg runtime activation",
+        "status": "PASS",
+        "checks": null,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "name": "installed private-ASR preparation helper identity, inference NOT_RUN",
+        "status": "PASS",
+        "checks": null,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "name": "actual SAPI/FFmpeg production and Studio native controls",
+        "status": "PASS",
+        "checks": 17,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "name": "Ukrainian native Reading Desk",
+        "status": "PASS",
+        "checks": 27,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "name": "Ukrainian native Live Reading with actual SAPI PCM",
+        "status": "PASS",
+        "checks": 35,
+        "nvda": "NOT_RUN"
+      },
+      {
+        "name": "installed native media command dispatch and real FFmpeg conversion",
+        "status": "PASS",
+        "checks": 30,
+        "nvda": "NOT_RUN"
+      }
+    ],
+    "steps_4_through_7": "PASS"
+  },
+  "unexecuted_delivery": {
+    "actual_search_center_nvda": "NOT_RUN",
+    "complete_consumer_zip_creation": "NOT_RUN",
+    "direct_consumer_zip_upload": "NOT_RUN",
+    "direct_consumer_download_digest_gate": "NOT_RUN",
+    "release_completion": "NOT_ESTABLISHED"
+  },
+  "evidence_artifact": {
+    "id": 15720362710,
+    "name": "Resonance-owner-install-evidence-d738e0b98393459f4214bd1f39d0dd6f9d8715c2",
+    "size_in_bytes": 254154,
+    "sha256": "b694716b20490f57c9ecd5c4bd3e8de85a81b78aa5eb581cf2507a43a3df0f4e",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47104280689/artifacts/15720362710",
+    "binding": "GitHub API source/run and upload artifact metadata; archive bytes not independently downloaded."
+  },
+  "reviewed_correction": {
+    "path": ".github/workflows/resonance-owner-install.yml",
+    "old_blob": "39006402dcdaf4e675770bfef6b4cfe2b2dfb52d",
+    "new_blob": "aff9d4e822fa656c834f2678a6f30bf7c7b699fc",
+    "change": "Exactly one probe pin literal: 2bdec35262afd0207adcccdf85a766288f64c0a6 -> a4be90f978aff870f78efd6158a98ed9dcba5530.",
+    "inverse_restores_complete_original_bytes": true,
+    "independently_reviewed_by": [
+      "root",
+      "readiness_audit"
+    ],
+    "unchanged": "All production code, helper code, observer, modules, speech predicates, focus/PID/HWND guards, deadlines, installed gates and ZIP/digest gates.",
+    "correction_execution": "NOT_RUN in this original failed run"
+  },
+  "limits": [
+    "Original failure remains a failure and is not replaced by the correction.",
+    "Source and installed totals describe two distinct executions; overlapping cases are not additional unique tests.",
+    "No physical hearing, manual NVDA/Braille, physical device playback or private Whisper inference acceptance is claimed.",
+    "Prior actual f66 Literature-control acceptance and prior 32b checkbox speech acceptance remain separately bound; neither substitutes for this run's unexecuted whole Search Center scenario."
+  ]
+}

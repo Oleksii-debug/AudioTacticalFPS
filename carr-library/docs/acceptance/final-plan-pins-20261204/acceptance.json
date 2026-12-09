@@ -1,0 +1,67 @@
+{
+  "schema": "resonance.final-plan-pin-receive/1",
+  "status": "DONE",
+  "base_commit": "be0fe100701518015299035cfa6b3948f691b40e",
+  "scope": "Refresh only two already reviewed and merged test-module pins; keep every selection, input, assertion, runtime and deadline unchanged",
+  "original_admission": {
+    "exit": 1,
+    "error": "FAIL: final selector admission: ValueError: A selected or retained module differs from the committed plan: tests/audio/test_omnivoice_output_signal.py"
+  },
+  "changed_module_pins": [
+    {
+      "path": "tests/audio/test_omnivoice_output_signal.py",
+      "before": "37af5d87935233a246137e7eedf6a62b14a0e709",
+      "after": "6ea02b2e1f59d9d1ff1952036c920e88aa6a9893"
+    },
+    {
+      "path": "tests/packaging/test_ci_check.py",
+      "before": "9ee570ed9d5dcb97a87c2ecd181ae0b0ce88f760",
+      "after": "acf89cc23932950d66c71213c3458a6276a10297"
+    }
+  ],
+  "accepted_changes": [
+    {
+      "pr": 2171,
+      "merge": "5afc083352119759caf2ea4269f45bf8340c4e01",
+      "module_cases": 89,
+      "source": "PASS",
+      "isolated_installed": "PASS"
+    },
+    {
+      "pr": 2174,
+      "merge": "be0fe100701518015299035cfa6b3948f691b40e",
+      "module_cases": 64,
+      "subtest_reports_separate": 82,
+      "source": "PASS"
+    }
+  ],
+  "qualification": [
+    {
+      "population": "source",
+      "selectors": 105,
+      "order_unchanged": true,
+      "exit": 0,
+      "all_pinned_modules_verified": 109
+    },
+    {
+      "population": "installed",
+      "selectors": 81,
+      "order_unchanged": true,
+      "exit": 0,
+      "all_pinned_modules_verified": 109
+    },
+    {
+      "population": "installed_media",
+      "selectors": 19,
+      "order_unchanged": true,
+      "exit": 0,
+      "all_pinned_modules_verified": 109
+    }
+  ],
+  "plan_bytes": 30621,
+  "plan_sha256": "86f101af31832d100a20d41a6378edff2320511468ef0e281dac492b93a99e05",
+  "plan_nonpin_fields": "EXACTLY_UNCHANGED",
+  "helper_logic": "EXACTLY_UNCHANGED; one SHA256 literal refreshed",
+  "runtime_tests": "NOT_RERUN for pin-only change; linked exact modules already qualified",
+  "hosted_final_owner": "PENDING"
+}

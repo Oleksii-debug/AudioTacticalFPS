@@ -1,0 +1,12 @@
+--- 
+
++++ 
+
+@@ -10 +10 @@
+
+-    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*']
++    branches: [carr-library, carr/v3-local-studio-20261126-a4f9, 'carr/v3-acceptance-*', 'resonance/res02-controls-*', 'resonance/canonical-full-product-20261204']
+@@ -114 +114 @@
+
+-          python -I -B scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-media-conversion.txt
++          python -I -B -X utf8 scripts/windows_media_conversion_smoke.py --native 2>&1 | Tee-Object audio-ci-results/native-media-conversion.txt

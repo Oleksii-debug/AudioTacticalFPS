@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="0.457" timestamp="2026-12-03T19:59:34.816597+00:00" hostname="0d53992ecbae"><testcase classname="tests.audio.test_playback_processing" name="test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[1-1]" time="0.025"><failure message="carr_library.operations.models.ResourceUnavailable: Requested cpu_slots exceeds the saved cooperative resource policy.">tests/audio/test_playback_processing.py:109: in test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls
+    value = module.prepare_playback(source,
+src/carr_library/audio/playback_processing.py:277: in prepare_playback
+    with coordinator.reserve(request, operation_id='playback-prepare:' + uuid4().hex,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+src/carr_library/operations/broker.py:528: in reserve
+    reason = self._reason(request, volumes, active, limits)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/carr_library/operations/broker.py:446: in _reason
+    self._fits_policy(request, limits)
+src/carr_library/operations/broker.py:431: in _fits_policy
+    raise ResourceUnavailable(f'Requested {name} exceeds the saved cooperative resource policy.')
+E   carr_library.operations.models.ResourceUnavailable: Requested cpu_slots exceeds the saved cooperative resource policy.</failure></testcase><testcase classname="tests.audio.test_playback_processing" name="test_default_budget_honors_cpu_policy_and_keeps_actual_playback_controls[4-2]" time="0.220" /></testsuite></testsuites>

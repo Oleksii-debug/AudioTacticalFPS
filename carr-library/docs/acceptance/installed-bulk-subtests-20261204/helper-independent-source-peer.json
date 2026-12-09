@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS",
+  "scope": "Independent bounded review of root-authored installed bulk observer/JUnit fix; no execution claim.",
+  "changed_top_level": [
+    "CompleteCollection",
+    "validate_execution",
+    "checked_junit",
+    "worker",
+    "merge_results"
+  ],
+  "unchanged_top_level_count": 13,
+  "selectors_constants_all_prefix_exact": true,
+  "original_installed_body": {
+    "bytes": 6714,
+    "sha256": "cd3e450d0fc98cf1da3666680e85561c1511fd0e18307356d06762fe88f038cd",
+    "git_blob": "06c20e7f71b9c123c527c99177d249bd0f6c8b6a"
+  },
+  "owned_cleanup_exact": true,
+  "main_exact": true,
+  "old_helper": {
+    "bytes": 49140,
+    "sha256": "77363bc1e326f01cf157f577316ee67b6beb03de52d1534ccc14a6d165bc5eca",
+    "git_blob": "7699072b1c076a298cf145937d6d056e1950969f"
+  },
+  "new_helper": {
+    "bytes": 51808,
+    "sha256": "4eecea037682b856a877a63e43f3657a4f9a5ac6337856dcb574ed8275aef45c",
+    "git_blob": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e"
+  },
+  "independent_raw_readbacks_exact": true,
+  "source_primary_evidence": [
+    {
+      "repository": "pytest-dev/pytest",
+      "ref": "9.0.2",
+      "path": "src/_pytest/subtests.py",
+      "bytes": 13241,
+      "sha256": "f8eccea44d23f7cbc358c02c23ec4c27415c61bea29cbaba60f1ffd2d132538e",
+      "git_blob": "e0ceb27f4b1ca8f6681faf082c314fc1bebd3f04"
+    },
+    {
+      "repository": "pytest-dev/pytest",
+      "ref": "9.0.2",
+      "path": "src/_pytest/unittest.py",
+      "bytes": 24155,
+      "sha256": "869a3c76e2c19ba64ff9ef6fa63860b80a69e22916db770f5a1e7e57dfceea29",
+      "git_blob": "23b92724f5d8c2edf57e6d8938b280c12bf55aa3"
+    },
+    {
+      "repository": "pytest-dev/pytest",
+      "ref": "9.0.2",
+      "path": "src/_pytest/junitxml.py",
+      "bytes": 25522,
+      "sha256": "d71198950cf33bd1c7dc782167986ee130427fc57e221046e6455dc7a5b63d5a",
+      "git_blob": "ae8d2b94d3672077480b555ce0f03e9e3daa3860"
+    }
+  ],
+  "findings": {
+    "typed_reports": "Only actual _pytest.subtests.SubtestReport objects take the nested-report route. Active parent identity and call phase are mandatory; ordinary setup/call/teardown uniqueness stays intact.",
+    "lifecycle": "No added setup-before-subreport or ordinary-call-before-teardown ordering restriction; legitimate fixture setup/teardown subreports remain supported.",
+    "failures": "Every adverse nested report or wasxfail attribute records refusal and the original traceback/context. Passing parent phase cannot erase an earlier adverse record.",
+    "case_accounting": "Parent collection/completion counts and all three passed phases remain exact. Nested reports cannot increase the required 6512+98=6610 parent cases.",
+    "junit": "Original XML is read without rewrite. Actual validated per-parent ledger supplies the sole extra suite.tests allowance, consumed through per-identity occurrence queues. Zero-adverse XML, parent identity multiset and complete occurrence consumption remain required.",
+    "callers": "Both worker admission and merge_results supply actual execution evidence; omitted optional execution permits zero nested reports only.",
+    "unchanged": "Entire original installed/native runner body, owned process cleanup, entry point, selectors, constants and resource/deadline policy are byte-identical to the reviewed base."
+  },
+  "reviewed_tests": {
+    "bytes": 31470,
+    "sha256": "2352013b0af6149986fd1ac352b3c3024f82fc5ba911b144357b154bf82c4d88",
+    "git_blob": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2",
+    "outer_methods": 27,
+    "original_methods_preserved": 20,
+    "added_methods": 7,
+    "execution": "NOT_RUN"
+  },
+  "limitations": [
+    "No local Python parser, pytest, Windows or full installed execution was performed by this review.",
+    "This resolves two concrete source incompatibilities with pytest 9 subreport semantics; it does not prove that the first installed F had no independent assertion failure.",
+    "Original full-M FAILURE remains authoritative until a separate actual corrected qualification completes."
+  ],
+  "mutations": "Loose PUBLIC evidence only; no refs/commits/workflow activation."
+}

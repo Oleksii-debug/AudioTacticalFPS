@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "kind": "owner_actual_nvda_failure_and_qa_correction_review",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "90aa27a1d34a980db4d8b989a2ffe6ab52c281c3",
+    "tree": "62f572c5821e7facd4baed9ceb379a2422b7a045",
+    "production_tree": "c9e3ddb5b30970625d0727512e96401dccbc2890"
+  },
+  "actions": {
+    "run_id": 47108053089,
+    "job_id": 144259017051,
+    "attempt": 1,
+    "event": "push",
+    "branch": "resonance/owner-delivery-20261203",
+    "workflow": ".github/workflows/resonance-owner-install.yml",
+    "status": "completed",
+    "conclusion": "failure",
+    "created_at": "2026-12-03T12:41:11Z",
+    "updated_at": "2026-12-03T13:06:09Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47108053089"
+  },
+  "original_job_log": {
+    "characters": 442854,
+    "utf8_bytes": 446538,
+    "sha256": "8b214aad9e51bf1f0ed0fe1a213b5efda6639862b20bf4aaae6f36cd699161f4",
+    "blob": "edd09279f9669ffb897d3e8eb5657200c0b02c3e",
+    "readback_exact": true
+  },
+  "original_locale_evidence": {
+    "independent_verification_blob": "5d287c818d4c96a905cea7e63528122cb1a808dd",
+    "en": {
+      "result_blob": "1d7c34deb490f1adc4e513a603ffaa04d1b2085f",
+      "events_blob": "0a3004ccccea1f3e1e71ed8ae52b9b451cd47282",
+      "result_bytes": 16465,
+      "result_sha256": "9dbb0974e64bb233927bd2038e44ddb3fc063cd417c466233355230c1b43e30b",
+      "events_bytes": 37945,
+      "events_sha256": "381ce02fa2111dcb1ced53bcb35560e9d9b6184864e6c943ceece9aa5c1b1e6c"
+    },
+    "uk": {
+      "result_blob": "aed835dfcdf13f163a0f77991af80267df3b458d",
+      "events_blob": "213d77b9d38d855d4fc22713b5ad6e10dc5229ca",
+      "result_bytes": 36076,
+      "result_sha256": "8a3ddd1037f325ef1988d28b591f5d819b5a876ba670127fd2e491e7536fbf7d",
+      "events_bytes": 21219,
+      "events_sha256": "107b6fd3c8155cac0150f89353371d2b3f53240b4bd803ca077797d7e4ec2306"
+    },
+    "nvda_logs": "Bounded original tails printed in the full job log; complete nvda.log files remain in the artifact. No tail is represented as a complete file."
+  },
+  "completed_gates": {
+    "source": {
+      "status": "PASS",
+      "top_level": 300,
+      "subtests": 19,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "suite": "tests/packaging/test_owner_delivery_assembly.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.55
+        },
+        {
+          "suite": "tests/packaging/test_local_install_setup.py",
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.66
+        },
+        {
+          "suite": "tests/packaging/test_delivery_archive.py",
+          "passed": 91,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.52
+        },
+        {
+          "suite": "tests/packaging/test_res14_runtime_transfer_rights.py",
+          "passed": 36,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.94
+        },
+        {
+          "suite": "tests/packaging/test_windows_bundle.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.86
+        },
+        {
+          "suite": "tests/packaging/test_native_launcher_bundle.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3
+        },
+        {
+          "suite": "tests/test_transcription_setup.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.12
+        },
+        {
+          "suite": "tests/ui/test_transcription_setup.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.59
+        },
+        {
+          "suite": "tests/ui/test_reader_localization.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.31
+        },
+        {
+          "suite": "tests/ui/test_native_nvda_research_keyboard.py",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.69
+        }
+      ]
+    },
+    "installed": {
+      "status": "PASS",
+      "top_level": 105,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "suite": "tests/e2e/test_semantic_runtime.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 8.7
+        },
+        {
+          "suite": "tests/e2e/test_epub_import.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 25
+        },
+        {
+          "suite": "tests/reader/test_res02_long_language_route.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 17.72
+        },
+        {
+          "suite": "tests/test_transcription_setup.py",
+          "passed": 39,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 14.64
+        },
+        {
+          "suite": "tests/ui/test_transcription_setup.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.25
+        },
+        {
+          "suite": "tests/ui/test_reader_localization.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.28
+        },
+        {
+          "suite": "tests/e2e/test_managed_ocr_import.py",
+          "passed": 7,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 96.23
+        }
+      ]
+    },
+    "installed_native_reports": {
+      "status": "PASS",
+      "count": 10
+    },
+    "actual_nvda": {
+      "overall": "FAIL",
+      "en": {
+        "checks": 37,
+        "exact_text_predicates": 10,
+        "required_text_predicates": 12,
+        "details_selection": {
+          "wx_characters": 166,
+          "crlf_budget": 172,
+          "extensions": 6
+        },
+        "context_selection": {
+          "wx_characters": 89,
+          "crlf_budget": 90,
+          "extensions": 1
+        },
+        "first_error": "native copy publishes the exact source quotation",
+        "actual_clipboard_text": "NOT_CAPTURED"
+      },
+      "uk": {
+        "checks": 21,
+        "exact_text_predicates": 6,
+        "required_text_predicates": 12,
+        "first_error": "Native keyboard selection did not reach the exact source text.",
+        "extensions_attempted": 64
+      },
+      "secondary_failure": "Both probes subsequently report the existing global 180-second deadline after their first errors."
+    }
+  },
+  "demonstrated_findings": [
+    "Actual NVDA announces the exact quotation and English/Ukrainian original source in the EN case; the strict sub-512 native selection requirement was satisfied.",
+    "The actual EN context and later gestures, and UK repeated selection gestures, carry unintended Ctrl even though wx KeyUp calls returned true. The pinned wx implementation returns true after keybd_event without an acknowledgement.",
+    "The initial fixture hit uses the default literal retrieval span 'Railway', while the production Search Center uses the short presentation span equal to the full QUOTE. The prior clipboard equality therefore compares different valid spans. Actual clipboard contents were not printed, so this source mismatch is not the sole proven cause of the observed assertion.",
+    "No new product or observer defect is established by these failures."
+  ],
+  "primary_source_basis": {
+    "nvda_commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "keyboard_handler_blob": "e078e774330084b4ab58719cf5e8ad944de9f842",
+    "editable_text_path": "source/editableText.py",
+    "mechanism": "Ctrl+End and selection handlers call gesture.send(); the pinned keyboard handler ignores injected key-up while ignoreInjection is true, before discarding that modifier. This supports a sequencing correction but does not instrument the precise original interleaving.",
+    "wxwidgets_version": "3.2.8",
+    "wx_msw_uiaction_blob": "9860d76b33296a7264ccc73e81b90a60ccd7ade6",
+    "wx_common_uiaction_blob": "86972f9a0abfd601fd9988d64097714a554de644",
+    "existing_presentation_test_blob": "37e23ff169a18ab179d926c049436f54574582ac",
+    "existing_presentation_cases": "34 actually passed in the prior exact-runtime main32b source suite; no duplicate backend tests added."
+  },
+  "prepared_qa_correction": {
+    "publication": "UNREFERENCED_BLOBS_ONLY; no commit, branch update or run created by this review",
+    "files": [
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "old_blob": "a4be90f978aff870f78efd6158a98ed9dcba5530",
+        "new_blob": "97c9954fb1906fa6a11349742de60c69d902a3b7",
+        "readback_exact": true,
+        "full_eight_span_inverse_restores_old_bytes": true
+      },
+      {
+        "path": "carr-library/tests/ui/test_native_nvda_research_keyboard.py",
+        "old_blob": "c58474e2b2bf89530845f27a35e5e5df2c871c2b",
+        "new_blob": "118b96693e024659aef8c2371ce9c767dadca591",
+        "readback_exact": true
+      },
+      {
+        "path": ".github/workflows/resonance-owner-install.yml",
+        "old_blob": "aff9d4e822fa656c834f2678a6f30bf7c7b699fc",
+        "new_blob": "d754d6518381f6e478c29bd9d9137c337c299357",
+        "readback_exact": true,
+        "change": "Only the exact probe Git-blob pin."
+      }
+    ],
+    "behavior": "One normal owned key edge per existing 120ms timer callback, explicit reverse-order release on predicate failure, local/global failure callback, generator close and outer teardown; no next chord or report acceptance before prior ups. Separate exact/source-bound short expected hit for details and clipboard; original literal seeded evidence unchanged.",
+    "preserved_functions": {
+      "speech_since": true,
+      "spoken": true,
+      "press": true,
+      "speech": true,
+      "seed": true
+    },
+    "deadlines": {
+      "selection_plus_speech_seconds": 12,
+      "scenario_seconds": 180,
+      "max_extensions": 64
+    },
+    "source_contract_cases_expected": 35,
+    "source_contract_cases_execution": "NOT_RUN",
+    "native_execution": "NOT_RUN",
+    "unchanged": "All 12 exact speech predicates, observer, production, packaging and runtime inputs; proposed edits are limited to the three named QA files. Final whole-tree equivalence requires the parent's composition verification."
+  },
+  "artifact": {
+    "id": 15721537395,
+    "name": "Resonance-owner-install-evidence-90aa27a1d34a980db4d8b989a2ffe6ab52c281c3",
+    "bytes": 290984,
+    "sha256": "292f6b4a77acca4e139d4d85a95c6edb6bf6aac12b575de0d72a198bc996f9ed",
+    "binding": "GitHub API source/run/upload metadata; archive bytes not independently downloaded."
+  },
+  "not_run": [
+    "Complete consumer ZIP creation",
+    "Direct ZIP upload",
+    "Direct consumer digest gate",
+    "Physical hearing/manual NVDA/Braille acceptance",
+    "Private Whisper inference"
+  ],
+  "scope_boundary": "The native scenario preserves saved evidence and a dirty note and exercises Copy quotation. It does not exercise Copy citation, Save note or Save quotation. This failed run does not complete even that bounded scenario."
+}

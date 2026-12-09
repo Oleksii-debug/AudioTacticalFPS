@@ -1,0 +1,1792 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "scope": "Exact 3cb Linux portable/shared-state qualification; complete Windows integrated and owner-installation acceptance remain separate.",
+  "source": {
+    "commit": "3cb3bcc7e10fdd9bce2f8c7fbe18643398565855",
+    "tree": "0d030a5498beb0e1b3e6763085c5ae1a6300c466",
+    "workflow_blob": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672"
+  },
+  "github": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run_id": 47110367159,
+    "job_id": 144267215580,
+    "job_name": "Linux / portable shared state and process boundaries",
+    "job_status": "completed",
+    "job_conclusion": "success",
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47110367159",
+    "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47110367159/job/144267215580"
+  },
+  "log": {
+    "blob": "e173ada9da980d980b5e3f1f883aa29280ae824c",
+    "characters": 1392102,
+    "preserved_original_decoded_text": true,
+    "first_log_timestamp": "2026-12-03T13:06:01.8176035Z",
+    "last_log_timestamp": "2026-12-03T13:12:15.3617630Z"
+  },
+  "environment": {
+    "platform": "linux",
+    "python": "3.11.18",
+    "pytest": "9.0.2"
+  },
+  "counts": {
+    "strict_modules": 191,
+    "strict_passed": 4569,
+    "mixed_modules": 5,
+    "mixed_passed": 751,
+    "distinct_modules": 196,
+    "total_passed": 5320,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0
+  },
+  "strict_modules": [
+    {
+      "path": "tests/test_transcription_receipt.py",
+      "passed": 138,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.31
+    },
+    {
+      "path": "tests/test_transcription_cli.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.45
+    },
+    {
+      "path": "tests/test_transcription_service.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.71
+    },
+    {
+      "path": "tests/test_transcription_exports.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.61
+    },
+    {
+      "path": "tests/ui/test_legacy_transcription_recovery.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.51
+    },
+    {
+      "path": "tests/operations/test_resources.py",
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.58
+    },
+    {
+      "path": "tests/operations/test_portable_policy_location.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.93
+    },
+    {
+      "path": "tests/packaging/test_native_launcher_bundle.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.69
+    },
+    {
+      "path": "tests/storage/test_transcription_backup.py",
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 12.07
+    },
+    {
+      "path": "tests/audio/test_capture_ownership.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.02
+    },
+    {
+      "path": "tests/packaging/test_standard_installer.py",
+      "passed": 98,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.12
+    },
+    {
+      "path": "tests/audio/test_owned_audio_processes.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.79
+    },
+    {
+      "path": "tests/storage/test_legacy_transcription_recovery.py",
+      "passed": 156,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 12.72
+    },
+    {
+      "path": "tests/ingest/test_worker_process_ownership.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.26
+    },
+    {
+      "path": "tests/ui/test_recording_dialog.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.09
+    },
+    {
+      "path": "tests/storage/test_recording_backup.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.44
+    },
+    {
+      "path": "tests/ui/test_operation_progress.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.06
+    },
+    {
+      "path": "tests/ui/test_audio_publication.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.54
+    },
+    {
+      "path": "tests/audio/test_clips.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.1
+    },
+    {
+      "path": "tests/audio/test_effect_editing.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.5
+    },
+    {
+      "path": "tests/audio/test_master_effects.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.48
+    },
+    {
+      "path": "tests/audio/test_recording.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 17.06
+    },
+    {
+      "path": "tests/reader/test_media_overlay.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.74
+    },
+    {
+      "path": "tests/audio/test_playback_configuration.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.57
+    },
+    {
+      "path": "tests/ui/test_playback_controls.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.21
+    },
+    {
+      "path": "tests/reader/test_live_playback_controls.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.95
+    },
+    {
+      "path": "tests/audio/test_playback_processing.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.42
+    },
+    {
+      "path": "tests/reader/test_recorded_playback_controls.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.86
+    },
+    {
+      "path": "tests/audio/test_recording_monitor.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.62
+    },
+    {
+      "path": "tests/audio/test_playback_devices.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.39
+    },
+    {
+      "path": "tests/ui/test_reader_playback_controls.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.54
+    },
+    {
+      "path": "tests/audio/test_publication.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 22.29
+    },
+    {
+      "path": "tests/audio/test_recording_controls.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 12.48
+    },
+    {
+      "path": "tests/ui/test_media_conversion.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.57
+    },
+    {
+      "path": "tests/audio/test_clip_input_ownership.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.36
+    },
+    {
+      "path": "tests/storage/test_media_conversion_backup.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 11.55
+    },
+    {
+      "path": "tests/ui/test_audio_effect_editing.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.97
+    },
+    {
+      "path": "tests/audio/test_media_conversion.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 16.14
+    },
+    {
+      "path": "tests/ui/test_audio_clips.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.06
+    },
+    {
+      "path": "tests/reader/test_live_speech.py",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.08
+    },
+    {
+      "path": "tests/audio/test_clip_render.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.75
+    },
+    {
+      "path": "tests/reader/test_res02_long_language_route.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.98
+    },
+    {
+      "path": "tests/audio/test_clip_consolidation.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 10.87
+    },
+    {
+      "path": "tests/ui/test_live_reading.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.73
+    },
+    {
+      "path": "tests/ui/test_media_overlay.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.79
+    },
+    {
+      "path": "tests/reader/test_publication_state.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.18
+    },
+    {
+      "path": "tests/reader/test_appearance.py",
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.28
+    },
+    {
+      "path": "tests/ui/test_reader_appearance.py",
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.79
+    },
+    {
+      "path": "tests/reader/test_pacing.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.4
+    },
+    {
+      "path": "tests/reader/test_speech_normalization.py",
+      "passed": 213,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.91
+    },
+    {
+      "path": "tests/ui/test_speech_preparation.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.19
+    },
+    {
+      "path": "tests/ui/test_speech_preparation_hooks.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.86
+    },
+    {
+      "path": "tests/ui/test_paced_reading.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.65
+    },
+    {
+      "path": "tests/reader/test_book_source.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.37
+    },
+    {
+      "path": "tests/ui/test_paced_reader_hooks.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.64
+    },
+    {
+      "path": "tests/ui/test_incremental_backup_dialog.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.77
+    },
+    {
+      "path": "tests/sync/test_vault.py",
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.08
+    },
+    {
+      "path": "tests/storage/test_incremental_backup_cli.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 8.8
+    },
+    {
+      "path": "tests/sync/test_service_commit_boundaries.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.69
+    },
+    {
+      "path": "tests/sync/test_res12_crypto_ownership.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.76
+    },
+    {
+      "path": "tests/sync/test_res12_portable_archive.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.61
+    },
+    {
+      "path": "tests/sync/test_res12_vault_native_recovery.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.41
+    },
+    {
+      "path": "tests/spelling/test_component.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.97
+    },
+    {
+      "path": "tests/sync/test_crypto.py",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 14
+    },
+    {
+      "path": "tests/storage/test_incremental_backup.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 23.11
+    },
+    {
+      "path": "tests/spelling/test_session.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.79
+    },
+    {
+      "path": "tests/spelling/test_reader_hook.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.23
+    },
+    {
+      "path": "tests/storage/test_live_reading_backup.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.81
+    },
+    {
+      "path": "tests/spelling/test_handlers.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.23
+    },
+    {
+      "path": "tests/spelling/test_spellcheck.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 9.86
+    },
+    {
+      "path": "tests/ui/test_audio_native_probe_policy.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.4
+    },
+    {
+      "path": "tests/audio/test_publication_fsync.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.57
+    },
+    {
+      "path": "tests/audio/test_res12_chunk_rollback_owner.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.41
+    },
+    {
+      "path": "tests/audio/test_res12_chunk_rollback_primary.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.47
+    },
+    {
+      "path": "tests/ui/test_legacy_studio_import.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.89
+    },
+    {
+      "path": "tests/storage/test_optional_backup_roots.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.62
+    },
+    {
+      "path": "tests/audio/test_canonical_project_import.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.26
+    },
+    {
+      "path": "tests/conversion/test_office_selection.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.91
+    },
+    {
+      "path": "tests/conversion/test_selected_adapters.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.56
+    },
+    {
+      "path": "tests/audio/test_model_inventory.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.46
+    },
+    {
+      "path": "tests/storage/test_legacy_ui_preferences.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.28
+    },
+    {
+      "path": "tests/audio/test_model_snapshot.py",
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.39
+    },
+    {
+      "path": "tests/storage/test_legacy_state_portability.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.07
+    },
+    {
+      "path": "tests/operations/test_state.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.51
+    },
+    {
+      "path": "tests/operations/test_transcription_admission.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.36
+    },
+    {
+      "path": "tests/conversion/test_selected_adapters_native.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.33
+    },
+    {
+      "path": "tests/operations/test_heavy_admission.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.3
+    },
+    {
+      "path": "tests/operations/test_policy.py",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.09
+    },
+    {
+      "path": "tests/operations/test_facade.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.49
+    },
+    {
+      "path": "tests/e2e/test_operations_cli.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.71
+    },
+    {
+      "path": "tests/ui/test_operations_dialog.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.96
+    },
+    {
+      "path": "tests/search/test_federated_pagination.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.2
+    },
+    {
+      "path": "tests/storage/test_canonical_common_backup.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 9.96
+    },
+    {
+      "path": "tests/search/test_source_pagination.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 8.5
+    },
+    {
+      "path": "tests/e2e/test_search_pages_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.44
+    },
+    {
+      "path": "tests/ui/test_search_paging.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.7
+    },
+    {
+      "path": "tests/ingest/test_scan_pagination.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 8.22
+    },
+    {
+      "path": "tests/storage/test_scan_pages_backup.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.18
+    },
+    {
+      "path": "tests/ui/test_import_scan_pages.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.81
+    },
+    {
+      "path": "tests/ingest/test_streamed_ingest.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.69
+    },
+    {
+      "path": "tests/ingest/test_streamed_text.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.68
+    },
+    {
+      "path": "tests/citations/test_streamed_text_attestation.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.46
+    },
+    {
+      "path": "tests/ui/test_source_launch.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.48
+    },
+    {
+      "path": "tests/ui/test_source_open_handler.py",
+      "passed": 39,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.07
+    },
+    {
+      "path": "tests/reader/test_export_reconciliation.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.41
+    },
+    {
+      "path": "tests/reader/test_export_publication_boundary.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.56
+    },
+    {
+      "path": "tests/e2e/test_import_scan_pages.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 12.54
+    },
+    {
+      "path": "tests/ui/test_academic_actions.py",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.73
+    },
+    {
+      "path": "tests/ui/test_catalog_tools_dialog.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.72
+    },
+    {
+      "path": "tests/ui/test_academic_library_dialog.py",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.88
+    },
+    {
+      "path": "tests/ui/test_import_center.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.46
+    },
+    {
+      "path": "tests/ui/test_reading_desk_actions.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.47
+    },
+    {
+      "path": "tests/ui/test_academic_export_handler.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.95
+    },
+    {
+      "path": "tests/ui/probe_catalog_insights_actions.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.37
+    },
+    {
+      "path": "tests/reader/test_streamed_source_view.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 14.6
+    },
+    {
+      "path": "tests/e2e/test_streamed_import_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.55
+    },
+    {
+      "path": "tests/ui/test_streamed_import.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.39
+    },
+    {
+      "path": "tests/storage/test_publication_migration.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.59
+    },
+    {
+      "path": "tests/ingest/test_canonical_publication_binding.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.95
+    },
+    {
+      "path": "tests/ingest/test_publication_config_compatibility.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.98
+    },
+    {
+      "path": "tests/e2e/test_streamed_source_import.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 25.43
+    },
+    {
+      "path": "tests/storage/test_streamed_source_backup.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 29.94
+    },
+    {
+      "path": "tests/audio/test_engine_profiles.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.33
+    },
+    {
+      "path": "tests/audio/test_job_integrity.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.54
+    },
+    {
+      "path": "tests/storage/test_state_json_reader.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.64
+    },
+    {
+      "path": "tests/ui/test_engine_settings.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.43
+    },
+    {
+      "path": "tests/reader/test_scoped_pronunciation.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.66
+    },
+    {
+      "path": "tests/ui/test_pronunciation_preview.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.65
+    },
+    {
+      "path": "tests/reader/test_legacy_reading_import.py",
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.56
+    },
+    {
+      "path": "tests/storage/test_legacy_reading_backup.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.26
+    },
+    {
+      "path": "tests/ui/test_reading_import.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.9
+    },
+    {
+      "path": "tests/e2e/test_google_translation_v3.py",
+      "passed": 57,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.69
+    },
+    {
+      "path": "tests/assistant/test_translation_advanced.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.01
+    },
+    {
+      "path": "tests/ingest/test_worker_publication_boundary.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 18.32
+    },
+    {
+      "path": "tests/ui/test_translation_structure.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.32
+    },
+    {
+      "path": "tests/assistant/test_translation_structure.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.88
+    },
+    {
+      "path": "tests/test_translation_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.11
+    },
+    {
+      "path": "tests/test_open_existing_library.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.47
+    },
+    {
+      "path": "tests/storage/test_translation_structure_backup.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.6
+    },
+    {
+      "path": "tests/assistant/test_workflow_template_handlers.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.37
+    },
+    {
+      "path": "tests/assistant/test_workflow_templates.py",
+      "passed": 43,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.89
+    },
+    {
+      "path": "tests/audio/test_book_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.27
+    },
+    {
+      "path": "tests/audio/test_managed_playback_queue.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.35
+    },
+    {
+      "path": "tests/assistant/test_transcription_tool.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 13.55
+    },
+    {
+      "path": "tests/ui/test_managed_playback_queue.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.29
+    },
+    {
+      "path": "tests/storage/test_legacy_playlist_backup.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.68
+    },
+    {
+      "path": "tests/ui/test_legacy_playlist_controls.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.45
+    },
+    {
+      "path": "tests/storage/test_legacy_playlist_acceptance.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.66
+    },
+    {
+      "path": "tests/ui/test_measured_book_dialog.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.01
+    },
+    {
+      "path": "tests/ingest/test_large_source_profiles.py",
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.47
+    },
+    {
+      "path": "tests/audio/test_legacy_playlist.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.2
+    },
+    {
+      "path": "tests/e2e/test_large_import_cli.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.22
+    },
+    {
+      "path": "tests/e2e/test_large_source_fixture.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.72
+    },
+    {
+      "path": "tests/storage/test_large_source_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.49
+    },
+    {
+      "path": "tests/ui/test_backup_capacity.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.31
+    },
+    {
+      "path": "tests/ui/test_large_source_import.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.53
+    },
+    {
+      "path": "tests/audio/test_publication_cleanup.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 20.05
+    },
+    {
+      "path": "tests/audio/test_measured_book_audio.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 23.8
+    },
+    {
+      "path": "tests/audio/test_book_plans.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.57
+    },
+    {
+      "path": "tests/audio/test_book_duration_cli.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.16
+    },
+    {
+      "path": "tests/ui/test_book_batch_dialog.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.09
+    },
+    {
+      "path": "tests/conversion/test_calibre_selection.py",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.49
+    },
+    {
+      "path": "tests/storage/test_book_audio_backup.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.31
+    },
+    {
+      "path": "tests/conversion/test_calibre_process_ownership.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.09
+    },
+    {
+      "path": "tests/assistant/test_scheduling.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.59
+    },
+    {
+      "path": "tests/assistant/test_typed_local_tools.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.46
+    },
+    {
+      "path": "tests/assistant/test_scheduling_cli.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.99
+    },
+    {
+      "path": "tests/assistant/test_scheduling_handlers.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.05
+    },
+    {
+      "path": "tests/storage/test_scoped_locator_capacity.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.15
+    },
+    {
+      "path": "tests/packaging/test_library_corpus_benchmark.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 13.86
+    },
+    {
+      "path": "tests/ui/test_translation_advanced.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.5
+    },
+    {
+      "path": "tests/assistant/test_local_llm.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.71
+    },
+    {
+      "path": "tests/assistant/test_planning_handlers.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.08
+    },
+    {
+      "path": "tests/assistant/test_planning_runtime.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.57
+    },
+    {
+      "path": "tests/e2e/test_import_worker_publication.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 114.59
+    },
+    {
+      "path": "tests/assistant/test_dialog_lifecycle.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.45
+    },
+    {
+      "path": "tests/assistant/test_local_assistant.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.92
+    },
+    {
+      "path": "tests/assistant/test_canonical_backup.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.33
+    },
+    {
+      "path": "tests/assistant/test_execution_deadline.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.21
+    },
+    {
+      "path": "tests/e2e/test_provider_gateway.py",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.58
+    },
+    {
+      "path": "tests/e2e/test_google_translation_gateway.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.82
+    },
+    {
+      "path": "tests/assistant/test_production_bridge.py",
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.34
+    },
+    {
+      "path": "tests/ui/test_translation_dialog.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.47
+    },
+    {
+      "path": "tests/assistant/test_translation.py",
+      "passed": 41,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.61
+    },
+    {
+      "path": "tests/packaging/test_local_audio_setup.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.61
+    },
+    {
+      "path": "tests/ui/test_desktop_handlers.py",
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.3
+    },
+    {
+      "path": "tests/packaging/test_ci_check.py",
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 16.85
+    },
+    {
+      "path": "tests/audio/test_book_batch.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 51.13
+    },
+    {
+      "path": "tests/loopback/test_local_planning.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 14.29
+    },
+    {
+      "path": "tests/loopback/test_translation_local_adapter.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.83
+    },
+    {
+      "path": "tests/packaging/test_ci_assistant_check.py",
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.35
+    }
+  ],
+  "mixed_modules": [
+    {
+      "failed": 0,
+      "network": "offline",
+      "passed": 71,
+      "pytest_exit": 0,
+      "selection": {
+        "collected": 71,
+        "deselected": [],
+        "platform": "linux",
+        "platform_cases": {
+          "tests/assistant/test_res06_artifact_receipts.py::test_bind_budget_and_digest_to_one_file_identity[overwrite-restored-mtime]": "POSIX change-time identity; native pre-open overwrite qualification remains separate"
+        },
+        "policy_sha256": "d329c3fe268557d57ea01b96fdad5ecb5ab1c75eec4f5557e0c73a00134dad57",
+        "selected": 71,
+        "source_sha256": "7c94c0847a2ff1ae9721cdef2aec1b3cc115467679417137d08537d00047195e",
+        "status": "PASS",
+        "suite": "tests/assistant/test_res06_artifact_receipts.py",
+        "unexpected_skips": []
+      },
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/assistant/test_res06_artifact_receipts.py"
+    },
+    {
+      "failed": 0,
+      "network": "offline",
+      "passed": 17,
+      "pytest_exit": 0,
+      "selection": {
+        "collected": 17,
+        "deselected": [],
+        "platform": "linux",
+        "platform_cases": {
+          "tests/assistant/test_res06_renderer_identity.py::test_bind_size_and_digest_to_same_identity[overwrite-restored-mtime]": "POSIX change-time identity; native pre-open overwrite qualification remains separate"
+        },
+        "policy_sha256": "d329c3fe268557d57ea01b96fdad5ecb5ab1c75eec4f5557e0c73a00134dad57",
+        "selected": 17,
+        "source_sha256": "f4c1386ea584d7ab3a36525c795c879c22659c59d31d5112fdd1d8aa5dc907ad",
+        "status": "PASS",
+        "suite": "tests/assistant/test_res06_renderer_identity.py",
+        "unexpected_skips": []
+      },
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/assistant/test_res06_renderer_identity.py"
+    },
+    {
+      "failed": 0,
+      "network": "offline",
+      "passed": 26,
+      "pytest_exit": 0,
+      "selection": {
+        "collected": 26,
+        "deselected": [],
+        "platform": "linux",
+        "platform_cases": {
+          "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-1]": "POSIX directory descriptor fault injection",
+          "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-2]": "POSIX directory descriptor fault injection",
+          "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-3]": "POSIX directory descriptor fault injection",
+          "tests/assistant/test_backup_receipt_open.py::test_failed_handle_admission_closes_descriptor[directory-4]": "POSIX directory descriptor fault injection",
+          "tests/assistant/test_backup_receipt_open.py::test_fifo_substitution_does_not_block[1]": "POSIX FIFO and alarm fault injection",
+          "tests/assistant/test_backup_receipt_open.py::test_fifo_substitution_does_not_block[2]": "POSIX FIFO and alarm fault injection",
+          "tests/assistant/test_backup_receipt_open.py::test_fifo_substitution_does_not_block[3]": "POSIX FIFO and alarm fault injection",
+          "tests/assistant/test_backup_receipt_open.py::test_fifo_substitution_does_not_block[4]": "POSIX FIFO and alarm fault injection"
+        },
+        "policy_sha256": "d329c3fe268557d57ea01b96fdad5ecb5ab1c75eec4f5557e0c73a00134dad57",
+        "selected": 26,
+        "source_sha256": "54af9a4b3753f5e0e9abfd77e7b0e9fea85ce606a2951215787400fe1a51cb3b",
+        "status": "PASS",
+        "suite": "tests/assistant/test_backup_receipt_open.py",
+        "unexpected_skips": []
+      },
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/assistant/test_backup_receipt_open.py"
+    },
+    {
+      "failed": 0,
+      "network": "offline",
+      "passed": 169,
+      "pytest_exit": 0,
+      "selection": {
+        "collected": 169,
+        "deselected": [],
+        "platform": "linux",
+        "platform_cases": {
+          "tests/assistant/test_res09_argos_archive_evidence.py::test_refuse_replaced_path_during_hash": "POSIX replacement of an open file"
+        },
+        "policy_sha256": "d329c3fe268557d57ea01b96fdad5ecb5ab1c75eec4f5557e0c73a00134dad57",
+        "selected": 169,
+        "source_sha256": "2d806653ee3fd4dce21153dab71036c511de5f1426b30d6eeeb2a1a4698a6016",
+        "status": "PASS",
+        "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+        "unexpected_skips": []
+      },
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/assistant/test_res09_argos_archive_evidence.py"
+    },
+    {
+      "failed": 0,
+      "network": "offline",
+      "passed": 468,
+      "pytest_exit": 0,
+      "selection": {
+        "collected": 468,
+        "deselected": [],
+        "platform": "linux",
+        "platform_cases": {
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-first_archive-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-first_archive-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-first_tree-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-first_tree-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_archive-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_archive-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_tree-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-chmod-second_tree-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-first_archive-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-first_archive-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-first_tree-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-first_tree-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_archive-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_archive-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_tree-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[False-fifo-second_tree-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-first_archive-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-first_archive-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-first_tree-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-first_tree-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_archive-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_archive-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_tree-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-chmod-second_tree-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-first_archive-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-first_archive-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-first_tree-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-first_tree-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_archive-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_archive-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_tree-0]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_archive_changes_before_combined_report[True-fifo-second_tree-1]": "POSIX FIFO or executable-mode fault injection",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_directory_case_alias[en-uk]": "Case-sensitive directory aliases",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_directory_case_alias[uk-en]": "Case-sensitive directory aliases",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[README.MD-en-uk]": "Case alias or reserved Windows device name cannot be created as this fixture",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[README.MD-uk-en]": "Case alias or reserved Windows device name cannot be created as this fixture",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[model/CON.txt-en-uk]": "Case alias or reserved Windows device name cannot be created as this fixture",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[model/CON.txt-uk-en]": "Case alias or reserved Windows device name cannot be created as this fixture",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[model/LPT\\xb9-en-uk]": "Case alias or reserved Windows device name cannot be created as this fixture",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_extra_file[model/LPT\\xb9-uk-en]": "Case alias or reserved Windows device name cannot be created as this fixture",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_fifo[en-uk]": "POSIX FIFO",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_fifo[uk-en]": "POSIX FIFO",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_invalid_unicode_directory[en-uk]": "POSIX invalid UTF-8 byte name",
+          "tests/assistant/test_res09_argos_installed_evidence.py::test_invalid_unicode_directory[uk-en]": "POSIX invalid UTF-8 byte name"
+        },
+        "policy_sha256": "d329c3fe268557d57ea01b96fdad5ecb5ab1c75eec4f5557e0c73a00134dad57",
+        "selected": 468,
+        "source_sha256": "38cbe77946a5e1d030ca72582feb2181ba8263e3c588cebe5944ff25c0a89b62",
+        "status": "PASS",
+        "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+        "unexpected_skips": []
+      },
+      "skipped": 0,
+      "status": "PASS",
+      "suite": "tests/assistant/test_res09_argos_installed_evidence.py"
+    }
+  ],
+  "specific_regressions": {
+    "ci_check": {
+      "script_blob": "2672f3b20d2849aca1cfe8716ff34036ae92f45f",
+      "test_blob": "012b030f6ec450286663873ff4b0f38eb785ce89",
+      "path": "tests/packaging/test_ci_check.py",
+      "passed_methods": 52,
+      "passed_subtests": 39,
+      "new_method": "CIEntrypointTests::test_timed_dump_exception_keeps_exact_suite_build_and_strict_gates",
+      "new_method_observed_pass": true,
+      "new_subtests": 10,
+      "prior_fe_methods": 51,
+      "prior_fe_subtests": 29,
+      "subtests_not_added_to_testcase_total": true
+    },
+    "rollback_owner": {
+      "path": "tests/audio/test_res12_chunk_rollback_owner.py",
+      "passed": 5
+    },
+    "rollback_primary": {
+      "path": "tests/audio/test_res12_chunk_rollback_primary.py",
+      "passed": 4
+    },
+    "stopped_import_publication": {
+      "path": "tests/e2e/test_import_worker_publication.py",
+      "passed": 37,
+      "includes_three_hot_journal_cases": true
+    },
+    "argos_second_content_read": {
+      "script_blob": "58a8970bb210e5736e70a2c20fd61819f7cab8f5",
+      "tests_blob": "95ec1f0ad66593510ba54d76fa787371fcbd4383",
+      "full_module_passed": 468,
+      "new_cases_in_complete_module": 4
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15724255440,
+      "name": "portable-shared-3cb3bcc7e10fdd9bce2f8c7fbe18643398565855",
+      "size_in_bytes": 134473,
+      "api_reported_digest": "sha256:4e3f1986479bb0ed4893ebd9d1010c274152e792ad468bf54b35ffb38788d0f6",
+      "created_at": "2026-12-03T13:12:14Z",
+      "expires_at": "2026-12-10T13:12:13Z",
+      "raw_zip_downloaded": false
+    }
+  ],
+  "limits": [
+    "The changed source-wheel fixture budget test is not part of this Linux selection; it still requires actual execution in the current main Windows gate.",
+    "Search Center provider UI contracts, actual screen-reader states and Windows large-backup cases have separate execution records; they are not claimed from this Linux selection.",
+    "No installed sealed-bundle, native Windows, physical keyboard/audio, private ASR inference or live-service conclusion from this Linux job.",
+    "Repeated passing cases across earlier candidate jobs do not increase unique product-check counts."
+  ],
+  "refs_or_runs_created_by_reviewer": false
+}

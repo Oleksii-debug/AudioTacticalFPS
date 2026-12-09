@@ -1,0 +1,321 @@
+{
+  "schema": "resonance.public-full-qualification-observation/1",
+  "overall_status": "FAILURE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+  "source_tree": "7dc781d67aaf5526b6dc794e3ae0714a8d273114",
+  "control_workflow": {
+    "path": ".github/workflows/carr-windows.yml",
+    "blob": "b795d33f8217f380c217741e82a24f8c4887ff27",
+    "sha256": "d3c927f059f65287aa2ce90240382ff49b75cd573ea243d8901dd143034ba705"
+  },
+  "run": {
+    "id": 47264682033,
+    "number": 1179,
+    "status": "completed",
+    "conclusion": "failure",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47264682033"
+  },
+  "first_failed_step": {
+    "job_id": 144812303190,
+    "number": 47,
+    "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+    "timestamp": "2026-12-04T05:24:50.6683121Z",
+    "command": "installed Python -I -B scripts/windows_installer_launchers_smoke.py --bundle <complete bundle> --local-model-helpers",
+    "original_report": {
+      "status": "FAIL",
+      "error": "An owned child input stream must be read-only.",
+      "nvda": "NOT_RUN"
+    }
+  },
+  "diagnosis": {
+    "kind": "diagnostic stdin stream admission mismatch",
+    "script": {
+      "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+      "blob": "4ee09fa8562a77ebb6b3e38e2d6af55d65417660",
+      "function": "_run_model_decline",
+      "observed_source": "Default TemporaryFile() is writable w+b; the script writes and seeks it, then supplies that same stream as stdin_file."
+    },
+    "guard": {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "function": "_stream",
+      "observed_source": "For input_stream, rejects not readable OR writable with the exact observed error."
+    },
+    "inference": "The selected consent-decline child is refused before launch by the existing input-stream guard. This does not establish an application/model failure. Root owns the narrow diagnostic fix; no guard change or rerun was made in this observation."
+  },
+  "windows_integrated": {
+    "status": "FAILURE",
+    "job_id": 144812303190,
+    "steps_1_through_46": "SUCCESS",
+    "strict_groups": [
+      {
+        "scope": "worker and transcription source contracts",
+        "summary_timestamp": "2026-12-04T04:14:31.4865736Z",
+        "suites_expected": 19,
+        "suites_observed": 19,
+        "passed_cases": 771,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "shared publication, acquisition and packaging source contracts",
+        "summary_timestamp": "2026-12-04T04:24:12.3630355Z",
+        "suites_expected": 119,
+        "suites_observed": 119,
+        "passed_cases": 2865,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "numeric-loopback planning, local translation, Qwen and model-setup contracts",
+        "summary_timestamp": "2026-12-04T04:27:27.9394732Z",
+        "suites_expected": 4,
+        "suites_observed": 4,
+        "passed_cases": 150,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "semantic fallback and offline startup",
+        "summary_timestamp": "2026-12-04T04:28:03.6769292Z",
+        "suites_expected": 2,
+        "suites_observed": 2,
+        "passed_cases": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "OCR languages, borrowed native runtime and delivery contracts",
+        "summary_timestamp": "2026-12-04T04:30:48.2605696Z",
+        "suites_expected": 4,
+        "suites_observed": 4,
+        "passed_cases": 250,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "capture, clips and publication/recovery source workflows",
+        "summary_timestamp": "2026-12-04T04:40:36.4416233Z",
+        "suites_expected": 24,
+        "suites_observed": 24,
+        "passed_cases": 486,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "assistant policy checker contracts",
+        "summary_timestamp": "2026-12-04T04:43:02.2724461Z",
+        "suites_expected": 1,
+        "suites_observed": 1,
+        "passed_cases": 26,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "scope": "required integrated source workflows",
+        "summary_timestamp": "2026-12-04T05:21:26.6050565Z",
+        "suites_expected": 271,
+        "suites_observed": 271,
+        "passed_cases": 7569,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "strict_module_executions": 444,
+    "strict_passed_cases": 12125,
+    "strict_failed": 0,
+    "strict_skipped": 0,
+    "assistant": {
+      "whole_modules": 129,
+      "passed_cases": 5711,
+      "failed": 0,
+      "skipped": 0,
+      "explicit_windows_platform_deselections": 55,
+      "all_records_status": "PASS"
+    },
+    "total_passed_test_executions": 17836,
+    "counts_note": "Execution counts, not globally unique test identities; some explicit scopes revisit modules.",
+    "bundle_boundary": {
+      "base_bundle_build": "PASS",
+      "complete_bundle_manifest_sealing": "PASS",
+      "offline_production_install": "PASS",
+      "actual_installed_python": "3.11.18",
+      "pip_check": "PASS",
+      "native_dependency_checks": "PASS",
+      "application_self_test": "PASS",
+      "local_audio_plan_no_output": "PASS",
+      "installed_ocr_catalogue_and_real_bundled_preparation": "PASS",
+      "model_CMD_decline_gate": "FAIL_BEFORE_OWNED_CHILD_START",
+      "remaining_installed_desktop_and_semantic_exercises": "NOT_RUN",
+      "final_complete_bundle_reverification": "NOT_RUN",
+      "later_installed_source_contracts": "NOT_RUN",
+      "standard_installer_install_repair_uninstall_step_48": "SKIPPED"
+    },
+    "firewall_evidence_limit": "The workflow validates its ActiveStore block before installation and contains finally cleanup. The terminal original does not independently report final rule/profile readback; no new cleanup claim is inferred from job post-steps.",
+    "evidence_upload_step_49": "SUCCESS"
+  },
+  "windows_keyboard": {
+    "job_id": 144812302803,
+    "status": "SUCCESS",
+    "steps": 22,
+    "strict_module_executions": 10,
+    "passed_cases": 302,
+    "failed": 0,
+    "skipped": 0
+  },
+  "linux_portable": {
+    "job_id": 144812303096,
+    "status": "SUCCESS",
+    "steps": 13,
+    "strict_module_executions": 233,
+    "strict_passed_cases": 6341,
+    "strict_failed": 0,
+    "strict_skipped": 0,
+    "strict_groups": [
+      {
+        "suites": 228,
+        "status": "PASS"
+      },
+      {
+        "suites": 4,
+        "status": "PASS"
+      },
+      {
+        "suites": 1,
+        "status": "PASS"
+      }
+    ],
+    "assistant_mixed_modules": [
+      {
+        "suite": "tests/assistant/test_res06_renderer_identity.py",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 17,
+        "deselected": []
+      },
+      {
+        "suite": "tests/assistant/test_res06_artifact_receipts.py",
+        "passed": 71,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 71,
+        "deselected": []
+      },
+      {
+        "suite": "tests/assistant/test_backup_receipt_open.py",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 26,
+        "deselected": []
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+        "passed": 169,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 169,
+        "deselected": []
+      },
+      {
+        "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+        "passed": 468,
+        "failed": 0,
+        "skipped": 0,
+        "selection_collected": 468,
+        "deselected": []
+      }
+    ],
+    "assistant_mixed_passed_cases": 751,
+    "assistant_mixed_failed": 0,
+    "assistant_mixed_skipped": 0
+  },
+  "originals": {
+    "integrated": {
+      "job_id": 144812303190,
+      "run_id": 47264682033,
+      "commit": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+      "status": "FAILURE",
+      "log_blob": "551091b9d96844a2834181a264e55fdb31ca1429",
+      "bytes": 5073968,
+      "sha256": "658c0afc3041368decd0bcfbc6b0ee6a56470e5a8704bc575dd53110b102d054",
+      "remote_readback": true
+    },
+    "keyboard": {
+      "bytes": 197581,
+      "sha256": "e4e47c0fd10146008ce7391e5af3e7f3e964dbdb03d75b803dc01ea4e96b62b1",
+      "job_id": 144812302803,
+      "run_id": 47264682033,
+      "commit": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+      "status": "SUCCESS",
+      "remote_readback": true,
+      "strict_module_results": 10,
+      "junit_cases": 302,
+      "log_blob": "cc31d4dbd270241d9a2d7bac049bf1232356db4f"
+    },
+    "linux": {
+      "bytes": 1861819,
+      "sha256": "56609e92904e517263322fc9d905917f0b0cf417a597e00d98f133ed1dc1740d",
+      "job_id": 144812303096,
+      "run_id": 47264682033,
+      "commit": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+      "status": "SUCCESS",
+      "remote_readback": true,
+      "strict_module_results": 233,
+      "junit_cases": 6341,
+      "log_blob": "4adb36984290b5f32c1a1807769bc19345b82ca1"
+    },
+    "terminal_api": {
+      "blob": "91d339d26c6c78b15fe79a9c19afb75f22ad302f",
+      "bytes": 22006,
+      "sha256": "a563f806bf646ca0a190cffc63141f972e514b28fa99e4500bde2e3981ea196c"
+    }
+  },
+  "artifacts": [
+    {
+      "id": 15812930271,
+      "name": "carr-windows-f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495-1",
+      "bytes": 852700,
+      "digest": "sha256:81c10e6ec92766765a6923bc7cd16bd1697434edde9fde4a0f693c8532c00597",
+      "run_id": 47264682033,
+      "head_sha": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495"
+    },
+    {
+      "id": 15808716334,
+      "name": "portable-shared-f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+      "bytes": 165721,
+      "digest": "sha256:86d1f3baf3d74add20131b804818dfe3bdafc4095357b0c30be1b9bdd11127e3",
+      "run_id": 47264682033,
+      "head_sha": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495"
+    },
+    {
+      "id": 15807014808,
+      "name": "carr-keyboard-f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495-1",
+      "bytes": 26429,
+      "digest": "sha256:543edd069a94950f60909f2e7c030cba09e4b8e619a8f9556e9e642608295614",
+      "run_id": 47264682033,
+      "head_sha": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495"
+    }
+  ],
+  "artifact_validation_scope": "Original metadata only. No new artifact ZIP extraction/CRC/member verification was performed for this run.",
+  "prior_timeout_scope": {
+    "original_run": 47261873483,
+    "original_overall_status": "FAILURE",
+    "original_log_blob": "25bdc78669857e96e09543c891554fdf9bdd114e",
+    "correction": "Only step 12 outer timeout 3 to 6 minutes; assertions and per-file limits unchanged.",
+    "current_step12": "SUCCESS",
+    "current_four_modules": 4,
+    "current_cases": 150
+  },
+  "not_claimed": [
+    "Overall full CARR success",
+    "Completed installed desktop/semantic path after the failing gate",
+    "Standard-installer execution",
+    "New Hy/MusicGen/CPU/Qwen model qualification",
+    "Private ZIP recipient execution",
+    "Any change to the separately accepted exact e56 owner artifact"
+  ],
+  "actions": "Originals retained; no source edit, ref mutation or retry by this observer."
+}

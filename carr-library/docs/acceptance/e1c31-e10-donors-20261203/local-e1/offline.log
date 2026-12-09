@@ -1,0 +1,541 @@
+RUN: required suite: tests/packaging/test_ci_check.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 51 items
+
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_live_stdout_and_stderr_growth_fail_before_owned_spools_close PASSED [  1%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_error_cannot_turn_success_into_a_pass PASSED [  3%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals PASSED [  5%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup PASSED [  7%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_control_signals_propagate_only_after_real_spooled_child_quiescence 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_control_signals_propagate_only_after_real_spooled_child_quiescence PASSED [  9%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_deselection_notification_allows_pass PASSED [ 11%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_empty_not_green PASSED [ 13%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_nonstrict_xpass_not_green PASSED [ 15%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings PASSED [ 17%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_spooled_child_deadline_preserves_timeout_after_real_cleanup PASSED [ 19%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_failure_not_green PASSED [ 21%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_inactive_xfail_marker_allows_pass PASSED [ 23%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_loopback_environment_does_not_change_default_offline_policy PASSED [ 25%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_inherited_pytest_addopts_cannot_turn_failure_green PASSED [ 27%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_missing_suite_not_hidden_by_passing_suite PASSED [ 29%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_mixed_pass_xpass_not_green PASSED [ 31%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_numeric_loopback_requires_the_explicit_fixture_path 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_numeric_loopback_requires_the_explicit_fixture_path PASSED [ 33%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_offline_gate_blocks_connections_and_name_resolution PASSED [ 35%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_outside_tree_rejected PASSED [ 37%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_owned_runner_accepts_probe_directory_and_explicit_timeout PASSED [ 39%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites PASSED [ 41%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_missing_suite_cannot_hide_passing_suite PASSED [ 43%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_skips_remain_failed_required_suites PASSED [ 45%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_workers_are_real_independent_processes PASSED [ 47%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_pass PASSED    [ 49%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_persistent_report_cleanup_permission_error_is_named_and_never_passes PASSED [ 50%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_regular_spools_work_under_actual_pipe_parent_and_relay_only_after_quiescence PASSED [ 52%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_report_cleanup_permission_error_preserves_original_timeout PASSED [ 54%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_skipped_not_green PASSED [ 56%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_source_subprocess_imports_both_reviewed_package_roots PASSED [ 58%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed PASSED [ 60%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_transient_report_cleanup_permission_error_is_retried_before_pass PASSED [ 62%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_unexpected_deselection_not_green PASSED [ 64%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_worker_limit_is_explicit_and_bounded 
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_worker_limit_is_explicit_and_bounded PASSED [ 66%]
+tests/packaging/test_ci_check.py::CIEntrypointTests::test_xfail_not_green PASSED [ 68%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_actual_child_records_exact_partition PASSED [ 70%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_actual_missing_reviewed_module_fails_collection PASSED [ 72%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_additional_filter_cannot_hide_common_cases PASSED [ 74%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_duplicate_test_identity_is_rejected PASSED [ 76%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_dependency_collection_skip_is_fatal PASSED [ 78%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_or_added_parameter_variant_requires_inventory_review 
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_missing_or_added_parameter_variant_requires_inventory_review PASSED [ 80%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_unlisted_runtime_skip_is_fatal PASSED [ 82%]
+tests/packaging/test_ci_check.py::SyncPlatformPolicyTests::test_windows_partition_retains_every_common_and_similarly_named_case PASSED [ 84%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_changed_shipped_python_is_rejected PASSED [ 86%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_declared_wheel_python_excludes_unshipped_developer_probe PASSED [ 88%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_cannot_bypass_changed_installed_bytes PASSED [ 90%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_installed_sync_caller_runs_real_origin_and_offline_child_contract PASSED [ 92%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_application_root_cannot_shrink_installed_verification PASSED [ 94%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_missing_shipped_python_is_rejected PASSED [ 96%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_source_shadowing_is_rejected PASSED [ 98%]
+tests/packaging/test_ci_check.py::InstalledIdentityTests::test_unexpected_installed_python_is_rejected PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-u1b80h55/junit.xml --------------
+============================= slowest 5 durations ==============================
+4.44s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_explicit_numeric_loopback_uses_real_tcp_but_refuses_external_names_and_bindings
+0.71s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_timeout_terminates_real_descendant_before_temp_cleanup_and_stays_failed
+0.54s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_completed_pytest_reaps_its_actual_remaining_descendant_before_report_cleanup
+0.47s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_actual_spool_close_errors_preserve_timeout_and_control_signals
+0.41s call     tests/packaging/test_ci_check.py::CIEntrypointTests::test_parallel_failures_remain_failed_required_suites
+=================== 51 passed, 31 subtests passed in 14.18s ====================
+PASS: tests/packaging/test_ci_check.py: junit_passed=51, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.48
+RUN: required suite: tests/packaging/test_windows_bundle.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks PASSED [  3%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle 
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle PASSED [  7%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_replaced_after_source_verification_is_rejected PASSED [ 11%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_without_entrypoint_rejected PASSED [ 15%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_changed_wheel_rejected_before_output PASSED [ 19%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_complete_bundle_verifies_without_network PASSED [ 23%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate PASSED [ 26%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_duplicate_sbom_component_rejected PASSED [ 30%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle PASSED [ 34%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_existing_installation_preserved PASSED [ 38%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_generated_install_lock_is_admitted_by_offline_bootstrap PASSED [ 42%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_installer_detects_tampering_and_extra_wheels PASSED [ 46%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_local_model_setup_and_start_have_complete_sealed_source_closure PASSED [ 50%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_lock_rejects_network_options_and_missing_hashes PASSED [ 53%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_manifest_path_escape_rejected PASSED [ 57%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_missing_or_extra_wheel_rejected PASSED [ 61%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_piper_setup_closure_is_sealed_without_model_or_runtime_payload PASSED [ 65%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_platform_and_dependency_contracts_rejected PASSED [ 69%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_exact_bytes_are_sealed_and_tampering_is_rejected PASSED [ 73%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_initial_mismatch_rejected PASSED [ 76%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_replaced_after_validation_cannot_change_sealed_bytes PASSED [ 80%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_source_commit_does_not_certify_an_unrelated_application_wheel PASSED [ 84%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features PASSED [ 88%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots PASSED [ 92%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph PASSED [ 96%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-qndifin3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle
+0.04s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle
+0.04s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks
+0.03s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_source_commit_does_not_certify_an_unrelated_application_wheel
+0.02s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate
+==================== 26 passed, 40 subtests passed in 0.47s ====================
+PASS: tests/packaging/test_windows_bundle.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+RUN: required suite: tests/assistant/test_res06_local_director_piper.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[exact] PASSED [  4%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[changed-text] PASSED [  8%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[wrong-voice] PASSED [ 12%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[wrong-language] PASSED [ 16%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[output-override] PASSED [ 20%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[direct-render] PASSED [ 24%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[extra-step] PASSED [ 28%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[malformed] PASSED [ 32%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[wrong-model] PASSED [ 36%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[clarification] PASSED [ 40%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[missing-title] PASSED [ 44%]
+tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[missing-final-line-break] PASSED [ 48%]
+tests/assistant/test_res06_local_director_piper.py::test_explicit_voice_selection_cannot_diverge_from_authored_source PASSED [ 52%]
+tests/assistant/test_res06_local_director_piper.py::test_cancelled_proposal_never_submits_or_synthesizes[before-dispatch] PASSED [ 56%]
+tests/assistant/test_res06_local_director_piper.py::test_cancelled_proposal_never_submits_or_synthesizes[after-response] PASSED [ 60%]
+tests/assistant/test_res06_local_director_piper.py::test_model_call_is_not_retried_after_uncertain_transport PASSED [ 64%]
+tests/assistant/test_res06_local_director_piper.py::test_wire_budgets_are_enforced_without_another_request[request] PASSED [ 68%]
+tests/assistant/test_res06_local_director_piper.py::test_wire_budgets_are_enforced_without_another_request[response] PASSED [ 72%]
+tests/assistant/test_res06_local_director_piper.py::test_reviewed_model_plan_reopens_as_the_same_editable_project PASSED [ 76%]
+tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[exact] PASSED [ 80%]
+tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[swapped] PASSED [ 84%]
+tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[repeated] PASSED [ 88%]
+tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[changed] PASSED [ 92%]
+tests/assistant/test_res06_local_director_piper.py::test_request_explicitly_preserves_title_and_the_final_script_line_break PASSED [ 96%]
+tests/assistant/test_res06_local_director_piper.py::test_recorded_real_proposal_still_requires_title_and_terminal_line_break PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4ho2bomt/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.23s call     tests/assistant/test_res06_local_director_piper.py::test_reviewed_model_plan_reopens_as_the_same_editable_project
+0.03s setup    tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[exact]
+0.02s setup    tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[wrong-model]
+0.01s setup    tests/assistant/test_res06_local_director_piper.py::test_first_real_call_receipts_bind_ordered_source_even_with_identical_pcm[exact]
+0.01s setup    tests/assistant/test_res06_local_director_piper.py::test_model_response_must_match_operator_fixture_before_any_job[missing-title]
+============================== 25 passed in 0.91s ==============================
+PASS: tests/assistant/test_res06_local_director_piper.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.16
+RUN: required suite: tests/security/test_updates.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 31 items
+
+tests/security/test_updates.py::test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review PASSED [  3%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom0] PASSED [  6%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom1] PASSED [  9%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom2] PASSED [ 12%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom3] PASSED [ 16%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom4] PASSED [ 19%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom5] PASSED [ 22%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom6] PASSED [ 25%]
+tests/security/test_updates.py::test_signed_wrong_product_channel_schema_or_downgrade_is_refused[custom7] PASSED [ 29%]
+tests/security/test_updates.py::test_unknown_publisher_cannot_replace_bootstrap_even_with_matching_cache_name PASSED [ 32%]
+tests/security/test_updates.py::test_tuf_rejects_expired_and_rolled_back_timestamp PASSED [ 35%]
+tests/security/test_updates.py::test_tuf_rejects_mixed_metadata_and_tampered_target PASSED [ 38%]
+tests/security/test_updates.py::test_tuf_root_rotation_requires_previous_and_new_authority[True] PASSED [ 41%]
+tests/security/test_updates.py::test_tuf_root_rotation_requires_previous_and_new_authority[False] PASSED [ 45%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[https://example.invalid/targets/release.zip] PASSED [ 48%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file://host/metadata/root.json] PASSED [ 51%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/../../outside] PASSED [ 54%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/%2e%2e/outside] PASSED [ 58%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/a.zip?redirect=http://invalid] PASSED [ 61%]
+tests/security/test_updates.py::test_local_fetcher_has_no_network_or_redirect_fallback[file:///targets/a.zip#fragment] PASSED [ 64%]
+tests/security/test_updates.py::test_cancelled_download_leaves_no_published_package PASSED [ 67%]
+tests/security/test_updates.py::test_linked_repository_target_rejected PASSED [ 70%]
+tests/security/test_updates.py::test_fetcher_resource_cap_is_independent_of_signed_length PASSED [ 74%]
+tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom0-False] PASSED [ 77%]
+tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom0-True] PASSED [ 80%]
+tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom1-False] PASSED [ 83%]
+tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom1-True] PASSED [ 87%]
+tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom2-False] PASSED [ 90%]
+tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom2-True] PASSED [ 93%]
+tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom3-False] PASSED [ 96%]
+tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom3-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-bs2ull_4/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/security/test_updates.py::test_real_tuf_metadata_and_download_are_bound_to_independent_root_and_exact_review
+0.02s call     tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom0-True]
+0.02s call     tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom1-True]
+0.02s call     tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom3-True]
+0.02s call     tests/security/test_updates.py::test_real_tuf_full_release_review_refuses_resigned_same_bytes[custom2-True]
+============================== 31 passed in 0.37s ==============================
+PASS: tests/security/test_updates.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.72
+RUN: required suite: tests/security/test_res14_real_tuf_roles.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[root-fresh-cache] PASSED [  4%]
+tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[root-warm-cache] PASSED [  8%]
+tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[targets-fresh-cache] PASSED [ 12%]
+tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[targets-warm-cache] PASSED [ 16%]
+tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[snapshot-fresh-cache] PASSED [ 20%]
+tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[snapshot-warm-cache] PASSED [ 24%]
+tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[timestamp-fresh-cache] PASSED [ 28%]
+tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[timestamp-warm-cache] PASSED [ 32%]
+tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[targets-fresh-cache] PASSED [ 36%]
+tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[targets-warm-cache] PASSED [ 40%]
+tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[snapshot-fresh-cache] PASSED [ 44%]
+tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[snapshot-warm-cache] PASSED [ 48%]
+tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[timestamp-fresh-cache] PASSED [ 52%]
+tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[timestamp-warm-cache] PASSED [ 56%]
+tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[one-targets] PASSED [ 60%]
+tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[one-snapshot] PASSED [ 64%]
+tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[one-timestamp] PASSED [ 68%]
+tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[duplicate-targets] PASSED [ 72%]
+tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[duplicate-snapshot] PASSED [ 76%]
+tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[duplicate-timestamp] PASSED [ 80%]
+tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[two-targets] PASSED [ 84%]
+tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[two-snapshot] PASSED [ 88%]
+tests/security/test_res14_real_tuf_roles.py::test_two_key_role_threshold_requires_distinct_authorized_signatures[two-timestamp] PASSED [ 92%]
+tests/security/test_res14_real_tuf_roles.py::test_higher_timestamp_does_not_authorize_role_version_rollback[targets] PASSED [ 96%]
+tests/security/test_res14_real_tuf_roles.py::test_higher_timestamp_does_not_authorize_role_version_rollback[snapshot] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ypo8s88o/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[root-fresh-cache]
+0.02s call     tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[root-warm-cache]
+0.02s call     tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[targets-warm-cache]
+0.02s call     tests/security/test_res14_real_tuf_roles.py::test_role_expiry_refuses_transfer_then_allows_new_valid_metadata[snapshot-warm-cache]
+0.02s call     tests/security/test_res14_real_tuf_roles.py::test_untrusted_role_key_refused_even_when_parent_hashes_match[targets-warm-cache]
+============================== 25 passed in 0.42s ==============================
+PASS: tests/security/test_res14_real_tuf_roles.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.71
+RUN: required suite: tests/security/test_res14_release_review_binding.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[build-3-False] PASSED [  4%]
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[build-3-True] PASSED [  8%]
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[version-2.1-False] PASSED [ 12%]
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[version-2.1-True] PASSED [ 16%]
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[source_commit-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-False] PASSED [ 20%]
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[source_commit-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-True] PASSED [ 24%]
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[notes-New unreviewed release notes.-False] PASSED [ 28%]
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[notes-New unreviewed release notes.-True] PASSED [ 32%]
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[target-renamed.zip-False] PASSED [ 36%]
+tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[target-renamed.zip-True] PASSED [ 40%]
+tests/security/test_res14_release_review_binding.py::test_exact_review_still_admits_original_bytes[False] PASSED [ 44%]
+tests/security/test_res14_release_review_binding.py::test_exact_review_still_admits_original_bytes[True] PASSED [ 48%]
+tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[product-different-product] PASSED [ 52%]
+tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[channel-beta] PASSED [ 56%]
+tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[data_schema--1] PASSED [ 60%]
+tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[target-other.zip] PASSED [ 64%]
+tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[length-1] PASSED [ 68%]
+tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[sha256-0000000000000000000000000000000000000000000000000000000000000000] PASSED [ 72%]
+tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[build-2.0] PASSED [ 76%]
+tests/security/test_res14_release_review_binding.py::test_forged_review_fields_do_not_bypass_the_full_review[data_schema-True] PASSED [ 80%]
+tests/security/test_res14_release_review_binding.py::test_controller_requires_a_typed_complete_release[None] PASSED [ 84%]
+tests/security/test_res14_release_review_binding.py::test_controller_requires_a_typed_complete_release[review1] PASSED [ 88%]
+tests/security/test_res14_release_review_binding.py::test_controller_requires_a_typed_complete_release[review2] PASSED [ 92%]
+tests/security/test_res14_release_review_binding.py::test_review_text_exposes_target_and_data_schema PASSED [ 96%]
+tests/security/test_res14_release_review_binding.py::test_explicit_legacy_digest_only_path_remains_compatible PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-j4kt38b5/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/security/test_res14_release_review_binding.py::test_exact_review_still_admits_original_bytes[False]
+0.00s setup    tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[build-3-False]
+0.00s call     tests/security/test_res14_release_review_binding.py::test_explicit_legacy_digest_only_path_remains_compatible
+0.00s setup    tests/security/test_res14_release_review_binding.py::test_controller_rejects_same_bytes_with_changed_signed_review[build-3-True]
+0.00s setup    tests/security/test_res14_release_review_binding.py::test_explicit_legacy_digest_only_path_remains_compatible
+============================== 25 passed in 0.09s ==============================
+PASS: tests/security/test_res14_release_review_binding.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.52
+RUN: required suite: tests/security/test_res14_download_identity.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[replace] PASSED [  3%]
+tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[same-replacement] PASSED [  7%]
+tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[overwrite] PASSED [ 11%]
+tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[restore-mtime] PASSED [ 14%]
+tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[grow] PASSED [ 18%]
+tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[truncate] PASSED [ 22%]
+tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[unlink] PASSED [ 25%]
+tests/security/test_res14_download_identity.py::test_cached_identity_after_tuf_verification[link] PASSED [ 29%]
+tests/security/test_res14_download_identity.py::test_cached_length_gate_precedes_tuf PASSED [ 33%]
+tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[replace] PASSED [ 37%]
+tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[same-replacement] PASSED [ 40%]
+tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[overwrite] PASSED [ 44%]
+tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[restore-mtime] PASSED [ 48%]
+tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[grow] PASSED [ 51%]
+tests/security/test_res14_download_identity.py::test_stage_identity_after_tuf_verification[truncate] PASSED [ 55%]
+tests/security/test_res14_download_identity.py::test_publication_final_flush_does_not_admit_substituted_stage[True] PASSED [ 59%]
+tests/security/test_res14_download_identity.py::test_publication_final_flush_does_not_admit_substituted_stage[False] PASSED [ 62%]
+tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[integrity] PASSED [ 66%]
+tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[trust] PASSED [ 70%]
+tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[cancel] PASSED [ 74%]
+tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[destination-exists] PASSED [ 77%]
+tests/security/test_res14_download_identity.py::test_no_receipt_for_changed_published_bytes PASSED [ 81%]
+tests/security/test_res14_download_identity.py::test_normal_publication_and_reuse PASSED [ 85%]
+tests/security/test_res14_download_identity.py::test_cancel_after_cache_verification PASSED [ 88%]
+tests/security/test_res14_download_identity.py::test_late_cancel_after_commit_preserves_receipt PASSED [ 92%]
+tests/security/test_res14_download_identity.py::test_failed_target_stream_creation_releases_descriptor[False] PASSED [ 96%]
+tests/security/test_res14_download_identity.py::test_failed_target_stream_creation_releases_descriptor[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-kv8tyg_7/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[cancel]
+0.00s call     tests/security/test_res14_download_identity.py::test_failed_target_stream_creation_releases_descriptor[False]
+0.00s call     tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[destination-exists]
+0.00s call     tests/security/test_res14_download_identity.py::test_publication_error_boundary_retains_cleanup_and_retry[trust]
+0.00s call     tests/security/test_res14_download_identity.py::test_publication_final_flush_does_not_admit_substituted_stage[True]
+============================== 27 passed in 0.12s ==============================
+PASS: tests/security/test_res14_download_identity.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.42
+RUN: required suite: tests/security/test_res14_update_path_identity.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 55 items
+
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[component-241-utf16] PASSED [  1%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[component-242-utf16] PASSED [  3%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[path-over-1024-utf16] PASSED [  5%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[depth-65] PASSED [  7%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[control-del] PASSED [  9%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[control-nel] PASSED [ 10%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[control-apc] PASSED [ 12%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[surrogate] PASSED [ 14%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[console-device] PASSED [ 16%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_refuse_same_invalid_windows_paths[superscript-device] PASSED [ 18%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[component-240-utf16] PASSED [ 20%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[component-240-ascii] PASSED [ 21%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[path-1024-utf16] PASSED [ 23%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[depth-64] PASSED [ 25%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[ukrainian] PASSED [ 27%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[nfd] PASSED [ 29%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[nfc] PASSED [ 30%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[japanese] PASSED [ 32%]
+tests/security/test_res14_update_path_identity.py::test_update_and_bootstrap_preserve_valid_path_spelling[arabic] PASSED [ 34%]
+tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[component-241-utf16] PASSED [ 36%]
+tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[component-242-utf16] PASSED [ 38%]
+tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[path-over-1024-utf16] PASSED [ 40%]
+tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[depth-65] PASSED [ 41%]
+tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[control-del] PASSED [ 43%]
+tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[control-nel] PASSED [ 45%]
+tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[control-apc] PASSED [ 47%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-\xe9] PASSED [ 49%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-\u0457] PASSED [ 50%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-\uac00] PASSED [ 52%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-parent-\xe9] PASSED [ 54%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-parent-\u0457] PASSED [ 56%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-parent-\uac00] PASSED [ 58%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-parent-\xe9] PASSED [ 60%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-parent-\u0457] PASSED [ 61%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-parent-\uac00] PASSED [ 63%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-explicit-directory-\xe9] PASSED [ 65%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-explicit-directory-\u0457] PASSED [ 67%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-explicit-directory-\uac00] PASSED [ 69%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-\xe9] PASSED [ 70%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-\u0457] PASSED [ 72%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-\uac00] PASSED [ 74%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-parent-\xe9] PASSED [ 76%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-parent-\u0457] PASSED [ 78%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-parent-\uac00] PASSED [ 80%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-parent-\xe9] PASSED [ 81%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-parent-\u0457] PASSED [ 83%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-file-parent-\uac00] PASSED [ 85%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-explicit-directory-\xe9] PASSED [ 87%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-explicit-directory-\u0457] PASSED [ 89%]
+tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[True-explicit-directory-\uac00] PASSED [ 90%]
+tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[\u0434\u0430\u043d\u0456] PASSED [ 92%]
+tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[\xe9] PASSED [ 94%]
+tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[e\u0301] PASSED [ 96%]
+tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[\u65e5\u672c\u8a9e] PASSED [ 98%]
+tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[\U00010400] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-atf8m0xt/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[component-241-utf16]
+0.01s call     tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[component-242-utf16]
+0.01s call     tests/security/test_res14_update_path_identity.py::test_signed_invalid_member_is_rejected_before_stage_exists[path-over-1024-utf16]
+0.01s call     tests/security/test_res14_update_path_identity.py::test_signed_canonical_aliases_are_rejected_before_staging[False-file-parent-\xe9]
+0.01s call     tests/security/test_res14_update_path_identity.py::test_signed_valid_unicode_tree_roundtrips_without_rewriting[\u0434\u0430\u043d\u0456]
+============================== 55 passed in 0.47s ==============================
+PASS: tests/security/test_res14_update_path_identity.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.76
+RUN: required suite: tests/security/test_res14_cached_metadata_limits.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 31 items
+
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-root.json-512000] PASSED [  3%]
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-timestamp.json-16384] PASSED [  6%]
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-snapshot.json-2000000] PASSED [  9%]
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-targets.json-5000000] PASSED [ 12%]
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-root_history/1.root.json-512000] PASSED [ 16%]
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-root.json-512000] PASSED [ 19%]
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-timestamp.json-16384] PASSED [ 22%]
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-snapshot.json-2000000] PASSED [ 25%]
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-targets.json-5000000] PASSED [ 29%]
+tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[1-root_history/1.root.json-512000] PASSED [ 32%]
+tests/security/test_res14_cached_metadata_limits.py::test_legacy_root_alias_limits[0-hardlink] PASSED [ 35%]
+tests/security/test_res14_cached_metadata_limits.py::test_legacy_root_alias_limits[0-symlink] PASSED [ 38%]
+tests/security/test_res14_cached_metadata_limits.py::test_legacy_root_alias_limits[1-hardlink] PASSED [ 41%]
+tests/security/test_res14_cached_metadata_limits.py::test_legacy_root_alias_limits[1-symlink] PASSED [ 45%]
+tests/security/test_res14_cached_metadata_limits.py::test_unencodable_target_path[\ud800] PASSED [ 48%]
+tests/security/test_res14_cached_metadata_limits.py::test_unencodable_target_path[\udfff] PASSED [ 51%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\ud800] PASSED [ 54%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\udfff] PASSED [ 58%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\x7f] PASSED [ 61%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\x85] PASSED [ 64%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\x9b] PASSED [ 67%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_rejects_bad_notes[\x00] PASSED [ 70%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_preserves_unicode[\u041e\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f\n\t\u0412\u0435\u0440\u0441\u0456\u044f 2] PASSED [ 74%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_preserves_unicode[\u0645\u0631\u062d\u0628\u0627 \u0628\u0627\u0644\u0639\u0627\u0644\u0645] PASSED [ 77%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_preserves_unicode[\u65e5\u672c\u8a9e \U0001f600] PASSED [ 80%]
+tests/security/test_res14_cached_metadata_limits.py::test_release_preserves_unicode[] PASSED [ 83%]
+tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[build-1] PASSED [ 87%]
+tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[data_schema-2] PASSED [ 90%]
+tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[product-other] PASSED [ 93%]
+tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[source_commit-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa] PASSED [ 96%]
+tests/security/test_res14_cached_metadata_limits.py::test_metadata_contract_negative[channel-beta] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ttaqub96/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-root.json-512000]
+0.00s call     tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-root.json-512000]
+0.00s call     tests/security/test_res14_cached_metadata_limits.py::test_release_preserves_unicode[\u041e\u043d\u043e\u0432\u043b\u0435\u043d\u043d\u044f\n\t\u0412\u0435\u0440\u0441\u0456\u044f 2]
+0.00s call     tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-timestamp.json-16384]
+0.00s call     tests/security/test_res14_cached_metadata_limits.py::test_cache_role_limits[0-root_history/1.root.json-512000]
+============================== 31 passed in 0.06s ==============================
+PASS: tests/security/test_res14_cached_metadata_limits.py: junit_passed=31, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.32
+RUN: required suite: tests/security/test_res14_update_commit_authority.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/fc3f3d8214b3/resonance-source-tools-20261203/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/fc3f3d8214b3/resonance-product-final/carr-library
+configfile: pyproject.toml
+collecting ... collected 52 items
+
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[entry-admit] PASSED [  1%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[idle-unpack] PASSED [  3%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[verify:A-unpack] PASSED [  5%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[unpack-verify:B] PASSED [  7%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[writer-phase:old-moved] PASSED [  9%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[phase:prepared-phase:old-moved] PASSED [ 11%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[phase:old-moved-phase:new-active] PASSED [ 13%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[phase:new-active-activate] PASSED [ 15%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[activate-health] PASSED [ 17%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[health-anchor-guard] PASSED [ 19%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[phase:health-checked-anchor-guard] PASSED [ 21%]
+tests/security/test_res14_update_commit_authority.py::test_portable_cancellation_at_commit_boundaries[anchor-guard-anchor-committed] PASSED [ 23%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[entry-admit] PASSED [ 25%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[idle-unpack] PASSED [ 26%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[verify:A-unpack] PASSED [ 28%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[unpack-capture] PASSED [ 30%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[phase:prepared-phase:activating] PASSED [ 32%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[writer-activate] PASSED [ 34%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[phase:activating-activate] PASSED [ 36%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[health-anchor-guard] PASSED [ 38%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[phase:health-checked-anchor-guard] PASSED [ 40%]
+tests/security/test_res14_update_commit_authority.py::test_managed_cancellation_at_commit_boundaries[anchor-guard-anchor-committed] PASSED [ 42%]
+tests/security/test_res14_update_commit_authority.py::test_cancellation_after_protected_commit_does_not_restore_A[portable] PASSED [ 44%]
+tests/security/test_res14_update_commit_authority.py::test_cancellation_after_protected_commit_does_not_restore_A[managed] PASSED [ 46%]
+tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[complete-portable] PASSED [ 48%]
+tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[complete-managed] PASSED [ 50%]
+tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[rolled-back-portable] PASSED [ 51%]
+tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[rolled-back-managed] PASSED [ 53%]
+tests/security/test_res14_update_commit_authority.py::test_misleading_terminal_record_does_not_admit_new_update[portable] PASSED [ 55%]
+tests/security/test_res14_update_commit_authority.py::test_misleading_terminal_record_does_not_admit_new_update[managed] PASSED [ 57%]
+tests/security/test_res14_update_commit_authority.py::test_pending_protected_commit_is_recovered_without_second_activation[portable] PASSED [ 59%]
+tests/security/test_res14_update_commit_authority.py::test_pending_protected_commit_is_recovered_without_second_activation[managed] PASSED [ 61%]
+tests/security/test_res14_update_commit_authority.py::test_valid_two_sequential_updates_keep_research[portable] PASSED [ 63%]
+tests/security/test_res14_update_commit_authority.py::test_valid_two_sequential_updates_keep_research[managed] PASSED [ 65%]
+tests/security/test_res14_update_commit_authority.py::test_self_consistent_reseal_cannot_change_captured_manifest[prior-after-backup] PASSED [ 67%]
+tests/security/test_res14_update_commit_authority.py::test_self_consistent_reseal_cannot_change_captured_manifest[stage-after-backup] PASSED [ 69%]
+tests/security/test_res14_update_commit_authority.py::test_self_consistent_reseal_cannot_change_captured_manifest[stage-after-rename] PASSED [ 71%]
+tests/security/test_res14_update_commit_authority.py::test_self_consistent_reseal_cannot_change_captured_manifest[new-after-health] PASSED [ 73%]
+tests/security/test_res14_update_commit_authority.py::test_rollback_refuses_resealed_previous_before_moving_B PASSED [ 75%]
+tests/security/test_res14_update_commit_authority.py::test_terminal_receipt_refuses_different_valid_program[portable] PASSED [ 76%]
+tests/security/test_res14_update_commit_authority.py::test_terminal_receipt_refuses_different_valid_program[managed] PASSED [ 78%]
+tests/security/test_res14_update_commit_authority.py::test_committed_pending_receipt_refuses_changed_candidate_before_health PASSED [ 80%]
+tests/security/test_res14_update_commit_authority.py::test_v2_journal_rejects_malformed_manifest_identity[candidate_manifest_sha256-True] PASSED [ 82%]
+tests/security/test_res14_update_commit_authority.py::test_v2_journal_rejects_malformed_manifest_identity[previous_manifest_sha256-fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff] PASSED [ 84%]
+tests/security/test_res14_update_commit_authority.py::test_v2_journal_rejects_malformed_manifest_identity[candidate_manifest_sha256-None] PASSED [ 86%]
+tests/security/test_res14_update_commit_authority.py::test_legacy_journal_remains_readable_without_new_identity_claim PASSED [ 88%]
+tests/security/test_res14_update_commit_authority.py::test_real_adapter_admits_exact_manifest_bytes_and_returns_digest PASSED [ 90%]
+tests/security/test_res14_update_commit_authority.py::test_real_adapter_refuses_manifest_replacement_inside_verifier PASSED [ 92%]
+tests/security/test_res14_update_commit_authority.py::test_legacy_adapter_without_manifest_result_remains_supported PASSED [ 94%]
+tests/security/test_res14_update_commit_authority.py::test_internal_legacy_rollback_contract_remains_compatible[stage] PASSED [ 96%]
+tests/security/test_res14_update_commit_authority.py::test_internal_legacy_rollback_contract_remains_compatible[failed] PASSED [ 98%]
+tests/security/test_res14_update_commit_authority.py::test_internal_legacy_rollback_contract_remains_compatible[previous] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-foa3fu11/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/security/test_res14_update_commit_authority.py::test_valid_two_sequential_updates_keep_research[managed]
+0.01s call     tests/security/test_res14_update_commit_authority.py::test_valid_two_sequential_updates_keep_research[portable]
+0.01s call     tests/security/test_res14_update_commit_authority.py::test_pending_protected_commit_is_recovered_without_second_activation[managed]
+0.01s call     tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[complete-managed]
+0.01s call     tests/security/test_res14_update_commit_authority.py::test_terminal_journal_disagrees_with_protected_store[complete-portable]
+============================== 52 passed in 0.82s ==============================
+PASS: tests/security/test_res14_update_commit_authority.py: junit_passed=52, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.17
+Required suites complete: 10; passed=10; failed=0

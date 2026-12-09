@@ -1,0 +1,92 @@
+{
+  "schema": "resonance-research-nvda-remaining-scenario-review/1",
+  "status": "NO_FURTHER_DEMONSTRATED_SOURCE_OBSTACLE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "32b6027a10069f673a260b73959c40b52c67f147",
+  "source_tree": "8a5995981546471148d0285f45b2b8303f778d2f",
+  "scope": "Bounded read-only review of the eight remaining speech assertions after source-library unchecked/checked, and the exact production controls they exercise.",
+  "reviewed_inputs": {
+    "carr-library/tests/ui/native_nvda_research_smoke.py": "2bdec35262afd0207adcccdf85a766288f64c0a6",
+    "carr-library/tests/ui/nvda_capture_plugin.py": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+    "carr-library/src/carr_library/ui/federated_search.py": "dc8592325b1a741262835489b65738771532b80d",
+    "carr-library/src/carr_library/ui/search_labels.py": "6a1483c05696f2a0b09a368806e4b4a909d56e6f",
+    "carr-library/src/carr_library/ui/research_actions.py": "42030920d26b02485851317f0ca315a5de53f085",
+    "carr-library/src/carr_library/ui/desktop_app.py": "0fd5270ec7e7aa55446dc0f2208ee3d2e88fa5ed",
+    "carr-library/src/carr_library/ui/workspace_shell.py": "454e1986500ad9e886a22111f46613a55169e3fa",
+    "carr-library/src/carr_library/ui/job_control_state.py": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+    "carr-library/src/carr_library/ui/desktop_evidence_panel.py": "ba1b3e4cfe3c70435ab30243919350ab226d085c",
+    "carr-library/src/carr_library/ui/evidence_panel.py": "d09f4ece276ce56fdf4908da7deb1e52afd75735",
+    "carr-library/src/carr_library/search/federated.py": "f08271f995da1603d4286c36ace8089f3d0aff4f",
+    "carr-library/src/carr_library/application.py": "7ddd015488b71cb99310f7325b99aa7f3d6abb38"
+  },
+  "pinned_native_sources": {
+    "wxpython": "4.2.4 msw (phoenix)",
+    "wxwidgets": "v3.2.8",
+    "repository": "wxWidgets/wxWidgets",
+    "inputs": {
+      "src/msw/textctrl.cpp": "cc49eb05018917fb07e206aef1e9cc544eb593ba",
+      "src/common/dlgcmn.cpp": "b00317f382cd655b66ea7b632a1451f6eeb0846c",
+      "src/msw/dialog.cpp": "c835076db58f96fd8e902edaff143baba2675f27"
+    }
+  },
+  "checks": [
+    {
+      "area": "Result identity and navigation",
+      "finding": "Search completion selects row 0, populates current details and focuses results. Native row text retains the synthetic source title and author in both UI languages."
+    },
+    {
+      "area": "Read-only details",
+      "finding": "The preceding native StaticText and SetName both contain the exact locale caption expected by the probe. Quotation and citation strings come from the selected result; readonly multiline style is retained."
+    },
+    {
+      "area": "Tab and Ctrl+A",
+      "finding": "Control creation order is results, details, context button, copy-quotation button. The probe yields a 120 ms event-loop turn between successive Tab actions. Pinned MSW wxTextCtrl routes readonly multiline Tab to navigation and implements Ctrl+A with SelectAll."
+    },
+    {
+      "area": "Original context and Escape",
+      "finding": "The controller opens NativeDialogs.show with the exact translated title and original source text. The text control is readonly and initially focused. wxDialog's real cancel-button Escape path ends that child modal; the controller then focuses the same still-current result."
+    },
+    {
+      "area": "Copy quotation",
+      "finding": "The next three Tab events traverse details, context and enabled quotation button. The real clipboard receives the result of the existing verified source-copy read path, then focus returns to results."
+    },
+    {
+      "area": "Dirty note and saved evidence",
+      "finding": "Search Center retains the original library/scope and focused note control. Normal closing restores that object. This path does not invoke an evidence-save operation. The editor's recovery checkpoint remains a separate draft; previously saved evidence and source bytes are checked for exact equality by the probe."
+    },
+    {
+      "area": "Speech text expectations",
+      "finding": "The eight remaining required strings are existing fixed locale captions or unchanged authored synthetic text. No further exact source-level naming or normalization mismatch was demonstrated."
+    }
+  ],
+  "remaining_assertions": [
+    "source result identity",
+    "read-only details name",
+    "exact quotation in native details",
+    "original context window",
+    "original English and Ukrainian source text",
+    "result after context dismissal",
+    "result after copying source",
+    "original unsaved research note"
+  ],
+  "explicit_acceptance_boundary": {
+    "covered_by_existing_scenario": "Protects previously saved evidence and the dirty note, reads original context, and copies the exact quotation.",
+    "not_exercised": [
+      "Copy citation",
+      "Save note",
+      "Save quotation"
+    ],
+    "clipboard_scope": "Exact source quotation only.",
+    "persistence_scope": "Preservation of preexisting saved evidence plus retention of the unsaved editor text; no new note/citation persistence success is claimed."
+  },
+  "execution": {
+    "review": "Static exact-source inspection only.",
+    "new_tests": "NOT_RUN",
+    "new_native_run": "NOT_RUN",
+    "source_changes": [],
+    "predicate_changes": [],
+    "ref_changes": [],
+    "workflow_dispatches": [],
+    "actual_candidate_acceptance": "The existing exact-source owner/main gates remain required; this review is not a native PASS."
+  }
+}

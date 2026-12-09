@@ -1,0 +1,121 @@
+{
+  "schema": "resonance.hymt3-7b-native96-checkpoint/1",
+  "source": {
+    "commit": "5601e756a1a1b38cae193fe4b672fdcf650a237f",
+    "tree": "f540cb9cdebbad9a951fec6bacebe9af749dc39d",
+    "source_tree": "0b27803b2fce1f5b19f05d207a040ceb7c72d724",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212"
+  },
+  "run_id": 47145272657,
+  "job_id": 144391495179,
+  "source_contracts": {
+    "status": "PASS",
+    "cases": 28,
+    "failed": 0,
+    "skipped": 0,
+    "python": "3.11.18",
+    "platform": "Windows x64"
+  },
+  "native": {
+    "status": "PASS",
+    "actual_cases": 96,
+    "complete_eos_cases": 96,
+    "source_after_equal": true,
+    "native_inventory_after_equal": true,
+    "owned_family_quiescent": true,
+    "process_returncode_after_owned_stop": 1,
+    "model_before": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849",
+      "source_url": "https://huggingface.co/tencent/Hy-MT3-7B-GGUF/resolve/4447cb3fa166b0a9b7219fe942a7fa979ac46423/Hy-MT3-7B-Q8_0.gguf"
+    },
+    "model_after": {
+      "bytes": 8725748608,
+      "sha256": "f116ef733c802630375183ba5f6c8f92506f2d354ed708f5b2b9efb7cf621849"
+    },
+    "runtime_archive": {
+      "bytes": 25288075,
+      "sha256": "44b70b20f3374eec3d16a002beceefef33cc3565678caeb3eea5f6cacba61836",
+      "source_url": "https://github.com/ggml-org/llama.cpp/releases/download/b12774/llama-b12774-bin-win-cpu-x64.zip"
+    },
+    "resource_limits": {
+      "job_memory_bytes": 12884901888,
+      "active_process_limit": 1,
+      "cpu_affinity": 3,
+      "timing": "immediately_after_existing_owned_spawn_before_any_request"
+    }
+  },
+  "preserved_files": {
+    "original-job.log": {
+      "git_blob": "d83c0191fd6de10d8c2fe31f2b961c96a4e95220",
+      "bytes": 163237,
+      "sha256": "778d226f64450e6e2c573c9852cf60e93dd95d6a2bf49951180362aacb982467"
+    },
+    "original-public96-pairs.jsonl": {
+      "git_blob": "84ecad010d7e20d00732dcccd7268ce70c2da281",
+      "bytes": 112278,
+      "sha256": "87d7a34fb47a299bcfc1db7ee0372d41d3fda306068716a020f125568cd4cffb"
+    },
+    "native-result-from-log.json": {
+      "git_blob": "d75d41e7ddfaa5f78d055d4129269275dcf24311",
+      "bytes": 3558,
+      "sha256": "f0073f56d3cb8443d7eb8032e0af4f8593551183c74bd7ebc910aebc4c7dc6c7"
+    },
+    "independent-meaning-review.json": {
+      "git_blob": "b1b461f6e6d8bbe777063414304ca00353f80bdc",
+      "bytes": 57692,
+      "sha256": "bcc8247a06de1c66e1d0e147f265e2716718b0e97930675d184a4519384026e4"
+    },
+    "root-independent-meaning-review.json": {
+      "git_blob": "3e2934739d825e78c832ec2f535c7c3581e8e35f",
+      "bytes": 123750,
+      "sha256": "09b52f9d67df7ed6842e559b026247f24fd78d8c53c4e32c87a56d2d0c87d01c"
+    },
+    "scoped-profile-decision.json": {
+      "git_blob": "ac3e611c5c7724fa7bf70bc2ee59289e78cbc2c1",
+      "bytes": 4437,
+      "sha256": "d3f49141bfb1ea39ce5b9463b430d183b85aa181fc80f6e9e0f0299db8befdae"
+    }
+  },
+  "reported_artifact": {
+    "id": 15749511098,
+    "bytes": 557651,
+    "digest": "sha256:7919dce1d3f177d54df7fd1fa25f96aa81a4c8b990dc4381978e6d19ef5be82b",
+    "metadata_binds_exact_head": true,
+    "independently_downloaded": false
+  },
+  "reported_full_native_receipt": {
+    "bytes": 424207,
+    "sha256": "687aa29a79064d3421926dfd59be8e3aa10101ca0c7542b28e4fcf81632735c4",
+    "independently_extracted": false,
+    "retained_here": "Compact exact JSON object from HYMT_NATIVE_RESULT in original job log; not the complete native receipt file."
+  },
+  "language_review": {
+    "cases": 96,
+    "verified_hashes": 288,
+    "major_meaning_errors": 3,
+    "graded_concerns": 8,
+    "no_material_issue_observed": 85,
+    "scope": "Finite AI review; not a population accuracy estimate or human linguistic certification",
+    "originals_modified": false
+  },
+  "profile": {
+    "status": "ACCEPTED_FOR_EN_UK_PROFILE",
+    "scope": "Supervised machine-translation draft with original retained and editorial review before publication",
+    "decision_git_blob": "ac3e611c5c7724fa7bf70bc2ee59289e78cbc2c1",
+    "decision_sha256": "d3f49141bfb1ea39ce5b9463b430d183b85aa181fc80f6e9e0f0299db8befdae",
+    "machine_translation": true,
+    "review_required": true,
+    "review_enforcement": "User guidance; not software-enforced editorial approval.",
+    "known_errors": [
+      "en-uk/Q004",
+      "en-uk/Q028",
+      "uk-en/H005"
+    ]
+  },
+  "application_integration": "NOT_RUN",
+  "setup_source_and_installed_tests": "NOT_RUN",
+  "final_installed_product": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "prior_results": "All previous MADLAD, Qwen, HPLT and Hy-MT3-1.8B records are unchanged. No output editing, reference tuning, per-case retries or omitted corpus cases."
+}

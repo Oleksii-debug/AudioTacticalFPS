@@ -1,0 +1,1396 @@
+﻿2026-12-03T11:33:06.5330581Z Current runner version: '2.338.2'
+2026-12-03T11:33:06.5346787Z ##[group]Runner Image Provisioner
+2026-12-03T11:33:06.5347412Z Hosted Compute Agent
+2026-12-03T11:33:06.5347841Z Version: 20261111.635
+2026-12-03T11:33:06.5348310Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T11:33:06.5348823Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T11:33:06.5349646Z Worker ID: {e2f557ba-0bd1-4e84-bfdc-07ed3a20e356}
+2026-12-03T11:33:06.5350196Z Region: us-west-2
+2026-12-03T11:33:06.5350604Z Cloud: AWS
+2026-12-03T11:33:06.5350988Z ##[endgroup]
+2026-12-03T11:33:06.5352002Z ##[group]Operating System
+2026-12-03T11:33:06.5352481Z Ubuntu
+2026-12-03T11:33:06.5353094Z 24.04.5
+2026-12-03T11:33:06.5353472Z LTS
+2026-12-03T11:33:06.5353839Z ##[endgroup]
+2026-12-03T11:33:06.5354223Z ##[group]Runner Image
+2026-12-03T11:33:06.5354633Z Image: ubuntu-24.04
+2026-12-03T11:33:06.5355041Z Version: 20261129.29.1
+2026-12-03T11:33:06.5355938Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-03T11:33:06.5357033Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-03T11:33:06.5357704Z ##[endgroup]
+2026-12-03T11:33:06.5358514Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T11:33:06.5360344Z Contents: read
+2026-12-03T11:33:06.5360781Z Metadata: read
+2026-12-03T11:33:06.5361193Z ##[endgroup]
+2026-12-03T11:33:06.5362845Z Secret source: Actions
+2026-12-03T11:33:06.5363499Z Cache mode: write
+2026-12-03T11:33:06.5364009Z Prepare workflow directory
+2026-12-03T11:33:06.5637753Z Prepare all required actions
+2026-12-03T11:33:06.5689666Z Getting action download info
+2026-12-03T11:33:07.2551832Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T11:33:08.4976850Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T11:33:08.7098110Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T11:33:09.0155274Z Complete job name: source (ubuntu-24.04)
+2026-12-03T11:33:09.0870491Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T11:33:09.0871934Z with:
+2026-12-03T11:33:09.0872773Z   ref: b7cd1001057c835baf27c655c25ee1424df7e771
+2026-12-03T11:33:09.0873763Z   persist-credentials: false
+2026-12-03T11:33:09.0874696Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:33:09.0881837Z   token: ***
+2026-12-03T11:33:09.0882613Z   ssh-strict: true
+2026-12-03T11:33:09.0883377Z   ssh-user: git
+2026-12-03T11:33:09.0884098Z   clean: true
+2026-12-03T11:33:09.0884865Z   sparse-checkout-cone-mode: true
+2026-12-03T11:33:09.0885782Z   fetch-depth: 1
+2026-12-03T11:33:09.0886531Z   fetch-tags: false
+2026-12-03T11:33:09.0887290Z   show-progress: true
+2026-12-03T11:33:09.0888111Z   lfs: false
+2026-12-03T11:33:09.0888845Z   submodules: false
+2026-12-03T11:33:09.0889853Z   set-safe-directory: true
+2026-12-03T11:33:09.0890761Z   allow-unsafe-pr-checkout: false
+2026-12-03T11:33:09.0891849Z env:
+2026-12-03T11:33:09.0892553Z   PYTHONUTF8: 1
+2026-12-03T11:33:09.0893404Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:33:09.0894234Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:33:09.0895128Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:33:09.0896037Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:33:09.0896814Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:33:09.0897616Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:09.0898546Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:09.0899541Z   OMP_NUM_THREADS: 1
+2026-12-03T11:33:09.0900343Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:33:09.0901174Z ##[endgroup]
+2026-12-03T11:33:11.5730832Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:33:11.5732215Z ##[group]Getting Git version info
+2026-12-03T11:33:11.5732731Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T11:33:11.5733379Z [command]/usr/bin/git version
+2026-12-03T11:33:11.8603334Z git version 2.56.1
+2026-12-03T11:33:11.8615794Z ##[endgroup]
+2026-12-03T11:33:11.8623908Z Temporarily overriding HOME='/home/runner/work/_temp/09e03a11-15e4-4885-bb0c-9a5b8f3d6529' before making global git config changes
+2026-12-03T11:33:11.8624805Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:33:11.8628173Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T11:33:11.8670164Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-03T11:33:11.8672752Z ##[group]Determining repository object format
+2026-12-03T11:33:11.8673564Z ##[endgroup]
+2026-12-03T11:33:11.8674101Z ##[group]Initializing the repository
+2026-12-03T11:33:11.8677405Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T11:33:12.0020775Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-03T11:33:12.0021496Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-03T11:33:12.0022071Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-03T11:33:12.0022514Z hint: call:
+2026-12-03T11:33:12.0023058Z hint:
+2026-12-03T11:33:12.0023335Z hint: 	git config --global init.defaultBranch <name>
+2026-12-03T11:33:12.0023615Z hint:
+2026-12-03T11:33:12.0023925Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-03T11:33:12.0024368Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-03T11:33:12.0024792Z hint:
+2026-12-03T11:33:12.0025140Z hint: 	git branch -m <name>
+2026-12-03T11:33:12.0025414Z hint:
+2026-12-03T11:33:12.0025726Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-03T11:33:12.0028982Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T11:33:12.0035819Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:33:12.0083166Z ##[endgroup]
+2026-12-03T11:33:12.0083711Z ##[group]Disabling automatic garbage collection
+2026-12-03T11:33:12.0085322Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-03T11:33:12.0107174Z ##[endgroup]
+2026-12-03T11:33:12.0107576Z ##[group]Setting up auth
+2026-12-03T11:33:12.0107919Z Removing SSH command configuration
+2026-12-03T11:33:12.0111607Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:33:12.0137439Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:33:12.3701810Z Removing HTTP extra header
+2026-12-03T11:33:12.3706375Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:33:12.3728342Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:33:12.3878985Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:33:12.3879970Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:33:12.3909653Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:33:12.4052947Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-03T11:33:12.4079076Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config
+2026-12-03T11:33:12.4102155Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config
+2026-12-03T11:33:12.4125464Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config
+2026-12-03T11:33:12.4147539Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config
+2026-12-03T11:33:12.4168440Z ##[endgroup]
+2026-12-03T11:33:12.4168822Z ##[group]Fetching the repository
+2026-12-03T11:33:12.4172983Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin b7cd1001057c835baf27c655c25ee1424df7e771
+2026-12-03T11:33:14.5540222Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T11:33:14.5568398Z  * branch            b7cd1001057c835baf27c655c25ee1424df7e771 -> FETCH_HEAD
+2026-12-03T11:33:14.5571812Z [command]/usr/bin/git rev-parse --verify --quiet b7cd1001057c835baf27c655c25ee1424df7e771^{object}
+2026-12-03T11:33:14.5572416Z b7cd1001057c835baf27c655c25ee1424df7e771
+2026-12-03T11:33:14.5573322Z ##[endgroup]
+2026-12-03T11:33:14.5573769Z ##[group]Determining the checkout info
+2026-12-03T11:33:14.5574365Z ##[endgroup]
+2026-12-03T11:33:14.5574707Z [command]/usr/bin/git sparse-checkout disable
+2026-12-03T11:33:14.5630766Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-03T11:33:14.5651013Z ##[group]Checking out the ref
+2026-12-03T11:33:14.5653363Z [command]/usr/bin/git checkout --progress --force b7cd1001057c835baf27c655c25ee1424df7e771
+2026-12-03T11:33:14.7732856Z Note: switching to 'b7cd1001057c835baf27c655c25ee1424df7e771'.
+2026-12-03T11:33:14.7733214Z 
+2026-12-03T11:33:14.7733429Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T11:33:14.7733829Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T11:33:14.7734259Z state without impacting any branches by switching back to a branch.
+2026-12-03T11:33:14.7734514Z 
+2026-12-03T11:33:14.7734911Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T11:33:14.7735285Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T11:33:14.7735468Z 
+2026-12-03T11:33:14.7735652Z   git switch -c <new-branch-name>
+2026-12-03T11:33:14.7735820Z 
+2026-12-03T11:33:14.7735916Z Or undo this operation with:
+2026-12-03T11:33:14.7736129Z 
+2026-12-03T11:33:14.7736229Z   git switch -
+2026-12-03T11:33:14.7736413Z 
+2026-12-03T11:33:14.7736665Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T11:33:14.7737002Z 
+2026-12-03T11:33:14.7737469Z HEAD is now at b7cd100 RES-11 qualification-only: exercise six existing donor patches and related regressions on exact receiver
+2026-12-03T11:33:14.7752223Z ##[endgroup]
+2026-12-03T11:33:14.7786041Z [command]/usr/bin/git log -1 --format=%H
+2026-12-03T11:33:14.7803385Z b7cd1001057c835baf27c655c25ee1424df7e771
+2026-12-03T11:33:14.7808552Z ##[group]Removing auth
+2026-12-03T11:33:14.7809022Z Removing SSH command configuration
+2026-12-03T11:33:14.7811008Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:33:14.7833458Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:33:14.7980097Z Removing HTTP extra header
+2026-12-03T11:33:14.7987947Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:33:14.8004822Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:33:14.8151764Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:33:14.8153961Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:33:14.8176791Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:33:14.8177514Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:33:14.8178105Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:33:14.8178555Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:33:14.8184695Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T11:33:14.8201809Z /home/runner/work/_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config
+2026-12-03T11:33:14.8208634Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-74897c25\-5627\-4b54\-99ba\-904fdba1eb80\.config
+2026-12-03T11:33:14.8233861Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T11:33:14.8251841Z /home/runner/work/_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config
+2026-12-03T11:33:14.8260809Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-74897c25\-5627\-4b54\-99ba\-904fdba1eb80\.config
+2026-12-03T11:33:14.8282144Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T11:33:14.8298685Z /github/runner_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config
+2026-12-03T11:33:14.8303295Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-74897c25\-5627\-4b54\-99ba\-904fdba1eb80\.config
+2026-12-03T11:33:14.8327483Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T11:33:14.8345903Z /github/runner_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config
+2026-12-03T11:33:14.8350470Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-74897c25\-5627\-4b54\-99ba\-904fdba1eb80\.config
+2026-12-03T11:33:14.8374773Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:33:14.8520722Z Removing credentials config '/home/runner/work/_temp/git-credentials-74897c25-5627-4b54-99ba-904fdba1eb80.config'
+2026-12-03T11:33:14.8525412Z ##[endgroup]
+2026-12-03T11:33:14.8710310Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T11:33:14.8710658Z with:
+2026-12-03T11:33:14.8710872Z   python-version: 3.11
+2026-12-03T11:33:14.8711113Z   check-latest: false
+2026-12-03T11:33:14.8713016Z   token: ***
+2026-12-03T11:33:14.8713309Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T11:33:14.8713682Z   update-environment: true
+2026-12-03T11:33:14.8713916Z   allow-prereleases: false
+2026-12-03T11:33:14.8714143Z   freethreaded: false
+2026-12-03T11:33:14.8714366Z env:
+2026-12-03T11:33:14.8714558Z   PYTHONUTF8: 1
+2026-12-03T11:33:14.8714764Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:33:14.8714992Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:33:14.8715252Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:33:14.8715510Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:33:14.8715743Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:33:14.8715975Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:14.8716205Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:14.8716505Z   OMP_NUM_THREADS: 1
+2026-12-03T11:33:14.8716712Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:33:14.8716916Z ##[endgroup]
+2026-12-03T11:33:14.9557126Z ##[group]Installed versions
+2026-12-03T11:33:15.1611538Z Successfully set up CPython (3.11.18)
+2026-12-03T11:33:15.1612173Z ##[endgroup]
+2026-12-03T11:33:15.1712466Z ##[group]Run set -euo pipefail
+2026-12-03T11:33:15.1712967Z [36;1mset -euo pipefail[0m
+2026-12-03T11:33:15.1713333Z [36;1mmkdir -p res11-source-results[0m
+2026-12-03T11:33:15.1713863Z [36;1mgit rev-parse HEAD | tee res11-source-results/tested-commit.txt[0m
+2026-12-03T11:33:15.1714370Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-03T11:33:15.1714954Z [36;1mgit rev-parse HEAD:carr-library/src | tee res11-source-results/source-tree.txt[0m
+2026-12-03T11:33:15.1715504Z [36;1mpython - <<'PY'[0m
+2026-12-03T11:33:15.1715843Z [36;1mimport importlib.metadata as metadata[0m
+2026-12-03T11:33:15.1716205Z [36;1mfrom pathlib import Path[0m
+2026-12-03T11:33:15.1716505Z [36;1mimport subprocess[0m
+2026-12-03T11:33:15.1716818Z [36;1mimport sys[0m
+2026-12-03T11:33:15.1717208Z [36;1mimport tomllib[0m
+2026-12-03T11:33:15.1717681Z [36;1mproject = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project'][0m
+2026-12-03T11:33:15.1718319Z [36;1mdeps = project['dependencies'] + project['optional-dependencies']['test'][0m
+2026-12-03T11:33:15.1718823Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])[0m
+2026-12-03T11:33:15.1719561Z [36;1msubprocess.check_call([sys.executable, '-m', 'pip', 'install',[0m
+2026-12-03T11:33:15.1720123Z [36;1m    '--only-binary=:all:', '--no-deps', '--require-hashes',[0m
+2026-12-03T11:33:15.1720637Z [36;1m    '-r', 'packaging/trusted-client.lock'])[0m
+2026-12-03T11:33:15.1721017Z [36;1mtry:[0m
+2026-12-03T11:33:15.1721336Z [36;1m    metadata.distribution(project['name'])[0m
+2026-12-03T11:33:15.1721852Z [36;1mexcept metadata.PackageNotFoundError:[0m
+2026-12-03T11:33:15.1722247Z [36;1m    pass[0m
+2026-12-03T11:33:15.1722531Z [36;1melse:[0m
+2026-12-03T11:33:15.1722879Z [36;1m    raise SystemExit('Application must remain uninstalled.')[0m
+2026-12-03T11:33:15.1723288Z [36;1mPY[0m
+2026-12-03T11:33:15.1723631Z [36;1mpython -m pip check[0m
+2026-12-03T11:33:15.1724099Z [36;1mpython -m pip list --format=json > res11-source-results/dependencies.json[0m
+2026-12-03T11:33:15.8574737Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:33:15.8575032Z env:
+2026-12-03T11:33:15.8575218Z   PYTHONUTF8: 1
+2026-12-03T11:33:15.8575468Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:33:15.8575689Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:33:15.8575932Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:33:15.8576168Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:33:15.8576370Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:33:15.8576615Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:15.8576861Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:15.8577074Z   OMP_NUM_THREADS: 1
+2026-12-03T11:33:15.8577282Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:33:15.8577538Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:15.8577916Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:33:15.8578269Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:15.8578590Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:15.8578925Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:15.8579536Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:33:15.8579852Z ##[endgroup]
+2026-12-03T11:33:15.8658166Z b7cd1001057c835baf27c655c25ee1424df7e771
+2026-12-03T11:33:15.8680430Z 442baf2e1bdab59ce624a5f01916054376308dce
+2026-12-03T11:33:19.9165857Z Collecting pypdf==7.1.1
+2026-12-03T11:33:19.9689616Z   Downloading pypdf-7.1.1-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T11:33:20.0485607Z Collecting pypdfium2==5.13.0
+2026-12-03T11:33:20.0562695Z   Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (66 kB)
+2026-12-03T11:33:20.0850939Z Collecting python-docx==1.2.0
+2026-12-03T11:33:20.0928890Z   Downloading python_docx-1.2.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T11:33:20.1094853Z Collecting platformdirs==4.10.0
+2026-12-03T11:33:20.1177873Z   Downloading platformdirs-4.10.0-py3-none-any.whl.metadata (5.5 kB)
+2026-12-03T11:33:20.1361900Z Collecting filelock==3.29.0
+2026-12-03T11:33:20.1440755Z   Downloading filelock-3.29.0-py3-none-any.whl.metadata (2.0 kB)
+2026-12-03T11:33:20.2637526Z Collecting Pillow==13.0.0
+2026-12-03T11:33:20.2713792Z   Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+2026-12-03T11:33:20.2846789Z Collecting defusedxml==0.7.1
+2026-12-03T11:33:20.2922996Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl.metadata (32 kB)
+2026-12-03T11:33:20.3054227Z Collecting bibtexparser==2.1.0
+2026-12-03T11:33:20.3135932Z   Downloading bibtexparser-2.1.0-py3-none-any.whl.metadata (6.3 kB)
+2026-12-03T11:33:20.3280687Z Collecting pylatexenc==2.11
+2026-12-03T11:33:20.3379671Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl.metadata (3.9 kB)
+2026-12-03T11:33:20.3549841Z Collecting quickjs-ng==0.18.0.2
+2026-12-03T11:33:20.3646013Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.1 kB)
+2026-12-03T11:33:20.3846287Z Collecting pytest==9.0.2
+2026-12-03T11:33:20.3924540Z   Downloading pytest-9.0.2-py3-none-any.whl.metadata (7.6 kB)
+2026-12-03T11:33:20.4070469Z Collecting beautifulsoup4<5,>=4.12
+2026-12-03T11:33:20.4148653Z   Downloading beautifulsoup4-4.15.0-py3-none-any.whl.metadata (3.8 kB)
+2026-12-03T11:33:20.4288255Z Collecting openpyxl<4,>=3.1
+2026-12-03T11:33:20.4369055Z   Downloading openpyxl-3.1.5-py2.py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T11:33:20.4509856Z Collecting packaging<27,>=25
+2026-12-03T11:33:20.4588476Z   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T11:33:20.4901464Z Collecting huggingface-hub==1.16.1
+2026-12-03T11:33:20.4981928Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl.metadata (14 kB)
+2026-12-03T11:33:20.5838413Z Collecting reportlab==4.4.9
+2026-12-03T11:33:20.5917289Z   Downloading reportlab-4.4.9-py3-none-any.whl.metadata (1.7 kB)
+2026-12-03T11:33:20.6038027Z Collecting pytesseract==0.3.13
+2026-12-03T11:33:20.6112646Z   Downloading pytesseract-0.3.13-py3-none-any.whl.metadata (11 kB)
+2026-12-03T11:33:20.9184751Z Collecting rapidfuzz==3.14.6
+2026-12-03T11:33:20.9261691Z   Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (12 kB)
+2026-12-03T11:33:20.9403408Z Collecting nltk==3.9.2
+2026-12-03T11:33:20.9493918Z   Downloading nltk-3.9.2-py3-none-any.whl.metadata (3.2 kB)
+2026-12-03T11:33:20.9914233Z Collecting zstandard==0.25.0
+2026-12-03T11:33:20.9995528Z   Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.3 kB)
+2026-12-03T11:33:21.1432579Z Collecting lxml>=3.1.0 (from python-docx==1.2.0)
+2026-12-03T11:33:21.1511587Z   Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (4.6 kB)
+2026-12-03T11:33:21.1660752Z Collecting typing_extensions>=4.9.0 (from python-docx==1.2.0)
+2026-12-03T11:33:21.1737838Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-03T11:33:21.1876129Z Collecting iniconfig>=1.0.1 (from pytest==9.0.2)
+2026-12-03T11:33:21.1955541Z   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+2026-12-03T11:33:21.2086293Z Collecting pluggy<2,>=1.5 (from pytest==9.0.2)
+2026-12-03T11:33:21.2165779Z   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+2026-12-03T11:33:21.2461158Z Collecting pygments>=2.7.2 (from pytest==9.0.2)
+2026-12-03T11:33:21.2535997Z   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T11:33:21.2710303Z Collecting fsspec>=2023.5.0 (from huggingface-hub==1.16.1)
+2026-12-03T11:33:21.2785312Z   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+2026-12-03T11:33:21.3149478Z Collecting hf-xet<2.0.0,>=1.4.3 (from huggingface-hub==1.16.1)
+2026-12-03T11:33:21.3228369Z   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+2026-12-03T11:33:21.3377043Z Collecting httpx<1,>=0.23.0 (from huggingface-hub==1.16.1)
+2026-12-03T11:33:21.3454709Z   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T11:33:21.3735869Z Collecting pyyaml>=5.1 (from huggingface-hub==1.16.1)
+2026-12-03T11:33:21.3816482Z   Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+2026-12-03T11:33:21.4018337Z Collecting tqdm>=4.42.1 (from huggingface-hub==1.16.1)
+2026-12-03T11:33:21.4095545Z   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+2026-12-03T11:33:21.4285720Z Collecting typer>=0.20.0 (from huggingface-hub==1.16.1)
+2026-12-03T11:33:21.4363038Z   Downloading typer-0.29.3-py3-none-any.whl.metadata (16 kB)
+2026-12-03T11:33:21.5179058Z Collecting charset-normalizer (from reportlab==4.4.9)
+2026-12-03T11:33:21.5255637Z   Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+2026-12-03T11:33:21.5451927Z Collecting click (from nltk==3.9.2)
+2026-12-03T11:33:21.5530305Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T11:33:21.5696620Z Collecting joblib (from nltk==3.9.2)
+2026-12-03T11:33:21.5773830Z   Downloading joblib-1.6.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-03T11:33:21.8400861Z Collecting regex>=2021.8.3 (from nltk==3.9.2)
+2026-12-03T11:33:21.8480652Z   Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+2026-12-03T11:33:21.8664430Z Collecting soupsieve>=1.6.1 (from beautifulsoup4<5,>=4.12)
+2026-12-03T11:33:21.8741044Z   Downloading soupsieve-4.1.4-py3-none-any.whl.metadata (4.4 kB)
+2026-12-03T11:33:21.8868542Z Collecting et-xmlfile (from openpyxl<4,>=3.1)
+2026-12-03T11:33:21.8943484Z   Downloading et_xmlfile-2.0.0-py3-none-any.whl.metadata (2.7 kB)
+2026-12-03T11:33:21.9110832Z Collecting anyio (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:21.9183406Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-03T11:33:21.9360250Z Collecting certifi (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:21.9437565Z   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+2026-12-03T11:33:21.9585809Z Collecting httpcore==1.* (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:21.9665944Z   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+2026-12-03T11:33:21.9819599Z Collecting idna (from httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:21.9896623Z   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+2026-12-03T11:33:22.0027584Z Collecting h11>=0.16 (from httpcore==1.*->httpx<1,>=0.23.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.0106215Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-03T11:33:22.0954542Z Collecting pydantic>=2.5.3 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.1031978Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-03T11:33:22.1264440Z Collecting shellingham>=1.3.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.1343476Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+2026-12-03T11:33:22.1550098Z Collecting rich>=13.8.0 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.1625209Z   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+2026-12-03T11:33:22.1756486Z Collecting annotated-doc>=0.0.2 (from typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.1833936Z   Downloading annotated_doc-0.0.7-py3-none-any.whl.metadata (6.4 kB)
+2026-12-03T11:33:22.1959895Z Collecting annotated-types>=0.6.0 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.2034199Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-03T11:33:22.6033518Z Collecting pydantic-core==2.50.5 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.6110377Z   Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-12-03T11:33:22.6233908Z Collecting typing-inspection>=0.4.4 (from pydantic>=2.5.3->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.6315464Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-03T11:33:22.6464972Z Collecting markdown-it-py>=2.2.0 (from rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.6543953Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl.metadata (7.9 kB)
+2026-12-03T11:33:22.6684798Z Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.8.0->typer>=0.20.0->huggingface-hub==1.16.1)
+2026-12-03T11:33:22.6763283Z   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+2026-12-03T11:33:22.6952733Z Collecting cloudpickle>=3.0 (from joblib->nltk==3.9.2)
+2026-12-03T11:33:22.7032182Z   Downloading cloudpickle-3.1.3-py3-none-any.whl.metadata (7.1 kB)
+2026-12-03T11:33:22.7132157Z Downloading pillow-13.0.0-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+2026-12-03T11:33:22.8230124Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 126.0 MB/s  0:00:00
+2026-12-03T11:33:22.8308815Z Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T11:33:22.8410226Z Downloading pypdfium2-5.13.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.7 MB)
+2026-12-03T11:33:22.8515870Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 389.7 MB/s  0:00:00
+2026-12-03T11:33:22.8592185Z Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T11:33:22.8682265Z Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T11:33:22.8770911Z Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T11:33:22.8862915Z Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T11:33:22.8955317Z Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T11:33:22.9044411Z Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T11:33:22.9167209Z Downloading quickjs_ng-0.18.0.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (2.5 MB)
+2026-12-03T11:33:22.9277362Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.5/2.5 MB 235.7 MB/s  0:00:00
+2026-12-03T11:33:22.9357298Z Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T11:33:22.9457808Z Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-03T11:33:22.9494362Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 668.2/668.2 kB 221.0 MB/s  0:00:00
+2026-12-03T11:33:22.9571212Z Downloading reportlab-4.4.9-py3-none-any.whl (2.0 MB)
+2026-12-03T11:33:22.9750265Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 162.0 MB/s  0:00:00
+2026-12-03T11:33:22.9826773Z Downloading pytesseract-0.3.13-py3-none-any.whl (14 kB)
+2026-12-03T11:33:22.9916122Z Downloading rapidfuzz-3.14.6-cp311-cp311-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (3.2 MB)
+2026-12-03T11:33:23.0032942Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 316.6 MB/s  0:00:00
+2026-12-03T11:33:23.0108472Z Downloading nltk-3.9.2-py3-none-any.whl (1.5 MB)
+2026-12-03T11:33:23.0231981Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.5/1.5 MB 115.6 MB/s  0:00:00
+2026-12-03T11:33:23.0310278Z Downloading zstandard-0.25.0-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.6 MB)
+2026-12-03T11:33:23.0464683Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.6/5.6 MB 379.3 MB/s  0:00:00
+2026-12-03T11:33:23.0540933Z Downloading beautifulsoup4-4.15.0-py3-none-any.whl (109 kB)
+2026-12-03T11:33:23.0632534Z Downloading openpyxl-3.1.5-py2.py3-none-any.whl (250 kB)
+2026-12-03T11:33:23.0727187Z Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T11:33:23.0822814Z Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+2026-12-03T11:33:23.0956936Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 332.0 MB/s  0:00:00
+2026-12-03T11:33:23.1035383Z Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+2026-12-03T11:33:23.1123489Z Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-03T11:33:23.1212970Z Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T11:33:23.1301687Z Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-03T11:33:23.1395782Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-03T11:33:23.1487606Z Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T11:33:23.1576537Z Downloading lxml-6.2.1-cp311-cp311-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (5.3 MB)
+2026-12-03T11:33:23.1722849Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 375.8 MB/s  0:00:00
+2026-12-03T11:33:23.1798597Z Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T11:33:23.1843785Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 342.3 MB/s  0:00:00
+2026-12-03T11:33:23.1921853Z Downloading pyyaml-6.0.4-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (828 kB)
+2026-12-03T11:33:23.1959594Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 828.0/828.0 kB 273.6 MB/s  0:00:00
+2026-12-03T11:33:23.2040270Z Downloading regex-2026.12.2-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (814 kB)
+2026-12-03T11:33:23.2076393Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 814.3/814.3 kB 267.7 MB/s  0:00:00
+2026-12-03T11:33:23.2154005Z Downloading soupsieve-4.1.4-py3-none-any.whl (62 kB)
+2026-12-03T11:33:23.2242173Z Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-03T11:33:23.2330564Z Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-03T11:33:23.2421570Z Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-03T11:33:23.2513115Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-03T11:33:23.2610624Z Downloading pydantic_core-2.50.5-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-12-03T11:33:23.2681200Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 373.1 MB/s  0:00:00
+2026-12-03T11:33:23.2756312Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-03T11:33:23.2847467Z Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-03T11:33:23.2941037Z Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-03T11:33:23.3031628Z Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-03T11:33:23.3131974Z Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-03T11:33:23.3224741Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T11:33:23.3321388Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-03T11:33:23.3412675Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-03T11:33:23.3506293Z Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-03T11:33:23.3598158Z Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-03T11:33:23.3695393Z Downloading charset_normalizer-3.5.3-cp311-cp311-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (263 kB)
+2026-12-03T11:33:23.3792164Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-03T11:33:23.3885643Z Downloading et_xmlfile-2.0.0-py3-none-any.whl (18 kB)
+2026-12-03T11:33:23.3978430Z Downloading joblib-1.6.0-py3-none-any.whl (306 kB)
+2026-12-03T11:33:23.4078839Z Downloading cloudpickle-3.1.3-py3-none-any.whl (22 kB)
+2026-12-03T11:33:23.8192992Z Installing collected packages: pylatexenc, zstandard, typing_extensions, tqdm, soupsieve, shellingham, regex, rapidfuzz, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pluggy, platformdirs, Pillow, packaging, mdurl, lxml, iniconfig, idna, hf-xet, h11, fsspec, filelock, et-xmlfile, defusedxml, cloudpickle, click, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, typing-inspection, reportlab, python-docx, pytest, pytesseract, pydantic-core, openpyxl, markdown-it-py, joblib, httpcore, beautifulsoup4, anyio, rich, pydantic, nltk, httpx, typer, huggingface-hub
+2026-12-03T11:33:27.6039842Z 
+2026-12-03T11:33:27.6058087Z Successfully installed Pillow-13.0.0 annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 beautifulsoup4-4.15.0 bibtexparser-2.1.0 certifi-2026.11.20 charset-normalizer-3.5.3 click-8.5.1 cloudpickle-3.1.3 defusedxml-0.7.1 et-xmlfile-2.0.0 filelock-3.29.0 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.29.0 huggingface-hub-1.16.1 idna-3.20 iniconfig-2.3.1 joblib-1.6.0 lxml-6.2.1 markdown-it-py-4.3.0 mdurl-0.1.2 nltk-3.9.2 openpyxl-3.1.5 packaging-26.4 platformdirs-4.10.0 pluggy-1.7.0 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 pytesseract-0.3.13 pytest-9.0.2 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 rapidfuzz-3.14.6 regex-2026.12.2 reportlab-4.4.9 rich-15.0.0 shellingham-1.5.4 soupsieve-4.1.4 tqdm-4.70.1 typer-0.29.3 typing-inspection-0.4.5 typing_extensions-4.16.0 zstandard-0.25.0
+2026-12-03T11:33:28.5626743Z Collecting cffi==2.1.1 (from -r packaging/trusted-client.lock (line 4))
+2026-12-03T11:33:28.6133352Z   Downloading cffi-2.1.1-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (217 kB)
+2026-12-03T11:33:28.7618947Z Collecting cryptography==50.0.2 (from -r packaging/trusted-client.lock (line 104))
+2026-12-03T11:33:28.7698685Z   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+2026-12-03T11:33:28.9557939Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 27.3 MB/s  0:00:00
+2026-12-03T11:33:28.9710892Z Collecting pycparser==3.12 (from -r packaging/trusted-client.lock (line 163))
+2026-12-03T11:33:28.9791169Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T11:33:28.9956944Z Collecting securesystemslib==1.6.0 (from -r packaging/trusted-client.lock (line 165))
+2026-12-03T11:33:29.0033815Z   Downloading securesystemslib-1.6.0-py3-none-any.whl (874 kB)
+2026-12-03T11:33:29.0224697Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 874.8/874.8 kB 48.0 MB/s  0:00:00
+2026-12-03T11:33:29.0355181Z Collecting tuf==7.0.1 (from -r packaging/trusted-client.lock (line 167))
+2026-12-03T11:33:29.0438659Z   Downloading tuf-7.0.1-py3-none-any.whl (56 kB)
+2026-12-03T11:33:29.0602092Z Collecting urllib3==2.8.0 (from -r packaging/trusted-client.lock (line 169))
+2026-12-03T11:33:29.0680032Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-03T11:33:29.0880240Z Installing collected packages: urllib3, tuf, securesystemslib, pycparser, cryptography, cffi
+2026-12-03T11:33:29.3580208Z 
+2026-12-03T11:33:29.3594792Z Successfully installed cffi-2.1.1 cryptography-50.0.2 pycparser-3.12 securesystemslib-1.6.0 tuf-7.0.1 urllib3-2.8.0
+2026-12-03T11:33:29.5628398Z No broken requirements found.
+2026-12-03T11:33:29.7185574Z ##[group]Run set -euo pipefail
+2026-12-03T11:33:29.7185935Z [36;1mset -euo pipefail[0m
+2026-12-03T11:33:29.7186204Z [36;1mpython scripts/ci_check.py --jobs 2 \[0m
+2026-12-03T11:33:29.7186548Z [36;1m  tests/search/test_res11_diagnostic_execution_identity.py \[0m
+2026-12-03T11:33:29.7186915Z [36;1m  tests/search/test_res11_prominence_score_bounds.py \[0m
+2026-12-03T11:33:29.7187264Z [36;1m  tests/search/test_res11_receipt_metric_bounds.py \[0m
+2026-12-03T11:33:29.7187573Z [36;1m  tests/test_excerpt_cleanup.py \[0m
+2026-12-03T11:33:29.7187943Z [36;1m  tests/test_res11_literal_cleanup.py \[0m
+2026-12-03T11:33:29.7188383Z [36;1m  tests/search/test_res11_projection_admission.py \[0m
+2026-12-03T11:33:29.7188712Z [36;1m  tests/search/test_res11_threshold_selection.py \[0m
+2026-12-03T11:33:29.7189049Z [36;1m  tests/search/test_res11_prominence_diagnostic.py \[0m
+2026-12-03T11:33:29.7189603Z [36;1m  tests/search/test_res11_diagnostic_admission.py \[0m
+2026-12-03T11:33:29.7190028Z [36;1m  tests/search/test_res11_rank_receipt.py \[0m
+2026-12-03T11:33:29.7190342Z [36;1m  tests/search/test_res11_receipt_identity_types.py \[0m
+2026-12-03T11:33:29.7190659Z [36;1m  tests/search/test_res11_dual_intent_projection.py \[0m
+2026-12-03T11:33:29.7191011Z [36;1m  tests/search/test_res11_excerpt_control_signals.py \[0m
+2026-12-03T11:33:29.7191383Z [36;1m  tests/search/test_res11_literal_control_signals.py \[0m
+2026-12-03T11:33:29.7191720Z [36;1m  2>&1 | tee res11-source-results/strict-source.txt[0m
+2026-12-03T11:33:29.7219677Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-03T11:33:29.7220021Z env:
+2026-12-03T11:33:29.7220239Z   PYTHONUTF8: 1
+2026-12-03T11:33:29.7220466Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:33:29.7220700Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:33:29.7220949Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:33:29.7221259Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:33:29.7221477Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:33:29.7221729Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:29.7221968Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:29.7222185Z   OMP_NUM_THREADS: 1
+2026-12-03T11:33:29.7222443Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:33:29.7222712Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:29.7223075Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:33:29.7223445Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:29.7223795Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:29.7224159Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:29.7224497Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:33:29.7224784Z ##[endgroup]
+2026-12-03T11:33:29.8500355Z RUN: required suite: tests/search/test_res11_diagnostic_execution_identity.py
+2026-12-03T11:33:29.8508617Z RUN: required suite: tests/search/test_res11_prominence_score_bounds.py
+2026-12-03T11:33:30.3727350Z ============================= test session starts ==============================
+2026-12-03T11:33:30.3728114Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:30.3728789Z cachedir: .pytest_cache
+2026-12-03T11:33:30.3729420Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:30.3729930Z configfile: pyproject.toml
+2026-12-03T11:33:30.3730274Z collecting ... collected 34 items
+2026-12-03T11:33:30.3730535Z 
+2026-12-03T11:33:30.3731016Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-above] PASSED [  2%]
+2026-12-03T11:33:30.3732007Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-below] PASSED [  5%]
+2026-12-03T11:33:30.3732905Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-two] PASSED [  8%]
+2026-12-03T11:33:30.3734058Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-minus-two] PASSED [ 11%]
+2026-12-03T11:33:30.3735089Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-huge-float] PASSED [ 14%]
+2026-12-03T11:33:30.3735890Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-huge-negative-float] PASSED [ 17%]
+2026-12-03T11:33:30.3736629Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-huge-int] PASSED [ 20%]
+2026-12-03T11:33:30.3737392Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-huge-negative-int] PASSED [ 23%]
+2026-12-03T11:33:30.3738115Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-nan] PASSED [ 26%]
+2026-12-03T11:33:30.3738732Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-inf] PASSED [ 29%]
+2026-12-03T11:33:30.3739624Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-minus-inf] PASSED [ 32%]
+2026-12-03T11:33:30.3740289Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-bool] PASSED [ 35%]
+2026-12-03T11:33:30.3740888Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-above] PASSED [ 38%]
+2026-12-03T11:33:30.3741494Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-below] PASSED [ 41%]
+2026-12-03T11:33:30.3742118Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-two] PASSED [ 44%]
+2026-12-03T11:33:30.3742732Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-minus-two] PASSED [ 47%]
+2026-12-03T11:33:30.3743358Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-huge-float] PASSED [ 50%]
+2026-12-03T11:33:30.3744029Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-huge-negative-float] PASSED [ 52%]
+2026-12-03T11:33:30.3744663Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-huge-int] PASSED [ 55%]
+2026-12-03T11:33:30.3745433Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-huge-negative-int] PASSED [ 58%]
+2026-12-03T11:33:30.3746065Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-nan] PASSED [ 61%]
+2026-12-03T11:33:30.3746673Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-inf] PASSED [ 64%]
+2026-12-03T11:33:30.3747276Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-minus-inf] PASSED [ 67%]
+2026-12-03T11:33:30.3747966Z tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-bool] PASSED [ 70%]
+2026-12-03T11:33:30.3748580Z tests/search/test_res11_prominence_score_bounds.py::test_valid_cosine_behavior_unchanged[scores0-1.0-True] PASSED [ 73%]
+2026-12-03T11:33:30.3749309Z tests/search/test_res11_prominence_score_bounds.py::test_valid_cosine_behavior_unchanged[scores1-0.1-False] PASSED [ 76%]
+2026-12-03T11:33:30.3749911Z tests/search/test_res11_prominence_score_bounds.py::test_valid_cosine_behavior_unchanged[scores2-1.0-True] PASSED [ 79%]
+2026-12-03T11:33:30.3750491Z tests/search/test_res11_prominence_score_bounds.py::test_valid_cosine_behavior_unchanged[scores3-0.15-False] PASSED [ 82%]
+2026-12-03T11:33:30.3751123Z tests/search/test_res11_prominence_score_bounds.py::test_valid_cosine_behavior_unchanged[scores4-0.25-True] PASSED [ 85%]
+2026-12-03T11:33:30.3751951Z tests/search/test_res11_prominence_score_bounds.py::test_valid_cosine_behavior_unchanged[scores5-0.5-True] PASSED [ 88%]
+2026-12-03T11:33:30.3752783Z tests/search/test_res11_prominence_score_bounds.py::test_valid_cosine_behavior_unchanged[scores6-0.5-True] PASSED [ 91%]
+2026-12-03T11:33:30.3753674Z tests/search/test_res11_prominence_score_bounds.py::test_disabled_gate_does_not_consume_scores[None] PASSED [ 94%]
+2026-12-03T11:33:30.3754479Z tests/search/test_res11_prominence_score_bounds.py::test_disabled_gate_does_not_consume_scores[0] PASSED [ 97%]
+2026-12-03T11:33:30.3755136Z tests/search/test_res11_prominence_score_bounds.py::test_disabled_gate_does_not_consume_scores[0.0] PASSED [100%]
+2026-12-03T11:33:30.3755544Z 
+2026-12-03T11:33:30.3755747Z ------------- generated xml file: /tmp/carr-ci-ca9ktmib/junit.xml --------------
+2026-12-03T11:33:30.3756153Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:30.3756632Z 0.00s setup    tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-above]
+2026-12-03T11:33:30.3757223Z 0.00s setup    tests/search/test_res11_prominence_score_bounds.py::test_valid_cosine_behavior_unchanged[scores6-0.5-True]
+2026-12-03T11:33:30.3757812Z 0.00s setup    tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[small-scope-below]
+2026-12-03T11:33:30.3758426Z 0.00s setup    tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-nan]
+2026-12-03T11:33:30.3759025Z 0.00s setup    tests/search/test_res11_prominence_score_bounds.py::test_invalid_cosine_rejected_before_gate[full-scope-inf]
+2026-12-03T11:33:30.3759725Z ============================== 34 passed in 0.12s ==============================
+2026-12-03T11:33:30.3760225Z PASS: tests/search/test_res11_prominence_score_bounds.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.52
+2026-12-03T11:33:30.3760962Z RUN: required suite: tests/search/test_res11_receipt_metric_bounds.py
+2026-12-03T11:33:30.5472312Z ============================= test session starts ==============================
+2026-12-03T11:33:30.5472890Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:30.5473417Z cachedir: .pytest_cache
+2026-12-03T11:33:30.5473832Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:30.5474246Z configfile: pyproject.toml
+2026-12-03T11:33:30.5474512Z collecting ... collected 25 items
+2026-12-03T11:33:30.5474669Z 
+2026-12-03T11:33:30.5474926Z tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[k-5.0] PASSED [  4%]
+2026-12-03T11:33:30.5475540Z tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[model_identity-True] PASSED [  8%]
+2026-12-03T11:33:30.5476208Z tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[model_identity-] PASSED [ 12%]
+2026-12-03T11:33:30.5476791Z tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[harness_sha256-None] PASSED [ 16%]
+2026-12-03T11:33:30.5477387Z tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[module_sha256-value4] PASSED [ 20%]
+2026-12-03T11:33:30.5477965Z tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[versions-value5] PASSED [ 24%]
+2026-12-03T11:33:30.5478540Z tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[fixture_sha256-wrong] PASSED [ 28%]
+2026-12-03T11:33:30.5479399Z tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[semantic_status-NOT_RUN] PASSED [ 32%]
+2026-12-03T11:33:30.5480408Z tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[runtime_profile-None] PASSED [ 36%]
+2026-12-03T11:33:30.5481313Z tests/search/test_res11_diagnostic_execution_identity.py::test_unswept_profile_drift_rejected[threads-2.0] PASSED [ 40%]
+2026-12-03T11:33:30.5482078Z tests/search/test_res11_diagnostic_execution_identity.py::test_unswept_profile_drift_rejected[diagnostic_threshold_override-1] PASSED [ 44%]
+2026-12-03T11:33:30.5482822Z tests/search/test_res11_diagnostic_execution_identity.py::test_unswept_profile_drift_rejected[requested_provider-OtherExecutionProvider] PASSED [ 48%]
+2026-12-03T11:33:30.5483487Z tests/search/test_res11_diagnostic_execution_identity.py::test_unswept_profile_drift_rejected[threads-nan] PASSED [ 52%]
+2026-12-03T11:33:30.5484076Z tests/search/test_res11_diagnostic_execution_identity.py::test_unswept_profile_drift_rejected[minimum_similarity-0.3] PASSED [ 56%]
+2026-12-03T11:33:30.5484779Z tests/search/test_res11_diagnostic_execution_identity.py::test_unswept_profile_drift_rejected[minimum_prominence-0.0] PASSED [ 60%]
+2026-12-03T11:33:30.5485385Z tests/search/test_res11_diagnostic_execution_identity.py::test_prominence_requires_exact_requested_value[False] PASSED [ 64%]
+2026-12-03T11:33:30.5486032Z tests/search/test_res11_diagnostic_execution_identity.py::test_prominence_requires_exact_requested_value[0] PASSED [ 68%]
+2026-12-03T11:33:30.5486612Z tests/search/test_res11_diagnostic_execution_identity.py::test_prominence_requires_exact_requested_value[nan] PASSED [ 72%]
+2026-12-03T11:33:30.5487145Z tests/search/test_res11_diagnostic_execution_identity.py::test_bool_cutoff_rejected PASSED [ 76%]
+2026-12-03T11:33:30.5487717Z tests/search/test_res11_diagnostic_execution_identity.py::test_mutated_shared_receipt_cannot_rewrite_prior_identity PASSED [ 80%]
+2026-12-03T11:33:30.5488311Z tests/search/test_res11_diagnostic_execution_identity.py::test_only_requested_sweep_parameter_may_change PASSED [ 84%]
+2026-12-03T11:33:30.5488937Z tests/search/test_res11_diagnostic_execution_identity.py::test_runner_admission_before_selection[valid-sweep-calibrate_retrieval] PASSED [ 88%]
+2026-12-03T11:33:30.5489868Z tests/search/test_res11_diagnostic_execution_identity.py::test_runner_admission_before_selection[valid-sweep-diagnose_prominence] PASSED [ 92%]
+2026-12-03T11:33:30.5490684Z tests/search/test_res11_diagnostic_execution_identity.py::test_runner_admission_before_selection[provider-drift-calibrate_retrieval] PASSED [ 96%]
+2026-12-03T11:33:30.5491738Z tests/search/test_res11_diagnostic_execution_identity.py::test_runner_admission_before_selection[provider-drift-diagnose_prominence] PASSED [100%]
+2026-12-03T11:33:30.5492322Z 
+2026-12-03T11:33:30.5492554Z ------------- generated xml file: /tmp/carr-ci-613dcb13/junit.xml --------------
+2026-12-03T11:33:30.5493100Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:30.5493857Z 0.00s call     tests/search/test_res11_diagnostic_execution_identity.py::test_runner_admission_before_selection[valid-sweep-diagnose_prominence]
+2026-12-03T11:33:30.5494896Z 0.00s call     tests/search/test_res11_diagnostic_execution_identity.py::test_runner_admission_before_selection[valid-sweep-calibrate_retrieval]
+2026-12-03T11:33:30.5495979Z 0.00s call     tests/search/test_res11_diagnostic_execution_identity.py::test_runner_admission_before_selection[provider-drift-diagnose_prominence]
+2026-12-03T11:33:30.5496936Z 0.00s setup    tests/search/test_res11_diagnostic_execution_identity.py::test_invalid_identity_rejected[k-5.0]
+2026-12-03T11:33:30.5497912Z 0.00s call     tests/search/test_res11_diagnostic_execution_identity.py::test_runner_admission_before_selection[provider-drift-calibrate_retrieval]
+2026-12-03T11:33:30.5498684Z ============================== 25 passed in 0.28s ==============================
+2026-12-03T11:33:30.5499606Z PASS: tests/search/test_res11_diagnostic_execution_identity.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.70
+2026-12-03T11:33:30.5500380Z RUN: required suite: tests/test_excerpt_cleanup.py
+2026-12-03T11:33:30.6744648Z ============================= test session starts ==============================
+2026-12-03T11:33:30.6745705Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:30.6746340Z cachedir: .pytest_cache
+2026-12-03T11:33:30.6746886Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:30.6747422Z configfile: pyproject.toml
+2026-12-03T11:33:30.6747844Z collecting ... collected 37 items
+2026-12-03T11:33:30.6748087Z 
+2026-12-03T11:33:30.6748739Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order0--5e-13-recall] PASSED [  2%]
+2026-12-03T11:33:30.6750049Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order0--5e-13-mrr] PASSED [  5%]
+2026-12-03T11:33:30.6751260Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order0--5e-13-precision] PASSED [  8%]
+2026-12-03T11:33:30.6752377Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order0--5e-13-ndcg] PASSED [ 10%]
+2026-12-03T11:33:30.6753460Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order1-1.0000000000005-recall] PASSED [ 13%]
+2026-12-03T11:33:30.6754573Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order1-1.0000000000005-mrr] PASSED [ 16%]
+2026-12-03T11:33:30.6755700Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order1-1.0000000000005-precision] PASSED [ 18%]
+2026-12-03T11:33:30.6756854Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order1-1.0000000000005-ndcg] PASSED [ 21%]
+2026-12-03T11:33:30.6757856Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order0--5e-13-recall-overall] PASSED [ 24%]
+2026-12-03T11:33:30.6758814Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order0--5e-13-recall-language] PASSED [ 27%]
+2026-12-03T11:33:30.6759958Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order0--5e-13-mrr-overall] PASSED [ 29%]
+2026-12-03T11:33:30.6760880Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order0--5e-13-mrr-language] PASSED [ 32%]
+2026-12-03T11:33:30.6761810Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order0--5e-13-precision-overall] PASSED [ 35%]
+2026-12-03T11:33:30.6762772Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order0--5e-13-precision-language] PASSED [ 37%]
+2026-12-03T11:33:30.6763734Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order0--5e-13-ndcg-overall] PASSED [ 40%]
+2026-12-03T11:33:30.6764647Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order0--5e-13-ndcg-language] PASSED [ 43%]
+2026-12-03T11:33:30.6765601Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order1-1.0000000000005-recall-overall] PASSED [ 45%]
+2026-12-03T11:33:30.6766600Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order1-1.0000000000005-recall-language] PASSED [ 48%]
+2026-12-03T11:33:30.6767566Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order1-1.0000000000005-mrr-overall] PASSED [ 51%]
+2026-12-03T11:33:30.6768543Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order1-1.0000000000005-mrr-language] PASSED [ 54%]
+2026-12-03T11:33:30.6769870Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order1-1.0000000000005-precision-overall] PASSED [ 56%]
+2026-12-03T11:33:30.6770863Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order1-1.0000000000005-precision-language] PASSED [ 59%]
+2026-12-03T11:33:30.6771875Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order1-1.0000000000005-ndcg-overall] PASSED [ 62%]
+2026-12-03T11:33:30.6772933Z tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_summary[order1-1.0000000000005-ndcg-language] PASSED [ 64%]
+2026-12-03T11:33:30.6773867Z tests/search/test_res11_receipt_metric_bounds.py::test_case_tolerance_cannot_accumulate_into_summary[overall] PASSED [ 67%]
+2026-12-03T11:33:30.6774776Z tests/search/test_res11_receipt_metric_bounds.py::test_case_tolerance_cannot_accumulate_into_summary[language] PASSED [ 70%]
+2026-12-03T11:33:30.6775709Z tests/search/test_res11_receipt_metric_bounds.py::test_aggregate_duration_cannot_be_negative[p50_ms-overall] PASSED [ 72%]
+2026-12-03T11:33:30.6776607Z tests/search/test_res11_receipt_metric_bounds.py::test_aggregate_duration_cannot_be_negative[p50_ms-language] PASSED [ 75%]
+2026-12-03T11:33:30.6777632Z tests/search/test_res11_receipt_metric_bounds.py::test_aggregate_duration_cannot_be_negative[p95_ms-overall] PASSED [ 78%]
+2026-12-03T11:33:30.6778612Z tests/search/test_res11_receipt_metric_bounds.py::test_aggregate_duration_cannot_be_negative[p95_ms-language] PASSED [ 81%]
+2026-12-03T11:33:30.6779832Z tests/search/test_res11_receipt_metric_bounds.py::test_exact_receipt_preserves_empty_and_duplicate_ranks[order0-False] PASSED [ 83%]
+2026-12-03T11:33:30.6780888Z tests/search/test_res11_receipt_metric_bounds.py::test_exact_receipt_preserves_empty_and_duplicate_ranks[order0-True] PASSED [ 86%]
+2026-12-03T11:33:30.6781950Z tests/search/test_res11_receipt_metric_bounds.py::test_exact_receipt_preserves_empty_and_duplicate_ranks[order1-False] PASSED [ 89%]
+2026-12-03T11:33:30.6782965Z tests/search/test_res11_receipt_metric_bounds.py::test_exact_receipt_preserves_empty_and_duplicate_ranks[order1-True] PASSED [ 91%]
+2026-12-03T11:33:30.6783893Z tests/search/test_res11_receipt_metric_bounds.py::test_exact_receipt_preserves_empty_and_duplicate_ranks[order2-False] PASSED [ 94%]
+2026-12-03T11:33:30.6785023Z tests/search/test_res11_receipt_metric_bounds.py::test_exact_receipt_preserves_empty_and_duplicate_ranks[order2-True] PASSED [ 97%]
+2026-12-03T11:33:30.6786006Z tests/search/test_res11_receipt_metric_bounds.py::test_in_domain_rounding_tolerance_is_retained PASSED [100%]
+2026-12-03T11:33:30.6786462Z 
+2026-12-03T11:33:30.6786728Z ------------- generated xml file: /tmp/carr-ci-x1waajgn/junit.xml --------------
+2026-12-03T11:33:30.6787273Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:30.6788043Z 0.00s call     tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order0--5e-13-recall]
+2026-12-03T11:33:30.6789018Z 0.00s call     tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order0--5e-13-mrr]
+2026-12-03T11:33:30.6790206Z 0.00s call     tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order0--5e-13-precision]
+2026-12-03T11:33:30.6791178Z 0.00s call     tests/search/test_res11_receipt_metric_bounds.py::test_exact_receipt_preserves_empty_and_duplicate_ranks[order1-True]
+2026-12-03T11:33:30.6792183Z 0.00s call     tests/search/test_res11_receipt_metric_bounds.py::test_out_of_domain_case_with_matching_summaries[order1-1.0000000000005-ndcg]
+2026-12-03T11:33:30.6792939Z ============================== 37 passed in 0.10s ==============================
+2026-12-03T11:33:30.6793655Z PASS: tests/search/test_res11_receipt_metric_bounds.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+2026-12-03T11:33:30.6794440Z RUN: required suite: tests/test_res11_literal_cleanup.py
+2026-12-03T11:33:30.8803458Z ============================= test session starts ==============================
+2026-12-03T11:33:30.8804150Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:30.8804770Z cachedir: .pytest_cache
+2026-12-03T11:33:30.8805101Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:30.8805488Z configfile: pyproject.toml
+2026-12-03T11:33:30.8805774Z collecting ... collected 13 items
+2026-12-03T11:33:30.8805952Z 
+2026-12-03T11:33:30.8806460Z tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[native-progress-RuntimeError] PASSED [  7%]
+2026-12-03T11:33:30.8807271Z tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[native-progress-TimeoutError] PASSED [ 15%]
+2026-12-03T11:33:30.8808013Z tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[native-progress-KeyboardInterrupt] PASSED [ 23%]
+2026-12-03T11:33:30.8808746Z tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[native-progress-SystemExit] PASSED [ 30%]
+2026-12-03T11:33:30.8809809Z tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[direct-check-RuntimeError] PASSED [ 38%]
+2026-12-03T11:33:30.8810787Z tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[direct-check-TimeoutError] PASSED [ 46%]
+2026-12-03T11:33:30.8811602Z tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[direct-check-KeyboardInterrupt] PASSED [ 53%]
+2026-12-03T11:33:30.8812446Z tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[direct-check-SystemExit] PASSED [ 61%]
+2026-12-03T11:33:30.8813280Z tests/test_excerpt_cleanup.py::test_excerpt_propagates_standalone_cleanup_failure PASSED [ 69%]
+2026-12-03T11:33:30.8814067Z tests/test_excerpt_cleanup.py::test_excerpt_normal_close_preserves_original_offsets PASSED [ 76%]
+2026-12-03T11:33:30.8814800Z tests/test_excerpt_cleanup.py::test_excerpt_preserves_unrelated_native_sql_error PASSED [ 84%]
+2026-12-03T11:33:30.8815516Z tests/test_excerpt_cleanup.py::test_excerpt_no_match_still_closes_index[False] PASSED [ 92%]
+2026-12-03T11:33:30.8816196Z tests/test_excerpt_cleanup.py::test_excerpt_no_match_still_closes_index[True] PASSED [100%]
+2026-12-03T11:33:30.8816561Z 
+2026-12-03T11:33:30.8816825Z ------------- generated xml file: /tmp/carr-ci-qfin1wzu/junit.xml --------------
+2026-12-03T11:33:30.8817436Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:30.8818105Z 0.00s call     tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[native-progress-RuntimeError]
+2026-12-03T11:33:30.8818962Z 0.00s call     tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[direct-check-RuntimeError]
+2026-12-03T11:33:30.8820259Z 0.00s call     tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[direct-check-SystemExit]
+2026-12-03T11:33:30.8821072Z 0.00s call     tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[direct-check-TimeoutError]
+2026-12-03T11:33:30.8821939Z 0.00s call     tests/test_excerpt_cleanup.py::test_excerpt_preserves_primary_failure[direct-check-KeyboardInterrupt]
+2026-12-03T11:33:30.8822586Z ============================== 13 passed in 0.13s ==============================
+2026-12-03T11:33:30.8823268Z PASS: tests/test_excerpt_cleanup.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33
+2026-12-03T11:33:30.8823969Z RUN: required suite: tests/search/test_res11_projection_admission.py
+2026-12-03T11:33:30.9761070Z ============================= test session starts ==============================
+2026-12-03T11:33:30.9761758Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:30.9762200Z cachedir: .pytest_cache
+2026-12-03T11:33:30.9762618Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:30.9763009Z configfile: pyproject.toml
+2026-12-03T11:33:30.9763337Z collecting ... collected 25 items
+2026-12-03T11:33:30.9763536Z 
+2026-12-03T11:33:30.9763915Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-native-RuntimeError] PASSED [  4%]
+2026-12-03T11:33:30.9764518Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-native-TimeoutError] PASSED [  8%]
+2026-12-03T11:33:30.9765135Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-native-KeyboardInterrupt] PASSED [ 12%]
+2026-12-03T11:33:30.9765845Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-native-SystemExit] PASSED [ 16%]
+2026-12-03T11:33:30.9766460Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-direct-RuntimeError] PASSED [ 20%]
+2026-12-03T11:33:30.9767049Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-direct-TimeoutError] PASSED [ 24%]
+2026-12-03T11:33:30.9767663Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-direct-KeyboardInterrupt] PASSED [ 28%]
+2026-12-03T11:33:30.9768221Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-direct-SystemExit] PASSED [ 32%]
+2026-12-03T11:33:30.9768762Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-native-RuntimeError] PASSED [ 36%]
+2026-12-03T11:33:30.9769573Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-native-TimeoutError] PASSED [ 40%]
+2026-12-03T11:33:30.9770185Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-native-KeyboardInterrupt] PASSED [ 44%]
+2026-12-03T11:33:30.9770711Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-native-SystemExit] PASSED [ 48%]
+2026-12-03T11:33:30.9771325Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-direct-RuntimeError] PASSED [ 52%]
+2026-12-03T11:33:30.9771976Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-direct-TimeoutError] PASSED [ 56%]
+2026-12-03T11:33:30.9772523Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-direct-KeyboardInterrupt] PASSED [ 60%]
+2026-12-03T11:33:30.9773099Z tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-direct-SystemExit] PASSED [ 64%]
+2026-12-03T11:33:30.9773658Z tests/test_res11_literal_cleanup.py::test_nested_cancellation_preserves_original_and_both_cleanup_notes PASSED [ 68%]
+2026-12-03T11:33:30.9774253Z tests/test_res11_literal_cleanup.py::test_boolean_cancellation_is_not_replaced_by_close_error[index] PASSED [ 72%]
+2026-12-03T11:33:30.9774824Z tests/test_res11_literal_cleanup.py::test_boolean_cancellation_is_not_replaced_by_close_error[source] PASSED [ 76%]
+2026-12-03T11:33:30.9775363Z tests/test_res11_literal_cleanup.py::test_standalone_cleanup_failure_remains_visible[index] PASSED [ 80%]
+2026-12-03T11:33:30.9775872Z tests/test_res11_literal_cleanup.py::test_standalone_cleanup_failure_remains_visible[source] PASSED [ 84%]
+2026-12-03T11:33:30.9776389Z tests/test_res11_literal_cleanup.py::test_unrelated_native_sql_error_survives_nested_cleanup PASSED [ 88%]
+2026-12-03T11:33:30.9777289Z tests/test_res11_literal_cleanup.py::test_normal_readonly_close_preserves_exact_source_and_scope[STRASSE archive-Stra\xdfe\t archive] PASSED [ 92%]
+2026-12-03T11:33:30.9778268Z tests/test_res11_literal_cleanup.py::test_normal_readonly_close_preserves_exact_source_and_scope[\u0430\u0440\u0445\u0456\u0432-\u0410\u0440\u0445\u0456\u0432] PASSED [ 96%]
+2026-12-03T11:33:30.9779425Z tests/test_res11_literal_cleanup.py::test_normal_readonly_close_preserves_exact_source_and_scope[absent-None] PASSED [100%]
+2026-12-03T11:33:30.9779907Z 
+2026-12-03T11:33:30.9780226Z ------------- generated xml file: /tmp/carr-ci-wer8ll3c/junit.xml --------------
+2026-12-03T11:33:30.9780745Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:30.9781474Z 0.00s setup    tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-native-RuntimeError]
+2026-12-03T11:33:30.9782266Z 0.00s setup    tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-native-KeyboardInterrupt]
+2026-12-03T11:33:30.9783062Z 0.00s setup    tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-direct-RuntimeError]
+2026-12-03T11:33:30.9783800Z 0.00s setup    tests/test_res11_literal_cleanup.py::test_primary_callback_identity[source-native-SystemExit]
+2026-12-03T11:33:30.9784525Z 0.00s setup    tests/test_res11_literal_cleanup.py::test_primary_callback_identity[index-direct-SystemExit]
+2026-12-03T11:33:30.9785517Z ============================== 25 passed in 0.10s ==============================
+2026-12-03T11:33:30.9786143Z PASS: tests/test_res11_literal_cleanup.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+2026-12-03T11:33:30.9786879Z RUN: required suite: tests/search/test_res11_threshold_selection.py
+2026-12-03T11:33:31.1825897Z ============================= test session starts ==============================
+2026-12-03T11:33:31.1826630Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:31.1827306Z cachedir: .pytest_cache
+2026-12-03T11:33:31.1827858Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:31.1828479Z configfile: pyproject.toml
+2026-12-03T11:33:31.1828811Z collecting ... collected 36 items
+2026-12-03T11:33:31.1828975Z 
+2026-12-03T11:33:31.1829551Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[invalid-id-topic] PASSED [  2%]
+2026-12-03T11:33:31.1830139Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[invalid-id-answer] PASSED [  5%]
+2026-12-03T11:33:31.1830650Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[empty-id-topic] PASSED [  8%]
+2026-12-03T11:33:31.1831183Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[empty-id-answer] PASSED [ 11%]
+2026-12-03T11:33:31.1831864Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[nontext-document-topic] PASSED [ 13%]
+2026-12-03T11:33:31.1832625Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[nontext-document-answer] PASSED [ 16%]
+2026-12-03T11:33:31.1833410Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[empty-document-topic] PASSED [ 19%]
+2026-12-03T11:33:31.1834112Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[empty-document-answer] PASSED [ 22%]
+2026-12-03T11:33:31.1834920Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[long-document-topic] PASSED [ 25%]
+2026-12-03T11:33:31.1835702Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[long-document-answer] PASSED [ 27%]
+2026-12-03T11:33:31.1836488Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[multiline-document-topic] PASSED [ 30%]
+2026-12-03T11:33:31.1837345Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[multiline-document-answer] PASSED [ 33%]
+2026-12-03T11:33:31.1838112Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[padded-document-topic] PASSED [ 36%]
+2026-12-03T11:33:31.1838932Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[padded-document-answer] PASSED [ 38%]
+2026-12-03T11:33:31.1839927Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[nontext-query-topic] PASSED [ 41%]
+2026-12-03T11:33:31.1840739Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[nontext-query-answer] PASSED [ 44%]
+2026-12-03T11:33:31.1841568Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[empty-query-topic] PASSED [ 47%]
+2026-12-03T11:33:31.1842381Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[empty-query-answer] PASSED [ 50%]
+2026-12-03T11:33:31.1843087Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[long-query-topic] PASSED [ 52%]
+2026-12-03T11:33:31.1843790Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[long-query-answer] PASSED [ 55%]
+2026-12-03T11:33:31.1844566Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[control-query-topic] PASSED [ 58%]
+2026-12-03T11:33:31.1845345Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[control-query-answer] PASSED [ 61%]
+2026-12-03T11:33:31.1846107Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[padded-query-topic] PASSED [ 63%]
+2026-12-03T11:33:31.1847147Z tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[padded-query-answer] PASSED [ 66%]
+2026-12-03T11:33:31.1848039Z tests/search/test_res11_projection_admission.py::test_duplicate_or_invalid_reporting_identity[document-topic] PASSED [ 69%]
+2026-12-03T11:33:31.1849020Z tests/search/test_res11_projection_admission.py::test_duplicate_or_invalid_reporting_identity[document-answer] PASSED [ 72%]
+2026-12-03T11:33:31.1850206Z tests/search/test_res11_projection_admission.py::test_duplicate_or_invalid_reporting_identity[cross-language-query-topic] PASSED [ 75%]
+2026-12-03T11:33:31.1851267Z tests/search/test_res11_projection_admission.py::test_duplicate_or_invalid_reporting_identity[cross-language-query-answer] PASSED [ 77%]
+2026-12-03T11:33:31.1852379Z tests/search/test_res11_projection_admission.py::test_duplicate_or_invalid_reporting_identity[language-topic] PASSED [ 80%]
+2026-12-03T11:33:31.1853371Z tests/search/test_res11_projection_admission.py::test_duplicate_or_invalid_reporting_identity[language-answer] PASSED [ 83%]
+2026-12-03T11:33:31.1854256Z tests/search/test_res11_projection_admission.py::test_immutable_input[mutable-bytes] PASSED [ 86%]
+2026-12-03T11:33:31.1854941Z tests/search/test_res11_projection_admission.py::test_immutable_input[str] PASSED [ 88%]
+2026-12-03T11:33:31.1855623Z tests/search/test_res11_projection_admission.py::test_immutable_input[none] PASSED [ 91%]
+2026-12-03T11:33:31.1856408Z tests/search/test_res11_projection_admission.py::test_projection_bytes_remain_accepted_and_labels_distinct PASSED [ 94%]
+2026-12-03T11:33:31.1857272Z tests/search/test_res11_projection_admission.py::test_cli_invalid_projection_never_creates_output PASSED [ 97%]
+2026-12-03T11:33:31.1858138Z tests/search/test_res11_projection_admission.py::test_output_bound_is_checked_before_publication PASSED [100%]
+2026-12-03T11:33:31.1858611Z 
+2026-12-03T11:33:31.1858882Z ------------- generated xml file: /tmp/carr-ci-8w010l45/junit.xml --------------
+2026-12-03T11:33:31.1859581Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:31.1860245Z 0.03s call     tests/search/test_res11_projection_admission.py::test_output_bound_is_checked_before_publication
+2026-12-03T11:33:31.1861067Z 0.00s call     tests/search/test_res11_projection_admission.py::test_cli_invalid_projection_never_creates_output
+2026-12-03T11:33:31.1861931Z 0.00s call     tests/search/test_res11_projection_admission.py::test_projection_bytes_remain_accepted_and_labels_distinct
+2026-12-03T11:33:31.1862787Z 0.00s setup    tests/search/test_res11_projection_admission.py::test_cli_invalid_projection_never_creates_output
+2026-12-03T11:33:31.1863584Z 0.00s call     tests/search/test_res11_projection_admission.py::test_invalid_gold_fields[invalid-id-topic]
+2026-12-03T11:33:31.1864237Z ============================== 36 passed in 0.11s ==============================
+2026-12-03T11:33:31.1865070Z PASS: tests/search/test_res11_projection_admission.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+2026-12-03T11:33:31.1865853Z RUN: required suite: tests/search/test_res11_prominence_diagnostic.py
+2026-12-03T11:33:31.2438592Z ============================= test session starts ==============================
+2026-12-03T11:33:31.2439542Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:31.2440342Z cachedir: .pytest_cache
+2026-12-03T11:33:31.2440845Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:31.2444186Z configfile: pyproject.toml
+2026-12-03T11:33:31.2444693Z collecting ... collected 11 items
+2026-12-03T11:33:31.2444914Z 
+2026-12-03T11:33:31.2445534Z tests/search/test_res11_threshold_selection.py::test_select_uses_negative_rate_then_precision_then_lower_threshold PASSED [  9%]
+2026-12-03T11:33:31.2446520Z tests/search/test_res11_threshold_selection.py::test_reject_language_regression_even_with_good_overall PASSED [ 18%]
+2026-12-03T11:33:31.2447571Z tests/search/test_res11_threshold_selection.py::test_reject_mrr_regression PASSED [ 27%]
+2026-12-03T11:33:31.2448379Z tests/search/test_res11_threshold_selection.py::test_empty_baseline_cannot_qualify PASSED [ 36%]
+2026-12-03T11:33:31.2449435Z tests/search/test_res11_threshold_selection.py::test_real_fixtures_are_distinct PASSED [ 45%]
+2026-12-03T11:33:31.2450235Z tests/search/test_res11_threshold_selection.py::test_holdout_only_after_selection PASSED [ 54%]
+2026-12-03T11:33:31.2451102Z tests/search/test_res11_threshold_selection.py::test_inconsistent_measurement_refused[identity] PASSED [ 63%]
+2026-12-03T11:33:31.2452041Z tests/search/test_res11_threshold_selection.py::test_inconsistent_measurement_refused[fixture] PASSED [ 72%]
+2026-12-03T11:33:31.2453071Z tests/search/test_res11_threshold_selection.py::test_inconsistent_measurement_refused[threshold] PASSED [ 81%]
+2026-12-03T11:33:31.2453958Z tests/search/test_res11_threshold_selection.py::test_inconsistent_measurement_refused[status] PASSED [ 90%]
+2026-12-03T11:33:31.2454821Z tests/search/test_res11_threshold_selection.py::test_inconsistent_measurement_refused[source] PASSED [100%]
+2026-12-03T11:33:31.2455340Z 
+2026-12-03T11:33:31.2455781Z ------------- generated xml file: /tmp/carr-ci-_ywvahuy/junit.xml --------------
+2026-12-03T11:33:31.2456351Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:31.2457020Z 0.00s call     tests/search/test_res11_threshold_selection.py::test_holdout_only_after_selection
+2026-12-03T11:33:31.2457723Z 0.00s call     tests/search/test_res11_threshold_selection.py::test_real_fixtures_are_distinct
+2026-12-03T11:33:31.2458478Z 0.00s call     tests/search/test_res11_threshold_selection.py::test_inconsistent_measurement_refused[identity]
+2026-12-03T11:33:31.2459646Z 0.00s call     tests/search/test_res11_threshold_selection.py::test_inconsistent_measurement_refused[source]
+2026-12-03T11:33:31.2460487Z 0.00s call     tests/search/test_res11_threshold_selection.py::test_inconsistent_measurement_refused[fixture]
+2026-12-03T11:33:31.2461160Z ============================== 11 passed in 0.07s ==============================
+2026-12-03T11:33:31.2461896Z PASS: tests/search/test_res11_threshold_selection.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.27
+2026-12-03T11:33:31.2462686Z RUN: required suite: tests/search/test_res11_diagnostic_admission.py
+2026-12-03T11:33:31.4840730Z ============================= test session starts ==============================
+2026-12-03T11:33:31.4841286Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:31.4841694Z cachedir: .pytest_cache
+2026-12-03T11:33:31.4842019Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:31.4842384Z configfile: pyproject.toml
+2026-12-03T11:33:31.4842679Z collecting ... collected 21 items
+2026-12-03T11:33:31.4842839Z 
+2026-12-03T11:33:31.4843083Z tests/search/test_res11_prominence_diagnostic.py::test_invalid_prominence[bool] PASSED [  4%]
+2026-12-03T11:33:31.4843664Z tests/search/test_res11_prominence_diagnostic.py::test_invalid_prominence[negative] PASSED [  9%]
+2026-12-03T11:33:31.4844149Z tests/search/test_res11_prominence_diagnostic.py::test_invalid_prominence[large] PASSED [ 14%]
+2026-12-03T11:33:31.4844649Z tests/search/test_res11_prominence_diagnostic.py::test_invalid_prominence[nan] PASSED [ 19%]
+2026-12-03T11:33:31.4845137Z tests/search/test_res11_prominence_diagnostic.py::test_invalid_prominence[inf] PASSED [ 23%]
+2026-12-03T11:33:31.4845579Z tests/search/test_res11_prominence_diagnostic.py::test_invalid_prominence[str] PASSED [ 28%]
+2026-12-03T11:33:31.4846072Z tests/search/test_res11_prominence_diagnostic.py::test_score_gate[scores0-None-True] PASSED [ 33%]
+2026-12-03T11:33:31.4846567Z tests/search/test_res11_prominence_diagnostic.py::test_score_gate[scores1-0-True] PASSED [ 38%]
+2026-12-03T11:33:31.4847093Z tests/search/test_res11_prominence_diagnostic.py::test_score_gate[scores2-0.15-False] PASSED [ 42%]
+2026-12-03T11:33:31.4847792Z tests/search/test_res11_prominence_diagnostic.py::test_score_gate[scores3-0.25-True] PASSED [ 47%]
+2026-12-03T11:33:31.4848336Z tests/search/test_res11_prominence_diagnostic.py::test_score_gate[scores4-0.05-False] PASSED [ 52%]
+2026-12-03T11:33:31.4848950Z tests/search/test_res11_prominence_diagnostic.py::test_score_gate[scores5-0.5-True] PASSED [ 57%]
+2026-12-03T11:33:31.4849965Z tests/search/test_res11_prominence_diagnostic.py::test_score_gate[scores6-0.5-True] PASSED [ 61%]
+2026-12-03T11:33:31.4850969Z tests/search/test_res11_prominence_diagnostic.py::test_score_gate[scores7-0.25-True] PASSED [ 66%]
+2026-12-03T11:33:31.4851678Z tests/search/test_res11_prominence_diagnostic.py::test_score_gate[scores8-0.25-False] PASSED [ 71%]
+2026-12-03T11:33:31.4852601Z tests/search/test_res11_prominence_diagnostic.py::test_nonfinite_score_rejected PASSED [ 76%]
+2026-12-03T11:33:31.4853410Z tests/search/test_res11_prominence_diagnostic.py::test_select_uses_calibration_only PASSED [ 80%]
+2026-12-03T11:33:31.4854237Z tests/search/test_res11_prominence_diagnostic.py::test_real_rank_controlled_vectors PASSED [ 85%]
+2026-12-03T11:33:31.4855110Z tests/search/test_res11_prominence_diagnostic.py::test_fresh_identity_rejected_before_evaluation PASSED [ 90%]
+2026-12-03T11:33:31.4855977Z tests/search/test_res11_prominence_diagnostic.py::test_frozen_fresh_evaluation_never_reselects[0.25] PASSED [ 95%]
+2026-12-03T11:33:31.4856906Z tests/search/test_res11_prominence_diagnostic.py::test_frozen_fresh_evaluation_never_reselects[0.15] PASSED [100%]
+2026-12-03T11:33:31.4857458Z 
+2026-12-03T11:33:31.4857828Z ------------- generated xml file: /tmp/carr-ci-gdd35tu8/junit.xml --------------
+2026-12-03T11:33:31.4858465Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:31.4859474Z 0.01s call     tests/search/test_res11_prominence_diagnostic.py::test_real_rank_controlled_vectors
+2026-12-03T11:33:31.4860468Z 0.00s call     tests/search/test_res11_prominence_diagnostic.py::test_frozen_fresh_evaluation_never_reselects[0.25]
+2026-12-03T11:33:31.4861297Z 0.00s call     tests/search/test_res11_prominence_diagnostic.py::test_frozen_fresh_evaluation_never_reselects[0.15]
+2026-12-03T11:33:31.4862161Z 0.00s call     tests/search/test_res11_prominence_diagnostic.py::test_select_uses_calibration_only
+2026-12-03T11:33:31.4862979Z 0.00s call     tests/search/test_res11_prominence_diagnostic.py::test_fresh_identity_rejected_before_evaluation
+2026-12-03T11:33:31.4863672Z ============================== 21 passed in 0.10s ==============================
+2026-12-03T11:33:31.4864507Z PASS: tests/search/test_res11_prominence_diagnostic.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+2026-12-03T11:33:31.4865468Z RUN: required suite: tests/search/test_res11_rank_receipt.py
+2026-12-03T11:33:31.5453061Z ============================= test session starts ==============================
+2026-12-03T11:33:31.5453871Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:31.5454595Z cachedir: .pytest_cache
+2026-12-03T11:33:31.5455098Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:31.5455678Z configfile: pyproject.toml
+2026-12-03T11:33:31.5456063Z collecting ... collected 55 items
+2026-12-03T11:33:31.5456326Z 
+2026-12-03T11:33:31.5457039Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-nan] PASSED [  1%]
+2026-12-03T11:33:31.5457975Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-inf] PASSED [  3%]
+2026-12-03T11:33:31.5458917Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-negative-inf] PASSED [  5%]
+2026-12-03T11:33:31.5460231Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-negative] PASSED [  7%]
+2026-12-03T11:33:31.5461328Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-large] PASSED [  9%]
+2026-12-03T11:33:31.5462242Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-bool] PASSED [ 10%]
+2026-12-03T11:33:31.5463216Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-none] PASSED [ 12%]
+2026-12-03T11:33:31.5464081Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-text] PASSED [ 14%]
+2026-12-03T11:33:31.5465153Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-huge] PASSED [ 16%]
+2026-12-03T11:33:31.5466075Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[mrr-uk-nan] PASSED [ 18%]
+2026-12-03T11:33:31.5467010Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[mrr-uk-inf] PASSED [ 20%]
+2026-12-03T11:33:31.5467912Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[mrr-uk-negative-inf] PASSED [ 21%]
+2026-12-03T11:33:31.5468826Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[mrr-uk-negative] PASSED [ 23%]
+2026-12-03T11:33:31.5469950Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[mrr-uk-large] PASSED [ 25%]
+2026-12-03T11:33:31.5470877Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[mrr-uk-bool] PASSED [ 27%]
+2026-12-03T11:33:31.5471667Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[mrr-uk-none] PASSED [ 29%]
+2026-12-03T11:33:31.5472448Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[mrr-uk-text] PASSED [ 30%]
+2026-12-03T11:33:31.5473262Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[mrr-uk-huge] PASSED [ 32%]
+2026-12-03T11:33:31.5474415Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[precision-overall-nan] PASSED [ 34%]
+2026-12-03T11:33:31.5475305Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[precision-overall-inf] PASSED [ 36%]
+2026-12-03T11:33:31.5476225Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[precision-overall-negative-inf] PASSED [ 38%]
+2026-12-03T11:33:31.5477245Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[precision-overall-negative] PASSED [ 40%]
+2026-12-03T11:33:31.5478224Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[precision-overall-large] PASSED [ 41%]
+2026-12-03T11:33:31.5479722Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[precision-overall-bool] PASSED [ 43%]
+2026-12-03T11:33:31.5480604Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[precision-overall-none] PASSED [ 45%]
+2026-12-03T11:33:31.5481485Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[precision-overall-text] PASSED [ 47%]
+2026-12-03T11:33:31.5482347Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[precision-overall-huge] PASSED [ 49%]
+2026-12-03T11:33:31.5483237Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[negative_false_positive_rate-en-nan] PASSED [ 50%]
+2026-12-03T11:33:31.5484247Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[negative_false_positive_rate-en-inf] PASSED [ 52%]
+2026-12-03T11:33:31.5485234Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[negative_false_positive_rate-en-negative-inf] PASSED [ 54%]
+2026-12-03T11:33:31.5486249Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[negative_false_positive_rate-en-negative] PASSED [ 56%]
+2026-12-03T11:33:31.5487260Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[negative_false_positive_rate-en-large] PASSED [ 58%]
+2026-12-03T11:33:31.5488265Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[negative_false_positive_rate-en-bool] PASSED [ 60%]
+2026-12-03T11:33:31.5489660Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[negative_false_positive_rate-en-none] PASSED [ 61%]
+2026-12-03T11:33:31.5490637Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[negative_false_positive_rate-en-text] PASSED [ 63%]
+2026-12-03T11:33:31.5491616Z tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[negative_false_positive_rate-en-huge] PASSED [ 65%]
+2026-12-03T11:33:31.5492478Z tests/search/test_res11_diagnostic_admission.py::test_missing_metric_refused[overall] PASSED [ 67%]
+2026-12-03T11:33:31.5493246Z tests/search/test_res11_diagnostic_admission.py::test_missing_metric_refused[uk] PASSED [ 69%]
+2026-12-03T11:33:31.5494087Z tests/search/test_res11_diagnostic_admission.py::test_nonfinite_baseline_refused PASSED [ 70%]
+2026-12-03T11:33:31.5494825Z tests/search/test_res11_diagnostic_admission.py::test_finite_regression_and_boundary_values PASSED [ 72%]
+2026-12-03T11:33:31.5495717Z tests/search/test_res11_diagnostic_admission.py::test_duplicate_normalized_query_refused[calibration-unicode] PASSED [ 74%]
+2026-12-03T11:33:31.5496663Z tests/search/test_res11_diagnostic_admission.py::test_duplicate_normalized_query_refused[calibration-spaces] PASSED [ 76%]
+2026-12-03T11:33:31.5497631Z tests/search/test_res11_diagnostic_admission.py::test_duplicate_normalized_query_refused[calibration-compatibility] PASSED [ 78%]
+2026-12-03T11:33:31.5498633Z tests/search/test_res11_diagnostic_admission.py::test_duplicate_normalized_query_refused[holdout-unicode] PASSED [ 80%]
+2026-12-03T11:33:31.5499745Z tests/search/test_res11_diagnostic_admission.py::test_duplicate_normalized_query_refused[holdout-spaces] PASSED [ 81%]
+2026-12-03T11:33:31.5500715Z tests/search/test_res11_diagnostic_admission.py::test_duplicate_normalized_query_refused[holdout-compatibility] PASSED [ 83%]
+2026-12-03T11:33:31.5501578Z tests/search/test_res11_diagnostic_admission.py::test_distinct_splits_are_admitted PASSED [ 85%]
+2026-12-03T11:33:31.5502438Z tests/search/test_res11_diagnostic_admission.py::test_report_languages_bound_to_fixture[empty-threshold] PASSED [ 87%]
+2026-12-03T11:33:31.5503346Z tests/search/test_res11_diagnostic_admission.py::test_report_languages_bound_to_fixture[empty-prominence] PASSED [ 89%]
+2026-12-03T11:33:31.5504296Z tests/search/test_res11_diagnostic_admission.py::test_report_languages_bound_to_fixture[missing-threshold] PASSED [ 90%]
+2026-12-03T11:33:31.5505344Z tests/search/test_res11_diagnostic_admission.py::test_report_languages_bound_to_fixture[missing-prominence] PASSED [ 92%]
+2026-12-03T11:33:31.5506242Z tests/search/test_res11_diagnostic_admission.py::test_report_languages_bound_to_fixture[extra-threshold] PASSED [ 94%]
+2026-12-03T11:33:31.5507078Z tests/search/test_res11_diagnostic_admission.py::test_report_languages_bound_to_fixture[extra-prominence] PASSED [ 96%]
+2026-12-03T11:33:31.5507987Z tests/search/test_res11_diagnostic_admission.py::test_valid_report_still_uses_calibration_only[threshold] PASSED [ 98%]
+2026-12-03T11:33:31.5508897Z tests/search/test_res11_diagnostic_admission.py::test_valid_report_still_uses_calibration_only[prominence] PASSED [100%]
+2026-12-03T11:33:31.5509853Z 
+2026-12-03T11:33:31.5510172Z ------------- generated xml file: /tmp/carr-ci-bl3feh_p/junit.xml --------------
+2026-12-03T11:33:31.5510734Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:31.5511409Z 0.00s call     tests/search/test_res11_diagnostic_admission.py::test_valid_report_still_uses_calibration_only[threshold]
+2026-12-03T11:33:31.5512324Z 0.00s call     tests/search/test_res11_diagnostic_admission.py::test_valid_report_still_uses_calibration_only[prominence]
+2026-12-03T11:33:31.5513207Z 0.00s setup    tests/search/test_res11_diagnostic_admission.py::test_invalid_metric_refused[recall-overall-nan]
+2026-12-03T11:33:31.5514090Z 0.00s call     tests/search/test_res11_diagnostic_admission.py::test_duplicate_normalized_query_refused[calibration-unicode]
+2026-12-03T11:33:31.5515216Z 0.00s call     tests/search/test_res11_diagnostic_admission.py::test_report_languages_bound_to_fixture[empty-threshold]
+2026-12-03T11:33:31.5515893Z ============================== 55 passed in 0.09s ==============================
+2026-12-03T11:33:31.5516619Z PASS: tests/search/test_res11_diagnostic_admission.py: junit_passed=55, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+2026-12-03T11:33:31.5517382Z RUN: required suite: tests/search/test_res11_receipt_identity_types.py
+2026-12-03T11:33:31.8620448Z ============================= test session starts ==============================
+2026-12-03T11:33:31.8621103Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:31.8621838Z cachedir: .pytest_cache
+2026-12-03T11:33:31.8622462Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:31.8622913Z configfile: pyproject.toml
+2026-12-03T11:33:31.8623163Z collecting ... collected 18 items
+2026-12-03T11:33:31.8623334Z 
+2026-12-03T11:33:31.8623737Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original0-changed0] PASSED [  5%]
+2026-12-03T11:33:31.8624704Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original1-changed1] PASSED [ 11%]
+2026-12-03T11:33:31.8625671Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original2-changed2] PASSED [ 16%]
+2026-12-03T11:33:31.8626475Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original3-changed3] PASSED [ 22%]
+2026-12-03T11:33:31.8627253Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original4-changed4] PASSED [ 27%]
+2026-12-03T11:33:31.8628249Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[model-original5-changed5] PASSED [ 33%]
+2026-12-03T11:33:31.8629418Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[model-original6-changed6] PASSED [ 38%]
+2026-12-03T11:33:31.8630473Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[versions-original7-changed7] PASSED [ 44%]
+2026-12-03T11:33:31.8631614Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[module_sha256-original8-changed8] PASSED [ 50%]
+2026-12-03T11:33:31.8632759Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original9-changed9] PASSED [ 55%]
+2026-12-03T11:33:31.8633985Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original10-changed10] PASSED [ 61%]
+2026-12-03T11:33:31.8635129Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original11-changed11] PASSED [ 66%]
+2026-12-03T11:33:31.8636333Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original12-changed12] PASSED [ 72%]
+2026-12-03T11:33:31.8637606Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original13-changed13] PASSED [ 77%]
+2026-12-03T11:33:31.8638703Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original14-changed14] PASSED [ 83%]
+2026-12-03T11:33:31.8640304Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original15-changed15] PASSED [ 88%]
+2026-12-03T11:33:31.8641466Z tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original16-changed16] PASSED [ 94%]
+2026-12-03T11:33:31.8642584Z tests/search/test_res11_receipt_identity_types.py::test_identical_nested_execution_identity_allows_key_reordering PASSED [100%]
+2026-12-03T11:33:31.8643149Z 
+2026-12-03T11:33:31.8643402Z ------------- generated xml file: /tmp/carr-ci-8vt6l682/junit.xml --------------
+2026-12-03T11:33:31.8643988Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:31.8644861Z 0.00s call     tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original0-changed0]
+2026-12-03T11:33:31.8646213Z 0.00s call     tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original1-changed1]
+2026-12-03T11:33:31.8647490Z 0.00s call     tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original13-changed13]
+2026-12-03T11:33:31.8648705Z 0.00s call     tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[model-original6-changed6]
+2026-12-03T11:33:31.8650221Z 0.00s call     tests/search/test_res11_receipt_identity_types.py::test_execution_identity_rejects_nonidentical_or_nonfinite_values[runtime_profile-original9-changed9]
+2026-12-03T11:33:31.8651109Z ============================== 18 passed in 0.11s ==============================
+2026-12-03T11:33:31.8651833Z PASS: tests/search/test_res11_receipt_identity_types.py: junit_passed=18, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.32
+2026-12-03T11:33:31.8652610Z RUN: required suite: tests/search/test_res11_dual_intent_projection.py
+2026-12-03T11:33:32.0370544Z ============================= test session starts ==============================
+2026-12-03T11:33:32.0371553Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:32.0372183Z cachedir: .pytest_cache
+2026-12-03T11:33:32.0372680Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:32.0373220Z configfile: pyproject.toml
+2026-12-03T11:33:32.0373553Z collecting ... collected 268 items
+2026-12-03T11:33:32.0373761Z 
+2026-12-03T11:33:32.0374139Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order0] PASSED [  0%]
+2026-12-03T11:33:32.0374918Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order1] PASSED [  0%]
+2026-12-03T11:33:32.0375752Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order2] PASSED [  1%]
+2026-12-03T11:33:32.0376552Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order3] PASSED [  1%]
+2026-12-03T11:33:32.0377334Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order4] PASSED [  1%]
+2026-12-03T11:33:32.0378094Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order5] PASSED [  2%]
+2026-12-03T11:33:32.0378863Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order6] PASSED [  2%]
+2026-12-03T11:33:32.0379871Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order7] PASSED [  2%]
+2026-12-03T11:33:32.0380648Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order8] PASSED [  3%]
+2026-12-03T11:33:32.0381393Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order9] PASSED [  3%]
+2026-12-03T11:33:32.0382207Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order10] PASSED [  4%]
+2026-12-03T11:33:32.0382984Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order11] PASSED [  4%]
+2026-12-03T11:33:32.0383948Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order12] PASSED [  4%]
+2026-12-03T11:33:32.0384757Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order13] PASSED [  5%]
+2026-12-03T11:33:32.0385633Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order14] PASSED [  5%]
+2026-12-03T11:33:32.0386384Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order15] PASSED [  5%]
+2026-12-03T11:33:32.0387237Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order16] PASSED [  6%]
+2026-12-03T11:33:32.0388066Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order17] PASSED [  6%]
+2026-12-03T11:33:32.0388828Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order18] PASSED [  7%]
+2026-12-03T11:33:32.0389791Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order19] PASSED [  7%]
+2026-12-03T11:33:32.0390546Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order20] PASSED [  7%]
+2026-12-03T11:33:32.0391338Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order21] PASSED [  8%]
+2026-12-03T11:33:32.0392072Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order22] PASSED [  8%]
+2026-12-03T11:33:32.0392890Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order23] PASSED [  8%]
+2026-12-03T11:33:32.0393599Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order24] PASSED [  9%]
+2026-12-03T11:33:32.0394284Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order25] PASSED [  9%]
+2026-12-03T11:33:32.0395083Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order26] PASSED [ 10%]
+2026-12-03T11:33:32.0395779Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order27] PASSED [ 10%]
+2026-12-03T11:33:32.0396531Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order28] PASSED [ 10%]
+2026-12-03T11:33:32.0397322Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order29] PASSED [ 11%]
+2026-12-03T11:33:32.0398043Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order30] PASSED [ 11%]
+2026-12-03T11:33:32.0398843Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order31] PASSED [ 11%]
+2026-12-03T11:33:32.0402629Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order32] PASSED [ 12%]
+2026-12-03T11:33:32.0403476Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order33] PASSED [ 12%]
+2026-12-03T11:33:32.0404228Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order34] PASSED [ 13%]
+2026-12-03T11:33:32.0404958Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order35] PASSED [ 13%]
+2026-12-03T11:33:32.0405847Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order36] PASSED [ 13%]
+2026-12-03T11:33:32.0406542Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order37] PASSED [ 14%]
+2026-12-03T11:33:32.0407323Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order38] PASSED [ 14%]
+2026-12-03T11:33:32.0408073Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-1-order39] PASSED [ 14%]
+2026-12-03T11:33:32.0408834Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order0] PASSED [ 15%]
+2026-12-03T11:33:32.0409933Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order1] PASSED [ 15%]
+2026-12-03T11:33:32.0410698Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order2] PASSED [ 16%]
+2026-12-03T11:33:32.0411582Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order3] PASSED [ 16%]
+2026-12-03T11:33:32.0412348Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order4] PASSED [ 16%]
+2026-12-03T11:33:32.0413032Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order5] PASSED [ 17%]
+2026-12-03T11:33:32.0413788Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order6] PASSED [ 17%]
+2026-12-03T11:33:32.0414526Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order7] PASSED [ 17%]
+2026-12-03T11:33:32.0415290Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order8] PASSED [ 18%]
+2026-12-03T11:33:32.0416151Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order9] PASSED [ 18%]
+2026-12-03T11:33:32.0416878Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order10] PASSED [ 19%]
+2026-12-03T11:33:32.0417665Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order11] PASSED [ 19%]
+2026-12-03T11:33:32.0418419Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order12] PASSED [ 19%]
+2026-12-03T11:33:32.0419412Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order13] PASSED [ 20%]
+2026-12-03T11:33:32.0420242Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order14] PASSED [ 20%]
+2026-12-03T11:33:32.0421086Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order15] PASSED [ 20%]
+2026-12-03T11:33:32.0421879Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order16] PASSED [ 21%]
+2026-12-03T11:33:32.0422659Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order17] PASSED [ 21%]
+2026-12-03T11:33:32.0423392Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order18] PASSED [ 22%]
+2026-12-03T11:33:32.0424118Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order19] PASSED [ 22%]
+2026-12-03T11:33:32.0424869Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order20] PASSED [ 22%]
+2026-12-03T11:33:32.0425812Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order21] PASSED [ 23%]
+2026-12-03T11:33:32.0426580Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order22] PASSED [ 23%]
+2026-12-03T11:33:32.0427317Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order23] PASSED [ 23%]
+2026-12-03T11:33:32.0428219Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order24] PASSED [ 24%]
+2026-12-03T11:33:32.0429015Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order25] PASSED [ 24%]
+2026-12-03T11:33:32.0430075Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order26] PASSED [ 25%]
+2026-12-03T11:33:32.0430905Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order27] PASSED [ 25%]
+2026-12-03T11:33:32.0431647Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order28] PASSED [ 25%]
+2026-12-03T11:33:32.0432475Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order29] PASSED [ 26%]
+2026-12-03T11:33:32.0433254Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order30] PASSED [ 26%]
+2026-12-03T11:33:32.0434017Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order31] PASSED [ 26%]
+2026-12-03T11:33:32.0434800Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order32] PASSED [ 27%]
+2026-12-03T11:33:32.0435595Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order33] PASSED [ 27%]
+2026-12-03T11:33:32.0436382Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order34] PASSED [ 27%]
+2026-12-03T11:33:32.0437299Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order35] PASSED [ 28%]
+2026-12-03T11:33:32.0438028Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order36] PASSED [ 28%]
+2026-12-03T11:33:32.0438787Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order37] PASSED [ 29%]
+2026-12-03T11:33:32.0439797Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order38] PASSED [ 29%]
+2026-12-03T11:33:32.0440570Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-2-order39] PASSED [ 29%]
+2026-12-03T11:33:32.0441357Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order0] PASSED [ 30%]
+2026-12-03T11:33:32.0442202Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order1] PASSED [ 30%]
+2026-12-03T11:33:32.0442917Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order2] PASSED [ 30%]
+2026-12-03T11:33:32.0443666Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order3] PASSED [ 31%]
+2026-12-03T11:33:32.0444452Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order4] PASSED [ 31%]
+2026-12-03T11:33:32.0445177Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order5] PASSED [ 32%]
+2026-12-03T11:33:32.0445972Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order6] PASSED [ 32%]
+2026-12-03T11:33:32.0446707Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order7] PASSED [ 32%]
+2026-12-03T11:33:32.0447457Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order8] PASSED [ 33%]
+2026-12-03T11:33:32.0448273Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order9] PASSED [ 33%]
+2026-12-03T11:33:32.0449018Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order10] PASSED [ 33%]
+2026-12-03T11:33:32.0450013Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order11] PASSED [ 34%]
+2026-12-03T11:33:32.0450855Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order12] PASSED [ 34%]
+2026-12-03T11:33:32.0451533Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order13] PASSED [ 35%]
+2026-12-03T11:33:32.0452327Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order14] PASSED [ 35%]
+2026-12-03T11:33:32.0453050Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order15] PASSED [ 35%]
+2026-12-03T11:33:32.0453801Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order16] PASSED [ 36%]
+2026-12-03T11:33:32.0454579Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order17] PASSED [ 36%]
+2026-12-03T11:33:32.0455327Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order18] PASSED [ 36%]
+2026-12-03T11:33:32.0456146Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order19] PASSED [ 37%]
+2026-12-03T11:33:32.0456876Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order20] PASSED [ 37%]
+2026-12-03T11:33:32.0457630Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order21] PASSED [ 38%]
+2026-12-03T11:33:32.0458410Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order22] PASSED [ 38%]
+2026-12-03T11:33:32.0459442Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order23] PASSED [ 38%]
+2026-12-03T11:33:32.0460228Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order24] PASSED [ 39%]
+2026-12-03T11:33:32.0461011Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order25] PASSED [ 39%]
+2026-12-03T11:33:32.0461888Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order26] PASSED [ 39%]
+2026-12-03T11:33:32.0462682Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order27] PASSED [ 40%]
+2026-12-03T11:33:32.0463457Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order28] PASSED [ 40%]
+2026-12-03T11:33:32.0464239Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order29] PASSED [ 41%]
+2026-12-03T11:33:32.0465147Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order30] PASSED [ 41%]
+2026-12-03T11:33:32.0465957Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order31] PASSED [ 41%]
+2026-12-03T11:33:32.0466842Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order32] PASSED [ 42%]
+2026-12-03T11:33:32.0467593Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order33] PASSED [ 42%]
+2026-12-03T11:33:32.0468338Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order34] PASSED [ 42%]
+2026-12-03T11:33:32.0469102Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order35] PASSED [ 43%]
+2026-12-03T11:33:32.0470086Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order36] PASSED [ 43%]
+2026-12-03T11:33:32.0470843Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order37] PASSED [ 44%]
+2026-12-03T11:33:32.0471639Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order38] PASSED [ 44%]
+2026-12-03T11:33:32.0472418Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order39] PASSED [ 44%]
+2026-12-03T11:33:32.0473182Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order0] PASSED [ 45%]
+2026-12-03T11:33:32.0473925Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order1] PASSED [ 45%]
+2026-12-03T11:33:32.0474702Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order2] PASSED [ 45%]
+2026-12-03T11:33:32.0475544Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order3] PASSED [ 46%]
+2026-12-03T11:33:32.0476314Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order4] PASSED [ 46%]
+2026-12-03T11:33:32.0477075Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order5] PASSED [ 47%]
+2026-12-03T11:33:32.0477846Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order6] PASSED [ 47%]
+2026-12-03T11:33:32.0478639Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order7] PASSED [ 47%]
+2026-12-03T11:33:32.0479632Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order8] PASSED [ 48%]
+2026-12-03T11:33:32.0480400Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order9] PASSED [ 48%]
+2026-12-03T11:33:32.0481178Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order10] PASSED [ 48%]
+2026-12-03T11:33:32.0481914Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order11] PASSED [ 49%]
+2026-12-03T11:33:32.0482674Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order12] PASSED [ 49%]
+2026-12-03T11:33:32.0483482Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order13] PASSED [ 50%]
+2026-12-03T11:33:32.0484242Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order14] PASSED [ 50%]
+2026-12-03T11:33:32.0484966Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order15] PASSED [ 50%]
+2026-12-03T11:33:32.0485713Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order16] PASSED [ 51%]
+2026-12-03T11:33:32.0486481Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order17] PASSED [ 51%]
+2026-12-03T11:33:32.0487374Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order18] PASSED [ 51%]
+2026-12-03T11:33:32.0488103Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order19] PASSED [ 52%]
+2026-12-03T11:33:32.0488944Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order20] PASSED [ 52%]
+2026-12-03T11:33:32.0489932Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order21] PASSED [ 52%]
+2026-12-03T11:33:32.0490710Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order22] PASSED [ 53%]
+2026-12-03T11:33:32.0491464Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order23] PASSED [ 53%]
+2026-12-03T11:33:32.0492318Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order24] PASSED [ 54%]
+2026-12-03T11:33:32.0493088Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order25] PASSED [ 54%]
+2026-12-03T11:33:32.0493897Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order26] PASSED [ 54%]
+2026-12-03T11:33:32.0494668Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order27] PASSED [ 55%]
+2026-12-03T11:33:32.0495404Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order28] PASSED [ 55%]
+2026-12-03T11:33:32.0496165Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order29] PASSED [ 55%]
+2026-12-03T11:33:32.0496944Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order30] PASSED [ 56%]
+2026-12-03T11:33:32.0497682Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order31] PASSED [ 56%]
+2026-12-03T11:33:32.0498518Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order32] PASSED [ 57%]
+2026-12-03T11:33:32.0499596Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order33] PASSED [ 57%]
+2026-12-03T11:33:32.0500329Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order34] PASSED [ 57%]
+2026-12-03T11:33:32.0501112Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order35] PASSED [ 58%]
+2026-12-03T11:33:32.0501891Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order36] PASSED [ 58%]
+2026-12-03T11:33:32.0502629Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order37] PASSED [ 58%]
+2026-12-03T11:33:32.0503387Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order38] PASSED [ 59%]
+2026-12-03T11:33:32.0504126Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-1-order39] PASSED [ 59%]
+2026-12-03T11:33:32.0504825Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order0] PASSED [ 60%]
+2026-12-03T11:33:32.0505641Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order1] PASSED [ 60%]
+2026-12-03T11:33:32.0506310Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order2] PASSED [ 60%]
+2026-12-03T11:33:32.0506966Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order3] PASSED [ 61%]
+2026-12-03T11:33:32.0507650Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order4] PASSED [ 61%]
+2026-12-03T11:33:32.0508497Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order5] PASSED [ 61%]
+2026-12-03T11:33:32.0509575Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order6] PASSED [ 62%]
+2026-12-03T11:33:32.0510357Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order7] PASSED [ 62%]
+2026-12-03T11:33:32.0511090Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order8] PASSED [ 63%]
+2026-12-03T11:33:32.0511725Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order9] PASSED [ 63%]
+2026-12-03T11:33:32.0512610Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order10] PASSED [ 63%]
+2026-12-03T11:33:32.0513394Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order11] PASSED [ 64%]
+2026-12-03T11:33:32.0514151Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order12] PASSED [ 64%]
+2026-12-03T11:33:32.0514907Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order13] PASSED [ 64%]
+2026-12-03T11:33:32.0515641Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order14] PASSED [ 65%]
+2026-12-03T11:33:32.0516530Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order15] PASSED [ 65%]
+2026-12-03T11:33:32.0517254Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order16] PASSED [ 66%]
+2026-12-03T11:33:32.0517974Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order17] PASSED [ 66%]
+2026-12-03T11:33:32.0518771Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order18] PASSED [ 66%]
+2026-12-03T11:33:32.0519812Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order19] PASSED [ 67%]
+2026-12-03T11:33:32.0520614Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order20] PASSED [ 67%]
+2026-12-03T11:33:32.0521340Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order21] PASSED [ 67%]
+2026-12-03T11:33:32.0522054Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order22] PASSED [ 68%]
+2026-12-03T11:33:32.0522801Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order23] PASSED [ 68%]
+2026-12-03T11:33:32.0523558Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order24] PASSED [ 69%]
+2026-12-03T11:33:32.0524296Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order25] PASSED [ 69%]
+2026-12-03T11:33:32.0525035Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order26] PASSED [ 69%]
+2026-12-03T11:33:32.0525768Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order27] PASSED [ 70%]
+2026-12-03T11:33:32.0526533Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order28] PASSED [ 70%]
+2026-12-03T11:33:32.0527292Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order29] PASSED [ 70%]
+2026-12-03T11:33:32.0528126Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order30] PASSED [ 71%]
+2026-12-03T11:33:32.0528878Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order31] PASSED [ 71%]
+2026-12-03T11:33:32.0529881Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order32] PASSED [ 72%]
+2026-12-03T11:33:32.0530686Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order33] PASSED [ 72%]
+2026-12-03T11:33:32.0531397Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order34] PASSED [ 72%]
+2026-12-03T11:33:32.0532117Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order35] PASSED [ 73%]
+2026-12-03T11:33:32.0532780Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order36] PASSED [ 73%]
+2026-12-03T11:33:32.0533458Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order37] PASSED [ 73%]
+2026-12-03T11:33:32.0534152Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order38] PASSED [ 74%]
+2026-12-03T11:33:32.0534826Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-2-order39] PASSED [ 74%]
+2026-12-03T11:33:32.0535537Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order0] PASSED [ 75%]
+2026-12-03T11:33:32.0536367Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order1] PASSED [ 75%]
+2026-12-03T11:33:32.0537098Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order2] PASSED [ 75%]
+2026-12-03T11:33:32.0537901Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order3] PASSED [ 76%]
+2026-12-03T11:33:32.0538673Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order4] PASSED [ 76%]
+2026-12-03T11:33:32.0539691Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order5] PASSED [ 76%]
+2026-12-03T11:33:32.0540504Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order6] PASSED [ 77%]
+2026-12-03T11:33:32.0541357Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order7] PASSED [ 77%]
+2026-12-03T11:33:32.0542146Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order8] PASSED [ 77%]
+2026-12-03T11:33:32.0542885Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order9] PASSED [ 78%]
+2026-12-03T11:33:32.0543605Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order10] PASSED [ 78%]
+2026-12-03T11:33:32.0544350Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order11] PASSED [ 79%]
+2026-12-03T11:33:32.0545215Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order12] PASSED [ 79%]
+2026-12-03T11:33:32.0545983Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order13] PASSED [ 79%]
+2026-12-03T11:33:32.0546775Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order14] PASSED [ 80%]
+2026-12-03T11:33:32.0547523Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order15] PASSED [ 80%]
+2026-12-03T11:33:32.0548265Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order16] PASSED [ 80%]
+2026-12-03T11:33:32.0549035Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order17] PASSED [ 81%]
+2026-12-03T11:33:32.0550115Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order18] PASSED [ 81%]
+2026-12-03T11:33:32.0550906Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order19] PASSED [ 82%]
+2026-12-03T11:33:32.0551714Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order20] PASSED [ 82%]
+2026-12-03T11:33:32.0552471Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order21] PASSED [ 82%]
+2026-12-03T11:33:32.0553236Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order22] PASSED [ 83%]
+2026-12-03T11:33:32.0554032Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order23] PASSED [ 83%]
+2026-12-03T11:33:32.0554811Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order24] PASSED [ 83%]
+2026-12-03T11:33:32.0555606Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order25] PASSED [ 84%]
+2026-12-03T11:33:32.0556397Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order26] PASSED [ 84%]
+2026-12-03T11:33:32.0557193Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order27] PASSED [ 85%]
+2026-12-03T11:33:32.0558007Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order28] PASSED [ 85%]
+2026-12-03T11:33:32.0558741Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order29] PASSED [ 85%]
+2026-12-03T11:33:32.0559736Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order30] PASSED [ 86%]
+2026-12-03T11:33:32.0560450Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order31] PASSED [ 86%]
+2026-12-03T11:33:32.0561154Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order32] PASSED [ 86%]
+2026-12-03T11:33:32.0562091Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order33] PASSED [ 87%]
+2026-12-03T11:33:32.0562827Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order34] PASSED [ 87%]
+2026-12-03T11:33:32.0563557Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order35] PASSED [ 88%]
+2026-12-03T11:33:32.0564313Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order36] PASSED [ 88%]
+2026-12-03T11:33:32.0565061Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order37] PASSED [ 88%]
+2026-12-03T11:33:32.0565920Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order38] PASSED [ 89%]
+2026-12-03T11:33:32.0566710Z tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant1-3-order39] PASSED [ 89%]
+2026-12-03T11:33:32.0567460Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[ordinal-True] PASSED [ 89%]
+2026-12-03T11:33:32.0568243Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[language-sk] PASSED [ 90%]
+2026-12-03T11:33:32.0569074Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[returned_document_ordinals-value2] PASSED [ 90%]
+2026-12-03T11:33:32.0570265Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[returned_document_ordinals-value3] PASSED [ 91%]
+2026-12-03T11:33:32.0571147Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[returned_document_ordinals-value4] PASSED [ 91%]
+2026-12-03T11:33:32.0572024Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[returned_document_ordinals-value5] PASSED [ 91%]
+2026-12-03T11:33:32.0572941Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[source_verified_hits-True] PASSED [ 92%]
+2026-12-03T11:33:32.0573791Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[source_verified_hits-0] PASSED [ 92%]
+2026-12-03T11:33:32.0574611Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[milliseconds-nan] PASSED [ 92%]
+2026-12-03T11:33:32.0575380Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[milliseconds--1] PASSED [ 93%]
+2026-12-03T11:33:32.0576136Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[recall-0] PASSED [ 93%]
+2026-12-03T11:33:32.0576861Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[mrr-0] PASSED [ 94%]
+2026-12-03T11:33:32.0577641Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[precision-0] PASSED [ 94%]
+2026-12-03T11:33:32.0578362Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[ndcg-0] PASSED [ 94%]
+2026-12-03T11:33:32.0579332Z tests/search/test_res11_rank_receipt.py::test_corrupt_case_rejected[false_positive-False] PASSED [ 95%]
+2026-12-03T11:33:32.0580161Z tests/search/test_res11_rank_receipt.py::test_corrupt_header_rejected[fixture_sha256-bad] PASSED [ 95%]
+2026-12-03T11:33:32.0580945Z tests/search/test_res11_rank_receipt.py::test_corrupt_header_rejected[k-True] PASSED [ 95%]
+2026-12-03T11:33:32.0581714Z tests/search/test_res11_rank_receipt.py::test_corrupt_header_rejected[documents-True] PASSED [ 96%]
+2026-12-03T11:33:32.0582553Z tests/search/test_res11_rank_receipt.py::test_corrupt_header_rejected[semantic_status-EXECUTED] PASSED [ 96%]
+2026-12-03T11:33:32.0583354Z tests/search/test_res11_rank_receipt.py::test_corrupt_header_rejected[ranking_evidence-None] PASSED [ 97%]
+2026-12-03T11:33:32.0584150Z tests/search/test_res11_rank_receipt.py::test_corrupt_header_rejected[executed_source_checks-NOT_RUN] PASSED [ 97%]
+2026-12-03T11:33:32.0585081Z tests/search/test_res11_rank_receipt.py::test_aggregates_and_source_summary_checked PASSED [ 97%]
+2026-12-03T11:33:32.0585839Z tests/search/test_res11_rank_receipt.py::test_two_axes_same_ranks_different_relevance PASSED [ 98%]
+2026-12-03T11:33:32.0586617Z tests/search/test_res11_rank_receipt.py::test_rank_drift_detected_even_same_metrics_and_count PASSED [ 98%]
+2026-12-03T11:33:32.0587557Z tests/search/test_res11_rank_receipt.py::test_duplicate_window_drift_detected PASSED [ 98%]
+2026-12-03T11:33:32.0588263Z tests/search/test_res11_rank_receipt.py::test_incompatible_axes_rejected PASSED [ 99%]
+2026-12-03T11:33:32.0588976Z tests/search/test_res11_rank_receipt.py::test_invalid_shapes_and_huge_duration PASSED [ 99%]
+2026-12-03T11:33:32.0589990Z tests/search/test_res11_rank_receipt.py::test_evaluator_emits_actual_rank_order_without_text PASSED [100%]
+2026-12-03T11:33:32.0590473Z 
+2026-12-03T11:33:32.0590714Z ------------- generated xml file: /tmp/carr-ci-hgha4ic4/junit.xml --------------
+2026-12-03T11:33:32.0591280Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:32.0591977Z 0.01s call     tests/search/test_res11_rank_receipt.py::test_evaluator_emits_actual_rank_order_without_text
+2026-12-03T11:33:32.0592819Z 0.00s call     tests/search/test_res11_rank_receipt.py::test_exact_receipt_order[relevant0-3-order25]
+2026-12-03T11:33:32.0593556Z 0.00s call     tests/search/test_res11_rank_receipt.py::test_invalid_shapes_and_huge_duration
+2026-12-03T11:33:32.0594251Z 0.00s call     tests/search/test_res11_rank_receipt.py::test_aggregates_and_source_summary_checked
+2026-12-03T11:33:32.0594968Z 0.00s call     tests/search/test_res11_rank_receipt.py::test_incompatible_axes_rejected
+2026-12-03T11:33:32.0595529Z ============================= 268 passed in 0.34s ==============================
+2026-12-03T11:33:32.0596231Z PASS: tests/search/test_res11_rank_receipt.py: junit_passed=268, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+2026-12-03T11:33:32.0597035Z RUN: required suite: tests/search/test_res11_excerpt_control_signals.py
+2026-12-03T11:33:32.1207808Z ============================= test session starts ==============================
+2026-12-03T11:33:32.1208464Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:32.1208910Z cachedir: .pytest_cache
+2026-12-03T11:33:32.1209522Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:32.1209955Z configfile: pyproject.toml
+2026-12-03T11:33:32.1210261Z collecting ... collected 12 items
+2026-12-03T11:33:32.1210444Z 
+2026-12-03T11:33:32.1210939Z tests/search/test_res11_dual_intent_projection.py::test_projection_preserves_search_input PASSED [  8%]
+2026-12-03T11:33:32.1211534Z tests/search/test_res11_dual_intent_projection.py::test_reject_invalid_labels[unknown] PASSED [ 16%]
+2026-12-03T11:33:32.1212137Z tests/search/test_res11_dual_intent_projection.py::test_reject_invalid_labels[duplicate] PASSED [ 25%]
+2026-12-03T11:33:32.1212707Z tests/search/test_res11_dual_intent_projection.py::test_reject_invalid_labels[outside] PASSED [ 33%]
+2026-12-03T11:33:32.1213287Z tests/search/test_res11_dual_intent_projection.py::test_reject_invalid_labels[missing] PASSED [ 41%]
+2026-12-03T11:33:32.1213847Z tests/search/test_res11_dual_intent_projection.py::test_reject_invalid_labels[wrongtype] PASSED [ 50%]
+2026-12-03T11:33:32.1214418Z tests/search/test_res11_dual_intent_projection.py::test_reject_invalid_labels[category] PASSED [ 58%]
+2026-12-03T11:33:32.1214975Z tests/search/test_res11_dual_intent_projection.py::test_reject_bad_envelope[empty] PASSED [ 66%]
+2026-12-03T11:33:32.1215518Z tests/search/test_res11_dual_intent_projection.py::test_reject_bad_envelope[oversize] PASSED [ 75%]
+2026-12-03T11:33:32.1216087Z tests/search/test_res11_dual_intent_projection.py::test_reject_bad_envelope[axis] PASSED [ 83%]
+2026-12-03T11:33:32.1216657Z tests/search/test_res11_dual_intent_projection.py::test_reject_bad_envelope[duplicate-key] PASSED [ 91%]
+2026-12-03T11:33:32.1217230Z tests/search/test_res11_dual_intent_projection.py::test_cli_preserves_existing_files PASSED [100%]
+2026-12-03T11:33:32.1217539Z 
+2026-12-03T11:33:32.1217834Z ------------- generated xml file: /tmp/carr-ci-x3ki8z90/junit.xml --------------
+2026-12-03T11:33:32.1218292Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:32.1218788Z 0.00s call     tests/search/test_res11_dual_intent_projection.py::test_cli_preserves_existing_files
+2026-12-03T11:33:32.1219593Z 0.00s call     tests/search/test_res11_dual_intent_projection.py::test_projection_preserves_search_input
+2026-12-03T11:33:32.1220144Z 0.00s setup    tests/search/test_res11_dual_intent_projection.py::test_cli_preserves_existing_files
+2026-12-03T11:33:32.1220654Z 0.00s call     tests/search/test_res11_dual_intent_projection.py::test_reject_invalid_labels[category]
+2026-12-03T11:33:32.1221138Z 0.00s call     tests/search/test_res11_dual_intent_projection.py::test_reject_invalid_labels[unknown]
+2026-12-03T11:33:32.1221595Z ============================== 12 passed in 0.07s ==============================
+2026-12-03T11:33:32.1222100Z PASS: tests/search/test_res11_dual_intent_projection.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.26
+2026-12-03T11:33:32.1222622Z RUN: required suite: tests/search/test_res11_literal_control_signals.py
+2026-12-03T11:33:32.3416716Z ============================= test session starts ==============================
+2026-12-03T11:33:32.3417296Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:32.3417793Z cachedir: .pytest_cache
+2026-12-03T11:33:32.3418117Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:32.3418468Z configfile: pyproject.toml
+2026-12-03T11:33:32.3418743Z collecting ... collected 16 items
+2026-12-03T11:33:32.3418915Z 
+2026-12-03T11:33:32.3419472Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[CREATE-32-RuntimeError] PASSED [  6%]
+2026-12-03T11:33:32.3420293Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[CREATE-32-TimeoutError] PASSED [ 12%]
+2026-12-03T11:33:32.3421172Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[CREATE-32-KeyboardInterrupt] PASSED [ 18%]
+2026-12-03T11:33:32.3422207Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[CREATE-32-SystemExit] PASSED [ 25%]
+2026-12-03T11:33:32.3423167Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[CREATE-1-RuntimeError] PASSED [ 31%]
+2026-12-03T11:33:32.3424075Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[CREATE-1-TimeoutError] PASSED [ 37%]
+2026-12-03T11:33:32.3424822Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[CREATE-1-KeyboardInterrupt] PASSED [ 43%]
+2026-12-03T11:33:32.3425655Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[CREATE-1-SystemExit] PASSED [ 50%]
+2026-12-03T11:33:32.3426564Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[INSERT-1-RuntimeError] PASSED [ 56%]
+2026-12-03T11:33:32.3427494Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[INSERT-1-TimeoutError] PASSED [ 62%]
+2026-12-03T11:33:32.3428235Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[INSERT-1-KeyboardInterrupt] PASSED [ 68%]
+2026-12-03T11:33:32.3428996Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[INSERT-1-SystemExit] PASSED [ 75%]
+2026-12-03T11:33:32.3430103Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[SELECT-1-RuntimeError] PASSED [ 81%]
+2026-12-03T11:33:32.3431125Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[SELECT-1-TimeoutError] PASSED [ 87%]
+2026-12-03T11:33:32.3432306Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[SELECT-1-KeyboardInterrupt] PASSED [ 93%]
+2026-12-03T11:33:32.3433346Z tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[SELECT-1-SystemExit] PASSED [100%]
+2026-12-03T11:33:32.3433972Z 
+2026-12-03T11:33:32.3434303Z ------------- generated xml file: /tmp/carr-ci-y1ywe2cb/junit.xml --------------
+2026-12-03T11:33:32.3434839Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:32.3435616Z 0.00s call     tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[SELECT-1-SystemExit]
+2026-12-03T11:33:32.3436803Z 0.00s call     tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[SELECT-1-KeyboardInterrupt]
+2026-12-03T11:33:32.3437861Z 0.00s call     tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[SELECT-1-TimeoutError]
+2026-12-03T11:33:32.3438904Z 0.00s call     tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[SELECT-1-RuntimeError]
+2026-12-03T11:33:32.3440240Z 0.00s call     tests/search/test_res11_excerpt_control_signals.py::test_excerpt_native_progress_preserves_signal_and_retry[CREATE-32-RuntimeError]
+2026-12-03T11:33:32.3441056Z ============================== 16 passed in 0.08s ==============================
+2026-12-03T11:33:32.3441772Z PASS: tests/search/test_res11_excerpt_control_signals.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+2026-12-03T11:33:32.5051357Z ============================= test session starts ==============================
+2026-12-03T11:33:32.5052175Z platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /opt/hostedtoolcache/Python/3.11.18/x64/bin/python
+2026-12-03T11:33:32.5052749Z cachedir: .pytest_cache
+2026-12-03T11:33:32.5053237Z rootdir: /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library
+2026-12-03T11:33:32.5053735Z configfile: pyproject.toml
+2026-12-03T11:33:32.5054107Z collecting ... collected 41 items
+2026-12-03T11:33:32.5054349Z 
+2026-12-03T11:33:32.5054912Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-direct-index-CREATE VIRTUAL TABLE] PASSED [  2%]
+2026-12-03T11:33:32.5056015Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-direct-index-INSERT INTO scoped] PASSED [  4%]
+2026-12-03T11:33:32.5057138Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-direct-index-SELECT rowid FROM scoped] PASSED [  7%]
+2026-12-03T11:33:32.5058254Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-source-PRAGMA foreign_keys] PASSED [  9%]
+2026-12-03T11:33:32.5059617Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-source-SELECT id,workspace] PASSED [ 12%]
+2026-12-03T11:33:32.5060774Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-index-CREATE VIRTUAL TABLE] PASSED [ 14%]
+2026-12-03T11:33:32.5061855Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-index-INSERT INTO scoped] PASSED [ 17%]
+2026-12-03T11:33:32.5062956Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-index-SELECT rowid FROM scoped] PASSED [ 19%]
+2026-12-03T11:33:32.5064100Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-direct-index-CREATE VIRTUAL TABLE] PASSED [ 21%]
+2026-12-03T11:33:32.5065306Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-direct-index-INSERT INTO scoped] PASSED [ 24%]
+2026-12-03T11:33:32.5066484Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-direct-index-SELECT rowid FROM scoped] PASSED [ 26%]
+2026-12-03T11:33:32.5067391Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-source-PRAGMA foreign_keys] PASSED [ 29%]
+2026-12-03T11:33:32.5068140Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-source-SELECT id,workspace] PASSED [ 31%]
+2026-12-03T11:33:32.5068885Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-index-CREATE VIRTUAL TABLE] PASSED [ 34%]
+2026-12-03T11:33:32.5069948Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-index-INSERT INTO scoped] PASSED [ 36%]
+2026-12-03T11:33:32.5070728Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-index-SELECT rowid FROM scoped] PASSED [ 39%]
+2026-12-03T11:33:32.5071446Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-direct-index-CREATE VIRTUAL TABLE] PASSED [ 41%]
+2026-12-03T11:33:32.5072146Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-direct-index-INSERT INTO scoped] PASSED [ 43%]
+2026-12-03T11:33:32.5072872Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-direct-index-SELECT rowid FROM scoped] PASSED [ 46%]
+2026-12-03T11:33:32.5073618Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-source-PRAGMA foreign_keys] PASSED [ 48%]
+2026-12-03T11:33:32.5074316Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-source-SELECT id,workspace] PASSED [ 51%]
+2026-12-03T11:33:32.5075021Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-index-CREATE VIRTUAL TABLE] PASSED [ 53%]
+2026-12-03T11:33:32.5075701Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-index-INSERT INTO scoped] PASSED [ 56%]
+2026-12-03T11:33:32.5076477Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-index-SELECT rowid FROM scoped] PASSED [ 58%]
+2026-12-03T11:33:32.5077200Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-direct-index-CREATE VIRTUAL TABLE] PASSED [ 60%]
+2026-12-03T11:33:32.5077936Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-direct-index-INSERT INTO scoped] PASSED [ 63%]
+2026-12-03T11:33:32.5078691Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-direct-index-SELECT rowid FROM scoped] PASSED [ 65%]
+2026-12-03T11:33:32.5079586Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-source-PRAGMA foreign_keys] PASSED [ 68%]
+2026-12-03T11:33:32.5080328Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-source-SELECT id,workspace] PASSED [ 70%]
+2026-12-03T11:33:32.5081045Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-index-CREATE VIRTUAL TABLE] PASSED [ 73%]
+2026-12-03T11:33:32.5081839Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-index-INSERT INTO scoped] PASSED [ 75%]
+2026-12-03T11:33:32.5082575Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[OperationalError-file-index-SELECT rowid FROM scoped] PASSED [ 78%]
+2026-12-03T11:33:32.5083302Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-direct-index-CREATE VIRTUAL TABLE] PASSED [ 80%]
+2026-12-03T11:33:32.5084080Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-direct-index-INSERT INTO scoped] PASSED [ 82%]
+2026-12-03T11:33:32.5084760Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-direct-index-SELECT rowid FROM scoped] PASSED [ 85%]
+2026-12-03T11:33:32.5085447Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-source-PRAGMA foreign_keys] PASSED [ 87%]
+2026-12-03T11:33:32.5086134Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-source-SELECT id,workspace] PASSED [ 90%]
+2026-12-03T11:33:32.5086847Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-index-CREATE VIRTUAL TABLE] PASSED [ 92%]
+2026-12-03T11:33:32.5087502Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-index-INSERT INTO scoped] PASSED [ 95%]
+2026-12-03T11:33:32.5088172Z tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-index-SELECT rowid FROM scoped] PASSED [ 97%]
+2026-12-03T11:33:32.5088787Z tests/search/test_res11_literal_control_signals.py::test_unrelated_sql_failure_is_not_relabelled PASSED [100%]
+2026-12-03T11:33:32.5089091Z 
+2026-12-03T11:33:32.5089445Z ------------- generated xml file: /tmp/carr-ci-lbiho101/junit.xml --------------
+2026-12-03T11:33:32.5089825Z ============================= slowest 5 durations ==============================
+2026-12-03T11:33:32.5090348Z 0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[SystemExit-file-source-SELECT id,workspace]
+2026-12-03T11:33:32.5091032Z 0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-file-index-CREATE VIRTUAL TABLE]
+2026-12-03T11:33:32.5091755Z 0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[KeyboardInterrupt-file-source-SELECT id,workspace]
+2026-12-03T11:33:32.5092453Z 0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[cancel-file-index-SELECT rowid FROM scoped]
+2026-12-03T11:33:32.5093162Z 0.00s call     tests/search/test_res11_literal_control_signals.py::test_first_native_signal_and_retry[RuntimeError-direct-index-CREATE VIRTUAL TABLE]
+2026-12-03T11:33:32.5093673Z ============================== 41 passed in 0.17s ==============================
+2026-12-03T11:33:32.5094166Z PASS: tests/search/test_res11_literal_control_signals.py: junit_passed=41, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.39
+2026-12-03T11:33:32.5094650Z Required suites complete: 14; passed=14; failed=0
+2026-12-03T11:33:32.5225400Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T11:33:32.5225765Z with:
+2026-12-03T11:33:32.5226060Z   name: res11-source-ubuntu-24.04-b7cd1001057c835baf27c655c25ee1424df7e771
+2026-12-03T11:33:32.5226424Z   path: carr-library/res11-source-results/
+2026-12-03T11:33:32.5226718Z   if-no-files-found: error
+2026-12-03T11:33:32.5226938Z   retention-days: 7
+2026-12-03T11:33:32.5227152Z   compression-level: 6
+2026-12-03T11:33:32.5227365Z   overwrite: false
+2026-12-03T11:33:32.5227577Z   include-hidden-files: false
+2026-12-03T11:33:32.5227829Z   archive: true
+2026-12-03T11:33:32.5228016Z env:
+2026-12-03T11:33:32.5228190Z   PYTHONUTF8: 1
+2026-12-03T11:33:32.5228433Z   PYTHONUNBUFFERED: 1
+2026-12-03T11:33:32.5228655Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T11:33:32.5228924Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-03T11:33:32.5229155Z   HF_HUB_OFFLINE: 1
+2026-12-03T11:33:32.5229672Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T11:33:32.5229995Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:32.5230209Z   ORT_DISABLE_TELEMETRY: 1
+2026-12-03T11:33:32.5230463Z   OMP_NUM_THREADS: 1
+2026-12-03T11:33:32.5230672Z   OPENBLAS_NUM_THREADS: 1
+2026-12-03T11:33:32.5230943Z   pythonLocation: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:32.5231296Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib/pkgconfig
+2026-12-03T11:33:32.5231674Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:32.5232072Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:32.5232389Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.11.18/x64
+2026-12-03T11:33:32.5232711Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.11.18/x64/lib
+2026-12-03T11:33:32.5232991Z ##[endgroup]
+2026-12-03T11:33:32.6313087Z With the provided path, there will be 4 files uploaded
+2026-12-03T11:33:32.6313627Z Artifact name is valid!
+2026-12-03T11:33:32.6313949Z Root directory input is valid!
+2026-12-03T11:33:33.2060291Z Uploading artifact: res11-source-ubuntu-24.04-b7cd1001057c835baf27c655c25ee1424df7e771.zip
+2026-12-03T11:33:33.2084281Z Beginning upload of artifact content to blob storage
+2026-12-03T11:33:33.5833779Z Uploaded bytes 8699
+2026-12-03T11:33:33.6702152Z Finished uploading artifact content to blob storage!
+2026-12-03T11:33:33.6702998Z SHA256 digest of uploaded artifact is 2e7003a8389e0e92733f408b1565a5977eacfa740e1e079fa0f5c904109bdbc2
+2026-12-03T11:33:33.6703545Z Finalizing artifact upload
+2026-12-03T11:33:34.2125458Z Artifact res11-source-ubuntu-24.04-b7cd1001057c835baf27c655c25ee1424df7e771 successfully finalized. Artifact ID 15711874564
+2026-12-03T11:33:34.2126571Z Artifact res11-source-ubuntu-24.04-b7cd1001057c835baf27c655c25ee1424df7e771 has been successfully uploaded! Final size is 8699 bytes. Artifact ID is 15711874564
+2026-12-03T11:33:34.2127668Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47086088719/artifacts/15711874564
+2026-12-03T11:33:34.2247005Z Post job cleanup.
+2026-12-03T11:33:34.3144842Z Post job cleanup.
+2026-12-03T11:33:34.3809999Z [command]/usr/bin/git version
+2026-12-03T11:33:34.3834342Z git version 2.56.1
+2026-12-03T11:33:34.3857348Z Temporarily overriding HOME='/home/runner/work/_temp/b59a8c40-de77-4425-b989-52eab18113a2' before making global git config changes
+2026-12-03T11:33:34.3858238Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T11:33:34.3861027Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-03T11:33:34.3884249Z Removing SSH command configuration
+2026-12-03T11:33:34.3889409Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T11:33:34.3912618Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-03T11:33:34.4087570Z Removing HTTP extra header
+2026-12-03T11:33:34.4091107Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T11:33:34.4121912Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-03T11:33:34.4338570Z Removing includeIf entries pointing to credentials config files
+2026-12-03T11:33:34.4357288Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T11:33:34.4391533Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-03T11:33:34.4833381Z Cleaning up orphan processes

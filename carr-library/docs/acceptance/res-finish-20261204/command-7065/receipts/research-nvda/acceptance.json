@@ -1,0 +1,529 @@
+{
+  "schema": 1,
+  "status": "PASS",
+  "source_sha": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+  "scope": "INSTALLED_RESEARCH_NVDA_GENERATED_TEXT",
+  "cases": {
+    "en": {
+      "status": "PASS",
+      "app_pid": 7804,
+      "nvda_pid": 1484,
+      "observations": [
+        {
+          "name": "dialog and search input",
+          "required_text": [
+            "Research Search Center",
+            "Search query (Enter starts search)"
+          ],
+          "sequences": [
+            14,
+            17
+          ],
+          "actual_text": [
+            "Research Search Center dialog Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.",
+            "Search query (Enter starts search) edit blank"
+          ]
+        },
+        {
+          "name": "selected source library",
+          "required_text": [
+            "NVDA synthetic library"
+          ],
+          "sequences": [
+            18,
+            21,
+            23,
+            25
+          ],
+          "actual_text": [
+            "Libraries to search (Space selects) list",
+            "NVDA synthetic library check box not selected checked",
+            "NVDA synthetic library check box not selected checked",
+            "NVDA synthetic library check box checked"
+          ]
+        },
+        {
+          "name": "unchecked source state",
+          "required_text": [
+            "not checked"
+          ],
+          "sequences": [
+            27
+          ],
+          "actual_text": [
+            "not checked"
+          ]
+        },
+        {
+          "name": "checked source state",
+          "required_text": [
+            "checked"
+          ],
+          "sequences": [
+            29
+          ],
+          "actual_text": [
+            "checked"
+          ]
+        },
+        {
+          "name": "source result identity",
+          "required_text": [
+            "NVDA source title",
+            "NVDA synthetic author"
+          ],
+          "sequences": [
+            35,
+            37,
+            40
+          ],
+          "actual_text": [
+            "Search Center status edit read only multi line 1 results. NVDA synthetic library: 1. Up to 50 results per library. Results are grouped by selected library, not ranked across libraries. This request inspected 1 segments in 1 of 1 ",
+            "Search results with library and verification status list",
+            "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Unknown edition | Segment 1 (unpaginated) | Verified source"
+          ]
+        },
+        {
+          "name": "read-only details name",
+          "required_text": [
+            "Selected source details, excerpt and verification status"
+          ],
+          "sequences": [
+            42
+          ],
+          "actual_text": [
+            "Selected source details, excerpt and verification status edit read only multi line Library: NVDA synthetic library\r\n"
+          ]
+        },
+        {
+          "name": "exact quotation in native details",
+          "required_text": [
+            "Railway libraries support academic research."
+          ],
+          "sequences": [
+            44,
+            46,
+            48,
+            50,
+            52,
+            54,
+            56,
+            58
+          ],
+          "actual_text": [
+            "literal source match",
+            "n:\r\nliteral source match selected",
+            "\r\nRetrieval informatio selected",
+            "NVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\r\n selected",
+            "Citation:\r\n selected",
+            "\r\n selected",
+            "Railway libraries support academic research.\r\n selected",
+            "Railway libraries support academic research.\r\n\r\nCitation:\r\nNVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\r\n\r\nRetrieval information:\r\nliteral source match selected"
+          ]
+        },
+        {
+          "name": "original context window",
+          "required_text": [
+            "Verified original source context"
+          ],
+          "sequences": [
+            64,
+            67
+          ],
+          "actual_text": [
+            "Verified original source context dialog",
+            "edit read only multi line Library: NVDA synthetic library\r\n"
+          ]
+        },
+        {
+          "name": "original English and Ukrainian source text",
+          "required_text": [
+            "Railway libraries support academic research.",
+            "Український оригінал"
+          ],
+          "sequences": [
+            68,
+            70,
+            72
+          ],
+          "actual_text": [
+            "Railway libraries support academic research. Український оригінал залишається незмінним.",
+            "\r\nRailway libraries support academic research. Український оригінал залишається незмінним. selected",
+            "\r\nRailway libraries support academic research. Український оригінал залишається незмінним. selected"
+          ]
+        },
+        {
+          "name": "result after context dismissal",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            75,
+            77,
+            79
+          ],
+          "actual_text": [
+            "Research Search Center dialog Check the libraries to search. Space checks or unchecks a focused library. Results retain their source library; quotations can be saved only to its topics.",
+            "Search results with library and verification status list",
+            "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Unknown edition | Segment 1 (unpaginated) | Verified source"
+          ]
+        },
+        {
+          "name": "result after copying source",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            89,
+            92
+          ],
+          "actual_text": [
+            "Search results with library and verification status list",
+            "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Unknown edition | Segment 1 (unpaginated) | Verified source"
+          ]
+        },
+        {
+          "name": "original unsaved research note",
+          "required_text": [
+            "Unsaved NVDA research note remains separate."
+          ],
+          "sequences": [
+            93,
+            95,
+            97
+          ],
+          "actual_text": [
+            "Resonance",
+            "tab control",
+            "edit multi line Unsaved NVDA research note remains separate."
+          ]
+        }
+      ],
+      "origins": {
+        "carr_library.application": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\application.py",
+          "sha256": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7"
+        },
+        "carr_library.ui.desktop_app": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+          "sha256": "3ccfde6eb9e693e41cd3de639e3bf39246fa7a6fb3aef850f70e2358f0f20b02"
+        },
+        "carr_library.ui.federated_search": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\federated_search.py",
+          "sha256": "d753742ffbbc0a90acf5b75aa71e625b814de13fbd5bd7983e24a7fdaa4d3c64"
+        }
+      },
+      "result_sha256": "099661db0b019b11c70a93132bcd1a3e8e0cd3e968f87e67421721e523628fe6",
+      "events_sha256": "09b70d4fc067fa02871eb92bd250dc2414551db8ab62abfeb71da864462bebad",
+      "owned_family": {
+        "schema": 1,
+        "status": "PASS",
+        "source_sha": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+        "language": "en",
+        "pid": 7972,
+        "returncode": 0,
+        "process_type": "JobProcess",
+        "timeout_seconds": 300,
+        "family_settled": true,
+        "verified_family_pids": [
+          1484,
+          1804,
+          4484,
+          7004,
+          7428,
+          7804,
+          7972
+        ],
+        "membership_method": "retained_handle_IsProcessInJob",
+        "log_limit_bytes": 8388608,
+        "log_bytes": 862,
+        "log_sha256": "eb8cb0c57f52564e6ec27db5b13048f35041ac6e8ef7b026ffefe7d4544a8431",
+        "errors": []
+      },
+      "ownership_sha256": "fb730d7707685057d041ff472dd41b097e7b585dedc904a8b3eb9a6cf7996edc"
+    },
+    "uk": {
+      "status": "PASS",
+      "app_pid": 6916,
+      "nvda_pid": 1724,
+      "observations": [
+        {
+          "name": "dialog and search input",
+          "required_text": [
+            "Центр наукового пошуку",
+            "Пошуковий запит (Enter запускає пошук)"
+          ],
+          "sequences": [
+            14,
+            17
+          ],
+          "actual_text": [
+            "Центр наукового пошуку dialog Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати\nможна зберігати лише в її темах.",
+            "Пошуковий запит (Enter запускає пошук) edit blank"
+          ]
+        },
+        {
+          "name": "selected source library",
+          "required_text": [
+            "NVDA synthetic library"
+          ],
+          "sequences": [
+            18,
+            21,
+            23,
+            25
+          ],
+          "actual_text": [
+            "Бібліотеки для пошуку (пробіл позначає) list",
+            "NVDA synthetic library check box not selected checked",
+            "NVDA synthetic library check box not selected checked",
+            "NVDA synthetic library check box checked"
+          ]
+        },
+        {
+          "name": "unchecked source state",
+          "required_text": [
+            "not checked"
+          ],
+          "sequences": [
+            27
+          ],
+          "actual_text": [
+            "not checked"
+          ]
+        },
+        {
+          "name": "checked source state",
+          "required_text": [
+            "checked"
+          ],
+          "sequences": [
+            29
+          ],
+          "actual_text": [
+            "checked"
+          ]
+        },
+        {
+          "name": "source result identity",
+          "required_text": [
+            "NVDA source title",
+            "NVDA synthetic author"
+          ],
+          "sequences": [
+            35,
+            37,
+            40
+          ],
+          "actual_text": [
+            "Стан центру пошуку edit read only multi line Результатів: 1. NVDA synthetic library: 1. До 50 результатів на бібліотеку. Результати згруповано за вибраними бібліотеками, а не ранжовано між ними. Цей запит ",
+            "Результати пошуку з бібліотекою та станом перевірки list",
+            "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Невідоме видання | Segment 1 (unpaginated) | Перевірене джерело"
+          ]
+        },
+        {
+          "name": "read-only details name",
+          "required_text": [
+            "Відомості про джерело, уривок і стан перевірки"
+          ],
+          "sequences": [
+            42
+          ],
+          "actual_text": [
+            "Відомості про джерело, уривок і стан перевірки edit read only multi line Бібліотека: NVDA synthetic library\r\n"
+          ]
+        },
+        {
+          "name": "exact quotation in native details",
+          "required_text": [
+            "Railway libraries support academic research."
+          ],
+          "sequences": [
+            44,
+            46,
+            48,
+            50,
+            52,
+            54,
+            56,
+            58
+          ],
+          "actual_text": [
+            "literal source match",
+            "ук:\r\nliteral source match selected",
+            "\r\nВідомості про пош selected",
+            "NVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\r\n selected",
+            "Бібліографічне посилання:\r\n selected",
+            "\r\n selected",
+            "Railway libraries support academic research.\r\n selected",
+            "Railway libraries support academic research.\r\n\r\nБібліографічне посилання:\r\nNVDA synthetic author, NVDA source title, Segment 1 (unpaginated)\r\n\r\nВідомості про пошук:\r\nliteral source match selected"
+          ]
+        },
+        {
+          "name": "original context window",
+          "required_text": [
+            "Перевірений контекст оригінального джерела"
+          ],
+          "sequences": [
+            64,
+            67
+          ],
+          "actual_text": [
+            "Перевірений контекст оригінального джерела dialog",
+            "edit read only multi line Бібліотека: NVDA synthetic library\r\n"
+          ]
+        },
+        {
+          "name": "original English and Ukrainian source text",
+          "required_text": [
+            "Railway libraries support academic research.",
+            "Український оригінал"
+          ],
+          "sequences": [
+            68,
+            70,
+            72
+          ],
+          "actual_text": [
+            "Railway libraries support academic research. Український оригінал залишається незмінним.",
+            "\r\nRailway libraries support academic research. Український оригінал залишається незмінним. selected",
+            "\r\nRailway libraries support academic research. Український оригінал залишається незмінним. selected"
+          ]
+        },
+        {
+          "name": "result after context dismissal",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            75,
+            77,
+            79
+          ],
+          "actual_text": [
+            "Центр наукового пошуку dialog Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати\nможна зберігати лише в її темах.",
+            "Результати пошуку з бібліотекою та станом перевірки list",
+            "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Невідоме видання | Segment 1 (unpaginated) | Перевірене джерело"
+          ]
+        },
+        {
+          "name": "result after copying source",
+          "required_text": [
+            "NVDA source title"
+          ],
+          "sequences": [
+            89,
+            92
+          ],
+          "actual_text": [
+            "Результати пошуку з бібліотекою та станом перевірки list",
+            "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Невідоме видання | Segment 1 (unpaginated) | Перевірене джерело"
+          ]
+        },
+        {
+          "name": "original unsaved research note",
+          "required_text": [
+            "Unsaved NVDA research note remains separate."
+          ],
+          "sequences": [
+            93,
+            95,
+            97
+          ],
+          "actual_text": [
+            "Резонанс",
+            "tab control",
+            "edit multi line Unsaved NVDA research note remains separate."
+          ]
+        }
+      ],
+      "origins": {
+        "carr_library.application": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\application.py",
+          "sha256": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7"
+        },
+        "carr_library.ui.desktop_app": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+          "sha256": "3ccfde6eb9e693e41cd3de639e3bf39246fa7a6fb3aef850f70e2358f0f20b02"
+        },
+        "carr_library.ui.federated_search": {
+          "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\federated_search.py",
+          "sha256": "d753742ffbbc0a90acf5b75aa71e625b814de13fbd5bd7983e24a7fdaa4d3c64"
+        }
+      },
+      "result_sha256": "7103e1186e723d5802368522fa6a70281f66ed98623fde98ab577f22404e0d33",
+      "events_sha256": "25c20b592911dc492410f4d6c833f0c9881fcf6a6dd38b2d80b55902e95742ca",
+      "owned_family": {
+        "schema": 1,
+        "status": "PASS",
+        "source_sha": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+        "language": "uk",
+        "pid": 2956,
+        "returncode": 0,
+        "process_type": "JobProcess",
+        "timeout_seconds": 300,
+        "family_settled": true,
+        "verified_family_pids": [
+          1724,
+          2532,
+          2956,
+          4800,
+          6852,
+          6916,
+          7472
+        ],
+        "membership_method": "retained_handle_IsProcessInJob",
+        "log_limit_bytes": 8388608,
+        "log_bytes": 862,
+        "log_sha256": "fcd8b006211e1ac3bc855f8787f2220140542ce641d9c1101bd4e7cf1ff48d63",
+        "errors": []
+      },
+      "ownership_sha256": "7c754c8a118c900bd568487af905843f6efa048f87575d42baffc8a80cb16654"
+    }
+  },
+  "inputs": {
+    "tests/nvda/native_nvda_research_smoke.py": {
+      "git_blob": "ce5409803119b3921127928ec4b802de3e8fc1a2",
+      "sha256": "b211fc92c93b62be3abfe394d94cb50c62aff2e91045ce076ad7c99fedd03d47"
+    },
+    "tests/nvda/nvda_capture_plugin.py": {
+      "git_blob": "81461ceb09294396ce7ccbc39954719a38c2ab31",
+      "sha256": "73ac96c113e9757a55cb7f0f0e17d121db2c7cac6ed0c2630d718b4f00a79664"
+    },
+    "tests/nvda/run_owned_research_probe.py": {
+      "git_blob": "78547f7cc87a81841bd7c6df3d353b47073636a0",
+      "sha256": "c84e62a2cb23f949072b128cfdf939a4657b7ededd32eb2947cc1af9baa852ff"
+    },
+    "src/carr_library/application.py": {
+      "git_blob": "7f601b8114b187ed6efba7822c2a66eeae627070",
+      "sha256": "18510856d57d1a50b7de07ac292885271a840a5304f7480377d2c4630524bac7"
+    },
+    "src/carr_library/ui/desktop_app.py": {
+      "git_blob": "2eab0df1f1af5e43e761c3e71ad8c74ea318deee",
+      "sha256": "3ccfde6eb9e693e41cd3de639e3bf39246fa7a6fb3aef850f70e2358f0f20b02"
+    },
+    "src/carr_library/ui/federated_search.py": {
+      "git_blob": "e4b50db2686ad5e7130e9f22dc73460d2d5efa24",
+      "sha256": "d753742ffbbc0a90acf5b75aa71e625b814de13fbd5bd7983e24a7fdaa4d3c64"
+    }
+  },
+  "nvda_runtime": {
+    "source_sha": "7065e4ac474e0ba95703395b7d198b9d3f6fa30d",
+    "version": "2026.3.2",
+    "source_url": "https://github.com/nvaccess/nvda/releases/download/release-2026.3.2/nvda_2026.3.2.exe",
+    "upstream_source": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+    "bytes": 70215952,
+    "authenticode": "Valid",
+    "signer": "CN=NV Access Limited, O=NV Access Limited, L=Camp Mountain, S=Queensland, C=AU",
+    "portable_path": "D:\\a\\_temp\\owner-research-nvda\\portable",
+    "observation": "NVDA generated text; audio synthesis excluded",
+    "transferred_runtime": false
+  },
+  "audio_synthesis": "NOT_RUN",
+  "manual_listening": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "braille": "NOT_RUN",
+  "official_spy_matrix": "SEPARATE_REQUIRED_GATE"
+}

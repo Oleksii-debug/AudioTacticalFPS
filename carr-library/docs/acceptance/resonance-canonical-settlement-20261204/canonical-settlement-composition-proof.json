@@ -1,0 +1,64 @@
+{
+  "base": "77cdaa0fdc2ddb73f96f42a0d2a77c32454a1778",
+  "base_tree": "4918d85c259a0a429787c0b1186d1e38809b2722",
+  "production_donor": "0de2873f7fb594bd6821652241f2223f04434142",
+  "production_preimage_donor": "3ac6c43480c36b0e09c14b7eb2a7e0093f52d09a",
+  "new_installed_guard_donor": "5304c1e6f715e7baa8d8c404422ac7718f8ec4b5",
+  "composed_guard_blob": "269ec41b58a8688b9ab743924ff755583be7e562",
+  "old_embedded_child_AST_preserved": true,
+  "owner_additions": [
+    {
+      "step_log": "source-contracts.txt",
+      "before_selectors": 58,
+      "after_selectors": 70,
+      "added": [
+        "tests/ingest/test_res12_catalog_acknowledgement.py",
+        "tests/ingest/test_res12_catalog_postcheck.py",
+        "tests/ingest/test_res12_catalog_publication_recovery.py",
+        "tests/ingest/test_res12_terminal_receipt.py",
+        "tests/storage/test_res12_storage_transaction_owners.py",
+        "tests/ingest/test_res12_ingest_journal_owners.py",
+        "tests/storage/test_res12_revision_savepoint_owners.py",
+        "tests/ingest/test_res12_sqlite_commit_death.py",
+        "tests/ingest/test_res12_catalog_publisher_receipt.py",
+        "tests/ingest/test_res12_catalog_commit_ack.py",
+        "tests/packaging/test_ci_check.py",
+        "tests/packaging/test_ci_check_spawn_origins.py"
+      ]
+    },
+    {
+      "step_log": "installed-contracts.txt",
+      "before_selectors": 81,
+      "after_selectors": 91,
+      "added": [
+        "tests/ingest/test_res12_catalog_acknowledgement.py",
+        "tests/ingest/test_res12_catalog_postcheck.py",
+        "tests/ingest/test_res12_catalog_publication_recovery.py",
+        "tests/ingest/test_res12_terminal_receipt.py",
+        "tests/storage/test_res12_storage_transaction_owners.py",
+        "tests/ingest/test_res12_ingest_journal_owners.py",
+        "tests/storage/test_res12_revision_savepoint_owners.py",
+        "tests/ingest/test_res12_sqlite_commit_death.py",
+        "tests/ingest/test_res12_catalog_publisher_receipt.py",
+        "tests/ingest/test_res12_catalog_commit_ack.py"
+      ]
+    }
+  ],
+  "source_gate_old16_preserved_new20": true,
+  "source_gate_new_paths": [
+    "carr-library/src/carr_library/application.py",
+    "carr-library/src/carr_library/ingest/publication_settlement.py",
+    "carr-library/scripts/ci_check.py",
+    "carr-library/tests/packaging/test_ci_check.py",
+    "carr-library/tests/packaging/test_ci_check_spawn_origins.py"
+  ],
+  "declared_python_files_measured": 479,
+  "bulk_expected_cases": {
+    "A": 6521,
+    "B": 117
+  },
+  "bulk_total": 6638,
+  "bulk_selector_change": false,
+  "historical_diagnostic_controller_left_unchanged": true,
+  "scope": "New receiver source composition; source/installed execution not yet run."
+}

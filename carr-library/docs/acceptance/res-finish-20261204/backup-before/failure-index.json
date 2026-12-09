@@ -1,0 +1,105 @@
+{
+  "schema": 1,
+  "kind": "derived-preserved-baseline-failure-index",
+  "status": "FAIL",
+  "source_commit": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "source_tree": "95f9d2495bf7be839a805df9704dc2be660519aa",
+  "run": {
+    "id": 47421489654,
+    "attempt": 2,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47421489654",
+    "status": "completed",
+    "conclusion": "failure",
+    "job_id": 145360420734,
+    "job_started_at_utc": "2026-12-04T21:05:51Z",
+    "job_completed_at_utc": "2026-12-04T21:17:28Z",
+    "failed_step": {
+      "name": "Exercise installed native incremental backup and independent restoration",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 10,
+      "started_at": "2026-12-04T21:17:22Z",
+      "completed_at": "2026-12-04T21:17:23Z"
+    }
+  },
+  "original_artifact": {
+    "id": 15891370668,
+    "name": "carr-sync-01691ea24ea919b76aff8083a7fa489ac06ec506-2",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47421489654/artifacts/15891370668",
+    "file": "backup-before-01691ea.zip",
+    "bytes": 27472,
+    "sha256": "e60aef75031e429e19fb5df0ef08e85cff62d8ace5cbfcb11a1d52899ad45120",
+    "member_count": 7,
+    "all_members_rehashed": true
+  },
+  "original_failing_receipt": {
+    "file": "native-incremental.txt",
+    "archive_member": "native-incremental.txt",
+    "bytes": 1290,
+    "sha256": "b4f704b13dd0a59c990d32d139935888ae803d41c856d3be4e304da5d89dc6b7",
+    "copied_without_modification": true,
+    "status": "FAIL",
+    "mode": "installed-wheel",
+    "completed_checks": 0,
+    "error": {
+      "type": "wxAssertionError",
+      "message": "C++ assertion \"IsModal()\" failed at ..\\..\\src\\msw\\dialog.cpp(196) in wxDialog::EndModal(): EndModal() called for non modal dialog"
+    },
+    "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+    "platform": "Windows-10-10.0.20348-SP0",
+    "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+    "origins": {
+      "carr_library.incremental_backup": "c6a2ab58cae52ad7deea327eb71e78f6c76c60f37b7355f8de3a180ea4f72aea",
+      "carr_library.incremental_backup_cli": "b745604d5ff22d295e6f211f83975afa0cbff87a0a24c5bebd1773ee60da4ad3",
+      "carr_library.sync.vault": "0e391714ad1d8e88c93b8a3081e5186c36c3da8da03ffc4210c2189e5e772861",
+      "carr_library.file_publication": "c414653445289d5810f248c7de7c9ba2cd2f3c11a30b5a0a06001ace3fac23d3",
+      "carr_library.ui.incremental_backup_dialog": "25483620249b4f2c8a786d08b960c5804388d161c38f4fba60608203ccff1b4f"
+    }
+  },
+  "preceding_successful_steps": [
+    {
+      "number": 1,
+      "name": "Set up job"
+    },
+    {
+      "number": 2,
+      "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+    },
+    {
+      "number": 3,
+      "name": "Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
+    },
+    {
+      "number": 4,
+      "name": "Install pinned desktop, encryption and test dependencies"
+    },
+    {
+      "number": 5,
+      "name": "Verify source crypto, history and native-controller boundaries"
+    },
+    {
+      "number": 6,
+      "name": "Require incremental and publication boundaries without skips"
+    },
+    {
+      "number": 7,
+      "name": "Require exact isolated installed recovery and composed menus"
+    },
+    {
+      "number": 8,
+      "name": "Verify installed snapshot transfer"
+    },
+    {
+      "number": 9,
+      "name": "Exercise actual native encrypted publication and restoration"
+    }
+  ],
+  "limits": [
+    "The original receipt has no traceback or phase marker. This packet preserves the observed wx assertion without claiming a proven runtime-versus-probe root cause.",
+    "Empty checks means no acceptance checks were recorded by this probe; it does not prove that no setup or native actions executed.",
+    "No later candidate result rewrites this baseline FAIL. Successor run 47429102492 has separate source/evidence and is not qualified by this packet.",
+    "Manual NVDA, physical keyboard/media and power loss remain NOT_RUN as recorded in the original receipt."
+  ],
+  "related_issue": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/2149",
+  "provenance": "Raw ZIP and copied failing receipt retain original bytes. github/ holds exact API response captures; this index and README are derived. entry-manifest.json inventories all original members and packet files."
+}

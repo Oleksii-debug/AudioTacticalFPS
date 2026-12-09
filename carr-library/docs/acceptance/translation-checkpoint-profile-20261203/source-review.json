@@ -1,0 +1,57 @@
+{
+  "schema": "resonance.translation-checkpoint-performance-diagnostic-plan/1",
+  "product_commit": "8d4c3306f4c7ad88ae25a8a1287d65b260753cf5",
+  "source_execution_unchanged": true,
+  "original_failure": {
+    "run": 47103115880,
+    "job": 144241725054,
+    "log_blob": "46aafefb32ceb151095baa2c17287663ba5269a2",
+    "bytes": 1711083,
+    "sha256": "ef0a7ec9666e6bce25ca5b22b036311c93c502fc70d9ba8af80f70cfb7e72ed2",
+    "scope": "Windows full-source group FAIL: first synthetic Qwen checkpoint fixture reached the120-second diagnostic stack dump and process reported access violation; no complete module JUnit.",
+    "groups_before_failure": {
+      "common": {
+        "modules": 152,
+        "passed": 5511
+      },
+      "platform": {
+        "modules": 2,
+        "passed": 133
+      },
+      "media": {
+        "modules": 5,
+        "passed": 209
+      },
+      "loopback_completed_modules": {
+        "modules": 2,
+        "passed": 59
+      }
+    }
+  },
+  "comparison": {
+    "run": 47086960964,
+    "job": 144185506011,
+    "original_log_sha256": "f4797321afbd55f21633e3aeeca83a942dc9a3b638b64f9a0940651303a8dd27",
+    "whole_qwen_module_passed": 38,
+    "whole_qwen_module_seconds": 118.81,
+    "same_first_fixture_seconds": 108.06,
+    "python": "3.11.18"
+  },
+  "diagnostic": {
+    "helper_blob": "73937a4ddba96614240a342f6f81aeacf01a030f",
+    "workflow_blob": "675a418a5eef3cf1b9cb1b1497c606745c1227d6",
+    "fixture": "tests/loopback/test_translation_qwen_adapter.py::test_real_gateway_checkpoint_reopen_and_structured_export_keep_all_source",
+    "unchanged_runtime_and_dependency_preparation_from": "485435c6144bda630e2853a71868e760102bfc93",
+    "process_timeout_seconds": 480,
+    "selected_cases": 1,
+    "profile": "cProfile builtins=False; onlypytest.main wrapped;120 cumulative rows printed",
+    "stack_dump": "Disabled only in this instrumented diagnostic; owned480second process and all application request limits retained",
+    "network": "Existing exactnumeric loopbackfixture policy unchanged",
+    "new_product_code": "NONE",
+    "model_inference": "NOT_RUN",
+    "installed_product": "NOT_RUN",
+    "acceptance_claim": "NONE"
+  },
+  "status": "READY_FOR_ONE_DIAGNOSTIC",
+  "cause": "UNESTABLISHED; profiling needed before any production correction."
+}

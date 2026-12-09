@@ -1,0 +1,38 @@
+{
+  "schema": "resonance.final-guide-route-correction/1",
+  "status": "DONE_BOUNDED_GUIDE_RECONCILIATION",
+  "parent": "71115eb49b74d0c1cf7707fc938197f589ae7149",
+  "code_qualification_source": "72a594edb5bff5bb1338191401733d182d0c78ba",
+  "publisher": "a6b1dbe00e48d887924c8780531898431fb40138",
+  "transcription_dialog": "39d0b4ef5b3139523373a289536638131f45fafc",
+  "transcription_setup_ui": "5a2b657aa8452807d8ccb04135c8c04b31b05ffe",
+  "changes": [
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "sha": "a01fcef1518d220f8cee803c993e9ebb28921aee",
+      "bytes": 20143,
+      "sha256": "1ea99fadc6277aea9c36e2e64a65828aaa96c9094a8eb810f26df84673cd1bcb"
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "sha": "cb19ce2fcf831ddb8a2d0fbb66e755e68ce6aa50",
+      "bytes": 38014,
+      "sha256": "a6beb71dc05517acfd2392929844ac558bd255a1848319a12cb11206883b7186"
+    },
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "sha": "9a310dba2cb038f28abf87eb53750c2a9ecb595f",
+      "bytes": 34914,
+      "sha256": "2db5e66644cbae243b39ec89d04e337b35eb3f33d17b193e435b672f72b36d5e"
+    }
+  ],
+  "scope": [
+    "Two-ZIP Setup.cmd route unchanged.",
+    "Complete-archive instructions now follow that package's actual START_HERE_UK rather than infer SetupOnThisPC solely from one ZIP.",
+    "Full installed guide remains START_V3_UK.txt, short guide START_UK.txt.",
+    "Distinguish in-session pause/resume from reopening a saved transcription job and choosing its manifest.",
+    "Explain optional supplied V4.3 preparation; the prepared ASR ZIP requires no duplicate preparation."
+  ],
+  "runtime_bootstrap_packaging_test_changes": 0,
+  "verification": "Exact source/guide readback and bounded independent OCR-agent finding plus root source comparison. No extra models, test reruns, or behavior changes."
+}

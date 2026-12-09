@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "source_commit": "90aa27a1d34a980db4d8b989a2ffe6ab52c281c3",
+  "run_id": 47108053089,
+  "job_id": 144259017051,
+  "qualification": "FAIL_PRESERVED",
+  "method": "Root independently read the exact original Git blobs, computed UTF-8 SHA256/byte counts and matched producer diagnostics in the original job log.",
+  "files": [
+    {
+      "name": "log",
+      "git_blob": "edd09279f9669ffb897d3e8eb5657200c0b02c3e",
+      "bytes": 446538,
+      "sha256": "8b214aad9e51bf1f0ed0fe1a213b5efda6639862b20bf4aaae6f36cd699161f4",
+      "producer_identity_match": true
+    },
+    {
+      "name": "en-result",
+      "git_blob": "1d7c34deb490f1adc4e513a603ffaa04d1b2085f",
+      "bytes": 16465,
+      "sha256": "9dbb0974e64bb233927bd2038e44ddb3fc063cd417c466233355230c1b43e30b",
+      "producer_identity_match": true
+    },
+    {
+      "name": "en-events",
+      "git_blob": "0a3004ccccea1f3e1e71ed8ae52b9b451cd47282",
+      "bytes": 37945,
+      "sha256": "381ce02fa2111dcb1ced53bcb35560e9d9b6184864e6c943ceece9aa5c1b1e6c",
+      "producer_identity_match": true
+    },
+    {
+      "name": "uk-result",
+      "git_blob": "aed835dfcdf13f163a0f77991af80267df3b458d",
+      "bytes": 36076,
+      "sha256": "8a3ddd1037f325ef1988d28b591f5d819b5a876ba670127fd2e491e7536fbf7d",
+      "producer_identity_match": true
+    },
+    {
+      "name": "uk-events",
+      "git_blob": "213d77b9d38d855d4fc22713b5ad6e10dc5229ca",
+      "bytes": 21219,
+      "sha256": "107b6fd3c8155cac0150f89353371d2b3f53240b4bd803ca077797d7e4ec2306",
+      "producer_identity_match": true
+    }
+  ],
+  "native_scope": {
+    "en": {
+      "checks": 37,
+      "speech_assertions": 10,
+      "selection_crlf_characters": [
+        172,
+        90
+      ],
+      "status": "FAIL: exact clipboard equality compared unrelated legacy literal span; actual copied text was not printed."
+    },
+    "uk": {
+      "checks": 21,
+      "speech_assertions": 6,
+      "status": "FAIL:64 attempted extensions without target selection; native NVDA logs show unintended Ctrl modifier."
+    }
+  },
+  "causal_limit": "Wrong clipboard expectation is source-proven. NVDA reinjection/key-up interleaving is supported by pinned source and actual Ctrl-contaminated gestures, but the specific ignoreInjection branch was not instrumented.",
+  "nvda_log_limit": "Only logged excerpts of nvda.log were available; full nvda.log byte verification is not claimed.",
+  "consumer_zip": "NOT_CREATED"
+}

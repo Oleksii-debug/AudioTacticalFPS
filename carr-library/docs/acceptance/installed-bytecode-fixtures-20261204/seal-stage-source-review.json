@@ -1,0 +1,95 @@
+{
+  "schema": 1,
+  "kind": "installed-seal-diagnostic-stage-guards",
+  "status": "SOURCE_READY_ACTUAL_EXECUTION_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": ".github/workflows/carr-windows.yml",
+  "base_source": "9bb2f02a974b165ce907636ef8ae188201046875",
+  "base_tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+  "before": {
+    "git_blob": "8a603e29820dd844a7c91d3345f95b4696c25ddd",
+    "bytes": 154638,
+    "sha256": "d95cce777d73f9c9e190cf35aace9cb4fc243c3b20f48c7cd5049ef24837b8a5"
+  },
+  "after": {
+    "git_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "bytes": 156262,
+    "sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6"
+  },
+  "patch": {
+    "git_blob": "051736153fbe04b3b161be4a2fc88c564c31de2d",
+    "bytes": 3348,
+    "sha256": "a1a0995082337483f6cf75b2d2d0336f3f0e022b217b9152c948957639a5384e",
+    "hunks": 2,
+    "added_lines": 6,
+    "removed_lines": 0,
+    "forward": "BYTE_EXACT",
+    "inverse": "BYTE_EXACT"
+  },
+  "reason": {
+    "actual_failed_run": 47285069956,
+    "job": 144879659777,
+    "original_log": "c3449c1c666613f10c8b68d226d0cdfff56e5607",
+    "first_failed_verifier": "pre-installed-bulk seal after test dependency installation, five fixtures, loopback/setup and sync",
+    "prior_post_native_seal": "PASS 07:53:26.1905764Z",
+    "reported_file": "runtime/Lib/__pycache__/copyreg.cpython-311.pyc",
+    "exact_writer": "NOT_ESTABLISHED_BY_ORIGINAL_LOG",
+    "concrete_source_findings": "A selected synthetic setup descendant and two later selected diarization fixture processes did not select -B. Their separate narrow corrections preserve assertions and process topology."
+  },
+  "new_guards": [
+    {
+      "after": "test dependency installation",
+      "output": "ci-results/full-bundle-after-test-dependencies-seal.txt",
+      "insertion": "          & (Join-Path $bundle 'runtime/python.exe') -I -B -c \"import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after test dependency installation')\" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-test-dependencies-seal.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+    },
+    {
+      "after": "five unmasked embedded fixtures",
+      "output": "ci-results/full-bundle-after-embedded-fixtures-seal.txt",
+      "insertion": "          & (Join-Path $bundle 'runtime/python.exe') -I -B -c \"import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after five unmasked embedded fixtures')\" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-embedded-fixtures-seal.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+    },
+    {
+      "after": "installed loopback and setup contracts",
+      "output": "ci-results/full-bundle-after-local-translation-seal.txt",
+      "insertion": "          & (Join-Path $bundle 'runtime/python.exe') -I -B -c \"import importlib.util,pathlib,sys; root=pathlib.Path(sys.argv[1]); spec=importlib.util.spec_from_file_location('bundle_verifier',root/'install_windows.py'); module=importlib.util.module_from_spec(spec); spec.loader.exec_module(module); module.verify(root); print('PASS: sealed bundle unchanged after installed loopback and setup contracts')\" $bundle 2>&1 | Tee-Object 'ci-results/full-bundle-after-local-translation-seal.txt'\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n"
+    }
+  ],
+  "preserved": {
+    "every_original_byte_recovered_by_removing_exact_insertions": true,
+    "original_final_and_intermediate_checksum_verifiers_unchanged": true,
+    "no_manifest_reseal_or_exclusion": true,
+    "all_selectors_assertions_steps_names_order_and_budgets_unchanged": true,
+    "all62_timeout_lines_unchanged": true,
+    "all_permissions_and_triggers_unchanged": true,
+    "unmasked_embedded_default_locale_gate_unchanged": true,
+    "all40_previous_explicit_utf8_additions_retained": true,
+    "product_app_bootstrap_packaging_changes": 0
+  },
+  "additional_source_review": {
+    "five_embedded_fixture_modules": [
+      {
+        "path": "tests/audio/test_managed_projects.py",
+        "blob": "00e9049e79406f5c4a499eded22f07e86cfe0792",
+        "python_child": "Existing -B at line178"
+      },
+      {
+        "path": "tests/audio/test_media_conversion.py",
+        "blob": "90db88df8d46847862e84eed4c8b6ff57f852145",
+        "python_subprocess": "None in this file"
+      },
+      {
+        "path": "tests/citations/test_csl.py",
+        "blob": "eab5b324ba623021a7fb20cb47fc22a85164d490",
+        "python_subprocess": "None in this file"
+      }
+    ],
+    "pip": {
+      "actual_version": "26.3",
+      "source_url": "https://raw.githubusercontent.com/pypa/pip/26.3/src/pip/_internal/operations/install/wheel.py",
+      "reviewed_source_sha256": "a64913f416b2e08d562e72eb7096c2d6379962c4977170e8eac70d566a8dd8c7",
+      "finding": "Its wheel compilation iterates installed wheel .py paths under purelib/platlib; no explicit stdlib-directory compilation or compiler subprocess appears in that reviewed function. This source observation does not independently prove the actual runtime writer."
+    }
+  },
+  "scope": "Three additional read-only full-seal checks separate the observed mutation interval. They retain the original stop-on-error behavior and the original remaining mandatory gates.",
+  "execution": "NOT_RUN",
+  "refs_changed": false
+}

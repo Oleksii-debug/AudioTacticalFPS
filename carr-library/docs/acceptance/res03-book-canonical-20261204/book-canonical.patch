@@ -1,0 +1,843 @@
+diff --git a/.github/workflows/carr-windows.yml b/.github/workflows/carr-windows.yml
+index 88854f3..5e39b3f 100644
+--- a/.github/workflows/carr-windows.yml
++++ b/.github/workflows/carr-windows.yml
+@@ -375,7 +375,7 @@ jobs:
+       - name: Require actual capture, clip rendering and synchronized publication recovery
+         timeout-minutes: 25
+         run: |
+-          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/audio/test_publication.py tests/audio/test_clip_render.py tests/audio/test_master_effects.py tests/reader/test_media_overlay.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_batch.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object 'ci-results/actual-capture-publication.txt'
++          & $env:CARR_PYTHON scripts/ci_check.py --jobs 3 tests/audio/test_recording.py tests/storage/test_recording_backup.py tests/audio/test_publication.py tests/audio/test_clip_render.py tests/audio/test_master_effects.py tests/reader/test_media_overlay.py tests/audio/test_media_conversion.py tests/storage/test_media_conversion_backup.py tests/ui/test_media_conversion.py tests/audio/test_clip_input_ownership.py tests/audio/test_clip_consolidation.py tests/audio/test_playback_processing.py tests/audio/test_playback_configuration.py tests/ui/test_playback_controls.py tests/reader/test_live_playback_controls.py tests/reader/test_recorded_playback_controls.py tests/ui/test_reader_playback_controls.py tests/audio/test_recording_controls.py tests/audio/test_recording_monitor.py tests/audio/test_playback_devices.py tests/audio/test_book_batch.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_measured_book_audio.py tests/audio/test_publication_cleanup.py tests/audio/test_book_duration_cli.py 2>&1 | Tee-Object 'ci-results/actual-capture-publication.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+       - name: Exercise installed native capture, clip and audiobook controls
+@@ -1679,7 +1679,7 @@ jobs:
+             tests/assistant/test_scheduling_handlers.py \
+             tests/storage/test_scoped_locator_capacity.py \
+             tests/packaging/test_library_corpus_benchmark.py \
+-            tests/audio/test_book_batch.py \
++            tests/audio/test_book_batch.py tests/audio/test_res03_book_error_receipts.py \
+             tests/ui/test_translation_advanced.py \
+             tests/assistant/test_local_llm.py \
+             tests/assistant/test_planning_handlers.py \
+diff --git a/.github/workflows/res03-source-audio.yml b/.github/workflows/res03-source-audio.yml
+index 92063ec..b74b7a7 100644
+--- a/.github/workflows/res03-source-audio.yml
++++ b/.github/workflows/res03-source-audio.yml
+@@ -25,6 +25,9 @@ on:
+       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
+       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
+       - 'carr-library/tests/audio/test_res03_render_stop.py'
++      - 'carr-library/tests/audio/test_res03_book_error_receipts.py'
++      - 'carr-library/tests/audio/test_book_cli.py'
++      - 'carr-library/tests/ui/test_book_batch_dialog.py'
+       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
+       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
+@@ -55,6 +58,9 @@ on:
+       - 'carr-library/tests/audio/test_res03_narration_scene_boundaries.py'
+       - 'carr-library/tests/audio/test_res03_speech_boundaries.py'
+       - 'carr-library/tests/audio/test_res03_render_stop.py'
++      - 'carr-library/tests/audio/test_res03_book_error_receipts.py'
++      - 'carr-library/tests/audio/test_book_cli.py'
++      - 'carr-library/tests/ui/test_book_batch_dialog.py'
+       - 'carr-library/tests/audio/test_res03_publication_verify_boundary.py'
+       - 'carr-library/tests/audio/test_res03_chapter_metadata.py'
+       - 'carr-library/tests/audio/test_res03_marker_receipt.py'
+@@ -195,7 +201,13 @@ jobs:
+         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+         run: |
+           set -euo pipefail
+-          python -m pytest -q tests/audio/test_res03_render_stop.py --junitxml=res03-source-results/book-render-stop.xml 2>&1 | tee res03-source-results/book-render-stop.txt
++          python -m pytest -q tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py --junitxml=res03-source-results/book-render-stop.xml 2>&1 | tee res03-source-results/book-render-stop.txt
++          python - <<'PY'
++          import xml.etree.ElementTree as ET
++          suites = list(ET.parse('res03-source-results/book-render-stop.xml').getroot().iter('testsuite'))
++          assert sum(int(x.get('tests', '0')) for x in suites) >= 151, suites
++          assert all(int(x.get(key, '0')) == 0 for x in suites for key in ('skipped', 'failures', 'errors')), suites
++          PY
+       - name: Native chapter metadata and encoded table geometry
+         if: ${{ !cancelled() && steps.deps.outcome == 'success' }}
+         run: |
+diff --git a/carr-library/scripts/installed_bulk_qualification.py b/carr-library/scripts/installed_bulk_qualification.py
+index 3998691..23d47b5 100644
+--- a/carr-library/scripts/installed_bulk_qualification.py
++++ b/carr-library/scripts/installed_bulk_qualification.py
+@@ -1,6 +1,6 @@
+-"""Run the unchanged installed bulk in two owned, isolated pytest workers.
++"""Run the complete installed bulk in two owned, isolated pytest workers.
+ 
+-The five reviewed headless modules are moved to B in original selector order.
++The six reviewed headless modules run in B in original selector order.
+ Every other occurrence, including duplicates, stays in A. This script creates
+ no new execution budget: the calling step supplies its existing UTC deadline.
+ """
+@@ -24,8 +24,8 @@ import xml.etree.ElementTree as ET
+ ROOT = Path(__file__).resolve().parents[1]
+ CLEANUP_RESERVE_SECONDS = 60
+ EXPECTED_PYTHON_FILES = 474
+-EXPECTED_CASES = {'A': 6512, 'B': 98}
+-EXPECTED_TOTAL = 6610
++EXPECTED_CASES = {'A': 6516, 'B': 117}
++EXPECTED_TOTAL = 6633
+ MAX_TEXT_BYTES = 16 * 1024 * 1024
+ WORKER_B = (
+     'tests/audio/test_media_conversion.py',
+@@ -33,6 +33,7 @@ WORKER_B = (
+     'tests/audio/test_measured_book_audio.py',
+     'tests/audio/test_publication_cleanup.py',
+     'tests/audio/test_book_batch.py',
++    'tests/audio/test_res03_book_error_receipts.py',
+ )
+ ORIGINAL_OPTIONS = ['-o', 'addopts=', '-o', 'pythonpath=', '-o', 'xfail_strict=true', '--import-mode=importlib', '--junitxml=ci-results/full-bundle-workflows.xml']
+ BASE_SELECTORS = ['tests/e2e/test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source', 'tests/e2e/test_semantic_runtime.py', 'tests/e2e/test_import_worker.py', 'tests/e2e/test_import_batches_ocr.py', 'tests/e2e/test_notebook_research_workflow.py', 'tests/e2e/test_epub_import.py', 'tests/e2e/test_extended_document_workflows.py', 'tests/reader/test_ebook_reader.py', 'tests/e2e/test_catalog_insights_workflow.py', 'tests/e2e/test_academic_workflows.py', 'tests/e2e/test_academic_workflow.py', 'tests/e2e/test_academic_document_export.py', 'tests/e2e/test_result_presentation.py', 'tests/e2e/test_advanced_research_search.py', 'tests/search/test_advanced_search.py', 'tests/search/test_source_pagination.py', 'tests/search/test_federated_pagination.py', 'tests/e2e/test_search_pages_cli.py', 'tests/ui/test_search_paging.py', 'tests/ingest/test_scan_pagination.py', 'tests/e2e/test_import_scan_pages.py', 'tests/storage/test_scan_pages_backup.py', 'tests/ui/test_import_scan_pages.py', 'tests/ingest/test_streamed_text.py', 'tests/ingest/test_streamed_ingest.py', 'tests/citations/test_streamed_text_attestation.py', 'tests/reader/test_streamed_source_view.py', 'tests/ui/test_source_launch.py', 'tests/ui/test_source_open_handler.py', 'tests/e2e/test_streamed_source_import.py', 'tests/storage/test_streamed_source_backup.py', 'tests/e2e/test_streamed_import_cli.py', 'tests/ui/test_streamed_import.py', 'tests/ui/test_academic_actions.py', 'tests/ui/test_academic_library_dialog.py', 'tests/ui/test_catalog_tools_dialog.py', 'tests/ui/test_reading_desk_actions.py', 'tests/ui/test_import_center.py', 'tests/ui/test_academic_export_handler.py', 'tests/ui/probe_catalog_insights_actions.py', 'tests/e2e/test_import_worker_publication.py']
+@@ -225,8 +226,10 @@ CONTENTS_SUITES = ['tests/reader/test_ebook_contents.py',
+                   'tests/ingest/test_worker_publication_boundary.py',
+                   'tests/conversion/test_conversion_ui.py',
+                   'tests/search/test_semantic_cache.py',
+-                  'tests/search/test_semantic_cache_boundary.py']
++                  'tests/search/test_semantic_cache_boundary.py',
++                  'tests/audio/test_res03_book_error_receipts.py']
+ ORIGINAL_SELECTION_SHA256 = 'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4'
++EXPANDED_SELECTION_SHA256 = '6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8'
+ 
+ 
+ def require(condition, message):
+@@ -261,17 +264,19 @@ def partition(original_arguments):
+     require(list(original_arguments) == [*ORIGINAL_OPTIONS, *BASE_SELECTORS],
+             'The original installed pytest arguments changed.')
+     selectors = [*BASE_SELECTORS, *CONTENTS_SUITES]
+-    require(len(selectors) == 238 and len(set(selectors)) == 236 and
+-            len({entry.split('::')[0] for entry in selectors}) == 233,
++    require(len(selectors) == 239 and len(set(selectors)) == 237 and
++            len({entry.split('::')[0] for entry in selectors}) == 234,
+             'The complete original selector inventory changed.')
++    original_digest = hashlib.sha256(('\n'.join(selectors[:-1]) + '\n').encode()).hexdigest()
++    require(original_digest == ORIGINAL_SELECTION_SHA256, 'An original selector occurrence changed.')
+     digest = hashlib.sha256(('\n'.join(selectors) + '\n').encode()).hexdigest()
+-    require(digest == ORIGINAL_SELECTION_SHA256, 'An original selector occurrence changed.')
++    require(digest == EXPANDED_SELECTION_SHA256, 'The complete selector inventory changed.')
+     plans = {name: [] for name in EXPECTED_CASES}
+     for index, selector in enumerate(selectors):
+         plans['B' if selector in WORKER_B else 'A'].append((index, selector))
+     require([item[1] for item in plans['B']] == list(WORKER_B),
+-            'The five headless modules are missing, duplicated, or reordered.')
+-    require(len(plans['A']) == 233 and len(plans['B']) == 5,
++            'The six headless modules are missing, duplicated, or reordered.')
++    require(len(plans['A']) == 233 and len(plans['B']) == 6,
+             'The worker selector occurrence counts changed.')
+     require(sorted(plans['A'] + plans['B']) == list(enumerate(selectors)),
+             'A selector was lost or duplicated while partitioning.')
+@@ -847,7 +852,7 @@ def main(argv=None):
+         raise primary
+     try:
+         counts = merge_results(evidence, final_report)
+-        require(sum(counts.values()) == EXPECTED_TOTAL, 'The unchanged total must be 6610.')
++        require(sum(counts.values()) == EXPECTED_TOTAL, 'The complete installed total must be 6633.')
+         result = {'status': 'PASS', 'workers': counts, 'collected': EXPECTED_TOTAL,
+                   'completed': EXPECTED_TOTAL, 'failed': 0, 'skipped': 0,
+                   'deselected': 0, 'xfail': 0, 'xpass': 0, 'families_quiescent': True,
+diff --git a/carr-library/src/carr_library/audio/book_audio.py b/carr-library/src/carr_library/audio/book_audio.py
+index 06792ba..71170d5 100644
+--- a/carr-library/src/carr_library/audio/book_audio.py
++++ b/carr-library/src/carr_library/audio/book_audio.py
+@@ -1,5 +1,6 @@
+ """Saved book reviews use only the current managed Studio and production engine."""
+ from dataclasses import asdict, dataclass
++from copy import deepcopy
+ from hashlib import sha256
+ import json
+ from pathlib import Path
+@@ -15,6 +16,29 @@ from .managed import ManagedProjects
+ from .runtime import resolve_ffmpeg
+ 
+ 
++def _retain_book_error_receipts(error, books):
++    """Keep acknowledged exports on the original failure, never grant retry authority."""
++    receipts = tuple({'plan': book['plan'], 'items': tuple(deepcopy(book['items']))}
++                     for book in books if book['items'])
++    if receipts:
++        error.book_audio_receipts = receipts
++    else:
++        # A caller may raise the same exception object in another invocation.
++        # Earlier receipts cannot stand in for exports acknowledged this time.
++        error.__dict__.pop('book_audio_receipts', None)
++
++
++def accepted_book_exports(error):
++    """Copy the invocation's acknowledged exports for failure reporting only."""
++    books = getattr(error, 'book_audio_receipts', ())
++    if not books:
++        return {}
++    books = deepcopy(books)
++    destinations = [item['destination'] for book in books for item in book['items']]
++    return {'accepted_books': books, 'accepted_parts': len(destinations),
++            'accepted_destinations': destinations}
++
++
+ @dataclass(frozen=True)
+ class BookReview:
+     plan_sha256: str
+@@ -210,15 +234,19 @@ class BookAudioService:
+ 
+     def run(self, plan_id, destination, *, approval, cancelled=lambda: False,
+             guard=lambda: None, progress=None):
+-        plan = self.load(plan_id)
+-        review = self.review(plan, destination, cancelled=cancelled, guard=guard)
+-        if not review.prepared or approval != review.fingerprint:
+-            raise ValueError('Prepare and review the current book destinations before Run.')
+-        from ..operations import ResourceBroker, ResourceCancelled
+-        from .jobs import RenderCancelled
+-        from .production import render_project
+-        renderer = self.renderer or render_project
+-        broker = ResourceBroker.for_app(self.library.root, cancelled=cancelled)
++        try:
++            plan = self.load(plan_id)
++            review = self.review(plan, destination, cancelled=cancelled, guard=guard)
++            if not review.prepared or approval != review.fingerprint:
++                raise ValueError('Prepare and review the current book destinations before Run.')
++            from ..operations import ResourceBroker, ResourceCancelled
++            from .jobs import RenderCancelled
++            from .production import render_project
++            renderer = self.renderer or render_project
++            broker = ResourceBroker.for_app(self.library.root, cancelled=cancelled)
++        except BaseException as error:
++            _retain_book_error_receipts(error, ())
++            raise
+         rows = []
+         def notify(message):
+             if progress is not None:
+@@ -227,6 +255,7 @@ class BookAudioService:
+                 except Exception:
+                     pass
+         for index in range(1, len(plan.parts) + 1):
++            acknowledged = False
+             try:
+                 def source_guard():
+                     self._validate(plan, cancelled, guard)
+@@ -248,6 +277,9 @@ class BookAudioService:
+                         exported = export_part(plan, index, result, audio,
+                             Path(review.output_parent), review.parent_identity, broker=broker,
+                             cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
++                        rows.append({'index': index, 'job': plan.job_id(index),
++                                     'retained_completion': True, **exported})
++                        acknowledged = True
+                 if result is None:
+                     ffmpeg = resolve_ffmpeg(self.ffmpeg)
+                     if ffmpeg is None:
+@@ -262,17 +294,22 @@ class BookAudioService:
+                         exported = export_part(plan, index, result, audio,
+                             Path(review.output_parent), review.parent_identity, broker=broker,
+                             cancelled=lambda: self._stopping(cancelled), source_guard=source_guard)
+-            except (InterruptedError, ResourceCancelled, RenderCancelled):
+-                if not self._stopping(cancelled):
++                        rows.append({'index': index, 'job': plan.job_id(index),
++                                     'retained_completion': False, **exported})
++                        acknowledged = True
++                # Record publication before lock cleanup. A later stop withdraws
++                # only the next part; cleanup failure still propagates below.
++                if self._stopping(cancelled) and index < len(plan.parts):
++                    break
++            except (InterruptedError, ResourceCancelled, RenderCancelled) as error:
++                if acknowledged or not self._stopping(cancelled):
++                    _retain_book_error_receipts(error, ({'plan': plan.id, 'items': rows},))
+                     raise
+                 # Preserve earlier durable exports when a later part stops.
+                 break
+-            rows.append({'index': index, 'job': plan.job_id(index),
+-                         'retained_completion': retained_completion, **exported})
+-            # A completed publication remains acknowledged even if a stop
+-            # arrives immediately afterwards; only the next part is withdrawn.
+-            if self._stopping(cancelled) and index < len(plan.parts):
+-                break
++            except BaseException as error:
++                _retain_book_error_receipts(error, ({'plan': plan.id, 'items': rows},))
++                raise
+         return tuple(rows)
+ 
+ 
+diff --git a/carr-library/src/carr_library/audio/book_batch.py b/carr-library/src/carr_library/audio/book_batch.py
+index 0ac8e41..4b260cb 100644
+--- a/carr-library/src/carr_library/audio/book_batch.py
++++ b/carr-library/src/carr_library/audio/book_batch.py
+@@ -251,68 +251,85 @@ class BookBatchService:
+     def run(self, identity, outputs, *, approval, cancelled=lambda: False,
+             cancel_action=lambda: 'pause', guard=lambda: None, progress=None):
+         from ..operations import ResourceCancelled
++        from .book_audio import _retain_book_error_receipts
+         from .jobs import checked_directory, project_lock
+         stopping = lambda: self.books._stopping(cancelled)
+-        self._check(cancelled, guard)
+-        batch = self.load(identity)
+-        self._check(cancelled, guard)
+-        plans = self.plans(batch, cancelled=stopping)
+-        self._check(cancelled, guard)
+-        review = self.review(batch, outputs, plans=plans, cancelled=stopping, guard=guard)
+-        if not review.prepared or approval != review.fingerprint:
+-            raise ValueError('Prepare and explicitly review this exact batch before Run.')
+-        self._check(cancelled, guard)
+-        runtime = checked_directory(self.books.library.root / 'runtime' / 'book-batches' / batch.id, create=True)
++        try:
++            self._check(cancelled, guard)
++            batch = self.load(identity)
++            self._check(cancelled, guard)
++            plans = self.plans(batch, cancelled=stopping)
++            self._check(cancelled, guard)
++            review = self.review(batch, outputs, plans=plans, cancelled=stopping, guard=guard)
++            if not review.prepared or approval != review.fingerprint:
++                raise ValueError('Prepare and explicitly review this exact batch before Run.')
++            self._check(cancelled, guard)
++            runtime = checked_directory(self.books.library.root / 'runtime' / 'book-batches' / batch.id, create=True)
++        except BaseException as error:
++            _retain_book_error_receipts(error, ())
++            raise
+         rows = []
+-        with project_lock(runtime):
+-            for number, (plan, book_review) in enumerate(zip(plans, review.books), 1):
+-                if stopping():
+-                    break
+-                def current():
+-                    self._check(cancelled, guard)
+-                    if self.load(identity).fingerprint != batch.fingerprint:
+-                        raise ValueError('The saved ordered selection changed during production.')
+-                    self._check(cancelled, guard)
+-                def notify(message):
+-                    if progress is not None:
+-                        try:
+-                            progress('Book %d/%d: %s' % (number, len(plans), message))
+-                        except Exception:
+-                            pass
++        partial = ()
++        try:
++            with project_lock(runtime):
++                for number, (plan, book_review) in enumerate(zip(plans, review.books), 1):
++                    if stopping():
++                        break
++                    def current():
++                        self._check(cancelled, guard)
++                        if self.load(identity).fingerprint != batch.fingerprint:
++                            raise ValueError('The saved ordered selection changed during production.')
++                        self._check(cancelled, guard)
++                    def notify(message):
++                        if progress is not None:
++                            try:
++                                progress('Book %d/%d: %s' % (number, len(plans), message))
++                            except Exception:
++                                pass
++                    try:
++                        items = self.books.run(plan.id, book_review.output_parent,
++                            approval=book_review.fingerprint, cancelled=stopping, guard=current, progress=notify)
++                    except BaseException as error:
++                        # Only this invocation's current book can supply partial
++                        # receipts; a batch callback may reuse an older error.
++                        partial = tuple(row for row in getattr(error, 'book_audio_receipts', ())
++                                        if row['plan'] == plan.id)
++                        if (isinstance(error, (InterruptedError, ResourceCancelled))
++                                and not partial and stopping()):
++                            break
++                        raise
++                    rows.append({'plan': plan.id, 'items': list(items)})
++                    if len(items) != len(plan.parts) or any(item['status'] != 'complete' for item in items):
++                        break
++            complete = len(rows) == len(plans) and all(
++                len(row['items']) == len(plan.parts) and all(item['status'] == 'complete' for item in row['items'])
++                for row, plan in zip(rows, plans))
++            action = cancel_action()
++            if action not in ('pause', 'cancel'):
++                raise ValueError('Choose the current invocation pause or cancel action.')
++            # Status is a separate passive read, not a publication receipt. Do not
++            # start or finish a full queue scan after a user stop. Keep the actual
++            # accepted rows, even if cancellation arrives after the last export.
++            stored = {'batch': batch.id, 'books': [], 'verified_outputs': False,
++                      'scan_completed': False, 'notice': 'Status scan stopped; use Status separately to read recorded states.'}
++            if not stopping():
+                 try:
+-                    items = self.books.run(plan.id, book_review.output_parent,
+-                        approval=book_review.fingerprint, cancelled=stopping, guard=current, progress=notify)
++                    current_status = self.status(batch.id, cancelled=stopping)
++                    if not stopping():
++                        stored = dict(current_status, scan_completed=True)
+                 except (InterruptedError, ResourceCancelled):
+                     if not stopping():
+                         raise
+-                    break
+-                rows.append({'plan': plan.id, 'items': list(items)})
+-                if len(items) != len(plan.parts) or any(item['status'] != 'complete' for item in items):
+-                    break
+-        complete = len(rows) == len(plans) and all(
+-            len(row['items']) == len(plan.parts) and all(item['status'] == 'complete' for item in row['items'])
+-            for row, plan in zip(rows, plans))
+-        action = cancel_action()
+-        if action not in ('pause', 'cancel'):
+-            raise ValueError('Choose the current invocation pause or cancel action.')
+-        # Status is a separate passive read, not a publication receipt. Do not
+-        # start or finish a full queue scan after a user stop. Keep the actual
+-        # accepted rows, even if cancellation arrives after the last export.
+-        stored = {'batch': batch.id, 'books': [], 'verified_outputs': False,
+-                  'scan_completed': False, 'notice': 'Status scan stopped; use Status separately to read recorded states.'}
+-        if not stopping():
+-            try:
+-                current_status = self.status(batch.id, cancelled=stopping)
+-                if not stopping():
+-                    stored = dict(current_status, scan_completed=True)
+-            except (InterruptedError, ResourceCancelled):
+-                if not stopping():
+-                    raise
+-            except (OSError, ValueError) as error:
+-                # A failed passive read must not retract the acknowledged
+-                # publications. Preserve an explicit failed scan, never
+-                # infer verified output or conceal an unsafe/damaged state.
+-                stored.update(scan_error=type(error).__name__,
+-                              notice='Status scan failed: ' + str(error))
+-        return {'batch': batch.id, 'status': 'complete' if complete else 'cancelled' if action == 'cancel' else 'paused',
+-                'books': rows, 'stored': stored}
++                except (OSError, ValueError) as error:
++                    # A failed passive read must not retract the acknowledged
++                    # publications. Preserve an explicit failed scan, never
++                    # infer verified output or conceal an unsafe/damaged state.
++                    stored.update(scan_error=type(error).__name__,
++                                  notice='Status scan failed: ' + str(error))
++            return {'batch': batch.id, 'status': 'complete' if complete else 'cancelled' if action == 'cancel' else 'paused',
++                    'books': rows, 'stored': stored}
++        except BaseException as error:
++            # Include only the current book's acknowledged parts in addition to
++            # books that returned normally. An unconfirmed publication is absent.
++            _retain_book_error_receipts(error, (*rows, *partial))
++            raise
+diff --git a/carr-library/src/carr_library/audio/book_cli.py b/carr-library/src/carr_library/audio/book_cli.py
+index e2beaa1..699b6f4 100644
+--- a/carr-library/src/carr_library/audio/book_cli.py
++++ b/carr-library/src/carr_library/audio/book_cli.py
+@@ -10,7 +10,7 @@ import threading
+ from ..application import open_existing_library
+ from ..installation_lease import installed_entrypoint
+ from ..operations import ResourceBroker, ResourceCancelled, ResourceRequest
+-from .book_audio import BookAudioService
++from .book_audio import BookAudioService, accepted_book_exports
+ from .book_batch import (BookBatchService, MAX_BOOKS, MAX_TOTAL_CHARACTERS, MAX_TOTAL_PARTS,
+                          select_books)
+ from .book_plan import FORMATS, SplitOptions, _short, capture_plan
+@@ -300,17 +300,19 @@ def main(argv=None):
+                                                output=args.output, cancelled=cancelled)
+             _write(result)
+             return 130 if result.get('status') in ('paused', 'cancelled') else 0
+-    except (KeyboardInterrupt, InterruptedError, ResourceCancelled):
++    except (KeyboardInterrupt, InterruptedError, ResourceCancelled) as error:
+         _write({'status': 'interrupted', 'saved_plans': committed_plans, 'saved_batch': committed_batch,
+                 'candidate_plans': candidate_plans, 'candidate_batch': candidate_batch,
+-                'notice': 'Existing source reviews, managed checkpoints and accepted publications remain retained.'},
++                'notice': 'Existing source reviews, managed checkpoints and accepted publications remain retained.',
++                **accepted_book_exports(error)},
+                stream=sys.stderr)
+         return 130
+     except (OSError, ValueError, RuntimeError) as error:
+         from .book_export import BookExportPublished
+         result = {'status': 'error', 'message': str(error),
+                   'saved_plans': committed_plans, 'saved_batch': committed_batch,
+-                  'candidate_plans': candidate_plans, 'candidate_batch': candidate_batch}
++                  'candidate_plans': candidate_plans, 'candidate_batch': candidate_batch,
++                  **accepted_book_exports(error)}
+         if isinstance(error, BookExportPublished):
+             result.update(status='published_durability_unconfirmed', destination=str(error.destination))
+         _write(result, stream=sys.stderr)
+diff --git a/carr-library/src/carr_library/ui/book_batch_dialog.py b/carr-library/src/carr_library/ui/book_batch_dialog.py
+index 7b68b7d..dccae67 100644
+--- a/carr-library/src/carr_library/ui/book_batch_dialog.py
++++ b/carr-library/src/carr_library/ui/book_batch_dialog.py
+@@ -3,10 +3,19 @@ from dataclasses import asdict
+ from pathlib import Path
+ import threading
+ 
+-from ..audio.book_audio import BookAudioService, BookReview
++from ..audio.book_audio import BookAudioService, BookReview, accepted_book_exports
+ from ..audio.book_batch import BookBatchService, BookBatchReview, select_books, validate_plans
+ from ..audio.book_plan import SplitOptions, capture_plan, MODES, FORMATS
+ from ..audio.models import Role
++from .studio_dialog_language import dialog_translator
++
++
++_EXPORT_FAILURE_UK = {
++    'The invocation failed after {count} confirmed part exports.':
++        'Операція завершилася помилкою. Підтверджених експортів частин: {count}.',
++    'Completed files remain available. Review the batch before retrying.':
++        'Готові файли залишаються доступними. Перед повторною спробою перевірте добірку книг.',
++}
+ 
+ 
+ HELP = (
+@@ -371,7 +380,16 @@ class BookBatchDialog:
+             try:
+                 self.guard()
+                 if error is not None:
+-                    self.report(error)
++                    accepted = accepted_book_exports(error)
++                    if accepted:
++                        tr = dialog_translator(self.frame, _EXPORT_FAILURE_UK)
++                        self.report(str(error) + '\n' +
++                            tr('The invocation failed after {count} confirmed part exports.',
++                               count=accepted['accepted_parts']) + '\n' +
++                            '\n'.join(accepted['accepted_destinations']) + '\n' +
++                            tr('Completed files remain available. Review the batch before retrying.'))
++                    else:
++                        self.report(error)
+                 elif accept_after_stop or not self.stopped():
+                     done(value)
+                 else:
+diff --git a/carr-library/tests/audio/test_book_cli.py b/carr-library/tests/audio/test_book_cli.py
+index 4385a13..8e0c787 100644
+--- a/carr-library/tests/audio/test_book_cli.py
++++ b/carr-library/tests/audio/test_book_cli.py
+@@ -161,3 +161,23 @@ def test_unicode_json_survives_actual_legacy_windows_pipe_encoding(monkeypatch,
+     assert encoded.isascii()
+     assert json.loads(encoded.decode('ascii')) == payload
+     stream.detach()
++
++
++@pytest.mark.parametrize('kind,code,status', [(OSError, 1, 'error'), (KeyboardInterrupt, 130, 'interrupted')])
++def test_failed_run_reports_acknowledged_exports_without_success(library, tmp_path, capsys, monkeypatch, kind, code, status):
++    from carr_library.audio.book_audio import _retain_book_error_receipts
++    from tests.audio.test_book_batch import prepared
++    books, groups, _, plans, batch, outputs, ready = prepared(library, tmp_path)
++    failure = kind('Native ownership cleanup failed')
++    destination = str(outputs[0] / 'already-accepted-part')
++    _retain_book_error_receipts(failure, ({'plan': plans[0].id, 'items': ({
++        'index': 1, 'status': 'complete', 'destination': destination},)},))
++    def fail(*args, **kwargs):
++        raise failure
++    monkeypatch.setattr(BookBatchService, 'run', fail)
++    actual, result, stderr = invoke(library, capsys, 'run', batch.id,
++        '--output-parent', outputs[0], '--output-parent', outputs[1],
++        '--reviewed-sha256', ready.fingerprint)
++    reported = json.loads(stderr)
++    assert actual == code and result is None and reported['status'] == status
++    assert reported['accepted_parts'] == 1 and reported['accepted_destinations'] == [destination]
+diff --git a/carr-library/tests/packaging/test_installed_bulk_qualification.py b/carr-library/tests/packaging/test_installed_bulk_qualification.py
+index 16525cc..e5f7f90 100644
+--- a/carr-library/tests/packaging/test_installed_bulk_qualification.py
++++ b/carr-library/tests/packaging/test_installed_bulk_qualification.py
+@@ -2,6 +2,7 @@
+ from __future__ import annotations
+ 
+ from collections import Counter
++import hashlib
+ import importlib.util
+ import json
+ from pathlib import Path
+@@ -60,7 +61,12 @@ class SelectionAndResults(unittest.TestCase):
+         original = [*M.BASE_SELECTORS, *M.CONTENTS_SUITES]
+         plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
+         self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], original)
++        self.assertEqual(len(original), 239)
++        self.assertEqual(hashlib.sha256(('\n'.join(original[:-1]) + '\n').encode()).hexdigest(),
++                         'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4')
++        self.assertEqual(original[-1], 'tests/audio/test_res03_book_error_receipts.py')
+         self.assertEqual(len(plans['A']), 233)
++        self.assertEqual(len(plans['B']), 6)
+         self.assertEqual([selector for _, selector in plans['B']], list(M.WORKER_B))
+         repeated = {key: count for key, count in Counter(original).items() if count > 1}
+         self.assertEqual(len(repeated), 2)
+@@ -73,6 +79,15 @@ class SelectionAndResults(unittest.TestCase):
+         for args in variants:
+             with self.subTest(args=args[-3:]), self.assertRaises(RuntimeError):
+                 M.partition(args)
++        # The new full receipt module is mandatory and cannot move an old
++        # occurrence or hide a missing old selector behind the same count.
++        contents = M.CONTENTS_SUITES
++        for selected in (contents[:-1], [*contents, contents[-1]],
++                         [contents[-1], *contents[:-1]],
++                         [*contents[:-2], contents[-1], contents[-2]]):
++            with self.subTest(contents=selected[-3:]), mock.patch.object(M, 'CONTENTS_SUITES', selected):
++                with self.assertRaises(RuntimeError):
++                    M.partition(original)
+ 
+     def test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour(self):
+         deadline, remaining = M.remaining_deadline(4_000_000, wall_now=1_000, monotonic_now=50)
+diff --git a/carr-library/tests/ui/test_book_batch_dialog.py b/carr-library/tests/ui/test_book_batch_dialog.py
+index 9791f48..bdbf6c0 100644
+--- a/carr-library/tests/ui/test_book_batch_dialog.py
++++ b/carr-library/tests/ui/test_book_batch_dialog.py
+@@ -195,3 +195,22 @@ def test_old_settlement_does_not_close_a_new_operation_or_accept_a_late_result()
+     # Main result is still the only successful current-scope acknowledgement.
+     view.close()
+     assert not view.alive and not view.busy
++
++
++@pytest.mark.parametrize('language, message', [('en', '1 confirmed part exports'),
++                                             ('uk', 'Підтверджених експортів частин: 1')])
++def test_failed_callback_displays_actual_export_count_and_destinations(language, message):
++    from carr_library.audio.book_audio import _retain_book_error_receipts
++    view = shell()
++    view.frame.ui_language = language
++    callbacks, completed = [], []
++    view.frame.run_job = lambda label, work, done, failed: (callbacks.append(failed), True)[1]
++    view.begin('Run book batch', lambda: None, completed.append, accept_after_stop=True)
++    error = OSError('Native lock cleanup failed')
++    _retain_book_error_receipts(error, ({'plan': 'selected-book', 'items': ({
++        'index': 1, 'status': 'complete', 'destination': '/exports/confirmed-part'},)},))
++    callbacks.pop()(error)
++    assert not completed and not view.busy
++    assert 'Native lock cleanup failed' in view.messages[-1]
++    assert message in view.messages[-1]
++    assert '/exports/confirmed-part' in view.messages[-1]
+diff --git a/carr-library/tests/audio/test_res03_book_error_receipts.py b/carr-library/tests/audio/test_res03_book_error_receipts.py
+new file mode 100644
+index 0000000..f1296ff
+--- /dev/null
++++ b/carr-library/tests/audio/test_res03_book_error_receipts.py
+@@ -0,0 +1,256 @@
++"""Keep actual acknowledged Book exports when later work or native cleanup fails."""
++from pathlib import Path
++from types import SimpleNamespace
++
++import pytest
++
++from carr_library.audio import book_audio, book_batch, book_export, jobs
++from carr_library.audio.book_audio import accepted_book_exports
++from tests.audio.test_book_plans import library, make_plan
++from tests.audio.test_book_batch import services
++
++
++def prepare(library, tmp_path, *, chapters=False, books=1):
++    service, batches, engine = services(library)
++    plans = [make_plan(library, **({'mode': 'sentences'} if chapters else {}))]
++    if books > 1:
++        plans.append(make_plan(library, item=library[3]))
++    if books > 2:
++        third = library[0].add_text(library[1], 'Third', 'Third synthetic book.', language='en')
++        plans.append(make_plan(library, item=third))
++    selection = book_batch.select_books(tuple(plans))
++    output = tmp_path / 'confirmed-exports'
++    output.mkdir()
++    outputs = (output,) * len(plans)
++    review = batches.review(selection, outputs, plans=tuple(plans))
++    ready = batches.prepare(selection, outputs, plans=tuple(plans), approval=review.fingerprint)
++    return SimpleNamespace(books=service, batches=batches, engine=engine, plans=plans,
++                           batch=selection, output=output, outputs=outputs, ready=ready)
++
++
++def observe_exports(monkeypatch):
++    accepted = []
++    original = book_audio.export_part
++    def export(plan, index, *args, **kwargs):
++        result = original(plan, index, *args, **kwargs)
++        accepted.append((plan.id, index, result))
++        return result
++    monkeypatch.setattr(book_audio, 'export_part', export)
++    return accepted
++
++
++def fail_native_lock(monkeypatch, path, error, *, admitted=lambda: True, entry=False):
++    """Use the real native lock and close its real descriptor exactly once."""
++    native_open, native_close = jobs.os.open, jobs.os.close
++    selected, fired = set(), []
++    def open_file(value, *args, **kwargs):
++        chosen = Path(value) == path
++        if chosen and entry and admitted() and not fired:
++            fired.append(True)
++            raise error
++        descriptor = native_open(value, *args, **kwargs)
++        if chosen:
++            selected.add(descriptor)
++        return descriptor
++    def close_file(descriptor):
++        chosen = descriptor in selected
++        selected.discard(descriptor)
++        native_close(descriptor)
++        if chosen and not entry and admitted() and not fired:
++            fired.append(True)
++            raise error
++    monkeypatch.setattr(jobs.os, 'open', open_file)
++    monkeypatch.setattr(jobs.os, 'close', close_file)
++    return fired
++
++
++def assert_accepted(error, expected):
++    summary = accepted_book_exports(error)
++    assert summary['accepted_parts'] == len(expected)
++    assert [(book['plan'], item['index']) for book in summary['accepted_books']
++            for item in book['items']] == expected
++    assert len(set(summary['accepted_destinations'])) == len(expected)
++    for book in summary['accepted_books']:
++        for item in book['items']:
++            assert item['status'] == 'complete'
++            target = Path(item['destination'])
++            assert (target / 'complete.json').is_file()
++            assert (target / 'master.wav').stat().st_size > 44
++    return summary
++
++
++@pytest.mark.parametrize('retained', [False, True])
++@pytest.mark.parametrize('kind', [OSError, KeyboardInterrupt, SystemExit])
++def test_native_part_lock_failure_keeps_actual_fresh_or_retained_export(library, tmp_path, monkeypatch, retained, kind):
++    s = prepare(library, tmp_path)
++    plan = s.plans[0]
++    if retained:
++        first = s.books.run(plan.id, s.output, approval=s.ready.books[0].fingerprint)
++        assert len(first) == 1
++    before_calls = len(s.engine.calls)
++    accepted = observe_exports(monkeypatch)
++    _, _, audio = s.books.managed.paths(plan.job_id(1))
++    failure = kind('Injected native part-lock cleanup failure')
++    fired = fail_native_lock(monkeypatch, audio / '.render.lock', failure,
++                             admitted=lambda: bool(accepted))
++    with pytest.raises(kind) as caught:
++        s.books.run(plan.id, s.output, approval=s.ready.books[0].fingerprint)
++    assert caught.value is failure and fired == [True]
++    summary = assert_accepted(failure, [(plan.id, 1)])
++    item = summary['accepted_books'][0]['items'][0]
++    assert item['retained_completion'] is retained and item['reused'] is retained
++    assert len(s.engine.calls) == before_calls + (0 if retained else 1)
++    # Reporting is a copied snapshot, not an alias of exporter/caller data.
++    destination = item['destination']
++    accepted[0][2]['destination'] = 'changed exporter result'
++    item['destination'] = 'changed reporting copy'
++    assert accepted_book_exports(failure)['accepted_destinations'] == [destination]
++
++
++def test_later_part_lock_failure_keeps_both_parts_without_starting_third(library, tmp_path, monkeypatch):
++    s = prepare(library, tmp_path, chapters=True)
++    plan = s.plans[0]
++    assert len(plan.parts) >= 3
++    accepted = observe_exports(monkeypatch)
++    _, _, audio = s.books.managed.paths(plan.job_id(2))
++    failure = OSError('Second part lock cleanup failed')
++    fail_native_lock(monkeypatch, audio / '.render.lock', failure,
++                     admitted=lambda: any(index == 2 for _, index, _ in accepted))
++    with pytest.raises(OSError) as caught:
++        s.books.run(plan.id, s.output, approval=s.ready.books[0].fingerprint)
++    assert caught.value is failure
++    assert_accepted(failure, [(plan.id, 1), (plan.id, 2)])
++    assert len(s.engine.calls) == 2
++    assert [index for _, index, _ in accepted] == [1, 2]
++
++
++def test_later_book_failure_keeps_earlier_book_and_current_partial_book(library, tmp_path, monkeypatch):
++    s = prepare(library, tmp_path, books=3)
++    accepted = observe_exports(monkeypatch)
++    _, _, audio = s.books.managed.paths(s.plans[1].job_id(1))
++    failure = OSError('Second book lock cleanup failed')
++    fail_native_lock(monkeypatch, audio / '.render.lock', failure,
++                     admitted=lambda: any(plan == s.plans[1].id for plan, _, _ in accepted))
++    with pytest.raises(OSError) as caught:
++        s.batches.run(s.batch.id, s.outputs, approval=s.ready.fingerprint)
++    assert caught.value is failure
++    assert_accepted(failure, [(s.plans[0].id, 1), (s.plans[1].id, 1)])
++    assert len(s.engine.calls) == 2 and len(accepted) == 2
++
++
++@pytest.mark.parametrize('kind', [OSError, KeyboardInterrupt])
++def test_outer_batch_lock_failure_retains_all_exports_and_original_failure(library, tmp_path, monkeypatch, kind):
++    s = prepare(library, tmp_path, books=2)
++    accepted = observe_exports(monkeypatch)
++    failure = kind('Batch native lock cleanup failed')
++    lock = library[0].root / 'runtime' / 'book-batches' / s.batch.id / '.render.lock'
++    fired = fail_native_lock(monkeypatch, lock, failure, admitted=lambda: len(accepted) == 2)
++    with pytest.raises(kind) as caught:
++        s.batches.run(s.batch.id, s.outputs, approval=s.ready.fingerprint)
++    assert caught.value is failure and fired == [True]
++    assert_accepted(failure, [(plan.id, 1) for plan in s.plans])
++    assert len(s.engine.calls) == 2
++
++
++@pytest.mark.parametrize('point', ['lock-entry', 'before-export'])
++def test_failure_before_first_export_has_no_false_receipt(library, tmp_path, monkeypatch, point):
++    s = prepare(library, tmp_path)
++    failure = OSError('No export was acknowledged')
++    if point == 'lock-entry':
++        _, _, audio = s.books.managed.paths(s.plans[0].job_id(1))
++        fail_native_lock(monkeypatch, audio / '.render.lock', failure, entry=True)
++    else:
++        def fail(*args, **kwargs):
++            raise failure
++        monkeypatch.setattr(book_audio, 'export_part', fail)
++    with pytest.raises(OSError) as caught:
++        s.batches.run(s.batch.id, s.outputs, approval=s.ready.fingerprint)
++    assert caught.value is failure
++    assert not hasattr(failure, 'book_audio_receipts')
++    assert accepted_book_exports(failure) == {} and list(s.output.iterdir()) == []
++
++
++def test_later_part_preexport_failure_retains_only_earlier_acknowledgement(library, tmp_path, monkeypatch):
++    s = prepare(library, tmp_path, chapters=True)
++    plan = s.plans[0]
++    original = book_audio.export_part
++    failure = ValueError('Second part source was revoked before export')
++    def export(selected, index, *args, **kwargs):
++        if index == 2:
++            raise failure
++        return original(selected, index, *args, **kwargs)
++    monkeypatch.setattr(book_audio, 'export_part', export)
++    with pytest.raises(ValueError) as caught:
++        s.batches.run(s.batch.id, s.outputs, approval=s.ready.fingerprint)
++    assert caught.value is failure
++    assert_accepted(failure, [(plan.id, 1)])
++    assert len(list(s.output.iterdir())) == 1
++
++
++@pytest.mark.parametrize('point', ['before-export', 'book-preflight', 'batch-preflight', 'batch-loop'])
++def test_reused_error_does_not_carry_previous_invocation_receipts(library, tmp_path, monkeypatch, point):
++    s = prepare(library, tmp_path)
++    plan = s.plans[0]
++    failure = OSError('Repeated caller failure')
++    _, _, audio = s.books.managed.paths(plan.job_id(1))
++    with monkeypatch.context() as first:
++        accepted = observe_exports(first)
++        fail_native_lock(first, audio / '.render.lock', failure, admitted=lambda: bool(accepted))
++        with pytest.raises(OSError) as caught:
++            s.books.run(plan.id, s.output, approval=s.ready.books[0].fingerprint)
++        assert caught.value is failure
++        assert_accepted(failure, [(plan.id, 1)])
++    destination = tmp_path / 'new-reviewed-output'
++    destination.mkdir()
++    reviewed = s.books.review(plan, destination)
++    def fail(*args, **kwargs):
++        raise failure
++    if point == 'before-export':
++        monkeypatch.setattr(book_audio, 'export_part', fail)
++    native_lock_entered = []
++    if point == 'batch-loop':
++        native_open = jobs.os.open
++        lock = library[0].root / 'runtime' / 'book-batches' / s.batch.id / '.render.lock'
++        def open_file(path, *args, **kwargs):
++            descriptor = native_open(path, *args, **kwargs)
++            if Path(path) == lock:
++                native_lock_entered.append(True)
++            return descriptor
++        monkeypatch.setattr(jobs.os, 'open', open_file)
++    def cancelled():
++        if native_lock_entered:
++            raise failure
++        return False
++    before_calls = len(s.engine.calls)
++    with pytest.raises(OSError) as caught:
++        if point in ('batch-preflight', 'batch-loop'):
++            reviewed_batch = s.batches.review(s.batch, (destination,), plans=tuple(s.plans))
++            s.batches.run(s.batch.id, (destination,), approval=reviewed_batch.fingerprint,
++                          guard=fail if point == 'batch-preflight' else lambda: None,
++                          cancelled=cancelled)
++        else:
++            s.books.run(plan.id, destination, approval=reviewed.fingerprint,
++                        guard=fail if point == 'book-preflight' else lambda: None)
++    assert caught.value is failure and not hasattr(failure, 'book_audio_receipts')
++    assert len(s.engine.calls) == before_calls and list(destination.iterdir()) == []
++
++
++@pytest.mark.parametrize('failed_part', [1, 2])
++def test_visible_durability_unconfirmed_part_is_never_an_acknowledged_receipt(library, tmp_path, monkeypatch, failed_part):
++    s = prepare(library, tmp_path, chapters=True)
++    plan = s.plans[0]
++    target = s.output / book_export.output_name(plan, failed_part)
++    original = book_export.publish_noreplace
++    def publish(source, destination, **kwargs):
++        original(source, destination, **kwargs)
++        if Path(destination) == target:
++            raise OSError('Injected post-move durability acknowledgement failure')
++    monkeypatch.setattr(book_export, 'publish_noreplace', publish)
++    with pytest.raises(book_export.BookExportPublished) as caught:
++        s.batches.run(s.batch.id, s.outputs, approval=s.ready.fingerprint)
++    assert caught.value.destination == target and (target / 'complete.json').is_file()
++    if failed_part == 1:
++        assert not hasattr(caught.value, 'book_audio_receipts')
++    else:
++        assert_accepted(caught.value, [(plan.id, 1)])
++        assert str(target) not in accepted_book_exports(caught.value)['accepted_destinations']

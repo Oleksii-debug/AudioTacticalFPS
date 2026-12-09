@@ -1,0 +1,151 @@
+{
+  "status": "DONE_SOURCE_AND_ISOLATED_INSTALLED_RECEIVING",
+  "published_source_commit": "93adb0bcec0353a949f2f7ed65d03f3b0e6f0e76",
+  "published_source_tree": "c84f400d248fb951507f10a35d16f1bae799f866",
+  "executed_local_commit": "bc1fd254bd7ab86534e8ff5c6818d3334a71e86f",
+  "canonical_parent": "944c8a5eba8c33f015d6dccff9feec823faa448e",
+  "accepted_donor": "05cac1e2f6296e028c8ef2aebf8e78579d938c2d",
+  "pr": 2190,
+  "final_execution": {
+    "source": {
+      "modules": 21,
+      "parent_passed": 1073,
+      "failed": 0,
+      "skipped": 0,
+      "installed_identity_checks": null,
+      "cases_by_module": {
+        "tests/audio/test_res01_direct_stage_authority.py": 43,
+        "tests/audio/test_openvoice_npz_dispatch.py": 316,
+        "tests/audio/test_openvoice_direct_semantics.py": 68,
+        "tests/audio/test_openvoice_reference_signal.py": 115,
+        "tests/audio/test_kx47_voice_profile.py": 37,
+        "tests/audio/test_res01_voice_final_admission.py": 42,
+        "tests/audio/test_openvoice_pcm_output.py": 73,
+        "tests/audio/test_kx47_input_cancellation.py": 16,
+        "tests/audio/test_openvoice_cancel.py": 10,
+        "tests/audio/test_res01_named_publication.py": 27,
+        "tests/audio/test_res01_named_manifest_authority.py": 64,
+        "tests/audio/test_openvoice_admission_boundaries.py": 39,
+        "tests/audio/test_res01_omnivoice_reference_abi.py": 6,
+        "tests/audio/test_res01_copy_enrollment.py": 17,
+        "tests/audio/test_voiceworkshop_complete_pcm.py": 50,
+        "tests/audio/test_voiceworkshop_contour_seal.py": 21,
+        "tests/audio/test_voice_profiles.py": 26,
+        "tests/audio/test_res01_ci_scope.py": 32,
+        "tests/audio/test_res01_named_openvoice_output_authority.py": 11,
+        "tests/audio/test_res04_consolidation_receipt_bounds.py": 33,
+        "tests/packaging/test_installed_bulk_qualification.py": 27
+      }
+    },
+    "installed": {
+      "modules": 21,
+      "parent_passed": 1073,
+      "failed": 0,
+      "skipped": 0,
+      "installed_identity_checks": 21,
+      "cases_by_module": {
+        "tests/audio/test_res01_direct_stage_authority.py": 43,
+        "tests/audio/test_openvoice_npz_dispatch.py": 316,
+        "tests/audio/test_openvoice_direct_semantics.py": 68,
+        "tests/audio/test_openvoice_reference_signal.py": 115,
+        "tests/audio/test_kx47_voice_profile.py": 37,
+        "tests/audio/test_res01_voice_final_admission.py": 42,
+        "tests/audio/test_openvoice_cancel.py": 10,
+        "tests/audio/test_openvoice_pcm_output.py": 73,
+        "tests/audio/test_kx47_input_cancellation.py": 16,
+        "tests/audio/test_res01_named_publication.py": 27,
+        "tests/audio/test_openvoice_admission_boundaries.py": 39,
+        "tests/audio/test_res01_named_manifest_authority.py": 64,
+        "tests/audio/test_res01_omnivoice_reference_abi.py": 6,
+        "tests/audio/test_res01_copy_enrollment.py": 17,
+        "tests/audio/test_voiceworkshop_complete_pcm.py": 50,
+        "tests/audio/test_voiceworkshop_contour_seal.py": 21,
+        "tests/audio/test_voice_profiles.py": 26,
+        "tests/audio/test_res01_named_openvoice_output_authority.py": 11,
+        "tests/audio/test_res01_ci_scope.py": 32,
+        "tests/audio/test_res04_consolidation_receipt_bounds.py": 33,
+        "tests/packaging/test_installed_bulk_qualification.py": 27
+      }
+    }
+  },
+  "earlier_execution": {
+    "local_commit": "29711731fa647cefdc52faab4d1ac8aa1c1f9f39",
+    "tree": "1c71537b681721043467b105052b531069775c8d",
+    "results": {
+      "source": {
+        "modules": 20,
+        "parent_passed": 1040,
+        "failed": 0,
+        "skipped": 0,
+        "installed_identity_checks": null
+      },
+      "installed": {
+        "modules": 20,
+        "parent_passed": 1040,
+        "failed": 0,
+        "skipped": 0,
+        "installed_identity_checks": 20
+      }
+    }
+  },
+  "successful_subreports_per_mode": 41,
+  "subreports_added_to_parent_counts": false,
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "executable": "/workspace/scratch/ba4833a32477/openvoice-integrated-work/carr-library/ci-results/openvoice-current/source-env/bin/python",
+    "pytest": "9.0.2",
+    "numpy": "2.3.5",
+    "setuptools": "79.0.1",
+    "wheel": "0.48.0",
+    "filelock": "3.29.0",
+    "platformdirs": "4.10.0",
+    "defusedxml": "0.7.1"
+  },
+  "inventory": {
+    "wheel_payload": 550,
+    "python": 478,
+    "bulk_required": {
+      "A": 6532,
+      "B": 117,
+      "total": 6649
+    },
+    "bulk_executed": false
+  },
+  "source_preservation": {
+    "changed_paths_against_canonical": 44,
+    "exact_donor_paths": 41,
+    "composed_gate_paths": 3,
+    "previous_donor_evidence_files_preserved": 35,
+    "owner_reverse_union": "exact current944 bytes after removing two OpenVoice module additions"
+  },
+  "initial_attempts": {
+    "wheel_build": {
+      "status": "FAIL",
+      "capture_bytes": 8192,
+      "runner_exit_code": 120,
+      "observed_free_workspace_bytes_approximately": 174000000,
+      "cause": "Original build output is incomplete; low disk space was observed. No definitive product-failure cause is inferred."
+    },
+    "premature_installed_run": {
+      "status": "FAIL",
+      "completed_product_suites": 0,
+      "failed_preimports": 20,
+      "reason": "The wheel build had failed and the isolated environment had no carr_library. The original missing-module log is retained."
+    },
+    "remediation": "Recreated only task-local virtual environments with symlinks, removed two unusable previous task environments, rebuilt the exact source wheel, installed it, and executed complete strict suites successfully. No product/test assertion changed."
+  },
+  "independent_review": {
+    "semantics": "ACCEPT: exact accepted production/test blobs; retained open verified readers, full PCM geometry, publication identities and no-replace destination",
+    "gates_receipt": "independent-gates.json"
+  },
+  "remaining": {
+    "current_composed_windows": "NOT_RUN",
+    "existing_sapi4_owner_source": "815e665d6b000333ed0ba4e92401a4ebf1005c6b",
+    "existing_sapi4_owner_run": 47441798226,
+    "existing_sapi4_owner_status_at_last_read": "QUEUED",
+    "real_OpenVoice_model_inference": "NOT_RUN",
+    "licensed_SAPI4_PCM": "NOT_RUN",
+    "listening_and_manual_accessibility": "NOT_RUN",
+    "whole_platform_final": "OPEN"
+  }
+}

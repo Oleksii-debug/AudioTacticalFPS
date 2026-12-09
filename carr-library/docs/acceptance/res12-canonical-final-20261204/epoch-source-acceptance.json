@@ -1,0 +1,154 @@
+{
+  "status": "DONE_SOURCE_ACCEPTANCE",
+  "canonical_base": "6d28b76d6dd4f7080465d3335b87e2862bb4a8fb",
+  "isolated_baseline": "d6eec88242676ef6d3b28a3d8de9f0899feef56e",
+  "modules": 16,
+  "passed": 310,
+  "failed": 0,
+  "skipped": 0,
+  "log_sha256": "8204e6bd12c8a3a91da2c78fe6aa66cd547e6e8a5bdfa33ac407a8a3ae377e00",
+  "log_bytes": 59504,
+  "rows": [
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_save_all.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_save_all_receipt_delivery.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_save_all_current_drafts.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_res12_dirty_predicate_boundary.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_res12_save_final_stop.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_res12_save_generation.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_res12_save_admission.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_res12_final_stop_dirty_recheck.py",
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_res12_cross_draft_reentry.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_productivity.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_res12_save_revision.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_audio_studio.py",
+      "passed": 47,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_narration_editor.py",
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_evidence_draft_recovery.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_desktop_evidence_jobs.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    },
+    {
+      "status": "PASS",
+      "path": "tests/ui/test_managed_playback_queue.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0
+    }
+  ],
+  "new_independent_module": {
+    "passed": 45,
+    "failed": 0,
+    "skipped": 0,
+    "included_in_310": true
+  },
+  "native": {
+    "status": "NOT_RUN",
+    "probe": "actual production note/reading native EVT_TEXT; forward/final-reverse/deferred-close-final-reverse; explicit subsequent save required"
+  },
+  "legacy_boundary": "revision=None retains bounded legacy dirty-callback semantics; all four production registrations provide pure immutable snapshots.",
+  "implementation": "Six production UI files only. Final verification captures revisions after durable writes and after all dirty/cancellation callbacks. The current native probe and recovery workflow extend existing source gates.",
+  "remote_writes": false
+}

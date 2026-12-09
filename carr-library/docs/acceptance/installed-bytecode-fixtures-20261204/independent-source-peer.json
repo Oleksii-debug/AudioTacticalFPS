@@ -1,0 +1,135 @@
+{
+  "schema": "resonance.independent-source-peer/1",
+  "reviewer": "ocr_integration",
+  "reviewed_at_utc": "2026-12-04 08:17:45 UTC",
+  "result": "SOURCE_REVIEW_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "baseline_source": "9bb2f02a974b165ce907636ef8ae188201046875",
+  "baseline_tree": "cf03b3c5841308ffca90e4e4883711090fe2c13a",
+  "scope": "Two synthetic diarization interpreter arguments and three additional full-seal stage checks only. No repeated 233-module audit or execution.",
+  "inputs": [
+    {
+      "path": "carr-library/tests/test_transcription_diarization.py (preimage)",
+      "git_blob": "99607ced0556f94d231af873fc8918e93cebbb92",
+      "bytes": 29639,
+      "sha256": "f592f87184576733ae976059717404cbfc5c4a0fb8f92898a7889e5630b9cd4b"
+    },
+    {
+      "path": "carr-library/tests/test_transcription_diarization.py (candidate)",
+      "git_blob": "a7ad976b94d38a922282051838e4e8d595cc38a3",
+      "bytes": 29651,
+      "sha256": "cc2b739d48c3e2dac65292c2c316a6724f8e29e25f9b7cabb785c00967c384af"
+    },
+    {
+      "path": "native fixture reversible patch",
+      "git_blob": "ca33ec833ebc70204ae526f4d0cff4f0b8b60a03",
+      "bytes": 1213,
+      "sha256": "3cef5108117d9cc4d226b6eccea0f39fed245422c1643da23044fce2ad9ffa58"
+    },
+    {
+      "path": "native finite source-audit receipt",
+      "git_blob": "b9fab82b06d2142aabe9270d604a25765246793d",
+      "bytes": 66709,
+      "sha256": "81b6eff32f06ce39b75ea924d0d103c320a3fe9124ceacdfd547c7f2fe5865bf"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml (preimage)",
+      "git_blob": "8a603e29820dd844a7c91d3345f95b4696c25ddd",
+      "bytes": 154638,
+      "sha256": "d95cce777d73f9c9e190cf35aace9cb4fc243c3b20f48c7cd5049ef24837b8a5"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml (candidate)",
+      "git_blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+      "bytes": 156262,
+      "sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6"
+    },
+    {
+      "path": "workflow reversible patch",
+      "git_blob": "051736153fbe04b3b161be4a2fc88c564c31de2d",
+      "bytes": 3348,
+      "sha256": "a1a0995082337483f6cf75b2d2d0336f3f0e022b217b9152c948957639a5384e"
+    },
+    {
+      "path": "workflow diagnostic source receipt",
+      "git_blob": "48e43f8fb10de55e504a280bc047dc977186bd63",
+      "bytes": 5786,
+      "sha256": "b76d259a0f876ade70a3bc99bc8d621a6692c61387982b04b3573beb77087fff"
+    },
+    {
+      "path": "carr-library/packaging/install_windows.py",
+      "source_commit": "9bb2f02a974b165ce907636ef8ae188201046875",
+      "bytes": 25222,
+      "sha256": "aa5448febb6df3a2ec23a6e634acc2f3ff7761b8f5b1fd0c31ade31ecb56b1f8",
+      "read_scope": "Current complete verify(root) implementation at lines314 onward."
+    }
+  ],
+  "checks": {
+    "native_exact_two_argument_insertions": true,
+    "native_forward_and_inverse_exact": true,
+    "native_test_definitions_preserved": true,
+    "native_assertion_lines_preserved": true,
+    "workflow_exact_three_complete_insertions": true,
+    "workflow_inverse_exact": true,
+    "all_timeout_lines_preserved": true,
+    "timeout_lines": 62,
+    "all_named_steps_preserved": true,
+    "original_utf8_call_count": 44,
+    "new_utf8_call_count": 44,
+    "original_full_verify_calls": 3,
+    "new_full_verify_calls": 6,
+    "native_original_test_functions": 33,
+    "selected_module_pin": {
+      "path": "carr-library/tests/test_transcription_diarization.py",
+      "git_blob": "99607ced0556f94d231af873fc8918e93cebbb92",
+      "selectors": [
+        "tests/test_transcription_diarization.py"
+      ]
+    },
+    "received_finite_audit_selected_modules": 233,
+    "received_finite_audit_helpers": 16,
+    "repeated_233_module_audit": false,
+    "embedded_unmasked_five_case_block_byte_identical": true,
+    "unified_native_patch_forward_inverse": "EXACT",
+    "unified_workflow_patch_forward_inverse": "EXACT",
+    "actual_source_preimage_binding": true
+  },
+  "native_findings": [
+    "Independently fetched the preimage from its immutable commit/path and found it byte-identical to99607.",
+    "Exactly two '-B' tokens are inserted after sys.executable and before the script path at original lines133 and516. Both scripts are real synthetic subprocess fixtures using the existing owned process runner.",
+    "The worker remains the complete argparse/native-protocol fixture; the decoder remains the complete wave-writing fixture. Interpreter options are consumed before the script path, leaving each script's original arguments unchanged.",
+    "The captured production args, owned_tree assertion, timeout/resource kwargs, native request/media/model hashes, output guards, cancellation and cleanup assertions are byte-preserved.",
+    "All33 authored test function definitions and87 assertion lines are unchanged. Original default-locale fixtures, environment construction and Linux-specific LD_LIBRARY_PATH helper are unchanged; no UTF-8 or global environment masking is added.",
+    "Removing exactly the two arguments restores the complete original file. Both provided unified patch directions independently reproduce the exact blobs.",
+    "The receipt names233 later bulk modules and16 helpers. I checked the affected module's selected whole-module path/pin and unchanged workflow selection, without repeating the full finite audit."
+  ],
+  "workflow_findings": [
+    "Exactly three added blocks, containing six lines in total, occur after test-only dependency installation, after the five unmasked embedded fixtures and after installed loopback/setup contracts.",
+    "Each invokes physical bundle runtime/python.exe with -I -B, loads the unchanged shipped installer, calls full module.verify(root), retains its original output under ci-results outside the bundle, and exits on nonzero status.",
+    "Independently read the actual installer verifier: it hashes every manifest member and checks exact runtime/wheelhouse/model/OCR/native/audio inventories. No manifest write, reseal, exclusion or relaxed checksum is introduced.",
+    "All three original full verifier calls remain byte-identical; the candidate contains six. The guard before installed bulk and the guard after bulk remain mandatory.",
+    "Removing only the three exact insertion blocks restores the complete original workflow. Both directions of the supplied unified patch independently reproduce the exact blobs.",
+    "All62 timeout lines, named steps, selectors, assertions, permissions, triggers, cleanup and remaining gates are byte-preserved. The complete five-case embedded default-locale block is byte-identical.",
+    "The whole workflow has44 '-X utf8' occurrences both before and after; this preserves all40 previously added installed invocations as well as the existing other occurrences."
+  ],
+  "original_failure": {
+    "run_id": 47285069956,
+    "job_id": 144879659777,
+    "result": "FAILURE",
+    "original_log": "c3449c1c666613f10c8b68d226d0cdfff56e5607",
+    "original_sha256": "9502915c9089af97004ff56e895487abc9ba79436bf4891417e5968a091ec609",
+    "observed_error": "bundle checksum failed: runtime/Lib/__pycache__/copyreg.cpython-311.pyc",
+    "causal_limit": "The later bulk diarization fixtures were NOT_RUN in9bb and are not assigned as the writer of the earlier failure. The new stage checks localize the retained mutation interval; they do not prove a unique original cause."
+  },
+  "product_scope": "The two proposed changed paths are a test module and workflow. No production/bootstrap/packaging/model bytes are edited by these proposals. Final composed-tree identity remains the integrator's separate check.",
+  "findings": [],
+  "execution": {
+    "source_tests": "NOT_RUN",
+    "windows": "NOT_RUN",
+    "models": "NOT_RUN",
+    "workflows_triggered": 0,
+    "refs_changed": false,
+    "product_edits": false
+  },
+  "conclusion": "No material source/interface blocker found in the two requested deltas. Actual next-run results remain pending; the original failure is preserved."
+}

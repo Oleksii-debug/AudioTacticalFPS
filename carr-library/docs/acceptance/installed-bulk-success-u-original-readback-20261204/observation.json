@@ -1,0 +1,110 @@
+{
+  "schema": "resonance.successful-u-original-artifact-retention/1",
+  "status": "PASS_READ_ONLY_ORIGINAL_RETENTION",
+  "reader": {
+    "source": "4853b88651409fca352b0dd278003c22dde70bfd",
+    "tree": "29d88e97ae120e5b8d65c84735a0d9b2d26a9a83",
+    "run": 47413854800,
+    "attempt": 1,
+    "job": 145324261896,
+    "workflow": 441056335,
+    "conclusion": "success",
+    "actual_successful_steps": 11,
+    "completed_at": "2026-12-04T19:59:35Z",
+    "elapsed_seconds": 4.079
+  },
+  "original": {
+    "source": "43f0305b5c38ac38a56a29ef33a8d68e886538eb",
+    "tree": "670ad581867e27b8476e3a69df6734c7dd5b8bad",
+    "run": 47386082267,
+    "attempt": 1,
+    "job": 145226659858,
+    "conclusion": "success",
+    "artifact": 15881525658,
+    "artifact_name": "carr-windows-43f0305b5c38ac38a56a29ef33a8d68e886538eb-1",
+    "zip_bytes": 4751487,
+    "zip_sha256": "aece6432e2acec46ee77d2fb65effcebd343cb5e799c2464b5accdd68fd9c57d"
+  },
+  "retained": {
+    "whole_zip_file": "original-u.zip.base64",
+    "numbered_console_chunks": 1547,
+    "base64_file_bytes": 6335317,
+    "members": 467,
+    "expanded_bytes": 20589696,
+    "all_member_sizes_crc_sha256_verified_by_actual_reader": true,
+    "independent_local_member_records_equal_actual_reader": true,
+    "selected_original_members": [
+      "installed-bulk-workers/result.json",
+      "installed-bulk-workers/processes.json",
+      "installed-bulk-workers/deadline.json",
+      "installed-bulk-workers/A/result.json",
+      "installed-bulk-workers/A/installed-before.json",
+      "installed-bulk-workers/A/installed-after.json",
+      "installed-bulk-workers/B/result.json",
+      "installed-bulk-workers/B/installed-before.json",
+      "installed-bulk-workers/B/installed-after.json",
+      "full-bundle-workflows.json",
+      "full-bundle-verified.json",
+      "full-bundle-after-test-dependencies-seal.txt",
+      "full-bundle-after-embedded-fixtures-seal.txt",
+      "full-bundle-after-local-translation-seal.txt",
+      "tested-application-wheel.json",
+      "standard-installer/result.json"
+    ],
+    "all_16_selected_console_bytes_equal_original_zip_members": true,
+    "xml": {
+      "member": "full-bundle-workflows.xml",
+      "bytes": 1094136,
+      "sha256": "99026f5478edba659e4a976efaa0f94f9752a0e17e7aeed6f8f369dc5342f141",
+      "testcases": 6610,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0,
+      "job_control_subset": 271,
+      "subset_included_in_total": true
+    }
+  },
+  "actual_original_verdicts": {
+    "A": 6512,
+    "B": 98,
+    "collected": 6610,
+    "completed": 6610,
+    "failed": 0,
+    "skipped": 0,
+    "deselected": 0,
+    "xfail": 0,
+    "xpass": 0,
+    "families_quiescent": true,
+    "installed_python_files_per_worker": 474,
+    "worker_identity_before_after_equal": true,
+    "python_utf8_mode": 0,
+    "default_encoding": "cp1252",
+    "native_dll_postfix_each_worker": "PASS",
+    "standard_installer": "PASS"
+  },
+  "source_review": {
+    "manifest": "cff79ccdb7743d29e512cc748cf61e191fd634df",
+    "independent_peer": "d9d3e48fd4c21fafce2f1d876f00faeb5960049f"
+  },
+  "existing_full_terminal_packet": {
+    "manifest": "8f79b640cdea715d9fc0a2274e56632b89dac7d4",
+    "prefix": "carr-library/docs/acceptance/public-full-U43-20261204/"
+  },
+  "reader_output_artifact": {
+    "id": 15883650771,
+    "bytes": 9494791,
+    "digest": "sha256:43b12430b90accd5ebeea4df8e6ef2f8cd3d925c3ad7db18c6d2aa679960ca4c",
+    "scope": "Metadata only; this wrapper artifact was not downloaded again. Its original target ZIP is retained losslessly here."
+  },
+  "scope": {
+    "application_or_tests_rerun": false,
+    "models_run": false,
+    "new_acceptance_gate": false,
+    "archive_payload_executed": false,
+    "private_zip_claim": false,
+    "release_publication_claim": false,
+    "historical_failures_preserved": true,
+    "legacy_ORIGINAL_FULL_T_markers": "Unchanged console framing; the bound original provenance is U/SUCCESS.",
+    "no_extra_xml_output": "Original XML bytes and all other members are retained inside the whole ZIP container."
+  }
+}

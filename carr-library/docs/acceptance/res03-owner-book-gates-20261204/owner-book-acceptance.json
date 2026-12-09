@@ -1,0 +1,116 @@
+{
+  "state": "DONE_PEER_ACCEPTED_SOURCE_FROZEN",
+  "base": {
+    "commit": "3c8ce4807bef971852b9f1d09104df12a35895d2",
+    "path": ".github/workflows/resonance-owner-install.yml",
+    "blob": "be9af8a03ff0c9f5a8dde043bb4c40ab88967b87",
+    "sha256": "270f6ca86f16b6a6e3a7a781b9d600e9c6d87bc5ee07720d4d28e49c29aca31f",
+    "bytes": 50195
+  },
+  "candidate": {
+    "path": "/workspace/scratch/72bb2e44fd80/owner-install-review/resonance-owner-install.yml",
+    "repository_path": ".github/workflows/resonance-owner-install.yml",
+    "blob": "ae0802383d09f4179e0f8d9b294f245e6ee3fc32",
+    "sha256": "74192c20fb82fda1193cd80ffcbc3ef619522720766b8651b7207eccb9427678",
+    "bytes": 50856
+  },
+  "patch": {
+    "path": "/workspace/scratch/72bb2e44fd80/owner-install-review/owner-book-receipts.patch",
+    "sha256": "e46020e05bc5e099d76038f97bdcce29c99b2225428a945073adf39774f6fd60"
+  },
+  "selection": [
+    {
+      "scope": "source",
+      "old_selectors": [
+        "tests/audio/test_engines.py",
+        "tests/audio/test_sapi_native_worker_admission.py",
+        "tests/reader/test_live_speech.py",
+        "tests/assistant/test_res06_concrete_sapi_voice.py"
+      ],
+      "added_selectors": [
+        "tests/audio/test_res03_render_stop.py",
+        "tests/audio/test_res03_book_error_receipts.py",
+        "tests/audio/test_book_cli.py",
+        "tests/ui/test_book_batch_dialog.py",
+        "tests/audio/test_res03_batch_run.py",
+        "tests/audio/test_res03_batch_stop.py",
+        "tests/audio/test_book_batch.py",
+        "tests/audio/test_res03_book_admission.py"
+      ],
+      "new_selector_count": 12
+    },
+    {
+      "scope": "installed",
+      "old_selectors": [
+        "tests/e2e/test_semantic_runtime.py",
+        "tests/e2e/test_managed_ocr_import.py",
+        "tests/e2e/test_epub_import.py",
+        "tests/reader/test_res02_long_language_route.py",
+        "tests/test_transcription_setup.py",
+        "tests/ui/test_transcription_setup.py",
+        "tests/ui/test_reader_localization.py",
+        "tests/ui/test_res13_job_control_state.py",
+        "tests/audio/test_engines.py",
+        "tests/audio/test_sapi_native_worker_admission.py",
+        "tests/reader/test_live_speech.py",
+        "tests/assistant/test_res06_concrete_sapi_voice.py"
+      ],
+      "added_selectors": [
+        "tests/audio/test_res03_render_stop.py",
+        "tests/audio/test_res03_book_error_receipts.py",
+        "tests/audio/test_book_cli.py",
+        "tests/ui/test_book_batch_dialog.py",
+        "tests/audio/test_res03_batch_run.py",
+        "tests/audio/test_res03_batch_stop.py",
+        "tests/audio/test_book_batch.py",
+        "tests/audio/test_res03_book_admission.py"
+      ],
+      "new_selector_count": 20
+    }
+  ],
+  "reverse_delta_recovers_exact_base_bytes": true,
+  "unchanged": "Every byte outside the two selector insertions and two final receipt flags; this preserves prior selectors/options/deadlines/pins/firewall/seals/native NVDA/archive/transfer steps.",
+  "flags": [
+    "source_book_export_receipts",
+    "installed_book_export_receipts"
+  ],
+  "flag_enforcement": "Both existing ci_check commands select all eight complete modules; every nonzero exit exits its mandatory step; the final qualification is in the existing default-success-only archive step. No continue-on-error is present.",
+  "execution": "NOT_RUN: no current workflow/artifact/install acceptance is claimed by this source-only edit.",
+  "prior_book_evidence": "Actual canonical163 cases passed in82.674s onLinux; not a promised Windows runtime.",
+  "yaml_validation": {
+    "parser": "PyYAML6.0.3",
+    "status": "PASS",
+    "unchanged_step_count": 18,
+    "only_run_blocks_changed": [
+      "Qualify SAPI voice identity against real prepared Windows audio",
+      "Exercise installed native desktop and real local runtime with egress blocked",
+      "Archive only the unchanged transferable base after native acceptance"
+    ],
+    "source_timeout_minutes": 6,
+    "installed_timeout_minutes": 25,
+    "job_timeout_minutes": 90,
+    "mandatory_default_success_steps": true,
+    "continue_on_error": false,
+    "all_other_parsed_structure_identical": true
+  },
+  "independent_review": {
+    "reviewer": "/root/release_state",
+    "verdict": "ACCEPT",
+    "candidate_blob": "ae0802383d09f4179e0f8d9b294f245e6ee3fc32",
+    "candidate_sha256": "74192c20fb82fda1193cd80ffcbc3ef619522720766b8651b7207eccb9427678",
+    "exact_reverse_delta_verified": true,
+    "all_prior_selectors_options_order_preserved": true,
+    "flags_follow_both_mandatory_strict_successes": true,
+    "duplicate_tests_run": false,
+    "github_writes": false
+  },
+  "timeout_feasibility": {
+    "existing_owner_755_source_step_seconds": 15,
+    "source_budget_seconds": 360,
+    "existing_owner_755_installed_native_step_seconds": 185,
+    "installed_budget_seconds": 1500,
+    "prior_linux_book163_seconds": 82.674,
+    "basis": "Existing owner755 timestamps independently retrieved by release_state; retained Linux Book duration is planning evidence only, not a promised Windows runtime.",
+    "budgets_unchanged": true
+  }
+}

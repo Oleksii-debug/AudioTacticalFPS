@@ -1,0 +1,222 @@
+{
+  "schema": "resonance.original-installed-bulk-read-transport-source/1",
+  "status": "SOURCE_READY_NOT_EXECUTED",
+  "candidate_label": "T",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "ca24be4a73c6d2519556a0989aa1abe9f0033e9b",
+    "tree": "8e6a890ebcd681627f6efd17a0b06689fb2aac56",
+    "leaves": 4380
+  },
+  "actual_prior_evidence": {
+    "manifest": "399b2dbcc4b18d6c77d3814d12a6255b202b3738",
+    "run": 47361725494,
+    "job": 145140752201,
+    "overall": "FAILURE_RETAINED",
+    "controller_step": "SUCCESS",
+    "controller_outer_cases": 27,
+    "controller_elapsed_seconds_reported": 4.883,
+    "observed_runtime": "CPython3.11.9;pytest9.0.2;utf8_mode0",
+    "reader_step": "FAILURE",
+    "reader_message": "Artifact download HTTP 415",
+    "reader_elapsed_seconds_rounded": 2.593,
+    "metadata_provenance_GETs_passed": 4,
+    "archive_bytes_members_or_lossless_relay": "NOT_REACHED",
+    "response_body_origin_redirect_hop": "NOT_RETAINED; unique cause is not established",
+    "original_job_blob": "45b67ee100eda7cf2e76582f61c15aa64af86935",
+    "original_job_bytes": 69651,
+    "original_job_sha256": "8723ab3d8e70db4cce90a38eb1998baf9cd90ac1b927c7555aae8fcd1044dfe8"
+  },
+  "source_files": [
+    {
+      "path": "carr-library/scripts/retain_owner_release.py",
+      "preimage": "9817a586e34de43caef56dc44f9202d6779bc4d8",
+      "blob": "46d39057694bcd4e33a266654992d9f4934c5c6c",
+      "bytes": 28797,
+      "sha256": "9288d5d94682b6d6d4d202ff7099c7bbbea74c0a7c62a4be711612ee8faf24af",
+      "exact_readback": true,
+      "exact_inverse": true
+    },
+    {
+      "path": "carr-library/scripts/read_installed_bulk_original.py",
+      "preimage": "5706592f5c9b4b6724938988b351fecdba4ab544",
+      "blob": "560e46d7bf20dfe51b8287be2ccd7d9d170473e0",
+      "bytes": 12926,
+      "sha256": "5476737dcecc851091faaab1173a24495f0e1d9513c181046e73917a184c260d",
+      "exact_readback": true,
+      "exact_inverse": true
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+      "preimage": "b269d20dc7568abf3a603b162f98e0512ffb419f",
+      "blob": "85921ec57a56d65287ec36366daee339a75a8562",
+      "bytes": 12615,
+      "sha256": "40115ee8b346b3196bb9dc3c18519870339c47a24cacb263e0a5c0575b6bdc66",
+      "exact_readback": true,
+      "exact_inverse": true
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-original-reader.yml",
+      "preimage": null,
+      "blob": "54cee5f36fb73a4b4227971630d5b21706a8513c",
+      "bytes": 7017,
+      "sha256": "f9c481bd81071220311a54a7ff62535d0af7d3c22206e2d1de7f4d810dc13725",
+      "exact_readback": true,
+      "exact_inverse": false
+    }
+  ],
+  "code_delta": {
+    "publisher": {
+      "sites": 1,
+      "old": "headers[\"Accept\"] = \"application/octet-stream\"",
+      "new": "headers[\"Accept\"] = \"application/vnd.github+json\" if urlsplit(url).hostname.lower() == \"api.github.com\" else \"application/octet-stream\"",
+      "endpoint": "URL host has already been admitted by Client.connect",
+      "authorization": "Existing permanent authorization stripping after cross-host redirect unchanged; never restored by the header condition.",
+      "API_version": "2022-11-28 unchanged",
+      "all_release_and_actual_success_guards": "byte-identical",
+      "semantics": "Documented endpoint media-type mismatch corrected; resolution of actual415 remains to be verified."
+    },
+    "reader": {
+      "changes": 3,
+      "kind": "only transport GitOID/SHA256/exact byte length",
+      "old_bytes": 28708,
+      "new_bytes": 28797,
+      "all_original_M_pins_budgets_member_checks_output_and_no_execution_boundaries": "byte-identical"
+    },
+    "future_windows27": {
+      "changes": 2,
+      "kind": "reader Git/SHA pins only",
+      "branch_activation": "NOT_PERFORMED; no27 rerun requested"
+    },
+    "dedicated_workflow": {
+      "path": ".github/workflows/resonance-installed-bulk-original-reader.yml",
+      "branch": "resonance/installed-bulk-original-reader-20261204",
+      "repository_event_branch_guard": true,
+      "runs_on": "windows-2022",
+      "python_selector": "3.11",
+      "architecture": "x64",
+      "job_minutes": 3,
+      "reader_step_minutes": 2,
+      "reader_inner_seconds": 110,
+      "permissions": {
+        "contents": "read",
+        "actions": "read"
+      },
+      "token": "reader step environment only",
+      "cancel_in_progress": false,
+      "checkout_exact_event": true,
+      "persist_credentials": false,
+      "raw_source_bytes": "Original f6/N core.autocrlf=false step before checkout with unchanged exit-code check",
+      "before_after_source_pins": 8,
+      "accepted_controller_pins": 6,
+      "tests_application_models": "NOT_RUN",
+      "dependency_installs": "NONE",
+      "artifact_retention": "always; original reader output folder;7days",
+      "actions": "same pinned checkout/setup-python/upload-artifact as executed N"
+    }
+  },
+  "accepted_controller_source_pins": [
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "blob": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "blob": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "blob": "a94b63e644f800b80b0cb507d52377c8416052bb"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    }
+  ],
+  "source_only_closed_finding": {
+    "superseded_workflow": "73248e3220db83aa6b1ce91e81e97cf7f81dfaf5",
+    "finding": "Initial new workflow omitted original pre-checkout LF preservation, risking CRLF hash mismatch on Windows",
+    "correction": {
+      "preimage": "73248e3220db83aa6b1ce91e81e97cf7f81dfaf5",
+      "exact_added_existing_step": "      - name: Preserve exact source bytes\n        run: |\n          git config --global core.autocrlf false\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n\n",
+      "inverse": true
+    },
+    "execution_of_superseded_candidate": "NOT_RUN"
+  },
+  "original_artifact": {
+    "run": 47340339987,
+    "attempt": 1,
+    "job": 145066232332,
+    "source": "e0730143282e89d6dce82d64f50ffabdaf547ef1",
+    "tree": "7f85d0714ed4dbef3b09a6d4bb51c6194484ff03",
+    "artifact": 15853475331,
+    "bytes": 1194075,
+    "sha256": "06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18",
+    "new_actual_download": "NOT_RUN",
+    "actual_200_exact_size_sha_crc_required": true
+  },
+  "primary_protocol_reference": "https://docs.github.com/en/rest/actions/artifacts#download-an-artifact",
+  "independent_transport_peer": "ac1586d0f4ad0260494735488b6f4a8f3fff9ff6",
+  "patch": {
+    "blob": "59c05134e73c82b484724c07ac4f6910e31de515",
+    "bytes": 11450,
+    "sha256": "5420fa9a45da7e430a7e8c0edf4015a8ed5df7c4367d8bf244b2d5203c0d4491",
+    "hunks": 5,
+    "files": [
+      {
+        "path": "carr-library/scripts/retain_owner_release.py",
+        "hunks": 1,
+        "added": 1,
+        "deleted": 1
+      },
+      {
+        "path": "carr-library/scripts/read_installed_bulk_original.py",
+        "hunks": 2,
+        "added": 3,
+        "deleted": 3
+      },
+      {
+        "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+        "hunks": 1,
+        "added": 2,
+        "deleted": 2
+      },
+      {
+        "path": ".github/workflows/resonance-installed-bulk-original-reader.yml",
+        "hunks": 1,
+        "added": 126,
+        "deleted": 0
+      }
+    ],
+    "all_four_strict_forward_reverse": "PASS"
+  },
+  "preservation": {
+    "all_N_paths_retained": true,
+    "original_N_failure_entries": 9,
+    "original_M_failure_unchanged": true,
+    "owner_e56_files_release_target_unchanged": true,
+    "old_workflow_budgets_and_actual_SUCCESS_requirements_unchanged": true,
+    "models_Hy_fullsuite_repeats": 0,
+    "controller_helper_test_and_product_files_edited": 0
+  },
+  "validation": {
+    "source_byte_inverses": "PASS",
+    "dependency_hash_graph": "PASS",
+    "published_code_readbacks": "EXACT",
+    "supplied_patch_forward_reverse": "PASS",
+    "six_accepted_source_pins_exact_toN": "PASS",
+    "new_workflow_source_review": "SOURCE_PEER_PASS;361edab5d3aad19d09ca0f811ce0974a05766403",
+    "syntax_or_runtime_execution": "NOT_RUN; executor unavailable",
+    "actual_download_or_first_F_cause": "NOT_ESTABLISHED",
+    "refs_commits_jobs": "NONE"
+  },
+  "independent_reader_workflow_peer": "361edab5d3aad19d09ca0f811ce0974a05766403"
+}

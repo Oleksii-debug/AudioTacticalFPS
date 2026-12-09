@@ -1,0 +1,78 @@
+{
+  "schema": "resonance-canonical-legacy-fixture-v2-incremental-peer/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "12841e0cfbbe68f13ec794396dbd0b9594f2a6ca",
+  "prior_source_peer": "af21dcdeab066be070b2de853ccacd53738eb0f8",
+  "prior_candidate": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+  "candidate": {
+    "sha": "f380f932d497c2bf42aacfa5c8718437b05d8c1f",
+    "bytes": 12755,
+    "sha256": "87737e8cf1934fb9ed024740201c13b360c88e3812c8ddcb3438a723ea89f630"
+  },
+  "full_C_patch": {
+    "sha": "df85cc5fe5b16f741e50a2cd8251baddc4d96e0a",
+    "bytes": 3223,
+    "sha256": "5462cd1d278a8ff26a1573899c5fecc0ad63fd42743266d1a5b09a1a1e3d4335"
+  },
+  "incremental_inverse": {
+    "prior": "8cffb9c7c95e52f674f9dd7fee924e475908b666",
+    "candidate": "f380f932d497c2bf42aacfa5c8718437b05d8c1f",
+    "forward": true,
+    "reverse": true,
+    "one_line_changed": true,
+    "final_current_reopen_unchanged": true,
+    "all_checks_unchanged": 11
+  },
+  "full_patch": {
+    "forward_exact": true,
+    "reverse_exact": true,
+    "hunks": 3
+  },
+  "actual_prior_failure": {
+    "original": "0e50ddb4b2c3c7aa6689b774575f69c07b764fa5",
+    "execution": "7dfe3b5cf6a8683e73ec7c15a4282447eeecb214",
+    "identity": [
+      {
+        "path": "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/validation/actual-513-execution.json",
+        "bytes": 952,
+        "sha256": "c9fa8ecdb60206475a2c3de09eee0eed57554c2385addf33edd57643892e00db",
+        "git_blob": "7dfe3b5cf6a8683e73ec7c15a4282447eeecb214"
+      },
+      {
+        "path": "/workspace/scratch/fc3f3d8214b3/canonical-legacy-fixture-20261204/validation/actual-513-mib-original.log",
+        "bytes": 1154,
+        "sha256": "0076141be9436a396c5c9d6c1067c05e4495e5d5d981e36f224344fb5ad9ff14",
+        "git_blob": "0e50ddb4b2c3c7aa6689b774575f69c07b764fa5"
+      }
+    ],
+    "observed_exit": 1,
+    "observed_seconds": 8.472594525999739,
+    "observed_exception": "ValueError: The library schema has changed.",
+    "observed_site": "first open_existing_library(restored_path), after genuine V5 verify and restore",
+    "original_trace_and_execution_read_independently": true,
+    "preserved_as_failure": true
+  },
+  "findings": [
+    {
+      "source": "7f601b8114b187ed6efba7822c2a66eeae627070",
+      "finding": "open_existing_library explicitly performs read-only current-schema checks without migration; it correctly rejects the restored historical V5 catalog. This product guard remains unchanged."
+    },
+    {
+      "source": "2760f5bd89443b845b6ce909dc16d69cd0141992",
+      "finding": "The existing historical queue roundtrip calls create_backup(LibraryApp(restored), again) at line85. Its real LibraryApp constructor opens Storage with restored current CURRENT_SCHEMA_VERSION and performs the existing transition. The V2 fixture follows that existing compatibility caller, after the temporary V5 seed bindings have exited."
+    },
+    {
+      "source": "f380f932d497c2bf42aacfa5c8718437b05d8c1f",
+      "finding": "Only the first post-historical-restore binding changes to LibraryApp(restored_path). The final current-schema open_existing_library(final_path), all11 acceptance checks, raw historical/provenance verification, real PCM/hash/complete rebackup and every original bound are unchanged from the already reviewed candidate."
+    }
+  ],
+  "scope": {
+    "incremental_source_review_only": true,
+    "corrected_actual_513_mib_result": "PENDING_SEPARATE_OWNER_EXECUTION",
+    "independent_test_execution": "NOT_RUN",
+    "production_or_current_reader_guard_changes": false,
+    "refs_commits_runs_or_issues_changed": false,
+    "earlier_source_peer_not_relabelled_as_runtime_acceptance": true
+  }
+}

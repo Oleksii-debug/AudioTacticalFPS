@@ -1,0 +1,46 @@
+{
+  "schema": "resonance-audio-marker-overhead-benchmark/1",
+  "host": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "powershell": "7.7.0 Linux x64",
+  "powershell_archive_sha256": "c89d9c682d2c403dfe726f3df948e359675235a5bd6fab535776de69729ca0cb",
+  "powershell_binary_sha256": "3f27efac38d345f9a39dbb68c7ca519bcab35884a4f12e36ce0e456f876d275a",
+  "python": "Python 3.11.18",
+  "cases": 25133,
+  "records": [
+    {
+      "mode": "stdout",
+      "cases": 25133,
+      "seconds": 0.5085636029998568,
+      "stdout_bytes": 6451212,
+      "stdout_sha256": "18575c623c4c77d2096a9f2b839a1e1b69e9cde1459cbbe4cd2006c1d7026a97",
+      "marker_updates": 0,
+      "markers": {}
+    },
+    {
+      "mode": "legacy",
+      "cases": 25133,
+      "seconds": 25.18349977700018,
+      "stdout_bytes": 6451212,
+      "stdout_sha256": "18575c623c4c77d2096a9f2b839a1e1b69e9cde1459cbbe4cd2006c1d7026a97",
+      "marker_updates": 50266,
+      "markers": {
+        "audio-source-last-start.txt": "CASE_START 25133 tests/audio/test_res08_stereo_stream_identity.py::test_explicit_stereo_stream_identity\n",
+        "audio-source-last-end.txt": "CASE_END 25133 0.001s\n"
+      }
+    },
+    {
+      "mode": "python-markers",
+      "cases": 25133,
+      "seconds": 0.8100855320008122,
+      "stdout_bytes": 6451212,
+      "stdout_sha256": "18575c623c4c77d2096a9f2b839a1e1b69e9cde1459cbbe4cd2006c1d7026a97",
+      "marker_updates": 50266,
+      "markers": {
+        "audio-source-last-start.txt": "CASE_START 25133 tests/audio/test_res08_stereo_stream_identity.py::test_explicit_stereo_stream_identity\n",
+        "audio-source-last-end.txt": "CASE_END 25133 0.001s\n"
+      }
+    }
+  ],
+  "limits": "Synthetic marker/reporting workload on Linux, not a measured Windows total or a complete test run",
+  "preserved": "Exact stdout bytes and final marker values are identical"
+}

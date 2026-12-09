@@ -1,0 +1,1492 @@
+RUN: required suite: tests/audio/test_openvoice_direct_semantics.py
+RUN: required suite: tests/audio/test_res01_direct_stage_authority.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 43 items
+
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_input[replace-enroll-1.wav] PASSED [  2%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_input[replace-transfer-1.wav] PASSED [  4%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_input[replace-transfer-2.npz] PASSED [  6%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_input[rewrite-enroll-1.wav] PASSED [  9%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_input[rewrite-transfer-1.wav] PASSED [ 11%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_input[rewrite-transfer-2.npz] PASSED [ 13%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_input_mutation_inside_child_blocks_publication[False-enroll-1.wav] PASSED [ 16%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_input_mutation_inside_child_blocks_publication[False-transfer-1.wav] PASSED [ 18%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_input_mutation_inside_child_blocks_publication[False-transfer-2.npz] PASSED [ 20%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_input_mutation_inside_child_blocks_publication[True-enroll-1.wav] PASSED [ 23%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_input_mutation_inside_child_blocks_publication[True-transfer-1.wav] PASSED [ 25%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_input_mutation_inside_child_blocks_publication[True-transfer-2.npz] PASSED [ 27%]
+tests/audio/test_res01_direct_stage_authority.py::test_result_cannot_change_between_review_and_receipt[replace-enroll] PASSED [ 30%]
+tests/audio/test_res01_direct_stage_authority.py::test_result_cannot_change_between_review_and_receipt[replace-transfer] PASSED [ 32%]
+tests/audio/test_res01_direct_stage_authority.py::test_result_cannot_change_between_review_and_receipt[rewrite-enroll] PASSED [ 34%]
+tests/audio/test_res01_direct_stage_authority.py::test_result_cannot_change_between_review_and_receipt[rewrite-transfer] PASSED [ 37%]
+tests/audio/test_res01_direct_stage_authority.py::test_result_cannot_change_between_review_and_receipt[restore-enroll] PASSED [ 39%]
+tests/audio/test_res01_direct_stage_authority.py::test_result_cannot_change_between_review_and_receipt[restore-transfer] PASSED [ 41%]
+tests/audio/test_res01_direct_stage_authority.py::test_unchanged_staged_inputs_and_output_keep_receipt[enroll] PASSED [ 44%]
+tests/audio/test_res01_direct_stage_authority.py::test_unchanged_staged_inputs_and_output_keep_receipt[transfer] PASSED [ 46%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_model[rewrite-enroll-tone_ref_encoder_q8.onnx] PASSED [ 48%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_model[rewrite-transfer-tone_ref_encoder_q8.onnx] PASSED [ 51%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_model[rewrite-transfer-tone_converter.deterministic.onnx] PASSED [ 53%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_model[replace-enroll-tone_ref_encoder_q8.onnx] PASSED [ 55%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_model[replace-transfer-tone_ref_encoder_q8.onnx] PASSED [ 58%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_model[replace-transfer-tone_converter.deterministic.onnx] PASSED [ 60%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_model[remove-enroll-tone_ref_encoder_q8.onnx] PASSED [ 62%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_model[remove-transfer-tone_ref_encoder_q8.onnx] PASSED [ 65%]
+tests/audio/test_res01_direct_stage_authority.py::test_progress_cannot_substitute_staged_model[remove-transfer-tone_converter.deterministic.onnx] PASSED [ 67%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_model_mutation_inside_child_blocks_publication[False-enroll-tone_ref_encoder_q8.onnx] PASSED [ 69%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_model_mutation_inside_child_blocks_publication[False-transfer-tone_ref_encoder_q8.onnx] PASSED [ 72%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_model_mutation_inside_child_blocks_publication[False-transfer-tone_converter.deterministic.onnx] PASSED [ 74%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_model_mutation_inside_child_blocks_publication[True-enroll-tone_ref_encoder_q8.onnx] PASSED [ 76%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_model_mutation_inside_child_blocks_publication[True-transfer-tone_ref_encoder_q8.onnx] PASSED [ 79%]
+tests/audio/test_res01_direct_stage_authority.py::test_staged_model_mutation_inside_child_blocks_publication[True-transfer-tone_converter.deterministic.onnx] PASSED [ 81%]
+tests/audio/test_res01_direct_stage_authority.py::test_worker_cannot_select_unreviewed_model_inventory[add-marker-progress] PASSED [ 83%]
+tests/audio/test_res01_direct_stage_authority.py::test_worker_cannot_select_unreviewed_model_inventory[add-marker-child] PASSED [ 86%]
+tests/audio/test_res01_direct_stage_authority.py::test_worker_cannot_select_unreviewed_model_inventory[remove-marker-progress] PASSED [ 88%]
+tests/audio/test_res01_direct_stage_authority.py::test_worker_cannot_select_unreviewed_model_inventory[remove-marker-child] PASSED [ 90%]
+tests/audio/test_res01_direct_stage_authority.py::test_worker_cannot_select_unreviewed_model_inventory[add-preferred-converter-progress] PASSED [ 93%]
+tests/audio/test_res01_direct_stage_authority.py::test_worker_cannot_select_unreviewed_model_inventory[add-preferred-converter-child] PASSED [ 95%]
+tests/audio/test_res01_direct_stage_authority.py::test_reviewed_model_inventory_preserves_fallback_converter[False] PASSED [ 97%]
+tests/audio/test_res01_direct_stage_authority.py::test_reviewed_model_inventory_preserves_fallback_converter[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-4v0f54hl/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/audio/test_res01_direct_stage_authority.py::test_reviewed_model_inventory_preserves_fallback_converter[False]
+0.07s call     tests/audio/test_res01_direct_stage_authority.py::test_reviewed_model_inventory_preserves_fallback_converter[True]
+0.06s call     tests/audio/test_res01_direct_stage_authority.py::test_staged_model_mutation_inside_child_blocks_publication[True-transfer-tone_ref_encoder_q8.onnx]
+0.06s call     tests/audio/test_res01_direct_stage_authority.py::test_staged_model_mutation_inside_child_blocks_publication[True-transfer-tone_converter.deterministic.onnx]
+0.05s setup    tests/audio/test_res01_direct_stage_authority.py::test_staged_model_mutation_inside_child_blocks_publication[True-transfer-tone_converter.deterministic.onnx]
+============================== 43 passed in 1.71s ==============================
+PASS: tests/audio/test_res01_direct_stage_authority.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.08
+RUN: required suite: tests/audio/test_openvoice_npz_dispatch.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 316 items
+
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[MZ-shape0-0] PASSED [  0%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[MZ-shape0-8] PASSED [  0%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[MZ-shape1-0] PASSED [  0%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[MZ-shape1-8] PASSED [  1%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x00-shape0-0] PASSED [  1%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x00-shape0-8] PASSED [  1%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x00-shape1-0] PASSED [  2%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x00-shape1-8] PASSED [  2%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x93NUMPY-shape0-0] PASSED [  2%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x93NUMPY-shape0-8] PASSED [  3%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x93NUMPY-shape1-0] PASSED [  3%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x93NUMPY-shape1-8] PASSED [  3%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x93NUMPY\x01\x00-shape0-0] PASSED [  4%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x93NUMPY\x01\x00-shape0-8] PASSED [  4%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x93NUMPY\x01\x00-shape1-0] PASSED [  4%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x93NUMPY\x01\x00-shape1-8] PASSED [  5%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[PK\x07\x08-shape0-0] PASSED [  5%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[PK\x07\x08-shape0-8] PASSED [  5%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[PK\x07\x08-shape1-0] PASSED [  6%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[PK\x07\x08-shape1-8] PASSED [  6%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[PK\x01\x02-shape0-0] PASSED [  6%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[PK\x01\x02-shape0-8] PASSED [  6%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[PK\x01\x02-shape1-0] PASSED [  7%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[PK\x01\x02-shape1-8] PASSED [  7%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x80\x04-shape0-0] PASSED [  7%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x80\x04-shape0-8] PASSED [  8%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x80\x04-shape1-0] PASSED [  8%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\x80\x04-shape1-8] PASSED [  8%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[#!/bin/sh\n-shape0-0] PASSED [  9%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[#!/bin/sh\n-shape0-8] PASSED [  9%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[#!/bin/sh\n-shape1-0] PASSED [  9%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[#!/bin/sh\n-shape1-8] PASSED [ 10%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xef\xbb\xbf-shape0-0] PASSED [ 10%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xef\xbb\xbf-shape0-8] PASSED [ 10%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xef\xbb\xbf-shape1-0] PASSED [ 11%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xef\xbb\xbf-shape1-8] PASSED [ 11%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[RIFF-shape0-0] PASSED [ 11%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[RIFF-shape0-8] PASSED [ 12%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[RIFF-shape1-0] PASSED [ 12%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[RIFF-shape1-8] PASSED [ 12%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xd0\x93\xd0\xbe\xd0\xbb\xd0\xbe\xd1\x81-shape0-0] PASSED [ 12%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xd0\x93\xd0\xbe\xd0\xbb\xd0\xbe\xd1\x81-shape0-8] PASSED [ 13%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xd0\x93\xd0\xbe\xd0\xbb\xd0\xbe\xd1\x81-shape1-0] PASSED [ 13%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xd0\x93\xd0\xbe\xd0\xbb\xd0\xbe\xd1\x81-shape1-8] PASSED [ 13%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff-shape0-0] PASSED [ 14%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff-shape0-8] PASSED [ 14%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff-shape1-0] PASSED [ 14%]
+tests/audio/test_openvoice_npz_dispatch.py::test_zip_reader_accepts_prefix_but_npz_admission_refuses[\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff-shape1-8] PASSED [ 15%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[MZ-0] PASSED [ 15%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[MZ-8] PASSED [ 15%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\x00-0] PASSED [ 16%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\x00-8] PASSED [ 16%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\x93NUMPY-0] PASSED [ 16%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\x93NUMPY-8] PASSED [ 17%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\x93NUMPY\x01\x00-0] PASSED [ 17%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\x93NUMPY\x01\x00-8] PASSED [ 17%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[PK\x07\x08-0] PASSED [ 18%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[PK\x07\x08-8] PASSED [ 18%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[PK\x01\x02-0] PASSED [ 18%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[PK\x01\x02-8] PASSED [ 18%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\x80\x04-0] PASSED [ 19%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\x80\x04-8] PASSED [ 19%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[#!/bin/sh\n-0] PASSED [ 19%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[#!/bin/sh\n-8] PASSED [ 20%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\xef\xbb\xbf-0] PASSED [ 20%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\xef\xbb\xbf-8] PASSED [ 20%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[RIFF-0] PASSED [ 21%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[RIFF-8] PASSED [ 21%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\xd0\x93\xd0\xbe\xd0\xbb\xd0\xbe\xd1\x81-0] PASSED [ 21%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\xd0\x93\xd0\xbe\xd0\xbb\xd0\xbe\xd1\x81-8] PASSED [ 22%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff-0] PASSED [ 22%]
+tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff-8] PASSED [ 22%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|i1-1-shape0-0] PASSED [ 23%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|i1-1-shape0-8] PASSED [ 23%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|i1-1-shape1-0] PASSED [ 23%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|i1-1-shape1-8] PASSED [ 24%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|i1-2-shape0-0] PASSED [ 24%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|i1-2-shape0-8] PASSED [ 24%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|i1-2-shape1-0] PASSED [ 25%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|i1-2-shape1-8] PASSED [ 25%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|u1-1-shape0-0] PASSED [ 25%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|u1-1-shape0-8] PASSED [ 25%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|u1-1-shape1-0] PASSED [ 26%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|u1-1-shape1-8] PASSED [ 26%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|u1-2-shape0-0] PASSED [ 26%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|u1-2-shape0-8] PASSED [ 27%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|u1-2-shape1-0] PASSED [ 27%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|u1-2-shape1-8] PASSED [ 27%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i2-1-shape0-0] PASSED [ 28%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i2-1-shape0-8] PASSED [ 28%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i2-1-shape1-0] PASSED [ 28%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i2-1-shape1-8] PASSED [ 29%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i2-2-shape0-0] PASSED [ 29%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i2-2-shape0-8] PASSED [ 29%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i2-2-shape1-0] PASSED [ 30%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i2-2-shape1-8] PASSED [ 30%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i2-1-shape0-0] PASSED [ 30%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i2-1-shape0-8] PASSED [ 31%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i2-1-shape1-0] PASSED [ 31%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i2-1-shape1-8] PASSED [ 31%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i2-2-shape0-0] PASSED [ 31%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i2-2-shape0-8] PASSED [ 32%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i2-2-shape1-0] PASSED [ 32%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i2-2-shape1-8] PASSED [ 32%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u2-1-shape0-0] PASSED [ 33%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u2-1-shape0-8] PASSED [ 33%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u2-1-shape1-0] PASSED [ 33%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u2-1-shape1-8] PASSED [ 34%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u2-2-shape0-0] PASSED [ 34%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u2-2-shape0-8] PASSED [ 34%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u2-2-shape1-0] PASSED [ 35%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u2-2-shape1-8] PASSED [ 35%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u2-1-shape0-0] PASSED [ 35%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u2-1-shape0-8] PASSED [ 36%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u2-1-shape1-0] PASSED [ 36%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u2-1-shape1-8] PASSED [ 36%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u2-2-shape0-0] PASSED [ 37%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u2-2-shape0-8] PASSED [ 37%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u2-2-shape1-0] PASSED [ 37%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u2-2-shape1-8] PASSED [ 37%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i4-1-shape0-0] PASSED [ 38%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i4-1-shape0-8] PASSED [ 38%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i4-1-shape1-0] PASSED [ 38%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i4-1-shape1-8] PASSED [ 39%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i4-2-shape0-0] PASSED [ 39%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i4-2-shape0-8] PASSED [ 39%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i4-2-shape1-0] PASSED [ 40%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i4-2-shape1-8] PASSED [ 40%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i4-1-shape0-0] PASSED [ 40%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i4-1-shape0-8] PASSED [ 41%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i4-1-shape1-0] PASSED [ 41%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i4-1-shape1-8] PASSED [ 41%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i4-2-shape0-0] PASSED [ 42%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i4-2-shape0-8] PASSED [ 42%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i4-2-shape1-0] PASSED [ 42%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i4-2-shape1-8] PASSED [ 43%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u4-1-shape0-0] PASSED [ 43%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u4-1-shape0-8] PASSED [ 43%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u4-1-shape1-0] PASSED [ 43%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u4-1-shape1-8] PASSED [ 44%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u4-2-shape0-0] PASSED [ 44%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u4-2-shape0-8] PASSED [ 44%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u4-2-shape1-0] PASSED [ 45%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u4-2-shape1-8] PASSED [ 45%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u4-1-shape0-0] PASSED [ 45%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u4-1-shape0-8] PASSED [ 46%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u4-1-shape1-0] PASSED [ 46%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u4-1-shape1-8] PASSED [ 46%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u4-2-shape0-0] PASSED [ 47%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u4-2-shape0-8] PASSED [ 47%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u4-2-shape1-0] PASSED [ 47%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u4-2-shape1-8] PASSED [ 48%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i8-1-shape0-0] PASSED [ 48%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i8-1-shape0-8] PASSED [ 48%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i8-1-shape1-0] PASSED [ 49%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i8-1-shape1-8] PASSED [ 49%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i8-2-shape0-0] PASSED [ 49%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i8-2-shape0-8] PASSED [ 50%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i8-2-shape1-0] PASSED [ 50%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<i8-2-shape1-8] PASSED [ 50%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i8-1-shape0-0] PASSED [ 50%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i8-1-shape0-8] PASSED [ 51%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i8-1-shape1-0] PASSED [ 51%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i8-1-shape1-8] PASSED [ 51%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i8-2-shape0-0] PASSED [ 52%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i8-2-shape0-8] PASSED [ 52%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i8-2-shape1-0] PASSED [ 52%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i8-2-shape1-8] PASSED [ 53%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u8-1-shape0-0] PASSED [ 53%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u8-1-shape0-8] PASSED [ 53%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u8-1-shape1-0] PASSED [ 54%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u8-1-shape1-8] PASSED [ 54%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u8-2-shape0-0] PASSED [ 54%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u8-2-shape0-8] PASSED [ 55%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u8-2-shape1-0] PASSED [ 55%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[<u8-2-shape1-8] PASSED [ 55%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u8-1-shape0-0] PASSED [ 56%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u8-1-shape0-8] PASSED [ 56%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u8-1-shape1-0] PASSED [ 56%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u8-1-shape1-8] PASSED [ 56%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u8-2-shape0-0] PASSED [ 57%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u8-2-shape0-8] PASSED [ 57%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u8-2-shape1-0] PASSED [ 57%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>u8-2-shape1-8] PASSED [ 58%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|i1-npy_version0-0] PASSED [ 58%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|i1-npy_version0-8] PASSED [ 58%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|i1-npy_version1-0] PASSED [ 59%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|i1-npy_version1-8] PASSED [ 59%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|i1-npy_version2-0] PASSED [ 59%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|i1-npy_version2-8] PASSED [ 60%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|u1-npy_version0-0] PASSED [ 60%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|u1-npy_version0-8] PASSED [ 60%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|u1-npy_version1-0] PASSED [ 61%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|u1-npy_version1-8] PASSED [ 61%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|u1-npy_version2-0] PASSED [ 61%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|u1-npy_version2-8] PASSED [ 62%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i2-npy_version0-0] PASSED [ 62%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i2-npy_version0-8] PASSED [ 62%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i2-npy_version1-0] PASSED [ 62%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i2-npy_version1-8] PASSED [ 63%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i2-npy_version2-0] PASSED [ 63%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i2-npy_version2-8] PASSED [ 63%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i2-npy_version0-0] PASSED [ 64%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i2-npy_version0-8] PASSED [ 64%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i2-npy_version1-0] PASSED [ 64%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i2-npy_version1-8] PASSED [ 65%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i2-npy_version2-0] PASSED [ 65%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i2-npy_version2-8] PASSED [ 65%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u2-npy_version0-0] PASSED [ 66%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u2-npy_version0-8] PASSED [ 66%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u2-npy_version1-0] PASSED [ 66%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u2-npy_version1-8] PASSED [ 67%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u2-npy_version2-0] PASSED [ 67%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u2-npy_version2-8] PASSED [ 67%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u2-npy_version0-0] PASSED [ 68%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u2-npy_version0-8] PASSED [ 68%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u2-npy_version1-0] PASSED [ 68%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u2-npy_version1-8] PASSED [ 68%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u2-npy_version2-0] PASSED [ 69%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u2-npy_version2-8] PASSED [ 69%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i4-npy_version0-0] PASSED [ 69%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i4-npy_version0-8] PASSED [ 70%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i4-npy_version1-0] PASSED [ 70%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i4-npy_version1-8] PASSED [ 70%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i4-npy_version2-0] PASSED [ 71%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i4-npy_version2-8] PASSED [ 71%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i4-npy_version0-0] PASSED [ 71%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i4-npy_version0-8] PASSED [ 72%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i4-npy_version1-0] PASSED [ 72%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i4-npy_version1-8] PASSED [ 72%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i4-npy_version2-0] PASSED [ 73%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i4-npy_version2-8] PASSED [ 73%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u4-npy_version0-0] PASSED [ 73%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u4-npy_version0-8] PASSED [ 74%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u4-npy_version1-0] PASSED [ 74%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u4-npy_version1-8] PASSED [ 74%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u4-npy_version2-0] PASSED [ 75%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u4-npy_version2-8] PASSED [ 75%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u4-npy_version0-0] PASSED [ 75%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u4-npy_version0-8] PASSED [ 75%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u4-npy_version1-0] PASSED [ 76%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u4-npy_version1-8] PASSED [ 76%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u4-npy_version2-0] PASSED [ 76%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u4-npy_version2-8] PASSED [ 77%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i8-npy_version0-0] PASSED [ 77%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i8-npy_version0-8] PASSED [ 77%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i8-npy_version1-0] PASSED [ 78%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i8-npy_version1-8] PASSED [ 78%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i8-npy_version2-0] PASSED [ 78%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i8-npy_version2-8] PASSED [ 79%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i8-npy_version0-0] PASSED [ 79%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i8-npy_version0-8] PASSED [ 79%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i8-npy_version1-0] PASSED [ 80%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i8-npy_version1-8] PASSED [ 80%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i8-npy_version2-0] PASSED [ 80%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>i8-npy_version2-8] PASSED [ 81%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u8-npy_version0-0] PASSED [ 81%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u8-npy_version0-8] PASSED [ 81%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u8-npy_version1-0] PASSED [ 81%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u8-npy_version1-8] PASSED [ 82%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u8-npy_version2-0] PASSED [ 82%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<u8-npy_version2-8] PASSED [ 82%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u8-npy_version0-0] PASSED [ 83%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u8-npy_version0-8] PASSED [ 83%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u8-npy_version1-0] PASSED [ 83%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u8-npy_version1-8] PASSED [ 84%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u8-npy_version2-0] PASSED [ 84%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>u8-npy_version2-8] PASSED [ 84%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f2-npy_version0-0] PASSED [ 85%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f2-npy_version0-8] PASSED [ 85%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f2-npy_version1-0] PASSED [ 85%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f2-npy_version1-8] PASSED [ 86%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f2-npy_version2-0] PASSED [ 86%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f2-npy_version2-8] PASSED [ 86%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f2-npy_version0-0] PASSED [ 87%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f2-npy_version0-8] PASSED [ 87%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f2-npy_version1-0] PASSED [ 87%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f2-npy_version1-8] PASSED [ 87%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f2-npy_version2-0] PASSED [ 88%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f2-npy_version2-8] PASSED [ 88%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f4-npy_version0-0] PASSED [ 88%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f4-npy_version0-8] PASSED [ 89%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f4-npy_version1-0] PASSED [ 89%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f4-npy_version1-8] PASSED [ 89%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f4-npy_version2-0] PASSED [ 90%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f4-npy_version2-8] PASSED [ 90%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f4-npy_version0-0] PASSED [ 90%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f4-npy_version0-8] PASSED [ 91%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f4-npy_version1-0] PASSED [ 91%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f4-npy_version1-8] PASSED [ 91%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f4-npy_version2-0] PASSED [ 92%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f4-npy_version2-8] PASSED [ 92%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f8-npy_version0-0] PASSED [ 92%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f8-npy_version0-8] PASSED [ 93%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f8-npy_version1-0] PASSED [ 93%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f8-npy_version1-8] PASSED [ 93%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f8-npy_version2-0] PASSED [ 93%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<f8-npy_version2-8] PASSED [ 94%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f8-npy_version0-0] PASSED [ 94%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f8-npy_version0-8] PASSED [ 94%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f8-npy_version1-0] PASSED [ 95%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f8-npy_version1-8] PASSED [ 95%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f8-npy_version2-0] PASSED [ 95%]
+tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[>f8-npy_version2-8] PASSED [ 96%]
+tests/audio/test_openvoice_npz_dispatch.py::test_numpy_zip_magic_dispatch_compatibility[-0] PASSED [ 96%]
+tests/audio/test_openvoice_npz_dispatch.py::test_numpy_zip_magic_dispatch_compatibility[-8] PASSED [ 96%]
+tests/audio/test_openvoice_npz_dispatch.py::test_numpy_zip_magic_dispatch_compatibility[PK\x03\x04-0] PASSED [ 97%]
+tests/audio/test_openvoice_npz_dispatch.py::test_numpy_zip_magic_dispatch_compatibility[PK\x03\x04-8] PASSED [ 97%]
+tests/audio/test_openvoice_npz_dispatch.py::test_numpy_zip_magic_dispatch_compatibility[PK\x05\x06-0] PASSED [ 97%]
+tests/audio/test_openvoice_npz_dispatch.py::test_numpy_zip_magic_dispatch_compatibility[PK\x05\x06-8] PASSED [ 98%]
+tests/audio/test_openvoice_npz_dispatch.py::test_reserved_raw_zip_alias_not_admitted[version-0] PASSED [ 98%]
+tests/audio/test_openvoice_npz_dispatch.py::test_reserved_raw_zip_alias_not_admitted[version-8] PASSED [ 98%]
+tests/audio/test_openvoice_npz_dispatch.py::test_reserved_raw_zip_alias_not_admitted[speaker-0] PASSED [ 99%]
+tests/audio/test_openvoice_npz_dispatch.py::test_reserved_raw_zip_alias_not_admitted[speaker-8] PASSED [ 99%]
+tests/audio/test_openvoice_npz_dispatch.py::test_legacy_additional_voice_metadata_still_allowed[0] PASSED [ 99%]
+tests/audio/test_openvoice_npz_dispatch.py::test_legacy_additional_voice_metadata_still_allowed[8] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rn9tsfsb/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/audio/test_openvoice_npz_dispatch.py::test_pinned_numpy_loader_refuses_non_npz_magic[MZ-0]
+0.02s call     tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[<i2-npy_version1-0]
+0.01s call     tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[|i1-1-shape0-0]
+0.00s call     tests/audio/test_openvoice_npz_dispatch.py::test_canonical_integer_version_compatibility[>i8-2-shape0-0]
+0.00s call     tests/audio/test_openvoice_npz_dispatch.py::test_canonical_speaker_numeric_format_compatibility[|i1-npy_version1-8]
+============================= 316 passed in 0.77s ==============================
+PASS: tests/audio/test_openvoice_npz_dispatch.py: junit_passed=316, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.07
+RUN: required suite: tests/audio/test_openvoice_reference_signal.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 68 items
+
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[version-0] PASSED [  1%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[version-8] PASSED [  2%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[fractional-version-0] PASSED [  4%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[fractional-version-8] PASSED [  5%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[string-version-0] PASSED [  7%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[string-version-8] PASSED [  8%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[shape-0] PASSED [ 10%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[shape-8] PASSED [ 11%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[nan-0] PASSED [ 13%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[nan-8] PASSED [ 14%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[inf-0] PASSED [ 16%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[inf-8] PASSED [ 17%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[zero-0] PASSED [ 19%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[zero-8] PASSED [ 20%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[low-0] PASSED [ 22%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[low-8] PASSED [ 23%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[object-0] PASSED [ 25%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[object-8] PASSED [ 26%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[truncated-0] PASSED [ 27%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[truncated-8] PASSED [ 29%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[prefixed-0] PASSED [ 30%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[prefixed-8] PASSED [ 32%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[ambiguous-0] PASSED [ 33%]
+tests/audio/test_openvoice_direct_semantics.py::test_transfer_rejects_bad_embedding_before_model_copy[ambiguous-8] PASSED [ 35%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[version-0] PASSED [ 36%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[version-8] PASSED [ 38%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[fractional-version-0] PASSED [ 39%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[fractional-version-8] PASSED [ 41%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[string-version-0] PASSED [ 42%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[string-version-8] PASSED [ 44%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[shape-0] PASSED [ 45%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[shape-8] PASSED [ 47%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[nan-0] PASSED [ 48%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[nan-8] PASSED [ 50%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[inf-0] PASSED [ 51%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[inf-8] PASSED [ 52%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[zero-0] PASSED [ 54%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[zero-8] PASSED [ 55%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[low-0] PASSED [ 57%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[low-8] PASSED [ 58%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[object-0] PASSED [ 60%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[object-8] PASSED [ 61%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[truncated-0] PASSED [ 63%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[truncated-8] PASSED [ 64%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[prefixed-0] PASSED [ 66%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[prefixed-8] PASSED [ 67%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[ambiguous-0] PASSED [ 69%]
+tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[ambiguous-8] PASSED [ 70%]
+tests/audio/test_openvoice_direct_semantics.py::test_legacy_valid_profile_transfers_in_real_synthetic_child[1-0] PASSED [ 72%]
+tests/audio/test_openvoice_direct_semantics.py::test_legacy_valid_profile_transfers_in_real_synthetic_child[1-8] PASSED [ 73%]
+tests/audio/test_openvoice_direct_semantics.py::test_legacy_valid_profile_transfers_in_real_synthetic_child[2-0] PASSED [ 75%]
+tests/audio/test_openvoice_direct_semantics.py::test_legacy_valid_profile_transfers_in_real_synthetic_child[2-8] PASSED [ 76%]
+tests/audio/test_openvoice_direct_semantics.py::test_enroll_and_reopen_real_synthetic_child PASSED [ 77%]
+tests/audio/test_openvoice_direct_semantics.py::test_semantic_review_forwards_stop_and_retains_originals[enroll] PASSED [ 79%]
+tests/audio/test_openvoice_direct_semantics.py::test_semantic_review_forwards_stop_and_retains_originals[transfer] PASSED [ 80%]
+tests/audio/test_openvoice_direct_semantics.py::test_exact_receipt_refuses_valid_but_substituted_profile[enroll-0] PASSED [ 82%]
+tests/audio/test_openvoice_direct_semantics.py::test_exact_receipt_refuses_valid_but_substituted_profile[enroll-8] PASSED [ 83%]
+tests/audio/test_openvoice_direct_semantics.py::test_exact_receipt_refuses_valid_but_substituted_profile[transfer-0] PASSED [ 85%]
+tests/audio/test_openvoice_direct_semantics.py::test_exact_receipt_refuses_valid_but_substituted_profile[transfer-8] PASSED [ 86%]
+tests/audio/test_openvoice_direct_semantics.py::test_multi_reference_staging_preserves_order_and_exact_pcm[1-2-1] PASSED [ 88%]
+tests/audio/test_openvoice_direct_semantics.py::test_multi_reference_staging_preserves_order_and_exact_pcm[1-2-2] PASSED [ 89%]
+tests/audio/test_openvoice_direct_semantics.py::test_multi_reference_staging_preserves_order_and_exact_pcm[1-2-8] PASSED [ 91%]
+tests/audio/test_openvoice_direct_semantics.py::test_multi_reference_staging_preserves_order_and_exact_pcm[2-1-1] PASSED [ 92%]
+tests/audio/test_openvoice_direct_semantics.py::test_multi_reference_staging_preserves_order_and_exact_pcm[2-1-2] PASSED [ 94%]
+tests/audio/test_openvoice_direct_semantics.py::test_multi_reference_staging_preserves_order_and_exact_pcm[2-1-8] PASSED [ 95%]
+tests/audio/test_openvoice_direct_semantics.py::test_duplicate_recording_bytes_never_reach_model_copy[1] PASSED [ 97%]
+tests/audio/test_openvoice_direct_semantics.py::test_duplicate_recording_bytes_never_reach_model_copy[2] PASSED [ 98%]
+tests/audio/test_openvoice_direct_semantics.py::test_duplicate_recording_bytes_never_reach_model_copy[7] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vj8n352_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.29s call     tests/audio/test_openvoice_direct_semantics.py::test_enroll_and_reopen_real_synthetic_child
+0.20s call     tests/audio/test_openvoice_direct_semantics.py::test_legacy_valid_profile_transfers_in_real_synthetic_child[1-0]
+0.17s call     tests/audio/test_openvoice_direct_semantics.py::test_legacy_valid_profile_transfers_in_real_synthetic_child[1-8]
+0.15s call     tests/audio/test_openvoice_direct_semantics.py::test_enrollment_rejects_invalid_worker_receipt[inf-8]
+0.14s call     tests/audio/test_openvoice_direct_semantics.py::test_legacy_valid_profile_transfers_in_real_synthetic_child[2-8]
+============================== 68 passed in 3.51s ==============================
+PASS: tests/audio/test_openvoice_direct_semantics.py: junit_passed=68, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.89
+RUN: required suite: tests/audio/test_openvoice_pcm_output.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 115 items
+
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-1-8000] PASSED [  0%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-1-48000] PASSED [  1%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-1-192000] PASSED [  2%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-2-8000] PASSED [  3%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-2-48000] PASSED [  4%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-2-192000] PASSED [  5%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-3-8000] PASSED [  6%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-3-48000] PASSED [  6%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-3-192000] PASSED [  7%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-4-8000] PASSED [  8%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-4-48000] PASSED [  9%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-1-4-192000] PASSED [ 10%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-1-8000] PASSED [ 11%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-1-48000] PASSED [ 12%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-1-192000] PASSED [ 13%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-2-8000] PASSED [ 13%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-2-48000] PASSED [ 14%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-2-192000] PASSED [ 15%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-3-8000] PASSED [ 16%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-3-48000] PASSED [ 17%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-3-192000] PASSED [ 18%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-4-8000] PASSED [ 19%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-4-48000] PASSED [ 20%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-4-192000] PASSED [ 20%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-1-8000] PASSED [ 21%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-1-48000] PASSED [ 22%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-1-192000] PASSED [ 23%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-2-8000] PASSED [ 24%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-2-48000] PASSED [ 25%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-2-192000] PASSED [ 26%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-3-8000] PASSED [ 26%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-3-48000] PASSED [ 27%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-3-192000] PASSED [ 28%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-4-8000] PASSED [ 29%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-4-48000] PASSED [ 30%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-1-4-192000] PASSED [ 31%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-1-8000] PASSED [ 32%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-1-48000] PASSED [ 33%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-1-192000] PASSED [ 33%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-2-8000] PASSED [ 34%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-2-48000] PASSED [ 35%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-2-192000] PASSED [ 36%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-3-8000] PASSED [ 37%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-3-48000] PASSED [ 38%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-3-192000] PASSED [ 39%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-4-8000] PASSED [ 40%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-4-48000] PASSED [ 40%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-4-192000] PASSED [ 41%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-1-8000] PASSED [ 42%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-1-48000] PASSED [ 43%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-1-192000] PASSED [ 44%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-2-8000] PASSED [ 45%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-2-48000] PASSED [ 46%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-2-192000] PASSED [ 46%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-3-8000] PASSED [ 47%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-3-48000] PASSED [ 48%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-3-192000] PASSED [ 49%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-4-8000] PASSED [ 50%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-4-48000] PASSED [ 51%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-1-4-192000] PASSED [ 52%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-1-8000] PASSED [ 53%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-1-48000] PASSED [ 53%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-1-192000] PASSED [ 54%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-2-8000] PASSED [ 55%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-2-48000] PASSED [ 56%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-2-192000] PASSED [ 57%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-3-8000] PASSED [ 58%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-3-48000] PASSED [ 59%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-3-192000] PASSED [ 60%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-4-8000] PASSED [ 60%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-4-48000] PASSED [ 61%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-4-192000] PASSED [ 62%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-1-8000] PASSED [ 63%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-1-48000] PASSED [ 64%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-1-192000] PASSED [ 65%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-2-8000] PASSED [ 66%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-2-48000] PASSED [ 66%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-2-192000] PASSED [ 67%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-3-8000] PASSED [ 68%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-3-48000] PASSED [ 69%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-3-192000] PASSED [ 70%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-4-8000] PASSED [ 71%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-4-48000] PASSED [ 72%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-1-4-192000] PASSED [ 73%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-1-8000] PASSED [ 73%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-1-48000] PASSED [ 74%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-1-192000] PASSED [ 75%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-2-8000] PASSED [ 76%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-2-48000] PASSED [ 77%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-2-192000] PASSED [ 78%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-3-8000] PASSED [ 79%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-3-48000] PASSED [ 80%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-3-192000] PASSED [ 80%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-4-8000] PASSED [ 81%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-4-48000] PASSED [ 82%]
+tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-4-192000] PASSED [ 83%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[1-1] PASSED [ 84%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[1-2] PASSED [ 85%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[1-3] PASSED [ 86%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[1-4] PASSED [ 86%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[2-1] PASSED [ 87%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[2-2] PASSED [ 88%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[2-3] PASSED [ 89%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_during_long_silent_scan[2-4] PASSED [ 90%]
+tests/audio/test_openvoice_reference_signal.py::test_new_admission_has_separate_cache_identity[languages0] PASSED [ 91%]
+tests/audio/test_openvoice_reference_signal.py::test_new_admission_has_separate_cache_identity[languages1] PASSED [ 92%]
+tests/audio/test_openvoice_reference_signal.py::test_new_admission_has_separate_cache_identity[languages2] PASSED [ 93%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[1-1] PASSED [ 93%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[1-2] PASSED [ 94%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[1-3] PASSED [ 95%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[1-4] PASSED [ 96%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[2-1] PASSED [ 97%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[2-2] PASSED [ 98%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[2-3] PASSED [ 99%]
+tests/audio/test_openvoice_reference_signal.py::test_cancel_after_final_silent_read_is_not_reported_as_bad_recording[2-4] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-n_6gkciw/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.04s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-4-192000]
+0.03s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[middle-2-3-192000]
+0.02s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[first-2-3-192000]
+0.02s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[last-2-4-192000]
+0.02s call     tests/audio/test_openvoice_reference_signal.py::test_integer_pcm_signal[silent-2-4-192000]
+============================= 115 passed in 0.68s ==============================
+PASS: tests/audio/test_openvoice_reference_signal.py: junit_passed=115, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.93
+RUN: required suite: tests/audio/test_kx47_voice_profile.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 37 items
+
+tests/audio/test_kx47_voice_profile.py::test_local_child_enrolls_and_applies_exact_saved_profile PASSED [  2%]
+tests/audio/test_kx47_voice_profile.py::test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile[extra_languages0] PASSED [  5%]
+tests/audio/test_kx47_voice_profile.py::test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile[extra_languages1] PASSED [  8%]
+tests/audio/test_kx47_voice_profile.py::test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile[extra_languages2] PASSED [ 10%]
+tests/audio/test_kx47_voice_profile.py::test_modified_toolkit_cannot_start PASSED [ 13%]
+tests/audio/test_kx47_voice_profile.py::test_enrollment_rejects_an_encoder_changed_since_review PASSED [ 16%]
+tests/audio/test_kx47_voice_profile.py::test_rejects_a_reference_the_toolkit_would_truncate_and_unbounded_profile PASSED [ 18%]
+tests/audio/test_kx47_voice_profile.py::test_stop_and_competing_publication_preserve_selected_files[False] PASSED [ 21%]
+tests/audio/test_kx47_voice_profile.py::test_stop_and_competing_publication_preserve_selected_files[True] PASSED [ 24%]
+tests/audio/test_kx47_voice_profile.py::test_worker_executes_only_reviewed_source_bytes[ordinary] PASSED [ 27%]
+tests/audio/test_kx47_voice_profile.py::test_worker_executes_only_reviewed_source_bytes[replace-after-read] PASSED [ 29%]
+tests/audio/test_kx47_voice_profile.py::test_worker_rejects_unverified_or_oversized_script[wrong-hash] PASSED [ 32%]
+tests/audio/test_kx47_voice_profile.py::test_worker_rejects_unverified_or_oversized_script[oversized] PASSED [ 35%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[1-1-enroll] PASSED [ 37%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[1-1-transfer] PASSED [ 40%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[1-2-enroll] PASSED [ 43%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[1-2-transfer] PASSED [ 45%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[1-3-enroll] PASSED [ 48%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[1-3-transfer] PASSED [ 51%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[1-4-enroll] PASSED [ 54%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[1-4-transfer] PASSED [ 56%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[2-1-enroll] PASSED [ 59%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[2-1-transfer] PASSED [ 62%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[2-2-enroll] PASSED [ 64%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[2-2-transfer] PASSED [ 67%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[2-3-enroll] PASSED [ 70%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[2-3-transfer] PASSED [ 72%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[2-4-enroll] PASSED [ 75%]
+tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[2-4-transfer] PASSED [ 78%]
+tests/audio/test_kx47_voice_profile.py::test_silent_staged_transfer_output_is_not_published[1-1] PASSED [ 81%]
+tests/audio/test_kx47_voice_profile.py::test_silent_staged_transfer_output_is_not_published[1-2] PASSED [ 83%]
+tests/audio/test_kx47_voice_profile.py::test_silent_staged_transfer_output_is_not_published[1-3] PASSED [ 86%]
+tests/audio/test_kx47_voice_profile.py::test_silent_staged_transfer_output_is_not_published[1-4] PASSED [ 89%]
+tests/audio/test_kx47_voice_profile.py::test_silent_staged_transfer_output_is_not_published[2-1] PASSED [ 91%]
+tests/audio/test_kx47_voice_profile.py::test_silent_staged_transfer_output_is_not_published[2-2] PASSED [ 94%]
+tests/audio/test_kx47_voice_profile.py::test_silent_staged_transfer_output_is_not_published[2-3] PASSED [ 97%]
+tests/audio/test_kx47_voice_profile.py::test_silent_staged_transfer_output_is_not_published[2-4] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-179hqhpg/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.69s call     tests/audio/test_kx47_voice_profile.py::test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile[extra_languages1]
+0.57s call     tests/audio/test_kx47_voice_profile.py::test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile[extra_languages2]
+0.42s call     tests/audio/test_kx47_voice_profile.py::test_named_voice_uses_existing_registry_and_refuses_a_disabled_profile[extra_languages0]
+0.29s call     tests/audio/test_kx47_voice_profile.py::test_local_child_enrolls_and_applies_exact_saved_profile
+0.25s call     tests/audio/test_kx47_voice_profile.py::test_silent_recording_cannot_reach_model_copy[2-3-transfer]
+============================== 37 passed in 4.98s ==============================
+PASS: tests/audio/test_kx47_voice_profile.py: junit_passed=37, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.28
+RUN: required suite: tests/audio/test_res01_voice_final_admission.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 42 items
+
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[1-1] PASSED [  2%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[1-2] PASSED [  4%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[1-3] PASSED [  7%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[1-4] PASSED [  9%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[2-1] PASSED [ 11%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[2-2] PASSED [ 14%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[2-3] PASSED [ 16%]
+tests/audio/test_res01_voice_final_admission.py::test_exact_pcm[2-4] PASSED [ 19%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-1-2] PASSED [ 21%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-1-3] PASSED [ 23%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-1-4] PASSED [ 26%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-2-1] PASSED [ 28%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-2-2] PASSED [ 30%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-2-3] PASSED [ 33%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[False-2-4] PASSED [ 35%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-1-2] PASSED [ 38%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-1-3] PASSED [ 40%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-1-4] PASSED [ 42%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-2-1] PASSED [ 45%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-2-2] PASSED [ 47%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-2-3] PASSED [ 50%]
+tests/audio/test_res01_voice_final_admission.py::test_declared_partial_frame[True-2-4] PASSED [ 52%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[1-1] PASSED [ 54%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[1-2] PASSED [ 57%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[1-3] PASSED [ 59%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[1-4] PASSED [ 61%]
+tests/audio/test_res01_voice_final_admission.py::test_missing_final_frame[2-2] PASSED [ 64%]
+tests/audio/test_res01_voice_final_admission.py::test_existing_duration_bounds[0.01-None] PASSED [ 66%]
+tests/audio/test_res01_voice_final_admission.py::test_existing_duration_bounds[0-0.001] PASSED [ 69%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[runtime-1] PASSED [ 71%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[parent-1] PASSED [ 73%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[width-1] PASSED [ 76%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[truncated-1] PASSED [ 78%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[early-cancel-1] PASSED [ 80%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[none-1] PASSED [ 83%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[runtime-0.5] PASSED [ 85%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[parent-0.5] PASSED [ 88%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[width-0.5] PASSED [ 90%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[truncated-0.5] PASSED [ 92%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[early-cancel-0.5] PASSED [ 95%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[none-0.5] PASSED [ 97%]
+tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[gain-0.5] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-davu1sxe/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[none-0.5]
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[parent-0.5]
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[none-1]
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[gain-0.5]
+0.00s call     tests/audio/test_res01_voice_final_admission.py::test_named_final_boundary[runtime-0.5]
+============================== 42 passed in 0.15s ==============================
+PASS: tests/audio/test_res01_voice_final_admission.py: junit_passed=42, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40
+RUN: required suite: tests/audio/test_openvoice_cancel.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/audio/test_openvoice_cancel.py::test_early_cancel_does_not_read_manifest PASSED [ 10%]
+tests/audio/test_openvoice_cancel.py::test_cancel_between_carrier_rows PASSED [ 20%]
+tests/audio/test_openvoice_cancel.py::test_cancel_after_embedding_check PASSED [ 30%]
+tests/audio/test_openvoice_cancel.py::test_registry_forwards_callback PASSED [ 40%]
+tests/audio/test_openvoice_cancel.py::test_selected_stops_after_admission PASSED [ 50%]
+tests/audio/test_openvoice_cancel.py::test_cancel_before_carrier_discovery PASSED [ 60%]
+tests/audio/test_openvoice_cancel.py::test_cancel_after_carrier_discovery PASSED [ 70%]
+tests/audio/test_openvoice_cancel.py::test_cancel_after_carrier_identity PASSED [ 80%]
+tests/audio/test_openvoice_cancel.py::test_uncancelled_multilingual_profile PASSED [ 90%]
+tests/audio/test_openvoice_cancel.py::test_uncancelled_carrier_review PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-2iaaptmb/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s setup    tests/audio/test_openvoice_cancel.py::test_cancel_between_carrier_rows
+0.01s setup    tests/audio/test_openvoice_cancel.py::test_uncancelled_multilingual_profile
+0.01s setup    tests/audio/test_openvoice_cancel.py::test_cancel_after_embedding_check
+0.01s setup    tests/audio/test_openvoice_cancel.py::test_registry_forwards_callback
+0.01s setup    tests/audio/test_openvoice_cancel.py::test_selected_stops_after_admission
+============================== 10 passed in 0.31s ==============================
+PASS: tests/audio/test_openvoice_cancel.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.54
+RUN: required suite: tests/audio/test_kx47_input_cancellation.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 73 items
+
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[full-scale-np.float16] PASSED [  1%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[full-scale-np.float32] PASSED [  2%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[full-scale-np.float64] PASSED [  4%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[double-np.float16] PASSED [  5%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[double-np.float32] PASSED [  6%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[double-np.float64] PASSED [  8%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[overshoot-np.float16] PASSED [  9%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[overshoot-np.float32] PASSED [ 10%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[overshoot-np.float64] PASSED [ 12%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[large-np.float16] PASSED [ 13%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[large-np.float32] PASSED [ 15%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[large-np.float64] PASSED [ 16%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[quarter-np.float16] PASSED [ 17%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[quarter-np.float32] PASSED [ 19%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[quarter-np.float64] PASSED [ 20%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[half-np.float16] PASSED [ 21%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[half-np.float32] PASSED [ 23%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[half-np.float64] PASSED [ 24%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[eighth-np.float16] PASSED [ 26%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[eighth-np.float32] PASSED [ 27%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[eighth-np.float64] PASSED [ 28%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[one-lsb-np.float16] PASSED [ 30%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[one-lsb-np.float32] PASSED [ 31%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[one-lsb-np.float64] PASSED [ 32%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-zero-np.float16] PASSED [ 34%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-zero-np.float32] PASSED [ 35%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-zero-np.float64] PASSED [ 36%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-clip-np.float16] PASSED [ 38%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-clip-np.float32] PASSED [ 39%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[mixed-clip-np.float64] PASSED [ 41%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[nan-np.float16] PASSED [ 42%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[nan-np.float32] PASSED [ 43%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[nan-np.float64] PASSED [ 45%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[inf-np.float16] PASSED [ 46%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[inf-np.float32] PASSED [ 47%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[inf-np.float64] PASSED [ 49%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[neg-inf-np.float16] PASSED [ 50%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[neg-inf-np.float32] PASSED [ 52%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[neg-inf-np.float64] PASSED [ 53%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-nan-np.float16] PASSED [ 54%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-nan-np.float32] PASSED [ 56%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-nan-np.float64] PASSED [ 57%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-inf-np.float16] PASSED [ 58%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-inf-np.float32] PASSED [ 60%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-inf-np.float64] PASSED [ 61%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[empty-np.float16] PASSED [ 63%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[empty-np.float32] PASSED [ 64%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[empty-np.float64] PASSED [ 65%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[matrix-np.float16] PASSED [ 67%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[matrix-np.float32] PASSED [ 68%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[matrix-np.float64] PASSED [ 69%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[scalar-np.float16] PASSED [ 71%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[scalar-np.float32] PASSED [ 72%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[scalar-np.float64] PASSED [ 73%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[row-np.float16] PASSED [ 75%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[row-np.float32] PASSED [ 76%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[row-np.float64] PASSED [ 78%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[np.array([1],dtype=np.int16)] PASSED [ 79%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[np.array([1+1j])] PASSED [ 80%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[np.array([True])] PASSED [ 82%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[[.5]] PASSED [ 83%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_non_float_arrays[np.array([.5],dtype=object)] PASSED [ 84%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples0-np.float16] PASSED [ 86%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples0-np.float32] PASSED [ 87%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples0-np.float64] PASSED [ 89%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples1-np.float16] PASSED [ 90%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples1-np.float32] PASSED [ 91%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples1-np.float64] PASSED [ 93%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples2-np.float16] PASSED [ 94%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples2-np.float32] PASSED [ 95%]
+tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples2-np.float64] PASSED [ 97%]
+tests/audio/test_openvoice_pcm_output.py::test_enrollment_unaffected PASSED [ 98%]
+tests/audio/test_openvoice_pcm_output.py::test_openvoice_cache_identity_invalidates_old_pcm PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-x0i0zeh3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.26s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_invalid_pcm[mixed-inf-np.float64]
+0.21s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_rejects_quantized_silence[samples2-np.float32]
+0.19s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[eighth-np.float16]
+0.14s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[full-scale-np.float16]
+0.10s call     tests/audio/test_openvoice_pcm_output.py::test_transfer_pcm_saturates_without_wrap[half-np.float64]
+============================== 73 passed in 6.25s ==============================
+PASS: tests/audio/test_openvoice_pcm_output.py: junit_passed=73, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.55
+RUN: required suite: tests/audio/test_res01_named_publication.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 16 items
+
+tests/audio/test_kx47_input_cancellation.py::test_cancelled_selection_does_not_dispatch[0-enroll] PASSED [  6%]
+tests/audio/test_kx47_input_cancellation.py::test_cancelled_selection_does_not_dispatch[0-transfer] PASSED [ 12%]
+tests/audio/test_kx47_input_cancellation.py::test_cancelled_selection_does_not_dispatch[1-enroll] PASSED [ 18%]
+tests/audio/test_kx47_input_cancellation.py::test_cancelled_selection_does_not_dispatch[1-transfer] PASSED [ 25%]
+tests/audio/test_kx47_input_cancellation.py::test_cancelled_selection_does_not_dispatch[2-enroll] PASSED [ 31%]
+tests/audio/test_kx47_input_cancellation.py::test_cancelled_selection_does_not_dispatch[2-transfer] PASSED [ 37%]
+tests/audio/test_kx47_input_cancellation.py::test_valid_reference_selection_preserves_order_and_options[1] PASSED [ 43%]
+tests/audio/test_kx47_input_cancellation.py::test_valid_reference_selection_preserves_order_and_options[2] PASSED [ 50%]
+tests/audio/test_kx47_input_cancellation.py::test_valid_reference_selection_preserves_order_and_options[8] PASSED [ 56%]
+tests/audio/test_kx47_input_cancellation.py::test_invalid_reference_selection_never_dispatches[empty] PASSED [ 62%]
+tests/audio/test_kx47_input_cancellation.py::test_invalid_reference_selection_never_dispatches[too-many] PASSED [ 68%]
+tests/audio/test_kx47_input_cancellation.py::test_invalid_reference_selection_never_dispatches[duplicate] PASSED [ 75%]
+tests/audio/test_kx47_input_cancellation.py::test_invalid_reference_selection_never_dispatches[wrong-suffix] PASSED [ 81%]
+tests/audio/test_kx47_input_cancellation.py::test_transfer_preserves_exact_expected_profile_digest PASSED [ 87%]
+tests/audio/test_kx47_input_cancellation.py::test_already_cancelled_missing_input_reports_cancellation[enroll] PASSED [ 93%]
+tests/audio/test_kx47_input_cancellation.py::test_already_cancelled_missing_input_reports_cancellation[transfer] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6wdr4vkc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/audio/test_kx47_input_cancellation.py::test_cancelled_selection_does_not_dispatch[0-enroll]
+0.00s call     tests/audio/test_kx47_input_cancellation.py::test_valid_reference_selection_preserves_order_and_options[8]
+0.00s setup    tests/audio/test_kx47_input_cancellation.py::test_valid_reference_selection_preserves_order_and_options[2]
+0.00s setup    tests/audio/test_kx47_input_cancellation.py::test_invalid_reference_selection_never_dispatches[wrong-suffix]
+0.00s setup    tests/audio/test_kx47_input_cancellation.py::test_already_cancelled_missing_input_reports_cancellation[enroll]
+============================== 16 passed in 0.11s ==============================
+PASS: tests/audio/test_kx47_input_cancellation.py: junit_passed=16, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38
+RUN: required suite: tests/audio/test_res01_named_manifest_authority.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[runtime-import] PASSED [  3%]
+tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[runtime-create] PASSED [  7%]
+tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[uk-import] PASSED [ 11%]
+tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[uk-create] PASSED [ 14%]
+tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[en-import] PASSED [ 18%]
+tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[en-create] PASSED [ 22%]
+tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[embedding-import] PASSED [ 25%]
+tests/audio/test_res01_named_publication.py::test_reject_changed_review_before_publication[embedding-create] PASSED [ 29%]
+tests/audio/test_res01_named_publication.py::test_pre_cancel_has_no_review_or_staging[import] PASSED [ 33%]
+tests/audio/test_res01_named_publication.py::test_pre_cancel_has_no_review_or_staging[create] PASSED [ 37%]
+tests/audio/test_res01_named_publication.py::test_late_cancel_never_dispatches_publication PASSED [ 40%]
+tests/audio/test_res01_named_publication.py::test_unchanged_profile_publishes_exact_embedding[languages0-import] PASSED [ 44%]
+tests/audio/test_res01_named_publication.py::test_unchanged_profile_publishes_exact_embedding[languages0-create] PASSED [ 48%]
+tests/audio/test_res01_named_publication.py::test_unchanged_profile_publishes_exact_embedding[languages1-import] PASSED [ 51%]
+tests/audio/test_res01_named_publication.py::test_unchanged_profile_publishes_exact_embedding[languages1-create] PASSED [ 55%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[name-import] PASSED [ 59%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[name-create] PASSED [ 62%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[license-import] PASSED [ 66%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[license-create] PASSED [ 70%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[whitespace-import] PASSED [ 74%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[whitespace-create] PASSED [ 77%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[extra-file-import] PASSED [ 81%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[extra-file-create] PASSED [ 85%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[linked-manifest-import] PASSED [ 88%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[linked-manifest-create] PASSED [ 92%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[linked-embedding-import] PASSED [ 96%]
+tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[linked-embedding-create] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-o397pr8u/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/audio/test_res01_named_publication.py::test_unchanged_profile_publishes_exact_embedding[languages0-import]
+0.00s call     tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[license-import]
+0.00s call     tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[name-import]
+0.00s call     tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[linked-embedding-create]
+0.00s call     tests/audio/test_res01_named_publication.py::test_direct_preparation_rejects_unreviewed_private_stage[license-create]
+============================== 27 passed in 0.22s ==============================
+PASS: tests/audio/test_res01_named_publication.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.46
+RUN: required suite: tests/audio/test_openvoice_admission_boundaries.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 39 items
+
+tests/audio/test_openvoice_admission_boundaries.py::test_valid_ascii_locale[UK-uk] PASSED [  2%]
+tests/audio/test_openvoice_admission_boundaries.py::test_valid_ascii_locale[en_US-en-us] PASSED [  5%]
+tests/audio/test_openvoice_admission_boundaries.py::test_valid_ascii_locale[zh-Hant-TW-zh-hant-tw] PASSED [  7%]
+tests/audio/test_openvoice_admission_boundaries.py::test_valid_ascii_locale[pl-pl] PASSED [ 10%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[u\u212a] PASSED [ 12%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[\u017fk] PASSED [ 15%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[en-\u212a\u212a] PASSED [ 17%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[en-\u017fs] PASSED [ 20%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[en-\xdf] PASSED [ 23%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[en-\ufb03] PASSED [ 25%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[None] PASSED [ 28%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[1] PASSED [ 30%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[] PASSED [ 33%]
+tests/audio/test_openvoice_admission_boundaries.py::test_locale_does_not_normalize_non_ascii_into_language[en-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx] PASSED [ 35%]
+tests/audio/test_openvoice_admission_boundaries.py::test_invalid_carrier_declaration_never_authorizes_language[u\u212a] PASSED [ 38%]
+tests/audio/test_openvoice_admission_boundaries.py::test_invalid_carrier_declaration_never_authorizes_language[\u017fk] PASSED [ 41%]
+tests/audio/test_openvoice_admission_boundaries.py::test_invalid_carrier_declaration_never_authorizes_language[en-\u212a\u212a] PASSED [ 43%]
+tests/audio/test_openvoice_admission_boundaries.py::test_invalid_carrier_declaration_never_authorizes_language[None] PASSED [ 46%]
+tests/audio/test_openvoice_admission_boundaries.py::test_invalid_carrier_declaration_never_authorizes_language[12] PASSED [ 48%]
+tests/audio/test_openvoice_admission_boundaries.py::test_valid_npz_container[False-0] PASSED [ 51%]
+tests/audio/test_openvoice_admission_boundaries.py::test_valid_npz_container[False-8] PASSED [ 53%]
+tests/audio/test_openvoice_admission_boundaries.py::test_valid_npz_container[True-0] PASSED [ 56%]
+tests/audio/test_openvoice_admission_boundaries.py::test_valid_npz_container[True-8] PASSED [ 58%]
+tests/audio/test_openvoice_admission_boundaries.py::test_corrupt_npz_required_member[False-version.npy] PASSED [ 61%]
+tests/audio/test_openvoice_admission_boundaries.py::test_corrupt_npz_required_member[False-speaker.npy] PASSED [ 64%]
+tests/audio/test_openvoice_admission_boundaries.py::test_corrupt_npz_required_member[True-version.npy] PASSED [ 66%]
+tests/audio/test_openvoice_admission_boundaries.py::test_corrupt_npz_required_member[True-speaker.npy] PASSED [ 69%]
+tests/audio/test_openvoice_admission_boundaries.py::test_oversized_npz_before_zip_parse[False] PASSED [ 71%]
+tests/audio/test_openvoice_admission_boundaries.py::test_oversized_npz_before_zip_parse[True] PASSED [ 74%]
+tests/audio/test_openvoice_admission_boundaries.py::test_unsupported_compression_refused_at_admission[99] PASSED [ 76%]
+tests/audio/test_openvoice_admission_boundaries.py::test_unsupported_compression_refused_at_admission[123] PASSED [ 79%]
+tests/audio/test_openvoice_admission_boundaries.py::test_nonstandard_npz_compression_refused_before_decompression[12] PASSED [ 82%]
+tests/audio/test_openvoice_admission_boundaries.py::test_nonstandard_npz_compression_refused_before_decompression[14] PASSED [ 84%]
+tests/audio/test_openvoice_admission_boundaries.py::test_numpy_npz_roundtrip[False-False] PASSED [ 87%]
+tests/audio/test_openvoice_admission_boundaries.py::test_numpy_npz_roundtrip[False-True] PASSED [ 89%]
+tests/audio/test_openvoice_admission_boundaries.py::test_numpy_npz_roundtrip[True-False] PASSED [ 92%]
+tests/audio/test_openvoice_admission_boundaries.py::test_numpy_npz_roundtrip[True-True] PASSED [ 94%]
+tests/audio/test_openvoice_admission_boundaries.py::test_legacy_extra_entries_policy_unchanged[False] PASSED [ 97%]
+tests/audio/test_openvoice_admission_boundaries.py::test_legacy_extra_entries_policy_unchanged[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-z5hpj29j/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/audio/test_openvoice_admission_boundaries.py::test_numpy_npz_roundtrip[False-False]
+0.01s call     tests/audio/test_openvoice_admission_boundaries.py::test_nonstandard_npz_compression_refused_before_decompression[14]
+0.00s setup    tests/audio/test_openvoice_admission_boundaries.py::test_invalid_carrier_declaration_never_authorizes_language[en-\u212a\u212a]
+0.00s call     tests/audio/test_openvoice_admission_boundaries.py::test_numpy_npz_roundtrip[False-True]
+0.00s call     tests/audio/test_openvoice_admission_boundaries.py::test_valid_npz_container[False-0]
+============================== 39 passed in 0.19s ==============================
+PASS: tests/audio/test_openvoice_admission_boundaries.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.44
+RUN: required suite: tests/audio/test_res01_copy_enrollment.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 64 items
+
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-npz-languages0] PASSED [  1%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-npz-languages1] PASSED [  3%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-wav-languages0] PASSED [  4%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-wav-languages1] PASSED [  6%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-name-npz-languages0] PASSED [  7%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-name-npz-languages1] PASSED [  9%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-name-wav-languages0] PASSED [ 10%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-name-wav-languages1] PASSED [ 12%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-license-npz-languages0] PASSED [ 14%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-license-npz-languages1] PASSED [ 15%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-license-wav-languages0] PASSED [ 17%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-license-wav-languages1] PASSED [ 18%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-embedding-npz-languages0] PASSED [ 20%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-embedding-npz-languages1] PASSED [ 21%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-embedding-wav-languages0] PASSED [ 23%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-embedding-wav-languages1] PASSED [ 25%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-carrier-npz-languages0] PASSED [ 26%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-carrier-npz-languages1] PASSED [ 28%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-carrier-wav-languages0] PASSED [ 29%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-carrier-wav-languages1] PASSED [ 31%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-runtime-npz-languages0] PASSED [ 32%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-runtime-npz-languages1] PASSED [ 34%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-runtime-wav-languages0] PASSED [ 35%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-runtime-wav-languages1] PASSED [ 37%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-whitespace-npz-languages0] PASSED [ 39%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-whitespace-npz-languages1] PASSED [ 40%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-whitespace-wav-languages0] PASSED [ 42%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-whitespace-wav-languages1] PASSED [ 43%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-None-npz-languages0] PASSED [ 45%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-None-npz-languages1] PASSED [ 46%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-None-wav-languages0] PASSED [ 48%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-None-wav-languages1] PASSED [ 50%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-name-npz-languages0] PASSED [ 51%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-name-npz-languages1] PASSED [ 53%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-name-wav-languages0] PASSED [ 54%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-name-wav-languages1] PASSED [ 56%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-license-npz-languages0] PASSED [ 57%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-license-npz-languages1] PASSED [ 59%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-license-wav-languages0] PASSED [ 60%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-license-wav-languages1] PASSED [ 62%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-embedding-npz-languages0] PASSED [ 64%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-embedding-npz-languages1] PASSED [ 65%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-embedding-wav-languages0] PASSED [ 67%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-embedding-wav-languages1] PASSED [ 68%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-carrier-npz-languages0] PASSED [ 70%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-carrier-npz-languages1] PASSED [ 71%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-carrier-wav-languages0] PASSED [ 73%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-carrier-wav-languages1] PASSED [ 75%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-runtime-npz-languages0] PASSED [ 76%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-runtime-npz-languages1] PASSED [ 78%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-runtime-wav-languages0] PASSED [ 79%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-runtime-wav-languages1] PASSED [ 81%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-whitespace-npz-languages0] PASSED [ 82%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-whitespace-npz-languages1] PASSED [ 84%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-whitespace-wav-languages0] PASSED [ 85%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[after-publication-whitespace-wav-languages1] PASSED [ 87%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[npz-languages0-False] PASSED [ 89%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[npz-languages0-True] PASSED [ 90%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[npz-languages1-False] PASSED [ 92%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[npz-languages1-True] PASSED [ 93%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[wav-languages0-False] PASSED [ 95%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[wav-languages0-True] PASSED [ 96%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[wav-languages1-False] PASSED [ 98%]
+tests/audio/test_res01_named_manifest_authority.py::test_named_prepare_keeps_legacy_path_and_opt_in_receipt[wav-languages1-True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-6objfi04/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s setup    tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-npz-languages0]
+0.02s call     tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-carrier-wav-languages1]
+0.01s call     tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-npz-languages0]
+0.01s call     tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-npz-languages1]
+0.01s call     tests/audio/test_res01_named_manifest_authority.py::test_named_dialog_registers_exact_prepared_manifest[before-publication-None-wav-languages0]
+============================== 64 passed in 0.70s ==============================
+PASS: tests/audio/test_res01_named_manifest_authority.py: junit_passed=64, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.97
+RUN: required suite: tests/audio/test_res01_omnivoice_reference_abi.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/audio/test_res01_copy_enrollment.py::test_cancelled_copy_does_not_report_success[pre] PASSED [  5%]
+tests/audio/test_res01_copy_enrollment.py::test_cancelled_copy_does_not_report_success[metadata] PASSED [ 11%]
+tests/audio/test_res01_copy_enrollment.py::test_cancelled_copy_does_not_report_success[open] PASSED [ 17%]
+tests/audio/test_res01_copy_enrollment.py::test_cancelled_copy_does_not_report_success[exit] PASSED [ 23%]
+tests/audio/test_res01_copy_enrollment.py::test_exact_copy[1] PASSED     [ 29%]
+tests/audio/test_res01_copy_enrollment.py::test_exact_copy[16] PASSED    [ 35%]
+tests/audio/test_res01_copy_enrollment.py::test_exact_copy[1048577] PASSED [ 41%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes0] PASSED [ 47%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes1] PASSED [ 52%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes2] PASSED [ 58%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes3] PASSED [ 64%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes4] PASSED [ 70%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes5] PASSED [ 76%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes6] PASSED [ 82%]
+tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[copy] PASSED [ 88%]
+tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[hardlink] PASSED [ 94%]
+tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct] FAILED [100%]
+
+=================================== FAILURES ===================================
+__________ test_enrollment_counts_distinct_reference_bytes[distinct] ___________
+
+model_pair = (PosixPath('/tmp/carr-ci-mo4o7m_k/pytest/test_enrollment_counts_distinc2/local'), PosixPath('/tmp/carr-ci-mo4o7m_k/pytest/test_enrollment_counts_distinc2/local/Моделі/OpenVoiceV2'))
+tmp_path = PosixPath('/tmp/carr-ci-mo4o7m_k/pytest/test_enrollment_counts_distinc2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fae110d60c0>
+kind = 'distinct'
+
+    @pytest.mark.parametrize('kind', ['copy', 'hardlink', 'distinct'])
+    def test_enrollment_counts_distinct_reference_bytes(model_pair, tmp_path, monkeypatch, kind):
+        root, models = model_pair
+        (models / module._ENCODER).write_bytes(b'encoder')
+        a = write_wav(tmp_path / 'один.wav', 1)
+        b = tmp_path / 'два.wav'
+        if kind == 'copy':
+            shutil.copyfile(a, b)
+        elif kind == 'hardlink':
+            try:
+                os.link(a, b)
+            except OSError:
+                pytest.skip('hard links unavailable in test directory')
+        else:
+            write_wav(b, 2)
+        original = [p.read_bytes() for p in (a, b)]
+        output = tmp_path / 'voice.npz'
+        calls = []
+    
+        def fake_child(*args, output, **kwargs):
+            calls.append(output)
+            # Use the same valid NPY payload as the direct-admission regressions.
+            from test_openvoice_direct_semantics import profile
+            profile(output)
+    
+        monkeypatch.setattr(module, 'run_engine', fake_child)
+        if kind != 'distinct':
+            with pytest.raises(ValueError, match='duplicate recording'):
+                module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))
+            assert not calls and not output.exists()
+        else:
+>           result = module.create_voice_profile(root, [a, b], output, python=os.path.realpath(sys.executable))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res01_copy_enrollment.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../../owner-openvoice-installed-venv/lib/python3.12/site-packages/carr_library/audio/kx47_voice_profile.py:371: in create_voice_profile
+    return _run(root, sources, output, action='enroll', python=python, cancelled=cancelled, progress=progress,
+../../owner-openvoice-installed-venv/lib/python3.12/site-packages/carr_library/audio/kx47_voice_profile.py:326: in _run
+    run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+output = PosixPath('/tmp/carr-ci-mo4o7m_k/pytest/test_enrollment_counts_distinc2/.kx47-20q74kj_/result.npz')
+args = ([PosixPath('/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3.12'), '-I', '-B', '-c', "\nfrom... PosixPath('/tmp/carr-ci-mo4o7m_k/pytest/test_enrollment_counts_distinc2/local/Інструменти/перенести_голос.py'), ...],)
+kwargs = {'cancelled': <function <lambda> at 0x7fae110ceb60>, 'cwd': PosixPath('/tmp/carr-ci-mo4o7m_k/pytest/test_enrollment_co...HF_HUB_DISABLE_TELEMETRY': '1', 'HF_HUB_OFFLINE': '1', 'LANG': 'C.UTF-8', 'MKL_NUM_THREADS': '1', ...}, 'timeout': 600}
+
+    def fake_child(*args, output, **kwargs):
+        calls.append(output)
+        # Use the same valid NPY payload as the direct-admission regressions.
+>       from test_openvoice_direct_semantics import profile
+E       ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'
+
+tests/audio/test_res01_copy_enrollment.py:124: ModuleNotFoundError
+------------- generated xml file: /tmp/carr-ci-mo4o7m_k/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[copy]
+0.02s call     tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]
+0.02s call     tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes2]
+0.02s call     tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes0]
+0.02s call     tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes6]
+=========================== short test summary info ============================
+FAILED tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct] - ModuleNotFoundError: No module named 'test_openvoice_direct_semantics'
+========================= 1 failed, 16 passed in 0.37s =========================
+FAIL: tests/audio/test_res01_copy_enrollment.py: junit_passed=16, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=0.62
+RUN: required suite: tests/audio/test_voice_profiles.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/audio/test_res01_omnivoice_reference_abi.py::test_reference_loader_revision PASSED [ 16%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_same_reference_multiple_languages PASSED [ 33%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_cancel_callback_and_release PASSED [ 50%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_non_cancel_error_and_release PASSED [ 66%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_extract_failure_does_not_cache PASSED [ 83%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_cache_is_instance_local PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-clshjrft/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res01_omnivoice_reference_abi.py::test_same_reference_multiple_languages
+0.00s setup    tests/audio/test_res01_omnivoice_reference_abi.py::test_same_reference_multiple_languages
+0.00s call     tests/audio/test_res01_omnivoice_reference_abi.py::test_cache_is_instance_local
+0.00s setup    tests/audio/test_res01_omnivoice_reference_abi.py::test_cancel_callback_and_release
+0.00s setup    tests/audio/test_res01_omnivoice_reference_abi.py::test_non_cancel_error_and_release
+============================== 6 passed in 0.19s ===============================
+PASS: tests/audio/test_res01_omnivoice_reference_abi.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.44
+RUN: required suite: tests/audio/test_voiceworkshop_complete_pcm.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 50 items
+
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[duplicate-data-review] PASSED [  2%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[duplicate-data-measurement] PASSED [  4%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[duplicate-fmt-review] PASSED [  6%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[duplicate-fmt-measurement] PASSED [  8%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[riff-size-short-review] PASSED [ 10%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[riff-size-short-measurement] PASSED [ 12%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[riff-size-long-review] PASSED [ 14%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[riff-size-long-measurement] PASSED [ 16%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[partial-data-frame-review] PASSED [ 18%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[partial-data-frame-measurement] PASSED [ 20%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[trailing-partial-header-review] PASSED [ 22%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[trailing-partial-header-measurement] PASSED [ 24%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[trailing-truncated-payload-review] PASSED [ 26%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[trailing-truncated-payload-measurement] PASSED [ 28%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[wrong-byte-rate-review] PASSED [ 30%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[wrong-byte-rate-measurement] PASSED [ 32%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[wrong-block-align-review] PASSED [ 34%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[wrong-block-align-measurement] PASSED [ 36%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[unclaimed-trailing-bytes-review] PASSED [ 38%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[unclaimed-trailing-bytes-measurement] PASSED [ 40%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[truncated-final-frame-review] PASSED [ 42%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[truncated-final-frame-measurement] PASSED [ 44%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_unsupported_pcm_geometry_refused[3-2-8000-review] PASSED [ 46%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_unsupported_pcm_geometry_refused[3-2-8000-measurement] PASSED [ 48%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_unsupported_pcm_geometry_refused[1-2-7999-review] PASSED [ 50%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_unsupported_pcm_geometry_refused[1-2-7999-measurement] PASSED [ 52%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_unsupported_pcm_geometry_refused[1-2-192001-review] PASSED [ 54%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_unsupported_pcm_geometry_refused[1-2-192001-measurement] PASSED [ 56%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-1-8000-review] PASSED [ 58%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-1-8000-measurement] PASSED [ 60%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-2-16000-review] PASSED [ 62%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-2-16000-measurement] PASSED [ 64%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-3-8000-review] PASSED [ 66%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-3-8000-measurement] PASSED [ 68%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-4-192000-review] PASSED [ 70%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-4-192000-measurement] PASSED [ 72%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[2-1-8000-review] PASSED [ 74%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[2-1-8000-measurement] PASSED [ 76%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[2-2-44100-review] PASSED [ 78%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[2-2-44100-measurement] PASSED [ 80%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[2-3-16000-review] PASSED [ 82%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[2-3-16000-measurement] PASSED [ 84%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[2-4-48000-review] PASSED [ 86%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[2-4-48000-measurement] PASSED [ 88%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_legacy_terminal_odd_pcm_without_padding_retained[1-review] PASSED [ 90%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_legacy_terminal_odd_pcm_without_padding_retained[1-measurement] PASSED [ 92%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_legacy_terminal_odd_pcm_without_padding_retained[3-review] PASSED [ 94%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_legacy_terminal_odd_pcm_without_padding_retained[3-measurement] PASSED [ 96%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_trailing_metadata_retained[review] PASSED [ 98%]
+tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_trailing_metadata_retained[measurement] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-132ev344/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/audio/test_voiceworkshop_complete_pcm.py::test_ambiguous_or_incomplete_wav_refused[duplicate-data-review]
+0.00s call     tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-4-192000-review]
+0.00s call     tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[1-4-192000-measurement]
+0.00s call     tests/audio/test_voiceworkshop_complete_pcm.py::test_valid_supported_wav_retains_exact_geometry[2-4-48000-measurement]
+0.00s call     tests/audio/test_voiceworkshop_complete_pcm.py::test_unsupported_pcm_geometry_refused[1-2-192001-measurement]
+============================== 50 passed in 0.17s ==============================
+PASS: tests/audio/test_voiceworkshop_complete_pcm.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.57
+RUN: required suite: tests/audio/test_voiceworkshop_contour_seal.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/audio/test_voiceworkshop_contour_seal.py::test_changed_request_at_progress[pitch] PASSED [  4%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_changed_request_at_progress[path] PASSED [  9%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_changed_request_at_progress[trailing] PASSED [ 14%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_stage_mutation_during_worker[True-request] PASSED [ 19%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_stage_mutation_during_worker[True-audio] PASSED [ 23%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_stage_mutation_during_worker[False-request] PASSED [ 28%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_stage_mutation_during_worker[False-audio] PASSED [ 33%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_silent_shaped_take_rejected[23999] PASSED [ 38%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_silent_shaped_take_rejected[24000] PASSED [ 42%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_silent_shaped_take_rejected[24001] PASSED [ 47%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_output_changed_after_geometry_review[True] PASSED [ 52%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_output_changed_after_geometry_review[False] PASSED [ 57%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[-32768-23999] PASSED [ 61%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[-32768-24000] PASSED [ 66%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[-32768-24001] PASSED [ 71%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[1-23999] PASSED [ 76%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[1-24000] PASSED [ 80%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[1-24001] PASSED [ 85%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[32767-23999] PASSED [ 90%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[32767-24000] PASSED [ 95%]
+tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[32767-24001] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-iuy88r9j/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[32767-24000]
+0.01s call     tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[1-24001]
+0.01s call     tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[-32768-24000]
+0.01s call     tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[-32768-23999]
+0.01s call     tests/audio/test_voiceworkshop_contour_seal.py::test_nonzero_take_keeps_one_frame_tolerance[32767-24001]
+============================== 21 passed in 0.21s ==============================
+PASS: tests/audio/test_voiceworkshop_contour_seal.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+RUN: required suite: tests/audio/test_res01_ci_scope.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 26 items
+
+tests/audio/test_voice_profiles.py::test_reference_versions_are_independent_immutable_and_preserve_user_originals PASSED [  3%]
+tests/audio/test_voice_profiles.py::test_explicit_reference_consent_and_listening_cannot_be_inferred[authority] PASSED [  7%]
+tests/audio/test_voice_profiles.py::test_explicit_reference_consent_and_listening_cannot_be_inferred[statement] PASSED [ 11%]
+tests/audio/test_voice_profiles.py::test_explicit_reference_consent_and_listening_cannot_be_inferred[local] PASSED [ 15%]
+tests/audio/test_voice_profiles.py::test_explicit_reference_consent_and_listening_cannot_be_inferred[export-type] PASSED [ 19%]
+tests/audio/test_voice_profiles.py::test_explicit_reference_consent_and_listening_cannot_be_inferred[listened] PASSED [ 23%]
+tests/audio/test_voice_profiles.py::test_real_pcm_quality_warnings_need_acknowledgment_and_silence_is_refused PASSED [ 26%]
+tests/audio/test_voice_profiles.py::test_reference_source_is_rechecked_before_owned_copy_without_following_aliases[changed-bytes] PASSED [ 30%]
+tests/audio/test_voice_profiles.py::test_reference_source_is_rechecked_before_owned_copy_without_following_aliases[hardlink] PASSED [ 34%]
+tests/audio/test_voice_profiles.py::test_existing_registry_delegation_preserves_language_prosody_and_cache_identity PASSED [ 38%]
+tests/audio/test_voice_profiles.py::test_managed_voice_limit_uses_current_authority_and_honors_cancellation PASSED [ 42%]
+tests/audio/test_voice_profiles.py::test_existing_voice_binding_keeps_reference_and_output_languages_independent PASSED [ 46%]
+tests/audio/test_voice_profiles.py::test_binding_requires_fresh_explicit_local_review_and_exact_language_availability[consent] PASSED [ 50%]
+tests/audio/test_voice_profiles.py::test_binding_requires_fresh_explicit_local_review_and_exact_language_availability[reference-review] PASSED [ 53%]
+tests/audio/test_voice_profiles.py::test_binding_requires_fresh_explicit_local_review_and_exact_language_availability[language-review] PASSED [ 57%]
+tests/audio/test_voice_profiles.py::test_binding_requires_fresh_explicit_local_review_and_exact_language_availability[advertised-language] PASSED [ 61%]
+tests/audio/test_voice_profiles.py::test_revocation_blocks_cached_aliases_and_reopened_stores_but_preserves_prior_renders PASSED [ 65%]
+tests/audio/test_voice_profiles.py::test_changed_reference_engine_or_superseded_version_cannot_reuse_a_prior_binding PASSED [ 69%]
+tests/audio/test_voice_profiles.py::test_delete_commits_revocation_before_failed_cleanup_and_never_deletes_originals PASSED [ 73%]
+tests/audio/test_voice_profiles.py::test_stale_catalog_revision_and_unknown_schema_are_refused_without_rewrite PASSED [ 76%]
+tests/audio/test_voice_profiles.py::test_late_external_catalog_change_cannot_overwrite_another_decision PASSED [ 80%]
+tests/audio/test_voice_profiles.py::test_cancellation_and_owned_storage_budget_do_not_publish_a_profile PASSED [ 84%]
+tests/audio/test_voice_profiles.py::test_recording_import_reuses_the_real_receipt_and_keeps_its_original PASSED [ 88%]
+tests/audio/test_voice_profiles.py::test_active_installed_render_keeps_reference_authority_until_it_returns PASSED [ 92%]
+tests/audio/test_voice_profiles.py::test_pending_installed_cleanup_retains_the_exact_reference_guard_until_quiet PASSED [ 96%]
+tests/audio/test_voice_profiles.py::test_composed_registry_binding_borrows_base_without_recursive_alias_discovery PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-n8x_3udw/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.16s call     tests/audio/test_voice_profiles.py::test_recording_import_reuses_the_real_receipt_and_keeps_its_original
+0.07s call     tests/audio/test_voice_profiles.py::test_existing_voice_binding_keeps_reference_and_output_languages_independent
+0.06s call     tests/audio/test_voice_profiles.py::test_revocation_blocks_cached_aliases_and_reopened_stores_but_preserves_prior_renders
+0.06s call     tests/audio/test_voice_profiles.py::test_existing_registry_delegation_preserves_language_prosody_and_cache_identity
+0.06s call     tests/audio/test_voice_profiles.py::test_changed_reference_engine_or_superseded_version_cannot_reuse_a_prior_binding
+============================== 26 passed in 1.09s ==============================
+PASS: tests/audio/test_voice_profiles.py: junit_passed=26, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.57
+RUN: required suite: tests/audio/test_res01_named_openvoice_output_authority.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[1] PASSED [  9%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0.5] PASSED [ 18%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0] PASSED [ 27%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[1] PASSED [ 36%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[0.5] PASSED [ 45%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[1] PASSED [ 54%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[0.5] PASSED [ 63%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2399-1] PASSED [ 72%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2401-1] PASSED [ 81%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_gain_must_preserve_geometry[2400-2] PASSED [ 90%]
+tests/audio/test_res01_named_openvoice_output_authority.py::test_named_refuses_stereo_transfer PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-cn36788u/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[1]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0.5]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_output_unchanged_control[0]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_late_stage_substitution[0.5]
+0.00s call     tests/audio/test_res01_named_openvoice_output_authority.py::test_named_rejects_stage_mutation_during_final_review[0.5]
+============================== 11 passed in 0.12s ==============================
+PASS: tests/audio/test_res01_named_openvoice_output_authority.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.35
+RUN: required suite: tests/packaging/test_installed_bulk_qualification.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/audio/test_res01_ci_scope.py::test_every_selected_test_triggers_its_workflow[omnivoice-receiver] PASSED [  3%]
+tests/audio/test_res01_ci_scope.py::test_every_selected_test_triggers_its_workflow[openvoice-pcm] PASSED [  6%]
+tests/audio/test_res01_ci_scope.py::test_shared_voice_admission_changes_trigger_workflow[omnivoice-receiver] PASSED [  9%]
+tests/audio/test_res01_ci_scope.py::test_shared_voice_admission_changes_trigger_workflow[openvoice-pcm] PASSED [ 12%]
+tests/audio/test_res01_ci_scope.py::test_reference_quality_matrix_is_selected PASSED [ 15%]
+tests/audio/test_res01_ci_scope.py::test_registry_and_optional_workshop_matrices_are_selected[omnivoice-receiver-modules0] PASSED [ 18%]
+tests/audio/test_res01_ci_scope.py::test_registry_and_optional_workshop_matrices_are_selected[openvoice-pcm-modules1] PASSED [ 21%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[None] PASSED [ 25%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[old-64-only] PASSED [ 28%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[missing-stem] PASSED [ 31%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[missing-mp3] PASSED [ 34%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[duplicate-stem] PASSED [ 37%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[duplicate-mp3] PASSED [ 40%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[skip-stem] PASSED [ 43%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[skip-mp3] PASSED [ 46%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[fail-stem] PASSED [ 50%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[fail-mp3] PASSED [ 53%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[error-stem] PASSED [ 56%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[error-mp3] PASSED [ 59%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[unrelated-replacement] PASSED [ 62%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[wrong-name] PASSED [ 65%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[old-79-only] PASSED [ 68%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[missing-chapter] PASSED [ 71%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[duplicate-chapter] PASSED [ 75%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[skip-chapter] PASSED [ 78%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[fail-chapter] PASSED [ 81%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[error-chapter] PASSED [ 84%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[unrelated-chapter-replacement] PASSED [ 87%]
+tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[wrong-chapter-name] PASSED [ 90%]
+tests/audio/test_res01_ci_scope.py::test_received_omnivoice_matrix_is_selected[test_res01_omnivoice_reference_runtime_matrix] PASSED [ 93%]
+tests/audio/test_res01_ci_scope.py::test_received_omnivoice_matrix_is_selected[test_res01_source_provenance] PASSED [ 96%]
+tests/audio/test_res01_ci_scope.py::test_received_omnivoice_matrix_is_selected[test_res01_preflight_language_evidence] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-g1zxusz8/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[duplicate-mp3]
+0.02s call     tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[None]
+0.02s call     tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[error-chapter]
+0.02s call     tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[missing-stem]
+0.02s call     tests/audio/test_res01_ci_scope.py::test_physical_receipt_gate[wrong-chapter-name]
+============================== 32 passed in 0.53s ==============================
+PASS: tests/audio/test_res01_ci_scope.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.79
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused PASSED [  3%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_duplicate_ordinary_call_report_is_still_refused PASSED [  7%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_equal_junit_count_with_wrong_case_or_failure_is_refused PASSED [ 11%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance PASSED [ 14%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence PASSED [ 18%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate PASSED [ 22%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch PASSED [ 25%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_teardown_is_not_complete_despite_equal_counts PASSED [ 29%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_partition_keeps_every_occurrence_and_both_real_duplicates PASSED [ 33%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused PASSED [ 37%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour PASSED [ 40%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records PASSED [ 44%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases PASSED [ 48%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count PASSED [ 51%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused PASSED [ 55%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_keeps_original_duplicate_argument_collection_semantics PASSED [ 59%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent PASSED [ 62%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons PASSED [ 66%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_close_and_evidence_failures_do_not_replace_original_failure PASSED [ 70%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_completed_leader_cannot_leave_a_descendant_alive PASSED [ 74%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_deferred_cleanup_retains_both_streams_until_actual_family_settlement PASSED [ 77%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_marker_cancels_both_before_the_leader_exits PASSED [ 81%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_stops_parallel_waiting_family_and_preserves_original_trace PASSED [ 85%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_output_overrun_stops_both_without_accepting_truncation PASSED [ 88%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_second_stream_open_failure_closes_first_and_stops_existing_family PASSED [ 92%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close PASSED [ 96%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_two_real_children_complete_without_default_600_second_wrapper PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-q5_yjo0t/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.36s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons
+0.62s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused
+0.39s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases
+0.22s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count
+0.21s call     tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close
+==================== 27 passed, 41 subtests passed in 3.77s ====================
+PASS: tests/packaging/test_installed_bulk_qualification.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.02
+Required suites complete: 20; passed=19; failed=1

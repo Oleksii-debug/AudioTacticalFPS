@@ -1,0 +1,372 @@
+{
+  "schema": "resonance.public-full-f15-independent-failure-review/1",
+  "reviewer": "import_acceptance",
+  "review_verdict": "RECEIPT_AND_DIAGNOSIS_CONFIRMED",
+  "original_overall_verdict": "FAILURE",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+  "source_tree": "7dc781d67aaf5526b6dc794e3ae0714a8d273114",
+  "run_id": 47264682033,
+  "reviewed_observation": {
+    "blob": "6f846d8123a20e55ee88f6f1bd20a6622950b82b",
+    "bytes": 11277,
+    "sha256": "c0439115526925ad9f9c60462c4eecf20e43aac2323949fa2d9a9cdb5c22b38a"
+  },
+  "terminal_metadata": {
+    "blob": "91d339d26c6c78b15fe79a9c19afb75f22ad302f",
+    "bytes": 22006,
+    "sha256": "a563f806bf646ca0a190cffc63141f972e514b28fa99e4500bde2e3981ea196c",
+    "method": "Read the preserved original normalized connector response; no new polling."
+  },
+  "original_logs": [
+    {
+      "name": "integrated",
+      "blob": "551091b9d96844a2834181a264e55fdb31ca1429",
+      "bytes": 5073968,
+      "sha256": "658c0afc3041368decd0bcfbc6b0ee6a56470e5a8704bc575dd53110b102d054",
+      "independently_rehashed": true
+    },
+    {
+      "name": "keyboard",
+      "blob": "cc31d4dbd270241d9a2d7bac049bf1232356db4f",
+      "bytes": 197581,
+      "sha256": "e4e47c0fd10146008ce7391e5af3e7f3e964dbdb03d75b803dc01ea4e96b62b1",
+      "independently_rehashed": true
+    },
+    {
+      "name": "linux",
+      "blob": "4adb36984290b5f32c1a1807769bc19345b82ca1",
+      "bytes": 1861819,
+      "sha256": "56609e92904e517263322fc9d905917f0b0cf417a597e00d98f133ed1dc1740d",
+      "independently_rehashed": true
+    }
+  ],
+  "jobs": [
+    {
+      "id": 144812302803,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "step_records": 22,
+      "non_success_steps": []
+    },
+    {
+      "id": 144812303096,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "step_records": 13,
+      "non_success_steps": []
+    },
+    {
+      "id": 144812303190,
+      "name": "Windows x64 / CPython 3.11 / integrated desktop",
+      "status": "completed",
+      "conclusion": "failure",
+      "step_records": 52,
+      "non_success_steps": [
+        {
+          "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 47
+        },
+        {
+          "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 48
+        },
+        {
+          "name": "Post Set up native x64 CPython",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 97
+        }
+      ]
+    }
+  ],
+  "independently_parsed_counts": {
+    "integrated": {
+      "groups": [
+        {
+          "summary_line": 1682,
+          "expected": 19,
+          "passed_suites": 19,
+          "failed_suites": 0,
+          "observed": 19,
+          "cases": 771,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        },
+        {
+          "summary_line": 6838,
+          "expected": 119,
+          "passed_suites": 119,
+          "failed_suites": 0,
+          "observed": 119,
+          "cases": 2865,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        },
+        {
+          "summary_line": 7120,
+          "expected": 4,
+          "passed_suites": 4,
+          "failed_suites": 0,
+          "observed": 4,
+          "cases": 150,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        },
+        {
+          "summary_line": 7615,
+          "expected": 2,
+          "passed_suites": 2,
+          "failed_suites": 0,
+          "observed": 2,
+          "cases": 8,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        },
+        {
+          "summary_line": 8170,
+          "expected": 4,
+          "passed_suites": 4,
+          "failed_suites": 0,
+          "observed": 4,
+          "cases": 250,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        },
+        {
+          "summary_line": 9112,
+          "expected": 24,
+          "passed_suites": 24,
+          "failed_suites": 0,
+          "observed": 24,
+          "cases": 486,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        },
+        {
+          "summary_line": 10617,
+          "expected": 1,
+          "passed_suites": 1,
+          "failed_suites": 0,
+          "observed": 1,
+          "cases": 26,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        },
+        {
+          "summary_line": 32119,
+          "expected": 271,
+          "passed_suites": 271,
+          "failed_suites": 0,
+          "observed": 271,
+          "cases": 7569,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        }
+      ],
+      "strict": {
+        "module_executions": 444,
+        "passed": 12125,
+        "failed": 0,
+        "skipped": 0
+      },
+      "assistant": {
+        "module_executions": 129,
+        "passed": 5711,
+        "failed": 0,
+        "skipped": 0,
+        "declared_platform_deselections": 55
+      },
+      "nodes_sha256": "6cec843f9b0fe2674b761e03968f34a5ecc31d8e1efed1a932f389f7735105f4"
+    },
+    "keyboard": {
+      "groups": [
+        {
+          "summary_line": 1018,
+          "expected": 10,
+          "passed_suites": 10,
+          "failed_suites": 0,
+          "observed": 10,
+          "cases": 302,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        }
+      ],
+      "strict": {
+        "module_executions": 10,
+        "passed": 302,
+        "failed": 0,
+        "skipped": 0
+      },
+      "assistant": {
+        "module_executions": 0,
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0,
+        "declared_platform_deselections": 0
+      },
+      "nodes_sha256": "1d831f28b09fce84376781f97a5ca532dd9a0ef10298d7c966d69437f219405d"
+    },
+    "linux": {
+      "groups": [
+        {
+          "summary_line": 11619,
+          "expected": 228,
+          "passed_suites": 228,
+          "failed_suites": 0,
+          "observed": 228,
+          "cases": 6165,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        },
+        {
+          "summary_line": 11863,
+          "expected": 4,
+          "passed_suites": 4,
+          "failed_suites": 0,
+          "observed": 4,
+          "cases": 150,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        },
+        {
+          "summary_line": 11930,
+          "expected": 1,
+          "passed_suites": 1,
+          "failed_suites": 0,
+          "observed": 1,
+          "cases": 26,
+          "failed": 0,
+          "skipped": 0,
+          "unexpected_exit": 0
+        }
+      ],
+      "strict": {
+        "module_executions": 233,
+        "passed": 6341,
+        "failed": 0,
+        "skipped": 0
+      },
+      "assistant": {
+        "module_executions": 5,
+        "passed": 751,
+        "failed": 0,
+        "skipped": 0,
+        "declared_platform_deselections": 0
+      },
+      "nodes_sha256": "d713bf250ef01b8d8efc56bda3930035bc7e77e345fc860750b1ec06b65fa252"
+    }
+  },
+  "count_scope": "Module and case execution counts, not globally unique test identities. Each strict summary was matched to its preceding full PASS rows; assistant JSON rows were checked for unique suite identities, zero adverse outcomes and selected/collected/deselected equality.",
+  "source_equivalence": {
+    "previously_completed_proof": "99334de110f6bda2c8b895c7ba4bcb3cc2a0d022",
+    "scope": "All 684 src/bootstrap/packaging entries identical among e56, f15 and candidate1ed5; no repeated full-tree retrieval in this review.",
+    "projection_sha256": "7b96a06d50782c912a9fae167fff58d6bea3daf297a17e82bc8e7d8fd3d14785"
+  },
+  "diagnosis": {
+    "first_error_timestamp": "2026-12-04T05:24:50.6683121Z",
+    "actual_error": "An owned child input stream must be read-only.",
+    "failing_step": 47,
+    "command": "installed Python -I -B scripts/windows_installer_launchers_smoke.py --bundle <bundle> --local-model-helpers",
+    "controller": {
+      "path": "carr-library/scripts/windows_installer_launchers_smoke.py",
+      "blob": "4ee09fa8562a77ebb6b3e38e2d6af55d65417660",
+      "function": "_run_model_decline",
+      "detail": "Default TemporaryFile uses writable w+b. The controller writes/seeks that handle and supplies it as stdin_file."
+    },
+    "dispatch": {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "detail": "start_owned_process invokes _stream(input_stream=True) before either Windows JobProcess or POSIX Popen."
+    },
+    "guard": {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "detail": "_stream refuses a readable input when writable() is true with the exact original error."
+    },
+    "inference": "The first selected SetupLocalModel.cmd decline child is refused before launch by the existing guard. This demonstrates a diagnostic fixture/API mismatch, not a model failure.",
+    "correction_boundary": "Root owns the correction. Complete write/close, then retain rb through owned start/stop, and remove the temporary input before the unchanged caller snapshot. Preserve 30 seconds, 64 KiB, all inputs, assertions and runtime guards.",
+    "fix_execution_in_this_review": "NOT_RUN"
+  },
+  "observed_bundle_boundary": {
+    "base_bundle_build": "PASS",
+    "complete_bundle_manifest_sealing": "PASS",
+    "offline_production_install": "PASS",
+    "actual_installed_python": "3.11.18",
+    "pip_check": "PASS",
+    "native_dependency_checks": "PASS",
+    "application_self_test": "PASS",
+    "local_audio_plan_no_output": "PASS",
+    "installed_ocr_catalogue_and_real_bundled_preparation": "PASS",
+    "model_CMD_decline_gate": "FAIL_BEFORE_OWNED_CHILD_START",
+    "remaining_installed_desktop_and_semantic_exercises": "NOT_RUN",
+    "final_complete_bundle_reverification": "NOT_RUN",
+    "later_installed_source_contracts": "NOT_RUN",
+    "standard_installer_install_repair_uninstall_step_48": "SKIPPED"
+  },
+  "independently_read_seal": {
+    "status": "SEALED_NOT_INSTALLED",
+    "manifest_sha256": "27607beec6916827bfa0134d035e16b990c57e80fdde1b7e51e6cac0e0a08237",
+    "wheel_sha256": "15ed14ab90d22e563aa4ae43fb3bf696988d5b40ee929c9a6b32f522c41def67",
+    "source_commit": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+    "source_tree": "7dc781d67aaf5526b6dc794e3ae0714a8d273114"
+  },
+  "evidence_artifacts": [
+    {
+      "id": 15812930271,
+      "name": "carr-windows-f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495-1",
+      "bytes": 852700,
+      "digest": "sha256:81c10e6ec92766765a6923bc7cd16bd1697434edde9fde4a0f693c8532c00597",
+      "run_id": 47264682033,
+      "head_sha": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495"
+    },
+    {
+      "id": 15808716334,
+      "name": "portable-shared-f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+      "bytes": 165721,
+      "digest": "sha256:86d1f3baf3d74add20131b804818dfe3bdafc4095357b0c30be1b9bdd11127e3",
+      "run_id": 47264682033,
+      "head_sha": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495"
+    },
+    {
+      "id": 15807014808,
+      "name": "carr-keyboard-f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495-1",
+      "bytes": 26429,
+      "digest": "sha256:543edd069a94950f60909f2e7c030cba09e4b8e619a8f9556e9e642608295614",
+      "run_id": 47264682033,
+      "head_sha": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495"
+    }
+  ],
+  "artifact_scope": "Metadata equality only; no new ZIP download, extraction, CRC or member-byte review.",
+  "historical_scope": {
+    "initial_e56_integrated_failure_retained": "25bdc78669857e96e09543c891554fdf9bdd114e",
+    "step12_outer_timeout_correction": "Current f15 step12 completed all four modules /150 cases; original e56 failure remains FAILURE.",
+    "separate_e56_owner_success": "Unaffected; previously reviewed in18d362d3204b3f2ed667e21c1328f8813243f703."
+  },
+  "limitations": [
+    "No overall full CARR acceptance",
+    "No installed desktop/semantic acceptance after the refusal",
+    "No step48 standard install/repair/uninstall execution",
+    "No inferred final firewall cleanup readback",
+    "No new model qualification or private recipient execution",
+    "No publisher preflight/publish or canonical/issue mutation"
+  ],
+  "actions": "Read and independently rehashed the three preserved original logs; parsed strict and assistant receipts; read the exact controller/guard APIs. No tests, workflow execution, polling, runtime/controller edits or refs/issues/releases mutation."
+}

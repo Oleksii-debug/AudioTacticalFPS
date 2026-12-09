@@ -1,0 +1,26 @@
+# Public complete-core handoff: source review
+
+Source examined: `a4427b6336b4315a3153900d48a19e3015873470`, tree `a65b906376c57d0d0be422ea772a28691186d09c`.
+Original workflow: `.github/workflows/resonance-owner-install.yml`, blob `2f9d40ccf6f42e9bf25601b3e0b61eb4edf4171d`.
+
+## Files and installation route
+
+The owner assembler creates `RUNNER_TEMP/owner-delivery-build/transfer-base`. The final publisher writes `RUNNER_TEMP/Resonance-Windows-Delivery/Resonance-Windows-<GITHUB_SHA first 12>.zip`, together with `START_HERE_UK.txt` and `delivery-verification.json`. The ZIP contains one `Universal-Research-Library/` tree, including the sealed corresponding OCR sources. The two sidecars are outside the ZIP; they are not additional program archives.
+
+Both `Setup.cmd` and `SetupOnThisPC.cmd` are included. The unchanged publisher gives `Setup.cmd` priority, including for the single-archive variant, so the generated instructions for this base choose `Setup.cmd`. The bundled physical Python, `tools/install-setup/setup_local_install.py`, its lock and existing preparation helpers also make the separate `SetupOnThisPC.cmd` route available. That CMD calls the shipped helper with `--interactive --with-audio`; explicit YES is required before it creates a new owned local installation. The workflow exercises the same helper with explicit automated consent `--download --with-audio`, validates its source-bound successful receipt and confirms the transferred base was not installed into. It does not execute the interactive YES path or preferred `Setup.cmd` in that owner-install step.
+
+The locally installed native-runtime/FFmpeg copy is kept outside the transferred archive. Optional voice and large language-model packages remain separate first-use acquisitions. This review establishes the source route; the new complete-core native job must actually pass before calling its output qualified.
+
+## Minimal packaging delta
+
+Candidate workflow blob: `91ef72c79fc79869de91902c09d61307640b3fc7`.
+Insertion-only fragment: `e75ad5a2ef74d07e46bc4480ef362344e22e2de2`.
+Reversible patch: `3edaab517a292bea680c90147cc72978d200be0a`.
+
+Two separate direct uploads (`archive: false`) expose the original `START_HERE_UK.txt` and `delivery-verification.json` next to the original direct ZIP artifact. The pinned upload action permits exactly one file per non-archived upload and uses its filename as the artifact name. Each new upload fails if its file is missing.
+
+A final bounded check compares each returned artifact SHA-256 with the original sidecar and its previously retained evidence copy, requires distinct positive artifact IDs and URLs, and binds the JSON identity to the already verified ZIP. `owner-install-results/user-delivery-files.json` records the resulting three-file handoff. Both original ZIP steps and every existing digest/source/manifest assertion are byte-identical. The inserted code never writes, copies, rebuilds or wraps the ZIP.
+
+The research NVDA region and all other workflow bytes remain unchanged. Removing the single insertion recovers the complete original workflow exactly. Existing artifact retention remains 30 days. Artifact download URLs require GitHub authentication as specified by the pinned upload action.
+
+Execution: no workflow, native probe, model, or PowerShell parser run; local executor remained unavailable. No branch or ref changed.

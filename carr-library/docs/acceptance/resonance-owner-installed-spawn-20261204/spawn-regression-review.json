@@ -1,0 +1,60 @@
+{
+  "status": "APPROVE",
+  "reviewer": "/root/packaging_finish",
+  "base_commit": "2979595cd38bca19c28275ce8990daf4bcb04048",
+  "reviewed_sha256": {
+    "carr-library/scripts/ci_check.py": "464946ccefa23b6ad991d7e7f8ccc585b35fdc5cf2267066317fc5ac01c99472",
+    "carr-library/tests/packaging/test_ci_check_spawn_origins.py": "6c16f9dd5082dcd583868abc05e23676f09822a399d8ed5eb388b5760954164d"
+  },
+  "production_application_changes": false,
+  "test_scope": [
+    "Source mode remains source-bound even with an unrelated installed regular tests package.",
+    "Installed mode keeps both carr_library and bootstrap origins inside the verified installed roots in actual spawned interpreters.",
+    "Installed mode retains checkout test helpers when an unrelated installed package is also named tests."
+  ],
+  "test_mechanism": "Each of three cases runs the real existing CI entrypoint in a fresh virtual environment with identical small source/installed application fixtures. Each launches two real spawn children: ordinary return and os._exit(73). Assertions inspect actual origin paths, helper source path/value, distinct PID and exact exit status. No mocked spawn or production fault suppression.",
+  "progression": {
+    "unmodified_297": {
+      "passed": 1,
+      "failed": 2,
+      "reason": "Both installed cases load bootstrap from source checkout."
+    },
+    "rejected_global_site_priority_hook": {
+      "passed": 2,
+      "failed": 1,
+      "reason": "Installed dependency tests shadows checkout target on unpickle; both children fail ModuleNotFoundError."
+    },
+    "final_private_spawn_guard": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "strict_ci_check_exit": 0,
+      "actual_spawn_children": 6
+    }
+  },
+  "review_findings": [
+    "The guard is created only after both installed package roots and complete declared Python-byte inventory have been verified.",
+    "Only installed acceptance receives a private per-suite __main__.__file__; the source command/environment policy remains unchanged.",
+    "Spawn runs the guard before target unpickle. It temporarily prioritizes verified package-parent directories, checks both root file locations and package search paths, and restores sys.path in finally.",
+    "The existing checkout test package retains its original precedence; the rejected whole-site reordering hook is removed.",
+    "The report directory and guard remain alive until owned descendants are stopped. Existing timeout/log/network admission and required-suite verdict logic remain.",
+    "No application files, shared .pth, workflow dispatch or installed distribution are modified by the production fix."
+  ],
+  "scope_correction": "A separate namespace-root experiment was not adopted after verifying actual297 has regular tests/__init__.py blob6cb70d1a964de7a5d84e0cef9e1cbc075d3fa331. Accepted three-case coverage matches the actual checkout structure.",
+  "external_followup": "ingest_commit owns actual no-prebinding death15 origin audit and complete existing59 CI harness suite; root owns publication. Those results are separate from this3-case receipt.",
+  "logs": {
+    "original-297-three-cases.log": {
+      "sha256": "66cef449541352dcbb1d5edada53d9471fb531cb955764fafd1ddb85defe6015",
+      "bytes": 30763
+    },
+    "rejected-installed-first-hook.log": {
+      "sha256": "230fd264cb75e35b9a6405b38a938665b5a586f366a5ceafb80a0a5640b935e1",
+      "bytes": 6376
+    },
+    "final-spawn-guard-three-cases.log": {
+      "sha256": "fac51a74d8d49924e1d066beb569695bae14f95542b0d5cfdc1bad1046bf24b7",
+      "bytes": 2085
+    }
+  },
+  "native_windows": "NOT_RUN in this local review"
+}

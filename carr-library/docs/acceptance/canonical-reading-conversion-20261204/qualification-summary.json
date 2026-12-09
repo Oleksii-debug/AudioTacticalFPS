@@ -1,0 +1,37 @@
+{
+  "schema": "resonance-canonical-corrections-summary/1",
+  "source_port_status": "DONE",
+  "scoped_linux_source_qualification_status": "DONE",
+  "scope": "Three reviewed production corrections, six production paths, four regression modules; source-only canonical delivery candidate.",
+  "canonical_base": "3c8ce4807bef971852b9f1d09104df12a35895d2",
+  "canonical_base_product_tree": "1ff2dd5935975d9c13c5a024886bcbdf4d6284d1",
+  "branch": "resonance/canonical-reading-conversion-20261204",
+  "qualified_state": "Uncommitted source/test bytes exactly identified in source-identity.json and canonical-strict.json; base commit alone does not include them.",
+  "production_paths": 6,
+  "new_test_modules": 4,
+  "suites": 16,
+  "unique_passed_cases": 2574,
+  "failed_cases": 0,
+  "skipped_cases": 0,
+  "pytest_and_harness_exit": 0,
+  "retries": 0,
+  "elapsed_seconds": 72.85636714299926,
+  "group_counts": {
+    "audio": 981,
+    "reader": 1543,
+    "conversion": 50
+  },
+  "unchanged_hashed_inputs": 572,
+  "minimum_free_bytes": {
+    "workspace": 6453321728,
+    "tmp": 4427399168
+  },
+  "independent_review": "independent-reader-integration-review.json",
+  "source_identity_snapshot_note": "source-identity.json records prequalification admission; final outcome is this summary and canonical-strict.json.",
+  "not_run": [
+    "Windows execution of this canonical candidate",
+    "Installed-package execution of this candidate",
+    "Full product build"
+  ],
+  "next_step": "Root publishes the exact source/tests with scoped gate changes and records actual canonical Windows/installed outcomes. No full product completion claim."
+}

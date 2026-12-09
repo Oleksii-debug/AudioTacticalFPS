@@ -1,0 +1,172 @@
+--- a/carr-library/scripts/read_installed_bulk_original.py
++++ b/carr-library/scripts/read_installed_bulk_original.py
+@@ -1,4 +1,4 @@
+-"""Read one retained failed public CI artifact without extracting or running its payload."""
++"""Read one retained successful public CI artifact without extracting or running its payload."""
+ from __future__ import annotations
+ 
+ import base64
+@@ -15,21 +15,33 @@
+ import zlib
+ 
+ REPOSITORY = "Oleksii-debug/AudioTacticalFPS"
+-SOURCE = "a23d033720d1917d99fd27113c48e69ce02df9c2"
+-TREE = "c1c00ea9b05b61abdea5681e036160314d05a996"
+-RUN = 47365789504
+-JOB = 145155079924
+-ARTIFACT = 15862699206
++SOURCE = "43f0305b5c38ac38a56a29ef33a8d68e886538eb"
++TREE = "670ad581867e27b8476e3a69df6734c7dd5b8bad"
++RUN = 47386082267
++JOB = 145226659858
++ARTIFACT = 15881525658
+ ARTIFACT_NAME = "carr-windows-" + SOURCE + "-1"
+-ZIP_BYTES = 1303478
+-ZIP_SHA256 = "a85bb0f637a4190764ab99bd3a128c2bef311182eba9bd2ee0ea3179c7d67546"
++ZIP_BYTES = 4751487
++ZIP_SHA256 = "aece6432e2acec46ee77d2fb65effcebd343cb5e799c2464b5accdd68fd9c57d"
+ TRANSPORT_GIT = "6a3bc5d92584aa570b5b7145bfb89cff64755885"
+ TRANSPORT_SHA256 = "fa8618d2f51a00cf7b4fb1fd5da7248806ec5c9e6cf543660700f76d4c5aff98"
+ TARGETS = (
+-    "installed-bulk-workers/A/failure.json",
+     "installed-bulk-workers/result.json",
++    "installed-bulk-workers/processes.json",
++    "installed-bulk-workers/deadline.json",
++    "installed-bulk-workers/A/result.json",
++    "installed-bulk-workers/A/installed-before.json",
++    "installed-bulk-workers/A/installed-after.json",
+     "installed-bulk-workers/B/result.json",
+-    "installed-bulk-workers/processes.json",
++    "installed-bulk-workers/B/installed-before.json",
++    "installed-bulk-workers/B/installed-after.json",
++    "full-bundle-workflows.json",
++    "full-bundle-verified.json",
++    "full-bundle-after-test-dependencies-seal.txt",
++    "full-bundle-after-embedded-fixtures-seal.txt",
++    "full-bundle-after-local-translation-seal.txt",
++    "tested-application-wheel.json",
++    "standard-installer/result.json",
+ )
+ MAX_MEMBERS = 2048
+ MAX_EXPANDED = 128 * 1024 * 1024
+@@ -49,7 +61,7 @@
+     started = time.monotonic()
+     deadline = started + 110.0  # The enclosing Actions step still has a hard 120-second cap.
+     root = Path(__file__).resolve().parents[2]
+-    output = root / "carr-library/ci-results/controller-contracts/original-full-T"
++    output = root / "carr-library/ci-results/controller-contracts/original-full-U"
+     output.mkdir(exist_ok=False)
+     report = {
+         "schema": "resonance.original-installed-bulk-artifact/1",
+@@ -57,7 +69,7 @@
+         "reader_source_commit": os.environ.get("GITHUB_SHA"),
+         "original_source": SOURCE, "original_tree": TREE,
+         "original_run": RUN, "original_attempt": 1, "original_job": JOB,
+-        "original_result": "FAILURE", "artifact_id": ARTIFACT,
++        "original_result": "SUCCESS", "artifact_id": ARTIFACT,
+         "artifact_bytes": ZIP_BYTES, "artifact_sha256": ZIP_SHA256,
+         "deadline_seconds": 110, "actions_step_limit_seconds": 120,
+         "archive_payload_executed": False, "archive_members_extracted": False,
+@@ -107,14 +119,14 @@
+                 "Original source/tree identity changed")
+         require(run.get("id") == RUN and run.get("run_attempt") == 1
+                 and run.get("head_sha") == SOURCE and run.get("status") == "completed"
+-                and run.get("conclusion") == "failure"
++                and run.get("conclusion") == "success"
+                 and run.get("path") == ".github/workflows/carr-windows.yml",
+-                "Original failed run identity changed")
++                "Original successful run identity changed")
+         require(job.get("id") == JOB and job.get("run_id") == RUN
+                 and job.get("head_sha") == SOURCE and job.get("run_attempt") == 1
+                 and job.get("name") == "Windows x64 / CPython 3.11 / integrated desktop"
+-                and job.get("status") == "completed" and job.get("conclusion") == "failure",
+-                "Original failed integrated job identity changed")
++                and job.get("status") == "completed" and job.get("conclusion") == "success",
++                "Original successful integrated job identity changed")
+         original_run = artifact.get("workflow_run", {})
+         require(artifact.get("id") == ARTIFACT and artifact.get("name") == ARTIFACT_NAME
+                 and artifact.get("size_in_bytes") == ZIP_BYTES
+@@ -131,7 +143,7 @@
+             "transport_git": TRANSPORT_GIT, "transport_sha256": TRANSPORT_SHA256,
+         }
+         retain("provenance.json", report["provenance"])
+-        item = {"id": ARTIFACT, "name": "original-full-T.zip",
++        item = {"id": ARTIFACT, "name": "original-full-U.zip",
+                 "bytes": ZIP_BYTES, "sha256": ZIP_SHA256}
+         report["download"] = client.download(item, output)
+         raw = (output / item["name"]).read_bytes()
+--- a/.github/workflows/resonance-installed-bulk-original-reader.yml
++++ b/.github/workflows/resonance-installed-bulk-original-reader.yml
+@@ -1,4 +1,4 @@
+-name: Read the retained original installed-bulk failure
++name: Read the retained original installed-bulk success
+ 
+ on:
+   push:
+@@ -15,7 +15,7 @@
+ jobs:
+   original-reader:
+     if: github.repository == 'Oleksii-debug/AudioTacticalFPS' && github.event_name == 'push' && github.ref == 'refs/heads/resonance/installed-bulk-original-reader-20261204'
+-    name: Windows x64 / read original installed-bulk failure
++    name: Windows x64 / read original installed-bulk success
+     runs-on: windows-2022
+     timeout-minutes: 3
+     defaults:
+@@ -62,7 +62,7 @@
+           }
+           $readerPins = [ordered]@{
+             'carr-library/scripts/retain_owner_release.py' = '6a3bc5d92584aa570b5b7145bfb89cff64755885'
+-            'carr-library/scripts/read_installed_bulk_original.py' = '3022086c14b00746ae80133ae386fc8391495f9d'
++            'carr-library/scripts/read_installed_bulk_original.py' = '7b2560d13baf9426a87ab23320baee0a809108a1'
+           }
+           foreach ($pins in @($acceptedPins, $readerPins)) {
+             foreach ($path in $pins.Keys) {
+@@ -78,20 +78,20 @@
+             prior_controller_run = 47361725494; prior_controller_job = 145140752201;
+             prior_controller_cases = 27; prior_controller_step = 'SUCCESS'; prior_job = 'FAILURE_AT_READER_HTTP_415';
+             controller_tests_this_job = 'NOT_RUN'; application = 'NOT_INSTALLED'; models = 'NOT_RUN';
+-            original_artifact = 15862699206; original_source = 'a23d033720d1917d99fd27113c48e69ce02df9c2'
++            original_artifact = 15881525658; original_source = '43f0305b5c38ac38a56a29ef33a8d68e886538eb'
+           } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'carr-library/ci-results/controller-contracts/source.json'
+           & python -I -B -c "import json,platform,struct,sys; assert sys.platform=='win32' and struct.calcsize('P')==8 and sys.version_info[:2]==(3,11); print(json.dumps(dict(python=sys.version,windows=platform.platform(),utf8_mode=sys.flags.utf8_mode)))" | Tee-Object 'carr-library/ci-results/controller-contracts/runtime.json'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+-      - name: Read the exact original failed T artifact without executing payloads
++      - name: Read the exact original successful U artifact without executing payloads
+         timeout-minutes: 2
+         env:
+           GITHUB_TOKEN: ${{ github.token }}
+         run: |
+           $ErrorActionPreference = 'Stop'
+           $reader = 'carr-library/scripts/read_installed_bulk_original.py'
+-          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '5dd8f8de6f7d069f9789228d99dd613907942a14043949a06a602114db6c5325') { throw 'The original-artifact reader digest changed.' }
+-          & python -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-T-console.txt'
++          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '326e74070f7af800177e62db7127ca00d8427b2e3344ff1616a54e91726b0e9d') { throw 'The original-artifact reader digest changed.' }
++          & python -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-U-console.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+       - name: Retain source identity after the read-only attempt
+--- a/.github/workflows/resonance-installed-bulk-controller-windows.yml
++++ b/.github/workflows/resonance-installed-bulk-controller-windows.yml
+@@ -180,7 +180,7 @@
+           } | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 'carr-library/ci-results/controller-contracts/qualification.json'
+           if (-not $accepted) { throw 'The full owned controller module did not finish with exactly 27 outer tests, exit 0, final OK, and unchanged reviewed source.' }
+ 
+-      - name: Read the exact original failed T artifact without executing payloads
++      - name: Read the exact original successful U artifact without executing payloads
+         if: always()
+         timeout-minutes: 2
+         env:
+@@ -189,9 +189,9 @@
+           $ErrorActionPreference = 'Stop'
+           $reader = 'carr-library/scripts/read_installed_bulk_original.py'
+           $observed = (git hash-object -- $reader).Trim()
+-          if ($LASTEXITCODE -ne 0 -or $observed -ne '3022086c14b00746ae80133ae386fc8391495f9d') { throw 'The reviewed original-artifact reader changed.' }
+-          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '5dd8f8de6f7d069f9789228d99dd613907942a14043949a06a602114db6c5325') { throw 'The original-artifact reader digest changed.' }
+-          & $env:CARR_CONTROLLER_PYTHON -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-T-console.txt'
++          if ($LASTEXITCODE -ne 0 -or $observed -ne '7b2560d13baf9426a87ab23320baee0a809108a1') { throw 'The reviewed original-artifact reader changed.' }
++          if ((Get-FileHash -LiteralPath $reader -Algorithm SHA256).Hash.ToLowerInvariant() -ne '326e74070f7af800177e62db7127ca00d8427b2e3344ff1616a54e91726b0e9d') { throw 'The original-artifact reader digest changed.' }
++          & $env:CARR_CONTROLLER_PYTHON -I -B $reader | Tee-Object 'carr-library/ci-results/controller-contracts/original-full-U-console.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+ 
+       - name: Retain original controller qualification text

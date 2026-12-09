@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "status": "SOURCE_EQUIVALENCE_VERIFIED_EXECUTION_PENDING",
+  "source": {
+    "commit": "fe040a101140db52c12532fe94d3f3f506e3b573",
+    "tree": "382a41f70b5f317d73ab70de8b1436128bfc89f9",
+    "parent": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+    "run_id": 47081645768
+  },
+  "consumer": {
+    "commit": "241cdd9ea47acb5f4ab4a037b3a4d25337bab993",
+    "tree": "7ac698fefc7b58d1925c7db669dc284a56ab03ed"
+  },
+  "product_runtime_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "native_nvda_source": "f66eb79b80e33f2c680008792863e0738e19832c",
+  "base_tree": "3c99f57e25d972fb6c1a7faf100ac5ee898f3cac",
+  "all_leaves_before": 3114,
+  "all_leaves_after": 3114,
+  "exact_only_changes": [
+    {
+      "path": "carr-library/scripts/res09_argos_installed_evidence.py",
+      "before": "372a99797a84774ee3e3f050670fb113b2f37c32",
+      "after": "58a8970bb210e5736e70a2c20fd61819f7cab8f5"
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_argos_installed_evidence.py",
+      "before": "171ece2ecf488ced51f62660ea0094b04a24a69d",
+      "after": "95ec1f0ad66593510ba54d76fa787371fcbd4383"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_source_wheel.py",
+      "before": "72adc10ed7ae227af084fcd2e282359de04bf75b",
+      "after": "89c8e8479ef4772e2720632044ac323836ff85c1"
+    }
+  ],
+  "unchanged_leaves": 3111,
+  "unchanged_scopes": [
+    {
+      "path": "carr-library/src",
+      "files": 507,
+      "base": "0e6904680a78446e7e028436970a168348c15542",
+      "followup": "0e6904680a78446e7e028436970a168348c15542",
+      "consumer": "0e6904680a78446e7e028436970a168348c15542",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging",
+      "files": 94,
+      "base": "cc377824e543bae618ea534e84a73997c51a43a6",
+      "followup": "cc377824e543bae618ea534e84a73997c51a43a6",
+      "consumer": "cc377824e543bae618ea534e84a73997c51a43a6",
+      "identical": true
+    },
+    {
+      "path": "carr-library/bootstrap",
+      "files": 22,
+      "base": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "followup": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "consumer": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+      "identical": true
+    }
+  ],
+  "sealed_inputs": [
+    {
+      "path": "carr-library/pyproject.toml",
+      "base": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "followup": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "consumer": "af9a5c2571cb9577740fdaacc2d67e560893ecf0"
+    },
+    {
+      "path": "carr-library/README.md",
+      "base": "2261ffe4f71f65a5ed7490ee87885946fe135232",
+      "followup": "2261ffe4f71f65a5ed7490ee87885946fe135232",
+      "consumer": "2261ffe4f71f65a5ed7490ee87885946fe135232"
+    },
+    {
+      "path": "carr-library/docs/RUNNING.md",
+      "base": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+      "followup": "03ac845e210e0b478bef8fc2fc635a8dc45afd56",
+      "consumer": "03ac845e210e0b478bef8fc2fc635a8dc45afd56"
+    },
+    {
+      "path": "carr-library/docs/START_UK.txt",
+      "base": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481",
+      "followup": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481",
+      "consumer": "97cd6569be75bb0cb600157f4f0b4aa4f05e6481"
+    },
+    {
+      "path": "carr-library/docs/START_V3_UK.txt",
+      "base": "241dac88715ee332db916de78292f224caa064f6",
+      "followup": "241dac88715ee332db916de78292f224caa064f6",
+      "consumer": "241dac88715ee332db916de78292f224caa064f6"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "base": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+      "followup": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672",
+      "consumer": "0c453b4d3122eb04f885c2e439d5d2ddcca1e672"
+    }
+  ],
+  "root_review": {
+    "argos_script_inverse_exact": true,
+    "argos_tests_existing_bytes_preserved": true,
+    "sbom_four_span_inverse_exact": true,
+    "complete_source_and_tree_read": true,
+    "original_final593_log_exact_readback": true,
+    "original_a17_log_available": true,
+    "a17_large_blob_readback": "NOT_COMPLETED: connector Transport closed; no readback claim"
+  },
+  "independent_review": "main-qa-joint-review.json",
+  "execution": "New complete unchanged main run47081645768 is queued; no corrected test or native outcome claimed.",
+  "limits": [
+    "Same held descriptor and bounded content recheck are not a transactional filesystem snapshot.",
+    "No product runtime, package, lock, SBOM, bootstrap, sealed guide or workflow gate is changed.",
+    "Consumer241 and actual NVDAf66 retain their original source identities and runs.",
+    "The historical failures remain FAIL; native commands and Linux PASS on593 keep their exact source-bound scope."
+  ]
+}

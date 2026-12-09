@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "status": "INDEPENDENT_SOURCE_PEER_PASS_NO_RUNTIME_EXECUTION",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "path": ".github/workflows/carr-windows.yml",
+  "preimage": {
+    "bytes": 154318,
+    "sha256": "d3c927f059f65287aa2ce90240382ff49b75cd573ea243d8901dd143034ba705",
+    "git_blob": "b795d33f8217f380c217741e82a24f8c4887ff27"
+  },
+  "postimage": {
+    "bytes": 154638,
+    "sha256": "d95cce777d73f9c9e190cf35aace9cb4fc243c3b20f48c7cd5049ef24837b8a5",
+    "git_blob": "8a603e29820dd844a7c91d3345f95b4696c25ddd"
+  },
+  "exact_remote_postimage_readback": true,
+  "projection": {
+    "replacement_before": "$installedPython -I -B ",
+    "replacement_after": "$installedPython -I -B -X utf8 ",
+    "only_when_utf8_flag_previously_absent": true,
+    "replacement_count": 40,
+    "changed_line_count": 40,
+    "full_inverse_equals_preimage": true,
+    "unchanged_preexisting_utf8_calls": 1,
+    "postimage_installed_calls": 41,
+    "postimage_installed_explicit_utf8_calls": 41,
+    "byte_delta": 320
+  },
+  "cause_scope": {
+    "reported_failed_run": 47274848013,
+    "reported_failed_job": 144846003600,
+    "reported_failed_step": 47,
+    "original_log_blob": "979bdc152fa908395290209c6a96043e75ff1887",
+    "probe_path": "carr-library/scripts/windows_document_conversion_smoke.py",
+    "probe": {
+      "bytes": 15228,
+      "sha256": "9fc4fac7ba456bdb46a16b14a4e0086a8c2e2689db485a66300de6dfd1e551e2",
+      "git_blob": "cef0ecaa644eb5f573523eed970354896001df47"
+    },
+    "source_observation": "The unchanged probe prints actual localized wx button labels and emits ensure_ascii=False console JSON. An isolated CPython 3.11 child ignores PYTHONUTF8, so the workflow must choose UTF-8 explicitly for these captured native diagnostics.",
+    "original_failure_retention_owner": "root / OCR"
+  },
+  "preserved_default_locale_coverage": {
+    "installed_python_alias_assignment": "$python = Join-Path $bundle '.venv/Scripts/python.exe'",
+    "later_alias_calls_unchanged": 5,
+    "checkEmbeddedFixtures_call_unchanged": true,
+    "exact_five_case_selection_unchanged": true,
+    "preferred_encoding_and_utf8_mode_receipt_unchanged": true,
+    "reason": "The existing five-case embedded gate intentionally retains default-locale regression coverage. The change is restricted to the explicitly named $installedPython diagnostic command group."
+  },
+  "preserved": {
+    "isolation_flag": true,
+    "no_bytecode_flag": true,
+    "all_probe_arguments": true,
+    "all_native_assertions": true,
+    "all_steps_and_selectors": true,
+    "all_exit_checks": true,
+    "all_job_and_step_caps": true,
+    "all_source_and_installed_origin_guards": true,
+    "all_other_workflow_bytes": true,
+    "application_and_probe_files_unchanged": true,
+    "generic_host_commands_unchanged": true,
+    "archive_and_artifact_bytes_not_rewritten": true
+  },
+  "official_policy_sources": [
+    {
+      "url": "https://docs.python.org/3.11/using/cmdline.html",
+      "finding": "Isolated mode ignores PYTHON* environment variables; -X utf8 explicitly selects UTF-8 mode."
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/os.html#python-utf-8-mode",
+      "finding": "UTF-8 mode makes standard text streams use UTF-8."
+    }
+  ],
+  "checks": {
+    "raw_preimage_git_and_sha256": true,
+    "independent_projection_precomputed_before_root_postimage_received": true,
+    "actual_root_postimage_equal_independent_projection": true,
+    "exact_inverse": true,
+    "changed_line_admission": true,
+    "remaining_installed_calls_without_utf8": 0,
+    "default_locale_gate_preserved": true
+  },
+  "actual_execution_claim": false,
+  "refs_commits_or_workflow_activation_by_reviewer": 0
+}

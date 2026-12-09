@@ -1,0 +1,65 @@
+RUN: required suite: tests/ingest/test_res12_catalog_publication_recovery.py
+RUN: required suite: tests/ingest/test_res12_catalog_publisher_receipt.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7096a59715ad/canonical-res12-installed-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/catalog-canonical/carr-library
+configfile: pyproject.toml
+collecting ... collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+___ ERROR collecting tests/ingest/test_res12_catalog_publication_recovery.py ___
+ImportError while importing test module '/workspace/scratch/7096a59715ad/catalog-canonical/carr-library/tests/ingest/test_res12_catalog_publication_recovery.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../canonical-res12-installed-env/lib/python3.12/site-packages/_pytest/python.py:507: in importtestmodule
+    mod = import_path(
+../../canonical-res12-installed-env/lib/python3.12/site-packages/_pytest/pathlib.py:561: in import_path
+    mod = _import_module_using_spec(
+../../canonical-res12-installed-env/lib/python3.12/site-packages/_pytest/pathlib.py:725: in _import_module_using_spec
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../canonical-res12-installed-env/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+    exec(co, module.__dict__)
+tests/ingest/test_res12_catalog_publication_recovery.py:10: in <module>
+    from test_res12_terminal_receipt import _source, _engine, _checkpoints, _graph
+E   ModuleNotFoundError: No module named 'test_res12_terminal_receipt'
+------------- generated xml file: /tmp/carr-ci-0m7bldm0/junit.xml --------------
+=========================== short test summary info ============================
+ERROR tests/ingest/test_res12_catalog_publication_recovery.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 1.28s ===============================
+FAIL: tests/ingest/test_res12_catalog_publication_recovery.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=3.59
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/7096a59715ad/canonical-res12-installed-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7096a59715ad/catalog-canonical/carr-library
+configfile: pyproject.toml
+collecting ... collected 0 items / 1 error
+
+==================================== ERRORS ====================================
+____ ERROR collecting tests/ingest/test_res12_catalog_publisher_receipt.py _____
+ImportError while importing test module '/workspace/scratch/7096a59715ad/catalog-canonical/carr-library/tests/ingest/test_res12_catalog_publisher_receipt.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+../../canonical-res12-installed-env/lib/python3.12/site-packages/_pytest/python.py:507: in importtestmodule
+    mod = import_path(
+../../canonical-res12-installed-env/lib/python3.12/site-packages/_pytest/pathlib.py:561: in import_path
+    mod = _import_module_using_spec(
+../../canonical-res12-installed-env/lib/python3.12/site-packages/_pytest/pathlib.py:725: in _import_module_using_spec
+    spec.loader.exec_module(mod)  # type: ignore[union-attr]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../../canonical-res12-installed-env/lib/python3.12/site-packages/_pytest/assertion/rewrite.py:197: in exec_module
+    exec(co, module.__dict__)
+tests/ingest/test_res12_catalog_publisher_receipt.py:18: in <module>
+    from test_res12_terminal_receipt import _source, _checkpoints, _graph
+E   ModuleNotFoundError: No module named 'test_res12_terminal_receipt'
+------------- generated xml file: /tmp/carr-ci-cgufu19u/junit.xml --------------
+=========================== short test summary info ============================
+ERROR tests/ingest/test_res12_catalog_publisher_receipt.py
+!!!!!!!!!!!!!!!!!!!! Interrupted: 1 error during collection !!!!!!!!!!!!!!!!!!!!
+=============================== 1 error in 1.37s ===============================
+FAIL: tests/ingest/test_res12_catalog_publisher_receipt.py: junit_passed=0, failed=1, skipped=0, pytest_exit=2, elapsed_seconds=4.23
+Required suites complete: 2; passed=0; failed=2

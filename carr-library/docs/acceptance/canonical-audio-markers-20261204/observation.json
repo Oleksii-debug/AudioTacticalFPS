@@ -1,0 +1,113 @@
+{
+  "schema": "resonance-audio-direct-markers/1",
+  "status": "DONE_IMPLEMENTATION_AND_LOCAL_BEHAVIOR",
+  "base_commit": "00e8a727211e5b51c9ef79b9ab7adc2f8c635b69",
+  "canonical_readback": "c7cc8b12d5bef5dcea38958646b07cdb648d3854",
+  "owned_preimage_overlap": false,
+  "scope": "Direct marker persistence; exact stdout label formats and complete pytest selection/exit policy retained",
+  "original_windows": {
+    "source": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "run": 47421489640,
+    "job": 145350893381,
+    "artifact": 15894162868,
+    "conclusion": "cancelled",
+    "reason": "90-minute aggregate job budget reached with progress in final two-second timestamp interval"
+  },
+  "qualification": {
+    "source_passed": 7,
+    "installed_passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "exact_installed_declared_python_files": 475,
+    "small_real_pytest_outcomes": [
+      "pass",
+      "fail",
+      "skip",
+      "xfail",
+      "KeyboardInterrupt",
+      "oversized-ID refusal",
+      "marker-write refusal"
+    ],
+    "new_complete_windows_audio": "PENDING"
+  },
+  "preservation": {
+    "base": "00e8a727211e5b51c9ef79b9ab7adc2f8c635b69",
+    "workflow_only_change": "Remove parent ForEach-Object/Set-Content loop; exact native command and all following lines unchanged",
+    "collection_preflight_ast": "IDENTICAL",
+    "session_start_ast": "IDENTICAL",
+    "pytest_entry_and_exit_ast": "IDENTICAL",
+    "test_selection_and_argv": "IDENTICAL",
+    "job_and_step_timeouts": "IDENTICAL"
+  },
+  "measurement": {
+    "cases": 25133,
+    "marker_updates": 50266,
+    "stdout_bytes_each_route": 6451212,
+    "platform": "Linux / PowerShell7.7.0 / CPython3.11.18",
+    "windows_savings": "NOT_MEASURED",
+    "complete_test_gate_elapsed": "NOT_MEASURED"
+  },
+  "review": "Root accepted minimal direct-marker implementation and authorized draft publication after local qualification",
+  "files": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "base_git_blob": "c48c297e5040203dfd632a6b7376eda3e22cc531",
+      "candidate_git_blob": "e7522a2964bb048bdc0f1b2d12b1cd113956281a",
+      "sha256": "6b3e43ea25fa8e481c032a200c78bee311dcb9f1b63715222be4564f3d8727fb"
+    },
+    {
+      "path": "carr-library/scripts/ci_audio_check.py",
+      "base_git_blob": "a593876380427b181b3a7a23cb81afbbb9b817ec",
+      "candidate_git_blob": "dbfe87bbfc0c952734b49eb174a9162d984fdefc",
+      "sha256": "74bfde4a894de1bfa30bcb49ea6a4c0a02d4bc2f72d3db3d63dbab910132169e"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_audio_ci_markers.py",
+      "base_git_blob": null,
+      "candidate_git_blob": "28a9d7df6ecd4e5106b54ccd8b1841d64f244f0e",
+      "sha256": "57003c87d4829919a768820d97d8ea88ebd90427afb180d2db5a5ce1183535e3"
+    }
+  ],
+  "evidence": {
+    "README.md": {
+      "bytes": 5405,
+      "sha256": "382710c7eae5d4f08ec58d97b3ceb609d083d075f4a6251727d219178e7250ef"
+    },
+    "benchmark/measurement.json": {
+      "bytes": 1844,
+      "sha256": "60d690a058fc1eacfa5bb2b47f8b9aed11754421d62eee15f4e40275d0fe723a"
+    },
+    "benchmark/pipeline.ps1": {
+      "bytes": 1226,
+      "sha256": "52e71f25f05191d578caa9998ad4689004f9625ef064a8c723de55615250f8ea"
+    },
+    "benchmark/producer.py": {
+      "bytes": 1122,
+      "sha256": "4075cf55f8f4eb22c470724cafc86bf2b77b35b07624c83dd52114ed64df2dd8"
+    },
+    "benchmark/run.py": {
+      "bytes": 3492,
+      "sha256": "76c88ff769139e9786e7f19d2c8c422cfc5da84e9b6e54da04afe45c59571feb"
+    },
+    "original-artifact.zip": {
+      "bytes": 82721,
+      "sha256": "30ce98dcd3cf856e6e7a9c7c7b0d8cc449ad3b5d7ba2ad70bf5ddf24d88062c7"
+    },
+    "original-deadline.json": {
+      "bytes": 2174,
+      "sha256": "910725004252d37bda0b9db2cb8f103c0ecad3091c3aee02d5bb9038a44b0ddb"
+    },
+    "preservation.json": {
+      "bytes": 393,
+      "sha256": "4a99ac38730be8d3903805acfcb58afc5f74ede8634d76da9056e0c3ff30b7d5"
+    },
+    "strict-installed.log": {
+      "bytes": 2288,
+      "sha256": "bc2649b4c06b91ebcf44c9c4aa977808ab216a3af5f7d26069c537940382f68c"
+    },
+    "strict-source.log": {
+      "bytes": 2188,
+      "sha256": "faceba9db0ad78e2aa889af70fa7b2a85652efcbb4fcd3612cf55f9124640933"
+    }
+  }
+}

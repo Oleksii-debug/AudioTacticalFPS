@@ -1,0 +1,280 @@
+{
+  "schema": "resonance.res14-security-union-review/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "old_canonical": {
+    "commit": "65989192a24eca6e1e34c782c87e987673fb9de6",
+    "tree": "e8a21f70a6a9b953867847b714441e74057f9e14"
+  },
+  "selected_canonical": {
+    "commit": "9cf10b2e68fbad0f4b62d29578b1cd3e90add984",
+    "tree": "6163b254934c3348c4465a891bdf2afc73dedf70"
+  },
+  "qualified_candidate": "e64c68ff8139738a319cc2d57892e6ea9408419c",
+  "accepted_merge": "e84525b993bcfa76fa2a6c25fd45b97ebf19d28a",
+  "accepted_pr": 1431,
+  "receiver_tree": "94021962bb4399693849009575b60a1d785f4968",
+  "preimage_audit": {
+    "all_14_exact": true,
+    "all_candidate_files_match_executed_candidate": true,
+    "existing_test_files_modified": 0,
+    "production_files": 7,
+    "new_test_files": 5,
+    "workflow_files": 2,
+    "existing_receiver_files_outside_entries": "No mutation requested or performed; retain the exact receiver leaves."
+  },
+  "findings": [],
+  "source_review": [
+    "TrustPolicy snapshots only bounded built-in owner-supplied containers and exact PublicKey entries. Later mutation of the caller's list/set cannot change admitted key or policy membership. Explicit replacement/key rotation and generation controls remain.",
+    "Entitlement verify and accept require exact immutable bytes before decoding, hashing, locking and publication; a bytes subclass cannot expose a different signed representation than its buffer.",
+    "Anchor digest, profile/reference/product/binding and vault-return representation are admitted as exact strings with existing bounds. The direct native identity helper independently validates its context. Canonical encoded identity and monotonic compare-and-set semantics remain.",
+    "Portable and managed update paths share a pre-staging protected-anchor plan. Invalid/nonfinite/coercible clock or unrepresentable sequence is rejected before backup, unpack, activation or migration. Existing cancellation is checked after the clock; rollback/replay and academic recovery hooks remain.",
+    "Renewal clock/jitter failures preserve the durable review barrier. A timing failure after committed entitlement acceptance is reported as a scheduling issue, without relabeling the accepted signed grant as a failed renewal. Existing thread exclusion, cancellation and owned lock lifetimes remain.",
+    "Both public workflows preserve existing source modules and assertions. New whole-module selections are additive; the academic command retains its original module and adds managed migration. No installer/model/private payload is introduced."
+  ],
+  "new_test_selectors": [
+    {
+      "selector": "tests/security/test_res14_anchor_primitives.py",
+      "blob": "41ee4be85e42108069698f2582cf48b670cbe863",
+      "expected_cases": 40,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    },
+    {
+      "selector": "tests/security/test_res14_envelope_bytes.py",
+      "blob": "dd7f8eda57394443c246a377465b417f66ca5536",
+      "expected_cases": 18,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    },
+    {
+      "selector": "tests/security/test_res14_policy_snapshot.py",
+      "blob": "ef8d75f208d534ba3a4acb9a80a3d514284aa14a",
+      "expected_cases": 37,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    },
+    {
+      "selector": "tests/security/test_res14_refresh_clock.py",
+      "blob": "1ebf60e6e3f2fe461751adddb67dd6b15a4272e2",
+      "expected_cases": 63,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    },
+    {
+      "selector": "tests/security/test_res14_update_admission.py",
+      "blob": "754185baab4df08d4d61b9b5982e204992ee488a",
+      "expected_cases": 60,
+      "scope": "portable source and installed core; existing trusted-client test dependencies required; no external runtime/network/model/FFmpeg/wx"
+    }
+  ],
+  "total_new_cases_per_full_population": 218,
+  "original_execution": [
+    {
+      "run": 47114747619,
+      "job": 144282595408,
+      "os": "Linux",
+      "python": "3.11.18",
+      "status": "SUCCESS",
+      "scope": "Exact e64 source checkout. Four signed-renewal modules:144 PASS (37 policy+63 clock+18 envelope+26 existing composition). Anchor primitives:40 PASS via strict ci_check. Full adjacent source inventory also completed; no application install."
+    },
+    {
+      "run": 47114747619,
+      "job": 144282595888,
+      "os": "Windows",
+      "python": "3.11.9",
+      "status": "SUCCESS",
+      "scope": "Exact e64 source checkout. Actual Credential Manager/protected-vault modules:29 PASS; synthetic filesystem delivery modules:480 PASS. This job does not execute the new policy/clock/envelope modules."
+    },
+    {
+      "run": 47114747673,
+      "job": 144282596235,
+      "os": "Windows",
+      "python": "3.11.9",
+      "status": "SUCCESS",
+      "pytest_groups": [
+        82,
+        60,
+        52,
+        84,
+        73,
+        119,
+        92,
+        168
+      ],
+      "total_passed": 730,
+      "failed": 0,
+      "skipped_tests": 0,
+      "scope": "Exact e64 source checkout, real local TUF/signed admission plus synthetic portable/managed adapters and real filesystem recovery. New update admission60 strictly asserted. Existing65-case bundle fixture step is explicitly Linux-only; not a Windows claim."
+    },
+    {
+      "run": 47114747673,
+      "job": 144282596475,
+      "os": "Linux",
+      "python": "3.11.18",
+      "status": "SUCCESS",
+      "pytest_groups": [
+        82,
+        60,
+        52,
+        84,
+        73,
+        65,
+        119,
+        92,
+        168
+      ],
+      "total_passed": 795,
+      "failed": 0,
+      "skipped_tests": 0,
+      "scope": "Exact e64 source checkout. New update admission60 strictly asserted; adjacent transaction, academic, package, delivery and pending-recovery modules passed."
+    }
+  ],
+  "original_logs": [
+    {
+      "path": "carr-library/docs/acceptance/res14-security-union-20261203/linux-trust-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "a15b7836bed4019609e034b6ebd6bcea32101636",
+      "bytes": 1401262,
+      "sha256": "0d9c3c6e6cbce5488511915bde078a343539e10adfdde635c00d1bb036fdcb1a",
+      "run": 47114747619,
+      "job": 144282595408,
+      "readback": "BYTE_FOR_BYTE_PASS"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res14-security-union-20261203/windows-vault-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bcce823b0eddd5d12622e7f5719b30e76a5fcc7d",
+      "bytes": 32061,
+      "sha256": "94153cb820e268803735b3c46c04db79a920fe5720b513f67dee86799dab37ea",
+      "run": 47114747619,
+      "job": 144282595888,
+      "readback": "BYTE_FOR_BYTE_PASS"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res14-security-union-20261203/windows-update-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "95fa9a48871a64674d9d6d085c5809c1501fc5c9",
+      "bytes": 53305,
+      "sha256": "dd3647159afbb3977b299ae98e9bdc3e4e39401a114a4c9d366d9cb622638697",
+      "run": 47114747673,
+      "job": 144282596235,
+      "readback": "BYTE_FOR_BYTE_PASS"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res14-security-union-20261203/linux-update-original.log",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "03c0b2d6e0c988e537720eb7bc566b173eeb79aa",
+      "bytes": 57395,
+      "sha256": "ec7d07a4384373d42ed2a2877805cf49006abd051245d7d2945eb2dc22f4a9aa",
+      "run": 47114747673,
+      "job": 144282596475,
+      "readback": "BYTE_FOR_BYTE_PASS"
+    }
+  ],
+  "overlay_entries": [
+    {
+      "path": ".github/workflows/res14-source-trust.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "331cdf0a4089cb4d57eea15507fd501ac467241e",
+      "preimage": "3dd1344d7f73bbda319f914b04d5d8ac8e9171c7"
+    },
+    {
+      "path": ".github/workflows/res14-update-path-publication-source.yml",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0f4b28ff4e203655fe6fefcd3d5afebbcb855818",
+      "preimage": "7f8c466640c312c7111553f6f23c12663ad96579"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/anchors.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "df49603b28a3011dd7d06d599a07d6c087004fee",
+      "preimage": "9e23357be0177e8ba573fd385c6512f393b34862"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/credentials.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "e38a8966d24412b2bc7e2b46801ad9ab3cc5ee96",
+      "preimage": "6c712c24c78b70e072fe4424c477677153338598"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/entitlements.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "3d6b136c4d18e58bbd3e53baf0e9d45ac4a50224",
+      "preimage": "9ef49f0d0f2680b812850dba75bb9e7b3eab921d"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/installation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1eb7d1ca77c18012a1086eadab92072a0783bc04",
+      "preimage": "6a784ca0554bf9d649e4e4536b8fca3c59d1c5de"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/managed_installation.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "bd76ab73512254e4efda06b2722ee3080f924f11",
+      "preimage": "3c0197b6e61b07aea86803a3093e13ad855d3b1a"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/refresh.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "f6e3ce273b38fc2faecb88444c1d2e541f64d1a3",
+      "preimage": "66b355d4a209032bceb4be0bded5abab78f6771f"
+    },
+    {
+      "path": "carr-library/src/carr_library/security/updates.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "0db5d3e3335510967fc4d5f40faaa87e411b53cd",
+      "preimage": "0086f1abf28be615d6d10ec4b170fc54e69e85d0"
+    },
+    {
+      "path": "carr-library/tests/security/test_res14_anchor_primitives.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "41ee4be85e42108069698f2582cf48b670cbe863",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/tests/security/test_res14_envelope_bytes.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "dd7f8eda57394443c246a377465b417f66ca5536",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/tests/security/test_res14_policy_snapshot.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "ef8d75f208d534ba3a4acb9a80a3d514284aa14a",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/tests/security/test_res14_refresh_clock.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "1ebf60e6e3f2fe461751adddb67dd6b15a4272e2",
+      "preimage": null
+    },
+    {
+      "path": "carr-library/tests/security/test_res14_update_admission.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "754185baab4df08d4d61b9b5982e204992ee488a",
+      "preimage": null
+    }
+  ],
+  "limits": [
+    "This review is read-only. No branch/reference, workflow trigger or local test was changed or executed.",
+    "Execution above belongs only to the exact e64 donor and its recorded host versions. No inherited final composed or installed Windows CPython3.11.18 PASS.",
+    "No blanket trust-system, issuer, distribution-rights, live entitlement authority, installed managed upgrade or final product acceptance is claimed.",
+    "The next final-core selector update must preserve original populations and append these five complete modules; do not transplant donor broad-workflow claims into final-core results."
+  ]
+}

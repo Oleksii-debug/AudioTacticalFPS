@@ -1,0 +1,1149 @@
+name: Global source qualification with native dialogs and backup
+'on':
+  push:
+    branches:
+    - resonance/readiness-qualification-20261202
+  workflow_dispatch: null
+permissions:
+  contents: read
+concurrency:
+  group: readiness-qualification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows-readiness:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: d023ac447c58496088404b4a4f791eadbdd774e4
+      OMP_THREAD_LIMIT: '1'
+      QUALIFICATION_RESULTS: readiness-results
+      EXPECTED_TREE: 3ae78bca9771e7f8ce4a1909720a2526a9f73143
+      NATIVE_CONTRACT_SHA256: 779dd1412d06254a3f0aa12f416b092651e2ce50699df1cc66e6e805a636c5ed
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ env.EXPECTED_SOURCE }}
+        persist-credentials: 'false'
+        fetch-depth: 1
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: 3.11.9
+        architecture: x64
+    - name: Install pinned dependencies and bind the exact 41-suite source selection
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        if ($env:EXPECTED_SOURCE -notmatch '^[0-9a-f]{40}$') { throw 'Replace the final source SHA placeholder before publishing this diagnostic.' }
+        New-Item -ItemType Directory -Force readiness-results | Out-Null
+        $suites = @(
+          'tests/ui/test_res13_voice_locale.py',
+          'tests/ui/test_managed_voice_profiles.py',
+          'tests/ui/test_transcription_dialog.py',
+          'tests/audio/test_voice_profiles.py',
+          'tests/audio/test_voice_profile_exchange.py',
+          'tests/storage/test_voice_profile_backup.py',
+          'tests/ui/test_federated_search.py',
+          'tests/ui/test_federated_labels.py',
+          'tests/test_res10_ocr_empty_candidates.py',
+          'tests/extract/test_res10_region_inventory.py',
+          'tests/extract/test_runtime_identity.py',
+          'tests/extract/test_ocr_language_regions.py',
+          'tests/extract/test_ocr_runtime.py',
+          'tests/extract/test_page_ocr.py',
+          'tests/extract/test_ocr_evidence_fidelity.py',
+          'tests/extract/test_managed_ocr.py',
+          'tests/e2e/test_managed_ocr_import.py',
+          'tests/e2e/test_import_worker_publication.py',
+          'tests/packaging/test_ocr_language_detector_inventory.py',
+          'tests/packaging/test_ocr_packaged_resources.py',
+          'tests/packaging/test_windows_bundle.py',
+          'tests/ui/test_search_panel_accessibility.py',
+          'tests/ui/test_search_model.py',
+          'tests/ui/test_search_paging.py',
+          'tests/ui/test_res13_search_labels.py',
+          'tests/ui/test_res13_desktop_search_locale.py',
+          'tests/ui/test_desktop_result_modes.py',
+          'tests/ui/test_desktop_query_jobs.py',
+          'tests/ui/test_desktop_handlers.py',
+          'tests/ui/test_source_open_handler.py',
+          'tests/ui/probe_paged_search_panel.py',
+          'tests/ui/test_scope_labels.py',
+          'tests/ui/test_backup_dialog_accessibility.py',
+          'tests/ui/test_incremental_backup_dialog.py',
+          'tests/ui/test_backup_capacity.py',
+          'tests/packaging/test_incremental_backup_native_probe.py',
+          'tests/ui/test_page_context_ui.py',
+          'tests/ui/test_async_page_context.py',
+          'tests/spelling/test_component.py',
+          'tests/ui/test_reader_command_dispatch.py',
+          'tests/audio/test_production_integrity.py'
+        )
+        $suites | Set-Content -Encoding utf8 readiness-results/test-selection.txt
+        $venv = Join-Path $env:RUNNER_TEMP 'resonance-readiness-qualification-venv'
+        python -B -m venv $venv
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $python = Join-Path $venv 'Scripts/python.exe'
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock 2>&1 | Tee-Object -FilePath readiness-results/dependency-install.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip install --only-binary=:all: pytest==9.0.2 reportlab==4.4.9 rapidfuzz==3.14.6 pytesseract==0.3.13 zstandard==0.25.0 setuptools==84.2.1 wheel==0.48.0 2>&1 | Tee-Object -FilePath readiness-results/dependency-install.txt -Append
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip check 2>&1 | Tee-Object -FilePath readiness-results/dependency-install.txt -Append
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $contract = @'
+        {
+          "schema": "resonance-readiness-native-required-checks/1",
+          "meaning": "Planned exact ID contract; this file is not execution evidence.",
+          "main_required_count": 542,
+          "main_required_check_ids": [
+            "citation.en.native_dialog",
+            "citation.en.title",
+            "citation.en.name",
+            "citation.en.style_name",
+            "citation.en.preview_name",
+            "citation.en.status_name",
+            "citation.en.reference_scope",
+            "citation.en.citation_language_unchanged",
+            "citation.en.no_render",
+            "translation.en.native_dialog",
+            "translation.en.name",
+            "translation.en.unique_name.Selected text; originals remain unchanged",
+            "translation.en.literal_source",
+            "translation.en.unique_name.Translation title",
+            "translation.en.literal_title",
+            "translation.en.unique_name.Preview",
+            "translation.en.preview_button",
+            "translation.en.unique_name.Close",
+            "translation.en.close_button",
+            "translation.en.unique_name.Preview, language inventory and charge status",
+            "translation.en.status_language",
+            "translation.en.no_request",
+            "translation.en.destroyed",
+            "engine.en.native_dialog",
+            "engine.en.title",
+            "engine.en.dialog_name",
+            "engine.en.name_field",
+            "engine.en.profile_list_name",
+            "engine.en.details_name",
+            "engine.en.status_name",
+            "engine.en.literal_native_profile_row",
+            "engine.en.button_name.choose",
+            "engine.en.button_name.register",
+            "engine.en.button_name.review",
+            "engine.en.button_name.toggle",
+            "engine.en.button_name.remove",
+            "engine.en.button_name.refresh",
+            "engine.en.button_name.references",
+            "engine.en.button_name.close",
+            "engine.en.unreviewed_registration_disabled",
+            "engine.en.literal_name",
+            "engine.en.literal_manifest_and_digest",
+            "engine.en.typed_music_reference",
+            "engine.en.native_focus",
+            "engine.en.projection_withdraws_authority",
+            "engine.en.projection_rejects_queued_action",
+            "engine.en.projection_finishes_consistently",
+            "engine.en.native_action_keeps_typed_id",
+            "engine.en.failed_snapshot_withdraws_actions",
+            "engine.en.stale_native_row_cannot_submit",
+            "engine.en.changed_library_rejects_action",
+            "engine.en.close_event_requested_from_modal",
+            "engine.en.close_event_ended_modal",
+            "engine.en.destroyed",
+            "search_grid.en.native_data_view",
+            "search_grid.en.native_column_titles",
+            "search_grid.en.stable_column_keys",
+            "search_grid.en.accessible_name.query",
+            "search_grid.en.accessible_name.retrieval",
+            "search_grid.en.accessible_name.result_mode",
+            "search_grid.en.accessible_name.grid",
+            "search_grid.en.accessible_name.details",
+            "search_grid.en.accessible_name.status",
+            "search_grid.en.search_button_name",
+            "search_grid.en.search_event_scope",
+            "search_grid.en.literal_native_cells",
+            "search_grid.en.details_headings",
+            "search_grid.en.literal_source_details",
+            "search_grid.en.native_result_focus",
+            "search_grid.en.copy_button_name",
+            "search_grid.en.verified_copy_event_identity",
+            "search_grid.en.literal_native_clipboard",
+            "search_grid.en.scope_change_refuses_clipboard",
+            "search_grid.en.scope_change_clears_native_results",
+            "search_grid.en.verification_failure_focus",
+            "search_grid.en.close_event_requested_from_modal",
+            "search_grid.en.close_event_ended_modal",
+            "search_grid.en.destroyed",
+            "search_center.en.accessible_name.window",
+            "search_center.en.accessible_name.results",
+            "search_center.en.accessible_name.details",
+            "search_center.en.accessible_name.status",
+            "search_center.en.current_library_only",
+            "search_center.en.native_busy_controls",
+            "search_center.en.real_local_source_result",
+            "search_center.en.numbered_native_label",
+            "search_center.en.localized_native_row_status",
+            "search_center.en.localized_native_missing_edition",
+            "search_center.en.literal_selected_source",
+            "search_center.en.localized_selected_headings",
+            "search_center.en.source_cache_isolation",
+            "search_center.en.native_result_focus",
+            "search_center.en.changed_scope_withdraws_native_actions",
+            "search_center.en.native_cancel_event",
+            "search_center.en.cancelled_result_not_published",
+            "search_center.en.localized_cancel_status",
+            "search_center.en.cancel_status_focus",
+            "search_center.en.close_event_requested_from_modal",
+            "search_center.en.close_event_ended_modal",
+            "search_center.en.destroyed",
+            "voice.en.host_idle",
+            "voice.en.native_dialog",
+            "voice.en.title_and_name",
+            "voice.en.field_and_button_counts",
+            "voice.en.profile_name",
+            "voice.en.save_name",
+            "voice.en.default_language_and_authority",
+            "voice.en.password_style",
+            "voice.en.consent_name.local",
+            "voice.en.consent_unchecked.local",
+            "voice.en.consent_name.export_permission",
+            "voice.en.consent_unchecked.export_permission",
+            "voice.en.consent_name.listened",
+            "voice.en.consent_unchecked.listened",
+            "voice.en.consent_name.warnings",
+            "voice.en.consent_unchecked.warnings",
+            "voice.en.consent_name.languages_listened",
+            "voice.en.consent_unchecked.languages_listened",
+            "voice.en.mnemonics_unique",
+            "voice.en.initial_inventory_only",
+            "voice.en.modal_event_loop",
+            "voice.en.typed_review_admitted",
+            "voice.en.review_source_literal",
+            "voice.en.review_hash_literal",
+            "voice.en.review_clears_consent",
+            "voice.en.literal_user_fields",
+            "voice.en.busy.save_disabled",
+            "voice.en.busy.no_work",
+            "voice.en.projecting.save_disabled",
+            "voice.en.projecting.no_work",
+            "voice.en.closing.save_disabled",
+            "voice.en.closing.no_work",
+            "voice.en.stale.save_disabled",
+            "voice.en.stale.no_work",
+            "voice.en.new_reference_withdraws_review",
+            "voice.en.new_reference_prompt",
+            "voice.en.no_playback_or_store_write",
+            "voice.en.close_event_requested_from_modal",
+            "voice.en.close_event_ended_modal",
+            "voice.en.destroyed",
+            "voice.en.native_window_destroyed",
+            "voice.en.owned_player_closed",
+            "voice.en.no_domain_mutation",
+            "citation.uk.native_dialog",
+            "citation.uk.title",
+            "citation.uk.name",
+            "citation.uk.style_name",
+            "citation.uk.preview_name",
+            "citation.uk.status_name",
+            "citation.uk.reference_scope",
+            "citation.uk.citation_language_unchanged",
+            "citation.uk.no_render",
+            "translation.uk.native_dialog",
+            "translation.uk.name",
+            "translation.uk.unique_name.Вибраний текст; оригінали залишаються без змін",
+            "translation.uk.literal_source",
+            "translation.uk.unique_name.Назва перекладу",
+            "translation.uk.literal_title",
+            "translation.uk.unique_name.Переглянути",
+            "translation.uk.preview_button",
+            "translation.uk.unique_name.Закрити",
+            "translation.uk.close_button",
+            "translation.uk.unique_name.Перегляд, перелік мов і стан оплати",
+            "translation.uk.status_language",
+            "translation.uk.no_request",
+            "translation.uk.destroyed",
+            "engine.uk.native_dialog",
+            "engine.uk.title",
+            "engine.uk.dialog_name",
+            "engine.uk.name_field",
+            "engine.uk.profile_list_name",
+            "engine.uk.details_name",
+            "engine.uk.status_name",
+            "engine.uk.literal_native_profile_row",
+            "engine.uk.button_name.choose",
+            "engine.uk.button_name.register",
+            "engine.uk.button_name.review",
+            "engine.uk.button_name.toggle",
+            "engine.uk.button_name.remove",
+            "engine.uk.button_name.refresh",
+            "engine.uk.button_name.references",
+            "engine.uk.button_name.close",
+            "engine.uk.unreviewed_registration_disabled",
+            "engine.uk.literal_name",
+            "engine.uk.literal_manifest_and_digest",
+            "engine.uk.typed_music_reference",
+            "engine.uk.native_focus",
+            "engine.uk.projection_withdraws_authority",
+            "engine.uk.projection_rejects_queued_action",
+            "engine.uk.projection_finishes_consistently",
+            "engine.uk.native_action_keeps_typed_id",
+            "engine.uk.failed_snapshot_withdraws_actions",
+            "engine.uk.stale_native_row_cannot_submit",
+            "engine.uk.changed_library_rejects_action",
+            "engine.uk.close_event_requested_from_modal",
+            "engine.uk.close_event_ended_modal",
+            "engine.uk.destroyed",
+            "search_grid.uk.native_data_view",
+            "search_grid.uk.native_column_titles",
+            "search_grid.uk.stable_column_keys",
+            "search_grid.uk.accessible_name.query",
+            "search_grid.uk.accessible_name.retrieval",
+            "search_grid.uk.accessible_name.result_mode",
+            "search_grid.uk.accessible_name.grid",
+            "search_grid.uk.accessible_name.details",
+            "search_grid.uk.accessible_name.status",
+            "search_grid.uk.search_button_name",
+            "search_grid.uk.search_event_scope",
+            "search_grid.uk.literal_native_cells",
+            "search_grid.uk.details_headings",
+            "search_grid.uk.literal_source_details",
+            "search_grid.uk.native_result_focus",
+            "search_grid.uk.copy_button_name",
+            "search_grid.uk.verified_copy_event_identity",
+            "search_grid.uk.literal_native_clipboard",
+            "search_grid.uk.scope_change_refuses_clipboard",
+            "search_grid.uk.scope_change_clears_native_results",
+            "search_grid.uk.verification_failure_focus",
+            "search_grid.uk.close_event_requested_from_modal",
+            "search_grid.uk.close_event_ended_modal",
+            "search_grid.uk.destroyed",
+            "search_center.uk.accessible_name.window",
+            "search_center.uk.accessible_name.results",
+            "search_center.uk.accessible_name.details",
+            "search_center.uk.accessible_name.status",
+            "search_center.uk.current_library_only",
+            "search_center.uk.native_busy_controls",
+            "search_center.uk.real_local_source_result",
+            "search_center.uk.numbered_native_label",
+            "search_center.uk.localized_native_row_status",
+            "search_center.uk.localized_native_missing_edition",
+            "search_center.uk.literal_selected_source",
+            "search_center.uk.localized_selected_headings",
+            "search_center.uk.source_cache_isolation",
+            "search_center.uk.native_result_focus",
+            "search_center.uk.changed_scope_withdraws_native_actions",
+            "search_center.uk.native_cancel_event",
+            "search_center.uk.cancelled_result_not_published",
+            "search_center.uk.localized_cancel_status",
+            "search_center.uk.cancel_status_focus",
+            "search_center.uk.close_event_requested_from_modal",
+            "search_center.uk.close_event_ended_modal",
+            "search_center.uk.destroyed",
+            "voice.uk.host_idle",
+            "voice.uk.native_dialog",
+            "voice.uk.title_and_name",
+            "voice.uk.field_and_button_counts",
+            "voice.uk.profile_name",
+            "voice.uk.save_name",
+            "voice.uk.default_language_and_authority",
+            "voice.uk.password_style",
+            "voice.uk.consent_name.local",
+            "voice.uk.consent_unchecked.local",
+            "voice.uk.consent_name.export_permission",
+            "voice.uk.consent_unchecked.export_permission",
+            "voice.uk.consent_name.listened",
+            "voice.uk.consent_unchecked.listened",
+            "voice.uk.consent_name.warnings",
+            "voice.uk.consent_unchecked.warnings",
+            "voice.uk.consent_name.languages_listened",
+            "voice.uk.consent_unchecked.languages_listened",
+            "voice.uk.mnemonics_unique",
+            "voice.uk.initial_inventory_only",
+            "voice.uk.modal_event_loop",
+            "voice.uk.typed_review_admitted",
+            "voice.uk.review_source_literal",
+            "voice.uk.review_hash_literal",
+            "voice.uk.review_clears_consent",
+            "voice.uk.literal_user_fields",
+            "voice.uk.busy.save_disabled",
+            "voice.uk.busy.no_work",
+            "voice.uk.projecting.save_disabled",
+            "voice.uk.projecting.no_work",
+            "voice.uk.closing.save_disabled",
+            "voice.uk.closing.no_work",
+            "voice.uk.stale.save_disabled",
+            "voice.uk.stale.no_work",
+            "voice.uk.new_reference_withdraws_review",
+            "voice.uk.new_reference_prompt",
+            "voice.uk.no_playback_or_store_write",
+            "voice.uk.close_event_requested_from_modal",
+            "voice.uk.close_event_ended_modal",
+            "voice.uk.destroyed",
+            "voice.uk.native_window_destroyed",
+            "voice.uk.owned_player_closed",
+            "voice.uk.no_domain_mutation",
+            "page_context.en.navigation.native_modal",
+            "page_context.en.navigation.native_readonly_source",
+            "page_context.en.navigation.native_button_names",
+            "page_context.en.navigation.native_mnemonics_and_escape",
+            "page_context.en.navigation.status_focus",
+            "page_context.en.navigation.localized_job_title",
+            "page_context.en.navigation.back_closed_native_modal",
+            "page_context.en.navigation.native_window_destroyed",
+            "page_context.en.navigation.literal_initial_citation",
+            "page_context.en.navigation.pending_withdraws_source",
+            "page_context.en.navigation.unknown_printed_label_preserved",
+            "page_context.en.navigation.old_callbacks_cannot_replace_pending",
+            "page_context.en.navigation.newer_page_survives_old_callbacks",
+            "page_context.en.navigation.reverse_navigation_exact_source",
+            "page_context.en.refused.native_modal",
+            "page_context.en.refused.native_readonly_source",
+            "page_context.en.refused.native_button_names",
+            "page_context.en.refused.native_mnemonics_and_escape",
+            "page_context.en.refused.status_focus",
+            "page_context.en.refused.localized_job_title",
+            "page_context.en.refused.back_closed_native_modal",
+            "page_context.en.refused.native_window_destroyed",
+            "page_context.en.refused.literal_initial_citation",
+            "page_context.en.refused.terminal_dispatch_failure",
+            "page_context.en.dispatch_exception.native_modal",
+            "page_context.en.dispatch_exception.native_readonly_source",
+            "page_context.en.dispatch_exception.native_button_names",
+            "page_context.en.dispatch_exception.native_mnemonics_and_escape",
+            "page_context.en.dispatch_exception.status_focus",
+            "page_context.en.dispatch_exception.localized_job_title",
+            "page_context.en.dispatch_exception.back_closed_native_modal",
+            "page_context.en.dispatch_exception.native_window_destroyed",
+            "page_context.en.dispatch_exception.literal_initial_citation",
+            "page_context.en.dispatch_exception.terminal_dispatch_failure",
+            "page_context.en.none_result.native_modal",
+            "page_context.en.none_result.native_readonly_source",
+            "page_context.en.none_result.native_button_names",
+            "page_context.en.none_result.native_mnemonics_and_escape",
+            "page_context.en.none_result.status_focus",
+            "page_context.en.none_result.localized_job_title",
+            "page_context.en.none_result.back_closed_native_modal",
+            "page_context.en.none_result.native_window_destroyed",
+            "page_context.en.none_result.literal_initial_citation",
+            "page_context.en.none_result.pending_withdraws_source",
+            "page_context.en.none_result.none_never_reloads_source",
+            "page_context.en.none_result.settled_failure_cannot_resurrect_source",
+            "page_context.en.changed_selection.native_modal",
+            "page_context.en.changed_selection.native_readonly_source",
+            "page_context.en.changed_selection.native_button_names",
+            "page_context.en.changed_selection.native_mnemonics_and_escape",
+            "page_context.en.changed_selection.status_focus",
+            "page_context.en.changed_selection.localized_job_title",
+            "page_context.en.changed_selection.back_closed_native_modal",
+            "page_context.en.changed_selection.native_window_destroyed",
+            "page_context.en.changed_selection.literal_initial_citation",
+            "page_context.en.changed_selection.pending_withdraws_source",
+            "page_context.en.changed_selection.changed_selection_rejects_source",
+            "page_context.en.closed_pending.native_modal",
+            "page_context.en.closed_pending.native_readonly_source",
+            "page_context.en.closed_pending.native_button_names",
+            "page_context.en.closed_pending.native_mnemonics_and_escape",
+            "page_context.en.closed_pending.status_focus",
+            "page_context.en.closed_pending.localized_job_title",
+            "page_context.en.closed_pending.back_closed_native_modal",
+            "page_context.en.closed_pending.native_window_destroyed",
+            "page_context.en.closed_pending.literal_initial_citation",
+            "page_context.en.closed_pending.pending_withdraws_source",
+            "page_context.en.closed_pending.callbacks_after_close_ignored",
+            "page_context.en.initial_async.native_modal",
+            "page_context.en.initial_async.native_readonly_source",
+            "page_context.en.initial_async.native_button_names",
+            "page_context.en.initial_async.native_mnemonics_and_escape",
+            "page_context.en.initial_async.status_focus",
+            "page_context.en.initial_async.localized_job_title",
+            "page_context.en.initial_async.back_closed_native_modal",
+            "page_context.en.initial_async.native_window_destroyed",
+            "page_context.en.initial_async.initial_pending",
+            "page_context.en.initial_async.initial_loaded_once",
+            "page_context.uk.navigation.native_modal",
+            "page_context.uk.navigation.native_readonly_source",
+            "page_context.uk.navigation.native_button_names",
+            "page_context.uk.navigation.native_mnemonics_and_escape",
+            "page_context.uk.navigation.status_focus",
+            "page_context.uk.navigation.localized_job_title",
+            "page_context.uk.navigation.back_closed_native_modal",
+            "page_context.uk.navigation.native_window_destroyed",
+            "page_context.uk.navigation.literal_initial_citation",
+            "page_context.uk.navigation.pending_withdraws_source",
+            "page_context.uk.navigation.unknown_printed_label_preserved",
+            "page_context.uk.navigation.old_callbacks_cannot_replace_pending",
+            "page_context.uk.navigation.newer_page_survives_old_callbacks",
+            "page_context.uk.navigation.reverse_navigation_exact_source",
+            "page_context.uk.refused.native_modal",
+            "page_context.uk.refused.native_readonly_source",
+            "page_context.uk.refused.native_button_names",
+            "page_context.uk.refused.native_mnemonics_and_escape",
+            "page_context.uk.refused.status_focus",
+            "page_context.uk.refused.localized_job_title",
+            "page_context.uk.refused.back_closed_native_modal",
+            "page_context.uk.refused.native_window_destroyed",
+            "page_context.uk.refused.literal_initial_citation",
+            "page_context.uk.refused.terminal_dispatch_failure",
+            "page_context.uk.dispatch_exception.native_modal",
+            "page_context.uk.dispatch_exception.native_readonly_source",
+            "page_context.uk.dispatch_exception.native_button_names",
+            "page_context.uk.dispatch_exception.native_mnemonics_and_escape",
+            "page_context.uk.dispatch_exception.status_focus",
+            "page_context.uk.dispatch_exception.localized_job_title",
+            "page_context.uk.dispatch_exception.back_closed_native_modal",
+            "page_context.uk.dispatch_exception.native_window_destroyed",
+            "page_context.uk.dispatch_exception.literal_initial_citation",
+            "page_context.uk.dispatch_exception.terminal_dispatch_failure",
+            "page_context.uk.none_result.native_modal",
+            "page_context.uk.none_result.native_readonly_source",
+            "page_context.uk.none_result.native_button_names",
+            "page_context.uk.none_result.native_mnemonics_and_escape",
+            "page_context.uk.none_result.status_focus",
+            "page_context.uk.none_result.localized_job_title",
+            "page_context.uk.none_result.back_closed_native_modal",
+            "page_context.uk.none_result.native_window_destroyed",
+            "page_context.uk.none_result.literal_initial_citation",
+            "page_context.uk.none_result.pending_withdraws_source",
+            "page_context.uk.none_result.none_never_reloads_source",
+            "page_context.uk.none_result.settled_failure_cannot_resurrect_source",
+            "page_context.uk.changed_selection.native_modal",
+            "page_context.uk.changed_selection.native_readonly_source",
+            "page_context.uk.changed_selection.native_button_names",
+            "page_context.uk.changed_selection.native_mnemonics_and_escape",
+            "page_context.uk.changed_selection.status_focus",
+            "page_context.uk.changed_selection.localized_job_title",
+            "page_context.uk.changed_selection.back_closed_native_modal",
+            "page_context.uk.changed_selection.native_window_destroyed",
+            "page_context.uk.changed_selection.literal_initial_citation",
+            "page_context.uk.changed_selection.pending_withdraws_source",
+            "page_context.uk.changed_selection.changed_selection_rejects_source",
+            "page_context.uk.closed_pending.native_modal",
+            "page_context.uk.closed_pending.native_readonly_source",
+            "page_context.uk.closed_pending.native_button_names",
+            "page_context.uk.closed_pending.native_mnemonics_and_escape",
+            "page_context.uk.closed_pending.status_focus",
+            "page_context.uk.closed_pending.localized_job_title",
+            "page_context.uk.closed_pending.back_closed_native_modal",
+            "page_context.uk.closed_pending.native_window_destroyed",
+            "page_context.uk.closed_pending.literal_initial_citation",
+            "page_context.uk.closed_pending.pending_withdraws_source",
+            "page_context.uk.closed_pending.callbacks_after_close_ignored",
+            "page_context.uk.initial_async.native_modal",
+            "page_context.uk.initial_async.native_readonly_source",
+            "page_context.uk.initial_async.native_button_names",
+            "page_context.uk.initial_async.native_mnemonics_and_escape",
+            "page_context.uk.initial_async.status_focus",
+            "page_context.uk.initial_async.localized_job_title",
+            "page_context.uk.initial_async.back_closed_native_modal",
+            "page_context.uk.initial_async.native_window_destroyed",
+            "page_context.uk.initial_async.initial_pending",
+            "page_context.uk.initial_async.initial_loaded_once",
+            "desktop_search.en.native_panel",
+            "desktop_search.en.localized_retrieval_choices",
+            "desktop_search.en.typed_retrieval_tokens",
+            "desktop_search.en.collection_accessible_name",
+            "desktop_search.en.literal_collection_and_typed_id",
+            "desktop_search.en.filter_names_and_keys",
+            "desktop_search.en.paging_initially_disabled",
+            "desktop_search.en.real_worker_dispatched",
+            "desktop_search.en.first_page_excludes_foreign_scope",
+            "desktop_search.en.localized_first_page_status",
+            "desktop_search.en.localized_continuation_status",
+            "desktop_search.en.first_page_controls_and_focus",
+            "desktop_search.en.paging_disabled_during_worker",
+            "desktop_search.en.final_page_no_overlap",
+            "desktop_search.en.localized_exhaustion_status",
+            "desktop_search.en.previous_returns_exact_page",
+            "desktop_search.en.verified_exact_native_clipboard",
+            "desktop_search.en.localized_copy_status_and_focus",
+            "desktop_search.en.literal_details_and_scope",
+            "desktop_search.en.queued_search_started",
+            "desktop_search.en.query_edit_withdraws_results",
+            "desktop_search.en.late_search_cannot_restore_old_results",
+            "desktop_search.en.real_worker_thread_boundary",
+            "desktop_search.en.source_files_unchanged",
+            "desktop_search.en.accessible_action.0",
+            "desktop_search.en.accessible_action.1",
+            "desktop_search.en.accessible_action.2",
+            "desktop_search.en.accessible_action.3",
+            "desktop_search.en.accessible_action.4",
+            "desktop_search.en.accessible_action.5",
+            "desktop_search.en.close_event_requested_from_modal",
+            "desktop_search.en.close_event_ended_modal",
+            "desktop_search.en.destroyed",
+            "desktop_search.uk.native_panel",
+            "desktop_search.uk.localized_retrieval_choices",
+            "desktop_search.uk.typed_retrieval_tokens",
+            "desktop_search.uk.collection_accessible_name",
+            "desktop_search.uk.literal_collection_and_typed_id",
+            "desktop_search.uk.filter_names_and_keys",
+            "desktop_search.uk.paging_initially_disabled",
+            "desktop_search.uk.real_worker_dispatched",
+            "desktop_search.uk.first_page_excludes_foreign_scope",
+            "desktop_search.uk.localized_first_page_status",
+            "desktop_search.uk.localized_continuation_status",
+            "desktop_search.uk.first_page_controls_and_focus",
+            "desktop_search.uk.paging_disabled_during_worker",
+            "desktop_search.uk.final_page_no_overlap",
+            "desktop_search.uk.localized_exhaustion_status",
+            "desktop_search.uk.previous_returns_exact_page",
+            "desktop_search.uk.verified_exact_native_clipboard",
+            "desktop_search.uk.localized_copy_status_and_focus",
+            "desktop_search.uk.literal_details_and_scope",
+            "desktop_search.uk.queued_search_started",
+            "desktop_search.uk.query_edit_withdraws_results",
+            "desktop_search.uk.late_search_cannot_restore_old_results",
+            "desktop_search.uk.real_worker_thread_boundary",
+            "desktop_search.uk.source_files_unchanged",
+            "desktop_search.uk.accessible_action.0",
+            "desktop_search.uk.accessible_action.1",
+            "desktop_search.uk.accessible_action.2",
+            "desktop_search.uk.accessible_action.3",
+            "desktop_search.uk.accessible_action.4",
+            "desktop_search.uk.accessible_action.5",
+            "desktop_search.uk.close_event_requested_from_modal",
+            "desktop_search.uk.close_event_ended_modal",
+            "desktop_search.uk.destroyed",
+            "paged_search.en.native_panel",
+            "paged_search.en.localized_invalid_selection_and_focus",
+            "paged_search.en.real_scoped_search",
+            "paged_search.en.normal_return_preserves_selection_and_focus",
+            "paged_search.en.changed_scope_does_not_restore_old_row",
+            "paged_search.en.source_files_unchanged",
+            "paged_search.en.normal_return.native_context",
+            "paged_search.en.normal_return.literal_verified_context",
+            "paged_search.en.normal_return.native_status_focus",
+            "paged_search.en.normal_return.native_context_destroyed",
+            "paged_search.en.changed_scope.native_context",
+            "paged_search.en.changed_scope.literal_verified_context",
+            "paged_search.en.changed_scope.native_status_focus",
+            "paged_search.en.changed_scope.native_context_destroyed",
+            "paged_search.en.close_event_requested_from_modal",
+            "paged_search.en.close_event_ended_modal",
+            "paged_search.en.destroyed",
+            "paged_search.uk.native_panel",
+            "paged_search.uk.localized_invalid_selection_and_focus",
+            "paged_search.uk.real_scoped_search",
+            "paged_search.uk.normal_return_preserves_selection_and_focus",
+            "paged_search.uk.changed_scope_does_not_restore_old_row",
+            "paged_search.uk.source_files_unchanged",
+            "paged_search.uk.normal_return.native_context",
+            "paged_search.uk.normal_return.literal_verified_context",
+            "paged_search.uk.normal_return.native_status_focus",
+            "paged_search.uk.normal_return.native_context_destroyed",
+            "paged_search.uk.changed_scope.native_context",
+            "paged_search.uk.changed_scope.literal_verified_context",
+            "paged_search.uk.changed_scope.native_status_focus",
+            "paged_search.uk.changed_scope.native_context_destroyed",
+            "paged_search.uk.close_event_requested_from_modal",
+            "paged_search.uk.close_event_ended_modal",
+            "paged_search.uk.destroyed"
+          ],
+          "main_scenarios": [
+            "citation",
+            "translation",
+            "engine",
+            "search_grid",
+            "search_center",
+            "voice",
+            "page_context",
+            "desktop_search",
+            "paged_search"
+          ],
+          "backup_required_count": 46,
+          "backup_required_check_ids": [
+            "en: shared command registry and real native menu dispatch",
+            "en: actual action and checksum/name dialogs; readable result focus",
+            "en: two canonical snapshots with reused chunks and explicit parent token",
+            "en: native complete verification, ordinary full export and new-root restore",
+            "en: actual original quotations survive restored data",
+            "en: native action/hash cancellation has no new publication",
+            "en: restoration leaves the existing library active",
+            "en: native admission action/replacement",
+            "en: native admission action/root",
+            "en: native admission action/working",
+            "en: native admission action/closing",
+            "en: native admission checksum/replacement",
+            "en: native admission checksum/root",
+            "en: native admission checksum/working",
+            "en: native admission checksum/closing",
+            "en: native admission action/negative",
+            "en: native admission action/reentrant",
+            "en: native capacity 0",
+            "en: native capacity 1",
+            "en: native capacity cancel",
+            "en: all modal windows destroyed",
+            "en: frame destroyed after worker settlement",
+            "en: synthetic temporary library removed",
+            "uk: shared command registry and real native menu dispatch",
+            "uk: actual action and checksum/name dialogs; readable result focus",
+            "uk: two canonical snapshots with reused chunks and explicit parent token",
+            "uk: native complete verification, ordinary full export and new-root restore",
+            "uk: actual original quotations survive restored data",
+            "uk: native action/hash cancellation has no new publication",
+            "uk: restoration leaves the existing library active",
+            "uk: native admission action/replacement",
+            "uk: native admission action/root",
+            "uk: native admission action/working",
+            "uk: native admission action/closing",
+            "uk: native admission checksum/replacement",
+            "uk: native admission checksum/root",
+            "uk: native admission checksum/working",
+            "uk: native admission checksum/closing",
+            "uk: native admission action/negative",
+            "uk: native admission action/reentrant",
+            "uk: native capacity 0",
+            "uk: native capacity 1",
+            "uk: native capacity cancel",
+            "uk: all modal windows destroyed",
+            "uk: frame destroyed after worker settlement",
+            "uk: synthetic temporary library removed"
+          ],
+          "lineage": [
+            {
+              "file": "completion-windows-46794508506/native-dialog-locales.json",
+              "sha256": "ab2a4750c99a23fd0842fe7fbcec58d9db2a43326e8d3d8b39b11118cc655f0d",
+              "count": 286,
+              "status": "PREVIOUS_EXACT_SOURCE_PASS"
+            },
+            {
+              "file": "res13-native-page-context-required-checks.json",
+              "sha256": "8b51abab96b2bf94985d9fe5cb48f0528b3efb396fac201f43bbe743f52ec01c",
+              "count": 156,
+              "status": "PLANNED"
+            },
+            {
+              "file": "res13-native-desktop-paged-required-checks.json",
+              "sha256": "80aafc297c2a36e07337461b0e4dc825a52b24e4089cbe1f8549f3de42b59625",
+              "count": 100,
+              "status": "PLANNED"
+            },
+            {
+              "file": "res13-backup-native-required-checks.json",
+              "sha256": "34c7752582a7bc66e552f40d55c84eb08a906f5c494bf7d0e3789794126c3624",
+              "count": 46,
+              "status": "PLANNED"
+            }
+          ]
+        }
+        '@
+        [System.IO.File]::WriteAllText((Join-Path (Get-Location) 'readiness-results/native-required-checks.json'), $contract.Replace("`r`n", "`n") + "`n", [System.Text.UTF8Encoding]::new($false))
+        $proof = @'
+        from hashlib import sha256
+        import importlib.metadata, json, os, pathlib, re, struct, subprocess, sys
+        import bootstrap, carr_library, wx
+        from carr_library.ui import citation_styles_dialog, engine_settings, federated_search
+        from carr_library.ui import search_model, search_panel, studio_dialog_language, translation_dialog, voice_profiles
+        from carr_library.extract import ocr_regions, ocr_process, managed_ocr, ocr_runtime, page_ocr
+        root = pathlib.Path('.').resolve()
+        expected = os.environ['EXPECTED_SOURCE']
+        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        assert re.fullmatch(r'[0-9a-f]{40}', expected) and source == expected
+        assert subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip() == os.environ['EXPECTED_TREE']
+        assert not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], text=True).strip()
+        assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / 'src/carr_library')
+        assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root / 'bootstrap')
+        assert os.name == 'nt' and sys.version_info[:3] == (3, 11, 9) and struct.calcsize('P') == 8
+        assert importlib.metadata.version('wxPython') == '4.2.4' and wx.Platform == '__WXMSW__'
+        assert importlib.metadata.version('pytest') == '9.0.2'
+        try:
+            importlib.metadata.distribution('universal-research-library')
+        except importlib.metadata.PackageNotFoundError:
+            pass
+        else:
+            raise AssertionError('The application must remain uninstalled source in this diagnostic.')
+        lock = root / 'packaging/windows-semantic-cp311.lock'
+        pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', lock.read_text(), re.M))
+        assert len(pins) == 55 and {name: importlib.metadata.version(name) for name in pins} == pins
+        selected = (root / 'readiness-results/test-selection.txt').read_text(encoding='utf-8-sig').splitlines()
+        assert len(selected) == len(set(selected)) == 41
+        files = selected + ['scripts/ci_check.py', 'scripts/windows_dialog_locale_smoke.py', 'packaging/windows-semantic-cp311.lock', 'packaging/windows-semantic-sbom.cdx.json',
+                 'pyproject.toml', 'packaging/windows-ocr.lock.json', 'packaging/prepare_windows_ocr.py',
+                 'src/carr_library/extract/ocr-language-detector.json', 'src/carr_library/extract/PY3LANGID_LICENSE',
+                 'scripts/windows_incremental_backup_smoke.py', 'scripts/repack_spellcheck.py',
+                 'packaging/spellcheck.lock', 'src/carr_library/reader/spellcheck.py',
+                 'src/carr_library/reader/spellcheck_backend.json', 'packaging/prepare_ffmpeg_runtime.py',
+                 'packaging/audio-runtime/source-lock.json', 'src/carr_library/audio/runtime.py']
+        module_paths = []
+        for module in (carr_library, citation_styles_dialog, engine_settings, federated_search,
+                       search_model, search_panel, studio_dialog_language, translation_dialog, voice_profiles,
+                       ocr_regions, ocr_process, managed_ocr, ocr_runtime, page_ocr):
+            path = pathlib.Path(module.__file__).resolve(strict=True)
+            assert path.is_relative_to(root / 'src/carr_library'), module.__name__
+            module_paths.append(path.relative_to(root).as_posix())
+        contract = root / 'readiness-results/native-required-checks.json'
+        assert sha256(contract.read_bytes()).hexdigest() == os.environ['NATIVE_CONTRACT_SHA256']
+        inventory = {}
+        for name in sorted(set(files + module_paths)):
+            path = (root / name).resolve(strict=True)
+            assert path.is_relative_to(root) and path.is_file()
+            raw = path.read_bytes()
+            committed = subprocess.check_output(['git', 'show', source + ':carr-library/' + name])
+            assert raw == committed, name
+            inventory[name] = {'sha256': sha256(raw).hexdigest(), 'bytes': len(raw)}
+        print(json.dumps({'schema': 'resonance-ui-source-proof/1', 'source_commit': source,
+                          'source_tree': subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip(),
+                          'application_installed': False, 'tracked_checkout_clean': True,
+                          'source_application': str(pathlib.Path(carr_library.__file__).resolve()),
+                          'python': sys.version, 'wx': wx.version(), 'lock_versions': pins,
+                          'lock_sha256': sha256(lock.read_bytes()).hexdigest(),
+                          'selected_suites': selected, 'verified_files': inventory,
+                          'native_contract_sha256': sha256(contract.read_bytes()).hexdigest(),
+                          'models': 'PINNED_OCR_ONLY', 'provider_requests': 'NOT_REQUESTED'}, sort_keys=True))
+        '@
+        $proof | & $python -B - 2> readiness-results/source-proof-errors.txt | Tee-Object readiness-results/source-proof.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip list --format=json | Set-Content -Encoding utf8 readiness-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "QUALIFICATION_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      id: source_setup
+    - name: Prepare and verify the exact optional code-only spelling component
+      id: source_spelling
+      timeout-minutes: 5
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $spellingRoot = Join-Path $env:RUNNER_TEMP 'carr-reviewed-source-spelling'
+        $spellingInputs = Join-Path $spellingRoot 'upstream'
+        $spellingOptional = Join-Path $spellingRoot 'optional'
+        New-Item -ItemType Directory -Force $spellingInputs, $spellingOptional | Out-Null
+        $spellingUpstream = Join-Path $spellingInputs 'spylls-0.1.7-py2.py3-none-any.whl'
+        & $env:CARR_SOURCE_PYTHON -I -B -c "import hashlib,pathlib,sys,urllib.request; r=urllib.request.urlopen('https://files.pythonhosted.org/packages/cd/19/ce6fcb4b86e188983bcfc1f84e4ac6f3038ca8d68b6d70a678cdc566f66c/spylls-0.1.7-py2.py3-none-any.whl',timeout=60); data=r.read(1509483); r.close(); assert len(data)==1509482 and hashlib.sha256(data).hexdigest()=='0c7fa4b66615f390bd12fd37939b85934c012309fd3cce8584844c54270b7776'; pathlib.Path(sys.argv[1]).write_bytes(data)" $spellingUpstream
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $spellingWheel = Join-Path $spellingOptional 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+        & $env:CARR_SOURCE_PYTHON -B scripts/repack_spellcheck.py $spellingUpstream $spellingWheel 2>&1 | Tee-Object readiness-results/spelling-repack.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $env:CARR_SOURCE_PYTHON -B -m pip install --no-index --no-deps --require-hashes --find-links $spellingOptional -r packaging/spellcheck.lock 2>&1 | Tee-Object readiness-results/spelling-install.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $env:CARR_SOURCE_PYTHON -B -m pip check 2>&1 | Tee-Object readiness-results/spelling-install.txt -Append
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SPELLCHECK_WHEEL=$spellingWheel" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        $proof = @'
+        from hashlib import sha256
+        import importlib.metadata, json, os, pathlib, re, subprocess, sys
+        root = pathlib.Path('.').resolve()
+        sys.path.insert(0, str(root / 'src'))
+        from carr_library.reader import spellcheck
+        assert pathlib.Path(spellcheck.__file__).resolve() == root / 'src/carr_library/reader/spellcheck.py'
+        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        assert source == os.environ['EXPECTED_SOURCE']
+        files = {}
+        for name in ('scripts/repack_spellcheck.py', 'packaging/spellcheck.lock',
+                     'src/carr_library/reader/spellcheck.py', 'src/carr_library/reader/spellcheck_backend.json'):
+            raw = (root / name).read_bytes()
+            assert raw == subprocess.check_output(['git', 'show', source + ':carr-library/' + name])
+            files[name] = sha256(raw).hexdigest()
+        wheel = pathlib.Path(sys.argv[1])
+        assert wheel.name == 'spylls-0.1.7+carr.1-py2.py3-none-any.whl'
+        assert wheel.stat().st_size == 224323
+        assert sha256(wheel.read_bytes()).hexdigest() == '10b65cc18b2166c2fe4ae2aba1ee0839e7a0a4a0f5aa2a76d13ec653f9c71b66'
+        backend = spellcheck._backend(lambda: False)
+        assert backend['version'] == '0.1.7+carr.1' and len(backend['files']) == 21
+        distribution = importlib.metadata.distribution('spylls')
+        assert not distribution.requires
+        assert not [str(path) for path in distribution.files or () if str(path).endswith(('.aff', '.dic'))]
+        pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', (root / 'packaging/windows-semantic-cp311.lock').read_text(), re.M))
+        assert len(pins) == 55 and {name: importlib.metadata.version(name) for name in pins} == pins
+        try:
+            importlib.metadata.distribution('universal-research-library')
+        except importlib.metadata.PackageNotFoundError:
+            pass
+        else:
+            raise AssertionError('The application must remain uninstalled source.')
+        print(json.dumps({'schema': 'resonance-source-spelling-proof/1', 'status': 'PASS',
+                          'source_commit': source, 'component': backend['version'],
+                          'verified_source_files': backend['files'], 'code_only': True,
+                          'wheel': {'name': wheel.name, 'bytes': wheel.stat().st_size,
+                                    'sha256': sha256(wheel.read_bytes()).hexdigest()},
+                          'full_lock_versions_unchanged': pins, 'source_files': files}, sort_keys=True))
+        '@
+        & $env:CARR_SOURCE_PYTHON -I -B -c $proof $spellingWheel 2> readiness-results/spelling-source-errors.txt | Tee-Object readiness-results/spelling-source-proof.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $env:CARR_SOURCE_PYTHON -B -m pip list --format=json | Set-Content -Encoding utf8 readiness-results/dependencies-final.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Prepare the existing sealed FFmpeg runtime and verify real native processes
+      id: source_audio_runtime
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $audioRoot = Join-Path $env:RUNNER_TEMP 'carr-pinned-source-audio'
+        New-Item -ItemType Directory -Force $audioRoot | Out-Null
+        $pinJson = & $env:CARR_SOURCE_PYTHON -B -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))"
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $pin = $pinJson | ConvertFrom-Json
+        $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+        Invoke-WebRequest -Uri $pin.url -OutFile $archive -TimeoutSec 300
+        if ((Get-Item $archive).Length -ne $pin.size -or (Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'The FFmpeg archive differs from the exact source pin.' }
+        $audioBin = Join-Path $audioRoot 'audio-runtime'
+        & $env:CARR_SOURCE_PYTHON -B packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native 2>&1 | Tee-Object readiness-results/audio-preparation.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_FFMPEG=$(Join-Path $audioBin 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR_CI_AUDIO_DIR=$audioBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        $proof = @'
+        from hashlib import sha256
+        import json, os, pathlib, subprocess, sys
+        root = pathlib.Path('.').resolve()
+        sys.path.insert(0, str(root / 'src'))
+        from carr_library.audio import runtime
+        assert pathlib.Path(runtime.__file__).resolve() == root / 'src/carr_library/audio/runtime.py'
+        assert sys.platform == 'win32'
+        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        assert source == os.environ['EXPECTED_SOURCE']
+        files = {}
+        for name in ('packaging/prepare_ffmpeg_runtime.py', 'packaging/audio-runtime/source-lock.json',
+                     'src/carr_library/audio/runtime.py'):
+            raw = (root / name).read_bytes()
+            assert raw == subprocess.check_output(['git', 'show', source + ':carr-library/' + name])
+            files[name] = sha256(raw).hexdigest()
+        manifest = runtime.verify_runtime(pathlib.Path(sys.argv[1]))
+        assert manifest['native_validation']['status'] == 'PASS'
+        assert manifest['archive_sha256'] == runtime.FFMPEG_ARCHIVE_SHA256
+        assert manifest['version'] == runtime.FFMPEG_VERSION
+        print(json.dumps({'schema': 'resonance-source-audio-proof/1', 'status': 'PASS',
+                          'source_commit': source, 'archive_bytes': runtime.FFMPEG_ARCHIVE_BYTES,
+                          'runtime': manifest, 'source_files': files}, sort_keys=True))
+        '@
+        & $env:CARR_SOURCE_PYTHON -I -B -c $proof $audioBin 2> readiness-results/audio-source-errors.txt | Tee-Object readiness-results/audio-source-runtime-proof.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Prepare the existing pinned native OCR runtime for source regressions
+      id: source_ocr_runtime
+      timeout-minutes: 12
+      shell: pwsh
+      working-directory: carr-library
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $ocrWork = Join-Path $env:RUNNER_TEMP 'resonance-reviewed-source-ocr'
+        New-Item -ItemType Directory -Force $ocrWork | Out-Null
+        $ocrRuntime = Join-Path $ocrWork 'ocr'
+        & $env:QUALIFICATION_PYTHON -B packaging/prepare_windows_ocr.py --cache (Join-Path $ocrWork 'cache') --output $ocrRuntime --source-archive (Join-Path $ocrWork 'corresponding-source.tar') --download 2>&1 | Tee-Object (Join-Path $env:QUALIFICATION_RESULTS 'ocr-preparation.txt')
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_OCR_DIR=$ocrRuntime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR_CI_OCR_DIR=$ocrRuntime" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "TESSDATA_PREFIX=$(Join-Path $ocrRuntime 'tessdata')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        $ocrRuntime | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        $sourceProof = @'
+        import hashlib, importlib.metadata, json, pathlib, subprocess, sys
+        root = pathlib.Path('src').resolve(strict=True)
+        sys.path.insert(0, str(root))
+        import carr_library
+        from carr_library.extract import ocr_runtime
+        from carr_library.extract.language_detection import detector_identity
+        assert pathlib.Path(carr_library.__file__).resolve() == root / 'carr_library/__init__.py'
+        assert sys.platform == 'win32' and sys.version_info[:2] == (3, 11)
+        assert importlib.metadata.version('py3langid') == '0.4.0'
+        assert importlib.metadata.version('numpy') == '2.3.5'
+        expected = sys.argv[2]
+        assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == expected
+        runtime = ocr_runtime.verify_ocr_bundle(pathlib.Path(sys.argv[1]))
+        runtime.require_languages('eng+ukr+slk', orientation=True)
+        runtime.assert_unchanged()
+        lock = pathlib.Path('packaging/windows-ocr.lock.json')
+        source = pathlib.Path('packaging/prepare_windows_ocr.py')
+        for file in (lock, source):
+            committed = subprocess.check_output(['git', 'show', expected + ':carr-library/' + file.as_posix()])
+            assert file.read_bytes() == committed
+        print(json.dumps({'source_commit': expected, 'source_package': str(carr_library.__file__),
+                          'ocr_lock_sha256': hashlib.sha256(lock.read_bytes()).hexdigest(),
+                          'ocr_preparer_sha256': hashlib.sha256(source.read_bytes()).hexdigest(),
+                          'ocr': runtime.fingerprint(), 'detector': detector_identity()}, sort_keys=True))
+        '@
+        & $env:QUALIFICATION_PYTHON -I -B -c $sourceProof $ocrRuntime $env:EXPECTED_SOURCE | Tee-Object (Join-Path $env:QUALIFICATION_RESULTS 'ocr-source-runtime-proof.json')
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Run the exact 41 canonical source suites
+      timeout-minutes: 20
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $suites = @(Get-Content readiness-results/test-selection.txt)
+        if ($suites.Count -ne 41) { throw 'The exact 41-suite selection is required.' }
+        & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object readiness-results/source-tests.txt
+        $suiteExit = $LASTEXITCODE
+        $summary = @'
+        import json, os, pathlib, re, sys
+        root = pathlib.Path('readiness-results')
+        selected = (root / 'test-selection.txt').read_text(encoding='utf-8-sig').splitlines()
+        log = (root / 'source-tests.txt').read_text(encoding='utf-8-sig')
+        pattern = re.compile(r'^(PASS|FAIL): (tests/[^:]+): junit_passed=(\d+), failed=(\d+), skipped=(\d+), pytest_exit=(-?\d+), elapsed_seconds=([0-9.]+)$', re.M)
+        rows = [dict(suite=path, verdict=verdict, passed=int(passed), failed=int(failed),
+                     skipped=int(skipped), pytest_exit=int(code), elapsed_seconds=float(elapsed))
+                for verdict, path, passed, failed, skipped, code, elapsed in pattern.findall(log)]
+        complete = (len(selected) == len(set(selected)) == len(rows) == 41
+                    and sorted(row['suite'] for row in rows) == sorted(selected))
+        code = int(sys.argv[1])
+        accepted = code == 0 and complete and all(row['verdict'] == 'PASS' and row['passed'] > 0 and
+                                                row['failed'] == row['skipped'] == row['pytest_exit'] == 0 for row in rows)
+        print(json.dumps({'schema': 'resonance-ui-source-result/1',
+                          'source_commit': os.environ['EXPECTED_SOURCE'], 'canonical_runner_exit': code,
+                          'selected_suites': selected, 'observed_suites': rows,
+                          'observed_passed': sum(row['passed'] for row in rows),
+                          'observed_failed': sum(row['failed'] for row in rows),
+                          'observed_skipped': sum(row['skipped'] for row in rows),
+                          'verdict': 'PASS' if accepted else 'NOT_PASSED'}, sort_keys=True))
+        raise SystemExit(0 if accepted else 1)
+        '@
+        $summary | & $env:CARR_SOURCE_PYTHON -B - $suiteExit 2> readiness-results/source-result-errors.txt | Tee-Object readiness-results/source-result.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        if ($suiteExit -ne 0) { exit $suiteExit }
+      id: source_suites
+    - name: Exercise all nine real native UI scenarios in English and Ukrainian
+      if: ${{ always() && steps.source_setup.outcome == 'success' && steps.source_spelling.outcome == 'success'
+        && steps.source_audio_runtime.outcome == 'success' && steps.source_ocr_runtime.outcome == 'success' }}
+      timeout-minutes: 8
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & $env:CARR_SOURCE_PYTHON -B scripts/windows_dialog_locale_smoke.py --expected-source-root src --expected-source-commit $env:EXPECTED_SOURCE --output readiness-results/native-dialog-locales.json 2>&1 | Tee-Object readiness-results/native-dialog-locales.txt
+        $nativeExit = $LASTEXITCODE
+        "$nativeExit" | Set-Content -Encoding utf8 readiness-results/native-exit.txt
+        if ($nativeExit -ne 0) { exit $nativeExit }
+      id: native_dialogs
+    - name: Exercise native backup publication restore cancellation and stale admission
+      id: native_backup
+      timeout-minutes: 5
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & $env:CARR_SOURCE_PYTHON -B scripts/windows_incremental_backup_smoke.py --native --source-only --source-root src --expected-source-commit $env:EXPECTED_SOURCE --output readiness-results/native-backup.json 2>&1 | Tee-Object readiness-results/native-backup.txt
+        $nativeExit = $LASTEXITCODE
+        "$nativeExit" | Set-Content -Encoding utf8 readiness-results/native-backup-exit.txt
+        if ($nativeExit -ne 0) { exit $nativeExit }
+      if: ${{ always() && steps.source_setup.outcome == 'success' && steps.source_spelling.outcome == 'success'
+        && steps.source_audio_runtime.outcome == 'success' && steps.source_ocr_runtime.outcome == 'success' }}
+    - name: Record strict source native backup and runtime evidence
+      if: ${{ always() && env.CARR_SOURCE_PYTHON != '' }}
+      timeout-minutes: 1
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $receipt = @'
+        from hashlib import sha256
+        import importlib.metadata, json, os, pathlib, re, subprocess
+        root = pathlib.Path('readiness-results')
+        def read(name):
+            path = root / name
+            return json.loads(path.read_text(encoding='utf-8-sig')) if path.is_file() else None
+        def exit_code(name):
+            path = root / name
+            return int(path.read_text(encoding='utf-8-sig').strip()) if path.is_file() else None
+        def exact_file(name, expected_sha):
+            path = pathlib.Path(name)
+            return (path.is_file() and sha256(path.read_bytes()).hexdigest() == expected_sha
+                    and path.read_bytes() == subprocess.check_output(['git', 'show', expected + ':carr-library/' + name]))
+        expected = os.environ['EXPECTED_SOURCE']
+        tree = os.environ['EXPECTED_TREE']
+        proof, suites, native, backup, ocr, audio, spelling, required = (read(name) for name in
+            ('source-proof.json', 'source-result.json', 'native-dialog-locales.json', 'native-backup.json',
+             'ocr-source-runtime-proof.json', 'audio-source-runtime-proof.json',
+             'spelling-source-proof.json', 'native-required-checks.json'))
+        clean = not subprocess.check_output(['git', 'status', '--porcelain', '--untracked-files=no'], text=True).strip()
+        current = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        current_tree = subprocess.check_output(['git', 'rev-parse', 'HEAD^{tree}'], text=True).strip()
+        native_exit, backup_exit = exit_code('native-exit.txt'), exit_code('native-backup-exit.txt')
+        contract_ok = bool(required and sha256((root / 'native-required-checks.json').read_bytes()).hexdigest() == os.environ['NATIVE_CONTRACT_SHA256'])
+        checks = native.get('checks', []) if native else []
+        ids = [row.get('check') for row in checks]
+        required_ids = required.get('main_required_check_ids', []) if required else []
+        required_backup = required.get('backup_required_check_ids', []) if required else []
+        native_files = native.get('module_files', {}) if native else {}
+        native_hash_ok = bool(native_files and len(native_files) == 29
+                              and all(exact_file(name, identity) for name, identity in native_files.items()))
+        native_ok = bool(contract_ok and native_exit == 0 and native and native.get('status') == 'PASS'
+                         and native.get('source_commit') == expected
+                         and native.get('native_scenarios') == required['main_scenarios']
+                         and len(ids) == len(set(ids)) == len(required_ids) == 542
+                         and set(ids) == set(required_ids) and all(row.get('status') == 'PASS' for row in checks)
+                         and native_hash_ok)
+        backup_checks = backup.get('checks', []) if backup else []
+        backup_files = backup.get('source_files_after', {}) if backup else {}
+        backup_before = backup.get('source_files_before', {}) if backup else {}
+        backup_hash_ok = bool(backup_files and backup_before and
+            all(backup_files.get(name) == record for name, record in backup_before.items()) and
+            all((record.get('kind') == 'namespace-package' and pathlib.Path(record['path']).is_dir()) or
+                (record.get('kind') == 'python-source' and exact_file(record['path'], record['sha256']))
+                for record in backup_files.values()))
+        backup_ok = bool(contract_ok and backup_exit == 0 and backup and backup.get('status') == 'PASS'
+                         and backup.get('mode') == 'source-only' and backup.get('installed_package') == 'NOT_RUN'
+                         and backup.get('source_commit') == expected and backup.get('source_tree') == tree
+                         and len(backup_checks) == len(set(backup_checks)) == len(required_backup) == 46
+                         and set(backup_checks) == set(required_backup) and backup_hash_ok
+                         and exact_file('scripts/windows_incremental_backup_smoke.py', backup['script_sha256']))
+        pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', pathlib.Path('packaging/windows-semantic-cp311.lock').read_text(), re.M))
+        installed = {name: importlib.metadata.version(name) for name in pins}
+        dependencies_ok = len(pins) == 55 and installed == pins and importlib.metadata.version('spylls') == '0.1.7+carr.1'
+        application_uninstalled = False
+        try:
+            importlib.metadata.distribution('universal-research-library')
+        except importlib.metadata.PackageNotFoundError:
+            application_uninstalled = True
+        proof_ok = bool(proof and proof.get('source_commit') == expected and proof.get('source_tree') == tree
+                        and proof.get('application_installed') is False and proof.get('tracked_checkout_clean') is True
+                        and proof.get('lock_versions') == pins and proof.get('native_contract_sha256') == os.environ['NATIVE_CONTRACT_SHA256']
+                        and len(proof.get('selected_suites', [])) == 41
+                        and all(exact_file(name, item['sha256']) for name, item in proof.get('verified_files', {}).items()))
+        ocr_ok = bool(ocr and ocr.get('source_commit') == expected and ocr.get('ocr') and ocr.get('detector'))
+        audio_ok = bool(audio and audio.get('source_commit') == expected and audio.get('status') == 'PASS'
+                        and audio.get('runtime', {}).get('native_validation', {}).get('status') == 'PASS')
+        spelling_ok = bool(spelling and spelling.get('source_commit') == expected and spelling.get('status') == 'PASS'
+                           and spelling.get('component') == '0.1.7+carr.1' and spelling.get('code_only') is True
+                           and len(spelling.get('verified_source_files', {})) == 21
+                           and spelling.get('full_lock_versions_unchanged') == pins)
+        suites_ok = bool(suites and suites.get('source_commit') == expected and suites.get('verdict') == 'PASS'
+                         and suites.get('canonical_runner_exit') == 0
+                         and suites.get('selected_suites') == proof.get('selected_suites')
+                         and len(suites.get('observed_suites', [])) == 41
+                         and suites.get('observed_failed') == suites.get('observed_skipped') == 0)
+        accepted = bool(current == expected and current_tree == tree and clean and application_uninstalled
+                        and dependencies_ok and proof_ok and ocr_ok and audio_ok and spelling_ok
+                        and suites_ok and native_ok and backup_ok)
+        artifacts = {path.name: {'bytes': path.stat().st_size, 'sha256': sha256(path.read_bytes()).hexdigest()}
+                     for path in sorted(root.iterdir()) if path.is_file() and path.suffix in ('.json', '.txt')
+                     and path.name != 'qualification-result.json'}
+        print(json.dumps({'schema': 'resonance-global-source-qualification/1', 'source_commit': expected,
+                          'source_tree': tree, 'tracked_checkout_clean_after_checks': clean,
+                          'application_uninstalled': application_uninstalled, 'full_55_lock_unchanged': dependencies_ok,
+                          'ocr_source_runtime_proof': ocr_ok, 'audio_source_runtime_proof': audio_ok,
+                          'optional_code_only_spelling_proof': spelling_ok,
+                          'source_suites_verdict': suites.get('verdict') if suites else 'NOT_COMPLETED',
+                          'observed_source_cases_passed': suites.get('observed_passed') if suites else None,
+                          'native_verdict': native.get('status') if native else 'NOT_COMPLETED',
+                          'native_exit': native_exit, 'observed_native_checks': len(checks),
+                          'required_native_checks': len(required_ids), 'native_hash_proof': native_hash_ok,
+                          'backup_verdict': backup.get('status') if backup else 'NOT_COMPLETED',
+                          'backup_exit': backup_exit, 'observed_backup_checks': len(backup_checks),
+                          'required_backup_checks': len(required_backup), 'backup_hash_proof': backup_hash_ok,
+                          'verdict': 'PASS' if accepted else 'NOT_PASSED', 'evidence': artifacts,
+                          'boundaries': {'application': 'source, not built or installed', 'models': 'PINNED_OCR_ONLY',
+                                         'audio': 'pinned FFmpeg and synthetic PCM, no neural voice quality claim',
+                                         'backup': 'synthetic local libraries, actual native commands and repository roundtrips',
+                                         'provider_operations': 'NOT_REQUESTED', 'nvda': 'NOT_RUN',
+                                         'physical_keyboard': 'NOT_RUN', 'physical_media': 'NOT_RUN',
+                                         'power_loss': 'NOT_RUN', 'live_word_zotero': 'NOT_RUN'}}, sort_keys=True))
+        raise SystemExit(0 if accepted else 1)
+        '@
+        $receipt | & $env:CARR_SOURCE_PYTHON -B - 2> readiness-results/qualification-result-errors.txt | Tee-Object readiness-results/qualification-result.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve textual source and native evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: readiness-qualification-${{ env.EXPECTED_SOURCE }}-${{ github.run_id }}
+        path: |
+          carr-library/readiness-results/*.json
+          carr-library/readiness-results/*.txt
+        if-no-files-found: error
+        retention-days: 7

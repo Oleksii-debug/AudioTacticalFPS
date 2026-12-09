@@ -1,0 +1,200 @@
+{
+  "status": "FAIL",
+  "ui_language": "uk",
+  "nvda_ui_language": "en",
+  "manual_listening": "NOT_RUN",
+  "physical_audio": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "speech_output": "text",
+  "requested_synth": "silence",
+  "acceptance_scope": "native keyboard and NVDA generated text; audio synthesis excluded",
+  "speech_observation": "NVDA pre_speech with unchanged bundled No speech driver",
+  "checks": [
+    "initial evidence load",
+    "initial unsaved research note",
+    "Search Center accelerator",
+    "native accelerator opens the production Search Center",
+    "initial query focus",
+    "NVDA speech: dialog and search input",
+    "Shift+Tab to libraries",
+    "NVDA speech: selected source library",
+    "the current library alone starts checked",
+    "Space unchecks source",
+    "NVDA speech: unchecked source state",
+    "Space checks source",
+    "NVDA speech: checked source state",
+    "Tab returns to query",
+    "typed query",
+    "source search and result focus",
+    "NVDA speech: source result identity",
+    "Tab to source details",
+    "NVDA speech: read-only details name",
+    "details contain the exact immutable quotation",
+    "source details are native read-only text"
+  ],
+  "failures": [
+    "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 413, in step\n    raise TimeoutError(label)\nTimeoutError: NVDA speech: exact quotation in native details\n",
+    "NVDA keyboard acceptance exceeded 180 seconds."
+  ],
+  "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+  "windows": "Windows-10-10.0.20348-SP0",
+  "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8",
+  "source_override": null,
+  "origins": {
+    "carr_library.application": {
+      "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\application.py",
+      "sha256": "f7c2f32862d5b6fd49b1acda5c937da083e8c59b1ff1b996fc413d290c231a37"
+    },
+    "carr_library.ui.desktop_app": {
+      "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\desktop_app.py",
+      "sha256": "01ced53cf14e41201ff43fdb3390d45199bd7a3b8647db8697fc3bb0fc72d0d6"
+    },
+    "carr_library.ui.federated_search": {
+      "path": "D:\\a\\_temp\\Owner Resonance Україна\\bundle\\.venv\\Lib\\site-packages\\carr_library\\ui\\federated_search.py",
+      "sha256": "c6af79ae95861a91cc9271ff2b648be117c51ffd1fedd7c91d78f53c997c044e"
+    }
+  },
+  "nvda": {
+    "sequence": 2,
+    "kind": "ready",
+    "pid": 5484,
+    "monotonic": 2713.8497979,
+    "nvda_version": "2026.3.2",
+    "synth": "silence",
+    "config_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\owner-install-results\\research-nvda\\uk\\profile",
+    "observer_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\owner-install-results\\research-nvda\\uk\\profile\\scratchpad\\globalPlugins\\resonanceAcceptance.py",
+    "executable_path": "D:\\a\\_temp\\owner-research-nvda\\portable\\nvda.exe"
+  },
+  "nvda_profile_sha256": "c3531f39c701def166b2a8e98a4aa9f8568dc80cf2cdc27c873c39a095f9077f",
+  "observer_sha256": "73ac96c113e9757a55cb7f0f0e17d121db2c7cac6ed0c2630d718b4f00a79664",
+  "speech_assertions": [
+    {
+      "name": "dialog and search input",
+      "required_text": [
+        "Центр наукового пошуку",
+        "Пошуковий запит (Enter запускає пошук)"
+      ],
+      "sequences": [
+        14,
+        17
+      ],
+      "actual_text": [
+        "Центр наукового пошуку dialog Позначте бібліотеки для пошуку. Пробіл вмикає або вимикає позначку вибраної бібліотеки. Результати зберігають зв’язок із джерельною бібліотекою; цитати\nможна зберігати лише в її темах.",
+        "Пошуковий запит (Enter запускає пошук) edit blank"
+      ]
+    },
+    {
+      "name": "selected source library",
+      "required_text": [
+        "NVDA synthetic library"
+      ],
+      "sequences": [
+        18,
+        21,
+        23,
+        25
+      ],
+      "actual_text": [
+        "Бібліотеки для пошуку (пробіл позначає) list",
+        "NVDA synthetic library check box not selected checked",
+        "NVDA synthetic library check box not selected checked",
+        "NVDA synthetic library check box checked"
+      ]
+    },
+    {
+      "name": "unchecked source state",
+      "required_text": [
+        "not checked"
+      ],
+      "sequences": [
+        27
+      ],
+      "actual_text": [
+        "not checked"
+      ]
+    },
+    {
+      "name": "checked source state",
+      "required_text": [
+        "checked"
+      ],
+      "sequences": [
+        29
+      ],
+      "actual_text": [
+        "checked"
+      ]
+    },
+    {
+      "name": "source result identity",
+      "required_text": [
+        "NVDA source title",
+        "NVDA synthetic author"
+      ],
+      "sequences": [
+        35,
+        37,
+        40
+      ],
+      "actual_text": [
+        "edit read only multi line Результатів: 1. NVDA synthetic library: 1. До 50 результатів на бібліотеку. Результати згруповано за вибраними бібліотеками, а не ранжовано між ними. Цей запит ",
+        "Результати — згруповано за джерельною бібліотекою list",
+        "1. NVDA synthetic library | NVDA source title | NVDA synthetic author | Невідоме видання | Segment 1 (unpaginated) | Перевірене джерело"
+      ]
+    },
+    {
+      "name": "read-only details name",
+      "required_text": [
+        "Відомості про джерело, уривок і стан перевірки"
+      ],
+      "sequences": [
+        42
+      ],
+      "actual_text": [
+        "Відомості про джерело, уривок і стан перевірки edit read only multi line Бібліотека: NVDA synthetic library\r\n"
+      ]
+    }
+  ],
+  "keyboard_events": [
+    {
+      "key": 70,
+      "modifiers": 3
+    },
+    {
+      "key": 9,
+      "modifiers": 4
+    },
+    {
+      "key": 313,
+      "modifiers": 0
+    },
+    {
+      "key": 32,
+      "modifiers": 0
+    },
+    {
+      "key": 32,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "typed_ascii": "Railway"
+    },
+    {
+      "key": 13,
+      "modifiers": 0
+    },
+    {
+      "key": 9,
+      "modifiers": 0
+    },
+    {
+      "key": 65,
+      "modifiers": 2
+    }
+  ],
+  "speech_event_count": 20
+}

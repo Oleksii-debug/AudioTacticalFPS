@@ -1,0 +1,240 @@
+{
+  "scope": "Canonical port of reviewed BookAudio/BookBatch error acknowledgement fix and complete existing qualification selectors",
+  "state": "DONE_PEER_ACCEPTED_SOURCE_FROZEN",
+  "working_tree": "/workspace/scratch/72bb2e44fd80/book-canonical",
+  "base": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+  "candidate_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "preimage_blob": "06792bab77958ae32ac1363d72900c25d0a8e374",
+      "candidate_blob": "71170d5d1f5926e2a4366e29c99b08d8f65a93ae",
+      "candidate_sha256": "e6b8c68058d03ecd1e9ac226ae1f8c6ac213da9162a5bd9d2081924791d1c97e"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "preimage_blob": "0ac8e41af38559fd895001afb69aa858cb80ee0b",
+      "candidate_blob": "4b260cb7257a1c011215c83ca0102acdcfcc71ca",
+      "candidate_sha256": "c03afe86187ae5997fd4c8b5871cbc02924386d0c015104332edb4da41526035"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_cli.py",
+      "preimage_blob": "e2beaa12f9c069b2add6cbc85701de59f00167a5",
+      "candidate_blob": "699b6f415c3e28fb25db89fbfcf5588504a4bfce",
+      "candidate_sha256": "3ab7dcce9643f45e20f27d97c8fcd451724e29424cab45284b8bb70e8efffdc1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "preimage_blob": "7b68b7d96fca8e9b2bbfa6d64b39b4cffc65198a",
+      "candidate_blob": "dccae679c5ebbfa6e59cdfd8c89ac29585f42163",
+      "candidate_sha256": "b8f685ee88cdd23f52de398a9eda014f745862110e412ac1476a72ffd9c173b4"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_book_error_receipts.py",
+      "preimage_blob": null,
+      "candidate_blob": "f1296ffb2507f5acadbe84c656e13b6b2f8fe67a",
+      "candidate_sha256": "32fcbafee386e66d96f68faba7b1efcab18e092396c99f515cefa9a4fb8ad24a"
+    },
+    {
+      "path": "carr-library/tests/audio/test_book_cli.py",
+      "preimage_blob": "4385a1357f6949958daa30e6dc03af41cc327862",
+      "candidate_blob": "8e0c787fc9975a7b5132ce1443ab35a83af83b01",
+      "candidate_sha256": "106761ea6eed553623b2adbeb0e809a31376ad75c7af0561d777fe6335e7f9cf"
+    },
+    {
+      "path": "carr-library/tests/ui/test_book_batch_dialog.py",
+      "preimage_blob": "9791f482a577760d3d368a7209c75357a4451403",
+      "candidate_blob": "bdbf6c0b4464ce316afc6633acfbd1016ae094a7",
+      "candidate_sha256": "a2357fe8faa160c7e49a70691cbb3820c3d9dcadb171e3bb641f1e5dbcf85ecd"
+    },
+    {
+      "path": ".github/workflows/carr-windows.yml",
+      "preimage_blob": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
+      "candidate_blob": "5e39b3ff6b8cc47efc3c704d9c4a381f061636ae",
+      "candidate_sha256": "c5940c040a53d52b2a6e0b1a42a5c50bfef1520ec15fb51e58d6425ecb6474ad"
+    },
+    {
+      "path": ".github/workflows/res03-source-audio.yml",
+      "preimage_blob": "92063ec1f04a6c04bbc1c5772b0590458b640d35",
+      "candidate_blob": "b74b7a7748e08ab87597b9da4b1dc722c5a4628f",
+      "candidate_sha256": "bfbdc5afd6c706ab526f383831c3e7209db6457a373d2bd109ee48ba9457195a"
+    },
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "preimage_blob": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e",
+      "candidate_blob": "23d47b54b1d984092065b77c71f0333ee95e1ce7",
+      "candidate_sha256": "1a4b39dd62d1501ededd0c15bea1ea9adac722ce905ccbf3cad0d8fee31b525b"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "preimage_blob": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2",
+      "candidate_blob": "e5f7f900e82857e5a37034f1eac771cd62a2ff40",
+      "candidate_sha256": "fa081d4e8175a3cf5e990506235ad102dbd0ca33c1c89c9b26a6941507e19061"
+    }
+  ],
+  "donor": {
+    "manifest": "/workspace/scratch/72bb2e44fd80/book-error-acceptance.json",
+    "state": "AUTHOR_DONE_PEER_ACCEPTED_SOURCE_FROZEN",
+    "all_seven_preimages_and_candidates_exact": true
+  },
+  "actual_runtime_verification": {
+    "path": "/workspace/scratch/72bb2e44fd80/book-canonical-acceptance.xml",
+    "sha256": "6029a68ec76922cf33f86f8f99eb819bd7560ebc77ff3c793cfaaaee38a6e453",
+    "parent_cases": 163,
+    "suite_reported_tests": 163,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 82.674,
+    "modules": {
+      "tests.audio.test_res03_render_stop": 12,
+      "tests.audio.test_res03_book_error_receipts": 19,
+      "tests.audio.test_book_cli": 13,
+      "tests.ui.test_book_batch_dialog": 10,
+      "tests.audio.test_res03_batch_run": 35,
+      "tests.audio.test_res03_batch_stop": 35,
+      "tests.audio.test_book_batch": 11,
+      "tests.audio.test_res03_book_admission": 28
+    }
+  },
+  "actual_controller_verification": {
+    "path": "/workspace/scratch/72bb2e44fd80/book-canonical-controller.xml",
+    "sha256": "dfa341ed7c99e64bbbfb3e58bba669efe6c43c419824b4dfd007f4b657b8b7ac",
+    "parent_cases": 27,
+    "suite_reported_tests": 67,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "duration_seconds": 36.053,
+    "modules": {
+      "tests.packaging.test_installed_bulk_qualification.SelectionAndResults": 12,
+      "tests.packaging.test_installed_bulk_qualification.ActualPytestObserver": 6,
+      "tests.packaging.test_installed_bulk_qualification.RealOwnedWorkers": 9
+    },
+    "passing_subreports": 40
+  },
+  "collection_only": {
+    "worker": "B",
+    "collected_parent_cases": 117,
+    "modules": {
+      "tests/audio/test_media_conversion.py": 38,
+      "tests/storage/test_media_conversion_backup.py": 20,
+      "tests/audio/test_measured_book_audio.py": 15,
+      "tests/audio/test_publication_cleanup.py": 14,
+      "tests/audio/test_book_batch.py": 11,
+      "tests/audio/test_res03_book_error_receipts.py": 19
+    },
+    "path": "/workspace/scratch/72bb2e44fd80/book-canonical-b-collection.txt",
+    "sha256": "7d69631d5bd34b6e5963213218b4f9b56de23e7429a21f7ff210ea7c91062a0d",
+    "status": "COLLECTED_NOT_EXECUTED_AS_INSTALLED"
+  },
+  "controller_selection": {
+    "old_occurrences": 238,
+    "new_occurrences": 239,
+    "old_prefix_sha256": "adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4",
+    "expanded_sha256": "6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8",
+    "all_old_indices_preserved": true,
+    "selector_counts": {
+      "A": 233,
+      "B": 6
+    },
+    "worker_b": [
+      [
+        151,
+        "tests/audio/test_media_conversion.py"
+      ],
+      [
+        152,
+        "tests/storage/test_media_conversion_backup.py"
+      ],
+      [
+        204,
+        "tests/audio/test_measured_book_audio.py"
+      ],
+      [
+        205,
+        "tests/audio/test_publication_cleanup.py"
+      ],
+      [
+        218,
+        "tests/audio/test_book_batch.py"
+      ],
+      [
+        238,
+        "tests/audio/test_res03_book_error_receipts.py"
+      ]
+    ],
+    "expected_cases": {
+      "A": 6516,
+      "B": 117
+    },
+    "expected_total": 6633,
+    "count_basis": "Existing A6512 plus actual CLI11->13 and UI8->10; existing B98 plus actual new module19",
+    "unchanged": [
+      "ORIGINAL_OPTIONS",
+      "BASE_SELECTORS",
+      "workflow controller caller arguments",
+      "474 installed Python inventory",
+      "shared deadline and cleanup reserve",
+      "worker ownership and family settlement",
+      "source/installed identity and native DLL checks",
+      "both old duplicate selector occurrences"
+    ]
+  },
+  "commands": [
+    {
+      "cwd": "/workspace/scratch/72bb2e44fd80/book-canonical/carr-library",
+      "command": "env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src:. CARR_FFMPEG=/usr/bin/ffmpeg /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python -B -m pytest -q -p no:cacheprovider tests/audio/test_res03_render_stop.py tests/audio/test_res03_book_error_receipts.py tests/audio/test_book_cli.py tests/ui/test_book_batch_dialog.py tests/audio/test_res03_batch_run.py tests/audio/test_res03_batch_stop.py tests/audio/test_book_batch.py tests/audio/test_res03_book_admission.py --junitxml=/workspace/scratch/72bb2e44fd80/book-canonical-acceptance.xml",
+      "exit_code": 0
+    },
+    {
+      "cwd": "/workspace/scratch/72bb2e44fd80/book-canonical/carr-library",
+      "command": "env PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONPATH=src:. CARR_FFMPEG=/usr/bin/ffmpeg /workspace/scratch/2b7d77fa8f82/resonance/.venv/bin/python -B -m pytest -q -p no:cacheprovider tests/packaging/test_installed_bulk_qualification.py --junitxml=/workspace/scratch/72bb2e44fd80/book-canonical-controller.xml",
+      "exit_code": 0
+    }
+  ],
+  "patch": {
+    "path": "/workspace/scratch/72bb2e44fd80/book-canonical.patch",
+    "sha256": "f5b63963c2266d52afc6488f5cf1281a500bb1bf540490509325d547e0f448ea"
+  },
+  "limits": [
+    "190 distinct parent cases executed on Linux canonical source:163 runtime +27 controller;40 subreports are not added to parent count",
+    "Final6633 installed Windows bulk not executed by this port",
+    "B117 is collection-only evidence for exact pinned count, not installed acceptance",
+    "No Windows/NVDA/full-product completion claim",
+    "No GitHub writes by author agent; root owns publication"
+  ],
+  "independent_review": {
+    "verdict": "ACCEPT",
+    "reviewer": "/root/release_state",
+    "base": "01691ea24ea919b76aff8083a7fa489ac06ec506",
+    "reviewed_patch_sha256": "f5b63963c2266d52afc6488f5cf1281a500bb1bf540490509325d547e0f448ea",
+    "findings": "No blocker. All old238 selector indices and old A233/B5 assignments preserved; only index238 added. Existing source/portable CARR bytes preserved after exactly two additions. RES03 retained commands/gates preserved and expanded.",
+    "evidence_verified": "163 actual runtime parent PASS;27 controller parent PASS plus40 separate subreports;B117 collection only.",
+    "reviewer_source_writes": false,
+    "reviewer_duplicate_tests": false
+  },
+  "published_donor": {
+    "pr": 2161,
+    "commit": "03cc0d3c75a16321955c86ffeac031ead5cd4ad1",
+    "tree": "687cba4d5b4e6fa6b30dd01ccc6ea9c034755ca6",
+    "seven_files_exact": true
+  },
+  "retained_artifacts": [
+    {
+      "path": "book-canonical-acceptance.xml",
+      "sha256": "6029a68ec76922cf33f86f8f99eb819bd7560ebc77ff3c793cfaaaee38a6e453"
+    },
+    {
+      "path": "book-canonical-controller.xml",
+      "sha256": "dfa341ed7c99e64bbbfb3e58bba669efe6c43c419824b4dfd007f4b657b8b7ac"
+    },
+    {
+      "path": "book-canonical-b-collection.txt",
+      "sha256": "7d69631d5bd34b6e5963213218b4f9b56de23e7429a21f7ff210ea7c91062a0d"
+    },
+    {
+      "path": "book-canonical.patch",
+      "sha256": "f5b63963c2266d52afc6488f5cf1281a500bb1bf540490509325d547e0f448ea"
+    }
+  ]
+}

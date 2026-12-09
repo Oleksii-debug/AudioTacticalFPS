@@ -1,0 +1,28 @@
+{
+  "schema": "resonance-ocr-missing-runtime-fixture-followup/1",
+  "source_commit_local": "968ab2916da11aa258dbe19e9fdc16cb3a7f9fae",
+  "source_tree": "ef272b476c06dfd330b58c2d69214da408a31b8a",
+  "remote_parent": "bbebbdb2ab790b06f4759b94e66f5b6bb8b5527e",
+  "changed_paths": [
+    "carr-library/tests/extract/test_page_ocr.py"
+  ],
+  "git_blob": "16187c090af573a366f73645983bc1a77ef59b8e",
+  "sha256": "a771d38e2afe928a441469b2b444af3e780de3836dcbe02964c4358cd2368612",
+  "bytes": 7873,
+  "production_changed": false,
+  "assertions_and_test_cases_unchanged": true,
+  "original_windows_run": 46793061156,
+  "original_windows_result": "1772 PASS, 1 assertion FAIL, 0SKIP; native NOT_RUN",
+  "cause": "PATH-only stub does not disable explicitly configured portable OCR; production precedence is correct.",
+  "change": "The missing-runtime case now supplies absence at the actual discover_ocr_runtime boundary. All real OCR cases and render-limit assertion unchanged.",
+  "linux_validation": {
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "exit": 0,
+    "log": "completion-page-ocr-missing-runtime.log",
+    "log_sha256": "3c35329304cea6842346de686ceb9910a5d93d0801af75858232b38cdad63f2d"
+  },
+  "windows_followup": "PENDING",
+  "source_commit_published": "76eb8c7fd2f483347a336024bc3057f0af2e48f6"
+}

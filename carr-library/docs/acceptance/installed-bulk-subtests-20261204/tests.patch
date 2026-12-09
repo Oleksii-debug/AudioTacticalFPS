@@ -1,0 +1,224 @@
+diff --git a/carr-library/tests/packaging/test_installed_bulk_qualification.py b/carr-library/tests/packaging/test_installed_bulk_qualification.py
+--- a/carr-library/tests/packaging/test_installed_bulk_qualification.py
++++ b/carr-library/tests/packaging/test_installed_bulk_qualification.py
+@@ -21,7 +21,8 @@
+ 
+ 
+ def completed(node='tests/example.py::test_example'):
+-    return {'nodeid': node, 'phases': {'setup': 'passed', 'call': 'passed', 'teardown': 'passed'}}
++    return {'nodeid': node, 'phases': {'setup': 'passed', 'call': 'passed', 'teardown': 'passed'},
++            'subtests': []}
+ 
+ 
+ def collected(node='tests/example.py::test_example'):
+@@ -34,6 +35,11 @@
+             'adverse': [], 'cases': [completed(row['nodeid']) for row in rows]}
+ 
+ 
++def subreport(node, *, context='synthetic subtest'):
++    return {'nodeid': node, 'phase': 'call', 'outcome': 'passed', 'duration': 0.0,
++            'wasxfail': False, 'context': context}
++
++
+ def make_result(directory, worker, rows):
+     directory.mkdir()
+     M.write_json(directory / 'collection.json', rows)
+@@ -139,6 +145,98 @@
+             self.assertFalse(final.with_suffix('.xml.writing').exists())
+ 
+ 
++    def test_subreport_ledger_rejects_adverse_or_foreign_parent_records(self):
++        rows = [collected()]
++        valid = subreport(rows[0]['nodeid'])
++        result = execution(rows)
++        result['cases'][0]['subtests'] = [valid]
++        M.validate_execution(rows, result, 1)
++        for field, value in (('nodeid', 'tests/other.py::test_foreign'), ('phase', 'setup'),
++                             ('outcome', 'failed'), ('outcome', 'skipped'), ('wasxfail', True)):
++            changed = dict(valid, **{field: value})
++            result = execution(rows)
++            result['cases'][0]['subtests'] = [changed]
++            with self.subTest(field=field, value=value), self.assertRaises(RuntimeError):
++                M.validate_execution(rows, result, 1)
++        for invalid in (None, {}, 'not an observation list'):
++            result = execution(rows)
++            result['cases'][0]['subtests'] = invalid
++            with self.subTest(invalid=invalid), self.assertRaises(RuntimeError):
++                M.validate_execution(rows, result, 1)
++
++    def test_duplicate_ordinary_call_report_is_still_refused(self):
++        from _pytest.reports import TestReport
++        with tempfile.TemporaryDirectory() as temp:
++            directory = Path(temp)
++            node = 'tests/example.py::test_example'
++            policy = M.CompleteCollection(directory, ['tests/example.py'], 1)
++            try:
++                policy.collected = [collected(node)]
++                policy.pytest_runtest_logstart(node, ('tests/example.py', 1, 'test_example'))
++                for phase in ('setup', 'call'):
++                    report = TestReport(nodeid=node, location=('tests/example.py', 1, 'test_example'),
++                                        keywords={}, outcome='passed', longrepr=None, when=phase,
++                                        duration=0.0)
++                    policy.pytest_runtest_logreport(report)
++                with self.assertRaisesRegex(RuntimeError, 'Repeated or unknown test phase'):
++                    policy.pytest_runtest_logreport(report)
++                self.assertEqual(policy.current['subtests'], [])
++                self.assertEqual(policy.current['phases'], {'setup': 'passed', 'call': 'passed'})
++            finally:
++                policy.events.close()
++
++    def test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence(self):
++        with tempfile.TemporaryDirectory() as temp:
++            rows = [collected(), collected()]
++            result = execution(rows)
++            result['cases'][0]['subtests'] = [
++                subreport(rows[0]['nodeid'], context='first'),
++                subreport(rows[0]['nodeid'], context='second')]
++            path = Path(temp) / 'junit.xml'
++            root = ET.Element('testsuites')
++            suites = []
++            for row, total in zip(rows, (3, 1)):
++                suite = ET.SubElement(root, 'testsuite', tests=str(total),
++                                      errors='0', failures='0', skipped='0')
++                ET.SubElement(suite, 'testcase', classname=row['classname'], name=row['name'])
++                suites.append(suite)
++            ET.ElementTree(root).write(path, encoding='utf-8', xml_declaration=True)
++            original = path.read_bytes()
++            self.assertEqual(len(M.checked_junit(path, rows, result)), 2)
++            self.assertEqual(path.read_bytes(), original)
++            suites[0].set('tests', '1')
++            suites[1].set('tests', '3')
++            ET.ElementTree(root).write(path, encoding='utf-8', xml_declaration=True)
++            with self.assertRaises(RuntimeError):
++                M.checked_junit(path, rows, result)
++
++    def test_junit_refuses_forged_totals_or_a_foreign_parent_allowance(self):
++        with tempfile.TemporaryDirectory() as temp:
++            directory = Path(temp) / 'A'
++            rows = [collected()]
++            make_result(directory, 'A', rows)
++            path = directory / 'junit.xml'
++            result = execution(rows)
++            result['cases'][0]['subtests'] = [subreport(rows[0]['nodeid'])]
++            tree = ET.parse(path)
++            suite = next(tree.iter('testsuite'))
++            suite.set('tests', '2')
++            tree.write(path)
++            with self.assertRaises(RuntimeError):
++                M.checked_junit(path, rows)
++            self.assertEqual(len(M.checked_junit(path, rows, result)), 1)
++            for forged in ('0', '1', '3'):
++                suite.set('tests', forged)
++                tree.write(path)
++                with self.subTest(forged=forged), self.assertRaises(RuntimeError):
++                    M.checked_junit(path, rows, result)
++            suite.set('tests', '2')
++            tree.write(path)
++            result['cases'][0]['subtests'][0]['nodeid'] = 'tests/other.py::test_foreign'
++            with self.assertRaises(RuntimeError):
++                M.checked_junit(path, rows, result)
++
++
+ class ActualPytestObserver(unittest.TestCase):
+     def run_observed(self, source, *, expected, duplicate=False, extra=()):
+         temporary = tempfile.TemporaryDirectory()
+@@ -162,7 +260,7 @@
+             f"arguments += {list(extra)!r} + {selectors!r}\n"
+             "status=pytest.main(arguments,plugins=[policy])\n"
+             "try:\n"
+-            " policy.finish(status); m.checked_junit(evidence/'junit.xml',policy.collected)\n"
++            " result=policy.finish(status); m.checked_junit(evidence/'junit.xml',policy.collected,result)\n"
+             "except RuntimeError as error:\n"
+             " m.write_json(evidence/'verdict.json',{'status':'REFUSED','error':str(error)})\n"
+             "else:\n"
+@@ -204,6 +302,90 @@
+         self.assertIn('deselection', json.loads((evidence / 'failure.json').read_text())['reason'])
+ 
+ 
++    def test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases(self):
++        evidence = self.run_observed(
++            "import unittest\n"
++            "class Case(unittest.TestCase):\n"
++            " def test_case(self):\n"
++            "  for value in (1,2):\n"
++            "   with self.subTest(value=value): self.assertGreater(value,0)\n", expected=1)
++        self.assertEqual(json.loads((evidence / 'verdict.json').read_text())['status'], 'PASS')
++        result = json.loads((evidence / 'execution.json').read_text())
++        self.assertEqual((result['collected'], result['completed'], result['pytest_exit']), (1, 1, 0))
++        self.assertEqual(result['adverse'], [])
++        parent, = result['cases']
++        self.assertEqual(parent['phases'], {'setup': 'passed', 'call': 'passed', 'teardown': 'passed'})
++        self.assertEqual(len(parent['subtests']), 2)
++        self.assertTrue(all(row['nodeid'] == parent['nodeid'] and row['phase'] == 'call'
++                            and row['outcome'] == 'passed' and row['wasxfail'] is False
++                            for row in parent['subtests']))
++        self.assertEqual(len({row['context'] for row in parent['subtests']}), 2)
++        tree = ET.parse(evidence / 'junit.xml')
++        self.assertEqual(len(list(tree.iter('testcase'))), 1)
++        self.assertEqual(next(tree.iter('testsuite')).get('tests'), '3')
++        self.assertFalse((evidence / 'failure.json').exists())
++
++    def test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent(self):
++        evidence = self.run_observed(
++            "import pytest\n"
++            "@pytest.fixture\n"
++            "def phases(subtests):\n"
++            " with subtests.test(phase='setup'): assert True\n"
++            " yield\n"
++            " with subtests.test(phase='teardown'): assert True\n"
++            "def test_case(phases,subtests):\n"
++            " with subtests.test(phase='call'): assert True\n", expected=1)
++        self.assertEqual(json.loads((evidence / 'verdict.json').read_text())['status'], 'PASS')
++        result = json.loads((evidence / 'execution.json').read_text())
++        self.assertEqual((result['collected'], result['completed'], result['pytest_exit']), (1, 1, 0))
++        self.assertEqual(result['adverse'], [])
++        parent, = result['cases']
++        self.assertEqual(parent['phases'], {'setup': 'passed', 'call': 'passed', 'teardown': 'passed'})
++        self.assertEqual(len(parent['subtests']), 3)
++        self.assertTrue(all(row['nodeid'] == parent['nodeid'] and row['phase'] == 'call'
++                            and row['outcome'] == 'passed' and row['wasxfail'] is False
++                            for row in parent['subtests']))
++        for phase, row in zip(('setup', 'call', 'teardown'), parent['subtests']):
++            self.assertIn(phase, row['context'])
++        tree = ET.parse(evidence / 'junit.xml')
++        self.assertEqual(len(list(tree.iter('testcase'))), 1)
++        self.assertEqual(next(tree.iter('testsuite')).get('tests'), '4')
++        self.assertFalse((evidence / 'failure.json').exists())
++
++    def test_real_subtest_failures_skips_and_xfail_keep_original_reasons(self):
++        variants = [
++            ('unittest', "self.fail('original unittest subtest assertion')",
++             'original unittest subtest assertion'),
++            ('unittest', "raise unittest.SkipTest('original unittest subtest skip')",
++             'original unittest subtest skip'),
++            ('pytest', "assert False, 'original pytest subtest assertion'",
++             'original pytest subtest assertion'),
++            ('pytest', "pytest.skip('original pytest subtest skip')",
++             'original pytest subtest skip'),
++            ('pytest', "pytest.xfail('original pytest subtest xfail')",
++             'original pytest subtest xfail')]
++        for flavour, body, reason in variants:
++            with self.subTest(flavour=flavour, reason=reason):
++                if flavour == 'unittest':
++                    source = ("import unittest\nclass Case(unittest.TestCase):\n"
++                              " def test_case(self):\n"
++                              "  with self.subTest(marker='original nested context'):\n"
++                              "   " + body + "\n")
++                else:
++                    source = ("import pytest\ndef test_case(subtests):\n"
++                              " with subtests.test(marker='original nested context'):\n"
++                              "  " + body + "\n")
++                evidence = self.run_observed(source, expected=1)
++                self.assertEqual(json.loads((evidence / 'verdict.json').read_text())['status'], 'REFUSED')
++                marker = json.loads((evidence / 'failure.json').read_text())
++                self.assertIn('subtest', marker['reason'])
++                self.assertIn(reason, marker['details']['traceback'])
++                self.assertIn('original nested context', marker['details']['context'])
++                result = json.loads((evidence / 'execution.json').read_text())
++                self.assertTrue(result['adverse'])
++                self.assertEqual(result['collected'], 1)
++
++
+ class RealOwnedWorkers(unittest.TestCase):
+     def setUp(self):
+         self.temporary = tempfile.TemporaryDirectory()

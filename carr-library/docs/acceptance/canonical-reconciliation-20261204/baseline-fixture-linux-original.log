@@ -1,0 +1,107 @@
+RUN: required suite: tests/e2e/test_search_operation_budget.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/resonance-final-reconcile/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/resonance-final-reconcile/repo/carr-library
+configfile: pyproject.toml
+collecting ... collected 34 items
+
+tests/e2e/test_search_operation_budget.py::test_cancel_before_search_does_not_read_the_catalog PASSED [  2%]
+tests/e2e/test_search_operation_budget.py::test_cancel_interrupts_native_catalog_work_and_is_latched PASSED [  5%]
+tests/e2e/test_search_operation_budget.py::test_cancel_during_attestation_publishes_no_partial_result PASSED [  8%]
+tests/e2e/test_search_operation_budget.py::test_catalog_time_is_charged_to_the_same_search_deadline PASSED [ 11%]
+tests/e2e/test_search_operation_budget.py::test_coarse_clock_does_not_expand_valid_search_timeout PASSED [ 14%]
+tests/e2e/test_search_operation_budget.py::test_invalid_operation_budget_is_rejected[0] PASSED [ 17%]
+tests/e2e/test_search_operation_budget.py::test_invalid_operation_budget_is_rejected[-1] PASSED [ 20%]
+tests/e2e/test_search_operation_budget.py::test_invalid_operation_budget_is_rejected[nan] PASSED [ 23%]
+tests/e2e/test_search_operation_budget.py::test_invalid_operation_budget_is_rejected[inf] PASSED [ 26%]
+tests/e2e/test_search_operation_budget.py::test_invalid_operation_budget_is_rejected[True] PASSED [ 29%]
+tests/e2e/test_search_operation_budget.py::test_invalid_operation_budget_is_rejected[5] PASSED [ 32%]
+tests/e2e/test_search_operation_budget.py::test_saved_query_cancellation_during_original_verification PASSED [ 35%]
+tests/e2e/test_search_operation_budget.py::test_unavailable_model_reports_fallback_even_without_results PASSED [ 38%]
+tests/e2e/test_search_operation_budget.py::test_busy_snapshot_fails_promptly_and_preserves_previous_selection[phrase] PASSED [ 41%]
+tests/e2e/test_search_operation_budget.py::test_busy_snapshot_fails_promptly_and_preserves_previous_selection[word] PASSED [ 44%]
+tests/e2e/test_search_operation_budget.py::test_busy_snapshot_fails_promptly_and_preserves_previous_selection[terms] PASSED [ 47%]
+tests/e2e/test_search_operation_budget.py::test_busy_snapshot_fails_promptly_and_preserves_previous_selection[thematic] PASSED [ 50%]
+tests/e2e/test_search_operation_budget.py::test_busy_snapshot_fails_promptly_and_preserves_previous_selection[semantic] PASSED [ 52%]
+tests/e2e/test_search_operation_budget.py::test_federated_name_lookup_obeys_budget_and_retains_completed_session PASSED [ 55%]
+tests/e2e/test_search_operation_budget.py::test_snapshot_setup_is_interruptible_before_result_publication[cancel-schema-DELETE] PASSED [ 58%]
+tests/e2e/test_search_operation_budget.py::test_snapshot_setup_is_interruptible_before_result_publication[cancel-schema-WAL] PASSED [ 61%]
+tests/e2e/test_search_operation_budget.py::test_snapshot_setup_is_interruptible_before_result_publication[cancel-authorization-DELETE] PASSED [ 64%]
+tests/e2e/test_search_operation_budget.py::test_snapshot_setup_is_interruptible_before_result_publication[cancel-authorization-WAL] PASSED [ 67%]
+tests/e2e/test_search_operation_budget.py::test_snapshot_setup_is_interruptible_before_result_publication[deadline-schema-DELETE] PASSED [ 70%]
+tests/e2e/test_search_operation_budget.py::test_snapshot_setup_is_interruptible_before_result_publication[deadline-schema-WAL] PASSED [ 73%]
+tests/e2e/test_search_operation_budget.py::test_snapshot_setup_is_interruptible_before_result_publication[deadline-authorization-DELETE] PASSED [ 76%]
+tests/e2e/test_search_operation_budget.py::test_snapshot_setup_is_interruptible_before_result_publication[deadline-authorization-WAL] PASSED [ 79%]
+tests/e2e/test_search_operation_budget.py::test_wal_writer_does_not_prevent_authorized_snapshot_search PASSED [ 82%]
+tests/e2e/test_search_operation_budget.py::test_nonsearch_reads_retain_busy_policy_and_query_only_snapshot PASSED [ 85%]
+tests/e2e/test_search_operation_budget.py::test_search_cancellation_covers_initial_sql_and_cleans_up[schema-DELETE] PASSED [ 88%]
+tests/e2e/test_search_operation_budget.py::test_search_cancellation_covers_initial_sql_and_cleans_up[schema-WAL] PASSED [ 91%]
+tests/e2e/test_search_operation_budget.py::test_search_cancellation_covers_initial_sql_and_cleans_up[authorization-DELETE] PASSED [ 94%]
+tests/e2e/test_search_operation_budget.py::test_search_cancellation_covers_initial_sql_and_cleans_up[authorization-WAL] PASSED [ 97%]
+tests/e2e/test_search_operation_budget.py::test_initial_schema_sql_obeys_search_deadline PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-akmd_5rc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.17s setup    tests/e2e/test_search_operation_budget.py::test_cancel_before_search_does_not_read_the_catalog
+0.03s setup    tests/e2e/test_search_operation_budget.py::test_search_cancellation_covers_initial_sql_and_cleans_up[authorization-WAL]
+0.03s call     tests/e2e/test_search_operation_budget.py::test_federated_name_lookup_obeys_budget_and_retains_completed_session
+0.02s setup    tests/e2e/test_search_operation_budget.py::test_busy_snapshot_fails_promptly_and_preserves_previous_selection[word]
+0.02s setup    tests/e2e/test_search_operation_budget.py::test_snapshot_setup_is_interruptible_before_result_publication[cancel-schema-DELETE]
+============================== 34 passed in 1.33s ==============================
+PASS: tests/e2e/test_search_operation_budget.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.98
+RUN: required suite: tests/audio/test_dordiai_native_child.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/resonance-final-reconcile/test-env/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/resonance-final-reconcile/repo/carr-library
+configfile: pyproject.toml
+collecting ... collected 36 items
+
+tests/audio/test_dordiai_native_child.py::test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it PASSED [  2%]
+tests/audio/test_dordiai_native_child.py::test_no_capability_does_not_advertise_russian_child_route PASSED [  5%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-executable] PASSED [  8%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[extra-argument] PASSED [ 11%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-config] PASSED [ 13%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-profiles] PASSED [ 16%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[wrong-cwd] PASSED [ 19%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[custom-environment] PASSED [ 22%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[shell] PASSED [ 25%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[executable-override] PASSED [ 27%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[breakaway] PASSED [ 30%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[new-session] PASSED [ 33%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[preexec] PASSED [ 36%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[pass-fds] PASSED [ 38%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[redirect-output] PASSED [ 41%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[os-system] PASSED [ 44%]
+tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[network] PASSED [ 47%]
+tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-executable] PASSED [ 50%]
+tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-config] PASSED [ 52%]
+tests/audio/test_dordiai_native_child.py::test_second_native_spawn_is_denied_and_first_child_is_reaped PASSED [ 55%]
+tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[failure] PASSED [ 58%]
+tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[cancel] PASSED [ 61%]
+tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout] PASSED [ 63%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[baseline-en] PASSED [ 66%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[baseline-ru] PASSED [ 69%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[missing-en] PASSED [ 72%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[missing-ru] PASSED [ 75%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[wrong-profile-en] PASSED [ 77%]
+tests/audio/test_dordiai_native_child.py::test_selected_native_route_never_publishes_baseline_or_unidentified_pcm[wrong-profile-ru] PASSED [ 80%]
+tests/audio/test_dordiai_native_child.py::test_native_english_fallback_is_refused_without_child_capability PASSED [ 83%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change0] PASSED [ 86%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change1] PASSED [ 88%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change2] PASSED [ 91%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change3] PASSED [ 94%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change4] PASSED [ 97%]
+tests/audio/test_dordiai_native_child.py::test_invalid_native_manifest_admission_starts_no_worker[change5] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-q5ykyczu/junit.xml --------------
+============================= slowest 5 durations ==============================
+8.21s call     tests/audio/test_dordiai_native_child.py::test_owned_native_child_is_reaped_on_failed_or_interrupted_render[timeout]
+0.49s call     tests/audio/test_dordiai_native_child.py::test_manifest_capability_runs_only_owned_reviewed_child_and_reaps_it
+0.34s call     tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[extra-argument]
+0.33s call     tests/audio/test_dordiai_native_child.py::test_native_asset_change_after_parent_admission_never_executes[mutated-executable]
+0.30s call     tests/audio/test_dordiai_native_child.py::test_undeclared_native_operation_is_refused_before_any_child[breakaway]
+============================= 36 passed in 15.86s ==============================
+PASS: tests/audio/test_dordiai_native_child.py: junit_passed=36, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=16.18
+Required suites complete: 2; passed=2; failed=0

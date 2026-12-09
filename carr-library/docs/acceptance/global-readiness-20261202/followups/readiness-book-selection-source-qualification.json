@@ -1,0 +1,92 @@
+{
+  "schema": "resonance-ordered-source-selection-qualification/1",
+  "base_commit": "bf08c90c4f617e7dff50de7af7ee95c93236ca1a",
+  "donor": "afdd33e7eb5733548129ac678d90842eb448d0f7",
+  "source_patch": "Exact donor capture_sources hunk only; prior stricter chapter guards, _Budget and fragment admission retained",
+  "outside_capture_sources_ast_unchanged": true,
+  "evidence": [
+    {
+      "log": "readiness-book-selection-baseline.log",
+      "sha256": "605e1e901b06d45a95050f81d77c8f9f6080b565df8db5730ae162c0955bb755",
+      "suites": [
+        {
+          "verdict": "FAIL",
+          "suite": "tests/reader/test_res02_ordered_selection_snapshot.py",
+          "passed": 1,
+          "failed": 16,
+          "skipped": 0,
+          "exit": 1,
+          "seconds": 0.76
+        }
+      ]
+    },
+    {
+      "log": "readiness-book-selection-final.log",
+      "sha256": "5f589309986a1e368990495d75c942de4b5e37198e262e5668de2cebaca6d9d6",
+      "suites": [
+        {
+          "verdict": "PASS",
+          "suite": "tests/reader/test_res02_ordered_selection_snapshot.py",
+          "passed": 17,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.62
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/reader/test_source_admission.py",
+          "passed": 55,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.61
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/reader/test_book_source.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 1.71
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_res09_capture_cancellation.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.61
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_translation_retained_page_fences.py",
+          "passed": 19,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.61
+        },
+        {
+          "verdict": "PASS",
+          "suite": "tests/assistant/test_res09_capture_deadline.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0,
+          "seconds": 0.55
+        }
+      ]
+    }
+  ],
+  "passed_distinct": 152,
+  "baseline_exit": 1,
+  "final_exit": 0,
+  "native_windows": "NOT_RUN",
+  "models": "NOT_RUN",
+  "source_commit": "5af8643ab502f035fbd992c0901f9c5d61285eb7",
+  "source_tree": "a0eaaa0782d614974ccdae65003a4f7bd15ce862",
+  "canonical_command": "env PYTHONPATH=src:. OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 <existing-pinned-checkout>/.venv/bin/python -B scripts/ci_check.py --jobs 1 tests/reader/test_res02_ordered_selection_snapshot.py tests/reader/test_source_admission.py tests/reader/test_book_source.py tests/assistant/test_res09_capture_cancellation.py tests/assistant/test_translation_retained_page_fences.py tests/assistant/test_res09_capture_deadline.py"
+}

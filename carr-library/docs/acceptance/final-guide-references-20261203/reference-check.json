@@ -1,0 +1,802 @@
+{
+  "schema": "resonance.guide-reference-review/1",
+  "status": "SOURCE_REFERENCE_PASS",
+  "source_commit": "a6e0e74c8ad73bd01f7e9d48de7d7933f6bee333",
+  "source_tree": "1eb031d13fd42eb5faca2e5dbcbc7043cd916275",
+  "scope": "Complete file/menu reference pass over START_V3_UK; documentation-only candidate, no product execution.",
+  "target": {
+    "source_commit": "a6e0e74c8ad73bd01f7e9d48de7d7933f6bee333",
+    "source_tree": "1eb031d13fd42eb5faca2e5dbcbc7043cd916275",
+    "path": "carr-library/docs/START_V3_UK.txt",
+    "preimage": {
+      "blob": "d66eec9eda7dbeb4e35522abba97efdac52db73a",
+      "bytes": 34056,
+      "sha256": "34c15ae134720f819f689647376a40f3dfd4e158facfe6613e8ab095df7e56b1"
+    },
+    "postimage": {
+      "blob": "b460aa6f44248d0e1b7cfcdd0395ed11435e906b",
+      "bytes": 35935,
+      "sha256": "a7f68344f1c873997ea5bb1b374a476f495927bbf8473be4d9604d6c6f80e713"
+    },
+    "exact_reversible_edits": 16,
+    "headings_preserved": true,
+    "mode": "100644",
+    "runtime_or_builder_changes": false,
+    "source_or_native_execution": "NOT_RUN_DOCS_ONLY"
+  },
+  "all_original_sections_and_reference_topics_retained": true,
+  "file_reference_count": 30,
+  "file_references": {
+    "Setup.cmd": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/packaging/Setup.cmd",
+          "blob": "29b284598eebfa45444aa52204613c63f710ead5"
+        }
+      ],
+      "observation": "Copied unchanged by the exact builder root-launcher loop."
+    },
+    "ResearchLibrary.cmd": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/packaging/ResearchLibrary.cmd",
+          "blob": "da9f4ed7b5bff00ae4858a3af026f08490776924"
+        }
+      ],
+      "observation": "Copied unchanged by the exact builder root-launcher loop."
+    },
+    "CheckInstallation.cmd": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/packaging/CheckInstallation.cmd",
+          "blob": "b6134e75d6f1bcac654bae4b5364d79a09b55e6b"
+        }
+      ],
+      "observation": "Copied unchanged by the exact builder root-launcher loop."
+    },
+    "SetupCpuVoice.cmd": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/packaging/SetupCpuVoice.cmd",
+          "blob": "0c3750d3ed779228dcac8c72063fedf417660a57"
+        }
+      ],
+      "observation": "Copied unchanged by the exact builder root-launcher loop."
+    },
+    "SetupLocalAudio.cmd": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/packaging/SetupLocalAudio.cmd",
+          "blob": "db4fea08762eba02e673de970c1773470bb6f904"
+        }
+      ],
+      "observation": "Copied unchanged by the exact builder root-launcher loop."
+    },
+    "SetupLocalTranslator.cmd": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/packaging/SetupLocalTranslator.cmd",
+          "blob": "8f058527087fc73a0662f7a4d9f8489378ff59be"
+        }
+      ],
+      "observation": "Copied unchanged by the exact builder root-launcher loop."
+    },
+    "StartLocalTranslator.cmd": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/packaging/StartLocalTranslator.cmd",
+          "blob": "9fd67a9a70353f7e6bbc47697fc52bc54d85a4d3"
+        }
+      ],
+      "observation": "Copied unchanged by the exact builder root-launcher loop."
+    },
+    "ResearchLibrary.exe": {
+      "location": "application_root_when_native_launcher_supplied",
+      "source": [
+        {
+          "path": "carr-library/packaging/build_windows_bundle.py",
+          "blob": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb"
+        }
+      ],
+      "observation": "Builder writes the launcher snapshot; the reviewed main producer supplies --launcher-dir and requires its native hash in original_files."
+    },
+    ".venv\\Scripts\\python.exe": {
+      "location": "created_by_installer",
+      "source": [
+        {
+          "path": "carr-library/packaging/install_windows.py",
+          "blob": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8"
+        }
+      ],
+      "observation": "This optional verification command is used only after Setup/Install has created the application virtual environment."
+    },
+    "tools\\omnivoice-cpu-setup\\setup_omnivoice_cpu.py": {
+      "location": "application_tools",
+      "source": [
+        {
+          "path": "carr-library/packaging/setup_omnivoice_cpu.py",
+          "blob": "09f658b118968c62e6fe3862ef3234f2395c9e76"
+        }
+      ],
+      "observation": "Copied by the builder to this exact tools path."
+    },
+    "START_HERE_UK.txt": {
+      "location": "outer_delivery_asset",
+      "source": [
+        {
+          "path": "carr-library/packaging/create_delivery.py",
+          "blob": "ffe41d093931165d0ed0949d85dfc3d601fee150"
+        }
+      ],
+      "observation": "Created beside both ZIPs by _start_here, not asserted to be inside the application directory."
+    },
+    "LOCAL_AUDIO_SETUP.txt": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/docs/LOCAL_AUDIO_SETUP.md",
+          "blob": "032ae48c712122c08089800811d29fbf361a6b16"
+        }
+      ],
+      "observation": "Exact source document copied to the stated installed filename by the current builder."
+    },
+    "UKRAINIAN_VOICES_SETUP.txt": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/docs/UKRAINIAN_VOICES_SETUP.txt",
+          "blob": "577dbd70ce78fe4d0729cb9659f903c162aad528"
+        }
+      ],
+      "observation": "Exact source document copied to the stated installed filename by the current builder."
+    },
+    "LOCAL_TRANSLATOR_SETUP_UK.txt": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/docs/LOCAL_TRANSLATOR_SETUP_UK.txt",
+          "blob": "e8e96913f26371fc6447c4f128e8917e9e91c736"
+        }
+      ],
+      "observation": "Exact source document copied to the stated installed filename by the current builder."
+    },
+    "LOCAL_MODEL_SETUP_UK.txt": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/docs/LOCAL_MODEL_SETUP_UK.txt",
+          "blob": "45f8801b3d39cdbf61456f41669b5818955e4fde"
+        }
+      ],
+      "observation": "Exact source document copied to the stated installed filename by the current builder."
+    },
+    "START_MUSICGEN_UK.txt": {
+      "location": "application_root",
+      "source": [
+        {
+          "path": "carr-library/docs/START_MUSICGEN_UK.md",
+          "blob": "595293b0b493a2583c77cec4d0333be04f9b4d28"
+        }
+      ],
+      "observation": "Exact source document copied to the stated installed filename by the current builder."
+    },
+    "AUDIO_STUDIO_V3.md": {
+      "location": "public_immutable_repository_docs",
+      "source": [
+        {
+          "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+          "blob": "0afcfaa8123b8ee5eb3aafb0e77b6621364fbf23"
+        }
+      ],
+      "observation": "Exists in this exact source tree. The corrected guide explicitly says it is not in the installed root or OCR Sources ZIP."
+    },
+    "TRANSCRIPTION_SUBTITLES_UK.md": {
+      "location": "public_immutable_repository_docs",
+      "source": [
+        {
+          "path": "carr-library/docs/TRANSCRIPTION_SUBTITLES_UK.md",
+          "blob": "0dddda0ae2a56221c9a04f12e2e2a0c19996be74"
+        }
+      ],
+      "observation": "Exists in this exact source tree. The corrected guide explicitly says it is not in the installed root or OCR Sources ZIP."
+    },
+    "COMPLETE_BACKUP.md": {
+      "location": "public_immutable_repository_docs",
+      "source": [
+        {
+          "path": "carr-library/docs/COMPLETE_BACKUP.md",
+          "blob": "999f8a3e5e7f8c18895115fe164d00b387329c23"
+        }
+      ],
+      "observation": "Exists in this exact source tree. The corrected guide explicitly says it is not in the installed root or OCR Sources ZIP."
+    },
+    "MANAGED_PLAYBACK_QUEUE.md": {
+      "location": "public_immutable_repository_docs",
+      "source": [
+        {
+          "path": "carr-library/docs/MANAGED_PLAYBACK_QUEUE.md",
+          "blob": "c58d76cf34e61ec2931c39aaff61f9cfb7a49105"
+        }
+      ],
+      "observation": "Exists in this exact source tree. The corrected guide explicitly says it is not in the installed root or OCR Sources ZIP."
+    },
+    "LEGACY_PLAYBACK_QUEUE_MIGRATION.md": {
+      "location": "public_immutable_repository_docs",
+      "source": [
+        {
+          "path": "carr-library/docs/LEGACY_PLAYBACK_QUEUE_MIGRATION.md",
+          "blob": "32c31e5526f459672a538362c9525399bb4f018c"
+        }
+      ],
+      "observation": "Exists in this exact source tree. The corrected guide explicitly says it is not in the installed root or OCR Sources ZIP."
+    },
+    "SUPPLIED_TRANSCRIPTION_BACKUP.md": {
+      "location": "public_immutable_repository_docs",
+      "source": [
+        {
+          "path": "carr-library/docs/SUPPLIED_TRANSCRIPTION_BACKUP.md",
+          "blob": "7d88592b0c28615b4c4812375186772bf7f8a7b1"
+        }
+      ],
+      "observation": "Exists in this exact source tree. The corrected guide explicitly says it is not in the installed root or OCR Sources ZIP."
+    },
+    "MusicGen-CPU\\SetupMusicGenModels.cmd": {
+      "location": "separate_musicgen_companion",
+      "source": [
+        {
+          "path": "carr-library/packaging/SetupMusicGenModels.cmd",
+          "blob": "0d97195d228f3ec2ddbb18898637e3b312f5d2f8"
+        },
+        {
+          "path": "carr-library/packaging/package_musicgen_companion.py",
+          "blob": "7a0775c648386aeea682732023d63a4700b32346"
+        }
+      ],
+      "observation": "The separately sealed MusicGen-CPU companion provides this launcher; core Local model setup prepares Qwen instead."
+    },
+    "local-model.json": {
+      "location": "generated_by_musicgen_setup",
+      "source": [
+        {
+          "path": "carr-library/packaging/setup_musicgen_models.py",
+          "blob": "4cf8932531fab87f0cd7cd00450e3da230f59373"
+        }
+      ],
+      "observation": "Written by the shipped companion setup. The user selects it with the ordinary manifest picker and does not write JSON."
+    },
+    "piper-manifest.json": {
+      "location": "generated_by_optional_piper_setup",
+      "source": [
+        {
+          "path": "carr-library/packaging/setup_local_piper.py",
+          "blob": "7ff2760c0cccc9b77b08ac68cfcf980d4bbb9b85"
+        }
+      ],
+      "observation": "Created in the separate prepared voice directory; guide names explicit registration afterward."
+    },
+    "qwen-runtime.json": {
+      "location": "generated_by_optional_qwen_setup",
+      "source": [
+        {
+          "path": "carr-library/packaging/setup_local_model.py",
+          "blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982"
+        }
+      ],
+      "observation": "The verified external prepared runtime manifest selected by Start local model."
+    },
+    "local-translator-runtime.json": {
+      "location": "generated_by_optional_hymt3_setup",
+      "source": [
+        {
+          "path": "carr-library/packaging/setup_local_translation.py",
+          "blob": "279adfef1273ae235ee08fec734e109b2f327541"
+        }
+      ],
+      "observation": "The verified external prepared runtime manifest selected by Start local translator."
+    },
+    "runtime-manifest.json": {
+      "location": "separate_asr_or_explicitly_selected_diarization_runtime",
+      "source": [
+        {
+          "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+          "blob": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8"
+        },
+        {
+          "path": "carr-library/src/carr_library/ui/transcription_diarization.py",
+          "blob": "69d38d3d4ad8ed4055812747e85b5e9e62579ef6"
+        }
+      ],
+      "observation": "ASR companion prefix is Resonance-ASR-Windows/. Nemotron paragraph explicitly requires selecting its own separate local component; it is not claimed inside the core or Small ASR payload."
+    },
+    "runtime\\ffmpeg.exe": {
+      "location": "separate_prepared_audio_runtime",
+      "source": [
+        {
+          "path": "carr-library/packaging/setup_local_audio.py",
+          "blob": "5d645a93599ea9e65bc47436206d956134fe183f"
+        }
+      ],
+      "observation": "The setup returns <new external output>/runtime/ffmpeg.exe; FFprobe and retained notices stay beside it."
+    },
+    "ffmpeg.exe": {
+      "location": "separate_prepared_audio_runtime",
+      "source": [
+        {
+          "path": "carr-library/packaging/setup_local_audio.py",
+          "blob": "5d645a93599ea9e65bc47436206d956134fe183f"
+        }
+      ],
+      "observation": "The setup returns <new external output>/runtime/ffmpeg.exe; FFprobe and retained notices stay beside it."
+    }
+  },
+  "menu_or_control_groups": [
+    {
+      "reference": "Options / Параметри → Interface language / Мова інтерфейсу",
+      "source_path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "blob": "9ef4544b83f512f22a500a9018848dd482413f6b",
+      "required_literals": [
+        "menu.Append(wx.ID_ANY, '&Interface language...')",
+        "frame.GetMenuBar().Append(menu, '&Options')"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Ukrainian Options / Settings / Tools captions",
+      "source_path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "blob": "d7629339426ef3ae5ec6291d1673db5972dc82f4",
+      "required_literals": [
+        "'Options': 'Параметри (&O)'",
+        "'Settings': 'Підключення (&E)'",
+        "'Tools': 'Інструменти (&T)'",
+        "'Interface language...': 'Мова інтерфейсу...'"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Library → Open existing library / Import books / Import Center / Backup",
+      "source_path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "blob": "2eab0df1f1af5e43e761c3e71ad8c74ea318deee",
+      "required_literals": [
+        "Open existing library folder",
+        "Import books\\tCtrl+I",
+        "Import Center: files, folders and queues",
+        "Back up all libraries"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Ctrl+I / Ctrl+R / Ctrl+Alt+F / Ctrl+Shift+B / Ctrl+Shift+P / F1",
+      "source_path": "carr-library/src/carr_library/ui/builtin_keyboard_commands.py",
+      "blob": "cba83a7f085ddf09a6b19786a83f3f9b97ca8018",
+      "required_literals": [
+        "'Ctrl+I'",
+        "'Ctrl+R'",
+        "'Ctrl+Alt+F'",
+        "'Ctrl+Shift+B'",
+        "'Ctrl+Shift+P'",
+        "'F1'"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Research advanced query Ctrl+Alt+Q",
+      "source_path": "carr-library/src/carr_library/ui/desktop_app.py",
+      "blob": "2eab0df1f1af5e43e761c3e71ad8c74ea318deee",
+      "required_literals": [
+        "Build advanced query\\tCtrl+Alt+Q"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Advanced research-search mode",
+      "source_path": "carr-library/src/carr_library/ui/federated_search.py",
+      "blob": "068425203bc4b81b902d026db4d4ab2c1b637fa2",
+      "required_literals": [
+        "Advanced (Boolean and proximity)"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "OCR title",
+      "source_path": "carr-library/src/carr_library/ui/ocr_language_dialog.py",
+      "blob": "5b446c08c4cb5f40fbd73da2714949a07d18c09f",
+      "required_literals": [
+        "title=translator('Text recognition languages')"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "OCR Ukrainian title / Offline packs",
+      "source_path": "carr-library/src/carr_library/ui/ocr_selector_labels.py",
+      "blob": "22f0774c540497def28fa2517b57ccc5a63ecc40",
+      "required_literals": [
+        "\"Text recognition languages\": \"Мови розпізнавання тексту\"",
+        "\"Offline packs\": \"Офлайн-пакети\""
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Academic library → Citation styles",
+      "source_path": "carr-library/src/carr_library/ui/academic_library_dialog.py",
+      "blob": "b56e05f0ea704cef20894fcc1b943998d854fd15",
+      "required_literals": [
+        "Citation &styles"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Save all changes / Ctrl+Shift+S",
+      "source_path": "carr-library/src/carr_library/ui/productivity.py",
+      "blob": "a1a72bb82c6008a540086dd486344bc641d0c80b",
+      "required_literals": [
+        "Save &all changes\\tCtrl+Shift+S"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Tools → Tasks and resources",
+      "source_path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "blob": "d7629339426ef3ae5ec6291d1673db5972dc82f4",
+      "required_literals": [
+        "Tasks and resources...",
+        "Завдання й ресурси..."
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Tools → local profiles / voice / audio / model / translator / CPU setup",
+      "source_path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "blob": "883e7d4064d775bdc7fedec18c2790cf556d3957",
+      "required_literals": [
+        "== 'tools'",
+        "Local engine &profiles...",
+        "Set up &Ukrainian voices...",
+        "Set up local &audio...",
+        "Set up local &model...",
+        "Start local mo&del...",
+        "Set up local &translator...",
+        "Start local trans&lator...",
+        "Set up CPU &voice cloning..."
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Manifest review / save registration",
+      "source_path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+      "blob": "0b9d78831fb49c28c814d2e3fc30a1bb5ca63608",
+      "required_literals": [
+        "Вибрати й перевірити маніфест",
+        "Зберегти перевірену реєстрацію"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "CPU profile wizard / reload / local generation",
+      "source_path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "blob": "79c55665d57f925a6c0008a4989a52529c7d3fa1",
+      "required_literals": [
+        "Голосові профілі KX-47 і перенесення...",
+        "Зареєструвати багатомовний голос OmniVoice GGUF із WAV і транскрипту",
+        "Оновити список локальних голосів",
+        "Згенерувати локальне аудіо..."
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Audio Studio / Ctrl+Alt+A / Production F6 / FFmpeg / Render",
+      "source_path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "blob": "e6b571114bd7bd231c0ea01be28b4e7a4009c7b0",
+      "required_literals": [
+        "Open Audio Studio...\\tCtrl+Alt+A",
+        "wx.WXK_F6, lambda event: self.notebook.SetSelection(2)",
+        "Choose FFmpeg executable",
+        "Render / resume",
+        "Literal narration — read every line",
+        "Structured production script — interpret directions"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Review multiple books for audio",
+      "source_path": "carr-library/src/carr_library/ui/menu_localization.py",
+      "blob": "d7629339426ef3ae5ec6291d1673db5972dc82f4",
+      "required_literals": [
+        "Review multiple books for audio..."
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Restore saved queue / Resume saved position",
+      "source_path": "carr-library/src/carr_library/ui/playback_queue.py",
+      "blob": "55b221f524e817c14600425916591cfbe22df0e6",
+      "required_literals": [
+        "Restore saved queue",
+        "Resume saved position"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Import previous playback queue",
+      "source_path": "carr-library/src/carr_library/ui/legacy_playlist.py",
+      "blob": "65e318bcefd88c6abc3ad3fe942ae25255227c7c",
+      "required_literals": [
+        "Import previous playback queue"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "ASR command, selection, prepare/start/pause/stop/verify/editor",
+      "source_path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "blob": "065aceee5a33d290ab9106df50f3b00a14658ad5",
+      "required_literals": [
+        "Локальне розпізнавання мовлення",
+        "Вибрати маніфест середовища...",
+        "Вибрати збережене середовище...",
+        "Підготувати збережені джерела",
+        "Запустити підготовлене завдання",
+        "Призупинити",
+        "Зупинити",
+        "Продовжити",
+        "Перевірити результати",
+        "Редагувати субтитри з часовими мітками"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Editor requires selected verified JSON",
+      "source_path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "blob": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8",
+      "required_literals": [
+        "Verify and select one JSON transcript to edit timed subtitles."
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Detect speakers / Розрізнити мовців",
+      "source_path": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+      "blob": "8b42f0db6044870126e9563e05d1e4f024d15651",
+      "required_literals": [
+        "Розрізнити мовців..."
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Settings / Підключення → AI and API connections",
+      "source_path": "carr-library/src/carr_library/ui/api_connections.py",
+      "blob": "b08414c2e76f1103a94df1aea584e28f2c367416",
+      "required_literals": [
+        "AI and API &connections...",
+        "frame.menu_bar.Append(menu, 'S&ettings')"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Hy profile / OpenAI-compatible assistant / actual local network choice",
+      "source_path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "blob": "6cc85430618b9f677ef9cb48d7bcd26a4ff20179",
+      "required_literals": [
+        "Локальний перекладач англійської та української (Hy-MT3)",
+        "Локальна або зовнішня текстова модель із сумісним API OpenAI",
+        "Установлений користувачем сервіс на цьому комп’ютері",
+        "Розташування сервісу"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    },
+    {
+      "reference": "Local assistant / Tools / Ctrl+Alt+J",
+      "source_path": "carr-library/src/carr_library/ui/assistant_dialog.py",
+      "blob": "a826458639c4832281c8859f906224c4e1c3cf50",
+      "required_literals": [
+        "menu_bar.Append(menu, '&Tools')",
+        "Local assistant...\\tCtrl+Alt+J"
+      ],
+      "result": "SOURCE_MATCH",
+      "note": "Exact constructor/translation or registered command; ampersands and ellipses are presentation details."
+    }
+  ],
+  "checked_source_files": {
+    "carr-library/packaging/build_windows_bundle.py": {
+      "blob": "eada9b0ab42a23536e718f43d3b6e5a1cad14cdb",
+      "bytes": 54595,
+      "sha256": "e3ba2ce3963b71674ac13767f65bc8b2dde5042561e4f77236fb33dc63023d88"
+    },
+    "carr-library/packaging/create_delivery.py": {
+      "blob": "ffe41d093931165d0ed0949d85dfc3d601fee150",
+      "bytes": 28726,
+      "sha256": "a51ee4f6fa4eba4aab78cb01a7e02c7a9db8cf599c8a36bf9ef019ad0bae201e"
+    },
+    "carr-library/packaging/setup_local_audio.py": {
+      "blob": "5d645a93599ea9e65bc47436206d956134fe183f",
+      "bytes": 15176,
+      "sha256": "ccfb8ce64e08bc179637d8539b1996da2c6c7efa0b11b11918a274e1c61af4a8"
+    },
+    "carr-library/packaging/setup_local_model.py": {
+      "blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982",
+      "bytes": 26051,
+      "sha256": "8e15702a9b45fb1a2b514abe8cb52148177709b6d7dbb89977e265978efd4a8c"
+    },
+    "carr-library/packaging/setup_local_translation.py": {
+      "blob": "279adfef1273ae235ee08fec734e109b2f327541",
+      "bytes": 29238,
+      "sha256": "5a6bd72d5b4f608bc43c931f86b842ba5227a84964afbcd3ae59bc3ca1e28d74"
+    },
+    "carr-library/packaging/setup_local_piper.py": {
+      "blob": "7ff2760c0cccc9b77b08ac68cfcf980d4bbb9b85",
+      "bytes": 21561,
+      "sha256": "b52aab9cb1888d6f5b2af6a7fbdefab95bc4ec292f28c3b220eae3044bea0e81"
+    },
+    "carr-library/src/carr_library/ui/menu_localization.py": {
+      "blob": "d7629339426ef3ae5ec6291d1673db5972dc82f4",
+      "bytes": 15431,
+      "sha256": "69d9ce4c1afad2abeaa3be14352aa40f2f03d76c5885039412c5fde155c8255e"
+    },
+    "carr-library/src/carr_library/ui/keyboard_settings.py": {
+      "blob": "9ef4544b83f512f22a500a9018848dd482413f6b",
+      "bytes": 34760,
+      "sha256": "8b8ee352d4367f678caad592838e1843480ab4c9623487b3496a389bbc213d55"
+    },
+    "carr-library/src/carr_library/ui/builtin_keyboard_commands.py": {
+      "blob": "cba83a7f085ddf09a6b19786a83f3f9b97ca8018",
+      "bytes": 5740,
+      "sha256": "41e130ea8f677a3f28e258accb9c259a2156d5507b3905272b65169337762d0a"
+    },
+    "carr-library/src/carr_library/ui/desktop_app.py": {
+      "blob": "2eab0df1f1af5e43e761c3e71ad8c74ea318deee",
+      "bytes": 91761,
+      "sha256": "3ccfde6eb9e693e41cd3de639e3bf39246fa7a6fb3aef850f70e2358f0f20b02"
+    },
+    "carr-library/src/carr_library/ui/ocr_language_dialog.py": {
+      "blob": "5b446c08c4cb5f40fbd73da2714949a07d18c09f",
+      "bytes": 37950,
+      "sha256": "c76f3bb544e9a4e3a66623baeb2de4d9f3fab71632df366c35a61d84db3bde9b"
+    },
+    "carr-library/src/carr_library/ui/ocr_selector_labels.py": {
+      "blob": "22f0774c540497def28fa2517b57ccc5a63ecc40",
+      "bytes": 18153,
+      "sha256": "8efa85b80db68bfa9bedb2daabe1ae90bc3bc39fdd12b9f8331f09bb7fe02341"
+    },
+    "carr-library/src/carr_library/ui/api_connections.py": {
+      "blob": "b08414c2e76f1103a94df1aea584e28f2c367416",
+      "bytes": 21578,
+      "sha256": "55575fa752b9242ae9a90398599de5f2bddc092ba370c725bb8357a723b447a5"
+    },
+    "carr-library/src/carr_library/ui/api_connection_labels.py": {
+      "blob": "6cc85430618b9f677ef9cb48d7bcd26a4ff20179",
+      "bytes": 11779,
+      "sha256": "bfd4d0b1613d22c7c1b91ea9236bddd70ed81a1bbbbd6ce82048d5313566b369"
+    },
+    "carr-library/src/carr_library/ui/transcription_dialog.py": {
+      "blob": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8",
+      "bytes": 45838,
+      "sha256": "2fc82222c96a9ebcf8f49a593fe9fbf66ff71f848323050bb121a42f063f3e13"
+    },
+    "carr-library/src/carr_library/ui/transcription_labels.py": {
+      "blob": "065aceee5a33d290ab9106df50f3b00a14658ad5",
+      "bytes": 23146,
+      "sha256": "2083634f0ec6114e8614322589cf6850eac9b59955e18e2fba3a7f503625f7c6"
+    },
+    "carr-library/src/carr_library/ui/engine_settings.py": {
+      "blob": "883e7d4064d775bdc7fedec18c2790cf556d3957",
+      "bytes": 19497,
+      "sha256": "d1784870673e83cdef213a98a346026c01343dd2a6ea0cb7b41f1dd99f9347cc"
+    },
+    "carr-library/src/carr_library/ui/engine_settings_labels.py": {
+      "blob": "0b9d78831fb49c28c814d2e3fc30a1bb5ca63608",
+      "bytes": 18383,
+      "sha256": "5122727bf2406b32d3da942e4e034183a362097008cdf982b0956e79b3569181"
+    },
+    "carr-library/src/carr_library/ui/audio_studio.py": {
+      "blob": "e6b571114bd7bd231c0ea01be28b4e7a4009c7b0",
+      "bytes": 147302,
+      "sha256": "33d6cb3875918d7c2c75274c2da79215ae874e53a7e20bb63df7d2d63397450a"
+    },
+    "carr-library/src/carr_library/ui/studio_labels.py": {
+      "blob": "79c55665d57f925a6c0008a4989a52529c7d3fa1",
+      "bytes": 54573,
+      "sha256": "fdf81abdf0931ea070d7c84402b89c72af0c5373b47e52f7b50f1d8960ab0cc8"
+    },
+    "carr-library/src/carr_library/ui/transcription_subtitle_editor.py": {
+      "blob": "8b42f0db6044870126e9563e05d1e4f024d15651",
+      "bytes": 31634,
+      "sha256": "8eddcb8148caac81fce9fcb11e3899647d733bd19ce3cdb72046787b0253009b"
+    },
+    "carr-library/src/carr_library/ui/academic_library_dialog.py": {
+      "blob": "b56e05f0ea704cef20894fcc1b943998d854fd15",
+      "bytes": 61230,
+      "sha256": "2438f0c8a8163b98aa2363549dfc0aa714abfac714e9ef100481596741c079bb"
+    },
+    "carr-library/src/carr_library/ui/legacy_playlist.py": {
+      "blob": "65e318bcefd88c6abc3ad3fe942ae25255227c7c",
+      "bytes": 16775,
+      "sha256": "5378f8140d6fa7971bd42622c16b5311ca5dc2461b796be0413ae3f87ab26976"
+    },
+    "carr-library/src/carr_library/ui/playback_queue.py": {
+      "blob": "55b221f524e817c14600425916591cfbe22df0e6",
+      "bytes": 17707,
+      "sha256": "a99f040d2d2dbd2f35ea3a6ee306e2eb40625cb8098223445fc04565695714c0"
+    },
+    "carr-library/src/carr_library/ui/productivity.py": {
+      "blob": "a1a72bb82c6008a540086dd486344bc641d0c80b",
+      "bytes": 14148,
+      "sha256": "54acc155afd45d18007c7bdabd9921b84b364cfc706023f73cdf916d252682ab"
+    },
+    "carr-library/src/carr_library/ui/federated_search.py": {
+      "blob": "068425203bc4b81b902d026db4d4ab2c1b637fa2",
+      "bytes": 37647,
+      "sha256": "0b49a9753405b8773b2c09629078f4f6146ddd4d5085b8e267cdec4432d661e8"
+    },
+    "carr-library/src/carr_library/ui/assistant_dialog.py": {
+      "blob": "a826458639c4832281c8859f906224c4e1c3cf50",
+      "bytes": 45707,
+      "sha256": "4256cb54f4b1f87525c8f69f3a7acb7beed44e20b7e516bee9d8c15bf9c3e5ab"
+    }
+  },
+  "primary_start_here": {
+    "generator_path": "carr-library/packaging/create_delivery.py",
+    "generator_blob": "ffe41d093931165d0ed0949d85dfc3d601fee150",
+    "private_workflow_blob": "aedc0c73add2d6c68becd8adac6b43b981335666",
+    "private_workflow_sha256": "1f8e03620c2198e42ffccab6d65185df36f6d618016499f5cdcde1d3f385ac7b",
+    "uses_exact_source_generator": true,
+    "separate_generator_patch_required": false,
+    "source_zip_payload": "ocr-corresponding-source.tar only",
+    "no_false_menu_or_repository_manual_reference_in_generated_instructions": true
+  },
+  "changed": [
+    "Interface language is installed under Options, not Tools.",
+    "The native Options menu owns the language action in both locales.",
+    "Use the actual OCR dialog title.",
+    "Name the actual Ukrainian OCR tab as well as its English label.",
+    "The builder copies the source Markdown file to this installed TXT name.",
+    "Use the registered main-window save command caption.",
+    "Keep the same actual save caption in the following explanation.",
+    "This extended manual is present in source docs, not in the installed root.",
+    "Clarify the real ZIP prefix and use the exact native ASR command caption.",
+    "Use the existing ASR controls instead of approximate Prepare/Start names.",
+    "The native transcription control is Stop, not a Cancel button.",
+    "The existing editor action requires selecting one verified JSON row.",
+    "Do not imply that the subtitle manual is copied to the application root.",
+    "Give the actual Settings menu location of the existing profile dialog.",
+    "Name the real OpenAI-compatible choice and loopback-location label; do not select the distinct Qwen translation provider.",
+    "Separate every actually shipped guide from all six repository-only manuals; preserve all original reference topics."
+  ],
+  "boundaries": {
+    "builder_changed": false,
+    "runtime_changed": false,
+    "workflow_changed": false,
+    "tests_or_application_executed": false,
+    "refs_changed": false,
+    "final_core_assets_available": false,
+    "full_recipient_acceptance": "PENDING",
+    "human_NVDA_or_language_acceptance": "NOT_CLAIMED"
+  }
+}

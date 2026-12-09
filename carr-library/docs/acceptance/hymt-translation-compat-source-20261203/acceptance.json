@@ -1,0 +1,131 @@
+{
+  "schema": "resonance.hymt-schema6-source-acceptance/1",
+  "status": "DONE_SOURCE_ONLY",
+  "source_commit": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+  "source_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
+  "control_commit": "4929aaac5565ac20f7baa1c5ffc762d9165a9b29",
+  "control_tree": "6c0a712f5f08107d374151cbd9b569b10090da9b",
+  "run_id": 47210350993,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47210350993",
+  "source_files": 3767,
+  "required_source_pins": 26,
+  "platforms": {
+    "linux": {
+      "job_id": 144625765164,
+      "conclusion": "success",
+      "python": "3.11.9",
+      "pytest": "9.0.2",
+      "filelock": "3.29.0",
+      "passed": 220,
+      "failed": 0,
+      "skipped": 0,
+      "full_modules": 9,
+      "source_unchanged": true,
+      "families_settled": true,
+      "groups": {
+        "numeric_loopback": {
+          "passed": 98,
+          "modules": {
+            "tests/loopback/test_translation_local_adapter.py": 60,
+            "tests/loopback/test_translation_qwen_adapter.py": 38
+          },
+          "required_new_cases": 20
+        },
+        "offline": {
+          "passed": 122,
+          "modules": {
+            "tests/assistant/test_res09_probe_export_binding.py": 22,
+            "tests/assistant/test_translation.py": 41,
+            "tests/assistant/test_translation_advanced.py": 17,
+            "tests/assistant/test_translation_structure.py": 17,
+            "tests/operations/test_facade.py": 13,
+            "tests/storage/test_schema_boundary.py": 9,
+            "tests/storage/test_translation_structure_backup.py": 3
+          },
+          "required_new_cases": 0
+        }
+      },
+      "venv_process_route": {
+        "actual_interpreter_pid": 2690,
+        "family_quiescent": true,
+        "owned_launcher_pid": 2690,
+        "redirector_child_observed": false
+      },
+      "artifact": {
+        "id": 15775703906,
+        "name": "hymt-translation-compat-ubuntu-24.04-47210350993",
+        "size_in_bytes": 602073,
+        "digest": "sha256:ed5cf6a3f1d1493751e35213b6a24640aff601ca44932d661cfc1cc49237a564"
+      }
+    },
+    "windows": {
+      "job_id": 144625764846,
+      "conclusion": "success",
+      "python": "3.11.9",
+      "pytest": "9.0.2",
+      "filelock": "3.29.0",
+      "passed": 220,
+      "failed": 0,
+      "skipped": 0,
+      "full_modules": 9,
+      "source_unchanged": true,
+      "families_settled": true,
+      "groups": {
+        "numeric_loopback": {
+          "passed": 98,
+          "modules": {
+            "tests/loopback/test_translation_local_adapter.py": 60,
+            "tests/loopback/test_translation_qwen_adapter.py": 38
+          },
+          "required_new_cases": 20
+        },
+        "offline": {
+          "passed": 122,
+          "modules": {
+            "tests/assistant/test_res09_probe_export_binding.py": 22,
+            "tests/assistant/test_translation.py": 41,
+            "tests/assistant/test_translation_advanced.py": 17,
+            "tests/assistant/test_translation_structure.py": 17,
+            "tests/operations/test_facade.py": 13,
+            "tests/storage/test_schema_boundary.py": 9,
+            "tests/storage/test_translation_structure_backup.py": 3
+          },
+          "required_new_cases": 0
+        }
+      },
+      "venv_process_route": {
+        "actual_interpreter_pid": 1076,
+        "family_quiescent": true,
+        "owned_launcher_pid": 7208,
+        "redirector_child_observed": true
+      },
+      "artifact": {
+        "id": 15775998690,
+        "name": "hymt-translation-compat-windows-2022-47210350993",
+        "size_in_bytes": 602524,
+        "digest": "sha256:c2e7a4ba0cfe4a0542e8eec02d780964a76cc57e99c64c5dca8c1052824ecb3c"
+      }
+    }
+  },
+  "total_actual_test_executions": 440,
+  "independent_readback": {
+    "whole_archive_digest_verified": true,
+    "complete_member_set": 25,
+    "all_member_crc_size_sha256_verified": true,
+    "all_child_stdout_stderr_bound": true,
+    "individual_passed_nodes_per_os": 220,
+    "required_new_nodes_per_os": 20,
+    "source_snapshots_byte_identical_per_os": true
+  },
+  "policy": "Seven full offline modules and two existing allowlisted numeric-loopback modules; no checker or network allowlist expansion. Historical schema4 requests/approval/receipts stay bound to the original partition. New exact Hy profile uses persisted schema6 and 512 UTF-8-byte input pieces.",
+  "not_claimed": [
+    "Installed final application acceptance",
+    "Real model inference for the schema6 policy",
+    "Translation meaning or listening certification",
+    "Final private receiver or core delivery completion"
+  ],
+  "prior_local_source_acceptance": "d8bf606aaec49842d524b0c8bf4db25fa12079c3",
+  "prior_local_original_proof": "9d59836217c882ab22cb1aad8307f6137dc8af72",
+  "implementation_peer": "57d654f2b18847b7a51e4ea2dd1f9fa960756e35",
+  "gate_behavior_peer": "8077e1a4965284711dfc7c5537f8267bc8b6979d"
+}

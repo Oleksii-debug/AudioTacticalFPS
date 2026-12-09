@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "status": "SOURCE_CANDIDATE_NOT_EXECUTED",
+  "base_source_commit": "a4427b6336b4315a3153900d48a19e3015873470",
+  "base_source_tree": "a65b906376c57d0d0be422ea772a28691186d09c",
+  "changes": [
+    {
+      "path": "carr-library/scripts/qualify_owner_setup_cmd.py",
+      "before": null,
+      "after": "232652cf1f257f649bb6f7f27836e565e8759bd1",
+      "mode": "100644",
+      "bytes": 20205,
+      "sha256": "0e9fb22cf12c7c3297f023044ab7dc6ab761f352ba2aebb056fce051d70551fc"
+    },
+    {
+      "path": ".github/workflows/resonance-owner-install.yml",
+      "before": "2f9d40ccf6f42e9bf25601b3e0b61eb4edf4171d",
+      "after": "c2456449493f0528323d672aa44d3f226cb480d4",
+      "mode": "100644",
+      "bytes": 39472,
+      "sha256": "ccaa0cd6322daba31b891348e0653f7d1b18536f20b4c9c1fb835a5d6de09516"
+    }
+  ],
+  "composition": "Only the separate Setup.cmd step is inserted between assembly and the unchanged owner-local bootstrap. Root source-module additions, Native NVDA changes and OCR artifact handoff are separate overlays.",
+  "checks": {
+    "exact_workflow_inverse": true,
+    "all_old_workflow_bytes_retained": true,
+    "remote_script_readback": true,
+    "remote_workflow_readback": true,
+    "sha256_empty_abc_vectors": true,
+    "syntax_execution": "NOT_RUN",
+    "functional_execution": "NOT_RUN",
+    "local_executor": "Unavailable: HTTP 502",
+    "refs_changed": false,
+    "independent_peer": "OCR source review PASS for exact232; no source/native execution claimed."
+  },
+  "limits": {
+    "job_minutes_unchanged": 90,
+    "new_step_minutes": 15,
+    "setup_seconds": 600,
+    "identity_seconds": 120,
+    "total_controller_seconds": 780,
+    "per_stream_bytes": 8388608,
+    "copy_bytes": 2147483647,
+    "wheel_expanded_bytes": 4294967296
+  },
+  "meaning": {
+    "actual_command": [
+      "System32/cmd.exe",
+      "/d",
+      "/c",
+      ".\\Setup.cmd",
+      "--details"
+    ],
+    "stdin": "One newline only",
+    "licence_acceptance": false,
+    "microsoft_installer_UI": "NOT_RUN",
+    "prerequisite": "Real preinstalled registered Microsoft x64 runtime must satisfy unchanged helper; otherwise actual refusal remains FAIL",
+    "mandatory_existing_setup_on_this_pc_gate": "UNCHANGED",
+    "original_transfer_base": "No installation or mutation; checked before and after",
+    "installed_identity": "Exact existing public ci_check INSTALLED_IDENTITY compares all declared package bytes and isolated installed/bundled prefixes",
+    "private_source_or_asset_used": false
+  },
+  "corrected_source_review_findings": [
+    "stdin is fully written and closed before a retained rb handle is passed to public windows_job._stream.",
+    "Normal non-editable host ownership module origins are constrained to the host site-packages and matched byte-for-byte with the checked-out public source; no PYTHONPATH injection."
+  ]
+}

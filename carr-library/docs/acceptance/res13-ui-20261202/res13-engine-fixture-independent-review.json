@@ -1,0 +1,71 @@
+{
+  "schema": "res13-engine-locale-fixture-independent-review/1",
+  "verdict": "ACCEPT",
+  "commit": "1bfd837984711b2c5ec134541d85ef82a25d3bf4",
+  "parent": "3ce398971a0b1ada7016b0caf2ee568ef5e3a89f",
+  "changed_paths": [
+    "carr-library/tests/ui/test_res13_engine_locale.py"
+  ],
+  "identities": [
+    {
+      "path": "carr-library/tests/ui/test_res13_engine_locale.py",
+      "git_blob": "dfdf30b8b6a7c7f43a4d4ee509ff49ba4a74227f",
+      "sha256": "150d5170f003872fe3d833c91b6a4cfc82efe219d87a94d483e8ec7e6736b288",
+      "unchanged_from_parent": false
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "git_blob": "160aa5c3c2b8cc1554cdbf1981e9979bce213e86",
+      "sha256": "33d6ad04445d872bdf2c04dec8958cdaacc80b31de6223589f83335be843dc30",
+      "unchanged_from_parent": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "git_blob": "75f72ea6c7d3f91baaf18c2ea4136237958c0ca3",
+      "sha256": "7eadab27e716aee23f5f361e7d8e82169c26eb8a57829112614f52cccf9bcd44",
+      "unchanged_from_parent": true
+    }
+  ],
+  "findings": [
+    "The selected-row fixture now uses EngineProfile.from_dict, matching the production frozen profile type required by profile_reference for music engines.",
+    "The six canonical profile fields satisfy the real ID, engine, bool, digest, normalized name and absolute manifest path admission contract.",
+    "The synthetic manifest path is an opaque path display value; this test does not claim file or model verification.",
+    "All 24 existing locale/enabled/engine/name parameter combinations are preserved.",
+    "All assertions, selection behavior and toggle operation/call checks after fixture construction are AST-identical; all other test definitions are unchanged.",
+    "Production files are unchanged by this commit."
+  ],
+  "reported_execution_evidence": {
+    "log": "res13-engine-current-fixed.log",
+    "sha256": "095c775c6a4872647f0b408ff652cfe3e80623b19b27f05230fa8ece41d56d51",
+    "suites": [
+      {
+        "path": "tests/ui/test_engine_settings.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_res13_engine_projection.py",
+        "passed": 72,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_res13_engine_locale.py",
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "total_passed": 147,
+    "canonical_summary": "Required suites complete: 3; passed=3; failed=0"
+  },
+  "review_mode": "Read-only exact Git diff, source contract, AST assertion preservation and existing execution-log review; no tests rerun by reviewer.",
+  "limits": [
+    "No native Windows/NVDA or real model qualification is established by these controlled-widget source tests.",
+    "The log is reviewed existing execution evidence; this reviewer did not independently rerun it."
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "schema": "resonance.academic-fixture-windows-independent-source-review/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "reviewer": "ocr_integration",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed_workflow": {
+    "path": ".github/workflows/resonance-academic-fixture-windows.yml",
+    "blob": "8ac418ff76904aad82575689a98071d5a4927bd0",
+    "bytes": 7896,
+    "sha256": "a47622a682603447626f25672a85bb92b43994404d9bcca850a19d87db6339c2",
+    "remote_readback": true
+  },
+  "qualified_baseline_workflow": {
+    "blob": "5cd3d59729d53a8add3331685c83c392478b6da8",
+    "sha256": "1b9539319851f9433ffedd56b27c0c9f60374837bc4423a9992fc8838e6731f6",
+    "scope": "Original actually executed public DAF workflow; its whole run failed at source step44."
+  },
+  "checked_source_pins": [
+    {
+      "path": "tests/research/test_academic_library.py",
+      "blob": "01500e4be240445346bc53eed588e0312305d1c9",
+      "sha256": "b29fe5e96f569b002d1226ae3f3c46fdf5b622ebb40633d043626c8713d54893",
+      "comparison": "Exact single fixture-line replacement against0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f; forward/inverse equality."
+    },
+    {
+      "path": "scripts/ci_check.py",
+      "blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd",
+      "comparison": "Read actual public DAF source, including runner ownership, output caps, timeout, strict JUnit and offline policy."
+    },
+    {
+      "path": "packaging/windows-cp311.lock",
+      "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c",
+      "comparison": "Independently fetched exact DAF source metadata/bytes."
+    },
+    {
+      "path": "packaging/supplied-asr-build-requirements.txt",
+      "blob": "ca4555842f98f51c6dd9f056ecee6440e1fc1027",
+      "sha256": "7a5c50936022278b544d673c6d7dd26f4f1993bb25989eec124c4f23e70ac723",
+      "comparison": "Exact current two build-tool pins, not inference dependencies."
+    }
+  ],
+  "trigger_and_access": {
+    "push_branch": "resonance/academic-fixture-qualification-20261204",
+    "workflow_dispatch": false,
+    "pull_request": false,
+    "job_if_requires_exact_repository_event_and_ref": true,
+    "permissions": {
+      "contents": "read"
+    },
+    "checkout_exact_github_sha": true,
+    "checkout_persist_credentials": false,
+    "source_head_must_equal_event_sha": true,
+    "observed_tree_must_be_40_hex": true,
+    "reviewed_four_worktree_Git_OIDs_checked_before_install": true,
+    "autocrlf_disabled_before_checkout": true,
+    "concurrency_cancel_in_progress": false,
+    "private_inputs_or_new_credentials": false
+  },
+  "runtime_and_limits": {
+    "os": "windows-2022",
+    "setup_python": "3.11/x64",
+    "observed_interpreter_platform_version_sqlite_wx_receipt": true,
+    "fresh_venv_path": "RUNNER_TEMP/carr-windows-python",
+    "install_step_body_byte_identical_to_baseline": true,
+    "actions_same_pinned_checkout_setup_python_upload_artifact": true,
+    "job_timeout_minutes": 25,
+    "invocation_step_timeout_minutes": 12,
+    "unchanged_module_timeout_seconds": 600,
+    "unchanged_faulthandler_seconds": 120,
+    "unchanged_owned_family_settlement_before_output_relay": true,
+    "unchanged_live_output_limit_bytes_per_stream": 16777216,
+    "source_mode": true,
+    "default_offline_network_policy": true,
+    "models_or_native_inference": false
+  },
+  "selection_and_verdict": {
+    "steps": 7,
+    "runblocks": 4,
+    "invocations": 1,
+    "command": "& $env:CARR_PYTHON scripts/ci_check.py tests/research/test_academic_library.py",
+    "whole_original_module": true,
+    "expected_cases": 107,
+    "pytest_exit_zero_required": true,
+    "one_exact_pass_row_required": true,
+    "junit_passed": 107,
+    "junit_failed": 0,
+    "junit_skipped": 0,
+    "one_exact_summary_required": "Required suites complete: 1; passed=1; failed=0",
+    "no_deselection_or_expected_failure_relaxation": true,
+    "actual_previous_success_line": "PASS: tests/research/test_academic_library.py: junit_passed=107, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=271.88",
+    "literal_parser_V8_replay_accepts_previous_line": true,
+    "PowerShell_execution_claim": false
+  },
+  "fixture_preservation": {
+    "old_blob": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+    "new_blob": "01500e4be240445346bc53eed588e0312305d1c9",
+    "change": "Only wrap the existing SCHEMAS[CURRENT_SCHEMA_VERSION] script in BEGIN/COMMIT. PRAGMAs remain before it; all seeds and the existing test transaction remain byte-identical.",
+    "test_functions": 52,
+    "assertion_lines": 150,
+    "assertion_lines_identical": true,
+    "all_other_bytes_identical": true,
+    "product_or_schema_SQL_changes": false,
+    "performance_improvement_claim": "NOT_RUN"
+  },
+  "evidence": {
+    "source_receipt": "ci-results/academic-source.json",
+    "actual_stdout": "ci-results/academic-module.txt",
+    "qualification_receipt": "ci-results/academic-qualification.json",
+    "invocation_elapsed_and_log_SHA256_retained": true,
+    "artifact_always": true,
+    "artifact_name": "resonance-academic-fixture-${github.run_id}-${github.run_attempt}",
+    "artifact_path": "carr-library/ci-results/",
+    "retention_days": 7,
+    "artifact_missing_files_fails": true,
+    "source_binding_scope": "Exact event commit/tree and four pre-execution worktree pins. This workflow does not claim a full post-execution tracked-source snapshot or an installed-bundle qualification."
+  },
+  "original_failure": {
+    "run_id": 47296910831,
+    "job_id": 144918598540,
+    "overall": "FAILURE",
+    "original_blob": "36c577221309193a0d42b8acbb0a80d5cf59e3e5",
+    "original_sha256": "ccf928d33ae8d01319318efc1d0243d7b53f5404d75fd7413a313751b6a15f70",
+    "incomplete_module_cases": 107,
+    "partial_printed_passes": 89,
+    "partial_markers_not_a_completed_PASS": true,
+    "academic_hung_stack_not_established": true
+  },
+  "findings": [],
+  "limits": {
+    "source_review_only": true,
+    "local_executor": "Unavailable: exec-server502 on review attempt. No syntax/test/PowerShell execution was claimed.",
+    "targeted_Windows107": "PENDING actual run",
+    "same_source_later_full_CARR": "Root-controlled sequencing; no source commit/ref created by reviewer.",
+    "whole_product_acceptance": "NOT_CLAIMED"
+  },
+  "review_actions": {
+    "created_public_peer_blob_only": true,
+    "tests": false,
+    "models": false,
+    "commits": false,
+    "refs": false,
+    "workflow_triggers": false
+  }
+}

@@ -1,0 +1,466 @@
+﻿2026-12-03T17:23:38.1004045Z Current runner version: '2.338.2'
+2026-12-03T17:23:38.1030850Z ##[group]Runner Image Provisioner
+2026-12-03T17:23:38.1031695Z Hosted Compute Agent
+2026-12-03T17:23:38.1032235Z Version: 20261111.635
+2026-12-03T17:23:38.1032841Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-03T17:23:38.1033514Z Build Date: 2026-11-11T01:49:01Z
+2026-12-03T17:23:38.1034137Z Worker ID: {85d5123b-a24e-4ecf-b622-d2074908783f}
+2026-12-03T17:23:38.1034761Z Region: eastus2
+2026-12-03T17:23:38.1035232Z Cloud: Azure
+2026-12-03T17:23:38.1035686Z ##[endgroup]
+2026-12-03T17:23:38.1037090Z ##[group]Operating System
+2026-12-03T17:23:38.1038086Z Microsoft Windows Server 2022
+2026-12-03T17:23:38.1039007Z 10.0.20348
+2026-12-03T17:23:38.1039542Z Datacenter
+2026-12-03T17:23:38.1040020Z ##[endgroup]
+2026-12-03T17:23:38.1040499Z ##[group]Runner Image
+2026-12-03T17:23:38.1041012Z Image: windows-2022
+2026-12-03T17:23:38.1041671Z Version: 20261129.381.1
+2026-12-03T17:23:38.1043879Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-03T17:23:38.1046497Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-03T17:23:38.1047523Z ##[endgroup]
+2026-12-03T17:23:38.1048545Z ##[group]GITHUB_TOKEN Permissions
+2026-12-03T17:23:38.1050746Z Contents: read
+2026-12-03T17:23:38.1051322Z Metadata: read
+2026-12-03T17:23:38.1051890Z ##[endgroup]
+2026-12-03T17:23:38.1054541Z Secret source: Actions
+2026-12-03T17:23:38.1055762Z Cache mode: write
+2026-12-03T17:23:38.1056483Z Prepare workflow directory
+2026-12-03T17:23:38.1605896Z Prepare all required actions
+2026-12-03T17:23:38.1677535Z Getting action download info
+2026-12-03T17:23:38.4719435Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-03T17:23:38.5910065Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-03T17:23:38.7230149Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-03T17:23:38.9895906Z Complete job name: Windows / pinned FFmpeg / music source and recovery
+2026-12-03T17:23:39.1722799Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-03T17:23:39.1723975Z with:
+2026-12-03T17:23:39.1724422Z   ref: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:23:39.1724985Z   persist-credentials: false
+2026-12-03T17:23:39.1725491Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:23:39.1729162Z   token: ***
+2026-12-03T17:23:39.1729550Z   ssh-strict: true
+2026-12-03T17:23:39.1729936Z   ssh-user: git
+2026-12-03T17:23:39.1730308Z   clean: true
+2026-12-03T17:23:39.1730704Z   sparse-checkout-cone-mode: true
+2026-12-03T17:23:39.1731179Z   fetch-depth: 1
+2026-12-03T17:23:39.1731554Z   fetch-tags: false
+2026-12-03T17:23:39.1731959Z   show-progress: true
+2026-12-03T17:23:39.1732371Z   lfs: false
+2026-12-03T17:23:39.1732742Z   submodules: false
+2026-12-03T17:23:39.1733149Z   set-safe-directory: true
+2026-12-03T17:23:39.1733606Z   allow-unsafe-pr-checkout: false
+2026-12-03T17:23:39.1734278Z env:
+2026-12-03T17:23:39.1734793Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:23:39.1735396Z   PYTHONUTF8: 1
+2026-12-03T17:23:39.1735779Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:23:39.1736204Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:23:39.1736668Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T17:23:39.1737134Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:23:39.1737529Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:23:39.1737947Z   DO_NOT_TRACK: 1
+2026-12-03T17:23:39.1738322Z ##[endgroup]
+2026-12-03T17:23:39.3217788Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:23:39.3219548Z ##[group]Getting Git version info
+2026-12-03T17:23:39.3220251Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T17:23:39.4123026Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T17:23:39.7596962Z git version 2.56.1.windows.1
+2026-12-03T17:23:39.7648769Z ##[endgroup]
+2026-12-03T17:23:39.7664171Z Temporarily overriding HOME='D:\a\_temp\9f6e4b7b-43bd-40c4-8f3a-bdfc7565b7ac' before making global git config changes
+2026-12-03T17:23:39.7665631Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:23:39.7678752Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T17:23:39.8357691Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-03T17:23:39.8361734Z ##[group]Determining repository object format
+2026-12-03T17:23:39.8363861Z ##[endgroup]
+2026-12-03T17:23:39.8365742Z ##[group]Initializing the repository
+2026-12-03T17:23:39.8374555Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T17:23:39.9202679Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-03T17:23:39.9245373Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:23:39.9967305Z ##[endgroup]
+2026-12-03T17:23:39.9969264Z ##[group]Disabling automatic garbage collection
+2026-12-03T17:23:39.9975423Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-03T17:23:40.0393817Z ##[endgroup]
+2026-12-03T17:23:40.0395665Z ##[group]Setting up auth
+2026-12-03T17:23:40.0396690Z Removing SSH command configuration
+2026-12-03T17:23:40.0403852Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:23:40.0708891Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:23:41.5471436Z Removing HTTP extra header
+2026-12-03T17:23:41.5484533Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:23:41.5779986Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:23:42.0612793Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:23:42.0622628Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:23:42.0938286Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:23:42.5624238Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-03T17:23:42.5946556Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config
+2026-12-03T17:23:42.6259125Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config
+2026-12-03T17:23:42.6645679Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config
+2026-12-03T17:23:42.6953193Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config
+2026-12-03T17:23:42.7268752Z ##[endgroup]
+2026-12-03T17:23:42.7269406Z ##[group]Fetching the repository
+2026-12-03T17:23:42.7280958Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:23:46.3375457Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-03T17:23:46.3377206Z  * branch            0144c8d4076aefb1131d2e90cd44f82a34a7bbba -> FETCH_HEAD
+2026-12-03T17:23:46.3422528Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 0144c8d4076aefb1131d2e90cd44f82a34a7bbba^{object}
+2026-12-03T17:23:46.3757092Z 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:23:46.3787662Z ##[endgroup]
+2026-12-03T17:23:46.3788118Z ##[group]Determining the checkout info
+2026-12-03T17:23:46.3788539Z ##[endgroup]
+2026-12-03T17:23:46.3796148Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-03T17:23:46.4234476Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-03T17:23:46.4539808Z ##[group]Checking out the ref
+2026-12-03T17:23:46.4549088Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:23:47.3495280Z Note: switching to '0144c8d4076aefb1131d2e90cd44f82a34a7bbba'.
+2026-12-03T17:23:47.3495858Z 
+2026-12-03T17:23:47.3496180Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-03T17:23:47.3497016Z changes and commit them, and you can discard any commits you make in this
+2026-12-03T17:23:47.3497972Z state without impacting any branches by switching back to a branch.
+2026-12-03T17:23:47.3498454Z 
+2026-12-03T17:23:47.3498737Z If you want to create a new branch to retain commits you create, you may
+2026-12-03T17:23:47.3499469Z do so (now or later) by using -c with the switch command. Example:
+2026-12-03T17:23:47.3499909Z 
+2026-12-03T17:23:47.3500128Z   git switch -c <new-branch-name>
+2026-12-03T17:23:47.3500396Z 
+2026-12-03T17:23:47.3500540Z Or undo this operation with:
+2026-12-03T17:23:47.3500864Z 
+2026-12-03T17:23:47.3500979Z   git switch -
+2026-12-03T17:23:47.3501168Z 
+2026-12-03T17:23:47.3501520Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-03T17:23:47.3502040Z 
+2026-12-03T17:23:47.3503945Z HEAD is now at 0144c8d RES-05: qualify the exact parent-hash candidate with existing Windows/Linux jobs
+2026-12-03T17:23:47.3624983Z ##[endgroup]
+2026-12-03T17:23:47.4060155Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-03T17:23:47.4363136Z 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:23:47.4398862Z ##[group]Removing auth
+2026-12-03T17:23:47.4399225Z Removing SSH command configuration
+2026-12-03T17:23:47.4407394Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:23:47.4714513Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:23:47.9788931Z Removing HTTP extra header
+2026-12-03T17:23:47.9798413Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:23:48.0100433Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:23:48.4996200Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:23:48.5012661Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:23:48.5312048Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T17:23:48.5313349Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T17:23:48.5314701Z includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:23:48.5315614Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:23:48.5350276Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-03T17:23:48.5624295Z D:\a\_temp\git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config
+2026-12-03T17:23:48.5663759Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-bb03b063\-5e82\-40f7\-86c8\-8c6853a12bc4\.config
+2026-12-03T17:23:48.5969803Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-03T17:23:48.6233806Z D:\a\_temp\git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config
+2026-12-03T17:23:48.6275359Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-bb03b063\-5e82\-40f7\-86c8\-8c6853a12bc4\.config
+2026-12-03T17:23:48.6582494Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-03T17:23:48.6843949Z /github/runner_temp/git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config
+2026-12-03T17:23:48.6880999Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-bb03b063\-5e82\-40f7\-86c8\-8c6853a12bc4\.config
+2026-12-03T17:23:48.7191080Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-03T17:23:48.7448050Z /github/runner_temp/git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config
+2026-12-03T17:23:48.7483002Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-bb03b063\-5e82\-40f7\-86c8\-8c6853a12bc4\.config
+2026-12-03T17:23:48.7778934Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:23:49.3770332Z Removing credentials config 'D:\a\_temp\git-credentials-bb03b063-5e82-40f7-86c8-8c6853a12bc4.config'
+2026-12-03T17:23:49.3784563Z ##[endgroup]
+2026-12-03T17:23:49.4274412Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-03T17:23:49.4274920Z with:
+2026-12-03T17:23:49.4275116Z   python-version: 3.11
+2026-12-03T17:23:49.4275325Z   architecture: x64
+2026-12-03T17:23:49.4275510Z   check-latest: false
+2026-12-03T17:23:49.4277960Z   token: ***
+2026-12-03T17:23:49.4278279Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-03T17:23:49.4278653Z   update-environment: true
+2026-12-03T17:23:49.4278867Z   allow-prereleases: false
+2026-12-03T17:23:49.4279088Z   freethreaded: false
+2026-12-03T17:23:49.4279277Z env:
+2026-12-03T17:23:49.4279500Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:23:49.4279806Z   PYTHONUTF8: 1
+2026-12-03T17:23:49.4279984Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:23:49.4280185Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:23:49.4280414Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T17:23:49.4280640Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:23:49.4280860Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:23:49.4281055Z   DO_NOT_TRACK: 1
+2026-12-03T17:23:49.4281238Z ##[endgroup]
+2026-12-03T17:23:49.5832707Z ##[group]Installed versions
+2026-12-03T17:23:49.6034932Z Successfully set up CPython (3.11.9)
+2026-12-03T17:23:49.6035673Z ##[endgroup]
+2026-12-03T17:23:49.6395239Z ##[group]Run New-Item -ItemType Directory -Force res05-windows-results | Out-Null
+2026-12-03T17:23:49.6396240Z [36;1mNew-Item -ItemType Directory -Force res05-windows-results | Out-Null[0m
+2026-12-03T17:23:49.6397064Z [36;1mgit rev-parse HEAD | Set-Content res05-windows-results/tested-commit.txt[0m
+2026-12-03T17:23:49.6397567Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:23:49.6397945Z [36;1m$source = (Join-Path $PWD 'src') + ';' + $PWD[0m
+2026-12-03T17:23:49.6398441Z [36;1m"PYTHONPATH=$source" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T17:23:49.6399126Z [36;1mpython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-03T17:23:49.6399703Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:23:49.6400302Z [36;1mpython -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-03T17:23:49.6400946Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:23:49.6401276Z [36;1mpython -m pip check[0m
+2026-12-03T17:23:49.6401569Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:23:49.6402086Z [36;1mpython -m pip list --format=json | Set-Content res05-windows-results/dependencies.json[0m
+2026-12-03T17:23:49.6402614Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:23:49.7021516Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:23:49.7021954Z env:
+2026-12-03T17:23:49.7022684Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:23:49.7023079Z   PYTHONUTF8: 1
+2026-12-03T17:23:49.7023306Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:23:49.7023563Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:23:49.7023849Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T17:23:49.7024120Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:23:49.7024340Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:23:49.7024590Z   DO_NOT_TRACK: 1
+2026-12-03T17:23:49.7024907Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:23:49.7025473Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:23:49.7026022Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:23:49.7026514Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:23:49.7027010Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:23:49.7027444Z ##[endgroup]
+2026-12-03T17:23:55.0926183Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-03T17:23:55.2641852Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-03T17:23:55.4113382Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-03T17:23:55.4246272Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-03T17:23:55.5162725Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-03T17:23:55.5262098Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-03T17:23:55.8559677Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-03T17:23:55.8720869Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-03T17:23:56.0790456Z      ---------------------------------------- 4.0/4.0 MB 20.2 MB/s  0:00:00
+2026-12-03T17:23:56.3141300Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-03T17:23:56.3295888Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-03T17:23:56.5400665Z      ---------------------------------------- 12.6/12.6 MB 60.8 MB/s  0:00:00
+2026-12-03T17:23:56.7677544Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-03T17:23:56.7794036Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-03T17:23:56.8692920Z      ---------------------------------------- 7.3/7.3 MB 74.6 MB/s  0:00:00
+2026-12-03T17:23:56.9198947Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-03T17:23:56.9284640Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-03T17:23:56.9890171Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-03T17:23:57.0000513Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-03T17:23:57.1456248Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-03T17:23:57.1578926Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-03T17:23:57.2208027Z      ---------------------------------------- 3.9/3.9 MB 58.4 MB/s  0:00:00
+2026-12-03T17:23:57.2601708Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-03T17:23:57.2692209Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-03T17:23:57.3280121Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-03T17:23:57.3379963Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-03T17:23:57.4143741Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-03T17:23:57.4313180Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-03T17:23:57.5878423Z      ---------------------------------------- 16.5/16.5 MB 104.3 MB/s  0:00:00
+2026-12-03T17:23:57.6349275Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-03T17:23:57.6447450Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-03T17:23:57.7064944Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-03T17:23:57.7192455Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-03T17:23:57.7944697Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-03T17:23:57.8043653Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-03T17:23:58.0554939Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-03T17:23:58.0674547Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-03T17:23:58.1117880Z      ---------------------------------------- 3.8/3.8 MB 114.9 MB/s  0:00:00
+2026-12-03T17:23:58.2615939Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-03T17:23:58.2745587Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-03T17:23:58.3294548Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-03T17:23:58.3378148Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-03T17:23:58.6060832Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-03T17:24:12.4892735Z 
+2026-12-03T17:24:12.4910846Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-03T17:24:14.5091261Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-03T17:24:14.6863169Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-03T17:24:14.8459629Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-03T17:24:14.8572512Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-03T17:24:14.9062883Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-03T17:24:14.9157302Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-03T17:24:14.9778278Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-03T17:24:14.9871895Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-03T17:24:15.1123916Z      ---------------------------------------- 1.3/1.3 MB 9.1 MB/s  0:00:00
+2026-12-03T17:24:15.1470585Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-03T17:24:15.1603381Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-03T17:24:15.2857887Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-03T17:24:15.2969001Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-03T17:24:15.3675923Z      ---------------------------------------- 876.3/876.3 kB 9.7 MB/s  0:00:00
+2026-12-03T17:24:15.4108838Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-03T17:24:15.4211159Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-03T17:24:15.4789986Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-03T17:24:15.4898785Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-03T17:24:15.5772123Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-03T17:24:15.5778425Z   Attempting uninstall: setuptools
+2026-12-03T17:24:15.5799753Z     Found existing installation: setuptools 65.5.0
+2026-12-03T17:24:15.9795285Z     Uninstalling setuptools-65.5.0:
+2026-12-03T17:24:16.2701948Z       Successfully uninstalled setuptools-65.5.0
+2026-12-03T17:24:20.4162404Z 
+2026-12-03T17:24:20.4181530Z Successfully installed Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-03T17:24:20.7710950Z No broken requirements found.
+2026-12-03T17:24:21.1037657Z ##[group]Run python -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"
+2026-12-03T17:24:21.1039528Z [36;1mpython -c "from pathlib import Path; import carr_library; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); import importlib.metadata as m; assert not list(m.distributions(name='universal-research-library'))"[0m
+2026-12-03T17:24:21.1040578Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:24:21.1040997Z [36;1m$audioRoot = Join-Path $env:RUNNER_TEMP 'res05-pinned-audio'[0m
+2026-12-03T17:24:21.1041438Z [36;1mNew-Item -ItemType Directory -Force $audioRoot | Out-Null[0m
+2026-12-03T17:24:21.1042564Z [36;1m$pin = python -c "import json; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json[0m
+2026-12-03T17:24:21.1043612Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:24:21.1043975Z [36;1m$archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'[0m
+2026-12-03T17:24:21.1044372Z [36;1mInvoke-WebRequest -Uri $pin.url -OutFile $archive[0m
+2026-12-03T17:24:21.1045533Z [36;1mif ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }[0m
+2026-12-03T17:24:21.1046438Z [36;1m$audioBin = Join-Path $audioRoot 'audio-runtime'[0m
+2026-12-03T17:24:21.1046986Z [36;1mpython packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native[0m
+2026-12-03T17:24:21.1047529Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:24:21.1048142Z [36;1mCopy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res05-windows-results/ffmpeg-runtime.json[0m
+2026-12-03T17:24:21.1048753Z [36;1m$binary = Join-Path $audioBin 'ffmpeg.exe'[0m
+2026-12-03T17:24:21.1049182Z [36;1m"CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-03T17:24:21.1049718Z [36;1m$audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append[0m
+2026-12-03T17:24:21.1050217Z [36;1m& $binary -version | Set-Content res05-windows-results/ffmpeg-version.txt[0m
+2026-12-03T17:24:21.1050840Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:24:21.1051656Z [36;1mpython -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content res05-windows-results/native-environment.json[0m
+2026-12-03T17:24:21.1052467Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:24:21.1097418Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:24:21.1097770Z env:
+2026-12-03T17:24:21.1098007Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:21.1098320Z   PYTHONUTF8: 1
+2026-12-03T17:24:21.1098512Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:24:21.1098735Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:24:21.1098964Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T17:24:21.1099192Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:24:21.1099386Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:24:21.1099584Z   DO_NOT_TRACK: 1
+2026-12-03T17:24:21.1099865Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:24:21.1100298Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:24:21.1100811Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:24:21.1101221Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:24:21.1101616Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:24:21.1103873Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T17:24:21.1104483Z ##[endgroup]
+2026-12-03T17:24:31.8378384Z {"archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48", "archive_url": "https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-full_build.zip", "build_license": "GPL v3 (upstream static build)", "build_provider": "https://www.gyan.dev/ffmpeg/builds/", "distribution": "private personal-use package", "files": {"FFmpeg-LICENSE.txt": {"bytes": 35147, "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"}, "FFmpeg-README.txt": {"bytes": 48006, "sha256": "25b75c3ab76c07ddabc1d2312543b1d1795b1f745b349db4c18e58a77e448ec8"}, "doc/bootstrap.min.css": {"bytes": 109483, "sha256": "3cedecf2b8064b4a56ba47bda04544e1b21d71c83a12e7b5709e7c7976ead70e"}, "doc/community.html": {"bytes": 13505, "sha256": "ed1a149ca1f5129e31b71f7bf6547a690bbefed1f94b24d3b6cf15b9b5e7cac6"}, "doc/default.css": {"bytes": 2494, "sha256": "504c4a0980e6ec809da02ce16b73151622a2fdfb4409098c7ce96c1cac9b3735"}, "doc/developer.html": {"bytes": 65770, "sha256": "66a1bb540a7ed37077c8b58a6a0c2c8f23fe7fc27de5e051cf34d0bd115c5015"}, "doc/drawvg-reference.html": {"bytes": 147341, "sha256": "e63e3aa79935d162c5e29e8feac866ae899ae0073f45595b3a029b42a897db90"}, "doc/faq.html": {"bytes": 63714, "sha256": "30c660c6163137c633ee1d949cc33c625699c50cd83eaa95bfe98a7e92f8af15"}, "doc/fate.html": {"bytes": 18768, "sha256": "603ae75dc972d486d4901c222ec881d6bb903058311dfcc9cda9f6471c50e3aa"}, "doc/ffmpeg-all.html": {"bytes": 3224525, "sha256": "431caccf07e6423a9a4e5b9b8fa45e61f93f8ca325a417485056e6f81873fc84"}, "doc/ffmpeg-bitstream-filters.html": {"bytes": 76435, "sha256": "8fe083ccf77a34fe08a6b90959e32a0d44d67b5a61aae4071bfe31097c1b6fe2"}, "doc/ffmpeg-codecs.html": {"bytes": 403895, "sha256": "098d10db727b96cf3443b3aa5db766518c15bfcbf0190cbd38ff929ba85b3471"}, "doc/ffmpeg-devices.html": {"bytes": 114015, "sha256": "f76ff7375ce43aa8c6ed078b1f69b8245257e4f9ece6b336fadd0cc8e72f947f"}, "doc/ffmpeg-filters.html": {"bytes": 1730368, "sha256": "4ba35c618de8aa40d8b793c3e53bd966cb7a7b9ba1902ede2110c5eede885613"}, "doc/ffmpeg-formats.html": {"bytes": 348374, "sha256": "712edb8efb5d870b3f39d353c9aa210a558d7534448953bab0cfe61a891ac997"}, "doc/ffmpeg-protocols.html": {"bytes": 135480, "sha256": "62feafab48d3094bb1541d07ceca415463b4225667b738d693d02571ba312f81"}, "doc/ffmpeg-resampler.html": {"bytes": 13818, "sha256": "ef33b5c00313e980fd8bef875e48ad49534f8d4da3acd62c2cb121cf2f767986"}, "doc/ffmpeg-scaler.html": {"bytes": 12981, "sha256": "77a322683a61362bf302e67fe62560f6c5a4ccb7ef944f5fb7e2e797685436ff"}, "doc/ffmpeg-utils.html": {"bytes": 55775, "sha256": "f0acb1ad146da71c65450b975f6e7e102eed03ee40eb9163e5d7b70df2e82146"}, "doc/ffmpeg.html": {"bytes": 222726, "sha256": "7173ca2dc2054a899dc5d5537747bd533c274a0478d07c398b7de07461fe804c"}, "doc/ffplay-all.html": {"bytes": 2459520, "sha256": "f19df677301e04ffd84d489af67af73b83777faecaf19cba9092d1540f99fd05"}, "doc/ffplay.html": {"bytes": 43483, "sha256": "89f943be9d67ac48cb0426fa2c2eba73cc4a1b338af554351989352077750377"}, "doc/ffprobe-all.html": {"bytes": 2475191, "sha256": "3ae7589850cc8a00c25f256c5daf163ed071b77e757740de144ff7d0fabf323a"}, "doc/ffprobe.html": {"bytes": 59074, "sha256": "42c13f1a1a3a968c83ca41c889d4fa1c2d0de2e0a6bd6cc4a0f03200237bf887"}, "doc/general.html": {"bytes": 133869, "sha256": "2ced7095e846aa054e98ae80abb313c5045341001f799c9c335d74c7b3d0def7"}, "doc/git-howto.html": {"bytes": 27737, "sha256": "e44ed6484fa73f819c59494c68be232728319250bd86c6e32a760ddca620e108"}, "doc/libavcodec.html": {"bytes": 3147, "sha256": "faf8dd1ae157374e92a685970fa28f21e0df8a2dfb8c3ea99e58d6d956bee879"}, "doc/libavdevice.html": {"bytes": 3026, "sha256": "cea441629a753d099d8b1032f0814a87cfa113d830f8fcdebd047738cb5481ac"}, "doc/libavfilter.html": {"bytes": 3092, "sha256": "d02ec4ed1dddb7cb09f9c4e9f2bf38810b3050f6db5f839f398bd6561cab4322"}, "doc/libavformat.html": {"bytes": 3122, "sha256": "49f9fdced269207bfd3a6bcb63738b3f1dcf2b3c7641eba509fd46f37c5cebcc"}, "doc/libavutil.html": {"bytes": 3621, "sha256": "ba59342959874520f152b8df5eedde47295929a43e29646392e03c6fcdc2d8e9"}, "doc/libswresample.html": {"bytes": 4005, "sha256": "f66d2d2e5f29ba56f47d2855d5cd8f276bf207241d024a5a06d0564b96d52bf5"}, "doc/libswscale.html": {"bytes": 3621, "sha256": "41859c7b95dd3d1089e2189c2dc81b1da920557e66ec181a1f8fe04dcc829118"}, "doc/mailing-list-faq.html": {"bytes": 31209, "sha256": "e6a26273f248a5ca7f4354fc8b19e4d0bceeefc3c7aa492db58072fdc9e6a944"}, "doc/nut.html": {"bytes": 11279, "sha256": "3c42c776be67cf21b69dd5a2fe3dd6b08cc196eb9bbb2a9886366b2efa139ce6"}, "doc/platform.html": {"bytes": 18861, "sha256": "fd77fdd1ada6252bebb335c6523116b97b4226ddd2ff147b923d0b07ec148a44"}, "doc/style.min.css": {"bytes": 6523, "sha256": "02496d7bdbd48d0f332dc94b62668906cbeabc3a8592253d5dfe2e5196522660"}, "ffmpeg.exe": {"bytes": 231078400, "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"}, "ffplay.exe": {"bytes": 232610304, "sha256": "35fa7c57b0c9e7fe64991f70dff52c5a273fce47d0fc329e7820362108590700"}, "ffprobe.exe": {"bytes": 230862848, "sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"}, "presets/libvpx-1080p.ffpreset": {"bytes": 227, "sha256": "cf0dca9d029e0aa29c242e5a7ecfb202a55ae41c1acdf5e2e59bf281a0136251"}, "presets/libvpx-1080p50_60.ffpreset": {"bytes": 227, "sha256": "4d32bed9032caf8bf4ef8e4bcac427f482c6191396ef6b11f075a264da3a8def"}, "presets/libvpx-360p.ffpreset": {"bytes": 219, "sha256": "c2ccd70a941c9b7003e364d7cc0296e8f3dea78cc3a87ccdcaae7c39a1a05b79"}, "presets/libvpx-720p.ffpreset": {"bytes": 227, "sha256": "5bcac409c81ec0e11091801d5d1322b5ec6a9bb8617d7dda022acfea0d498d52"}, "presets/libvpx-720p50_60.ffpreset": {"bytes": 227, "sha256": "b08a5ae448cb3cccd23faa6f42c8dbf61ead1a8381fce65636aa01a4a142cb8e"}}, "name": "FFmpeg Windows full", "native_validation": {"filter_count": 586, "helpers": {"ffplay": "ffplay version 9.1-full_build-www.gyan.dev Copyright (c) 2003-2026 the FFmpeg developers", "ffprobe": "ffprobe version 9.1-full_build-www.gyan.dev Copyright (c) 2007-2026 the FFmpeg developers"}, "license_report": "ffmpeg is free software; you can redistribute it and/or modify\r\nit under the terms of the GNU General Public License as published by\r\nthe Free Software Foundation; either version 3 of the License, or\r\n(at your option) any later version.\r\n\r\nffmpeg is distributed in the hope that it will be useful,\r\nbut WITHOUT ANY WARRANTY; without even the implied warranty of\r\nMERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the\r\nGNU General Public License for more details.\r\n\r\nYou should have received a copy of the GNU General Public License\r\nalong with ffmpeg.  If not, see <http://www.gnu.org/licenses/>.\r\n", "platform": "Windows", "required_filters": ["aresample", "atrim", "asetpts", "volume", "highpass", "lowpass", "equalizer", "acompressor", "agate", "afftdn", "aecho", "pan", "aformat", "afade", "anullsrc", "concat", "apad", "amix", "asplit", "anull", "sidechaincompress", "alimiter", "sine", "adelay", "loudnorm", "asetnsamples", "flite"], "status": "PASS", "version": "ffmpeg version 9.1-full_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers"}, "network_at_runtime": "Application supplies file-only input protocol allowlist.", "platform": "Windows x86-64", "schema": 1, "source_commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5", "source_url": "https://github.com/FFmpeg/FFmpeg/tree/74e4393595cf2b5857f0da925c4e0dd74ea306e5", "version": "9.1"}
+2026-12-03T17:24:32.0831728Z ##[group]Run python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/donor.xml tests/audio/test_res05_wire_period.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_approximate_clock.py tests/audio/test_res05_bar_grid.py tests/audio/test_res05_extended_clock.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_generated_bed_geometry.py tests/audio/test_res05_generation_intent.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_midi_velocity.py tests/audio/test_res05_stage_owned.py 2>&1 | Tee-Object res05-windows-results/donor.txt
+2026-12-03T17:24:32.0836029Z [36;1mpython -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/donor.xml tests/audio/test_res05_wire_period.py tests/audio/test_res05_wire_matrix.py tests/audio/test_res05_approximate_clock.py tests/audio/test_res05_bar_grid.py tests/audio/test_res05_extended_clock.py tests/audio/test_res05_fluidsynth_clock.py tests/audio/test_res05_generated_bed_geometry.py tests/audio/test_res05_generation_intent.py tests/audio/test_res05_midi_geometry.py tests/audio/test_res05_midi_velocity.py tests/audio/test_res05_stage_owned.py 2>&1 | Tee-Object res05-windows-results/donor.txt[0m
+2026-12-03T17:24:32.0838280Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:24:32.0878867Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:24:32.0879219Z env:
+2026-12-03T17:24:32.0879471Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:24:32.0879783Z   PYTHONUTF8: 1
+2026-12-03T17:24:32.0879977Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:24:32.0880193Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:24:32.0880434Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T17:24:32.0880673Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:24:32.0880869Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:24:32.0881069Z   DO_NOT_TRACK: 1
+2026-12-03T17:24:32.0881365Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:24:32.0881817Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:24:32.0882259Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:24:32.0882655Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:24:32.0883050Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:24:32.0883655Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T17:24:32.0884286Z   CARR_FFMPEG: D:\a\_temp\res05-pinned-audio\audio-runtime\ffmpeg.exe
+2026-12-03T17:24:32.0884618Z ##[endgroup]
+2026-12-03T17:24:35.6014557Z ........................................................................ [  6%]
+2026-12-03T17:24:38.5967496Z ........................................................................ [ 13%]
+2026-12-03T17:24:41.0869085Z ........................................................................ [ 19%]
+2026-12-03T17:24:41.9767239Z ........................................................................ [ 26%]
+2026-12-03T17:24:44.1327440Z ........................................................................ [ 32%]
+2026-12-03T17:24:44.4677944Z ........................................................................ [ 39%]
+2026-12-03T17:24:44.9928241Z ........................................................................ [ 45%]
+2026-12-03T17:24:45.2948699Z ........................................................................ [ 52%]
+2026-12-03T17:24:45.7781249Z ........................................................................ [ 58%]
+2026-12-03T17:24:47.5005605Z ........................................................................ [ 65%]
+2026-12-03T17:25:08.1404015Z ........................................................................ [ 71%]
+2026-12-03T17:25:08.2261188Z ........................................................................ [ 78%]
+2026-12-03T17:25:12.7257006Z ........................................................................ [ 85%]
+2026-12-03T17:25:14.8214407Z ........................................................................ [ 91%]
+2026-12-03T17:25:15.9526023Z ........................................................................ [ 98%]
+2026-12-03T17:25:32.9641941Z ...................s.                                                    [100%]
+2026-12-03T17:25:32.9643063Z =========================== short test summary info ===========================
+2026-12-03T17:25:32.9646447Z SKIPPED [1] tests\audio\test_res05_stage_owned.py:98: POSIX FIFO test
+2026-12-03T17:25:32.9647890Z 1100 passed, 1 skipped in 60.17s (0:01:00)
+2026-12-03T17:25:33.1609000Z ##[group]Run python -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/recovery.xml tests/audio/test_music.py tests/audio/test_res05_sfx_seed_geometry.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_directions.py tests/audio/test_res05_cue_crash_recovery.py tests/audio/test_res05_chunk_flush_boundary.py tests/audio/test_res05_music_runtime_flush.py tests/audio/test_res05_assembly_identity.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_acestep_receipt.py tests/audio/test_res05_acestep_duration.py tests/audio/test_res05_acestep_real_conversion.py tests/audio/test_res05_cue_family_ownership.py tests/audio/test_res05_composed_pipeline.py tests/audio/test_res05_composed_render_final.py tests/audio/test_res05_stage_inventory.py tests/audio/test_res05_cue_receipt_boundary.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res05_physical_resume.py tests/audio/test_res05_musicgen_context.py tests/audio/test_res05_cli_config_isolation.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py tests/audio/test_res05_unclaimed_music_workspace.py tests/audio/test_music_adapters.py tests/audio/test_model_manifest.py tests/audio/test_master_loudness.py tests/audio/test_master_cache_loudness.py tests/audio/test_res05_encoded_production.py 2>&1 | Tee-Object res05-windows-results/recovery.txt
+2026-12-03T17:25:33.1618996Z [36;1mpython -B -m pytest -q -ra --import-mode=importlib --junitxml=res05-windows-results/recovery.xml tests/audio/test_music.py tests/audio/test_res05_sfx_seed_geometry.py tests/audio/test_music_checkpoint_safety.py tests/audio/test_music_directions.py tests/audio/test_res05_cue_crash_recovery.py tests/audio/test_res05_chunk_flush_boundary.py tests/audio/test_res05_music_runtime_flush.py tests/audio/test_res05_assembly_identity.py tests/audio/test_res05_musicgen_strict_receipt.py tests/audio/test_res05_acestep_receipt.py tests/audio/test_res05_acestep_duration.py tests/audio/test_res05_acestep_real_conversion.py tests/audio/test_res05_cue_family_ownership.py tests/audio/test_res05_composed_pipeline.py tests/audio/test_res05_composed_render_final.py tests/audio/test_res05_stage_inventory.py tests/audio/test_res05_cue_receipt_boundary.py tests/audio/test_res05_neural_checkpoint_revision.py tests/audio/test_res05_physical_resume.py tests/audio/test_res05_musicgen_context.py tests/audio/test_res05_cli_config_isolation.py tests/audio/test_res05_fluidsynth_cli_geometry.py tests/audio/test_res05_fluidsynth_cli_version.py tests/audio/test_res05_unclaimed_music_workspace.py tests/audio/test_music_adapters.py tests/audio/test_model_manifest.py tests/audio/test_master_loudness.py tests/audio/test_master_cache_loudness.py tests/audio/test_res05_encoded_production.py 2>&1 | Tee-Object res05-windows-results/recovery.txt[0m
+2026-12-03T17:25:33.1624764Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-03T17:25:33.1665393Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-03T17:25:33.1665738Z env:
+2026-12-03T17:25:33.1665984Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:25:33.1666299Z   PYTHONUTF8: 1
+2026-12-03T17:25:33.1666486Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:25:33.1666698Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:25:33.1666930Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T17:25:33.1667164Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:25:33.1667360Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:25:33.1667550Z   DO_NOT_TRACK: 1
+2026-12-03T17:25:33.1667804Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:25:33.1668244Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:25:33.1668679Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:25:33.1669074Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:25:33.1670995Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:25:33.1671683Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T17:25:33.1672333Z   CARR_FFMPEG: D:\a\_temp\res05-pinned-audio\audio-runtime\ffmpeg.exe
+2026-12-03T17:25:33.1672670Z ##[endgroup]
+2026-12-03T17:27:16.9543646Z .........................................................ss............. [ 10%]
+2026-12-03T17:29:43.3269216Z ........................................................................ [ 20%]
+2026-12-03T17:31:30.2987679Z ..........................................ssssssssssss.................. [ 30%]
+2026-12-03T17:31:31.8732856Z ........................................................................ [ 40%]
+2026-12-03T17:32:06.8027863Z ................................................ss....s....s............ [ 50%]
+2026-12-03T17:32:32.3607905Z ........................................................................ [ 60%]
+2026-12-03T17:32:34.2232534Z ........................................................................ [ 70%]
+2026-12-03T17:32:36.0747900Z ........................................................................ [ 81%]
+2026-12-03T17:32:48.0497345Z .......................................................ss............... [ 91%]
+2026-12-03T17:33:44.8090748Z ........s.....................................................           [100%]
+2026-12-03T17:33:44.8091912Z ============================== warnings summary ===============================
+2026-12-03T17:33:44.8094902Z tests/audio/test_model_manifest.py::test_complete_torch_sized_runtime_inventory_and_mutation
+2026-12-03T17:33:44.8097400Z   tests\audio\test_model_manifest.py:137: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+2026-12-03T17:33:44.8099308Z     def test_complete_torch_sized_runtime_inventory_and_mutation(tmp_path, record_property):
+2026-12-03T17:33:44.8100419Z 
+2026-12-03T17:33:44.8103112Z -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+2026-12-03T17:33:44.8107098Z =========================== short test summary info ===========================
+2026-12-03T17:33:44.8108373Z SKIPPED [2] tests\audio\test_music_checkpoint_safety.py:27: POSIX os.replace injection
+2026-12-03T17:33:44.8110643Z SKIPPED [6] tests\audio\test_res05_music_runtime_flush.py:21: Standalone runtime-copy probe is POSIX only
+2026-12-03T17:33:44.8113552Z SKIPPED [6] tests\audio\test_res05_music_runtime_flush.py:91: Requires standalone POSIX FFmpeg runtime copy
+2026-12-03T17:33:44.8115024Z SKIPPED [2] tests\audio\test_res05_stage_inventory.py:15: POSIX special-file fixture
+2026-12-03T17:33:44.8116662Z SKIPPED [1] tests\audio\test_res05_stage_inventory.py:68: POSIX link fixture
+2026-12-03T17:33:44.8117438Z SKIPPED [1] tests\audio\test_res05_stage_inventory.py:91: POSIX link fixture
+2026-12-03T17:33:44.8119794Z SKIPPED [1] tests\audio\test_music_adapters.py:60: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.
+2026-12-03T17:33:44.8121712Z SKIPPED [1] tests\audio\test_music_adapters.py:89: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.
+2026-12-03T17:33:44.8123660Z SKIPPED [1] tests\audio\test_music_adapters.py:239: Explicit directory descriptor fixture requires Linux procfs.
+2026-12-03T17:33:44.8124293Z 689 passed, 21 skipped, 1 warning in 491.02s (0:08:11)
+2026-12-03T17:33:44.9887086Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-03T17:33:44.9887873Z with:
+2026-12-03T17:33:44.9888381Z   name: res05-windows-source-0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:33:44.9889052Z   path: carr-library/res05-windows-results/
+2026-12-03T17:33:44.9889539Z   if-no-files-found: warn
+2026-12-03T17:33:44.9889932Z   retention-days: 7
+2026-12-03T17:33:44.9890288Z   compression-level: 6
+2026-12-03T17:33:44.9890694Z   overwrite: false
+2026-12-03T17:33:44.9891054Z   include-hidden-files: false
+2026-12-03T17:33:44.9891452Z   archive: true
+2026-12-03T17:33:44.9891774Z env:
+2026-12-03T17:33:44.9892180Z   RES05_TESTED_SHA: 0144c8d4076aefb1131d2e90cd44f82a34a7bbba
+2026-12-03T17:33:44.9892741Z   PYTHONUTF8: 1
+2026-12-03T17:33:44.9893091Z   PYTHONUNBUFFERED: 1
+2026-12-03T17:33:44.9893481Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-03T17:33:44.9893931Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-03T17:33:44.9894490Z   HF_HUB_OFFLINE: 1
+2026-12-03T17:33:44.9894879Z   TRANSFORMERS_OFFLINE: 1
+2026-12-03T17:33:44.9895264Z   DO_NOT_TRACK: 1
+2026-12-03T17:33:44.9895753Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:33:44.9896544Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-03T17:33:44.9897326Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:33:44.9898100Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:33:44.9898831Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-03T17:33:44.9899907Z   PYTHONPATH: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library\src;D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-03T17:33:44.9901070Z   CARR_FFMPEG: D:\a\_temp\res05-pinned-audio\audio-runtime\ffmpeg.exe
+2026-12-03T17:33:44.9901681Z ##[endgroup]
+2026-12-03T17:33:45.1632056Z With the provided path, there will be 9 files uploaded
+2026-12-03T17:33:45.1637496Z Artifact name is valid!
+2026-12-03T17:33:45.1639249Z Root directory input is valid!
+2026-12-03T17:33:45.4130540Z Uploading artifact: res05-windows-source-0144c8d4076aefb1131d2e90cd44f82a34a7bbba.zip
+2026-12-03T17:33:45.4173576Z Beginning upload of artifact content to blob storage
+2026-12-03T17:33:45.5494561Z Uploaded bytes 23855
+2026-12-03T17:33:45.5685685Z Finished uploading artifact content to blob storage!
+2026-12-03T17:33:45.5687677Z SHA256 digest of uploaded artifact is 2d40ef3a89bdc35847bfce72b03cdc6a9d439592cca9adb71441f32d038c61f6
+2026-12-03T17:33:45.5688844Z Finalizing artifact upload
+2026-12-03T17:33:45.9951639Z Artifact res05-windows-source-0144c8d4076aefb1131d2e90cd44f82a34a7bbba successfully finalized. Artifact ID 15754554395
+2026-12-03T17:33:45.9952905Z Artifact res05-windows-source-0144c8d4076aefb1131d2e90cd44f82a34a7bbba has been successfully uploaded! Final size is 23855 bytes. Artifact ID is 15754554395
+2026-12-03T17:33:45.9958340Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47161814253/artifacts/15754554395
+2026-12-03T17:33:46.0271879Z Post job cleanup.
+2026-12-03T17:33:46.1906388Z Post job cleanup.
+2026-12-03T17:33:46.4117169Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-03T17:33:46.4389848Z git version 2.56.1.windows.1
+2026-12-03T17:33:46.4451922Z Temporarily overriding HOME='D:\a\_temp\e6e1212f-c8f7-4f50-b9ba-832eebe1a43b' before making global git config changes
+2026-12-03T17:33:46.4453296Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-03T17:33:46.4463907Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-03T17:33:46.4752386Z Removing SSH command configuration
+2026-12-03T17:33:46.4763690Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-03T17:33:46.5069242Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-03T17:33:46.9674630Z Removing HTTP extra header
+2026-12-03T17:33:46.9684732Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-03T17:33:46.9979135Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-03T17:33:47.5162703Z Removing includeIf entries pointing to credentials config files
+2026-12-03T17:33:47.5174190Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-03T17:33:47.5466150Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-03T17:33:48.0230013Z Cleaning up orphan processes

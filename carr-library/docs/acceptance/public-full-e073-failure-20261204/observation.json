@@ -1,0 +1,262 @@
+{
+  "schema": "resonance.public-full-e073-terminal-observation/1",
+  "status": "FAILURE_RETAINED",
+  "source": {
+    "commit": "e0730143282e89d6dce82d64f50ffabdaf547ef1",
+    "tree": "7f85d0714ed4dbef3b09a6d4bb51c6194484ff03",
+    "workflow_blob": "88854f3a8d3d7580416c57b9a09dd2c32156723e",
+    "helper_blob": "7699072b1c076a298cf145937d6d056e1950969f"
+  },
+  "run": {
+    "id": 47340339987,
+    "attempt": 1,
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "jobs": [
+    {
+      "id": 145066231840,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-04T13:05:23Z",
+      "completed_at": "2026-12-04T13:11:55Z",
+      "failed_steps": []
+    },
+    {
+      "id": 145066232105,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-04T13:05:23Z",
+      "completed_at": "2026-12-04T13:07:43Z",
+      "failed_steps": []
+    },
+    {
+      "id": 145066232332,
+      "name": "Windows x64 / CPython 3.11 / integrated desktop",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-12-04T13:05:23Z",
+      "completed_at": "2026-12-04T14:37:30Z",
+      "failed_steps": [
+        {
+          "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 47,
+          "started_at": "2026-12-04T14:17:25Z",
+          "completed_at": "2026-12-04T14:37:21Z"
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "name": "Require assistant modules with exact native and local-network scopes",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 43,
+      "started_at": "2026-12-04T13:38:22Z",
+      "completed_at": "2026-12-04T13:49:31Z"
+    },
+    {
+      "name": "Run required integrated source workflows",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 44,
+      "started_at": "2026-12-04T13:49:31Z",
+      "completed_at": "2026-12-04T14:15:50Z"
+    },
+    {
+      "name": "Prepare the pinned local model through the existing upstream verifier",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 45,
+      "started_at": "2026-12-04T14:15:50Z",
+      "completed_at": "2026-12-04T14:15:55Z"
+    },
+    {
+      "name": "Build and execute the native launcher privately",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 46,
+      "started_at": "2026-12-04T14:15:55Z",
+      "completed_at": "2026-12-04T14:17:25Z"
+    },
+    {
+      "name": "Build, install and exercise the complete bundle with runtime egress blocked",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 47,
+      "started_at": "2026-12-04T14:17:25Z",
+      "completed_at": "2026-12-04T14:37:21Z"
+    },
+    {
+      "name": "Build pinned standard setup and execute actual install, repair and uninstall",
+      "status": "completed",
+      "conclusion": "skipped",
+      "number": 48,
+      "started_at": "2026-12-04T14:37:21Z",
+      "completed_at": "2026-12-04T14:37:21Z"
+    },
+    {
+      "name": "Preserve exact-commit runtime and test evidence",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 49,
+      "started_at": "2026-12-04T14:37:21Z",
+      "completed_at": "2026-12-04T14:37:23Z"
+    }
+  ],
+  "failure": {
+    "actual_step": 47,
+    "actual_error": "RuntimeError: Repeated or unknown test phase.",
+    "controller_site": "scripts/installed_bulk_qualification.py:373 pytest_runtest_logreport",
+    "first_visible_failed_selector": "tests/ui/probe_catalog_insights_actions.py",
+    "worker_a_collected": 6512,
+    "worker_a_original_pytest_summary": {
+      "passed": 751,
+      "failed": 1,
+      "seconds": 472.69
+    },
+    "worker_a_summary_scope": "PARTIAL; observer INTERNALERROR; not an accepted worker result",
+    "worker_b_collected": 98,
+    "worker_b_result": "STOPPED_WITHOUT_COMPLETE_SUMMARY_OR_ACCEPTANCE",
+    "combined_collected_observed": 6610,
+    "combined_completed_accepted": 0,
+    "combined_acceptance": "NOT_REACHED",
+    "outer_timeout": false,
+    "step47_elapsed_seconds": 1196,
+    "underlying_first_F": "NOT_RESOLVED_FROM_AVAILABLE_LOG; retained report/artifact not independently extracted",
+    "source_diagnosis": "Separate source review identifies pytest9 SubtestReport using the same nodeid/call phase; this observation does not assert a unique runtime cause or erase the initial F."
+  },
+  "completed_scopes": {
+    "pre_bundle_strict": {
+      "rows": 444,
+      "junit_passed": 12125,
+      "failed": 0,
+      "skipped": 0
+    },
+    "assistant": {
+      "modules": 129,
+      "passed": 5711,
+      "failed": 0,
+      "skipped": 0,
+      "reviewed_platform_deselections": 55
+    },
+    "installed_unmasked_fixtures": {
+      "passed": 5
+    },
+    "installed_loopback_and_setup": {
+      "modules": 3,
+      "passed": 133,
+      "failed": 0,
+      "skipped": 0,
+      "installed_identity_declared_python_files": 474
+    },
+    "installed_sync": {
+      "passed": 383,
+      "reviewed_platform_deselections": 15,
+      "failed_or_skipped": 0
+    },
+    "seal_stages": [
+      {
+        "stage": "initial post-native runtime/SBOM",
+        "status": "PASS",
+        "timestamp": "2026-12-04T14:22:50.5500987Z"
+      },
+      {
+        "stage": "after test dependencies",
+        "status": "PASS",
+        "timestamp": "2026-12-04T14:22:56.8738952Z"
+      },
+      {
+        "stage": "after five unmasked fixtures",
+        "status": "PASS",
+        "timestamp": "2026-12-04T14:23:04.6279770Z"
+      },
+      {
+        "stage": "after installed loopback/setup",
+        "status": "PASS",
+        "timestamp": "2026-12-04T14:25:38.3373755Z"
+      },
+      {
+        "stage": "before installed bulk",
+        "status": "PASS",
+        "timestamp": "2026-12-04T14:29:22.5939035Z"
+      },
+      {
+        "stage": "after installed bulk",
+        "status": "NOT_RUN"
+      }
+    ],
+    "final_worker_identity_and_DLL": "NOT_ACCEPTED",
+    "final_required_names_and_271_gate": "NOT_RUN",
+    "standard_installer_step48": "SKIPPED",
+    "keyboard": {
+      "strict_suites": 10,
+      "passed": 302,
+      "native_reports": 14
+    },
+    "linux": {
+      "strict_suites": 233,
+      "passed": 6341,
+      "assistant_suites": 5,
+      "assistant_passed": 751,
+      "failed": 0,
+      "skipped": 0,
+      "actual_deselected": 0
+    }
+  },
+  "integrated_artifact": {
+    "id": 15853475331,
+    "name": "carr-windows-e0730143282e89d6dce82d64f50ffabdaf547ef1-1",
+    "size_in_bytes": 1194075,
+    "url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15853475331",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/15853475331/zip",
+    "expired": false,
+    "created_at": "2026-12-04T14:37:23Z",
+    "expires_at": "2026-12-11T14:37:21Z",
+    "updated_at": "2026-12-04T14:37:23Z",
+    "digest": "sha256:06be64ff061670c6ca92ed3e4ba2bbdddc5a8e758c8f91f1d6f5140924b08a18",
+    "workflow_run": {
+      "id": 47340339987,
+      "repository_id": 1341777614,
+      "head_repository_id": 1341777614,
+      "head_branch": "resonance/full-qualification-20261203",
+      "head_sha": "e0730143282e89d6dce82d64f50ffabdaf547ef1"
+    },
+    "connector_download": "RETURNED_ARCHIVE_FILE_REFERENCE",
+    "independent_bytes_sha256_crc_member_read": "NOT_RUN_EXECUTOR_CONNECTION_UNAVAILABLE",
+    "reported_digest_is_not_independent_readback": true,
+    "no_member_content_or_cleanup_record_invented": true
+  },
+  "original_logs": [
+    {
+      "name": "integrated",
+      "job_id": 145066232332,
+      "sha": "e6571f34d0d70ca30907a60d1d7df559a8d4edd1",
+      "bytes": 5510438,
+      "sha256": "24f11d30c76a67dc5926b838de71e9153ff39b2a47fd7d608ac512db7c22c4d2",
+      "readback": "EXACT"
+    },
+    {
+      "job_id": 145066231840,
+      "name": "linux",
+      "sha": "6a343f2703f44273313ab93817fd6556d4d7858d",
+      "bytes": 1861678,
+      "sha256": "a8e2642d67c95e87cc503e834d47f9984fce92580d3285991897a7ba7318dc95",
+      "readback": "EXACT"
+    },
+    {
+      "job_id": 145066232105,
+      "name": "keyboard",
+      "sha": "8f0833ee60e64a435c7f72473652172f1334c52b",
+      "bytes": 199661,
+      "sha256": "3090db5431082faaa1cb02ee65f37ac1501b43bdcabc8a381aababcdc4d19467",
+      "readback": "EXACT"
+    }
+  ],
+  "no_new_runs_or_ref_mutations": true
+}

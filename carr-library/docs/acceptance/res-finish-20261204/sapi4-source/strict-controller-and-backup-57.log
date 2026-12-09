@@ -1,0 +1,102 @@
+RUN: required suite: tests/packaging/test_installed_bulk_qualification.py
+RUN: required suite: tests/packaging/test_incremental_backup_native_probe.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ba4833a32477/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ba4833a32477/sapi4-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 30 items
+
+tests/packaging/test_incremental_backup_native_probe.py::test_exact_git_checkout_and_imported_bytes_are_attested PASSED [  3%]
+tests/packaging/test_incremental_backup_native_probe.py::test_source_mode_rejects_wrong_or_incomplete_commit[wrong-head] PASSED [  6%]
+tests/packaging/test_incremental_backup_native_probe.py::test_source_mode_rejects_wrong_or_incomplete_commit[missing] PASSED [ 10%]
+tests/packaging/test_incremental_backup_native_probe.py::test_source_mode_rejects_wrong_or_incomplete_commit[short] PASSED [ 13%]
+tests/packaging/test_incremental_backup_native_probe.py::test_source_mode_rejects_wrong_or_incomplete_commit[nonhex] PASSED [ 16%]
+tests/packaging/test_incremental_backup_native_probe.py::test_changed_tracked_source_is_rejected_before_import PASSED [ 20%]
+tests/packaging/test_incremental_backup_native_probe.py::test_probe_must_itself_belong_to_the_bound_checkout PASSED [ 23%]
+tests/packaging/test_incremental_backup_native_probe.py::test_imported_bytes_cannot_change_after_initial_snapshot PASSED [ 26%]
+tests/packaging/test_incremental_backup_native_probe.py::test_untracked_imported_source_is_not_an_exact_commit PASSED [ 30%]
+tests/packaging/test_incremental_backup_native_probe.py::test_outside_application_import_cannot_pass_source_admission PASSED [ 33%]
+tests/packaging/test_incremental_backup_native_probe.py::test_default_installed_gate_still_rejects_source_import PASSED [ 36%]
+tests/packaging/test_incremental_backup_native_probe.py::test_source_namespace_paths_are_bound_without_invented_file_hashes PASSED [ 40%]
+tests/packaging/test_incremental_backup_native_probe.py::test_source_namespace_cannot_include_a_foreign_search_path PASSED [ 43%]
+tests/packaging/test_incremental_backup_native_probe.py::test_source_mode_and_pin_must_be_explicit_together[source-without-pin] PASSED [ 46%]
+tests/packaging/test_incremental_backup_native_probe.py::test_source_mode_and_pin_must_be_explicit_together[pin-without-source-mode] PASSED [ 50%]
+tests/packaging/test_incremental_backup_native_probe.py::test_native_button_uses_observed_modal_despite_foreign_standard_id[ok] PASSED [ 53%]
+tests/packaging/test_incremental_backup_native_probe.py::test_native_button_uses_observed_modal_despite_foreign_standard_id[cancel] PASSED [ 56%]
+tests/packaging/test_incremental_backup_native_probe.py::test_foreign_button_cannot_receive_observed_modals_command PASSED [ 60%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_dialog_is_rejected_before_button_lookup[destroyed] PASSED [ 63%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_dialog_is_rejected_before_button_lookup[deleting] PASSED [ 66%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_dialog_is_rejected_before_button_lookup[hidden] PASSED [ 70%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_dialog_is_rejected_before_button_lookup[nonmodal] PASSED [ 73%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_native_button_never_dispatches[missing] PASSED [ 76%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_native_button_never_dispatches[not_button] PASSED [ 80%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_native_button_never_dispatches[destroyed] PASSED [ 83%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_native_button_never_dispatches[deleting] PASSED [ 86%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_native_button_never_dispatches[hidden] PASSED [ 90%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_native_button_never_dispatches[disabled] PASSED [ 93%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unavailable_native_button_never_dispatches[wrong_id] PASSED [ 96%]
+tests/packaging/test_incremental_backup_native_probe.py::test_unhandled_observed_native_command_does_not_pass PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-t8477vrd/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s setup    tests/packaging/test_incremental_backup_native_probe.py::test_source_mode_rejects_wrong_or_incomplete_commit[missing]
+0.01s setup    tests/packaging/test_incremental_backup_native_probe.py::test_imported_bytes_cannot_change_after_initial_snapshot
+0.01s setup    tests/packaging/test_incremental_backup_native_probe.py::test_exact_git_checkout_and_imported_bytes_are_attested
+0.01s setup    tests/packaging/test_incremental_backup_native_probe.py::test_source_mode_rejects_wrong_or_incomplete_commit[short]
+0.01s setup    tests/packaging/test_incremental_backup_native_probe.py::test_source_namespace_cannot_include_a_foreign_search_path
+============================== 30 passed in 0.33s ==============================
+PASS: tests/packaging/test_incremental_backup_native_probe.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.79
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ba4833a32477/testenv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/ba4833a32477/sapi4-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused PASSED [  3%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_duplicate_ordinary_call_report_is_still_refused PASSED [  7%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_equal_junit_count_with_wrong_case_or_failure_is_refused PASSED [ 11%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_refuses_forged_totals_or_a_foreign_parent_allowance PASSED [ 14%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_junit_subreports_are_bound_to_each_duplicate_parent_occurrence PASSED [ 18%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate PASSED [ 22%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_reordered_extra_or_filter_argument_is_refused_before_launch PASSED [ 25%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_missing_teardown_is_not_complete_despite_equal_counts PASSED [ 29%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_partition_keeps_every_occurrence_and_both_real_duplicates PASSED [ 33%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_prefix_only_or_swapped_completed_occurrence_is_refused PASSED [ 37%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour PASSED [ 40%]
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records 
+tests/packaging/test_installed_bulk_qualification.py::SelectionAndResults::test_subreport_ledger_rejects_adverse_or_foreign_parent_records PASSED [ 44%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_accepts_unittest_subtests_without_extra_parent_cases PASSED [ 48%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count PASSED [ 51%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused PASSED [ 55%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_keeps_original_duplicate_argument_collection_semantics PASSED [ 59%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent PASSED [ 62%]
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons 
+tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons PASSED [ 66%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_close_and_evidence_failures_do_not_replace_original_failure PASSED [ 70%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_completed_leader_cannot_leave_a_descendant_alive PASSED [ 74%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_deferred_cleanup_retains_both_streams_until_actual_family_settlement PASSED [ 77%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_marker_cancels_both_before_the_leader_exits PASSED [ 81%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_failure_stops_parallel_waiting_family_and_preserves_original_trace PASSED [ 85%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_output_overrun_stops_both_without_accepting_truncation PASSED [ 88%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_second_stream_open_failure_closes_first_and_stops_existing_family PASSED [ 92%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close PASSED [ 96%]
+tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_two_real_children_complete_without_default_600_second_wrapper PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-z8dx82o6/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.83s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_subtest_failures_skips_and_xfail_keep_original_reasons
+0.53s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused
+0.43s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count
+0.21s call     tests/packaging/test_installed_bulk_qualification.py::RealOwnedWorkers::test_shared_deadline_stops_both_real_families_before_logs_close
+0.20s call     tests/packaging/test_installed_bulk_qualification.py::ActualPytestObserver::test_real_pytest_subtests_in_setup_call_and_teardown_keep_one_parent
+==================== 27 passed, 40 subtests passed in 3.16s ====================
+PASS: tests/packaging/test_installed_bulk_qualification.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.34
+Required suites complete: 2; passed=2; failed=0

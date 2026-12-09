@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "status": "ACCEPT",
+  "reviewer": "/root/publication_gate",
+  "receiving_parent": "4f08d75d1305667588c5649c6a5018d252933b3a",
+  "receiving_parent_tree": "ef1db000ef8073780f1dffd4079f8b3421224ab3",
+  "source_tree_reported_by_root": "2e14aa828c76c71a3a0a2fcf5fb462c7284df8a3",
+  "reviewed_files": {
+    "carr-library/scripts/installed_bulk_qualification.py": {
+      "preimage": "e1e0093d375d39e26ef2bff47f443ee675582aa8",
+      "postimage": "cf5bf5ff83b2a86f9141e77ccfe87a455d5711b3",
+      "change": "Only EXPECTED_PYTHON_FILES 478 to 479; exact inverse restores fetched receiving-parent blob."
+    },
+    ".github/workflows/resonance-installed-bulk-controller-windows.yml": {
+      "preimage": "6c9bb9b62321b41effa37be012c2ce87144a49bd",
+      "postimage": "ac49adca7e84be5a662143324f7cc894df096c51",
+      "change": "Only controller and ci_check pins; exact inverse restores fetched receiving-parent blob. Current controller test 7bfefcfc retained."
+    }
+  },
+  "selector_inventory": {
+    "occurrences": 240,
+    "unique_selectors": 238,
+    "unique_modules": 235,
+    "worker_A_occurrences": 234,
+    "worker_B_occurrences": 6,
+    "original_238_sha256": "adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4",
+    "book_239_sha256": "6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8",
+    "expanded_240_sha256": "0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df"
+  },
+  "declared_gate": {
+    "runtime_python_files": 479,
+    "worker_A_cases": 6532,
+    "worker_B_cases": 117,
+    "total_cases": 6649
+  },
+  "findings": [],
+  "execution_performed": false,
+  "scope": "Read-only final receiving controller and pinned-workflow review. Source and installed catalog execution remains scoped to frozen ddf on 77; OpenVoice execution remains scoped to f168 on 77. Owner workflow reviewed separately by release_state. This receipt does not claim a new full6649 or Windows run."
+}

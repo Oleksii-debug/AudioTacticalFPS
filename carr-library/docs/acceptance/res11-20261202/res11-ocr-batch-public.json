@@ -1,0 +1,150 @@
+{
+  "schema": "res11-batch-ocr-public-diagnostic/1",
+  "derived_from": {
+    "file": "res11-ocr-batch-diagnostic.json",
+    "bytes": 6946,
+    "sha256": "b003d3c055e049836e813997fccdd01058421df2b9eefc4368b0c23b50554e93",
+    "attachment_status": "NOT_ATTACHED_TO_THIS_PUBLIC_SUMMARY"
+  },
+  "source_commit": "f19b972746878af79184a3242572f88f0bf88fe3",
+  "source_tree": "b69470f3035dce4581bb48e6c67a7beea9b6890c",
+  "test": {
+    "path": "carr-library/tests/e2e/test_import_batches_ocr.py",
+    "name": "test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion",
+    "git_blob": "22b421b7ff5158f2352fa9ea8b6ac6d7e15eeccb",
+    "sha256": "846768e2dd6cb3faffa0f8cdcfa81e21df7a1d29c67351dab94b88fc1bd6a292",
+    "same_test_blob_as_assembled_0260": true
+  },
+  "runner": {
+    "kind": "Direct invocation of the unchanged existing test body with pytest.MonkeyPatch; not a pytest/JUnit run.",
+    "cwd_relative_to_repository": "carr-library",
+    "pythonpath": "src:.",
+    "native_thread_environment": {
+      "OMP_NUM_THREADS": 1,
+      "MKL_NUM_THREADS": 1,
+      "OPENBLAS_NUM_THREADS": 1,
+      "NUMEXPR_NUM_THREADS": 1
+    },
+    "outer_wall_timeout_seconds": 180,
+    "outer_kill_grace_seconds": 3,
+    "instrumentation": "Pass-through observation of LibraryApp.run_import_batch return values; all original arguments, returned values and test assertions retained.",
+    "synthetic_test_directory": "Dedicated workspace-based synthetic directory, on a different filesystem from the prior automatic pytest temporary directory.",
+    "product_timeouts_and_disk_reserves_changed": false,
+    "started_after_sole_model_evaluator_completed": true
+  },
+  "fresh_execution": {
+    "outcome": "PASS",
+    "exit_code": 0,
+    "wall_seconds": 5.08626765300005,
+    "pending_batch_counts": {
+      "complete": 0,
+      "duplicate": 0,
+      "excluded": 0,
+      "failed": 0,
+      "quarantined": 1,
+      "queued": 0,
+      "rejected": 0,
+      "running": 0
+    },
+    "first_pending_item": {
+      "state": "quarantined",
+      "error": "extraction_review_required",
+      "isolated": true,
+      "verified": false,
+      "completed": 1,
+      "total": 1
+    },
+    "second_batch_run_counts": {
+      "complete": 0,
+      "duplicate": 0,
+      "excluded": 0,
+      "failed": 0,
+      "quarantined": 1,
+      "queued": 0,
+      "rejected": 0,
+      "running": 0
+    },
+    "completed_request_state": "complete",
+    "checkpoint_raw_text": "Railway batch source\n",
+    "synthetic_source_sha256": "2f27c25432fdc10ba4e829b27411fef8e3a666d78f3374d5e1208502b1828df5",
+    "source_unchanged": true,
+    "assertions_executed": [
+      "Quarantined count1 and empty browse before approval.",
+      "Repeated batch call cannot invoke an implicit worker retry.",
+      "Displayed raw text equals the independently authored synthetic scan.",
+      "Explicit checksum-bound review then resume reaches complete.",
+      "Reopened batch sees completion and preserves row/work/edition/request identities.",
+      "Verified source search and exact Railway quotation copy succeed."
+    ],
+    "new_junit_pass_count": 0
+  },
+  "prior_failure": {
+    "outcome": "FAIL",
+    "test_duration_seconds": 60.216,
+    "observed_assertion": "quarantined count0 !=1",
+    "full_original_pending_batch_state": "UNAVAILABLE; the full state from the failed invocation was not retained for inspection.",
+    "exact_cause": "UNCONFIRMED",
+    "supported_hypothesis": "The resource-admission 60-second wait may have expired before OCR launch because the original library and parser scratch shared a temporary volume with insufficient free-space allowance.",
+    "hypothesis_basis": {
+      "production_resource_wait_seconds": 60,
+      "native_import_timeout_default_seconds": 120,
+      "document_library_disk_allowance_bytes": 1073741824,
+      "parser_scratch_disk_allowance_bytes": 536870912,
+      "minimum_free_disk_reserve_bytes": 268435456,
+      "required_if_library_and_scratch_share_volume_bytes": 1879048192
+    },
+    "measurement_limit": "The disk observations were made later, during diagnosis; they do not establish free space or the exact cause at the earlier failure."
+  },
+  "retained_original_artifact_hashes": [
+    {
+      "file": "ocr-batch-diagnostic-wrapper.py",
+      "bytes": 1249,
+      "sha256": "c58d7797277ab377b4ff56bf7edd8be5a1b26377b7679a2bd51c8b5c30975862",
+      "attachment_status": "NOT_ATTACHED_TO_THIS_PUBLIC_SUMMARY"
+    },
+    {
+      "file": "ocr-batch-single-diagnostic.log",
+      "bytes": 3531,
+      "sha256": "fa41894d1ab0aae2268ad1ed60942021e62e631b1e1eaeb374f0654c6f0a947d",
+      "attachment_status": "NOT_ATTACHED_TO_THIS_PUBLIC_SUMMARY"
+    },
+    {
+      "file": "ocr-batch-single-diagnostic/batch-state-1.json",
+      "bytes": 2048,
+      "sha256": "b32a63ea236a4b75f92a0d416d1bb46482bfef20842938aa43c9d2f01548607d",
+      "attachment_status": "NOT_ATTACHED_TO_THIS_PUBLIC_SUMMARY"
+    },
+    {
+      "file": "ocr-batch-single-diagnostic/batch-state-2.json",
+      "bytes": 2048,
+      "sha256": "4dfb2c141e70914f81c233783c403ab8faa16ecf458becee13cf366a0092a2bc",
+      "attachment_status": "NOT_ATTACHED_TO_THIS_PUBLIC_SUMMARY"
+    },
+    {
+      "file": "remaining-baseline-diagnostic.log",
+      "bytes": 1387,
+      "sha256": "98718d64df98a81dc9abae13896ca6b6736a121c321427c42977d6a7e57d9a29",
+      "attachment_status": "NOT_ATTACHED_TO_THIS_PUBLIC_SUMMARY"
+    },
+    {
+      "file": "remaining-baseline-diagnostic.xml",
+      "bytes": 1793,
+      "sha256": "c938dc717f9d3c67c214a67fa08364c548aaa01f8d63a05e93fcb15806638d36",
+      "attachment_status": "NOT_ATTACHED_TO_THIS_PUBLIC_SUMMARY"
+    }
+  ],
+  "disposition": "No product defect established and no source fix claimed. The earlier failure remains recorded; the unchanged full-case replay is separate positive evidence.",
+  "limitations": [
+    "This is a public summary of a direct test-body replay, not an additional pytest/JUnit PASS and not an independent new test case.",
+    "The original detailed receipt, wrapper, logs and full pending states are identified by hashes; their bytes are not attached to this summary.",
+    "The earlier exact failure cause remains unconfirmed.",
+    "The workspace test filesystem and native thread caps are explicit environment differences from the prior invocation.",
+    "This synthetic local case does not accept installed Windows OCR, manual OCR accuracy, Word/NVDA or whole-product readiness."
+  ],
+  "mutations": {
+    "production_source": false,
+    "test_source": false,
+    "resource_policy": false,
+    "other_temporary_data_removed": false
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema": "resonance.owner-setup-cmd-source-peer/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "candidate": {
+    "blob": "232652cf1f257f649bb6f7f27836e565e8759bd1",
+    "bytes": 20205,
+    "sha256": "0e9fb22cf12c7c3297f023044ab7dc6ab761f352ba2aebb056fce051d70551fc"
+  },
+  "predecessor": "e18ba07688fcb50c0ec416fda93a7a7705b7fcc2",
+  "public_api_source": "a4427b6336b4315a3153900d48a19e3015873470",
+  "apis": {
+    "setup_cmd": "29b284598eebfa45444aa52204613c63f710ead5",
+    "install_cmd": "247965e14caa8a0d3a0cb4a701074b313fed6aee",
+    "setup_local_native": "23e320e961667c60231eb340ca7185dce556eedf",
+    "installer": "cf4c47db526c68b820ea7630cb9ecaa3b55db9f8",
+    "capture_process": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+    "windows_job": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+    "installed_identity": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5"
+  },
+  "closed_findings": [
+    "The completed stdin file is written and closed, then held read-only in rb mode through native-family settlement; this meets windows_job._stream(input_stream=True).",
+    "The two actual host-installed owner modules must be under sys.prefix/site-packages and byte/length equal to the public source snapshot; the non-editable workflow installation no longer conflicts with the origin guard."
+  ],
+  "unchanged_checks": [
+    "Fresh, disjoint, independently copied sealed transfer base; per-file original hashes and complete manifest verified before and after.",
+    "Real System32 cmd.exe runs the shipped Setup.cmd --details; one newline only. Missing registered prerequisite returns130 before download; no YES, EULA or elevation is supplied.",
+    "Registered prerequisite must emit the actual NOT_NEEDED/application_installation NOT_RUN JSON before the normal Install.cmd transition.",
+    "Completed installation requires the ordinary completion marker and actual isolated installed interpreter/base prefix.",
+    "The existing INSTALLED_IDENTITY verifier compares every declared shipped Python file; no source path is injected into the installed child.",
+    "Exact owned-process APIs stop and settle descendants before streams close; primary errors and cleanup notes remain."
+  ],
+  "bounds": {
+    "total_seconds": 780,
+    "setup_seconds": 600,
+    "identity_seconds": 120,
+    "each_stream_bytes": 8388608,
+    "copy_limit_bytes": 2147483647,
+    "wheel_expanded_limit_bytes": 4294967296
+  },
+  "method": "Independent complete source read; exact two-hunk comparison and public API readback.",
+  "limits": {
+    "tests": "NOT_RUN",
+    "windows_setup": "NOT_RUN",
+    "fresh_machine_microsoft_eula_uac": "NOT_RUN",
+    "native_application_execution": "NOT_RUN",
+    "ref_or_job_changes": false
+  },
+  "finding": "No further concrete API/lifecycle blocker found in this source scope."
+}

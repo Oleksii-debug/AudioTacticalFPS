@@ -1,0 +1,40 @@
+{
+  "schema": "resonance.combined-setup-root-evidence-review/1",
+  "status": "PASS",
+  "source_commit": "5c855dcea6b536aba860f6406bc1a40c2091b66a",
+  "source_tree": "d66875c0eb761bd78e2ccbdb79e16acde2b7f5d0",
+  "run": 47161019279,
+  "control_commit": "24df08b38584e9e34df92e252a78c1cd6795f63b",
+  "original_acceptance_blob": "c231694c7992f1a8a9951cc9e0d321c2d36a492b",
+  "review": [
+    "All38 pinned source files match complete untruncated exact product tree.",
+    "Both complete original raw log UTF-8 byte lengths and SHA256 match original acceptance.",
+    "Both saved final JSON summaries are parsed from exact original timestamped log lines without result editing.",
+    "All eight suites,273 cases each,match in both source and installed modes on both OSes, with no failed/skipped cases.",
+    "All471 installed Python files verified by strict original controller; complete tracked source unchanged."
+  ],
+  "scope": "273 distinct cases exercised in four modes, not1092 distinct tests.",
+  "preserved_first_failure": {
+    "run": 47157531540,
+    "source": "caafdd29d7881aa1936d11f427ce5c2b111b52be",
+    "proof_commit": "1792de9e035a53d751262edd7974d2fdd801ad8b",
+    "actual_status": "FAIL"
+  },
+  "separate_main_failure": {
+    "run": 47161303040,
+    "job": 144449206898,
+    "actual_status": "FAIL",
+    "private_proof_commit": "955177b2a5b39d64371b3498db8def5884db5019",
+    "full_original_log_blob": "3844566b855aa1f6fb04984fb370a8787f3e1d07",
+    "full_original_log_bytes": 298943,
+    "full_original_log_sha256": "1d87e16cbe0c87b51a3c5676cef8c4c256aaf7519e0297cb1b0ba8f3ed4e3e58",
+    "failed_case": "tests/storage/test_legacy_transcription_recovery.py::test_actual_other_process_canonical_lock_refuses_backup_without_copying",
+    "next": "Diagnose post-child-exit canonical lock refusal; no final delivery assets produced."
+  },
+  "not_claimed": [
+    "Full55 installed desktop",
+    "NVDA",
+    "Model inference",
+    "Complete final product qualification"
+  ]
+}

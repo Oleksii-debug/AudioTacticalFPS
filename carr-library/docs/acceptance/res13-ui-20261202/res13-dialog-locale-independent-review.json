@@ -1,0 +1,137 @@
+{
+  "schema": "res13-dialog-locale-independent-review/1",
+  "verdict": "ACCEPT_SOURCE_AND_NATIVE_SMOKE_DESIGN",
+  "commit": "5c078b10d8aab0d132614607db0563293dd959c4",
+  "tree": "347f57eecf88f493d7f374b87cab0dfaf810da4f",
+  "base": "29086d8dfe843700c9d7585d6036e5cc68370179",
+  "files": [
+    {
+      "path": "carr-library/scripts/windows_dialog_locale_smoke.py",
+      "git_blob": "07074e61c69182979b4412b831a50f101523f824",
+      "sha256": "2ff13081b9a23fb424e401c68dd81e198127a3224e23d0ad3eba08b673a88459"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/citation_labels.py",
+      "git_blob": "ba39ee612f2d1d9af874d798b6285169065045a7",
+      "sha256": "c698b9f4130263999450a92ba27ebea7d29bfcae4074f7ed4511b84c058a26d2"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/citation_styles_dialog.py",
+      "git_blob": "6de681b8531805089a9ba6fbe7a3bbd21a1d2c6a",
+      "sha256": "38838e706df48f0ab2b26e60e91dd199969ec2c1c4d6c6eac3d406096519ca4d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+      "git_blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066",
+      "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_dialog.py",
+      "git_blob": "2719ed309c40f5a03bbbd1f3585fc3ad6bdf2a57",
+      "sha256": "74d60aed88eac31ed389bdc6617955bb988f81e8fd0d5778d7230a51075032b2"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_labels.py",
+      "git_blob": "b72f9ea66d8109d9314bbd3df13be069ba9b223f",
+      "sha256": "02dc050ca2bb2f0c09f7b4384f1ab9eab41b905fd27afd5559424a792e602743"
+    },
+    {
+      "path": "carr-library/tests/ui/test_citation_styles_jobs.py",
+      "git_blob": "699ed37309929b25f316d6fa262d7c8069542e8a",
+      "sha256": "a74f6e901b398c547a23c9880dd471f3d8a779b5d2f12a6cee28c271febd51ef"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_advanced.py",
+      "git_blob": "9cecbeda309fd227ead2962f4711b2a0d417d36e",
+      "sha256": "4db1c3bc918b10bbcf8dc92d9f756b9de80b35fd5e8cb207e704f2762bd0e73d"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_dialog.py",
+      "git_blob": "4a32b02d4234b2959c19013770f5b37e8f3b50a8",
+      "sha256": "3bf5afa13947a95b2e3c1cc59e331c6d80b984d645e8fa4268a586e54df16185"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_locale.py",
+      "git_blob": "a50d806b700b95eaf0adf577a143c7d4ca0252eb",
+      "sha256": "cb8c580c98e4d1131879165a6106bb731e9106e67a39cbb5ef300699e0a40319"
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_structure.py",
+      "git_blob": "fda75e652d975c47c56670e24ab17f48120f0453",
+      "sha256": "fb1525214f86db574f7d8df45cf4fe0187d9bf6087f6eb25ecd58117d8453a10"
+    }
+  ],
+  "review_checks": {
+    "shared_helper_exact_donor": "0260e38bb72e0ef4990559845e60bd711671ed50",
+    "shared_helper_git_blob": "7b36b90dd7da4b5cae2bda8e794068ec53f5e066",
+    "ui_templates_checked": 145,
+    "duplicate_keys_or_placeholder_mismatches": [],
+    "file_filter_patterns_preserved": true,
+    "translation_controller_ast_unchanged": true,
+    "translation_critical_calls_ast_unchanged": 9,
+    "citation_critical_calls_ast_unchanged": 12
+  },
+  "findings": [
+    "The existing helper captures the nearest supported frame locale; English/unsupported fallback is retained without changing persisted settings.",
+    "Selected source and derivative text, job titles, profile/endpoint/model/glossary values and saved identities are inserted literally; formatting arguments containing braces or ampersands are not reinterpreted.",
+    "Language codes, CSL style IDs, citation locale/name-mode values, export format IDs, extensions and filter patterns remain unchanged.",
+    "Translation approval still binds the exact profile fingerprint, source text, language pair, budget, title, glossary and structure; post-modal revalidation and declined approval remain intact.",
+    "Bibliography destination identity is captured before the overwrite question; NO_DEFAULT, decline, require_absent and worker approval binding remain intact.",
+    "Cancellation, pending-future identity, stale delivery rejection, clipboard payload and source-output projection retain their original contracts.",
+    "The advanced approval fixture now supplies missing inert closure names and asserts that approval was actually reached exactly once plus the specific subsequent rejection; this strengthens the negative regression.",
+    "The Windows smoke imports real wx, rejects non-Windows hosts, binds Git HEAD and exact bytes of six application modules, constructs real controls, verifies literal source/title, forbids domain jobs, uses a five-second modal watchdog and destroys created windows in cleanup."
+  ],
+  "existing_execution_evidence": {
+    "log": {
+      "file": "res13-dialog-localization-strict.log",
+      "sha256": "53bb50a249879b46d607dec27b45739840bbb4765a2623f51ed2c9b9a95a1c76",
+      "bytes": 18892
+    },
+    "suites": [
+      {
+        "path": "tests/ui/test_citation_styles_jobs.py",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_translation_locale.py",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_translation_dialog.py",
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_translation_structure.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "path": "tests/ui/test_translation_advanced.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "passed": 75,
+    "failed": 0,
+    "skipped": 0
+  },
+  "review_mode": "Read-only exact commit/diff, AST/data/template and existing-log review. No source changes and no repeated test execution.",
+  "limitations": [
+    "Native Windows smoke execution was not performed by this reviewer; its construction/lifecycle design was reviewed.",
+    "Controlled-widget source tests and smoke construction do not establish manual NVDA, physical keyboard, installed-package, real translation quality or live Word acceptance."
+  ],
+  "unexpected_findings": []
+}

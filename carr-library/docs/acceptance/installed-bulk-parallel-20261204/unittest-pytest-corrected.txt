@@ -1,0 +1,97 @@
+test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count (test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count) ... ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0
+cachedir: cache
+rootdir: /tmp/tmpgnlge84n
+collected 2 items / 1 deselected / 1 selected
+
+test_example.py .                                                        [100%]
+
+----------- generated xml file: /tmp/tmpgnlge84n/evidence/junit.xml ------------
+======================= 1 passed, 1 deselected in 0.01s ========================
+ok
+test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused (test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused) ... ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0
+cachedir: cache
+rootdir: /tmp/tmpk2jzwqyq
+collected 1 item
+
+test_example.py F                                                        [100%]
+
+=================================== FAILURES ===================================
+__________________________________ test_case ___________________________________
+
+>   def test_case(): assert False, 'original assertion'
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: original assertion
+E   assert False
+
+test_example.py:2: AssertionError
+----------- generated xml file: /tmp/tmpk2jzwqyq/evidence/junit.xml ------------
+=========================== short test summary info ============================
+FAILED test_example.py::test_case - AssertionError: original assertion
+============================== 1 failed in 0.02s ===============================
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0
+cachedir: cache
+rootdir: /tmp/tmphnkritrd
+collected 1 item
+
+test_example.py s                                                        [100%]
+
+----------- generated xml file: /tmp/tmphnkritrd/evidence/junit.xml ------------
+============================== 1 skipped in 0.01s ==============================
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0
+cachedir: cache
+rootdir: /tmp/tmpo3odemub
+collected 1 item
+
+test_example.py x                                                        [100%]
+
+----------- generated xml file: /tmp/tmpo3odemub/evidence/junit.xml ------------
+============================== 1 xfailed in 0.02s ==============================
+ok
+test_real_pytest_keeps_original_duplicate_argument_collection_semantics (test_installed_bulk_qualification.ActualPytestObserver.test_real_pytest_keeps_original_duplicate_argument_collection_semantics) ... ============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0
+cachedir: cache
+rootdir: /tmp/tmp7zppnbmg
+collected 2 items
+
+test_example.py ..                                                       [100%]
+
+----------- generated xml file: /tmp/tmp7zppnbmg/evidence/junit.xml ------------
+============================== 2 passed in 0.01s ===============================
+ok
+test_close_and_evidence_failures_do_not_replace_original_failure (test_installed_bulk_qualification.RealOwnedWorkers.test_close_and_evidence_failures_do_not_replace_original_failure) ... Traceback (most recent call last):
+  File "/tmp/tmp4q3x9o8n/A/child.py", line 1, in <module>
+    raise ValueError('original child error')
+ValueError: original child error
+ok
+test_completed_leader_cannot_leave_a_descendant_alive (test_installed_bulk_qualification.RealOwnedWorkers.test_completed_leader_cannot_leave_a_descendant_alive) ... second complete
+ok
+test_deferred_cleanup_retains_both_streams_until_actual_family_settlement (test_installed_bulk_qualification.RealOwnedWorkers.test_deferred_cleanup_retains_both_streams_until_actual_family_settlement) ... ok
+test_failure_marker_cancels_both_before_the_leader_exits (test_installed_bulk_qualification.RealOwnedWorkers.test_failure_marker_cancels_both_before_the_leader_exits) ... ok
+test_failure_stops_parallel_waiting_family_and_preserves_original_trace (test_installed_bulk_qualification.RealOwnedWorkers.test_failure_stops_parallel_waiting_family_and_preserves_original_trace) ... Traceback (most recent call last):
+  File "/tmp/tmpaa7vbtnz/A/child.py", line 5, in <module>
+    raise ValueError('original synthetic worker failure')
+ValueError: original synthetic worker failure
+ok
+test_output_overrun_stops_both_without_accepting_truncation (test_installed_bulk_qualification.RealOwnedWorkers.test_output_overrun_stops_both_without_accepting_truncation) ... xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxok
+test_second_stream_open_failure_closes_first_and_stops_existing_family (test_installed_bulk_qualification.RealOwnedWorkers.test_second_stream_open_failure_closes_first_and_stops_existing_family) ... ok
+test_shared_deadline_stops_both_real_families_before_logs_close (test_installed_bulk_qualification.RealOwnedWorkers.test_shared_deadline_stops_both_real_families_before_logs_close) ... ok
+test_two_real_children_complete_without_default_600_second_wrapper (test_installed_bulk_qualification.RealOwnedWorkers.test_two_real_children_complete_without_default_600_second_wrapper) ... A complete
+B complete
+ok
+test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused (test_installed_bulk_qualification.SelectionAndResults.test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused) ... ok
+test_equal_junit_count_with_wrong_case_or_failure_is_refused (test_installed_bulk_qualification.SelectionAndResults.test_equal_junit_count_with_wrong_case_or_failure_is_refused) ... ok
+test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate (test_installed_bulk_qualification.SelectionAndResults.test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate) ... ok
+test_missing_reordered_extra_or_filter_argument_is_refused_before_launch (test_installed_bulk_qualification.SelectionAndResults.test_missing_reordered_extra_or_filter_argument_is_refused_before_launch) ... ok
+test_missing_teardown_is_not_complete_despite_equal_counts (test_installed_bulk_qualification.SelectionAndResults.test_missing_teardown_is_not_complete_despite_equal_counts) ... ok
+test_partition_keeps_every_occurrence_and_both_real_duplicates (test_installed_bulk_qualification.SelectionAndResults.test_partition_keeps_every_occurrence_and_both_real_duplicates) ... ok
+test_prefix_only_or_swapped_completed_occurrence_is_refused (test_installed_bulk_qualification.SelectionAndResults.test_prefix_only_or_swapped_completed_occurrence_is_refused) ... ok
+test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour (test_installed_bulk_qualification.SelectionAndResults.test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 1.992s
+
+OK

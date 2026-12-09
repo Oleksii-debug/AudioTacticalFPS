@@ -1,0 +1,138 @@
+PASS: all 479 declared Python module files resolve inside the fresh installed wheel and match source bytes.
+DIRECT_RECEIVER_GATE ["/workspace/scratch/72bb2e44fd80/canonical-settlement-installed-validation/installed-venv/bin/python", "-I", "-B", "-X", "utf8", "/workspace/scratch/72bb2e44fd80/canonical-settlement-union/carr-library/scripts/ci_check.py", "--installed", "--jobs", "2", "tests/ingest/test_res12_catalog_acknowledgement.py", "tests/ingest/test_res12_catalog_postcheck.py", "tests/ingest/test_res12_catalog_publication_recovery.py", "tests/ingest/test_res12_terminal_receipt.py", "tests/storage/test_res12_storage_transaction_owners.py", "tests/ingest/test_res12_ingest_journal_owners.py", "tests/storage/test_res12_revision_savepoint_owners.py", "tests/ingest/test_res12_sqlite_commit_death.py", "tests/ingest/test_res12_catalog_publisher_receipt.py", "tests/ingest/test_res12_catalog_commit_ack.py"]
+PASS: all 479 declared Python module files resolve inside the fresh installed wheel and match source bytes.
+{
+  "status": "PASS",
+  "source_commit": "ddf07060ef122e957e7fb949350eaf4032b9caf3",
+  "source_tree": "f04f195e01b7af046f83df2b5ed67d3ad155d9a4",
+  "source_unchanged": true,
+  "source_files": 2519,
+  "source_inventory_sha256": "e72fdc5c5edb7a347fc2da35c1bbc780bcddfec581a88a891867dba3f0c29ca1",
+  "source_before_sha256": "9f6f8b259086b9fcc424f5dcdc87be96f8816ab09ce196baa89355971eabca90",
+  "source_after_sha256": "9f6f8b259086b9fcc424f5dcdc87be96f8816ab09ce196baa89355971eabca90",
+  "wheel_original_build_source": "ddf07060ef122e957e7fb949350eaf4032b9caf3",
+  "wheel_reverified_against_published_source": {
+    "source_commit": "ddf07060ef122e957e7fb949350eaf4032b9caf3",
+    "source_tree": "f04f195e01b7af046f83df2b5ed67d3ad155d9a4",
+    "wheel_sha256": "1197d9ea231d1ff246a49df68f31ea8b25e443652db531e014dc2d5b7b08d8c1",
+    "project_name": "universal-research-library",
+    "project_version": "0.2.0.dev3",
+    "payload_files": 551,
+    "required_runtime_files": 479
+  },
+  "reused_isolated_installation": false,
+  "installed_python": "/workspace/scratch/72bb2e44fd80/canonical-settlement-installed-validation/installed-venv/bin/python",
+  "installed_python_files": 479,
+  "installed_inventory_sha256": "377fed8ab545772c20f29ca63c725e38e649b0ef098579ccf9ab72903c55ca6f",
+  "installed_inventory_unchanged": true,
+  "harness_sha256": "5997e2823616a43529e38cb4a7c170df8c333b25533900b0b0c5a576b169fced",
+  "observer_sha256": "f531f78c308ebb208c4faa1556409ce48d0765a506fae30dce3b4da076304174",
+  "environment_prebinding": false,
+  "observer_imports_application_packages": false,
+  "ordinary_ci_check": true,
+  "source_reference": "local frozen commit; not GitHub publication",
+  "command": [
+    "/workspace/scratch/72bb2e44fd80/canonical-settlement-installed-validation/installed-venv/bin/python",
+    "-I",
+    "-B",
+    "-X",
+    "utf8",
+    "/workspace/scratch/72bb2e44fd80/canonical-settlement-union/carr-library/scripts/ci_check.py",
+    "--installed",
+    "--jobs",
+    "2",
+    "tests/ingest/test_res12_catalog_acknowledgement.py",
+    "tests/ingest/test_res12_catalog_postcheck.py",
+    "tests/ingest/test_res12_catalog_publication_recovery.py",
+    "tests/ingest/test_res12_terminal_receipt.py",
+    "tests/storage/test_res12_storage_transaction_owners.py",
+    "tests/ingest/test_res12_ingest_journal_owners.py",
+    "tests/storage/test_res12_revision_savepoint_owners.py",
+    "tests/ingest/test_res12_sqlite_commit_death.py",
+    "tests/ingest/test_res12_catalog_publisher_receipt.py",
+    "tests/ingest/test_res12_catalog_commit_ack.py"
+  ],
+  "elapsed_seconds": 21.784466514000087,
+  "installed_gate_exit": 0,
+  "whole_modules": 10,
+  "passed": 265,
+  "distinct_passed_nodes": 265,
+  "suites": [
+    {
+      "path": "tests/ingest/test_res12_catalog_postcheck.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ingest/test_res12_catalog_acknowledgement.py",
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ingest/test_res12_catalog_publication_recovery.py",
+      "passed": 51,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/storage/test_res12_storage_transaction_owners.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ingest/test_res12_ingest_journal_owners.py",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/storage/test_res12_revision_savepoint_owners.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ingest/test_res12_terminal_receipt.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ingest/test_res12_sqlite_commit_death.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ingest/test_res12_catalog_publisher_receipt.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    },
+    {
+      "path": "tests/ingest/test_res12_catalog_commit_ack.py",
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0
+    }
+  ],
+  "observed_pytest_processes": 10,
+  "observed_spawned_death_children": 9,
+  "origin_audit_status": "PASS",
+  "log_sha256": "ac271bdd72d2cc985c8132a7a51fccafbca9e32913d8cc98c3641c5b4813f814",
+  "log_bytes": 52575,
+  "native_windows": "NOT_RUN"
+}

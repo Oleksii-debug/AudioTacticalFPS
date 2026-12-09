@@ -1,0 +1,152 @@
+{
+  "schema": "resonance-nvda-original-artifact-diagnosis/1",
+  "status": "ORIGINAL_FAILURE_DIAGNOSED",
+  "new_nvda_execution": "NOT_RUN",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "original": {
+    "source": "ac262b701a5b410a04671e643b920481e90f1245",
+    "run_id": 47029104465,
+    "job_id": 143989270732,
+    "status": "FAIL",
+    "source_contracts": {
+      "passed": 22,
+      "failed": 0,
+      "skipped": 0
+    },
+    "normal_job_log_blob": "712cd652ca35e4e0b7e3e5df755b979c5a7f859d",
+    "artifact": {
+      "id": 15688489512,
+      "size_bytes": 207413,
+      "sha256": "f2d098f817246e9fd2fbd54d5e6a7f264ffe8932dfb9c853da5b97edde0fd484"
+    }
+  },
+  "diagnostic": {
+    "source": "6a0b8f6be7b61add7cec2917f6d873fe3b867cf9",
+    "run_id": 47046366178,
+    "job_id": 144047012362,
+    "status": "SUCCESS",
+    "workflow_blob": "202f16accb797654cb084ee28cf03c8d0cce9374",
+    "artifact": {
+      "id": 15699137644,
+      "size_bytes": 215936,
+      "sha256": "42bf591a9f7180799ee9319a2e5f0ad54f84722d0b8e889af5f43c4c28551764"
+    },
+    "raw_job_log": {
+      "blob": "0c0e0e3d1a9c29424069dff65ee9398cda8c0091",
+      "sha256": "614e2a5149e9e97f67d99466b30d553a9d85055f723a1c12c79502800f942c26"
+    }
+  },
+  "original_announcement_receipt": {
+    "blob": "5d4253ac6f6f5e2c37664f585d946bec38524aa8",
+    "size_bytes": 16305,
+    "sha256": "ea791ec2af202f04da2084564c6ce313b6d2b9a6654fc9d030d94952aa33ebdc",
+    "reconstruction": "Decoded job-log receipt lines rejoined with original Windows CRLF; byte length and SHA-256 equal the exact original ZIP member. GitHub blob readback is identical.",
+    "status": "FAIL"
+  },
+  "observations": [
+    {
+      "language": "en",
+      "case_status": "FAIL",
+      "completed_assertions_before_failure": 5,
+      "observations_collected": 6,
+      "failed_step": "escape_owner",
+      "fixture_exit": 0,
+      "expected_owner_name": "Resonance synthetic owner 082e32fa365743109cb46b70a020bb73",
+      "actual_escape": {
+        "step": "escape_owner",
+        "gesture": "escape",
+        "before": {
+          "foreground_hwnd": 131770,
+          "foreground_pid": 6668,
+          "focus_hwnd": 328380,
+          "focus_pid": 6668,
+          "focus_root": 131770,
+          "visible": true,
+          "enabled": true
+        },
+        "after": {
+          "foreground_hwnd": 131708,
+          "foreground_pid": 6668,
+          "focus_hwnd": 131714,
+          "focus_pid": 6668,
+          "focus_root": 131708,
+          "visible": true,
+          "enabled": true
+        },
+        "speech_start": 10,
+        "speech_end": 12,
+        "speech": "Resonance NVDA synthetic host 082e 32fa 365743109cb 46b 70a 020bb 73\nResonance synthetic owner 082e 32fa 365743109cb 46b 70a 020bb 73  button"
+      },
+      "identity": {
+        "pid": 6668,
+        "dialog_hwnd": 131770,
+        "frame_hwnd": 131708,
+        "owner_hwnd": 131714,
+        "check_hwnd": 328380,
+        "choice_hwnd": 66244,
+        "owner_name": "Resonance synthetic owner 082e32fa365743109cb46b70a020bb73"
+      }
+    },
+    {
+      "language": "uk",
+      "case_status": "FAIL",
+      "completed_assertions_before_failure": 5,
+      "observations_collected": 6,
+      "failed_step": "escape_owner",
+      "fixture_exit": 0,
+      "expected_owner_name": "Resonance synthetic owner 6aada22363c04f3bacb1ebaae344df38",
+      "actual_escape": {
+        "step": "escape_owner",
+        "gesture": "escape",
+        "before": {
+          "foreground_hwnd": 131802,
+          "foreground_pid": 2472,
+          "focus_hwnd": 131798,
+          "focus_pid": 2472,
+          "focus_root": 131802,
+          "visible": true,
+          "enabled": true
+        },
+        "after": {
+          "foreground_hwnd": 328322,
+          "foreground_pid": 2472,
+          "focus_hwnd": 655536,
+          "focus_pid": 2472,
+          "focus_root": 328322,
+          "visible": true,
+          "enabled": true
+        },
+        "speech_start": 10,
+        "speech_end": 12,
+        "speech": "Resonance NVDA synthetic host 6aada 22363c 04f 3bacb 1ebaae 344df 38\nResonance synthetic owner 6aada 22363c 04f 3bacb 1ebaae 344df 38  button"
+      },
+      "identity": {
+        "pid": 2472,
+        "dialog_hwnd": 131802,
+        "frame_hwnd": 328322,
+        "owner_hwnd": 655536,
+        "check_hwnd": 131798,
+        "choice_hwnd": 131794,
+        "owner_name": "Resonance synthetic owner 6aada22363c04f3bacb1ebaae344df38"
+      }
+    }
+  ],
+  "diagnosis": "Both language cases completed the first five observations without assertion failures. Only the final exact owner caption failed because pinned NVDA inserts a space at each letter-to-digit boundary in the synthetic hexadecimal nonce. The real owner HWND, owning PID, foreground, focus and fixture exit were correct.",
+  "primary_source": {
+    "repository": "nvaccess/nvda",
+    "commit": "4bdd1e4cacb85f9c9d04bcfd465341abaa53cd42",
+    "path": "source/builtin.dic",
+    "blob": "78e30608dd1e81e3ae91509f12eb177d0f3d138c",
+    "rule": "(?=\\d)(?<=[^\\W\\d])",
+    "replacement": " "
+  },
+  "proposed_fix": "Encode the existing raw nonce bijectively using 0123456789abcdef -> abcdefghijklmnop only for the synthetic owner button caption. Keep raw nonce on the frame, all predicates/authority/timing, actual speech capture and product sources unchanged.",
+  "limitations": {
+    "candidate_local_tests": "NOT_RUN",
+    "candidate_native_nvda": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "braille": "NOT_RUN"
+  }
+}

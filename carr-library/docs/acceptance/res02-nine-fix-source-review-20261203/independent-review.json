@@ -1,0 +1,383 @@
+{
+  "schema": "resonance.res02-nine-fix-independent-review/1",
+  "status": "SOURCE_COMPATIBILITY_REVIEW_PASS",
+  "reviewer": "native_voice_verify",
+  "source": {
+    "canonical_merge": "5aae909f01e4ba90da4b10dceacdbae927fca935",
+    "tested_donor": "3381d2c335bb8683e86ac42a88571c6ffb3c8b13",
+    "tested_product_tree": "4ac6cfe70cdebadbb7c5ebafdd7014a94b51c214",
+    "workflow_blob": "76a5e34eb0c8491619847c638a9b27b25db46893",
+    "public_pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1639",
+    "staged_tree": "58c392095518867d80fb333114ff86e07129794e",
+    "source_identity": {
+      "schema": "res02-source-identity/1",
+      "commit": "3381d2c335bb8683e86ac42a88571c6ffb3c8b13",
+      "product_tree": "4ac6cfe70cdebadbb7c5ebafdd7014a94b51c214",
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "platform": "Windows-10-10.0.20348-SP0",
+      "modules": {
+        "carr_library": {
+          "path": "src/carr_library/__init__.py",
+          "sha256": "dc5aa11f60061ce23fe15c62472ae012f14d8d467962fc701482d28dd0649a25"
+        },
+        "carr_library.audio.jobs": {
+          "path": "src/carr_library/audio/jobs.py",
+          "sha256": "2dd5280ac343129459ac24a22f2a0cde5a2190b76694b7ef33291b6f3e800c28"
+        },
+        "carr_library.audio.engines": {
+          "path": "src/carr_library/audio/engines.py",
+          "sha256": "0cdfe934c8062f36a26ba455e97d88add2004c57d82de126f10e7116d851e09c"
+        },
+        "carr_library.audio.playback": {
+          "path": "src/carr_library/audio/playback.py",
+          "sha256": "5bbe15c39c0aadf1d43db38f4bc45a06f0cc9352e7632ae3002ba540f6cd1b23"
+        },
+        "carr_library.reader.live_speech": {
+          "path": "src/carr_library/reader/live_speech.py",
+          "sha256": "09a6f9782ff21762481393ff16c6f2076cddd3f66d172557885e453f9cb405b8"
+        },
+        "carr_library.reader.publication_state": {
+          "path": "src/carr_library/reader/publication_state.py",
+          "sha256": "b98254d80a20da3318e17be461bf3a72e45cfe7d324e6e25467772e8d18a0815"
+        },
+        "carr_library.reader.pacing": {
+          "path": "src/carr_library/reader/pacing.py",
+          "sha256": "0ba1ec98fa315c8b65da82ced86bd110b31cde5c904443c0a25187288a750557"
+        },
+        "carr_library.reader.speech_normalization": {
+          "path": "src/carr_library/reader/speech_normalization.py",
+          "sha256": "503438a94fc475df3db7f20517681a9dd270ae938286fddfff1e2ee167a7bbc7"
+        },
+        "carr_library.ui.live_reading": {
+          "path": "src/carr_library/ui/live_reading.py",
+          "sha256": "bbe5820d18992e2dd53aaeba5e122ee7e7ce5dd78b8cde6003c0e466f4d8eee8"
+        },
+        "carr_library.ui.reading_desk": {
+          "path": "src/carr_library/ui/reading_desk.py",
+          "sha256": "376a9dfbd154d0337cfd50d48d5f223ada500138cee83c4cdc09d6313d1aa936"
+        },
+        "carr_library.ui.paced_reading": {
+          "path": "src/carr_library/ui/paced_reading.py",
+          "sha256": "fe658a7d84e63ae7b3c6fea25e89c0973c75849e354f3624504c9dbaed652cec"
+        },
+        "carr_library.ui.speech_preparation": {
+          "path": "src/carr_library/ui/speech_preparation.py",
+          "sha256": "a30e443546090d50cc1631fe91bd7bf5c0252da828e4cce4c56782ffc5547133"
+        },
+        "carr_library.audio.sapi_native_worker": {
+          "path": "src/carr_library/audio/sapi_native_worker.py",
+          "sha256": "faab05c418873d244eee691bdc8cd69c3d031cff2680ee68322b6baa68f561cd"
+        },
+        "carr_library.audio.piper_module_worker": {
+          "path": "src/carr_library/audio/piper_module_worker.py",
+          "sha256": "cde8f85f5f845daa7c25bf57b384e5939ace54b804a470e345ce22070418dd87"
+        },
+        "carr_library.reader.language_routing": {
+          "path": "src/carr_library/reader/language_routing.py",
+          "sha256": "ebcc4122cb69272913af1b84cd0bf0c1dd799f70a6c05ab974a35b87e59fec46"
+        },
+        "carr_library.ui.reader_appearance": {
+          "path": "src/carr_library/ui/reader_appearance.py",
+          "sha256": "6362d17eb686e3ac5e51dc8badabdb21496bd7ec4a0b92841dc418d40af80bff"
+        }
+      },
+      "dependency_lock_sha256": "6d1363b3bd1d29ef9433c7679addc5eff058b1ae0369e2b5c943199d75789b8c",
+      "locked_versions": {
+        "comtypes": "1.5.0",
+        "defusedxml": "0.7.1",
+        "filelock": "3.29.0",
+        "lxml": "6.1.3",
+        "numpy": "2.4.6",
+        "pillow": "13.0.0",
+        "platformdirs": "4.10.0",
+        "pypdf": "7.1.1",
+        "pypdfium2": "5.13.0",
+        "python-docx": "1.2.0",
+        "typing-extensions": "4.16.0",
+        "wxpython": "4.2.4",
+        "bibtexparser": "2.1.0",
+        "pylatexenc": "2.11",
+        "quickjs-ng": "0.18.0.2",
+        "cryptography": "50.0.2",
+        "cffi": "2.1.1",
+        "pycparser": "3.12"
+      },
+      "pytest": "9.0.2",
+      "application_installation": "NOT_RUN",
+      "release_build": "NOT_RUN",
+      "physical_playback": "NOT_RUN",
+      "physical_keyboard": "NOT_RUN",
+      "nvda": "NOT_RUN",
+      "neural_inference": "NOT_RUN"
+    },
+    "production_byte_bindings": [
+      {
+        "path": "carr-library/src/carr_library/audio/engines.py",
+        "git_blob": "c7c2e833d83feae405b7a80414a472c46241307a",
+        "git_source_sha256": "0cdfe934c8062f36a26ba455e97d88add2004c57d82de126f10e7116d851e09c",
+        "observed_source_sha256": "0cdfe934c8062f36a26ba455e97d88add2004c57d82de126f10e7116d851e09c",
+        "exact": true,
+        "crlf_equal": false
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/piper_module_worker.py",
+        "git_blob": "f5df0a941b345c1807ce40dc769fec2910d4fab3",
+        "git_source_sha256": "cde8f85f5f845daa7c25bf57b384e5939ace54b804a470e345ce22070418dd87",
+        "observed_source_sha256": "cde8f85f5f845daa7c25bf57b384e5939ace54b804a470e345ce22070418dd87",
+        "exact": true,
+        "crlf_equal": false
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/sapi_native_worker.py",
+        "git_blob": "4f5891540ea6721b719acc99f31b1b8a3c086689",
+        "git_source_sha256": "faab05c418873d244eee691bdc8cd69c3d031cff2680ee68322b6baa68f561cd",
+        "observed_source_sha256": "faab05c418873d244eee691bdc8cd69c3d031cff2680ee68322b6baa68f561cd",
+        "exact": true,
+        "crlf_equal": false
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/language_routing.py",
+        "git_blob": "6f218f240d89b4a16edc1ffccc4cf1634c5a003b",
+        "git_source_sha256": "ebcc4122cb69272913af1b84cd0bf0c1dd799f70a6c05ab974a35b87e59fec46",
+        "observed_source_sha256": "ebcc4122cb69272913af1b84cd0bf0c1dd799f70a6c05ab974a35b87e59fec46",
+        "exact": true,
+        "crlf_equal": false
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+        "git_blob": "6881f79a56821c5404a6c8b3dbd1d6484a134dfe",
+        "git_source_sha256": "503438a94fc475df3db7f20517681a9dd270ae938286fddfff1e2ee167a7bbc7",
+        "observed_source_sha256": "503438a94fc475df3db7f20517681a9dd270ae938286fddfff1e2ee167a7bbc7",
+        "exact": true,
+        "crlf_equal": false
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reader_appearance.py",
+        "git_blob": "297ceb3698c4cf7bd72b5af8d8da430ba5b4f418",
+        "git_source_sha256": "6362d17eb686e3ac5e51dc8badabdb21496bd7ec4a0b92841dc418d40af80bff",
+        "observed_source_sha256": "6362d17eb686e3ac5e51dc8badabdb21496bd7ec4a0b92841dc418d40af80bff",
+        "exact": true,
+        "crlf_equal": false
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reading_desk.py",
+        "git_blob": "f5523bd10ccf6303c06e9591c59684884f91989b",
+        "git_source_sha256": "376a9dfbd154d0337cfd50d48d5f223ada500138cee83c4cdc09d6313d1aa936",
+        "observed_source_sha256": "376a9dfbd154d0337cfd50d48d5f223ada500138cee83c4cdc09d6313d1aa936",
+        "exact": true,
+        "crlf_equal": false
+      }
+    ]
+  },
+  "integration": {
+    "entries_file": "integration-entries.json",
+    "entry_count": 16,
+    "preimages_exact": 16,
+    "incoming_tested_blobs_exact": 16,
+    "conflicts": [],
+    "core_new_modules_required_in_existing_source_and_installed_groups": [
+      "tests/audio/test_res02_engine_unavailable_status.py",
+      "tests/audio/test_res02_piper_combining_stress.py",
+      "tests/audio/test_res02_registry_atomic_inventory.py",
+      "tests/audio/test_sapi_native_worker_admission.py",
+      "tests/reader/test_res02_language_ranking.py",
+      "tests/ui/test_res02_bookmark_modal.py"
+    ]
+  },
+  "reviewed_behavior": [
+    "Engine voice inventories stage completely before publication; malformed, partial, duplicate and wrong-engine records are refused; cancellation retains the previous accepted inventory.",
+    "Missing engine diagnostics retain only the matching explicit configuration notice without engine substitution.",
+    "Piper rejects unsupported combining breve/diaeresis inside a marked Ukrainian word; supported decomposition, unchanged foreign accents and authored IPA blocks remain covered.",
+    "SAPI request reads are bounded and compare admitted descriptor/path metadata before native COM; actual selected voice identity is rechecked before and after synthesis; literal-text and private WAV contracts remain.",
+    "Language routing validates bounded Unicode and finite, distinct, ordered language log scores; invalid classifier output is reported while linguistic ambiguity keeps the existing default route.",
+    "Speech preview admission replays deterministic selected rules without recursively invoking full preview validation; exact source, output, edit and notice comparisons prevent profile rebinding.",
+    "Appearance and bookmark modal continuations recheck current reader/library authority before focus restoration, further dialogs or actions."
+  ],
+  "material_findings": [],
+  "actual": {
+    "run_id": 47106624060,
+    "job_id": 144254031500,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47106624060",
+    "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47106624060/job/144254031500",
+    "conclusion": "success",
+    "complete_unique_module_summaries": 59,
+    "source_cases_passed": 2399,
+    "source_subtests_passed": 3,
+    "source_failed": 0,
+    "source_skipped": 0,
+    "observed_module_paths": [
+      "tests/reader/test_res02_publication_commit_guard.py",
+      "tests/reader/test_res02_speech_commit_guard.py",
+      "tests/reader/test_res02_navigation_admission.py",
+      "tests/reader/test_res02_checkpoint_source_commit.py",
+      "tests/reader/test_res02_unicode_units.py",
+      "tests/reader/test_res02_live_source_boundaries.py",
+      "tests/reader/test_res02_native_newlines.py",
+      "tests/reader/test_res02_live_transport.py",
+      "tests/ui/test_live_reading.py",
+      "tests/ui/test_res02_discovery_handoff.py",
+      "tests/reader/test_live_speech.py",
+      "tests/ui/test_res02_voice_status.py",
+      "tests/reader/test_res02_reader_lifecycle.py",
+      "tests/reader/test_res02_dictionary_admission.py",
+      "tests/audio/test_res02_voice_inventory.py",
+      "tests/audio/test_res02_engine_unavailable_status.py",
+      "tests/audio/test_res02_registry_atomic_inventory.py",
+      "tests/audio/test_sapi_native_worker_admission.py",
+      "tests/reader/test_res02_language_ranking.py",
+      "tests/ui/test_res02_completion_worker.py",
+      "tests/audio/test_pcm_windows_source.py",
+      "tests/audio/test_pcm_read_cancellation.py",
+      "tests/ui/test_reader_command_dispatch.py",
+      "tests/e2e/test_epub_reading_desk.py",
+      "tests/ui/test_res02_bookmark_modal.py",
+      "tests/reader/test_historical_reader_integration.py",
+      "tests/reader/test_res02_ordered_selection_snapshot.py",
+      "tests/storage/test_live_reading_backup.py",
+      "tests/reader/test_res02_fragment_admission.py",
+      "tests/audio/test_res12_chunk_admission.py",
+      "tests/audio/test_chunk_cache_budget.py",
+      "tests/audio/test_res12_publication_json.py",
+      "tests/audio/test_res12_uncertain_receipt.py",
+      "tests/audio/test_engines.py",
+      "tests/reader/test_book_source.py",
+      "tests/reader/test_pacing.py",
+      "tests/reader/test_res02_pacing_matrix.py",
+      "tests/ui/test_paced_reading.py",
+      "tests/ui/test_paced_reader_hooks.py",
+      "tests/ui/test_res02_paced_authority.py",
+      "tests/reader/test_speech_normalization.py",
+      "tests/ui/test_reader_appearance.py",
+      "tests/reader/test_res02_preview_boundaries.py",
+      "tests/reader/test_res02_inline_code_spans.py",
+      "tests/reader/test_ukrainian_stress_integrity.py",
+      "tests/reader/test_appearance.py",
+      "tests/reader/test_res02_stress_preview_binding.py",
+      "tests/reader/test_res02_spelling_protocol.py",
+      "tests/reader/test_res02_native_voice_evidence.py",
+      "tests/reader/test_res02_unicode_structure.py",
+      "tests/audio/test_res02_piper_combining_stress.py",
+      "tests/reader/test_scoped_pronunciation.py",
+      "tests/test_piper_runtime_admission.py",
+      "tests/audio/test_res02_piper_stress_protocol.py",
+      "tests/ui/test_speech_preparation_hooks.py",
+      "tests/ui/test_speech_preparation.py",
+      "tests/ui/test_reader_playback_controls.py",
+      "tests/reader/test_live_playback_controls.py",
+      "tests/e2e/test_reader_local_speech_resume.py"
+    ],
+    "native_reports": [
+      {
+        "status": "PASS",
+        "checks": [
+          "named read-only native source control",
+          "required live reading actions are present and all buttons have native names",
+          "native emoji and newline selection identifies exact source",
+          "native Unicode cursor roundtrip 0",
+          "native Unicode cursor roundtrip 7",
+          "native Unicode cursor roundtrip 8",
+          "native Unicode cursor roundtrip 11",
+          "native Unicode cursor roundtrip 38",
+          "native Unicode cursor roundtrip 78",
+          "native reading range includes whole book",
+          "actual installed English SAPI voice enumerated",
+          "voice enumeration requires explicit selection",
+          "unsupported SAPI pitch control stays disabled",
+          "independent playback pitch remains available for SAPI",
+          "actual native keyboard focus reaches selected voice",
+          "actual SAPI utterance became prepared PCM",
+          "actual prepared SAPI voice and requested English locale agree",
+          "measured PCM and exact spoken source digest",
+          "prepared excerpt highlights exact native source range",
+          "preparing does not start a device or advance cursor",
+          "actual SAPI PCM receives independent FFmpeg playback controls",
+          "stretched reader labels original-time mapping as estimated",
+          "preparation retains controlled PCM and keeps exact original source",
+          "stop retains only the last completed text cursor",
+          "stop releases private utterance PCM",
+          "stop releases independent playback PCM",
+          "book resume is exact source-bound",
+          "speech resource reservation is released",
+          "restored cursor uses exact native character position",
+          "where-am-I is exposed through named native status",
+          "native modal exits only after reader owners settle",
+          "immutable source remains byte-identical after the native workflow"
+        ],
+        "actual_sapi_pcm": {
+          "voice": {
+            "engine": "sapi5",
+            "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+            "voice_name": "Microsoft David Desktop",
+            "language": "en-US",
+            "advertised_languages": [
+              "en-US"
+            ]
+          },
+          "frames": 59988,
+          "sample_rate": 24000,
+          "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+          "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+          "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+          "controlled_frames": 39992
+        },
+        "native_controls": "EXECUTED",
+        "physical_playback": "NOT_RUN",
+        "physical_keyboard": "NOT_RUN",
+        "nvda": "NOT_RUN",
+        "word_alignment": "NOT_CLAIMED",
+        "language_quality": "NOT_CLAIMED"
+      },
+      {
+        "checks": 64,
+        "high_contrast": false,
+        "module_origins": {
+          "carr_library.reader.appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\appearance.py",
+          "carr_library.ui.paced_reading": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\paced_reading.py",
+          "carr_library.ui.reader_appearance": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\reader_appearance.py"
+        },
+        "nvda": "NOT_RUN",
+        "os_picker_interaction": "NOT_RUN",
+        "package_mode": "source",
+        "speech_or_audio": "NOT_RUN",
+        "status": "PASS"
+      },
+      {
+        "status": "PASS",
+        "checks": 48,
+        "native_profile": "uk-UA",
+        "package_mode": "source",
+        "module_origins": {
+          "carr_library.reader.speech_normalization": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\reader\\speech_normalization.py",
+          "carr_library.ui.speech_preparation": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\ui\\speech_preparation.py"
+        },
+        "speech_or_voice": "NOT_RUN",
+        "physical_keys": "NOT_RUN",
+        "nvda": "NOT_RUN"
+      }
+    ],
+    "native_live_reader_check_count": 32,
+    "native_appearance_check_count": 64,
+    "native_ukrainian_preparation_check_count": 48,
+    "original_log": {
+      "filename": "original-job.log",
+      "bytes": 666693,
+      "sha256": "5c1558d671f047600c12094fb4439a430cb0e1d04300c5313c36841bdf63a5d1",
+      "git_blob": "8c2b3246472ee0ed246bf521aca738eacb9e8944"
+    },
+    "counter_correction": "The PR comment says 31 live-reader checks; the original machine result contains 32. This record uses the actual result array length."
+  },
+  "limits": {
+    "reviewer_execution": "NOT_RUN",
+    "staged_composition_execution": "NOT_RUN",
+    "application_installation": "NOT_RUN",
+    "release_build": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "physical_playback": "NOT_RUN",
+    "listening": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "piper_inference": "NOT_RUN_BY_THIS_GATE",
+    "sapi4": "NOT_RUN",
+    "automatic_language_classifier_quality": "NOT_CLAIMED",
+    "native_sapi_scope": "Existing Microsoft David Desktop en-US, source-host PCM only; no whole-product or installed-bundle acceptance transferred."
+  }
+}

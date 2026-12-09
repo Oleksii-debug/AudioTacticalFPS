@@ -1,0 +1,143 @@
+{
+  "schema": "resonance.issue480-openvoice-npz-closure-review/1",
+  "status": "RESOLVED_IN_FROZEN_SOURCE_PENDING_CANONICAL_INTEGRATION",
+  "issue": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/480",
+  "reviewed_source": "7244551aecb0d0bb32792c63ffa5f1738a0d3a4c",
+  "reviewed_tree": "0c6388b7b069b8ae7b3dc1cf812ad5dcd5a988d0",
+  "current_production_blobs": {
+    "carr-library/src/carr_library/audio/openvoice_npz.py": "00e867910fcb4e1dfbd815ac661220afe16f1a5b",
+    "carr-library/src/carr_library/audio/kx47_named_voice.py": "b79398580bc29f04c2685f0d1d5d9b6994eff471",
+    "carr-library/src/carr_library/audio/kx47_voice_profile.py": "d1a527529ef3d79631736ddf68d3c99df163400c",
+    "carr-library/src/carr_library/runtime_settings.py": "7f6f2d9f978c2aeedfe8b37e6cd63396316fe90b"
+  },
+  "registration_route": "EngineProfileStore.register -> inspect -> profile_parameters -> check_embedding before registry publication; original cancellation callback and manifest embedding SHA are forwarded.",
+  "direct_route": "transfer validates the exact copied NPZ before model copy/child; enrollment validates output against its final digest before no-replace publication.",
+  "contract": {
+    "schemas": [
+      1,
+      2
+    ],
+    "version_shapes": [
+      [],
+      [
+        1
+      ]
+    ],
+    "speaker_shape": [
+      1,
+      256,
+      1
+    ],
+    "float32_conversion_before_finiteness": true,
+    "finite_values": true,
+    "conservative_norm_floor": "1e-7 * (1 + 2e-5)",
+    "object_dtype_refused_before_any_deserialization": true,
+    "mandatory_numpy_added": false,
+    "retained_original_digest_and_cancellation": true,
+    "legacy_optional_npz_metadata_retained": true
+  },
+  "original_seven_faults_refused": [
+    "unknown schema",
+    "multi-element/noncanonical version shape",
+    "wrong speaker shape",
+    "NaN",
+    "Inf",
+    "zero norm",
+    "object array"
+  ],
+  "later_issue_comments_resolved": [
+    "conservative float32 norm rounding margin",
+    "legacy one-dimensional singleton integer version"
+  ],
+  "implementation_history": [
+    {
+      "commit": "1ed003a1c393a73ea5478f189d618c1007bc471f",
+      "scope": "Composed semantic admission, cancellation, singleton compatibility and float32 boundary guard from612."
+    },
+    {
+      "commit": "4775cec460255ee075de9187fc07919499087fda",
+      "scope": "Added pinned NumPy ZIP-magic dispatch compatibility from615; current validator00e867."
+    }
+  ],
+  "tests": {
+    "dedicated_registry_module": {
+      "path": "carr-library/tests/audio/test_openvoice_semantic_composition.py",
+      "blob": "e5c7c5a8b135fec12dbf1c582342c8f2d9ec170c",
+      "static_case_count": 20,
+      "coverage": "8 schema/compression/scalar/singleton registration+reopen positives;10 malformed cases including all7 original faults and ambiguous norm;1 hash/cancel;1 guarded no-NumPy import.",
+      "execution_claim": "Read source only in this review. This module is not in the18-module CI below; do not inherit its1998 executions."
+    },
+    "executed_related_modules": {
+      "carr-library/tests/audio/test_openvoice_direct_semantics.py": "2f1ee874962c42136d1cf79f086d2fb60425cc64",
+      "carr-library/tests/audio/test_openvoice_npz_dispatch.py": "200c8e57e1e4e589a03aa1f1d88f2f7f52052953",
+      "carr-library/tests/audio/test_openvoice_cancel.py": "687e0bc94ad242235085d2779f496c657bfd9182"
+    }
+  },
+  "actual_source_ci": {
+    "run_id": 47066895273,
+    "head": "3b4b2ca7a52f1a89e833ec1fb1d86450b26e690e",
+    "tree": "17204723bb42d0d068ca3335f6af2b5b2d982d01",
+    "workflow_blob": "f8155f37c0b3b16ab6d979070ddbf21d3fca5b5f",
+    "complete_modules": 18,
+    "jobs": [
+      {
+        "platform": "windows-2022",
+        "job_id": 144116110458,
+        "python": "3.11.9",
+        "passed": 999,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_seconds": 59.14,
+        "file": "source-job-144116110458.log",
+        "bytes": 32851,
+        "sha256": "281ead7ac94c57acd1177bbcdd8360d1912183c3f93939f6801e5fa0b1ab6cec",
+        "git_blob": "168df01f81c4181c090400ccaff3d8c5a89f53b9"
+      },
+      {
+        "platform": "ubuntu-24.04",
+        "job_id": 144116110997,
+        "python": "3.11.18",
+        "passed": 999,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_seconds": 12.68,
+        "file": "source-job-144116110997.log",
+        "bytes": 33553,
+        "sha256": "d55e4c80733ca2b35baab8ba822e6964142573af792fce8b1248e171a98e4323",
+        "git_blob": "8aeb21f3d727053d2b2120768821fc876601cd7a"
+      }
+    ],
+    "original_logs_read_by_this_reviewer": true,
+    "no_new_execution": true,
+    "four_production_and_three_related_test_blobs_equal_current": true
+  },
+  "existing_windows_native_proof": {
+    "run_id": 47031186306,
+    "job_id": 143996155768,
+    "tested_source": "c0bfd771de73bd113e899069323fc66914475e09",
+    "summary_path": "carr-library/docs/acceptance/res01-openvoice-windows-source-20261203/qualification-summary.json",
+    "summary_blob": "b4b5f9f93f3713f0bc4a535d2082df546da4c931",
+    "correspondence_blob": "409c9af28b191d2e0b63db12c4e8851d8aa6e654",
+    "reported_source_contracts": 14,
+    "reported_native_phases": 7,
+    "exact_npz_direct_adapter_registry_blobs_unchanged": true,
+    "current_named_profile_parameters_byte_identical_to_tested": true,
+    "profile_parameters_bytes": 2977,
+    "profile_parameters_sha256": "384e6cc594f7960f62c8b135afd59f9a01a32ef15e79500917388d0c7ceafabc",
+    "scope": "Existing source-host real enrollment/direct transfer/persisted registration/reopen/synthesis evidence; no new native execution or current full installation claim. Private raw logs were not copied into this public review."
+  },
+  "finding": "No remaining issue480 product defect found in the frozen724 source. Closing the original issue after canonical integration is supported; retain its original diagnosis and comments. This does not certify all voice quality or the final receiver.",
+  "not_run": [
+    "New tests",
+    "New model inference",
+    "Final current installation/recipient"
+  ],
+  "mutations": "No production file, branch, issue or workflow changed.",
+  "current_main_coverage": {
+    "expected_producer": "7ccb5b8b805f285a0708dce94bf551de76d05d6b",
+    "workflow_blob": "fcdba7de2a4cfde0fbceeb390fbc5cad358015e5",
+    "final_selector_plan_blob": "40fb37d14436ada5ba58e8079d5d033cefa5a9e8",
+    "dedicated_semantic20_selected": false,
+    "read_only_check": "Absent from complete workflow source and all final selector populations; no full tests/audio directory selection. No execution of these20 inferred from the current main run."
+  }
+}

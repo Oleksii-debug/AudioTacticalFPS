@@ -1,0 +1,37 @@
+RUN: required suite: tests/audio/test_res01_copy_enrollment.py
+PASS: isolated installed package bytes match this exact source checkout; 474 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/owner-openvoice-installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/owner-openvoice-port/carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/audio/test_res01_copy_enrollment.py::test_cancelled_copy_does_not_report_success[pre] PASSED [  5%]
+tests/audio/test_res01_copy_enrollment.py::test_cancelled_copy_does_not_report_success[metadata] PASSED [ 11%]
+tests/audio/test_res01_copy_enrollment.py::test_cancelled_copy_does_not_report_success[open] PASSED [ 17%]
+tests/audio/test_res01_copy_enrollment.py::test_cancelled_copy_does_not_report_success[exit] PASSED [ 23%]
+tests/audio/test_res01_copy_enrollment.py::test_exact_copy[1] PASSED     [ 29%]
+tests/audio/test_res01_copy_enrollment.py::test_exact_copy[16] PASSED    [ 35%]
+tests/audio/test_res01_copy_enrollment.py::test_exact_copy[1048577] PASSED [ 41%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes0] PASSED [ 47%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes1] PASSED [ 52%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes2] PASSED [ 58%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes3] PASSED [ 64%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes4] PASSED [ 70%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes5] PASSED [ 76%]
+tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes6] PASSED [ 82%]
+tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[copy] PASSED [ 88%]
+tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[hardlink] PASSED [ 94%]
+tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-fgpz1zrr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.08s call     tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes4]
+0.07s call     tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[distinct]
+0.04s call     tests/audio/test_res01_copy_enrollment.py::test_enrollment_counts_distinct_reference_bytes[copy]
+0.03s call     tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes3]
+0.03s call     tests/audio/test_res01_copy_enrollment.py::test_review_and_staging_share_aggregate_budget[sizes2]
+============================== 17 passed in 0.49s ==============================
+PASS: tests/audio/test_res01_copy_enrollment.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.79
+Required suites complete: 1; passed=1; failed=0

@@ -1,0 +1,70 @@
+{
+  "files": [
+    {
+      "added_functions": [],
+      "baseline_function_count": 22,
+      "blob": "a3853716f2db5edfc91a981d748eef1ad3342adb",
+      "bytes": 55996,
+      "changed_existing_functions": [
+        "build_bundle"
+      ],
+      "path": "build_windows_bundle.py",
+      "sha256": "b9d7daf2e083f58ab43bfed3de55f68e379f9fb9fd58e0f9b6352d43439164ff",
+      "unchanged_existing_functions": 21,
+      "unchanged_guard_functions": [
+        "_archive_path_keys",
+        "reject_archive_aliases",
+        "verify_application_source",
+        "verify_native_launcher",
+        "publish_bundle"
+      ]
+    },
+    {
+      "added_functions": [
+        "_start_here_complete",
+        "verify_complete_archive"
+      ],
+      "baseline_function_count": 28,
+      "blob": "a6b1dbe00e48d887924c8780531898431fb40138",
+      "bytes": 37895,
+      "changed_existing_functions": [
+        "_start_here",
+        "create_delivery",
+        "main"
+      ],
+      "path": "create_delivery.py",
+      "sha256": "c443bcfd317b0a40ad9a661bf1d413a112d17b60213990ddc2288bc05dd593bd",
+      "unchanged_existing_functions": 25,
+      "unchanged_guard_functions": [
+        "_stamp",
+        "_plain",
+        "_directories",
+        "_unchanged_directories",
+        "_read_manifest",
+        "_manifest",
+        "_trusted_verify",
+        "_write_archive",
+        "_verify_archive",
+        "verify_archives",
+        "_tree",
+        "_publish",
+        "_cleanup",
+        "_require_transferable_audio_inventory",
+        "_require_transferable_runtime_inventory"
+      ]
+    }
+  ],
+  "limits": [
+    "No test, package build, archive generation, native execution or inference was performed in this peer.",
+    "The separate LF-to-CRLF-only SetupOnThisPC.cmd update announced by the packaging owner is outside these two unchanged Python blobs."
+  ],
+  "observations": [
+    "Existing build source/staging/seal guards remain; the only build function delta copies the approved setup launcher, first-party setup sources, pins and guide into the sealed stage.",
+    "Default single_archive=False preserves existing archive names, source/application partition, companion reuse validation and final companion-before-application stamp order.",
+    "Setup.cmd in the fully verified sealed manifest has priority; only absent Setup.cmd plus bundled Python and the four canonical sealed setup members enables SetupOnThisPC guidance.",
+    "Explicit complete mode uses the unchanged canonical verify_complete_archive and original bounded archive reader. It refuses source-companion reuse, retains every sealed member including corresponding source, and rechecks archive/report/instructions before no-replace publication.",
+    "All original runtime-transfer refusal, local no-network Git provenance, manifest, archive, publication and cleanup functions remain AST-identical to afa9.",
+    "No historical/new full ZIP byte equality is claimed: new builder payloads intentionally include additional sealed setup files. The default two-archive format and same-input behavior are preserved."
+  ],
+  "status": "BOUNDED_SOURCE_PEER_PASS"
+}

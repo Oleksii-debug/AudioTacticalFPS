@@ -1,0 +1,136 @@
+{
+  "schema": "resonance.canonical-packaging-merge/1",
+  "base": "5f517b42dfa1c208c13aff03cafbb0d378a7cfc0",
+  "canonical": "fe740581582df483254887bb1fcdfa65713a17a9",
+  "afa9": "afa9bf03f8ed3964d5edc1114d731d5479740e05",
+  "auto_tree": "f95198b8f2c91da9a5f63061cac23543c2b2b8d4",
+  "files": {
+    "SetupOnThisPC.cmd": {
+      "bytes": 529,
+      "sha256": "397a0eacd6038d0033ead69c8e16b5eaaa440aff615bdca646503211ed495bda",
+      "git_blob": "27ded38ca43536533d296c713e5b24f68a5fe982"
+    },
+    "assemble_owner_delivery.py": {
+      "bytes": 8124,
+      "sha256": "e94df958824c99ef292ec7a00875df118ffb5d95af657d768aba7332492a6530",
+      "git_blob": "002a832fdc47682172e58e57946c90c92c003342"
+    },
+    "build_windows_bundle.py": {
+      "bytes": 55996,
+      "sha256": "b9d7daf2e083f58ab43bfed3de55f68e379f9fb9fd58e0f9b6352d43439164ff",
+      "git_blob": "a3853716f2db5edfc91a981d748eef1ad3342adb"
+    },
+    "create_delivery.py": {
+      "bytes": 37895,
+      "sha256": "c443bcfd317b0a40ad9a661bf1d413a112d17b60213990ddc2288bc05dd593bd",
+      "git_blob": "a6b1dbe00e48d887924c8780531898431fb40138"
+    },
+    "local-install-helper.lock.json": {
+      "bytes": 938,
+      "sha256": "7a99a93c959b1bec599fca30fbe9683830cfe8eee2cf234206b326b56c7c001e",
+      "git_blob": "dccc22eccf88b9fe3946c3d00424df39562af77f"
+    },
+    "setup_local_install.py": {
+      "bytes": 29978,
+      "sha256": "b6e0ba2d1e0ff9bc50c40d1ae98e0c3ea393fcdcdcec3b028cac547f094c3202",
+      "git_blob": "8a11189d6d30b9cd03fcd9e2f661ad474e4706b3"
+    }
+  },
+  "all_other_afa_functions_ast_identical": true,
+  "instruction_projection_comparisons": 18,
+  "instruction_projection_status": "PASS",
+  "functional_tests": "NOT_RUN_BY_PACKAGING_OWNER",
+  "native_build_and_downloads": "NOT_RUN",
+  "priority": "Verified Setup.cmd preserves the existing default. When absent, the unchanged canonical four-member sealed local setup admission enables SetupOnThisPC guidance. Complete mode is explicit.",
+  "pins_replaced": 0,
+  "patch": {
+    "bytes": 61017,
+    "sha256": "3882e569dc98ba26190721613be0b7d36fd3801b550909697574a299fc981bae",
+    "git_blob": "2154cd06112f8fc55128e9095105f1c269dbf78c",
+    "forward_apply": "EXACT_ALL_SIX",
+    "reverse_apply": "EXACT_AFA9_TWO_ORIGINALS_AND_FOUR_ABSENCES",
+    "isolated_directory_only": true
+  },
+  "syntax": {
+    "python": "3.11.18",
+    "files": [
+      "assemble_owner_delivery.py",
+      "build_windows_bundle.py",
+      "create_delivery.py",
+      "setup_local_install.py"
+    ],
+    "status": "PASS"
+  },
+  "exact_canonical_new_files": {
+    "assemble_owner_delivery.py": "002a832fdc47682172e58e57946c90c92c003342",
+    "local-install-helper.lock.json": "dccc22eccf88b9fe3946c3d00424df39562af77f",
+    "setup_local_install.py": "8a11189d6d30b9cd03fcd9e2f661ad474e4706b3"
+  },
+  "locked_inputs": {
+    "status": "PASS",
+    "helper_wheel_constant_and_json_identical": true,
+    "native_lock_literal_and_json_and_actual_bytes_identical": true,
+    "dependencies": {
+      "native-runtime/source-lock.json": {
+        "bytes": 1975,
+        "sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad",
+        "canonical_afa9_worktree_identical": true
+      },
+      "native-runtime/pe-compatibility.json": {
+        "bytes": 133207,
+        "sha256": "dd2fe3da5bff6d0488f09cded05d9e8a5a87d54edd6ea75cb4084a13c55d9350",
+        "canonical_afa9_worktree_identical": true
+      },
+      "native-runtime/README.txt": {
+        "bytes": 992,
+        "sha256": "e685c5510e456e5b4c36fd93b1f35e7df0cd3b74504903175a7b53035cdd37fc",
+        "canonical_afa9_worktree_identical": true
+      },
+      "prepare_native_runtime.py": {
+        "bytes": 5944,
+        "sha256": "fbb65d7d800aac1452de120874c8debfbc2d79316545e55bb2cfc41597f1d174",
+        "canonical_afa9_worktree_identical": true
+      },
+      "add_native_runtime.py": {
+        "bytes": 10127,
+        "sha256": "56d8ba199d1b707001c377c2f2f394df17238973068d7d53bb4167773aeec9e0",
+        "canonical_afa9_worktree_identical": true
+      },
+      "install_windows.py": {
+        "bytes": 25222,
+        "sha256": "aa5448febb6df3a2ec23a6e634acc2f3ff7761b8f5b1fd0c31ade31ecb56b1f8",
+        "canonical_afa9_worktree_identical": true
+      }
+    },
+    "repins": 0
+  },
+  "unchanged_default_archive_checks": {
+    "two_names_and_inventory": true,
+    "source_companion_reuse": true,
+    "receipt_schema_kind_and_boundaries": true,
+    "default_english_instructions_with_Setup_cmd": "UNCHANGED_INSTRUCTIONS_CONSTANT",
+    "ukrainian_instructions_with_Setup_cmd": "BYTE_IDENTICAL_TO_AFA9",
+    "final_recheck_order": "manifest, companion, application, report, instructions",
+    "runtime_transfer_refusal_functions": "AST_IDENTICAL_TO_AFA9",
+    "provenance_and_no_network_git_environment": "AST_IDENTICAL_TO_AFA9"
+  },
+  "root_approved_composition": {
+    "setup_priority": "Setup.cmd when present in the verified sealed manifest",
+    "canonical_fallback": "Only without Setup.cmd, bundled_python=True and canonical four-member sealed helper set",
+    "single_archive": "Explicit boolean/CLI switch; source-companion reuse refused",
+    "full_seal_verification": "Unchanged trusted bundle verifier executes before route selection",
+    "canonical_tests_retained": true
+  },
+  "canonical_cmd_newline_projection": {
+    "path": "SetupOnThisPC.cmd",
+    "canonical_blob": "54d56ab611d78b3c24c6380f2b77b8c34256fd61",
+    "canonical_bytes": 517,
+    "canonical_lf_lines": 12,
+    "merged_blob": "27ded38ca43536533d296c713e5b24f68a5fe982",
+    "merged_bytes": 529,
+    "merged_crlf_lines": 12,
+    "bare_lf_lines": 0,
+    "normalized_to_lf_equals_canonical": true,
+    "reason": "Preserved all-shipped CMD contract requires CRLF in the exact Git bytes and built bundle. No command, argument, line, pause, consent or exit behavior changed."
+  }
+}

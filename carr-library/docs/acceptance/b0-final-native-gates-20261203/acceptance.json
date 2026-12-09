@@ -1,0 +1,740 @@
+{
+  "schema": "resonance.completed-native-gates/1",
+  "scope": "Three exact-b0 component gates; not complete-platform or final-ZIP acceptance",
+  "source_commit": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+  "source_tree": "fbce7213a65d99369779f4a046e2edcf5efa78fd",
+  "reviewed_at_utc": "2026-12-03 08:29:24 UTC",
+  "observed_workflow_runs": [
+    {
+      "run_id": 47045563172,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47045563172",
+      "jobs": [
+        {
+          "job_id": 144044344487,
+          "name": "Windows / installed wheel / EPUBCheck 5.3 / offline DAISY DTD",
+          "head_sha": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-03T08:07:18Z",
+          "completed_at": "2026-12-03T08:09:43Z"
+        }
+      ]
+    },
+    {
+      "run_id": 47045563183,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47045563183",
+      "jobs": [
+        {
+          "job_id": 144044344048,
+          "name": "Signed client / windows-2022 / CPython 3.11",
+          "head_sha": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-03T08:16:14Z",
+          "completed_at": "2026-12-03T08:17:39Z"
+        },
+        {
+          "job_id": 144044344471,
+          "name": "Signed client / ubuntu-24.04 / CPython 3.11",
+          "head_sha": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-03T08:12:57Z",
+          "completed_at": "2026-12-03T08:13:32Z"
+        }
+      ]
+    },
+    {
+      "run_id": 47045561266,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47045561266",
+      "jobs": [
+        {
+          "job_id": 144044338102,
+          "name": "source (ubuntu-24.04)",
+          "head_sha": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-03T08:15:48Z",
+          "completed_at": "2026-12-03T08:16:21Z"
+        },
+        {
+          "job_id": 144044338420,
+          "name": "source (windows-2022)",
+          "head_sha": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-03T08:13:33Z",
+          "completed_at": "2026-12-03T08:14:42Z"
+        }
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "job_id": 144044344487,
+      "path": "carr-library/docs/acceptance/b0-final-native-gates-20261203/job-144044344487.log",
+      "git_blob_sha": "5597d62d2a744f25e0d482fef4b0f762078b66aa",
+      "utf8_bytes": 102091,
+      "provenance": "Original decoded GitHub job log returned by the log API; not reconstructed output."
+    },
+    {
+      "job_id": 144044344048,
+      "path": "carr-library/docs/acceptance/b0-final-native-gates-20261203/job-144044344048.log",
+      "git_blob_sha": "b8a797c4621bbe3813be8850f95a2a4df744a844",
+      "utf8_bytes": 115569,
+      "provenance": "Original decoded GitHub job log returned by the log API; not reconstructed output."
+    },
+    {
+      "job_id": 144044344471,
+      "path": "carr-library/docs/acceptance/b0-final-native-gates-20261203/job-144044344471.log",
+      "git_blob_sha": "8bc508634fac78bce0649fa4a857767899f01154",
+      "utf8_bytes": 104940,
+      "provenance": "Original decoded GitHub job log returned by the log API; not reconstructed output."
+    },
+    {
+      "job_id": 144044338102,
+      "path": "carr-library/docs/acceptance/b0-final-native-gates-20261203/job-144044338102.log",
+      "git_blob_sha": "d1317a1bb6b1e891c54bd388475906a76717b4b8",
+      "utf8_bytes": 90068,
+      "provenance": "Original decoded GitHub job log returned by the log API; not reconstructed output."
+    },
+    {
+      "job_id": 144044338420,
+      "path": "carr-library/docs/acceptance/b0-final-native-gates-20261203/job-144044338420.log",
+      "git_blob_sha": "e3b678b83261bf167c91602d36035c9fbf56f3b2",
+      "utf8_bytes": 90312,
+      "provenance": "Original decoded GitHub job log returned by the log API; not reconstructed output."
+    }
+  ],
+  "original_log_readback": "EXACT",
+  "review": {
+    "reviewer": "Root independent review of actual CI outputs",
+    "checks": [
+      "All five jobs completed successfully at the exact application source SHA",
+      "Explicit per-suite zero failure/skip/exit checks read from original logs",
+      "Original decoded logs retained and read back byte-for-byte as UTF-8 strings",
+      "Observed positive and deliberately-invalid publication controls kept separately",
+      "No aggregate count combines overlapping source and installed/platform suites"
+    ]
+  },
+  "decoded_reports": [
+    {
+      "job_id": 144044344487,
+      "modules": [
+        {
+          "module": "tests/audio/test_publication_acceptance.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "observed_reports": [
+        {
+          "schema": 1,
+          "status": "PASS",
+          "epub_specification": "3.3",
+          "validator_version": "5.3.0",
+          "validator_archive_sha256": "6c07e68584b2e2ce2f89fe06e1246dfead3eb36b46b340e7d93524f29dcff6c5",
+          "application_module_sha256": {
+            "carr_library.audio.clips": "3b44cd1d201e19e4362aacdb5ccd5c638c69997a2c3ceec649433ac0f1e437b9",
+            "carr_library.audio.daisy": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+            "carr_library.audio.publishing": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+            "carr_library.audio.production": "e5d7a3d3bd11250339f48a2a2d592d8da3c92aa4d649a04c9aa57a820e55a395"
+          },
+          "audio_runtime": {
+            "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+            "path": "D:\\a\\_temp\\carr-publication-47045563172-1\\audio-runtime\\ffmpeg.exe"
+          },
+          "publications": [
+            {
+              "file": "narrated-from-wav.epub",
+              "sha256": "74328909612c112fe96790f631eae14d725b50f2cc7464bafe1cfac6b611db10",
+              "checker_version": "5.3.0",
+              "exit_code": 0,
+              "counts": {
+                "nFatal": 0,
+                "nError": 0,
+                "nWarning": 0,
+                "nUsage": 0
+              },
+              "expected_valid": true,
+              "messages": [],
+              "case": "narrated-from-wav"
+            },
+            {
+              "file": "narrated-from-mp3-render.epub",
+              "sha256": "10165f51fb20272d928b5f9c40e6dbe3c29b8580c126823976887f96296f2492",
+              "checker_version": "5.3.0",
+              "exit_code": 0,
+              "counts": {
+                "nFatal": 0,
+                "nError": 0,
+                "nWarning": 0,
+                "nUsage": 0
+              },
+              "expected_valid": true,
+              "messages": [],
+              "case": "narrated-from-mp3-render"
+            },
+            {
+              "file": "untranscribed-retained-clip.epub",
+              "sha256": "bd42e66e87b30123b40cbad3405161f33333a3252111d979918c5d42229fc717",
+              "checker_version": "5.3.0",
+              "exit_code": 0,
+              "counts": {
+                "nFatal": 0,
+                "nError": 0,
+                "nWarning": 0,
+                "nUsage": 0
+              },
+              "expected_valid": true,
+              "messages": [],
+              "case": "untranscribed-retained-clip"
+            }
+          ],
+          "deliberately_invalid_rejected": {
+            "file": "deliberately-invalid.epub",
+            "sha256": "ddb5b00e42b5407735689a5cc1ee4649f702c2e3db3049e631d4b9df96a6e77f",
+            "checker_version": "5.3.0",
+            "exit_code": 1,
+            "counts": {
+              "nFatal": 0,
+              "nError": 1,
+              "nWarning": 0,
+              "nUsage": 0
+            },
+            "expected_valid": false,
+            "messages": [
+              {
+                "ID": "PKG-007",
+                "severity": "ERROR",
+                "message": "Mimetype file should only contain the string \"application/epub+zip\" and should not be compressed.",
+                "additionalLocations": 0,
+                "locations": [
+                  {
+                    "url": {
+                      "opaque": false,
+                      "hierarchical": true
+                    },
+                    "path": "/C:/Users/runneradmin/AppData/Local/Temp/resonance-epubcheck-b4__lhwi/deliberately-invalid.epub",
+                    "line": -1,
+                    "column": -1,
+                    "context": null
+                  }
+                ],
+                "suggestion": null
+              }
+            ]
+          },
+          "audio_fixture": "Synthetic PCM tones through actual current production and FFmpeg",
+          "reader_interoperability": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "wcag_conformance": "NOT_CLAIMED"
+        },
+        {
+          "schema": 1,
+          "status": "PASS",
+          "publications": [
+            {
+              "schema": 1,
+              "status": "PASS",
+              "publication_sha256": "8fec015c4a78780fd3676dec8e1a2d47fdbdcbef499a8f358fd67ab123bdb0d6",
+              "publisher_module_sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+              "daisy_module_sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+              "lxml_version": [
+                6,
+                1,
+                3,
+                0
+              ],
+              "libxml_version": [
+                2,
+                11,
+                9
+              ],
+              "schema_sha256": {
+                "SMIL10.dtd": "2d99e59884b8e43870aafebc7510a8dc58a4b65cbe30096dcde1574c92f8e786",
+                "xhtml-lat1.ent": "3da1daad08f93b8aff7a32d5447f94853d517561d9c7d0c7bc3ee5c002d12a38",
+                "xhtml-special.ent": "7f9518026c59ccee47a02ed74e43f8946d92207d438a7f540a0f3c28f05fa27e",
+                "xhtml-symbol.ent": "a6cd0f9c59e488b8c8e2de80c31c6811f316a3919cd9a0725b5390a8fc785d61",
+                "xhtml1-transitional.dtd": "28905cd059167bfa1a5866053799d55fd335c0717920a7048de400c8a32b9d93"
+              },
+              "documents": [
+                {
+                  "file": "ncc.html",
+                  "dtd_valid": true
+                },
+                {
+                  "file": "content.html",
+                  "dtd_valid": true
+                },
+                {
+                  "file": "source.html",
+                  "dtd_valid": true
+                },
+                {
+                  "file": "book.smil",
+                  "dtd_valid": true
+                }
+              ],
+              "invalid_xhtml_rejected": true,
+              "original_script_sha256": "09d50ae047965d3e8c3f44c67fd09bb9e75a3111f558bd895db8e7b10d23d343",
+              "full_daisy_rule_conformance": "NOT_RUN",
+              "reader_interoperability": "NOT_RUN",
+              "nvda": "NOT_RUN",
+              "case": "narrated-from-wav"
+            },
+            {
+              "schema": 1,
+              "status": "PASS",
+              "publication_sha256": "eb92140427a297e21e9e9d9acabb79da4a0f934e7eab2ea5e4eeaa89c69a64b3",
+              "publisher_module_sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+              "daisy_module_sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+              "lxml_version": [
+                6,
+                1,
+                3,
+                0
+              ],
+              "libxml_version": [
+                2,
+                11,
+                9
+              ],
+              "schema_sha256": {
+                "SMIL10.dtd": "2d99e59884b8e43870aafebc7510a8dc58a4b65cbe30096dcde1574c92f8e786",
+                "xhtml-lat1.ent": "3da1daad08f93b8aff7a32d5447f94853d517561d9c7d0c7bc3ee5c002d12a38",
+                "xhtml-special.ent": "7f9518026c59ccee47a02ed74e43f8946d92207d438a7f540a0f3c28f05fa27e",
+                "xhtml-symbol.ent": "a6cd0f9c59e488b8c8e2de80c31c6811f316a3919cd9a0725b5390a8fc785d61",
+                "xhtml1-transitional.dtd": "28905cd059167bfa1a5866053799d55fd335c0717920a7048de400c8a32b9d93"
+              },
+              "documents": [
+                {
+                  "file": "ncc.html",
+                  "dtd_valid": true
+                },
+                {
+                  "file": "content.html",
+                  "dtd_valid": true
+                },
+                {
+                  "file": "source.html",
+                  "dtd_valid": true
+                },
+                {
+                  "file": "book.smil",
+                  "dtd_valid": true
+                }
+              ],
+              "invalid_xhtml_rejected": true,
+              "original_script_sha256": "09d50ae047965d3e8c3f44c67fd09bb9e75a3111f558bd895db8e7b10d23d343",
+              "full_daisy_rule_conformance": "NOT_RUN",
+              "reader_interoperability": "NOT_RUN",
+              "nvda": "NOT_RUN",
+              "case": "narrated-from-mp3-render"
+            },
+            {
+              "schema": 1,
+              "status": "PASS",
+              "publication_sha256": "b146588847410d00ed2a6ec3effe278ee3789c41772d0c0f56d4f2c944d6da31",
+              "publisher_module_sha256": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+              "daisy_module_sha256": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+              "lxml_version": [
+                6,
+                1,
+                3,
+                0
+              ],
+              "libxml_version": [
+                2,
+                11,
+                9
+              ],
+              "schema_sha256": {
+                "SMIL10.dtd": "2d99e59884b8e43870aafebc7510a8dc58a4b65cbe30096dcde1574c92f8e786",
+                "xhtml-lat1.ent": "3da1daad08f93b8aff7a32d5447f94853d517561d9c7d0c7bc3ee5c002d12a38",
+                "xhtml-special.ent": "7f9518026c59ccee47a02ed74e43f8946d92207d438a7f540a0f3c28f05fa27e",
+                "xhtml-symbol.ent": "a6cd0f9c59e488b8c8e2de80c31c6811f316a3919cd9a0725b5390a8fc785d61",
+                "xhtml1-transitional.dtd": "28905cd059167bfa1a5866053799d55fd335c0717920a7048de400c8a32b9d93"
+              },
+              "documents": [
+                {
+                  "file": "ncc.html",
+                  "dtd_valid": true
+                },
+                {
+                  "file": "content.html",
+                  "dtd_valid": true
+                },
+                {
+                  "file": "source.html",
+                  "dtd_valid": true
+                },
+                {
+                  "file": "book.smil",
+                  "dtd_valid": true
+                }
+              ],
+              "invalid_xhtml_rejected": true,
+              "original_script_sha256": "39e8a50fe377292d6397269a7a46e9fe48eeef9d2c4cf23b34a01bec2997ad59",
+              "full_daisy_rule_conformance": "NOT_RUN",
+              "reader_interoperability": "NOT_RUN",
+              "nvda": "NOT_RUN",
+              "case": "untranscribed-retained-clip"
+            }
+          ],
+          "application_module_sha256": {
+            "carr_library.audio.clips": "3b44cd1d201e19e4362aacdb5ccd5c638c69997a2c3ceec649433ac0f1e437b9",
+            "carr_library.audio.daisy": "52dfe5312026fcfc6c5f1477e77eb68358800357e6abffbb460887b283519ba2",
+            "carr_library.audio.publishing": "b49c37d8727eadde28c567de243ac3ae9c192fd3ec258f23e898bed176267533",
+            "carr_library.audio.production": "e5d7a3d3bd11250339f48a2a2d592d8da3c92aa4d649a04c9aa57a820e55a395"
+          },
+          "audio_runtime": {
+            "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+            "path": "D:\\a\\_temp\\carr-publication-47045563172-1\\audio-runtime\\ffmpeg.exe"
+          },
+          "audio_fixture": "Synthetic PCM tones through actual current production and FFmpeg",
+          "full_daisy_rule_conformance": "NOT_RUN",
+          "reader_interoperability": "NOT_RUN",
+          "speech_quality": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        }
+      ],
+      "exact_source": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+      "raw_tool_log_characters": 102089
+    },
+    {
+      "job_id": 144044344048,
+      "modules": [
+        {
+          "module": "tests/security/test_anchor_locking.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_controller.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_canonical_boundary.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_independent_review_boundaries.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_entitlements.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_idle_renewal.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_publication_integrity.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_refresh.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_updates.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/ui/test_desktop_handlers.py",
+          "passed": 73,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_installation.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_windows_vault.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "observed_reports": [
+        {
+          "status": "PASS",
+          "checks": [
+            "Actual desktop Help exposes the signed client status",
+            "Signed status uses the existing configurable keyboard registry",
+            "Repeated module installation does not duplicate the Help command",
+            "Native Help event reaches the status action",
+            "Default status is a named native read-only multiline control",
+            "Private default shows perpetual operation and no fake authority actions",
+            "Terms and profile are readable before accepting",
+            "Import requires explicit native checkbox acceptance",
+            "Native acceptance event enables import",
+            "Reviewed signed grant is durably verified"
+          ],
+          "nvda": "NOT_RUN",
+          "production_authority": "NOT_CONFIGURED",
+          "production_installer_upgrade": "NOT_RUN",
+          "ui_module": "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\carr_library\\ui\\trust_status.py"
+        }
+      ],
+      "exact_source": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+      "raw_tool_log_characters": 115567
+    },
+    {
+      "job_id": 144044344471,
+      "modules": [
+        {
+          "module": "tests/security/test_anchor_locking.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_canonical_boundary.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_controller.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_entitlements.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_idle_renewal.py",
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_independent_review_boundaries.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_refresh.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_publication_integrity.py",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_updates.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_installation.py",
+          "passed": 21,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/ui/test_desktop_handlers.py",
+          "passed": 73,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "observed_reports": [],
+      "exact_source": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+      "raw_tool_log_characters": 103658
+    },
+    {
+      "job_id": 144044338102,
+      "modules": [
+        {
+          "module": "tests/security/test_updates.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_real_tuf_roles.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_release_review_binding.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_download_identity.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_cached_metadata_limits.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_update_path_identity.py",
+          "passed": 55,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_update_commit_authority.py",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_update_https.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "observed_reports": [],
+      "exact_source": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+      "raw_tool_log_characters": 89826
+    },
+    {
+      "job_id": 144044338420,
+      "modules": [
+        {
+          "module": "tests/security/test_updates.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_real_tuf_roles.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_release_review_binding.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_download_identity.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_cached_metadata_limits.py",
+          "passed": 31,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_update_path_identity.py",
+          "passed": 55,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_res14_update_commit_authority.py",
+          "passed": 52,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        },
+        {
+          "module": "tests/security/test_update_https.py",
+          "passed": 24,
+          "failed": 0,
+          "skipped": 0,
+          "exit": 0
+        }
+      ],
+      "observed_reports": [],
+      "exact_source": "b0a14fea4058672f2db1ae34dd012afae2da11de",
+      "raw_tool_log_characters": 90310
+    }
+  ],
+  "remaining": {
+    "full_installed_delivery": "NOT_ACCEPTED_BY_THESE_COMPONENT_GATES",
+    "actual_nvda": "Native b0 run 47045563244 failed; source job passed. Original native failure is under active diagnosis; no NVDA acceptance is claimed.",
+    "production_signing_identity": "NOT_CONFIGURED",
+    "professional_audio_or_voice_quality": "NOT_ACCEPTED_BY_THESE_GATES",
+    "external_paid_apis": "NOT_RUN"
+  }
+}

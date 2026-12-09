@@ -1,0 +1,43 @@
+{
+  "schema": "resonance.assistant-isolated-studio-independent-peer/1",
+  "status": "SOURCE_REVIEW_PASS",
+  "base_source": "501fd6ebb2c8c5c6132e22a2c8a554326dfcd550",
+  "base_tree": "762020e5935c17460b2f0484e16ec56d39b9cb23",
+  "path": "carr-library/scripts/ci_assistant_check.py",
+  "preimage": "d8b96d62e1efec83b44f109fb738276ba4dece89",
+  "candidate": "4c9e4b38c176a131366def754b94bb87068806eb",
+  "exact_four_hunk_forward_inverse": true,
+  "all_other_bytes_unchanged": true,
+  "complete_assistant_modules": 129,
+  "isolated_module": "tests/assistant/test_res06_real_studio_production.py",
+  "isolated_test_blob": "d5acc3204f20d79b4fdb29f814f3e3804712cbf0",
+  "isolated_cases": 16,
+  "other_modules": 128,
+  "other_pool_workers": 3,
+  "all_129_test_blob_rows_match_independent_complete_tree": true,
+  "mixed_only_linux_exact_modules": [
+    "tests/assistant/test_backup_receipt_open.py",
+    "tests/assistant/test_res06_artifact_receipts.py",
+    "tests/assistant/test_res06_renderer_identity.py",
+    "tests/assistant/test_res09_argos_archive_evidence.py",
+    "tests/assistant/test_res09_argos_installed_evidence.py"
+  ],
+  "final_source_inventory_proof": "9003632b7bb02b54361bfaaac9927fd212e48f1b",
+  "checks": [
+    "The list comprehension calls and waits for the unchanged run_module on the whole exact studio module before ThreadPoolExecutor is constructed.",
+    "A returned FAIL record is retained and does not prevent execution of the other128 modules; all mapped results are consumed, then sorted by suite to restore the previous summary order.",
+    "The full inventory still requires all five platform-mixed modules and now also refuses a missing/renamed exact isolated file before filtering.",
+    "Linux --mixed-only still selects the same five modules; its serial list is empty and the same pool executes only those five.",
+    "run_module differs only by the existing pytest faulthandler_timeout=120 diagnostic argv. Network admission,55 Windows exclusions, selected-count/JUnit/zero-skip/exit checks and report cleanup are byte-identical.",
+    "The existing ci_check._run_test_process and its600-second deadline/owned-family cleanup are untouched. The diagnostic prints a stack and does not change timeout or acceptance.",
+    "No runtime source, test body, workflow budget, model identity or native execution setting is changed by this candidate.",
+    "The earlier f49 evidence array used locale ordering; final900 changes only that array to Python-compatible lexical ordering. All original rows and candidate code are unchanged."
+  ],
+  "execution": {
+    "candidate_python": "NOT_RUN",
+    "tests": "NOT_RUN_BY_REVIEWER",
+    "models": "NOT_RUN",
+    "refs_changed": false
+  },
+  "limits": "Source approval only. The earlier600-second whole-module failure remains a failure; the next full main run must establish whether removal of concurrent workload suffices."
+}

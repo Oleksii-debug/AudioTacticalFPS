@@ -1,0 +1,481 @@
+{
+  "schema": 1,
+  "kind": "independent-public-full-511-terminal-scope-review",
+  "reviewer": "import_acceptance",
+  "review_verdict": "OBSERVATION_AND_DIAGNOSIS_CONFIRMED",
+  "qualification_verdict": "FAILURE_RETAINED",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source_commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+  "source_tree": "de8771627c4d1c23dbe04e2abe7e8ee42d6153b5",
+  "workflow": {
+    "path": ".github/workflows/carr-windows.yml",
+    "git_blob": "b795d33f8217f380c217741e82a24f8c4887ff27",
+    "bytes": 154318,
+    "sha256": "d3c927f059f65287aa2ce90240382ff49b75cd573ea243d8901dd143034ba705"
+  },
+  "run": {
+    "id": 47274848013,
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "inputs": [
+    {
+      "role": "integrated_original",
+      "git_blob": "979bdc152fa908395290209c6a96043e75ff1887",
+      "bytes": 5301263,
+      "sha256": "c64867ed0287e05e40c2be75cbe4246ef8c7b0550ef103513578d64b599ca2a5"
+    },
+    {
+      "role": "keyboard_original",
+      "git_blob": "554f104ce9699e0ee3acce9af7fd927dfb05a7b5",
+      "bytes": 198889,
+      "sha256": "0f4f1a84bf29a1c4289871d08627c86d02c5d288d7d8a6b5104de4503dbee6eb"
+    },
+    {
+      "role": "linux_original",
+      "git_blob": "23b6f76eaf9abaf52ed6d7336fa56a3b16bfba99",
+      "bytes": 1861063,
+      "sha256": "ea51ccc6aeebd9109cc7f4ed0c3d6afe26ba23ff00861b191d521c22e58dfe1d"
+    },
+    {
+      "role": "normalized_terminal_api",
+      "git_blob": "c5b86ac75d45accd2e2e233bc3425bad5b09e203",
+      "bytes": 22006,
+      "sha256": "ad982d605c962212218d22f65f143ff070f6ed326c7928adfa46d766d4c9c2ea"
+    },
+    {
+      "role": "observation",
+      "git_blob": "e23ef980f2643ea9e07619c7979126ac24df7edb",
+      "bytes": 19713,
+      "sha256": "5d9ee157765140a0cf9c7f0621dc77055b87938cdac02f450ae03dcfe05761f8"
+    },
+    {
+      "role": "conversion_diagnostic",
+      "git_blob": "cef0ecaa644eb5f573523eed970354896001df47",
+      "bytes": 15228,
+      "sha256": "9fc4fac7ba456bdb46a16b14a4e0086a8c2e2689db485a66300de6dfd1e551e2"
+    }
+  ],
+  "independent_methods": {
+    "all_three_original_logs_rehashed": true,
+    "terminal_three_job_inventory_matches": true,
+    "exact_source_commit_stdout_in_each_original": true,
+    "strict_junit_pass_rows_and_complete_group_summaries_recomputed": true,
+    "assistant_complete_result_objects_and_selection_accounting_recomputed": true,
+    "interleaved_stdout_handling": "Linux has two complete strict PASS records joined on one original line. Both grammar matches are counted separately; the exact 228-module first summary is preserved.",
+    "selected_installed_json_objects_matched_to_original_timestamps": true,
+    "no_live_status_polling": true
+  },
+  "terminal_jobs": [
+    {
+      "id": 144846003600,
+      "name": "Windows x64 / CPython 3.11 / integrated desktop",
+      "status": "completed",
+      "conclusion": "failure",
+      "steps": 52
+    },
+    {
+      "id": 144846004019,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": 13
+    },
+    {
+      "id": 144846004037,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": 22
+    }
+  ],
+  "counts": {
+    "integrated": {
+      "groups": [
+        {
+          "timestamp": "2026-12-04T05:42:12.6250707Z",
+          "modules": 19,
+          "passed": 771,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "timestamp": "2026-12-04T05:48:58.5606188Z",
+          "modules": 119,
+          "passed": 2865,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "timestamp": "2026-12-04T05:51:21.6737729Z",
+          "modules": 4,
+          "passed": 150,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "timestamp": "2026-12-04T05:51:46.8790068Z",
+          "modules": 2,
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "timestamp": "2026-12-04T05:54:34.3108806Z",
+          "modules": 4,
+          "passed": 250,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "timestamp": "2026-12-04T06:01:02.6789898Z",
+          "modules": 24,
+          "passed": 486,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "timestamp": "2026-12-04T06:02:58.6706708Z",
+          "modules": 1,
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "timestamp": "2026-12-04T06:31:51.1121264Z",
+          "modules": 271,
+          "passed": 7569,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "module_executions": 444,
+      "passed": 12125,
+      "failed": 0,
+      "skipped": 0,
+      "assistant_modules": 129,
+      "assistant_passed": 5711,
+      "assistant_deselected": 55,
+      "all_assistant_selection_counts_exact": true,
+      "exact_source_stdout": [
+        "2026-12-04T05:39:52.4914264Z",
+        "2026-12-04T05:39:53.6371886Z"
+      ],
+      "joined_strict_stdout_records": []
+    },
+    "keyboard": {
+      "groups": [
+        {
+          "timestamp": "2026-12-04T05:42:46.1485467Z",
+          "modules": 10,
+          "passed": 302,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "module_executions": 10,
+      "passed": 302,
+      "failed": 0,
+      "skipped": 0,
+      "assistant_modules": 0,
+      "assistant_passed": 0,
+      "assistant_deselected": 0,
+      "all_assistant_selection_counts_exact": true,
+      "exact_source_stdout": [
+        "2026-12-04T05:41:21.2730654Z",
+        "2026-12-04T05:41:22.7164290Z"
+      ],
+      "joined_strict_stdout_records": []
+    },
+    "linux": {
+      "groups": [
+        {
+          "timestamp": "2026-12-04T05:44:47.6633458Z",
+          "modules": 228,
+          "passed": 6165,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "timestamp": "2026-12-04T05:45:40.7136147Z",
+          "modules": 4,
+          "passed": 150,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "timestamp": "2026-12-04T05:45:41.1646961Z",
+          "modules": 1,
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "module_executions": 233,
+      "passed": 6341,
+      "failed": 0,
+      "skipped": 0,
+      "assistant_modules": 5,
+      "assistant_passed": 751,
+      "assistant_deselected": 0,
+      "all_assistant_selection_counts_exact": true,
+      "exact_source_stdout": [
+        "2026-12-04T05:37:16.0449684Z",
+        "2026-12-04T05:37:16.6992261Z"
+      ],
+      "joined_strict_stdout_records": [
+        {
+          "timestamp": "2026-12-04T05:40:07.7152880Z",
+          "records": 2
+        }
+      ]
+    }
+  },
+  "record_inventory_digests": {
+    "integrated": {
+      "strict_records": 444,
+      "strict_record_json_sha256": "71fc9e60e40a101acf4b4e762824c95911418225304c4cda3dddf7c065f216b9",
+      "assistant_records": 129,
+      "assistant_record_json_sha256": "425c1812a9077d7236fd0f7d109174619740cf8f3e9bd6a083ea463fde4dac89"
+    },
+    "keyboard": {
+      "strict_records": 10,
+      "strict_record_json_sha256": "e7e9acaa5c525a16c9f65ef328f3004a6a73eaa6a8afa62a8a9f80e2d2b6be55",
+      "assistant_records": 0,
+      "assistant_record_json_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "linux": {
+      "strict_records": 233,
+      "strict_record_json_sha256": "58bfb878de9fdabbec4bfbaad3249768e3a7c0e36b374610e6538a674d66f5c4",
+      "assistant_records": 5,
+      "assistant_record_json_sha256": "fd47adb3d108323db53666c3179aa2e8ca245945e4fa600643b51b588947325c"
+    }
+  },
+  "counts_scope": "Counts are successful test executions within the declared groups, not globally unique identities. Native check lists are reported separately and are not added to pytest totals.",
+  "integrated_sequence": {
+    "steps_1_through_46": "SUCCESS",
+    "step47": "FAILURE",
+    "step48_standard_installer": "SKIPPED",
+    "step49_evidence_upload": "SUCCESS"
+  },
+  "source_and_bundle": {
+    "source_44_modules": 271,
+    "source_44_passed_cases": 7569,
+    "minilm_step45": "SUCCESS",
+    "native_launcher_step46": "SUCCESS",
+    "sealed_before_install": {
+      "timestamp": "2026-12-04T06:33:57.1121275Z",
+      "manifest_sha256": "02d0daa67d5612c50fb81e2ee187f8d6080a3bef14eab15d16b78aa5d382ddf1",
+      "metadata_files": 13,
+      "source_commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+      "source_tree": "de8771627c4d1c23dbe04e2abe7e8ee42d6153b5",
+      "status": "SEALED_NOT_INSTALLED",
+      "wheel_sha256": "eab1d3835bfa1eb5938e0d2ffc716adbd5f583babd7933650c0a81eea629020b"
+    },
+    "actual_installed_python": "3.11.18",
+    "installed_pip_check_stdout": "No broken requirements found.",
+    "installed_desktop": {
+      "checks": 23,
+      "source_commit": "51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+      "manifest_sha256": "02d0daa67d5612c50fb81e2ee187f8d6080a3bef14eab15d16b78aa5d382ddf1",
+      "status": "PASS"
+    },
+    "final_manifest_reverification": "NOT_RUN",
+    "full_installed_semantic_and_source_contract_tail": "NOT_RUN",
+    "standard_installer_install_repair_uninstall": "NOT_RUN"
+  },
+  "original_cmd6": {
+    "script_git_blob": "92559bf3e5496eb41ac7fb117276f6a49ba60d18",
+    "timestamp": "2026-12-04T06:34:31.4598963Z",
+    "actual_report": {
+      "status": "PASS",
+      "checks": 6,
+      "cases": [
+        "ResearchLibrary.cmd: incomplete install rejected",
+        "CheckInstallation.cmd: incomplete install rejected",
+        "ResearchLibrary.cmd: completed install passed",
+        "CheckInstallation.cmd: completed install passed",
+        "SetupLocalModel.cmd: installed interactive decline left all selected files unchanged",
+        "StartLocalModel.cmd: installed interactive decline left all selected files unchanged"
+      ],
+      "local_model_helpers": "DECLINE_CHECKED",
+      "local_translator_helpers": "NOT_RUN",
+      "cpu_voice_helper": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "nvda": "NOT_RUN"
+    },
+    "prior_failure": {
+      "run": 47264682033,
+      "original_log": "551091b9d96844a2834181a264e55fdb31ca1429",
+      "conclusion": "FAILURE_UNCHANGED"
+    },
+    "closure_scope": "The previously failing writable-stdin boundary is passed by these six actual installed CMD checks; it does not qualify model inference or the omitted translator/CPU helper flags."
+  },
+  "selected_installed_native_reports": [
+    {
+      "timestamp": "2026-12-04T06:34:20.5959712Z",
+      "status": "PASS",
+      "checks": 7,
+      "checks_representation": "list"
+    },
+    {
+      "timestamp": "2026-12-04T06:34:22.1176399Z",
+      "status": "PASS",
+      "checks": 9,
+      "checks_representation": "list"
+    },
+    {
+      "timestamp": "2026-12-04T06:34:24.1207425Z",
+      "status": "PASS",
+      "checks": 9,
+      "checks_representation": "list"
+    },
+    {
+      "timestamp": "2026-12-04T06:34:25.8828091Z",
+      "status": "PASS",
+      "checks": null,
+      "checks_representation": "undefined"
+    },
+    {
+      "timestamp": "2026-12-04T06:34:31.4598963Z",
+      "status": "PASS",
+      "checks": 6,
+      "checks_representation": "number"
+    },
+    {
+      "timestamp": "2026-12-04T06:34:34.0958768Z",
+      "status": "PASS",
+      "checks": 23,
+      "checks_representation": "list"
+    },
+    {
+      "timestamp": "2026-12-04T06:35:04.8390799Z",
+      "status": "PASS",
+      "checks": 51,
+      "checks_representation": "number"
+    },
+    {
+      "timestamp": "2026-12-04T06:35:17.9614432Z",
+      "status": "PASS",
+      "checks": 12,
+      "checks_representation": "list"
+    },
+    {
+      "timestamp": "2026-12-04T06:35:20.7089186Z",
+      "status": "PASS",
+      "checks": 12,
+      "checks_representation": "list"
+    },
+    {
+      "timestamp": "2026-12-04T06:35:25.4678990Z",
+      "status": "PASS",
+      "checks": 9,
+      "checks_representation": "list"
+    },
+    {
+      "timestamp": "2026-12-04T06:35:37.1886226Z",
+      "status": "PASS",
+      "checks": 29,
+      "checks_representation": "list"
+    },
+    {
+      "timestamp": "2026-12-04T06:35:39.8109899Z",
+      "status": "PASS",
+      "checks": 35,
+      "checks_representation": "list"
+    }
+  ],
+  "sapi_scope": {
+    "timestamp": "2026-12-04T06:35:39.8109899Z",
+    "checks": 35,
+    "status": "PASS",
+    "original_report_pcm": {
+      "voice": {
+        "engine": "sapi5",
+        "voice_id": "sapi5:a4a21a4d14ca43b3714c2898",
+        "voice_name": "Microsoft David Desktop",
+        "language": "en-US",
+        "advertised_languages": [
+          "en-US"
+        ]
+      },
+      "frames": 59988,
+      "sample_rate": 24000,
+      "pcm_sha256": "2666d162e40bad74034e0ac209579bfe1866a2095e4ea3e11276502776421f52",
+      "source_sha256": "843dd0e38e88be7772e076d512d855aab5f074dfb395fe0da188f7ab477046f0",
+      "controlled_pcm_sha256": "c03aed95965b2f3e60d458858ad292c7f02474fd5a7ec4dc341dc561631ac795",
+      "controlled_frames": 39992
+    },
+    "physical_playback": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "language_quality": "NOT_CLAIMED",
+    "validation": "Original JSON and recorded hashes only; no audio download, remeasurement, or listening in this peer."
+  },
+  "first_failure": {
+    "timestamp": "2026-12-04T06:35:43.8935810Z",
+    "step": 47,
+    "script_path": "carr-library/scripts/windows_document_conversion_smoke.py",
+    "script_git_blob": "cef0ecaa644eb5f573523eed970354896001df47",
+    "caller": "& $installedPython -I -B scripts/windows_document_conversion_smoke.py --expect-installed --report ci-results/full-bundle-document-reading.json",
+    "actual_original_report": {
+      "status": "FAIL",
+      "error": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 308, in main\n    result = run_native(expect_installed=args.expect_installed)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 274, in run_native\n    raise AssertionError('\\n'.join(errors))\nAssertionError: Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 129, in chooser\n    press(buttons[wx.ID_CANCEL if state['case'] == 0 else wx.ID_OK])\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 99, in press\n    check('enabled native action: ' + button.GetLabel(), button.IsEnabled())\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\windows_document_conversion_smoke.py\", line 43, in check\n    print('PASS:', label, flush=True)\n  File \"D:\\a\\_temp\\carr-bundle-ci\\complete bundle\\runtime\\Lib\\encodings\\cp1252.py\", line 19, in encode\n    return codecs.charmap_encode(input,self.errors,encoding_table)[0]\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeEncodeError: 'charmap' codec can't encode characters in position 23-30: character maps to <undefined>\n\n",
+      "manual_nvda": "NOT_RUN"
+    },
+    "partial_stdout_prefix": "The original line starts with 'PASS: ' left by the interrupted check print, then contains status FAIL. The prefix is not a successful conversion result.",
+    "source_observation": "check() verifies the condition, appends the label, then prints it at line43. press() calls check before constructing and dispatching the button event. The actual cp1252 encode error therefore prevents that chooser action from completing.",
+    "diagnosis": "Diagnostic Unicode stdout encoding failure in an isolated installed interpreter; the exact invocation has -I -B and no -X utf8. The trace establishes cp1252 selection and UnicodeEncodeError. It does not establish a conversion algorithm failure.",
+    "future_correction_review": "Owned separately by root/Native; not included or executed by this peer."
+  },
+  "artifact_metadata": [
+    {
+      "id": 15815209027,
+      "name": "carr-windows-51164ddbee55094bfd581e9a740bdb9c99d42f4f-1",
+      "bytes": 905225,
+      "digest": "sha256:ad7a51990717ad6cd918118c306c4ca4f5144baa3b71b0105d4c9ed781969a28",
+      "run_id": 47274848013,
+      "head_sha": "51164ddbee55094bfd581e9a740bdb9c99d42f4f"
+    },
+    {
+      "id": 15813831285,
+      "name": "portable-shared-51164ddbee55094bfd581e9a740bdb9c99d42f4f",
+      "bytes": 166357,
+      "digest": "sha256:d1226d62b2d0589cbd882b9242273f6a1eb601ae4ae42b5da1ee7b9ab5035e43",
+      "run_id": 47274848013,
+      "head_sha": "51164ddbee55094bfd581e9a740bdb9c99d42f4f"
+    },
+    {
+      "id": 15812712525,
+      "name": "carr-keyboard-51164ddbee55094bfd581e9a740bdb9c99d42f4f-1",
+      "bytes": 26431,
+      "digest": "sha256:d72780ff5a8def1b295477b578a725c335a47dad92ff051d3d5b7e49ff6e9a19",
+      "run_id": 47274848013,
+      "head_sha": "51164ddbee55094bfd581e9a740bdb9c99d42f4f"
+    }
+  ],
+  "artifact_scope": "The three immutable metadata tuples match normalized terminal API responses. ZIP download/extraction/CRC/member validation was not performed.",
+  "cleanup_boundary": "The workflow has finally cleanup, but this terminal original has no independent final firewall rule/profile readback. No completed firewall cleanup qualification is inferred.",
+  "preserved_boundaries": {
+    "earlier_timeout_failure": "47261873483/25bdc78669857e96e09543c891554fdf9bdd114e remains FAILURE; current step12 is actual SUCCESS.",
+    "earlier_stdin_failure": "47264682033/551091b9d96844a2834181a264e55fdb31ca1429 remains FAILURE.",
+    "current_conversion": "INCOMPLETE",
+    "current_full_CARR": "FAILURE",
+    "current_private_recipient": "NOT_RUN",
+    "new_Hy_MusicGen_CPU_Qwen_inference": "NOT_RUN",
+    "previous_owner_e56_artifact": "Separate accepted artifact; this failed run neither replaces nor requalifies it.",
+    "standard_installer_exception_only_fix": "A later control-only correction has no execution claim in the current511 run."
+  },
+  "findings": [],
+  "actions": {
+    "source_execution": false,
+    "tests": false,
+    "models": false,
+    "new_artifact_downloads": false,
+    "workflow_runs": false,
+    "refs": false,
+    "issues": false,
+    "commits": false,
+    "deliverable": "One loose PUBLIC independent evidence-review blob."
+  }
+}

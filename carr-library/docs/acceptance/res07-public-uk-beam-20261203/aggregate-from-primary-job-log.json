@@ -1,0 +1,110 @@
+{
+  "scope": "Public Windows ASR natural Ukrainian matched experiment; primary job-log aggregate only, not supplied private worker or exact-current-head acceptance.",
+  "primary_job": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47138164915/job/144365922075",
+  "qualification_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1671",
+  "summary": {
+    "schema": "res07-public-uk-small-observations-v2",
+    "status": "PASS",
+    "source_commit": "bc5bbdb04d963b6ecdbacacfc37013dd42bad25b",
+    "corpus_revision": "fdd74f7cdf01fc7641ab3072b6a38d364b3667f6",
+    "uk_probe_script_sha256": "e524faf9fab984f6b054c4fdeced30b6bc50950b4794b8a7e218523a1aa942d6",
+    "quality_matrix_sha256": "e2d32eac94bfeb7d31a7e3f2b7c9c4333246129fb21f95f3b76f5eecf203ab9e",
+    "decode_profiles": {
+      "beam1": 1,
+      "beam5": 5
+    },
+    "model_revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "selection": "first three physical test rows",
+    "supplied_worker_execution": "NOT_RUN",
+    "full_quality_acceptance": "NOT_CLAIMED",
+    "input_count": 3,
+    "inference_count": 12,
+    "quality_scorer_sha256": "66bba45a5c754a67f490ce9eca960958d38f0bab951c4e0836fe93e925ee8884",
+    "aggregate_by_selected_language": {
+      "uk": {
+        "reference_words": 43,
+        "recognized_words": 41,
+        "word_errors": 7,
+        "substitutions": 5,
+        "deletions": 2,
+        "insertions": 0,
+        "word_error_rate": 0.16279069767441862,
+        "all_detected_uk": true,
+        "elapsed_seconds": 10.375,
+        "empty_transcripts": 0
+      },
+      "auto": {
+        "reference_words": 43,
+        "recognized_words": 41,
+        "word_errors": 7,
+        "substitutions": 5,
+        "deletions": 2,
+        "insertions": 0,
+        "word_error_rate": 0.16279069767441862,
+        "all_detected_uk": true,
+        "elapsed_seconds": 19.031000000000006,
+        "empty_transcripts": 0
+      }
+    },
+    "aggregate_by_decode_profile": {
+      "beam1": {
+        "uk": {
+          "reference_words": 43,
+          "recognized_words": 41,
+          "word_errors": 7,
+          "substitutions": 5,
+          "deletions": 2,
+          "insertions": 0,
+          "word_error_rate": 0.16279069767441862,
+          "all_detected_uk": true,
+          "elapsed_seconds": 10.375,
+          "empty_transcripts": 0
+        },
+        "auto": {
+          "reference_words": 43,
+          "recognized_words": 41,
+          "word_errors": 7,
+          "substitutions": 5,
+          "deletions": 2,
+          "insertions": 0,
+          "word_error_rate": 0.16279069767441862,
+          "all_detected_uk": true,
+          "elapsed_seconds": 19.031000000000006,
+          "empty_transcripts": 0
+        }
+      },
+      "beam5": {
+        "uk": {
+          "reference_words": 43,
+          "recognized_words": 41,
+          "word_errors": 6,
+          "substitutions": 4,
+          "deletions": 2,
+          "insertions": 0,
+          "word_error_rate": 0.13953488372093023,
+          "all_detected_uk": true,
+          "elapsed_seconds": 11.624999999999943,
+          "empty_transcripts": 0
+        },
+        "auto": {
+          "reference_words": 43,
+          "recognized_words": 41,
+          "word_errors": 6,
+          "substitutions": 4,
+          "deletions": 2,
+          "insertions": 0,
+          "word_error_rate": 0.13953488372093023,
+          "all_detected_uk": true,
+          "elapsed_seconds": 20.079000000000065,
+          "empty_transcripts": 0
+        }
+      }
+    },
+    "runtime_unchanged": "PASS",
+    "native_supplement_unchanged": "PASS",
+    "loaded_vc_or_openmp_all_bundled": true,
+    "external_vc_or_openmp_modules": [],
+    "interpretation": "Matched beam1/beam5 word errors on three selected rows; no quality threshold or full-corpus claim."
+  },
+  "interpretation_uk": "DONE: реальне порівняння двох beam-профілів на трьох однакових українських записах. 7/43 проти 6/43 у кожному режимі. Професійна якість, системна мережева ізоляція, приватний worker, змішане мовлення, фактичне NVDA: NOT_RUN на цій ревізії. Виробничі параметри не змінено."
+}

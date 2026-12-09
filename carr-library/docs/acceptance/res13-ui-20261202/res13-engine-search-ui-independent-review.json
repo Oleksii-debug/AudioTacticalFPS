@@ -1,0 +1,168 @@
+{
+  "schema": "res13-engine-search-ui-independent-review/1",
+  "verdict": "ACCEPT_FOR_SOURCE_COMPOSITION",
+  "reviewed_utc": "2026-12-02T01:02:55Z",
+  "review_mode": "Read-only exact source diff, controller/store contract, AST guard preservation and existing log review. No tests rerun.",
+  "base_commit": "29086d8dfe843700c9d7585d6036e5cc68370179",
+  "engine_candidate": {
+    "runtime_commit": "3ce398971a0b1ada7016b0caf2ee568ef5e3a89f",
+    "fixture_commit": "1bfd837984711b2c5ec134541d85ef82a25d3bf4",
+    "tree": "7b2a21bb809d5fe9882a09727a067dfe6d9e3493",
+    "donor_pr": 883,
+    "donor_head": "fb2df16883828fa33163ce2e5b2d562928c46e87"
+  },
+  "search_candidate": {
+    "commit": "87b739fec096c4b9ce499c070dc98c328d35168c",
+    "tree": "4895566f08cb8b8e18f8644fc717b8e291091738"
+  },
+  "blocking_findings": [],
+  "findings": [
+    {
+      "area": "UK/EN fallback",
+      "result": "ACCEPT",
+      "detail": "Search uses exact uk for Ukrainian and preserves English fallback for en/absent/None/unsupported locales. Engine captures the nearest accepted owning-frame locale with cycle protection and English fallback."
+    },
+    {
+      "area": "Locale capture",
+      "result": "ACCEPT",
+      "detail": "DesktopSearchPanel receives frame language before constructing grid columns. Each detail rendering uses one language value; no locale read is introduced into a worker authorization path. Engine translator captures its locale before asynchronous callbacks."
+    },
+    {
+      "area": "Opaque source and profile values",
+      "result": "ACCEPT",
+      "detail": "Only fixed captions, enabled-state labels and the empty-reason fallback are localized. Metadata, CRLF quotation/citation strings, nonempty reasons, library/profile names, IDs, engine codes, paths, digests and model/revision/license values remain raw substitutions."
+    },
+    {
+      "area": "Typed identities",
+      "result": "ACCEPT",
+      "detail": "Column keys title/author/edition/page/quote, row-header identity, width hints and Hit workspace/ref/revision are unchanged. Engine operations retain validated EngineProfile IDs and reviewed manifest SHA pins; labels are not parsed into authority."
+    },
+    {
+      "area": "Search scope and focus guards",
+      "result": "ACCEPT",
+      "detail": "23 scope, exact-copy, selection, context, epoch, cancellation and disposal definitions are AST-identical to base. The patch introduces no new worker mutation; focus restoration and fresh verified-copy checks remain in their existing methods."
+    },
+    {
+      "area": "Engine projection guards",
+      "result": "ACCEPT",
+      "detail": "Projection suppresses reentrant actions; profiles publish only after current/close checks. File-picker consent is tied to generation, profile tuple, reviewed object and selection around nested UI. Registration rechecks exact review identity before submission."
+    },
+    {
+      "area": "Engine completion/cancel",
+      "result": "ACCEPT",
+      "detail": "TranscriptionSession clears busy before completion callbacks; current/generation/closing guards reject stale projections. Idle now also excludes close_requested and projecting; stale-owner reports are suppressed."
+    },
+    {
+      "area": "Composition",
+      "result": "ACCEPT",
+      "detail": "Candidates change disjoint paths from the same exact base and do not modify shared runtime_settings, TranscriptionSession or source authorization services. Reviewed runtime/test blobs also match the assembled head recorded below."
+    }
+  ],
+  "existing_execution_evidence": [
+    {
+      "scope": "engine",
+      "passed": 147,
+      "failed": 0,
+      "skipped": 0,
+      "log": "res13-engine-current-fixed.log",
+      "sha256": "095c775c6a4872647f0b408ff652cfe3e80623b19b27f05230fa8ece41d56d51"
+    },
+    {
+      "scope": "search",
+      "passed": 223,
+      "failed": 0,
+      "skipped": 0,
+      "log": "search-locale-final.log",
+      "sha256": "e22cf7a6c14c9a24b5093b49204959cc703a5df6a93e507254a453e833652657"
+    }
+  ],
+  "supporting_reviews": [
+    {
+      "file": "res13-search-ui-boundary-review.json",
+      "sha256": "7b7941abaf0151684b0fca6ab6e746c0dfd2a4f65a484e172b4f3933c3dd4e67"
+    },
+    {
+      "file": "res13-engine-ui-independent-review.json",
+      "sha256": "a96cf2412ff277b90478e6c39be80b33bb1070196a7c714b0bfa266efc394998"
+    },
+    {
+      "file": "res13-engine-fixture-independent-review.json",
+      "sha256": "13e853d4049fc49ad5088452c7909b69747e9ad920bc36cb80e8cf3b05dd11f0"
+    }
+  ],
+  "unchanged_search_guard_definitions": 23,
+  "overlapping_changed_paths": [],
+  "assembled_blob_identity": {
+    "commit": "879e988a071ee8574cf2ce5293f551d580db715d",
+    "tree": "8c01c9c1efc2959444a86ef5f05c805aa70fd6ad",
+    "matched_runtime_test_files": [
+      {
+        "path": "carr-library/src/carr_library/ui/federated_search.py",
+        "sha256": "0f1f998ca6140a3756ba2f41c430ca0fd19602cf419c98c64823f1f5396238ee",
+        "candidate_commit": "87b739fec096c4b9ce499c070dc98c328d35168c"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/search_labels.py",
+        "sha256": "8c5ebcd8a4bdb0832a333828267073d9416797085f94982bea34abd8ab975aa1",
+        "candidate_commit": "87b739fec096c4b9ce499c070dc98c328d35168c"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/search_model.py",
+        "sha256": "4ea39bcc46e384b259affde54fc31439856c033d8c7681e9c76ccd11d1486c73",
+        "candidate_commit": "87b739fec096c4b9ce499c070dc98c328d35168c"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/search_panel.py",
+        "sha256": "10561aedc699ea4d7e965a575420e6743de8bbc91603a2a6002b40d6575f05a3",
+        "candidate_commit": "87b739fec096c4b9ce499c070dc98c328d35168c"
+      },
+      {
+        "path": "carr-library/tests/ui/test_federated_search.py",
+        "sha256": "7726d6a7568684c2cb296035b540ac1392b8479ff73bd90d751071a6fbeeb5d4",
+        "candidate_commit": "87b739fec096c4b9ce499c070dc98c328d35168c"
+      },
+      {
+        "path": "carr-library/tests/ui/test_search_model.py",
+        "sha256": "d7d950c89ebfb5d46e251dfd3e2b5a6ef819076bd6c73c9e5f9aa7073d05aaf7",
+        "candidate_commit": "87b739fec096c4b9ce499c070dc98c328d35168c"
+      },
+      {
+        "path": "carr-library/tests/ui/test_search_panel_accessibility.py",
+        "sha256": "d8c18621704beea96c501a2e190bb76a445db1c02a1d02d20b7538843d2f7c63",
+        "candidate_commit": "87b739fec096c4b9ce499c070dc98c328d35168c"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings.py",
+        "sha256": "7eadab27e716aee23f5f361e7d8e82169c26eb8a57829112614f52cccf9bcd44",
+        "candidate_commit": "1bfd837984711b2c5ec134541d85ef82a25d3bf4"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+        "sha256": "8bbca92b58d1b420d175d0234e00b192d9c637ce16563c4825bab22f6a8c7b35",
+        "candidate_commit": "1bfd837984711b2c5ec134541d85ef82a25d3bf4"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_dialog_language.py",
+        "sha256": "755b0e966ea94a925e5aacdc73d108021345a4bbe0c27e4f8ee16d4b544ed66b",
+        "candidate_commit": "1bfd837984711b2c5ec134541d85ef82a25d3bf4"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_engine_locale.py",
+        "sha256": "150d5170f003872fe3d833c91b6a4cfc82efe219d87a94d483e8ec7e6736b288",
+        "candidate_commit": "1bfd837984711b2c5ec134541d85ef82a25d3bf4"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_engine_projection.py",
+        "sha256": "5a29597af5ff9dc61a45896b3b4e387d3c801e305975cf6f69dc5da98be4769b",
+        "candidate_commit": "1bfd837984711b2c5ec134541d85ef82a25d3bf4"
+      }
+    ],
+    "scope": "Only the reviewed engine/search files, not additional dialog changes in this assembled head."
+  },
+  "limits": [
+    "No combined test run is claimed by this read-only review.",
+    "Existing controlled-widget/source tests do not establish native wx rendering, real keyboard focus or manual NVDA acceptance.",
+    "Construction-time locale capture does not claim live relabeling of every already-open view or complete application localization.",
+    "147 and 223 results retain separate source identities; they are not added to prior RES-11 counts."
+  ]
+}

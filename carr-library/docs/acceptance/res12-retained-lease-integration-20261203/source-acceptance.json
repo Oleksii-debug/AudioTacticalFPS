@@ -1,0 +1,292 @@
+{
+  "schema": "resonance.res12-retained-coordinator-source-acceptance/1",
+  "status": "PASS_FOR_SOURCE_CASES_ONLY",
+  "source_commit": "94152230d36efaed5fafff06d10caa0f8d57bb84",
+  "source_tree": "a440b86fda9d6afd9bfbfff1c21626a7fd3efd01",
+  "workflow_commit": "bdadd10344bef186b4b6f64938d6b278fc2ad9bf",
+  "workflow_blob": "01ca59806aa7e2e143dd490e2533fbe95ac8843a",
+  "run_id": 47149531711,
+  "original_run_conclusion": "FAIL",
+  "reviewed_inputs_manifest": "a4d4a9a52f87e53cf1b3909f248c355b9522e0ed",
+  "pins": {
+    "carr-library/src/carr_library/operations/broker.py": "a821ff068a60d153bff45fc91f211ec45d449e72",
+    "carr-library/tests/test_res12_per_lease_release_race.py": "1806157bec613b6c1656f606d8fd29aebf0a404b",
+    "carr-library/tests/test_res12_retained_lease_slots.py": "e149eaeb0b3396e7da8949d92f3439f76f976c26",
+    "carr-library/tests/test_res12_retained_legacy_leases.py": "4ae2abbda907ae2b82993a8f1a1e9178995d79dc",
+    "carr-library/tests/security/test_res12_retained_lease_maintenance.py": "50b887107424a8c7a8d8fbf3adbdbc8e61e5f0d2",
+    "carr-library/tests/test_res12_resource_boundaries.py": "a0b2e4ad5a128c2b2eb1baf50efa01da7158a93b",
+    "carr-library/tests/operations/test_resources.py": "a4fc9f4b84c97a8b74b05eb6402da27611856e19",
+    "carr-library/scripts/current_calibre_acceptance.py": "f1595fc865c928ed66b877e7384537b638aad253",
+    "carr-library/tests/test_res12_broker_io_cleanup.py": "23bf419e3a3ebb8919ef5366c5336b6dcd443df1",
+    "carr-library/tests/packaging/test_ci_check.py": "af18019e4b967db6893db59b23806e6617f50a77",
+    "carr-library/scripts/ci_check.py": "31685ee854e5cf7832857ea17f4785954300890c",
+    "carr-library/packaging/windows-python.json": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a"
+  },
+  "linux": {
+    "job_id": 144406810954,
+    "job_conclusion": "SUCCESS",
+    "python": "3.11.18",
+    "cases": 180,
+    "selectors": {
+      "tests/operations/test_resources.py": {
+        "exit": 0,
+        "failed": 0,
+        "passed": 55,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/packaging/test_ci_check.py": {
+        "exit": 0,
+        "failed": 0,
+        "passed": 58,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/security/test_res12_retained_lease_maintenance.py": {
+        "exit": 0,
+        "failed": 0,
+        "passed": 2,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/test_res12_broker_io_cleanup.py": {
+        "exit": 0,
+        "failed": 0,
+        "passed": 13,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/test_res12_per_lease_release_race.py": {
+        "exit": 0,
+        "failed": 0,
+        "passed": 4,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/test_res12_resource_boundaries.py": {
+        "exit": 0,
+        "failed": 0,
+        "passed": 32,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/test_res12_retained_lease_slots.py": {
+        "exit": 0,
+        "failed": 0,
+        "passed": 8,
+        "skipped": 0,
+        "status": "PASS"
+      },
+      "tests/test_res12_retained_legacy_leases.py": {
+        "exit": 0,
+        "failed": 0,
+        "passed": 8,
+        "skipped": 0,
+        "status": "PASS"
+      }
+    },
+    "failed": 0,
+    "skipped": 0,
+    "ci_exit": 0,
+    "source_readback": "PASS",
+    "original_job_log": {
+      "blob": "08104d867d77a6050ed0ba41a04521ccd991054b",
+      "bytes": 109623,
+      "sha256": "6eeb822002b5c998884928444c2213f3404cfe3a3a9fc976f60a1071f5cb42c0"
+    },
+    "original_ci_stdout": {
+      "bytes": 34582,
+      "sha256": "9a79ee9294def0b985d4993d8aaa4aba8d387e4e1846fb29e88aeb43ed43356d",
+      "digest_matched_from_original_job_log": true
+    }
+  },
+  "windows": {
+    "job_id": 144406810632,
+    "job_conclusion": "FAIL",
+    "bootstrap_python": "3.11.9",
+    "actual_test_python": "3.11.18",
+    "cases": 175,
+    "selectors": [
+      {
+        "status": "PASS",
+        "selector": "tests/operations/test_resources.py",
+        "passed": 55,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/packaging/test_ci_check.py",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/security/test_res12_retained_lease_maintenance.py",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_broker_io_cleanup.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_per_lease_release_race.py::test_repeated_reservations_keep_fresh_ids_and_bounded_lock_inventory",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_resource_boundaries.py",
+        "passed": 32,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_retained_lease_slots.py::test_crashed_generation_reaped_without_removing_slot",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_retained_lease_slots.py::test_duplicate_generation_receipts_are_not_deleted",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_retained_lease_slots.py::test_live_slot_without_record_fails_closed",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_retained_lease_slots.py::test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_retained_lease_slots.py::test_two_live_slots_and_new_generation_reuse",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_retained_lease_slots.py::test_v1_live_receipt_remains_visible_during_v2_admission",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      },
+      {
+        "status": "PASS",
+        "selector": "tests/test_res12_retained_legacy_leases.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "exit": 0
+      }
+    ],
+    "failed": 0,
+    "skipped": 0,
+    "ci_exit": 0,
+    "source_readback": "PASS",
+    "original_job_log": {
+      "blob": "3eb284a95144c9ed0881d3417c0ddda2f5c18205",
+      "bytes": 117149,
+      "sha256": "79b8e2073270262a971ffefc65d41dcd71257c6fcd4604d97d98aeb80db4954e"
+    },
+    "original_ci_stdout": {
+      "bytes": 40256,
+      "sha256": "aa5dfa2199e42d060ba792511b3cd2b3949d46eadf783e02e339bc29aca74a59",
+      "digest_matched_from_original_job_log": true
+    },
+    "actual_final_validator": {
+      "attempt": "1",
+      "expected_cases": 175,
+      "original_stdout_bytes": 40256,
+      "original_stdout_sha256": "aa5dfa2199e42d060ba792511b3cd2b3949d46eadf783e02e339bc29aca74a59",
+      "platform": "Windows",
+      "problems": [
+        "required selector inventory differs",
+        "required complete result differs: tests/operations/test_resources.py",
+        "required complete result differs: tests/packaging/test_ci_check.py",
+        "required complete result differs: tests/security/test_res12_retained_lease_maintenance.py",
+        "required complete result differs: tests/test_res12_broker_io_cleanup.py",
+        "required complete result differs: tests/test_res12_per_lease_release_race.py::test_repeated_reservations_keep_fresh_ids_and_bounded_lock_inventory",
+        "required complete result differs: tests/test_res12_resource_boundaries.py",
+        "required complete result differs: tests/test_res12_retained_lease_slots.py::test_crashed_generation_reaped_without_removing_slot",
+        "required complete result differs: tests/test_res12_retained_lease_slots.py::test_duplicate_generation_receipts_are_not_deleted",
+        "required complete result differs: tests/test_res12_retained_lease_slots.py::test_live_slot_without_record_fails_closed",
+        "required complete result differs: tests/test_res12_retained_lease_slots.py::test_policy_shrink_retains_bounded_slots_without_invalidating_live_owner",
+        "required complete result differs: tests/test_res12_retained_lease_slots.py::test_two_live_slots_and_new_generation_reuse",
+        "required complete result differs: tests/test_res12_retained_lease_slots.py::test_v1_live_receipt_remains_visible_during_v2_admission",
+        "required complete result differs: tests/test_res12_retained_legacy_leases.py",
+        "strict runner summary differs"
+      ],
+      "run": "47149531711",
+      "schema": "resonance.res12-source-result/1",
+      "scope": "Source-only actual host filesystem/process tests; native setup, installed product and old-binary-after-V2 rollback NOT_RUN.",
+      "selectors": {},
+      "source": "94152230d36efaed5fafff06d10caa0f8d57bb84",
+      "source_readback": "PASS",
+      "status": "FAIL",
+      "tree": "a440b86fda9d6afd9bfbfff1c21626a7fd3efd01",
+      "workflow": "bdadd10344bef186b4b6f64938d6b278fc2ad9bf"
+    }
+  },
+  "independent_readback": {
+    "individual_passed_lines": 355,
+    "all_required_selector_counts": true,
+    "all_fail_skip_exit_counts_zero": true,
+    "source_identity_before_after": "PASS",
+    "method": "The two entire original decoded job logs are retained. Timestamp prefixes were removed only to recover the CI stdout segments; each segment's exact UTF-8 bytes matched the length and SHA256 emitted by its original gate. The Windows parser view was then normalized from CRLF to LF; raw bytes and their digest were unchanged. Exact module/function rows and every individual PASSED node were checked against the frozen host plan."
+  },
+  "parser_defect": {
+    "cause": "The outer line-regex parser expected LF boundaries but the Windows CPython stdout retained CRLF. Its source runner passed all 13 selections; only the later report parser failed.",
+    "fix_blob": "11f124031fe4fec0bff687156f06cb05859ea549",
+    "changed_expression": "text=raw.decode('utf-8').replace('\\r\\n','\\n')",
+    "exact_reverse_to_original_workflow": true,
+    "corrected_workflow_execution": "NOT_RUN",
+    "additional_run_triggered": false
+  },
+  "bounded_acceptance": [
+    "Current application native file-lock release preserves late replacement file bytes on both actual host operating systems.",
+    "Real crash, cancellation, resource accounting, source-runner path selection and bounded retained-slot inventory cases passed.",
+    "Current managed-update fixture uses the actual coordinator/writer owners, backup and recovery. Synthetic installer/registration bytes are explicitly retained as such.",
+    "The ordinary failed first update restores the previous program/data and does not create V2 slots; current successful updates preserve existing retained slot identities."
+  ],
+  "exclusions": {
+    "installed_application": "NOT_RUN",
+    "native_setup_binary": "NOT_RUN",
+    "arbitrary_pre_v2_binary_after_v2_work": "NOT_ESTABLISHED",
+    "old_binary_compatibility_workaround": "NONE",
+    "models_or_audio_inference": "NOT_RUN",
+    "new_junit_artifact": "NONE; original runner temporary JUnit files were not recreated."
+  }
+}

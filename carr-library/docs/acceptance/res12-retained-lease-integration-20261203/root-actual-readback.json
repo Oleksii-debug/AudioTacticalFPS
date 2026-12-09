@@ -1,0 +1,41 @@
+{
+  "schema": "resonance.res12-actual-root-readback/1",
+  "source_commit": "94152230d36efaed5fafff06d10caa0f8d57bb84",
+  "source_tree": "a440b86fda9d6afd9bfbfff1c21626a7fd3efd01",
+  "run": 47149531711,
+  "original_run_conclusion": "failure",
+  "source_cases": "PASS",
+  "reviewed_acceptance_blob": "6883a3885aa429409ecc4149722cfbe8d8f34bea",
+  "independent_original_byte_and_case_readback": [
+    {
+      "host": "linux",
+      "original_log_sha256": "6eeb822002b5c998884928444c2213f3404cfe3a3a9fc976f60a1071f5cb42c0",
+      "stdout_sha256": "9a79ee9294def0b985d4993d8aaa4aba8d387e4e1846fb29e88aeb43ed43356d",
+      "stdout_bytes": 34582,
+      "selectors": 8,
+      "cases": 180,
+      "individual_passed_nodes": 180
+    },
+    {
+      "host": "windows",
+      "original_log_sha256": "79b8e2073270262a971ffefc65d41dcd71257c6fcd4604d97d98aeb80db4954e",
+      "stdout_sha256": "aa5dfa2199e42d060ba792511b3cd2b3949d46eadf783e02e339bc29aca74a59",
+      "stdout_bytes": 40256,
+      "selectors": 13,
+      "cases": 175,
+      "individual_passed_nodes": 175
+    }
+  ],
+  "parser_fix": {
+    "original_blob": "01ca59806aa7e2e143dd490e2533fbe95ac8843a",
+    "corrected_blob": "11f124031fe4fec0bff687156f06cb05859ea549",
+    "change": "Normalize CRLF to LF in the outer parsing view only. Original stdout bytes and hashes remain unchanged.",
+    "reverse_exact": true,
+    "corrected_workflow_execution": "NOT_RUN"
+  },
+  "limits": {
+    "installed_current_product": "NOT_RUN",
+    "human_nvda": "NOT_RUN",
+    "arbitrary_old_binary_after_v2": "NOT_ESTABLISHED"
+  }
+}

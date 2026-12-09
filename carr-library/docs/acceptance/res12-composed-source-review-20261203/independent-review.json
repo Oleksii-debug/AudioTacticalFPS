@@ -1,0 +1,200 @@
+{
+  "schema": "resonance-res12-composed-source-independent-review/1",
+  "status": "BOUNDED_SOURCE_REVIEW_PASS",
+  "reviewed_base": "3a03ac06a45bf38785cfa79b406b332a3e5b796b",
+  "reviewed_canonical": "72a686e47a7791d1a7b088eedbc5cccadc862749",
+  "executed_source": "b7b4c9630043c915bda9f45d4396ef695e3e575f",
+  "workflow_source": "039330cf4b80683c530be68475a09caf0e82a58d",
+  "workflow_blob": "e339ccb4496afb7c66fa644df1080f12e334f4fe",
+  "run_id": 47105060601,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47105060601",
+  "source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "blob": "7d87bbd279ce2a8f100e790376e1e4e1bb06e99a"
+    },
+    {
+      "path": "carr-library/src/carr_library/backup_files.py",
+      "blob": "fc2ef14dbc6db252d3bd9a34c5456807b08e8c41"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "blob": "465051d14b498b37de0268d7f46fd390b64c912e"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/_locks.py",
+      "blob": "8927deb860224e99719a640384ce2320f71a77d6"
+    },
+    {
+      "path": "carr-library/src/carr_library/operations/broker.py",
+      "blob": "09a0116fa6150329110113c7c9afc7e73ad6c7ba"
+    },
+    {
+      "path": "carr-library/tests/audio/test_chunk_cache_budget.py",
+      "blob": "1144a769155d3200a9d5f235bab84d85eb794620"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_reader_close.py",
+      "blob": "a79f74a0fe3529c060e5312c7a779bac40fec464"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res12_uncertain_receipt.py",
+      "blob": "7cefc693669dc08f13b2ec9c3c8c6c8688c8c73b"
+    },
+    {
+      "path": "carr-library/tests/storage/test_res12_restore_writer_close.py",
+      "blob": "b86d8d64a8ab4b7118c2661c36f1012a6809e854"
+    },
+    {
+      "path": "carr-library/tests/test_res12_broker_io_cleanup.py",
+      "blob": "23bf419e3a3ebb8919ef5366c5336b6dcd443df1"
+    },
+    {
+      "path": "carr-library/tests/test_res12_native_lock_nontruncating.py",
+      "blob": "eb82c8a9562fe4c60570631c01e2f4532df5248c"
+    },
+    {
+      "path": "carr-library/tests/test_res12_persistent_admission_gate.py",
+      "blob": "60fb48e8b2487ffb892fa4d8057fb63a4fb4984a"
+    }
+  ],
+  "unchanged_since_executed_source": "ALL_12_SCOPED_BLOBS_EXACT",
+  "execution": [
+    {
+      "os": "Windows",
+      "python": "3.13",
+      "job_id": 144248563187,
+      "conclusion": "success",
+      "passed": 204,
+      "failed": 0,
+      "skipped": 7,
+      "skip_scope": "2 POSIX retained-gate substitution cases and 5 POSIX directory-fsync cases",
+      "groups": [
+        {
+          "name": "broker I/O cleanup",
+          "passed": 13
+        },
+        {
+          "name": "resource boundaries",
+          "passed": 32
+        },
+        {
+          "name": "persistent gate",
+          "passed": 1,
+          "skipped": 2
+        },
+        {
+          "name": "reader/restore/cancellation composition",
+          "passed": 44,
+          "skipped": 5
+        },
+        {
+          "name": "library backup",
+          "passed": 42
+        },
+        {
+          "name": "pending backup",
+          "passed": 50
+        },
+        {
+          "name": "backup boundary",
+          "passed": 6
+        },
+        {
+          "name": "backup pending integration",
+          "passed": 16
+        }
+      ]
+    },
+    {
+      "os": "Linux",
+      "python": "3.13",
+      "job_id": 144248563414,
+      "conclusion": "success",
+      "passed": 217,
+      "failed": 0,
+      "skipped": 1,
+      "skip_scope": "Windows directory-fsync no-op counterpart",
+      "groups": [
+        {
+          "name": "broker I/O cleanup",
+          "passed": 13
+        },
+        {
+          "name": "resource boundaries",
+          "passed": 32
+        },
+        {
+          "name": "persistent gate",
+          "passed": 3
+        },
+        {
+          "name": "nontruncating native lock",
+          "passed": 7
+        },
+        {
+          "name": "reader/restore/cancellation composition",
+          "passed": 48,
+          "skipped": 1
+        },
+        {
+          "name": "library backup",
+          "passed": 42
+        },
+        {
+          "name": "pending backup",
+          "passed": 50
+        },
+        {
+          "name": "backup boundary",
+          "passed": 6
+        },
+        {
+          "name": "backup pending integration",
+          "passed": 16
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "No material source compatibility blocker found in the five production paths and seven specified regression files.",
+    "The POSIX adapter uses no-follow nonblocking nontruncating acquisition, validates type/link count/empty bytes before and after flock, preserves existing mode, and never falls back to a soft lock.",
+    "The single reusable admission gate closes its native descriptor without pathname unlink. UUID lease namespace behavior is unchanged.",
+    "Broker cleanup attempts native release once, retains original I/O or cancellation failures when close also fails, and covers the admission-gate exit after lease publication.",
+    "The academic backup/migration hooks are unchanged; the restored database writer now uses the existing close-error boundary.",
+    "Cancellation spies preserve actual publication-owner return values and verify restart/reuse without changing production authority."
+  ],
+  "residual": {
+    "issue": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/1586",
+    "status": "OPEN_FOR_UNIQUE_UUID_LEASE_RELEASE",
+    "observed_evidence": "Pinned filelock3.29 component reproduction recorded in the 2026-12-03T09:27:42Z issue comment: a foreign replacement inserted after the final identity check is deleted by upstream pathname unlink.",
+    "current_scope": "retain_path=False still invokes the upstream release after its final identity observation. Normal broker callers serialize metadata/release with the retained admission gate; the remaining case requires an out-of-band replacement in the unique lease namespace.",
+    "current_uuid_production_path_execution": "NOT_RUN",
+    "ordinary_final_application_failure_from_this_residual": "NOT_OBSERVED"
+  },
+  "original_logs": [
+    {
+      "path": "carr-library/docs/acceptance/res12-composed-source-review-20261203/windows-original-job.log",
+      "blob": "22461b81d4ecaf57ea63a8c7bb4c3e3dc25fb648",
+      "bytes": 578184,
+      "sha256": "2d481b77c59a61b3a597d2e618feb6f0cecc1d5fd47f585130262a434b959690",
+      "job_id": 144248563187
+    },
+    {
+      "path": "carr-library/docs/acceptance/res12-composed-source-review-20261203/linux-original-job.log",
+      "blob": "37a3d81e3ef6537d4ea60ab1f32cf9f820972055",
+      "bytes": 579051,
+      "sha256": "6e10db66c5fa797129ce2c9877bd1c1113a0efcd54ed173527be70bff685e532",
+      "job_id": 144248563414
+    }
+  ],
+  "review_only_activity": "No edit, test execution, native job or branch/ref mutation was performed for this review. Existing original logs were read and retained as loose public blobs.",
+  "boundaries": {
+    "installed_product": "NOT_RUN",
+    "final_build": "NOT_RUN",
+    "native_audio": "NOT_RUN",
+    "whole_RES12": "NOT_COMPLETE",
+    "all_new_product_source_equivalence": "NOT_CLAIMED"
+  },
+  "gate_selection_note": "Preserve explicit OS selections if placing these modules in a zero-SKIP gate; this donor's platform skips are declared, not passing tests."
+}

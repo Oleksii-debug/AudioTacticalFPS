@@ -1,0 +1,27 @@
+.........................................................ss............. [ 10%]
+........................................................................ [ 20%]
+..........................................ssssssssssss.................. [ 30%]
+........................................................................ [ 40%]
+................................................ss....s....s............ [ 50%]
+........................................................................ [ 60%]
+........................................................................ [ 70%]
+........................................................................ [ 81%]
+.......................................................ss............... [ 91%]
+........s.....................................................           [100%]
+============================== warnings summary ===============================
+tests/audio/test_model_manifest.py::test_complete_torch_sized_runtime_inventory_and_mutation
+  tests\audio\test_model_manifest.py:137: PytestWarning: record_property is incompatible with junit_family 'xunit2' (use 'legacy' or 'xunit1')
+    def test_complete_torch_sized_runtime_inventory_and_mutation(tmp_path, record_property):
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [2] tests\audio\test_music_checkpoint_safety.py:27: POSIX os.replace injection
+SKIPPED [6] tests\audio\test_res05_music_runtime_flush.py:21: Standalone runtime-copy probe is POSIX only
+SKIPPED [6] tests\audio\test_res05_music_runtime_flush.py:91: Requires standalone POSIX FFmpeg runtime copy
+SKIPPED [2] tests\audio\test_res05_stage_inventory.py:15: POSIX special-file fixture
+SKIPPED [1] tests\audio\test_res05_stage_inventory.py:68: POSIX link fixture
+SKIPPED [1] tests\audio\test_res05_stage_inventory.py:91: POSIX link fixture
+SKIPPED [1] tests\audio\test_music_adapters.py:60: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.
+SKIPPED [1] tests\audio\test_music_adapters.py:89: Actual installed FluidSynth 2.4.4 / reviewed TimGM6mb fixture is unavailable.
+SKIPPED [1] tests\audio\test_music_adapters.py:239: Explicit directory descriptor fixture requires Linux procfs.
+689 passed, 21 skipped, 1 warning in 491.02s (0:08:11)

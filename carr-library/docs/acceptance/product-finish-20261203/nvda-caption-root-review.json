@@ -1,0 +1,56 @@
+{
+  "schema": "resonance-nvda-caption-root-review/1",
+  "reviewed_utc": "2026-12-03T08:38:28Z",
+  "status": "ACCEPT_SOURCE_ONLY",
+  "consumer_source": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "qualification_source": "f66eb79b80e33f2c680008792863e0738e19832c",
+  "actual_run_id": 47068105250,
+  "changed_files": [
+    {
+      "path": ".github/workflows/res13-nvda-qualification.yml",
+      "before": "abb948ebf860494e6225dfcfffaac2b650b417c6",
+      "after": "ed02098a0c127fba3a8e25c3293a68d1c27c80dd"
+    },
+    {
+      "path": "carr-library/tests/nvda/ResonanceNvda.py",
+      "before": "86ed7190ee890ff0e850c142ebb794c8a8643b65",
+      "after": "988ee42eae6a8ae4b44c7f7deceb38e0020e16a6"
+    },
+    {
+      "path": "carr-library/tests/nvda/fixture_host.py",
+      "before": "42f99689a7ce69a492140921acdda1c3e0c2bcf9",
+      "after": "d584c60df854297b1512548eea3cff5238e054ae"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_nvda_receipt_admission.py",
+      "before": "bf02433ea5e3eb67f12525f1663c2982340e74d2",
+      "after": "90dd2944b66f31175b3ba5526ad6e6d71ed67ae1"
+    }
+  ],
+  "verification": {
+    "complete_before_leaves": 3114,
+    "complete_after_leaves": 3114,
+    "unchanged_leaves": 3110,
+    "fixture": "Exact inverse helper insertion and single call replacement reproduce original bytes.",
+    "tests": "All 22 original tests and surrounding bytes retained; three meaningful admission regressions appended.",
+    "validator": "32787460765ebaef53e70bd7097bf544c135b9e7 unchanged",
+    "primary_source": "Root read pinned nvaccess/nvda source/builtin.dic blob 78e30608dd1e81e3ae91509f12eb177d0f3d138c: letter-to-digit boundaries receive a space.",
+    "independent_review": "Readiness independently ACCEPTed all four QA changes. No changed predicate, timeout, retries, PID/HWND/origin/nonce identity, or production behavior."
+  },
+  "publication": {
+    "branch": "resonance/nvda-real-20261203",
+    "expected_old": "ac262b701a5b410a04671e643b920481e90f1245",
+    "new": "f66eb79b80e33f2c680008792863e0738e19832c",
+    "force": false,
+    "succeeded": true
+  },
+  "original_result": "FAIL remains preserved; this source review is not a new source-test or native speech PASS.",
+  "execution": {
+    "candidate_source_tests": "PENDING",
+    "candidate_actual_nvda": "PENDING",
+    "local_tests": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_hearing": "NOT_RUN",
+    "braille": "NOT_RUN"
+  }
+}

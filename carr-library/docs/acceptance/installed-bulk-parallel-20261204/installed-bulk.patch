@@ -1,0 +1,1542 @@
+--- a/.github/workflows/carr-windows.yml
++++ b/.github/workflows/carr-windows.yml
+@@ -879,6 +879,7 @@
+       - name: Build, install and exercise the complete bundle with runtime egress blocked
+         timeout-minutes: 60
+         run: |
++          $installedStepDeadlineMs = [DateTimeOffset]::UtcNow.AddMinutes(60).ToUnixTimeMilliseconds()
+           $bundleWork = Join-Path $env:RUNNER_TEMP 'carr-bundle-ci'
+           $wheelhouse = Join-Path $bundleWork 'wheelhouse'
+           $applicationWheels = Join-Path $bundleWork 'application'
+@@ -1199,283 +1200,7 @@
+           $env:CARR_TEST_MODEL_DIR = Join-Path $bundle 'models/minilm'
+           $env:CARR_OCR_DIR = Join-Path $bundle 'ocr'
+           $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = '1'
+-          $runInstalledTests = @'
+-          import ctypes, json, os, pathlib, sys
+-          from ctypes import wintypes
+-          import carr_library
+-          from carr_library.native_runtime import activate_bundled_runtime
+-          root = pathlib.Path(sys.argv[1]).resolve()
+-          # Tests that invoke the actual CLI use only the selected bundle's engine
+-          # and model directory. This environment change is confined to this child.
+-          os.environ['PATH'] = str(root / 'ocr') + os.pathsep + os.environ.get('PATH', '')
+-          os.environ['TESSDATA_PREFIX'] = str(root / 'ocr' / 'tessdata')
+-          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / '.venv')
+-          manifest = json.loads((root / 'bundle-manifest.json').read_text())
+-          assert manifest['bundled_model'] and manifest['bundled_ocr'] and manifest['bundled_native_runtime']
+-          runtime_handle = activate_bundled_runtime(bundle_root=root)
+-          assert runtime_handle is not None
+-          import carr_library.acquisition.service, carr_library.acquisition.transport
+-          import carr_library.acquisition.providers, carr_library.ui.acquisition_dialog
+-          for component in (carr_library.acquisition.service, carr_library.acquisition.transport,
+-                            carr_library.acquisition.providers, carr_library.ui.acquisition_dialog):
+-              assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv')
+-          import carr_library.extract.ocr_runtime
+-          assert pathlib.Path(carr_library.extract.ocr_runtime.__file__).resolve().is_relative_to(root / '.venv')
+-          import importlib
+-          streamed_modules = ('carr_library.ingest.worker', 'carr_library.audio.jobs',
+-                              'carr_library.ui.job_control_state',
+-                              'carr_library.ingest.streamed_text', 'carr_library.ingest.streamed_ingest',
+-                              'carr_library.citations.streamed_text_attestation', 'carr_library.streamed_import_cli',
+-                              'carr_library.pending_backup', 'carr_library.ui.import_center',
+-                              'carr_library.reader.source_file', 'carr_library.ui.source_launch',
+-                              'carr_library.reader.appearance', 'carr_library.ui.reader_appearance',
+-                              'carr_library.reader.pacing', 'carr_library.ui.paced_reading',
+-                              'carr_library.reader.book_source',
+-                              'carr_library.assistant.translation_structure', 'carr_library.translation_cli',
+-                              'carr_library.assistant.translation_local',
+-                              'carr_library.audio.book_cli', 'carr_library.audio.measured_audio',
+-                              'carr_library.audio.playlist', 'carr_library.ui.playback_queue',
+-                              'carr_library.assistant.templates', 'carr_library.ui.assistant_templates',
+-                              'carr_library.assistant.transcription', 'carr_library.assistant.transcription_model',
+-                              'carr_library.ingest.source_profiles', 'carr_library.backup_capacity',
+-                              'carr_library.ui.backup_capacity', 'carr_library.large_import_cli',
+-                              'carr_library.ui.translation_sources',
+-                              'carr_library.audio.book_audio', 'carr_library.audio.book_batch',
+-                              'carr_library.audio.book_plan', 'carr_library.audio.book_store',
+-                              'carr_library.audio.book_export', 'carr_library.ui.book_batch_dialog',
+-                              'carr_library.conversion.calibre', 'carr_library.assistant.local_tools',
+-                              'carr_library.assistant.scheduling', 'carr_library.assistant.schedule_model',
+-                              'carr_library.reader.speech_normalization', 'carr_library.ui.speech_preparation',
+-                              'carr_library.transcription_cli', 'carr_library.transcription_exports',
+-                              'carr_library.transcription_diarization', 'carr_library.ui.transcription_diarization',
+-                              'carr_library.audio.playback_devices', 'carr_library.audio.recording_monitor',
+-                              'carr_library.legacy_transcription', 'carr_library.legacy_transcription_schema',
+-                              'carr_library.legacy_transcription_values', 'carr_library.ui.legacy_transcription',
+-                              'carr_library.audio.playback_processing', 'carr_library.ui.playback_controls',
+-                              'carr_library.reader.live_speech', 'carr_library.reader.media_overlay',
+-                              'carr_library.ui.live_reading', 'carr_library.ui.media_overlay_dialog',
+-                              'carr_library.incremental_backup', 'carr_library.incremental_backup_cli',
+-                              'carr_library.ui.incremental_backup_dialog', 'carr_library.sync.vault',
+-                              'carr_library.sync.service',
+-                              'bootstrap.vendor.cairn_extractors.hasher')
+-          for name in streamed_modules:
+-              component = importlib.import_module(name)
+-              assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv'), name
+-          print(json.dumps({'installed_package': True, 'source_commit': manifest['source_commit']}), flush=True)
+-          import pytest
+-          # Keep the shared workflow list intact while exercising the additive
+-          # contents reader in this same installed-package/native-runtime process.
+-          contents_suites = ['tests/reader/test_ebook_contents.py',
+-                            'tests/test_installed_setup.py',
+-                            'tests/ui/test_engine_settings.py',
+-                            'tests/e2e/test_desktop_preferences.py',
+-                            'tests/ui/test_res13_interface_language_dialog.py',
+-                            'tests/audio/test_res03_receipt_provenance.py',
+-                            'tests/audio/test_collection_import_modes.py',
+-                            'tests/packaging/test_ocr_language_detector_inventory.py',
+-                            'tests/test_transcription_receipt.py',
+-                            'tests/test_transcription_service.py',
+-                            'tests/test_res07_runtime_finalization.py',
+-                            'tests/test_res07_timing_cancellation.py',
+-                            'tests/test_transcription_subtitles.py',
+-                            'tests/test_transcription_subtitle_safety.py',
+-                            'tests/test_transcription_terminal_diagnostics.py',
+-                            'tests/ui/test_transcription_dialog_language.py',
+-                            'tests/ui/test_transcription_subtitle_editor.py',
+-                            'tests/test_transcription_diarization.py',
+-                            'tests/ui/test_transcription_diarization.py',
+-                            'tests/packaging/test_nemo_diarization_package.py',
+-                            'tests/audio/test_model_manifest.py',
+-                            'tests/test_transcription_cli.py',
+-                            'tests/test_transcription_exports.py',
+-                            'tests/storage/test_transcription_backup.py',
+-                            'tests/storage/test_legacy_transcription_recovery.py',
+-                            'tests/ui/test_legacy_transcription_recovery.py',
+-                            'tests/ui/test_transcription_dialog.py',
+-                            'tests/e2e/test_epub_library.py', 'tests/e2e/test_epub_reading_desk.py',
+-                            'tests/reader/test_narration.py', 'tests/ui/test_narration_editor.py',
+-                            'tests/ui/test_save_all.py',
+-                            'tests/ui/test_save_all_current_drafts.py',
+-                            'tests/ui/test_shared_progress.py',
+-                            'tests/ui/test_operation_progress.py',
+-                            'tests/ui/test_res13_job_control_state.py',
+-                            'tests/e2e/test_import_progress.py',
+-                            'tests/ui/test_productivity.py', 'tests/storage/test_backup_reading_state.py',
+-                            'tests/storage/test_backup_source_binding_review.py',
+-                            'tests/extract/test_ocr_languages.py', 'tests/ui/test_ocr_language_dialog.py',
+-                            'tests/extract/test_ocr_model_catalog.py', 'tests/extract/test_ocr_model_cli.py',
+-                            'tests/extract/test_ocr_model_store.py', 'tests/extract/test_managed_ocr.py',
+-                            'tests/extract/test_ocr_runtime.py::test_unreadable_directory_rejects_entire_inventory',
+-                            'tests/extract/test_ocr_runtime.py::test_empty_directory_inventory_has_a_bound',
+-                            'tests/extract/test_ocr_runtime.py::test_directory_inventory_checks_budget_between_entries',
+-                            'tests/e2e/test_managed_ocr_import.py',
+-                            'tests/ingest/test_import_metadata_shape.py',
+-                            'tests/ui/test_ocr_selection.py', 'tests/ui/test_ocr_model_manager.py',
+-                            'tests/acquisition/test_providers.py',
+-                            'tests/acquisition/test_acquisition_security.py',
+-                            'tests/acquisition/test_acquisition_workflow.py',
+-                            'tests/acquisition/test_acquisition_cli.py',
+-                            'tests/ui/test_native_acquisition.py',
+-                            'tests/extract/test_ocr_packs.py',
+-                            'tests/audio/test_audio_backup.py',
+-                            'tests/audio/test_res12_chunk_rollback_owner.py',
+-                            'tests/audio/test_res12_chunk_rollback_primary.py',
+-                            'tests/audio/test_res12_manifest_close.py',
+-                            'tests/storage/test_res12_backup_writer_close.py',
+-                            'tests/audio/test_managed_projects.py',
+-                            'tests/audio/test_canonical_project_import.py',
+-                            'tests/ui/test_legacy_studio_import.py',
+-                            'tests/audio/test_audio_signal_measurements.py',
+-                            'tests/audio/test_extended_effects.py',
+-                            'tests/audio/test_clips.py',
+-                            'tests/ui/test_audio_clips.py',
+-                            'tests/reader/test_live_speech.py',
+-                            'tests/reader/test_res02_long_language_route.py',
+-                            'tests/ui/test_live_reading.py',
+-                            'tests/ui/test_media_overlay.py',
+-                            'tests/reader/test_publication_state.py',
+-                            'tests/reader/test_appearance.py',
+-                            'tests/ui/test_reader_appearance.py',
+-                            'tests/reader/test_pacing.py',
+-                            'tests/reader/test_book_source.py',
+-                            'tests/reader/test_speech_normalization.py',
+-                            'tests/ui/test_speech_preparation.py',
+-                            'tests/ui/test_speech_preparation_hooks.py',
+-                            'tests/ui/test_paced_reading.py',
+-                            'tests/ui/test_paced_reader_hooks.py',
+-                            'tests/storage/test_incremental_backup.py',
+-                            'tests/storage/test_incremental_backup_cli.py',
+-                            'tests/ui/test_incremental_backup_dialog.py',
+-                            'tests/sync/test_vault.py',
+-                            'tests/sync/test_service_commit_boundaries.py',
+-                            'tests/spelling/test_component.py',
+-                            'tests/spelling/test_spellcheck.py',
+-                            'tests/spelling/test_session.py',
+-                            'tests/spelling/test_handlers.py',
+-                            'tests/spelling/test_reader_hook.py',
+-                            'tests/storage/test_live_reading_backup.py',
+-                            'tests/storage/test_optional_backup_roots.py',
+-                            'tests/audio/test_effect_editing.py',
+-                            'tests/audio/test_master_effects.py',
+-                            'tests/reader/test_media_overlay.py',
+-                            'tests/audio/test_playback_processing.py',
+-                            'tests/audio/test_playback_configuration.py',
+-                            'tests/ui/test_playback_controls.py',
+-                            'tests/reader/test_live_playback_controls.py',
+-                            'tests/reader/test_recorded_playback_controls.py',
+-                            'tests/audio/test_recording_controls.py',
+-                            'tests/ui/test_recording_dialog.py::test_pause_request_is_not_acknowledged_until_actual_worker_notice',
+-                            'tests/audio/test_recording_monitor.py',
+-                            'tests/audio/test_playback_devices.py',
+-                            'tests/ui/test_reader_playback_controls.py',
+-                            'tests/audio/test_media_conversion.py',
+-                            'tests/storage/test_media_conversion_backup.py',
+-                            'tests/ui/test_media_conversion.py',
+-                            'tests/audio/test_clip_input_ownership.py',
+-                            'tests/audio/test_clip_consolidation.py',
+-                            'tests/ui/test_audio_effect_editing.py',
+-                            'tests/storage/test_backup_unified_audio.py',
+-                            'tests/storage/test_backup_content_revalidation.py',
+-                            'tests/citations/test_csl.py',
+-                            'tests/citations/test_custom_csl.py',
+-                            'tests/citations/test_documents.py',
+-                            'tests/citations/test_bibliography_workbench.py',
+-                            'tests/research/test_academic_editions.py',
+-                            'tests/storage/test_academic_edition_backup.py',
+-                            'tests/storage/test_res11_bibliographic_edition_compat.py',
+-                            'tests/ui/test_res11_academic_edition.py',
+-                            'tests/citations/test_custom_workbench.py',
+-                            'tests/citations/test_csl_contexts.py',
+-                            'tests/ui/test_citation_styles_jobs.py',
+-                            'tests/reader/test_export_no_clobber.py',
+-                            'tests/reader/test_export_change_time.py',
+-                            'tests/reader/test_export_publication_boundary.py',
+-                            'tests/reader/test_export_reconciliation.py',
+-                            'tests/storage/test_pending_backup.py',
+-                            'tests/storage/test_complete_pending_backup.py',
+-                            'tests/storage/test_canonical_common_backup.py',
+-                            'tests/storage/test_backup_pending_integration.py',
+-                            'tests/storage/test_pending_backup_ocr.py',
+-                            'tests/assistant/test_local_llm.py',
+-                            'tests/assistant/test_execution_deadline.py',
+-                            'tests/assistant/test_translation.py',
+-                            'tests/assistant/test_translation_structure.py',
+-                            'tests/ui/test_translation_structure.py',
+-                            'tests/test_translation_cli.py',
+-                            'tests/storage/test_translation_structure_backup.py',
+-                            'tests/test_open_existing_library.py',
+-                            'tests/assistant/test_workflow_templates.py',
+-                            'tests/assistant/test_workflow_template_handlers.py',
+-                            'tests/assistant/test_transcription_tool.py',
+-                            'tests/audio/test_book_cli.py',
+-                            'tests/audio/test_managed_playback_queue.py',
+-                            'tests/storage/test_legacy_playlist_backup.py',
+-                            'tests/audio/test_legacy_playlist.py',
+-                            'tests/ui/test_legacy_playlist_controls.py',
+-                            'tests/storage/test_legacy_playlist_acceptance.py',
+-                            'tests/ui/test_managed_playback_queue.py',
+-                            'tests/ui/test_measured_book_dialog.py',
+-                            'tests/ingest/test_large_source_profiles.py',
+-                            'tests/storage/test_large_source_backup.py',
+-                            'tests/e2e/test_large_import_cli.py',
+-                            'tests/e2e/test_large_source_fixture.py',
+-                            'tests/ui/test_large_source_import.py',
+-                            'tests/ui/test_backup_capacity.py',
+-                            'tests/audio/test_measured_book_audio.py',
+-                            'tests/audio/test_publication_cleanup.py',
+-                            'tests/audio/test_book_duration_cli.py',
+-                            'tests/audio/test_book_plans.py',
+-                            'tests/storage/test_book_audio_backup.py',
+-                            'tests/ui/test_book_batch_dialog.py',
+-                            'tests/conversion/test_calibre_selection.py',
+-                            'tests/conversion/test_calibre_process_ownership.py',
+-                            'tests/assistant/test_typed_local_tools.py',
+-                            'tests/assistant/test_scheduling.py',
+-                            'tests/assistant/test_scheduling_cli.py',
+-                            'tests/assistant/test_scheduling_handlers.py',
+-                            'tests/storage/test_scoped_locator_capacity.py',
+-                            'tests/packaging/test_library_corpus_benchmark.py',
+-                            'tests/audio/test_book_batch.py',
+-                            'tests/e2e/test_google_translation_gateway.py',
+-                            'tests/ui/test_translation_dialog.py',
+-                            'tests/ui/test_api_connections_locale.py',
+-                            'tests/test_delivery_contract.py',
+-                            'tests/ui/test_export_destination_approval.py',
+-                            'tests/citations/test_regeneration.py',
+-                            'tests/conversion/test_conversion.py',
+-                            'tests/conversion/test_selected_adapters.py',
+-                            'tests/conversion/test_office_selection.py',
+-                            'tests/audio/test_publication_fsync.py',
+-                            'tests/audio/test_res12_chunk_rollback_owner.py',
+-                            'tests/audio/test_res12_chunk_rollback_primary.py',
+-                            'tests/conversion/test_selected_adapters_native.py::test_real_existing_ocr_bridge_reads_every_selected_image_frame',
+-                            'tests/conversion/test_selected_adapters_native.py::test_cancel_settles_existing_ocr_family_before_removing_its_private_files',
+-                            'tests/storage/test_legacy_ui_preferences.py',
+-                            'tests/ingest/test_worker_publication_boundary.py',
+-                            'tests/conversion/test_conversion_ui.py',
+-                            'tests/search/test_semantic_cache.py',
+-                            'tests/search/test_semantic_cache_boundary.py']
+-          status = pytest.main([*sys.argv[2:], *contents_suites])
+-          if status:
+-              raise SystemExit(status)
+-          for name in streamed_modules:
+-              component = importlib.import_module(name)
+-              assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv'), name
+-          kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+-          kernel.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
+-          kernel.GetModuleHandleW.restype = wintypes.HMODULE
+-          kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
+-          kernel.GetModuleFileNameW.restype = wintypes.DWORD
+-          for name in ('msvcp140.dll', 'msvcp140_1.dll'):
+-              module = kernel.GetModuleHandleW(name)
+-              assert module, name + ' was not loaded by the native workflow'
+-              actual = ctypes.create_unicode_buffer(32768)
+-              length = kernel.GetModuleFileNameW(module, actual, len(actual))
+-              assert 0 < length < len(actual)
+-              assert pathlib.Path(actual.value).samefile(root / 'native-runtime' / 'bin' / name), name + ' loaded outside the private bundle'
+-          print(json.dumps({'status': 'PASS', 'private_native_dll_paths': 'PASS'}), flush=True)
+-          '@
+-          $runInstalledTests | & $python -I -B - $bundle -o addopts= -o pythonpath= -o xfail_strict=true --import-mode=importlib --junitxml=ci-results/full-bundle-workflows.xml tests/e2e/test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source tests/e2e/test_semantic_runtime.py tests/e2e/test_import_worker.py tests/e2e/test_import_batches_ocr.py tests/e2e/test_notebook_research_workflow.py tests/e2e/test_epub_import.py tests/e2e/test_extended_document_workflows.py tests/reader/test_ebook_reader.py tests/e2e/test_catalog_insights_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_academic_workflow.py tests/e2e/test_academic_document_export.py tests/e2e/test_result_presentation.py tests/e2e/test_advanced_research_search.py tests/search/test_advanced_search.py tests/search/test_source_pagination.py tests/search/test_federated_pagination.py tests/e2e/test_search_pages_cli.py tests/ui/test_search_paging.py tests/ingest/test_scan_pagination.py tests/e2e/test_import_scan_pages.py tests/storage/test_scan_pages_backup.py tests/ui/test_import_scan_pages.py tests/ingest/test_streamed_text.py tests/ingest/test_streamed_ingest.py tests/citations/test_streamed_text_attestation.py tests/reader/test_streamed_source_view.py tests/ui/test_source_launch.py tests/ui/test_source_open_handler.py tests/e2e/test_streamed_source_import.py tests/storage/test_streamed_source_backup.py tests/e2e/test_streamed_import_cli.py tests/ui/test_streamed_import.py tests/ui/test_academic_actions.py tests/ui/test_academic_library_dialog.py tests/ui/test_catalog_tools_dialog.py tests/ui/test_reading_desk_actions.py tests/ui/test_import_center.py tests/ui/test_academic_export_handler.py tests/ui/probe_catalog_insights_actions.py tests/e2e/test_import_worker_publication.py 2>&1 | Tee-Object 'ci-results/full-bundle-workflows.txt'
++          & $python -I -B scripts/installed_bulk_qualification.py --deadline-ms $installedStepDeadlineMs --work-root $bundleWork -- $bundle -o addopts= -o pythonpath= -o xfail_strict=true --import-mode=importlib --junitxml=ci-results/full-bundle-workflows.xml tests/e2e/test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source tests/e2e/test_semantic_runtime.py tests/e2e/test_import_worker.py tests/e2e/test_import_batches_ocr.py tests/e2e/test_notebook_research_workflow.py tests/e2e/test_epub_import.py tests/e2e/test_extended_document_workflows.py tests/reader/test_ebook_reader.py tests/e2e/test_catalog_insights_workflow.py tests/e2e/test_academic_workflows.py tests/e2e/test_academic_workflow.py tests/e2e/test_academic_document_export.py tests/e2e/test_result_presentation.py tests/e2e/test_advanced_research_search.py tests/search/test_advanced_search.py tests/search/test_source_pagination.py tests/search/test_federated_pagination.py tests/e2e/test_search_pages_cli.py tests/ui/test_search_paging.py tests/ingest/test_scan_pagination.py tests/e2e/test_import_scan_pages.py tests/storage/test_scan_pages_backup.py tests/ui/test_import_scan_pages.py tests/ingest/test_streamed_text.py tests/ingest/test_streamed_ingest.py tests/citations/test_streamed_text_attestation.py tests/reader/test_streamed_source_view.py tests/ui/test_source_launch.py tests/ui/test_source_open_handler.py tests/e2e/test_streamed_source_import.py tests/storage/test_streamed_source_backup.py tests/e2e/test_streamed_import_cli.py tests/ui/test_streamed_import.py tests/ui/test_academic_actions.py tests/ui/test_academic_library_dialog.py tests/ui/test_catalog_tools_dialog.py tests/ui/test_reading_desk_actions.py tests/ui/test_import_center.py tests/ui/test_academic_export_handler.py tests/ui/probe_catalog_insights_actions.py tests/e2e/test_import_worker_publication.py 2>&1 | Tee-Object 'ci-results/full-bundle-workflows.txt'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           & $python -I -B -c "import json,xml.etree.ElementTree as E; cases=list(E.parse('ci-results/full-bundle-workflows.xml').iter('testcase')); failed=sum(any(c.find(t) is not None for t in ('failure','error')) for c in cases); skipped=sum(c.find('skipped') is not None for c in cases); passed=len(cases)-failed-skipped; required={'test_rollback_preserves_replaced_component[.wav]','test_rollback_preserves_replaced_component[.mid]','test_rollback_preserves_replaced_cache_directory','test_rollback_preserves_foreign_hardlink','test_rollback_preserves_foreign_output_after_write_conflict','test_precommit_rollback_continues_and_preserves_enospc','test_accounting_error_does_not_replace_receipt_failure[False]','test_accounting_error_does_not_replace_receipt_failure[True]','test_stop_remains_primary_after_rollback_error','test_stopped_child_without_candidate_recovers_hot_journal_before_reading[cancel]','test_stopped_child_without_candidate_recovers_hot_journal_before_reading[crash]','test_stopped_child_without_candidate_recovers_hot_journal_before_reading[timeout]','test_actual_owned_cli_and_new_export_complete_then_verify_without_runtime','test_prepare_commit_before_assistant_checkpoint_recovers_the_same_job','test_templates_and_complete_backup_preserve_bindings_but_never_activate_archived_runtime','test_post_move_directory_sync_failure_requires_successful_verified_retry','test_guided_native_help_and_cli_explain_the_exact_runtime_contract','test_actual_owned_copies_cursor_controls_restart_and_inert_review','test_complete_backup_different_root_rebackup_and_inert_copies','test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement','test_destroyed_native_window_cannot_receive_save_all_failure_focus','test_real_release_failure_returns_exact_committed_receipt_with_warning[project-lock-measured-pcm]','test_actual_pcm_parts_exact_concatenation_original_unchanged_and_offline_receipt','test_restored_measured_archive_verifies_without_engine_or_old_paths','test_isolated_review_publish_verify_and_offline_batch_reexport','test_large_v6_real_restore_resume_keeps_exact_owned_source[prepared]','test_large_v6_real_restore_resume_keeps_exact_owned_source[partial]','test_large_v6_real_restore_resume_keeps_exact_owned_source[complete]','test_current_pdf_parsers_use_independent_held_cursors_and_original_hash','test_loaded_workflow_requires_fresh_preview_and_separate_actual_run','test_late_queued_save_cannot_cross_changed_or_closed_owner[scope]','test_late_queued_save_cannot_cross_changed_or_closed_owner[same_root_app]','test_late_queued_save_cannot_cross_changed_or_closed_owner[root]','test_late_queued_save_cannot_cross_changed_or_closed_owner[close]','test_actual_render_resume_independent_export_and_recorded_status','test_restored_completed_books_export_without_any_live_engine_or_ffmpeg','test_source_revoked_after_engine_work_blocks_final_publication','test_scoped_locator_validation_does_not_scan_unrelated_books','test_fixture_creates_distinct_retained_books_and_exact_source_segments','test_real_corpus_search_reopens_cursor_reaches_tail_and_keeps_exact_source_views','test_isolated_installed_small_corpus_executes_owned_worker_recovery_and_records_limits','test_shared_operation_cancel_stops_the_real_retained_source_capture','test_sigint_returns_130_with_the_durable_paused_job_and_without_remote_text','test_exact_markdown_boundaries_and_literal_code_survive_real_job_export','test_accepted_structured_chunks_resume_without_repeating_remote_calls','test_library_batch_preserves_selected_order_and_revalidates_original_authority','test_advanced_structured_job_keeps_glossary_receipts_only_on_remote_sections','test_current_catalog_pages_and_selected_order_reach_the_exact_immutable_sources','test_actual_cli_preview_queue_inspect_run_and_export_keep_explicit_transfer','test_isolated_installed_translation_origin_matches_exact_source','test_complete_structured_backup_restores_exact_sources_and_offline_exports_only','test_rehashed_structured_history_must_match_the_copied_database[metadata]','test_rehashed_structured_history_must_match_the_copied_database[workspace]','test_existing_reader_never_constructs_storage_or_takes_writer','test_real_protocol_cli_run_restart_and_read_after_original_runtime_removal','test_manifest_replacement_after_cli_selection_is_not_implicitly_accepted','test_exact_saved_outputs_export_offline_as_independent_files','test_post_move_sync_failure_is_explicit_and_retains_published_directory','test_stop_after_commit_does_not_relabel_completed_export','test_top_level_route_and_isolated_installed_origin','test_explicit_profile_and_selected_scope_apply_and_undo_current_history','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[crlf-native]','test_actual_hook_preserves_original_and_outside_text_through_apply_and_undo[lf-native]','test_forged_shared_replacements_are_bounded_before_reconstruction','test_actual_pause_closes_capture_then_resume_retains_exact_segment_frames','test_monitor_taps_actual_same_pcm_with_bounded_blocks_and_no_second_input','test_unconfirmed_monitor_close_retains_owned_state_and_blocks_another_capture','test_pause_request_is_not_acknowledged_until_actual_worker_notice','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[revoked-source]','test_paused_live_resume_rechecks_source_and_controlled_pcm_without_losing_stop_owner[invalid-derivative]','test_common_v4_keeps_exact_old_manifest_and_all_results_without_old_runtime','test_explicit_old_subset_uses_actual_current_prepare_and_never_adopts_old_completion','test_actual_prepare_commit_survives_a_following_definition_read_failure','test_explicit_capture_and_selected_import_use_current_worker_boundary','test_actual_controlled_utterance_keeps_original_bytes_exact_range_and_completion_cursor','test_controlled_pcm_cleanup_failure_retains_exact_owner_and_never_advances_cursor','test_validation_failure_is_sticky_and_a_retry_cannot_acknowledge_changed_speech','test_cancellation_after_real_derivative_preparation_releases_both_pcm_owners','test_recorded_reader_maps_observed_frames_to_original_intervals_and_saves_original_time','test_failed_native_stop_retains_both_verified_readers_and_controlled_pcm','test_live_play_and_seek_use_controlled_pcm_and_original_coordinates','test_recorded_controls_stay_pinned_through_deferred_native_action_and_close','test_full_library_backup_restores_exact_preferences_without_active_lock','test_other_window_save_is_rejected_without_changing_current_view','test_unicode_crlf_selection_is_exact_and_original_bytes_never_change','test_slow_gui_never_skips_groups_or_catches_up_without_display_time','test_native_owner_destruction_stops_timer_before_late_callbacks','test_unchanged_payloads_are_reused_without_rewriting_or_hardlinking','test_actual_process_death_preserves_older_snapshot_and_commit_boundary[head-73]','test_prepared_pending_source_restores_without_external_original','test_current_completed_translation_remains_passive_and_exports_after_incremental_restore','test_shared_resource_cleanup_failure_cannot_hide_committed_snapshot','test_actual_cli_creates_lists_verifies_exports_and_restores_successive_revisions','test_ui_actions_use_real_canonical_repository_and_never_switch_library','test_restore_flush_failure_keeps_exact_destination_and_recovery_code','test_history_read_rejects_foreign_folder_without_adding_vault_files','test_capture_cancelled_before_open','test_native_export_handler_retains_text_return_and_cleanup_notice','test_reading_export_honours_cancellation_during_final_staging','test_import_report_preserves_success_and_cleanup_notice','test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows]','test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic]','test_actual_large_original_view_streams_retries_preserves_edits_and_rechecks_authority','test_actual_byte_validation_stays_on_worker_and_readers_survive_gui_handoff','test_actual_worker_waits_and_native_action_runs_only_on_driving_thread','test_source_worker_never_reads_native_selection_controls_or_opens_the_viewer','test_expired_event_is_refused_before_worker_poll_observes_timeout[exact-deadline]','test_actual_video_extraction_uses_explicit_selected_audio_stream','test_prepared_snapshot_preserves_owned_sources_and_resumes_after_originals_are_lost','test_modal_close_waits_for_settled_operation_and_discards_late_callbacks','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[epub]','test_actual_publication_prepares_exact_text_timeline_and_only_owned_pcm[daisy]','test_complete_backup_restores_external_publication_positions_without_reopening_audio','test_close_waits_for_actual_worker_and_disposes_late_prepared_result','test_revoked_frame_guard_still_releases_actual_reader_and_finishes_close','test_snapshot_rechecks_earlier_component_after_last_hash','test_real_over_64_mib_source_has_bounded_python_memory_and_exact_identity','test_streamed_resume_uses_existing_journal_and_atomic_logical_fragments','test_same_timestamp_change_outside_quote_invalidates_an_already_warm_action','test_actual_over_64_mib_source_imports_without_the_legacy_byte_api','test_real_worker_cancellation_can_resume_from_owned_bytes_after_source_is_deleted','test_actual_large_prepared_request_restore_resume_rebackup_and_verified_quote','test_mixed_streamed_request_and_folder_cursor_restore_keep_external_scan_inactive','test_cli_import_and_reopened_resume_keep_profile_and_original','test_native_handler_captures_profile_and_waits_for_real_worker_completion','test_completed_playback_stops_its_owner_before_advancing_and_saving_cursor','test_verified_pcm_stays_owned_through_delayed_media_handoff','test_live_reading_checkpoint_roundtrips_source_page_and_exact_text_cursor','test_real_master_delay_crosses_chapters_once_and_partitions_are_byte_exact','test_completed_master_survives_full_library_backup_and_exported_publication','test_positive_available_budget_still_completes_a_real_operation[1e+300]', 'test_empty_directory_inventory_has_a_bound', 'test_exact_deadline_before_dispatch_expires_inclusively', 'test_scanned_pdf_requires_explicit_review_for_each_exact_page_before_publication', 'test_valid_unicode_metadata_is_stored_by_real_import[tuple]', 'test_real_managed_batch_quarantines_reopens_reviews_and_resumes_without_source_changes', 'test_quarantined_batch_waits_for_explicit_review_and_refreshes_external_completion', 'test_cancel_settles_existing_ocr_family_before_removing_its_private_files', 'test_completed_step_is_retained_and_resumed_without_duplicate_mutation', 'test_actual_multilingual_ranker_and_complete_token_coverage', 'test_actual_semantic_snapshot_survives_concurrent_membership_revocation', 'test_isolated_cli_reopens_and_reaches_every_retained_source_segment', 'test_real_601_edition_catalog_all_results_reachable_and_exact', 'test_subnanosecond_budget_cannot_authorize_a_same_tick_mutation', 'test_real_desktop_handlers_reach_all_segments_and_go_back_to_exact_page', 'test_actual_5003_files_form_finite_saved_successors_after_reopen', 'test_tampered_managed_model_blocks_reviewed_resume_without_publication', 'test_positive_available_budget_still_completes_a_real_operation[1.0]', 'test_cli_pages_all_twenty_five_explicitly_selected_libraries', 'test_unreadable_directory_rejects_entire_inventory', 'test_reviewed_import_rejects_changed_approval_without_publishing', 'test_positive_available_budget_still_completes_a_real_operation[1]', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[unicode-png]', 'test_academic_reference_roundtrip_preserves_source_evidence', 'test_academic_import_is_atomic_and_exports_preserve_metadata', 'test_explicit_first_page_uses_captured_budgets_and_existing_deferred_worker', 'test_progress_cannot_spend_the_deadline_then_admit_a_new_mutation', 'test_valid_unicode_metadata_is_stored_by_real_import[list]', 'test_actual_application_semantic_scope_and_original_quotes', 'test_notebook_search_fresh_navigation_and_backup_restore', 'test_directory_inventory_checks_budget_between_entries', 'test_restore_rebackup_preserves_saved_inputs_but_never_reactivates_external_cursor', 'test_real_existing_ocr_bridge_reads_every_selected_image_frame[two-frame-tiff]'} | {'test_long_ascii_source_search_copy_and_context_use_exact_tail['+mode+'-'+retrieval+']' for mode in ('short','thematic') for retrieval in ('thematic','semantic')} | {'test_application_exports_the_selected_topic_with_readable_title['+format+']' for format in ('docx','html')}; required |= {'test_modal_parent_does_not_latch_intrinsically_enabled_controls['+outcome+'-'+str(mask)+']' for outcome in ('success','failure','submit_error') for mask in (0,1,4,5)}; job_cases=[c for c in cases if c.get('classname','').split('.')[-1]=='test_res13_job_control_state']; assert len(job_cases)==271; assert required<={c.get('name') for c in cases} and failed==skipped==0; print(json.dumps(dict(status='PASS',passed=passed,failed=failed,skipped=skipped,semantic_inference='PASS',scanned_source_workflow='PASS',import_batch_review='PASS',academic_workflow='PASS',notebook_research='PASS',large_source_presentation='PASS',streamed_original_import='PASS',streamed_cross_root_recovery='PASS',academic_documents='PASS',nvda='NOT_RUN')))" | Tee-Object 'ci-results/full-bundle-workflows.json'
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+--- /dev/null
++++ b/carr-library/scripts/installed_bulk_qualification.py
+@@ -0,0 +1,833 @@
++"""Run the unchanged installed bulk in two owned, isolated pytest workers.
++
++The five reviewed headless modules are moved to B in original selector order.
++Every other occurrence, including duplicates, stays in A. This script creates
++no new execution budget: the calling step supplies its existing UTC deadline.
++"""
++from __future__ import annotations
++
++import argparse
++from collections import Counter
++import hashlib
++import importlib.util
++import json
++import math
++import os
++from pathlib import Path
++import shutil
++import subprocess
++import sys
++import time
++import traceback
++import xml.etree.ElementTree as ET
++
++ROOT = Path(__file__).resolve().parents[1]
++CLEANUP_RESERVE_SECONDS = 60
++EXPECTED_PYTHON_FILES = 474
++EXPECTED_CASES = {'A': 6512, 'B': 98}
++EXPECTED_TOTAL = 6610
++MAX_TEXT_BYTES = 16 * 1024 * 1024
++WORKER_B = (
++    'tests/audio/test_media_conversion.py',
++    'tests/storage/test_media_conversion_backup.py',
++    'tests/audio/test_measured_book_audio.py',
++    'tests/audio/test_publication_cleanup.py',
++    'tests/audio/test_book_batch.py',
++)
++ORIGINAL_OPTIONS = ['-o', 'addopts=', '-o', 'pythonpath=', '-o', 'xfail_strict=true', '--import-mode=importlib', '--junitxml=ci-results/full-bundle-workflows.xml']
++BASE_SELECTORS = ['tests/e2e/test_research_search_cli.py::test_legacy_pipe_json_preserves_unicode_library_and_exact_source', 'tests/e2e/test_semantic_runtime.py', 'tests/e2e/test_import_worker.py', 'tests/e2e/test_import_batches_ocr.py', 'tests/e2e/test_notebook_research_workflow.py', 'tests/e2e/test_epub_import.py', 'tests/e2e/test_extended_document_workflows.py', 'tests/reader/test_ebook_reader.py', 'tests/e2e/test_catalog_insights_workflow.py', 'tests/e2e/test_academic_workflows.py', 'tests/e2e/test_academic_workflow.py', 'tests/e2e/test_academic_document_export.py', 'tests/e2e/test_result_presentation.py', 'tests/e2e/test_advanced_research_search.py', 'tests/search/test_advanced_search.py', 'tests/search/test_source_pagination.py', 'tests/search/test_federated_pagination.py', 'tests/e2e/test_search_pages_cli.py', 'tests/ui/test_search_paging.py', 'tests/ingest/test_scan_pagination.py', 'tests/e2e/test_import_scan_pages.py', 'tests/storage/test_scan_pages_backup.py', 'tests/ui/test_import_scan_pages.py', 'tests/ingest/test_streamed_text.py', 'tests/ingest/test_streamed_ingest.py', 'tests/citations/test_streamed_text_attestation.py', 'tests/reader/test_streamed_source_view.py', 'tests/ui/test_source_launch.py', 'tests/ui/test_source_open_handler.py', 'tests/e2e/test_streamed_source_import.py', 'tests/storage/test_streamed_source_backup.py', 'tests/e2e/test_streamed_import_cli.py', 'tests/ui/test_streamed_import.py', 'tests/ui/test_academic_actions.py', 'tests/ui/test_academic_library_dialog.py', 'tests/ui/test_catalog_tools_dialog.py', 'tests/ui/test_reading_desk_actions.py', 'tests/ui/test_import_center.py', 'tests/ui/test_academic_export_handler.py', 'tests/ui/probe_catalog_insights_actions.py', 'tests/e2e/test_import_worker_publication.py']
++CONTENTS_SUITES = ['tests/reader/test_ebook_contents.py',
++                  'tests/test_installed_setup.py',
++                  'tests/ui/test_engine_settings.py',
++                  'tests/e2e/test_desktop_preferences.py',
++                  'tests/ui/test_res13_interface_language_dialog.py',
++                  'tests/audio/test_res03_receipt_provenance.py',
++                  'tests/audio/test_collection_import_modes.py',
++                  'tests/packaging/test_ocr_language_detector_inventory.py',
++                  'tests/test_transcription_receipt.py',
++                  'tests/test_transcription_service.py',
++                  'tests/test_res07_runtime_finalization.py',
++                  'tests/test_res07_timing_cancellation.py',
++                  'tests/test_transcription_subtitles.py',
++                  'tests/test_transcription_subtitle_safety.py',
++                  'tests/test_transcription_terminal_diagnostics.py',
++                  'tests/ui/test_transcription_dialog_language.py',
++                  'tests/ui/test_transcription_subtitle_editor.py',
++                  'tests/test_transcription_diarization.py',
++                  'tests/ui/test_transcription_diarization.py',
++                  'tests/packaging/test_nemo_diarization_package.py',
++                  'tests/audio/test_model_manifest.py',
++                  'tests/test_transcription_cli.py',
++                  'tests/test_transcription_exports.py',
++                  'tests/storage/test_transcription_backup.py',
++                  'tests/storage/test_legacy_transcription_recovery.py',
++                  'tests/ui/test_legacy_transcription_recovery.py',
++                  'tests/ui/test_transcription_dialog.py',
++                  'tests/e2e/test_epub_library.py', 'tests/e2e/test_epub_reading_desk.py',
++                  'tests/reader/test_narration.py', 'tests/ui/test_narration_editor.py',
++                  'tests/ui/test_save_all.py',
++                  'tests/ui/test_save_all_current_drafts.py',
++                  'tests/ui/test_shared_progress.py',
++                  'tests/ui/test_operation_progress.py',
++                  'tests/ui/test_res13_job_control_state.py',
++                  'tests/e2e/test_import_progress.py',
++                  'tests/ui/test_productivity.py', 'tests/storage/test_backup_reading_state.py',
++                  'tests/storage/test_backup_source_binding_review.py',
++                  'tests/extract/test_ocr_languages.py', 'tests/ui/test_ocr_language_dialog.py',
++                  'tests/extract/test_ocr_model_catalog.py', 'tests/extract/test_ocr_model_cli.py',
++                  'tests/extract/test_ocr_model_store.py', 'tests/extract/test_managed_ocr.py',
++                  'tests/extract/test_ocr_runtime.py::test_unreadable_directory_rejects_entire_inventory',
++                  'tests/extract/test_ocr_runtime.py::test_empty_directory_inventory_has_a_bound',
++                  'tests/extract/test_ocr_runtime.py::test_directory_inventory_checks_budget_between_entries',
++                  'tests/e2e/test_managed_ocr_import.py',
++                  'tests/ingest/test_import_metadata_shape.py',
++                  'tests/ui/test_ocr_selection.py', 'tests/ui/test_ocr_model_manager.py',
++                  'tests/acquisition/test_providers.py',
++                  'tests/acquisition/test_acquisition_security.py',
++                  'tests/acquisition/test_acquisition_workflow.py',
++                  'tests/acquisition/test_acquisition_cli.py',
++                  'tests/ui/test_native_acquisition.py',
++                  'tests/extract/test_ocr_packs.py',
++                  'tests/audio/test_audio_backup.py',
++                  'tests/audio/test_res12_chunk_rollback_owner.py',
++                  'tests/audio/test_res12_chunk_rollback_primary.py',
++                  'tests/audio/test_res12_manifest_close.py',
++                  'tests/storage/test_res12_backup_writer_close.py',
++                  'tests/audio/test_managed_projects.py',
++                  'tests/audio/test_canonical_project_import.py',
++                  'tests/ui/test_legacy_studio_import.py',
++                  'tests/audio/test_audio_signal_measurements.py',
++                  'tests/audio/test_extended_effects.py',
++                  'tests/audio/test_clips.py',
++                  'tests/ui/test_audio_clips.py',
++                  'tests/reader/test_live_speech.py',
++                  'tests/reader/test_res02_long_language_route.py',
++                  'tests/ui/test_live_reading.py',
++                  'tests/ui/test_media_overlay.py',
++                  'tests/reader/test_publication_state.py',
++                  'tests/reader/test_appearance.py',
++                  'tests/ui/test_reader_appearance.py',
++                  'tests/reader/test_pacing.py',
++                  'tests/reader/test_book_source.py',
++                  'tests/reader/test_speech_normalization.py',
++                  'tests/ui/test_speech_preparation.py',
++                  'tests/ui/test_speech_preparation_hooks.py',
++                  'tests/ui/test_paced_reading.py',
++                  'tests/ui/test_paced_reader_hooks.py',
++                  'tests/storage/test_incremental_backup.py',
++                  'tests/storage/test_incremental_backup_cli.py',
++                  'tests/ui/test_incremental_backup_dialog.py',
++                  'tests/sync/test_vault.py',
++                  'tests/sync/test_service_commit_boundaries.py',
++                  'tests/spelling/test_component.py',
++                  'tests/spelling/test_spellcheck.py',
++                  'tests/spelling/test_session.py',
++                  'tests/spelling/test_handlers.py',
++                  'tests/spelling/test_reader_hook.py',
++                  'tests/storage/test_live_reading_backup.py',
++                  'tests/storage/test_optional_backup_roots.py',
++                  'tests/audio/test_effect_editing.py',
++                  'tests/audio/test_master_effects.py',
++                  'tests/reader/test_media_overlay.py',
++                  'tests/audio/test_playback_processing.py',
++                  'tests/audio/test_playback_configuration.py',
++                  'tests/ui/test_playback_controls.py',
++                  'tests/reader/test_live_playback_controls.py',
++                  'tests/reader/test_recorded_playback_controls.py',
++                  'tests/audio/test_recording_controls.py',
++                  'tests/ui/test_recording_dialog.py::test_pause_request_is_not_acknowledged_until_actual_worker_notice',
++                  'tests/audio/test_recording_monitor.py',
++                  'tests/audio/test_playback_devices.py',
++                  'tests/ui/test_reader_playback_controls.py',
++                  'tests/audio/test_media_conversion.py',
++                  'tests/storage/test_media_conversion_backup.py',
++                  'tests/ui/test_media_conversion.py',
++                  'tests/audio/test_clip_input_ownership.py',
++                  'tests/audio/test_clip_consolidation.py',
++                  'tests/ui/test_audio_effect_editing.py',
++                  'tests/storage/test_backup_unified_audio.py',
++                  'tests/storage/test_backup_content_revalidation.py',
++                  'tests/citations/test_csl.py',
++                  'tests/citations/test_custom_csl.py',
++                  'tests/citations/test_documents.py',
++                  'tests/citations/test_bibliography_workbench.py',
++                  'tests/research/test_academic_editions.py',
++                  'tests/storage/test_academic_edition_backup.py',
++                  'tests/storage/test_res11_bibliographic_edition_compat.py',
++                  'tests/ui/test_res11_academic_edition.py',
++                  'tests/citations/test_custom_workbench.py',
++                  'tests/citations/test_csl_contexts.py',
++                  'tests/ui/test_citation_styles_jobs.py',
++                  'tests/reader/test_export_no_clobber.py',
++                  'tests/reader/test_export_change_time.py',
++                  'tests/reader/test_export_publication_boundary.py',
++                  'tests/reader/test_export_reconciliation.py',
++                  'tests/storage/test_pending_backup.py',
++                  'tests/storage/test_complete_pending_backup.py',
++                  'tests/storage/test_canonical_common_backup.py',
++                  'tests/storage/test_backup_pending_integration.py',
++                  'tests/storage/test_pending_backup_ocr.py',
++                  'tests/assistant/test_local_llm.py',
++                  'tests/assistant/test_execution_deadline.py',
++                  'tests/assistant/test_translation.py',
++                  'tests/assistant/test_translation_structure.py',
++                  'tests/ui/test_translation_structure.py',
++                  'tests/test_translation_cli.py',
++                  'tests/storage/test_translation_structure_backup.py',
++                  'tests/test_open_existing_library.py',
++                  'tests/assistant/test_workflow_templates.py',
++                  'tests/assistant/test_workflow_template_handlers.py',
++                  'tests/assistant/test_transcription_tool.py',
++                  'tests/audio/test_book_cli.py',
++                  'tests/audio/test_managed_playback_queue.py',
++                  'tests/storage/test_legacy_playlist_backup.py',
++                  'tests/audio/test_legacy_playlist.py',
++                  'tests/ui/test_legacy_playlist_controls.py',
++                  'tests/storage/test_legacy_playlist_acceptance.py',
++                  'tests/ui/test_managed_playback_queue.py',
++                  'tests/ui/test_measured_book_dialog.py',
++                  'tests/ingest/test_large_source_profiles.py',
++                  'tests/storage/test_large_source_backup.py',
++                  'tests/e2e/test_large_import_cli.py',
++                  'tests/e2e/test_large_source_fixture.py',
++                  'tests/ui/test_large_source_import.py',
++                  'tests/ui/test_backup_capacity.py',
++                  'tests/audio/test_measured_book_audio.py',
++                  'tests/audio/test_publication_cleanup.py',
++                  'tests/audio/test_book_duration_cli.py',
++                  'tests/audio/test_book_plans.py',
++                  'tests/storage/test_book_audio_backup.py',
++                  'tests/ui/test_book_batch_dialog.py',
++                  'tests/conversion/test_calibre_selection.py',
++                  'tests/conversion/test_calibre_process_ownership.py',
++                  'tests/assistant/test_typed_local_tools.py',
++                  'tests/assistant/test_scheduling.py',
++                  'tests/assistant/test_scheduling_cli.py',
++                  'tests/assistant/test_scheduling_handlers.py',
++                  'tests/storage/test_scoped_locator_capacity.py',
++                  'tests/packaging/test_library_corpus_benchmark.py',
++                  'tests/audio/test_book_batch.py',
++                  'tests/e2e/test_google_translation_gateway.py',
++                  'tests/ui/test_translation_dialog.py',
++                  'tests/ui/test_api_connections_locale.py',
++                  'tests/test_delivery_contract.py',
++                  'tests/ui/test_export_destination_approval.py',
++                  'tests/citations/test_regeneration.py',
++                  'tests/conversion/test_conversion.py',
++                  'tests/conversion/test_selected_adapters.py',
++                  'tests/conversion/test_office_selection.py',
++                  'tests/audio/test_publication_fsync.py',
++                  'tests/audio/test_res12_chunk_rollback_owner.py',
++                  'tests/audio/test_res12_chunk_rollback_primary.py',
++                  'tests/conversion/test_selected_adapters_native.py::test_real_existing_ocr_bridge_reads_every_selected_image_frame',
++                  'tests/conversion/test_selected_adapters_native.py::test_cancel_settles_existing_ocr_family_before_removing_its_private_files',
++                  'tests/storage/test_legacy_ui_preferences.py',
++                  'tests/ingest/test_worker_publication_boundary.py',
++                  'tests/conversion/test_conversion_ui.py',
++                  'tests/search/test_semantic_cache.py',
++                  'tests/search/test_semantic_cache_boundary.py']
++ORIGINAL_SELECTION_SHA256 = 'adceb62034b2963df654e543a9bd0304a59770000d985edef00dedad3269c9f4'
++
++
++def require(condition, message):
++    if not condition:
++        raise RuntimeError(message)
++
++
++def write_json(path, value):
++    raw = (json.dumps(value, ensure_ascii=True, indent=2) + '\n').encode('utf-8')
++    require(len(raw) <= MAX_TEXT_BYTES, 'Bulk evidence exceeded its finite text bound.')
++    temporary = path.with_name(path.name + '.writing')
++    with temporary.open('xb') as stream:
++        stream.write(raw)
++    temporary.replace(path)
++
++
++def read_json(path):
++    require(path.stat().st_size <= MAX_TEXT_BYTES, 'Oversized bulk evidence.')
++    return json.loads(path.read_bytes())
++
++
++def tooling():
++    path = ROOT / 'scripts/ci_check.py'
++    spec = importlib.util.spec_from_file_location('_installed_bulk_ci_check', path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    require(module.ROOT == ROOT, 'Required-suite owner came from another checkout.')
++    return module
++
++
++def partition(original_arguments):
++    require(list(original_arguments) == [*ORIGINAL_OPTIONS, *BASE_SELECTORS],
++            'The original installed pytest arguments changed.')
++    selectors = [*BASE_SELECTORS, *CONTENTS_SUITES]
++    require(len(selectors) == 238 and len(set(selectors)) == 236 and
++            len({entry.split('::')[0] for entry in selectors}) == 233,
++            'The complete original selector inventory changed.')
++    digest = hashlib.sha256(('\n'.join(selectors) + '\n').encode()).hexdigest()
++    require(digest == ORIGINAL_SELECTION_SHA256, 'An original selector occurrence changed.')
++    plans = {name: [] for name in EXPECTED_CASES}
++    for index, selector in enumerate(selectors):
++        plans['B' if selector in WORKER_B else 'A'].append((index, selector))
++    require([item[1] for item in plans['B']] == list(WORKER_B),
++            'The five headless modules are missing, duplicated, or reordered.')
++    require(len(plans['A']) == 233 and len(plans['B']) == 5,
++            'The worker selector occurrence counts changed.')
++    require(sorted(plans['A'] + plans['B']) == list(enumerate(selectors)),
++            'A selector was lost or duplicated while partitioning.')
++    return plans
++
++
++def remaining_deadline(deadline_ms, *, wall_now=None, monotonic_now=None):
++    wall_now = time.time() if wall_now is None else wall_now
++    monotonic_now = time.monotonic() if monotonic_now is None else monotonic_now
++    require(type(deadline_ms) is int, 'The step deadline must be integer UTC milliseconds.')
++    remaining = deadline_ms / 1000 - wall_now
++    require(math.isfinite(remaining) and CLEANUP_RESERVE_SECONDS < remaining <= 3600,
++            'The original step deadline has no execution and cleanup time remaining.')
++    return monotonic_now + remaining - CLEANUP_RESERVE_SECONDS, remaining
++
++
++def identity(ci, bundle):
++    import importlib
++    require(sys.flags.isolated and sys.dont_write_bytecode,
++            'Installed workers require the original -I -B invocation.')
++    require(Path(sys.prefix).samefile(bundle / '.venv'), 'Worker prefix is not the selected install.')
++    require(Path(sys.executable).samefile(bundle / '.venv/Scripts/python.exe'),
++            'Worker did not use the selected installed Python.')
++    selected = {}
++    for name in ('carr_library', 'bootstrap'):
++        module = importlib.import_module(name)
++        selected[name] = Path(module.__file__).resolve(strict=True).parent
++        require(selected[name].is_relative_to(bundle / '.venv'), 'Source-shadowed installed package.')
++    namespace = {}
++    exec(compile(ci.INSTALLED_IDENTITY, str(ROOT / 'scripts/ci_check.py'), 'exec'), namespace)
++    count = namespace['verify_packaged_python'](ROOT, selected)
++    require(count == EXPECTED_PYTHON_FILES, 'The exact installed Python inventory changed.')
++    return {'python_files': count, 'packages': {key: str(value) for key, value in selected.items()},
++            'executable': sys.executable, 'prefix': sys.prefix,
++            'utf8_mode': sys.flags.utf8_mode, 'default_encoding': __import__('locale').getencoding()}
++
++
++def selector_matches(nodeid, selector):
++    return nodeid == selector or nodeid.startswith(selector + '::') or nodeid.startswith(selector + '[')
++
++
++class CompleteCollection:
++    """Retain real collection and all three outcomes for each occurrence."""
++    def __init__(self, directory, selectors, expected):
++        self.directory, self.selectors, self.expected = directory, selectors, expected
++        self.collected, self.completed = [], []
++        self.current = None
++        self.adverse = []
++        self.started = time.monotonic()
++        self.events = (directory / 'test-events.jsonl').open('x', encoding='utf-8', newline='\n')
++
++    def event(self, row):
++        self.events.write(json.dumps(row, ensure_ascii=True, separators=(',', ':')) + '\n')
++        self.events.flush()
++        require(self.events.tell() <= MAX_TEXT_BYTES, 'Test observations exceeded their bound.')
++
++    def reject(self, reason, details=None):
++        self.adverse.append(reason)
++        marker = self.directory / 'failure.json'
++        if not marker.exists():
++            write_json(marker, {'status': 'FAIL', 'reason': reason, 'details': details})
++
++    def pytest_collectreport(self, report):
++        if report.failed or report.skipped:
++            self.reject('Collection did not complete without errors/skips.', str(report.longrepr))
++
++    def pytest_deselected(self, items):
++        if items:
++            self.reject('Unexpected deselection.', [item.nodeid for item in items])
++
++    def pytest_collection_finish(self, session):
++        # The same pytest implementation writes JUnit names. Retain its own
++        # mapping so parameters containing dots/colons cannot hide a mismatch.
++        from _pytest.junitxml import mangle_test_address
++        for item in session.items:
++            names = mangle_test_address(item.nodeid)
++            self.collected.append({'nodeid': item.nodeid,
++                                   'classname': '.'.join(names[:-1]), 'name': names[-1]})
++        write_json(self.directory / 'collection.json', self.collected)
++        okay = (len(self.collected) == self.expected and
++                all(any(selector_matches(row['nodeid'], selector) for selector in self.selectors)
++                    for row in self.collected) and
++                all(any(selector_matches(row['nodeid'], selector) for row in self.collected)
++                    for selector in self.selectors))
++        if not okay:
++            self.reject('The complete selected collection differs from its declared worker scope.')
++            raise RuntimeError('Installed bulk collection is incomplete or contains another selection.')
++
++    def pytest_runtest_logstart(self, nodeid, location):
++        index = len(self.completed)
++        require(self.current is None and index < len(self.collected) and
++                self.collected[index]['nodeid'] == nodeid,
++                'Test execution differs from the retained collection order.')
++        self.current = {'nodeid': nodeid, 'phases': {}, 'durations': {}}
++
++    def pytest_runtest_logreport(self, report):
++        require(self.current is not None and self.current['nodeid'] == report.nodeid,
++                'A test report has no matching collected occurrence.')
++        require(report.when in ('setup', 'call', 'teardown') and
++                report.when not in self.current['phases'], 'Repeated or unknown test phase.')
++        self.current['phases'][report.when] = report.outcome
++        self.current['durations'][report.when] = report.duration
++        if report.outcome != 'passed' or hasattr(report, 'wasxfail'):
++            self.reject('A selected test reported failure/error/skip/XFAIL/XPASS.', {
++                'nodeid': report.nodeid, 'phase': report.when, 'outcome': report.outcome,
++                'wasxfail': getattr(report, 'wasxfail', None), 'traceback': str(report.longrepr)})
++
++    def pytest_runtest_logfinish(self, nodeid, location):
++        require(self.current is not None and self.current['nodeid'] == nodeid,
++                'Test completion has no matching start.')
++        self.completed.append(self.current)
++        self.event(self.current)
++        self.current = None
++
++    def finish(self, exit_code):
++        self.events.close()
++        result = {'pytest_exit': int(exit_code), 'collected': len(self.collected),
++                  'completed': len(self.completed), 'adverse': self.adverse,
++                  'elapsed_seconds': time.monotonic() - self.started,
++                  'cases': self.completed}
++        write_json(self.directory / 'execution.json', result)
++        validate_execution(self.collected, result, self.expected)
++        return result
++
++
++def validate_execution(collection, result, expected):
++    require(result['pytest_exit'] == 0 and not result['adverse'],
++            'Pytest failed or reported an adverse outcome.')
++    require(result['collected'] == result['completed'] == len(collection) == expected,
++            'Collected and completed case counts differ.')
++    cases = result['cases']
++    require(len(cases) == expected, 'Incomplete completed-case inventory.')
++    require([row['nodeid'] for row in collection] == [row['nodeid'] for row in cases],
++            'Completed node occurrences differ from the collection.')
++    require(all(row['phases'] == {'setup': 'passed', 'call': 'passed', 'teardown': 'passed'}
++                for row in cases), 'A case did not pass all three phases.')
++
++
++def checked_junit(path, collection):
++    require(0 < path.stat().st_size <= MAX_TEXT_BYTES, 'JUnit is missing, empty, or oversized.')
++    root = ET.parse(path).getroot()
++    require(root.tag in ('testsuites', 'testsuite'), 'Unexpected JUnit root.')
++    cases = list(root.iter('testcase'))
++    require(len(cases) == len(collection), 'JUnit differs from complete collection.')
++    require(not any(case.find(tag) is not None for case in cases
++                    for tag in ('failure', 'error', 'skipped')), 'JUnit contains an adverse outcome.')
++    require(Counter((case.get('classname'), case.get('name')) for case in cases) ==
++            Counter((row['classname'], row['name']) for row in collection),
++            'JUnit case identities differ from collected occurrences.')
++    suites = [root] if root.tag == 'testsuite' else list(root)
++    require(suites and all(suite.tag == 'testsuite' for suite in suites), 'Unexpected JUnit suite.')
++    for suite in suites:
++        require(int(suite.get('tests', '-1')) == len(list(suite.iter('testcase'))) and
++                all(int(suite.get(key, '-1')) == 0 for key in ('failures', 'errors', 'skipped')),
++                'JUnit suite totals are incomplete or adverse.')
++    return suites
++
++
++def validate_plan(plan, directory):
++    partitions = partition(plan['original_arguments'])
++    name = plan['worker']
++    require(name in EXPECTED_CASES, 'Unknown installed bulk worker.')
++    expected = [[index, selector] for index, selector in partitions[name]]
++    require(plan['occurrences'] == expected and plan['selectors'] == [row[1] for row in expected]
++            and plan['expected_cases'] == EXPECTED_CASES[name], 'Worker selection differs from its exact partition.')
++    arguments = plan['pytest_arguments']
++    original_options = [('--junitxml=' + str(directory / 'junit.xml')) if item.startswith('--junitxml=')
++                        else item for item in ORIGINAL_OPTIONS]
++    require(arguments[:len(original_options)] == original_options,
++            'Original pytest policy options changed.')
++    tail = arguments[len(original_options):]
++    require(len(tail) == 4 + len(plan['selectors']) and tail[0] == '--basetemp' and
++            tail[2] == '-o' and tail[3].startswith('cache_dir=') and
++            tail[4:] == plan['selectors'], 'Worker isolation options or selector order changed.')
++    base = Path(tail[1]).resolve()
++    cache = Path(tail[3].removeprefix('cache_dir=')).resolve()
++    require(base.name == 'pytest' and cache.name == 'cache' and base.parent == cache.parent and
++            base.parent.name == name, 'Worker temporary/cache roots are not isolated by worker.')
++
++
++def worker(plan_path):
++    plan = read_json(plan_path)
++    directory = plan_path.parent
++    validate_plan(plan, directory)
++    ci = tooling()
++    bundle = Path(plan['bundle']).resolve(strict=True)
++    before = identity(ci, bundle)
++    write_json(directory / 'installed-before.json', before)
++    policy = CompleteCollection(directory, plan['selectors'], plan['expected_cases'])
++    try:
++        _original_installed_run(plan, policy)
++        after = identity(ci, bundle)
++        require(before == after, 'Installed worker origin or Python inventory changed.')
++        write_json(directory / 'installed-after.json', after)
++        checked_junit(directory / 'junit.xml', policy.collected)
++        write_json(directory / 'result.json', {'status': 'PASS', 'worker': plan['worker'],
++                   'cases': len(policy.completed), 'installed_python_files': EXPECTED_PYTHON_FILES,
++                   'native_dll_paths': 'PASS'})
++    except BaseException as exc:
++        policy.reject('Worker did not complete its original installed/native checks.',
++                      ''.join(traceback.format_exception(exc)))
++        raise
++    finally:
++        if not policy.events.closed:
++            policy.events.close()
++
++
++def _original_installed_run(plan, policy):
++    import ctypes, json, os, pathlib, sys
++    from ctypes import wintypes
++    import carr_library
++    from carr_library.native_runtime import activate_bundled_runtime
++    root = pathlib.Path(plan['bundle']).resolve()
++    # Tests that invoke the actual CLI use only the selected bundle's engine
++    # and model directory. This environment change is confined to this child.
++    os.environ['PATH'] = str(root / 'ocr') + os.pathsep + os.environ.get('PATH', '')
++    os.environ['TESSDATA_PREFIX'] = str(root / 'ocr' / 'tessdata')
++    assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / '.venv')
++    manifest = json.loads((root / 'bundle-manifest.json').read_text())
++    assert manifest['bundled_model'] and manifest['bundled_ocr'] and manifest['bundled_native_runtime']
++    runtime_handle = activate_bundled_runtime(bundle_root=root)
++    assert runtime_handle is not None
++    import carr_library.acquisition.service, carr_library.acquisition.transport
++    import carr_library.acquisition.providers, carr_library.ui.acquisition_dialog
++    for component in (carr_library.acquisition.service, carr_library.acquisition.transport,
++                      carr_library.acquisition.providers, carr_library.ui.acquisition_dialog):
++        assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv')
++    import carr_library.extract.ocr_runtime
++    assert pathlib.Path(carr_library.extract.ocr_runtime.__file__).resolve().is_relative_to(root / '.venv')
++    import importlib
++    streamed_modules = ('carr_library.ingest.worker', 'carr_library.audio.jobs',
++                        'carr_library.ui.job_control_state',
++                        'carr_library.ingest.streamed_text', 'carr_library.ingest.streamed_ingest',
++                        'carr_library.citations.streamed_text_attestation', 'carr_library.streamed_import_cli',
++                        'carr_library.pending_backup', 'carr_library.ui.import_center',
++                        'carr_library.reader.source_file', 'carr_library.ui.source_launch',
++                        'carr_library.reader.appearance', 'carr_library.ui.reader_appearance',
++                        'carr_library.reader.pacing', 'carr_library.ui.paced_reading',
++                        'carr_library.reader.book_source',
++                        'carr_library.assistant.translation_structure', 'carr_library.translation_cli',
++                        'carr_library.assistant.translation_local',
++                        'carr_library.audio.book_cli', 'carr_library.audio.measured_audio',
++                        'carr_library.audio.playlist', 'carr_library.ui.playback_queue',
++                        'carr_library.assistant.templates', 'carr_library.ui.assistant_templates',
++                        'carr_library.assistant.transcription', 'carr_library.assistant.transcription_model',
++                        'carr_library.ingest.source_profiles', 'carr_library.backup_capacity',
++                        'carr_library.ui.backup_capacity', 'carr_library.large_import_cli',
++                        'carr_library.ui.translation_sources',
++                        'carr_library.audio.book_audio', 'carr_library.audio.book_batch',
++                        'carr_library.audio.book_plan', 'carr_library.audio.book_store',
++                        'carr_library.audio.book_export', 'carr_library.ui.book_batch_dialog',
++                        'carr_library.conversion.calibre', 'carr_library.assistant.local_tools',
++                        'carr_library.assistant.scheduling', 'carr_library.assistant.schedule_model',
++                        'carr_library.reader.speech_normalization', 'carr_library.ui.speech_preparation',
++                        'carr_library.transcription_cli', 'carr_library.transcription_exports',
++                        'carr_library.transcription_diarization', 'carr_library.ui.transcription_diarization',
++                        'carr_library.audio.playback_devices', 'carr_library.audio.recording_monitor',
++                        'carr_library.legacy_transcription', 'carr_library.legacy_transcription_schema',
++                        'carr_library.legacy_transcription_values', 'carr_library.ui.legacy_transcription',
++                        'carr_library.audio.playback_processing', 'carr_library.ui.playback_controls',
++                        'carr_library.reader.live_speech', 'carr_library.reader.media_overlay',
++                        'carr_library.ui.live_reading', 'carr_library.ui.media_overlay_dialog',
++                        'carr_library.incremental_backup', 'carr_library.incremental_backup_cli',
++                        'carr_library.ui.incremental_backup_dialog', 'carr_library.sync.vault',
++                        'carr_library.sync.service',
++                        'bootstrap.vendor.cairn_extractors.hasher')
++    for name in streamed_modules:
++        component = importlib.import_module(name)
++        assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv'), name
++    print(json.dumps({'installed_package': True, 'source_commit': manifest['source_commit']}), flush=True)
++    import pytest
++    # Keep the shared workflow list intact while exercising the additive
++    # contents reader in this same installed-package/native-runtime process.
++    # Force both workers to load the existing private _1 DLL without loading a
++    # model. Native activation alone does not import this dependency.
++    import onnxruntime
++    onnxruntime.disable_telemetry_events()
++    status = pytest.main(plan['pytest_arguments'], plugins=[policy])
++    policy.finish(status)
++    if status:
++        raise SystemExit(status)
++    for name in streamed_modules:
++        component = importlib.import_module(name)
++        assert pathlib.Path(component.__file__).resolve().is_relative_to(root / '.venv'), name
++    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
++    kernel.GetModuleHandleW.argtypes = [wintypes.LPCWSTR]
++    kernel.GetModuleHandleW.restype = wintypes.HMODULE
++    kernel.GetModuleFileNameW.argtypes = [wintypes.HMODULE, wintypes.LPWSTR, wintypes.DWORD]
++    kernel.GetModuleFileNameW.restype = wintypes.DWORD
++    for name in ('msvcp140.dll', 'msvcp140_1.dll'):
++        module = kernel.GetModuleHandleW(name)
++        assert module, name + ' was not loaded by the native workflow'
++        actual = ctypes.create_unicode_buffer(32768)
++        length = kernel.GetModuleFileNameW(module, actual, len(actual))
++        assert 0 < length < len(actual)
++        assert pathlib.Path(actual.value).samefile(root / 'native-runtime' / 'bin' / name), name + ' loaded outside the private bundle'
++    print(json.dumps({'status': 'PASS', 'private_native_dll_paths': 'PASS'}), flush=True)
++
++
++def _open_log(path):
++    return path.open('x+b')
++
++
++def run_owned_workers(ci, jobs, deadline, evidence, ownership=None):
++    """Stop both workers on failure; retain all resources until settlement.
++
++    This is deliberately fail-fast after an actual adverse report. Partial
++    observations remain evidence, never a successful merged qualification.
++    """
++    require(len(jobs) == 2 and [job['worker'] for job in jobs] == ['A', 'B'],
++            'Exactly the two fixed installed bulk workers are admitted.')
++    owner = ci._process_owner()
++    ownership = {} if ownership is None else ownership
++    ownership.update(families_quiescent=False, records=[])
++    records = ownership['records']
++    primary, cleanup_errors = None, {}
++    started = time.monotonic()
++
++    def remember(label, exc):
++        # Cleanup may have to wait for a retained family. Keep its first
++        # exception without accumulating unbounded duplicate diagnostics.
++        if label not in cleanup_errors:
++            cleanup_errors[label] = exc
++
++    try:
++        for job in jobs:
++            require(time.monotonic() < deadline, 'The shared installed step budget is exhausted.')
++            row = {'worker': job['worker'], 'process': None, 'output': None, 'errors': None,
++                   'started': time.monotonic(), 'pid': None, 'exit_code': None,
++                   'family_quiescent': False, 'command': job['command'], 'job': job}
++            records.append(row)
++            # Register before either open: a second-open failure still owns
++            # and closes the first stream after all existing families settle.
++            row['output'] = _open_log(job['directory'] / 'stdout.txt')
++            row['errors'] = _open_log(job['directory'] / 'stderr.txt')
++            row['process'] = owner.start_owned_process(job['command'], cwd=ROOT, env=job['env'],
++                                                       stdout=row['output'], stderr=row['errors'])
++            row['pid'] = row['process'].pid
++        while True:
++            pending = False
++            for row in records:
++                ci._check_process_logs((('stdout', row['output']), ('stderr', row['errors'])))
++                if (row['job']['directory'] / 'failure.json').exists():
++                    raise RuntimeError('Installed bulk worker ' + row['worker'] +
++                                       ' retained a failure; both families will be stopped.')
++                if row['exit_code'] is None:
++                    code = row['process'].poll()
++                    if code is None:
++                        pending = True
++                    else:
++                        row['exit_code'] = code
++                        owner.stop_owned_process(row['process'])
++                        row['family_quiescent'] = bool(getattr(row['process'], '_carr_family_quiescent', False))
++                        require(row['family_quiescent'], 'Exited worker family did not settle.')
++                        row['elapsed_seconds'] = time.monotonic() - row['started']
++                        require(code == 0, 'Installed bulk worker ' + row['worker'] + ' exited unsuccessfully.')
++            if not pending:
++                break
++            remaining = deadline - time.monotonic()
++            if remaining <= 0:
++                raise subprocess.TimeoutExpired('installed bulk: shared step deadline', time.monotonic() - started)
++            time.sleep(min(ci.PROCESS_LOG_POLL_SECONDS, remaining))
++    except BaseException as exc:
++        primary = exc
++    finally:
++        # stop_owned_process already waits for retained cleanup. Also keep this
++        # caller's streams/work alive if a future owner ever returns before its
++        # quiescent flag: retry the SAME owner, never invent a second killer.
++        while True:
++            for row in records:
++                process = row['process']
++                if process is None or getattr(process, '_carr_family_quiescent', False):
++                    row['family_quiescent'] = True
++                    continue
++                try:
++                    owner.stop_owned_process(process)
++                except BaseException as exc:
++                    remember(row['worker'] + ' family stop', exc)
++                row['family_quiescent'] = bool(getattr(process, '_carr_family_quiescent', False))
++                if not row['family_quiescent']:
++                    remember(row['worker'] + ' family unsettled', RuntimeError('Owned family cleanup is pending.'))
++            if all(row['family_quiescent'] for row in records):
++                ownership['families_quiescent'] = True
++                break
++            try:
++                time.sleep(ci.PROCESS_LOG_POLL_SECONDS)
++            except (KeyboardInterrupt, SystemExit) as exc:
++                remember('retained family wait interruption', exc)
++        for row in records:
++            if row['process'] is not None:
++                try:
++                    row['exit_code'] = row['process'].poll()
++                except BaseException as exc:
++                    remember(row['worker'] + ' exit readback', exc)
++            row['elapsed_seconds'] = time.monotonic() - row['started']
++            for key, descriptor in (('output', 1), ('errors', 2)):
++                stream = row[key]
++                if stream is None:
++                    continue
++                try:
++                    ci._check_process_logs(((key, stream),))
++                except BaseException as exc:
++                    remember(row['worker'] + ' ' + key + ' bound', exc)
++                try:
++                    ci._relay_process_log(stream, descriptor)
++                except BaseException as exc:
++                    remember(row['worker'] + ' ' + key + ' relay', exc)
++                try:
++                    stream.close()
++                except BaseException as exc:
++                    remember(row['worker'] + ' ' + key + ' close', exc)
++        report = [{key: row.get(key) for key in ('worker', 'command', 'pid', 'exit_code',
++                   'elapsed_seconds', 'family_quiescent')} for row in records]
++        try:
++            write_json(evidence / 'processes.json', report)
++        except BaseException as exc:
++            remember('process evidence retention', exc)
++    for label, exc in cleanup_errors.items():
++        if primary is None:
++            primary = exc
++        else:
++            primary.add_note('Bulk ' + label + ' also failed: ' + repr(exc))
++    if primary is not None:
++        raise primary
++    require(len(records) == 2 and all(row['exit_code'] == 0 for row in records),
++            'Both required owned workers did not complete.')
++
++
++def merge_results(evidence, destination, expected=EXPECTED_CASES):
++    merged = ET.Element('testsuites')
++    counts = {}
++    for name, count in expected.items():
++        directory = evidence / name
++        collection = read_json(directory / 'collection.json')
++        execution = read_json(directory / 'execution.json')
++        validate_execution(collection, execution, count)
++        result = read_json(directory / 'result.json')
++        require(result == {'status': 'PASS', 'worker': name, 'cases': count,
++                           'installed_python_files': EXPECTED_PYTHON_FILES, 'native_dll_paths': 'PASS'},
++                'Worker did not finish installed identity and native-DLL checks.')
++        require(read_json(directory / 'installed-before.json') ==
++                read_json(directory / 'installed-after.json'), 'Installed worker identity changed.')
++        for suite in checked_junit(directory / 'junit.xml', collection):
++            merged.append(suite)
++        counts[name] = count
++    require(sum(counts.values()) == sum(expected.values()), 'Combined case count differs.')
++    require(not destination.exists(), 'Refusing to reuse an existing merged report.')
++    temporary = destination.with_name(destination.name + '.writing')
++    ET.ElementTree(merged).write(temporary, encoding='utf-8', xml_declaration=True)
++    require(temporary.stat().st_size <= MAX_TEXT_BYTES, 'Merged JUnit exceeded its bound.')
++    temporary.replace(destination)
++    return counts
++
++
++def main(argv=None):
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument('--worker', type=Path)
++    parser.add_argument('--deadline-ms', type=int)
++    parser.add_argument('--work-root', type=Path)
++    parser.add_argument('original', nargs=argparse.REMAINDER)
++    args = parser.parse_args(argv)
++    if args.worker is not None:
++        require(args.deadline_ms is None and args.work_root is None and not args.original,
++                'Worker mode does not admit controller arguments.')
++        worker(args.worker.resolve(strict=True))
++        return 0
++    original = args.original[1:] if args.original[:1] == ['--'] else args.original
++    require(len(original) > 1 and args.work_root is not None, 'Original bundle and pytest arguments required.')
++    bundle = Path(original[0]).resolve(strict=True)
++    plans = partition(original[1:])
++    deadline, remaining = remaining_deadline(args.deadline_ms)
++    require(Path.cwd().resolve() == ROOT, 'Bulk qualification must use the exact source project cwd.')
++    require(Path(sys.executable).samefile(bundle / '.venv/Scripts/python.exe'),
++            'The controller requires the selected installed Python.')
++    ci = tooling()
++    evidence = ROOT / 'ci-results/installed-bulk-workers'
++    evidence.mkdir()
++    work = args.work_root.resolve(strict=True) / 'installed-bulk-workers'
++    work.mkdir()
++    final_report = ROOT / 'ci-results/full-bundle-workflows.xml'
++    require(not final_report.exists(), 'A merged report already exists before this qualification.')
++    jobs = []
++    primary = None
++    ownership = {'families_quiescent': True}
++    try:
++        write_json(evidence / 'deadline.json', {'step_deadline_utc_ms': args.deadline_ms,
++                   'remaining_seconds_at_admission': remaining, 'reserved_seconds': CLEANUP_RESERVE_SECONDS,
++                   'worker_budget_seconds': remaining - CLEANUP_RESERVE_SECONDS})
++        for name, occurrences in plans.items():
++            directory, temporary = evidence / name, work / name
++            directory.mkdir()
++            temporary.mkdir()
++            (temporary / 'tmp').mkdir()
++            options = [('--junitxml=' + str(directory / 'junit.xml')) if item.startswith('--junitxml=')
++                       else item for item in ORIGINAL_OPTIONS]
++            options += ['--basetemp', str(temporary / 'pytest'), '-o', 'cache_dir=' + str(temporary / 'cache')]
++            selectors = [item[1] for item in occurrences]
++            plan = {'worker': name, 'bundle': str(bundle), 'expected_cases': EXPECTED_CASES[name],
++                    'occurrences': occurrences, 'selectors': selectors,
++                    'pytest_arguments': [*options, *selectors], 'original_arguments': original[1:]}
++            plan_path = directory / 'plan.json'
++            write_json(plan_path, plan)
++            env = dict(os.environ)
++            for key in ('PYTEST_ADDOPTS', 'PYTEST_PLUGINS', 'PYTHONPATH', 'PYTHONHOME'):
++                env.pop(key, None)
++            env.update(TMP=str(temporary / 'tmp'), TEMP=str(temporary / 'tmp'), TMPDIR=str(temporary / 'tmp'),
++                       PYTEST_DISABLE_PLUGIN_AUTOLOAD='1', ORT_DISABLE_TELEMETRY='1',
++                       HF_HUB_DISABLE_TELEMETRY='1', DO_NOT_TRACK='1')
++            jobs.append({'worker': name, 'directory': directory, 'env': env,
++                         'command': [sys.executable, '-I', '-B', str(Path(__file__).resolve()),
++                                     '--worker', str(plan_path)]})
++        run_owned_workers(ci, jobs, deadline, evidence, ownership)
++        require(time.monotonic() < deadline, 'No shared execution budget remains for result validation.')
++    except BaseException as exc:
++        primary = exc
++    finally:
++        # An explicit admission guards deletion even if the owner changes.
++        try:
++            require(ownership['families_quiescent'], 'Retain bulk work until owned families settle.')
++            shutil.rmtree(work)
++        except BaseException as exc:
++            if primary is None:
++                primary = exc
++            else:
++                primary.add_note('Bulk private temporary cleanup also failed: ' + repr(exc))
++    if primary is not None:
++        try:
++            write_json(evidence / 'result.json', {'status': 'FAIL', 'error': ''.join(traceback.format_exception(primary)),
++                                               'merged_junit': 'NOT_CREATED'})
++        except BaseException as retention_error:
++            primary.add_note('Bulk failure evidence retention also failed: ' + repr(retention_error))
++        raise primary
++    try:
++        counts = merge_results(evidence, final_report)
++        require(sum(counts.values()) == EXPECTED_TOTAL, 'The unchanged total must be 6610.')
++        result = {'status': 'PASS', 'workers': counts, 'collected': EXPECTED_TOTAL,
++                  'completed': EXPECTED_TOTAL, 'failed': 0, 'skipped': 0,
++                  'deselected': 0, 'xfail': 0, 'xpass': 0, 'families_quiescent': True,
++                  'installed_python_files_per_worker': EXPECTED_PYTHON_FILES}
++        write_json(evidence / 'result.json', result)
++    except BaseException as exc:
++        merged_state = 'NOT_CREATED'
++        try:
++            final_report.unlink(missing_ok=True)
++        except BaseException as removal_error:
++            merged_state = 'WITHDRAWAL_FAILED_NOT_ACCEPTED'
++            exc.add_note('Unaccepted combined JUnit removal also failed: ' + repr(removal_error))
++        try:
++            write_json(evidence / 'result.json', {'status': 'FAIL', 'merged_junit': merged_state,
++                                               'error': ''.join(traceback.format_exception(exc))})
++        except BaseException as retention_error:
++            exc.add_note('Bulk final evidence retention also failed: ' + repr(retention_error))
++        raise
++    print(json.dumps(result), flush=True)
++    return 0
++
++
++if __name__ == '__main__':
++    raise SystemExit(main())
+--- /dev/null
++++ b/carr-library/tests/packaging/test_installed_bulk_qualification.py
+@@ -0,0 +1,408 @@
++"""Finite contracts for the installed-bulk scheduler, without app/model execution."""
++from __future__ import annotations
++
++from collections import Counter
++import importlib.util
++import json
++from pathlib import Path
++import subprocess
++import sys
++import tempfile
++import time
++from types import SimpleNamespace
++import unittest
++from unittest import mock
++import xml.etree.ElementTree as ET
++
++SCRIPT = Path(__file__).resolve().parents[2] / 'scripts/installed_bulk_qualification.py'
++spec = importlib.util.spec_from_file_location('installed_bulk_under_test', SCRIPT)
++M = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(M)
++
++
++def completed(node='tests/example.py::test_example'):
++    return {'nodeid': node, 'phases': {'setup': 'passed', 'call': 'passed', 'teardown': 'passed'}}
++
++
++def collected(node='tests/example.py::test_example'):
++    module, name = node.split('::', 1)
++    return {'nodeid': node, 'classname': module[:-3].replace('/', '.'), 'name': name}
++
++
++def execution(rows):
++    return {'pytest_exit': 0, 'collected': len(rows), 'completed': len(rows),
++            'adverse': [], 'cases': [completed(row['nodeid']) for row in rows]}
++
++
++def make_result(directory, worker, rows):
++    directory.mkdir()
++    M.write_json(directory / 'collection.json', rows)
++    M.write_json(directory / 'execution.json', execution(rows))
++    M.write_json(directory / 'result.json', {'status': 'PASS', 'worker': worker, 'cases': len(rows),
++                 'installed_python_files': M.EXPECTED_PYTHON_FILES, 'native_dll_paths': 'PASS'})
++    for name in ('installed-before.json', 'installed-after.json'):
++        M.write_json(directory / name, {'python_files': M.EXPECTED_PYTHON_FILES, 'same': True})
++    root = ET.Element('testsuites')
++    suite = ET.SubElement(root, 'testsuite', tests=str(len(rows)), errors='0', failures='0', skipped='0')
++    for row in rows:
++        ET.SubElement(suite, 'testcase', classname=row['classname'], name=row['name'], time='0.1')
++    ET.ElementTree(root).write(directory / 'junit.xml', encoding='utf-8', xml_declaration=True)
++
++
++class SelectionAndResults(unittest.TestCase):
++    def test_partition_keeps_every_occurrence_and_both_real_duplicates(self):
++        original = [*M.BASE_SELECTORS, *M.CONTENTS_SUITES]
++        plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
++        self.assertEqual([selector for _, selector in sorted(plans['A'] + plans['B'])], original)
++        self.assertEqual(len(plans['A']), 233)
++        self.assertEqual([selector for _, selector in plans['B']], list(M.WORKER_B))
++        repeated = {key: count for key, count in Counter(original).items() if count > 1}
++        self.assertEqual(len(repeated), 2)
++        self.assertEqual({key: Counter(value for _, value in plans['A'])[key] for key in repeated}, repeated)
++
++    def test_missing_reordered_extra_or_filter_argument_is_refused_before_launch(self):
++        original = [*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS]
++        variants = [original[:-1], [*original, '-k', 'tiny'], [*original, original[-1]],
++                    [*original[:-2], original[-1], original[-2]]]
++        for args in variants:
++            with self.subTest(args=args[-3:]), self.assertRaises(RuntimeError):
++                M.partition(args)
++
++    def test_shared_deadline_reserves_cleanup_and_does_not_grant_another_hour(self):
++        deadline, remaining = M.remaining_deadline(4_000_000, wall_now=1_000, monotonic_now=50)
++        self.assertEqual(remaining, 3000)
++        self.assertEqual(deadline, 2990)
++        for stamp in (1_060_000, 1_059_999, 4_600_001):
++            with self.subTest(stamp=stamp), self.assertRaises(RuntimeError):
++                M.remaining_deadline(stamp, wall_now=1_000, monotonic_now=50)
++
++    def test_prefix_only_or_swapped_completed_occurrence_is_refused(self):
++        rows = [collected(), collected('tests/example.py::test_second')]
++        for result in (execution(rows[:1]), execution(list(reversed(rows)))):
++            with self.subTest(result=result), self.assertRaises(RuntimeError):
++                M.validate_execution(rows, result, 2)
++
++    def test_any_adverse_phase_or_xfail_and_nonzero_exit_is_refused(self):
++        rows = [collected()]
++        for phase in ('setup', 'call', 'teardown'):
++            for outcome in ('failed', 'skipped'):
++                result = execution(rows)
++                result['cases'][0]['phases'][phase] = outcome
++                with self.subTest(phase=phase, outcome=outcome), self.assertRaises(RuntimeError):
++                    M.validate_execution(rows, result, 1)
++        for key, value in (('adverse', ['XPASS']), ('pytest_exit', 1)):
++            result = execution(rows)
++            result[key] = value
++            with self.subTest(key=key), self.assertRaises(RuntimeError):
++                M.validate_execution(rows, result, 1)
++
++    def test_missing_teardown_is_not_complete_despite_equal_counts(self):
++        rows = [collected()]
++        result = execution(rows)
++        del result['cases'][0]['phases']['teardown']
++        with self.assertRaises(RuntimeError):
++            M.validate_execution(rows, result, 1)
++
++    def test_equal_junit_count_with_wrong_case_or_failure_is_refused(self):
++        with tempfile.TemporaryDirectory() as temp:
++            directory = Path(temp) / 'A'
++            rows = [collected()]
++            make_result(directory, 'A', rows)
++            path = directory / 'junit.xml'
++            tree = ET.parse(path)
++            case = next(tree.iter('testcase'))
++            case.set('name', 'different_test')
++            tree.write(path)
++            with self.assertRaises(RuntimeError):
++                M.checked_junit(path, rows)
++            case.set('name', rows[0]['name'])
++            ET.SubElement(case, 'failure', message='real failure')
++            tree.write(path)
++            with self.assertRaises(RuntimeError):
++                M.checked_junit(path, rows)
++
++    def test_merge_preserves_duplicate_cases_and_writes_only_after_both_validate(self):
++        with tempfile.TemporaryDirectory() as temp:
++            root = Path(temp)
++            duplicates = [collected(), collected()]
++            make_result(root / 'A', 'A', duplicates)
++            make_result(root / 'B', 'B', [collected('tests/other.py::test_other')])
++            final = root / 'merged.xml'
++            result = M.merge_results(root, final, {'A': 2, 'B': 1})
++            self.assertEqual(result, {'A': 2, 'B': 1})
++            self.assertEqual(len(list(ET.parse(final).iter('testcase'))), 3)
++            final.unlink()
++            (root / 'B' / 'installed-after.json').write_text('{"same":false}')
++            with self.assertRaises(RuntimeError):
++                M.merge_results(root, final, {'A': 2, 'B': 1})
++            self.assertFalse(final.exists())
++            self.assertFalse(final.with_suffix('.xml.writing').exists())
++
++
++class ActualPytestObserver(unittest.TestCase):
++    def run_observed(self, source, *, expected, duplicate=False, extra=()):
++        temporary = tempfile.TemporaryDirectory()
++        self.addCleanup(temporary.cleanup)
++        root = Path(temporary.name)
++        evidence = root / 'evidence'
++        evidence.mkdir()
++        test = root / 'test_example.py'
++        test.write_text(source, encoding='utf-8')
++        selectors = ['test_example.py'] * (2 if duplicate else 1)
++        harness = root / 'observe.py'
++        harness.write_text(
++            "import importlib.util,json,os,pathlib,sys,pytest\n"
++            f"spec=importlib.util.spec_from_file_location('bulk',{str(SCRIPT)!r})\n"
++            "m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)\n"
++            f"root=pathlib.Path({str(root)!r}); evidence=root/'evidence'; os.chdir(root)\n"
++            f"policy=m.CompleteCollection(evidence,{selectors!r},{expected!r})\n"
++            "arguments=['-o','addopts=','-o','pythonpath=','-o','xfail_strict=true',"
++            "'--import-mode=importlib','--junitxml='+str(evidence/'junit.xml'),"
++            "'--basetemp',str(root/'pytest'),'-o','cache_dir='+str(root/'cache')]\n"
++            f"arguments += {list(extra)!r} + {selectors!r}\n"
++            "status=pytest.main(arguments,plugins=[policy])\n"
++            "try:\n"
++            " policy.finish(status); m.checked_junit(evidence/'junit.xml',policy.collected)\n"
++            "except RuntimeError as error:\n"
++            " m.write_json(evidence/'verdict.json',{'status':'REFUSED','error':str(error)})\n"
++            "else:\n"
++            " m.write_json(evidence/'verdict.json',{'status':'PASS'})\n",
++            encoding='utf-8')
++        env = dict(__import__('os').environ)
++        env['PYTEST_DISABLE_PLUGIN_AUTOLOAD'] = '1'
++        code = M.tooling()._run_test_process([sys.executable, '-I', '-B', str(harness)], env=env,
++                                            cwd=root, timeout=30)
++        self.assertEqual(code, 0)
++        return evidence
++
++    def test_real_pytest_keeps_original_duplicate_argument_collection_semantics(self):
++        evidence = self.run_observed(
++            "import pytest\n@pytest.mark.parametrize('text',['a.b','x::y'])\n"
++            "def test_parameter(text): assert text\n", expected=2, duplicate=True)
++        self.assertEqual(json.loads((evidence / 'verdict.json').read_text())['status'], 'PASS')
++        collection = json.loads((evidence / 'collection.json').read_text())
++        # Pytest 9.0.2 deduplicates identical file arguments by default. Keep
++        # those argument occurrences, without inventing --keep-duplicates.
++        self.assertEqual(len(collection), 2)
++        self.assertEqual(Counter(row['nodeid'] for row in collection).most_common()[0][1], 1)
++        self.assertEqual(len(list(ET.parse(evidence / 'junit.xml').iter('testcase'))), 2)
++
++    def test_real_pytest_failure_skip_and_xfail_retain_original_reason_and_are_refused(self):
++        for body, reason in (("assert False, 'original assertion'", 'original assertion'),
++                             ("pytest.skip('original skip')", 'original skip'),
++                             ("pytest.xfail('original expected failure')", 'original expected failure')):
++            with self.subTest(body=body):
++                evidence = self.run_observed('import pytest\ndef test_case(): ' + body + '\n', expected=1)
++                self.assertEqual(json.loads((evidence / 'verdict.json').read_text())['status'], 'REFUSED')
++                marker = json.loads((evidence / 'failure.json').read_text())
++                self.assertIn(reason, json.dumps(marker))
++
++    def test_real_pytest_deselection_cannot_be_hidden_by_matching_remaining_count(self):
++        evidence = self.run_observed('def test_keep(): pass\ndef test_drop(): pass\n',
++                                     expected=1, extra=('-k', 'keep'))
++        self.assertEqual(json.loads((evidence / 'verdict.json').read_text())['status'], 'REFUSED')
++        self.assertIn('deselection', json.loads((evidence / 'failure.json').read_text())['reason'])
++
++
++class RealOwnedWorkers(unittest.TestCase):
++    def setUp(self):
++        self.temporary = tempfile.TemporaryDirectory()
++        self.addCleanup(self.temporary.cleanup)
++        self.root = Path(self.temporary.name)
++        self.ci = M.tooling()
++        self.owner = self.ci._process_owner()
++        self.processes = []
++        self.stop_observations = []
++        original_start, original_stop = self.owner.start_owned_process, self.owner.stop_owned_process
++
++        def start(*args, **kwargs):
++            process = original_start(*args, **kwargs)
++            self.processes.append((process, kwargs['stdout'], kwargs['stderr']))
++            return process
++
++        def stop(process):
++            selected = next(row for row in self.processes if row[0] is process)
++            self.stop_observations.append((selected[1].closed, selected[2].closed))
++            return original_stop(process)
++
++        self.start_patch = mock.patch.object(self.owner, 'start_owned_process', side_effect=start)
++        self.stop_patch = mock.patch.object(self.owner, 'stop_owned_process', side_effect=stop)
++        self.start_patch.start()
++        self.stop_patch.start()
++        self.addCleanup(self.start_patch.stop)
++        self.addCleanup(self.stop_patch.stop)
++
++    def jobs(self, sources):
++        result = []
++        for name, source in zip(('A', 'B'), sources):
++            directory = self.root / name
++            directory.mkdir()
++            script = directory / 'child.py'
++            script.write_text(source, encoding='utf-8')
++            result.append({'worker': name, 'directory': directory, 'env': dict(__import__('os').environ),
++                           'command': [sys.executable, '-I', '-B', str(script)]})
++        return result
++
++    def assert_settled_before_close(self):
++        self.assertEqual(len(self.processes), 2)
++        for process, output, errors in self.processes:
++            self.assertTrue(getattr(process, '_carr_family_quiescent', False))
++            self.assertIsNotNone(process.poll())
++            self.assertTrue(output.closed)
++            self.assertTrue(errors.closed)
++        self.assertTrue(self.stop_observations)
++        self.assertFalse(any(stdout or stderr for stdout, stderr in self.stop_observations))
++        rows = json.loads((self.root / 'processes.json').read_bytes())
++        self.assertTrue(all(row['family_quiescent'] for row in rows))
++
++    def test_two_real_children_complete_without_default_600_second_wrapper(self):
++        jobs = self.jobs(["print('A complete', flush=True)\n", "print('B complete', flush=True)\n"])
++        M.run_owned_workers(self.ci, jobs, time.monotonic() + 10, self.root)
++        self.assert_settled_before_close()
++        self.assertIn('A complete', (self.root / 'A/stdout.txt').read_text())
++        self.assertIn('B complete', (self.root / 'B/stdout.txt').read_text())
++
++    def test_failure_stops_parallel_waiting_family_and_preserves_original_trace(self):
++        marker = self.root / 'b-started'
++        first = ("from pathlib import Path\nimport time\n"
++                 f"marker=Path({str(marker)!r})\n"
++                 "while not marker.exists(): time.sleep(.01)\n"
++                 "raise ValueError('original synthetic worker failure')\n")
++        second = ("from pathlib import Path\nimport time\n"
++                  f"Path({str(marker)!r}).write_text('ready')\n"
++                  "time.sleep(30)\n")
++        jobs = self.jobs([first, second])
++        with self.assertRaises(RuntimeError):
++            M.run_owned_workers(self.ci, jobs, time.monotonic() + 10, self.root)
++        self.assert_settled_before_close()
++        self.assertIn('original synthetic worker failure', (self.root / 'A/stderr.txt').read_text())
++
++    def test_shared_deadline_stops_both_real_families_before_logs_close(self):
++        jobs = self.jobs(["import time; time.sleep(30)\n", "import time; time.sleep(30)\n"])
++        started = time.monotonic()
++        with self.assertRaises(subprocess.TimeoutExpired):
++            M.run_owned_workers(self.ci, jobs, started + .2, self.root)
++        self.assertLess(time.monotonic() - started, 10)
++        self.assert_settled_before_close()
++
++    def test_completed_leader_cannot_leave_a_descendant_alive(self):
++        descendant = self.root / 'descendant.py'
++        descendant.write_text('import time; time.sleep(30)\n')
++        source = ("import subprocess,sys\n"
++                  f"subprocess.Popen([sys.executable,'-I','-B',{str(descendant)!r}])\n")
++        jobs = self.jobs([source, "print('second complete')\n"])
++        M.run_owned_workers(self.ci, jobs, time.monotonic() + 10, self.root)
++        self.assert_settled_before_close()
++
++    def test_failure_marker_cancels_both_before_the_leader_exits(self):
++        source = ("from pathlib import Path\nimport time\n"
++                  "Path(__file__).with_name('failure.json').write_text('{\"reason\":\"test failure\"}')\n"
++                  "time.sleep(30)\n")
++        jobs = self.jobs([source, 'import time; time.sleep(30)\n'])
++        with self.assertRaisesRegex(RuntimeError, 'retained a failure'):
++            M.run_owned_workers(self.ci, jobs, time.monotonic() + 10, self.root)
++        self.assert_settled_before_close()
++        self.assertEqual(json.loads((self.root / 'A/failure.json').read_text())['reason'], 'test failure')
++
++    def test_deferred_cleanup_retains_both_streams_until_actual_family_settlement(self):
++        jobs = self.jobs(['import time; time.sleep(30)\n', 'import time; time.sleep(30)\n'])
++        deferred = set()
++        installed_stop = self.owner.stop_owned_process
++        state = {}
++        original_sleep = time.sleep
++        interrupted = []
++
++        def defer_interrupt(seconds):
++            if len(deferred) == 2 and not state['families_quiescent'] and not interrupted:
++                interrupted.append(True)
++                raise KeyboardInterrupt('original retained-cleanup interruption')
++            return original_sleep(seconds)
++
++        def once_pending(process):
++            if process.pid not in deferred:
++                deferred.add(process.pid)
++                for _, output, errors in self.processes:
++                    self.assertFalse(output.closed)
++                    self.assertFalse(errors.closed)
++                self.assertFalse(state['families_quiescent'])
++                return False
++            return installed_stop(process)
++
++        with (mock.patch.object(self.owner, 'stop_owned_process', side_effect=once_pending),
++              mock.patch.object(M.time, 'sleep', side_effect=defer_interrupt)):
++            with self.assertRaises(subprocess.TimeoutExpired) as raised:
++                M.run_owned_workers(self.ci, jobs, time.monotonic() + .1, self.root, state)
++        self.assertEqual(len(deferred), 2)
++        self.assertEqual(interrupted, [True])
++        self.assertIn('original retained-cleanup interruption', '\n'.join(raised.exception.__notes__))
++        self.assertTrue(state['families_quiescent'])
++        self.assertTrue(any('pending' in note for note in raised.exception.__notes__))
++        self.assert_settled_before_close()
++
++    def test_second_stream_open_failure_closes_first_and_stops_existing_family(self):
++        jobs = self.jobs(['import time; time.sleep(30)\n', 'import time; time.sleep(30)\n'])
++        opened = []
++        original_open = M._open_log
++
++        def fail_second(path):
++            if path == self.root / 'B/stderr.txt':
++                raise OSError('original second stream open failure')
++            stream = original_open(path)
++            opened.append(stream)
++            return stream
++
++        with mock.patch.object(M, '_open_log', side_effect=fail_second):
++            with self.assertRaisesRegex(OSError, 'original second stream open failure'):
++                M.run_owned_workers(self.ci, jobs, time.monotonic() + 10, self.root)
++        self.assertEqual(len(self.processes), 1)
++        self.assertTrue(self.processes[0][0]._carr_family_quiescent)
++        self.assertEqual(len(opened), 3)
++        self.assertTrue(all(stream.closed for stream in opened))
++
++    def test_close_and_evidence_failures_do_not_replace_original_failure(self):
++        jobs = self.jobs(["raise ValueError('original child error')\n", 'import time; time.sleep(30)\n'])
++        original_open, original_write = M._open_log, M.write_json
++        streams = []
++
++        class CloseFailure:
++            def __init__(self, stream):
++                self.stream = stream
++            def __getattr__(self, name):
++                return getattr(self.stream, name)
++            def close(self):
++                self.stream.close()
++                raise OSError('secondary close failure')
++
++        def open_output(path):
++            stream = original_open(path)
++            streams.append(stream)
++            return CloseFailure(stream) if path == self.root / 'A/stdout.txt' else stream
++
++        def fail_evidence(path, value):
++            if path.name == 'processes.json':
++                raise OSError('secondary evidence failure')
++            return original_write(path, value)
++
++        with (mock.patch.object(M, '_open_log', side_effect=open_output),
++              mock.patch.object(M, 'write_json', side_effect=fail_evidence)):
++            with self.assertRaisesRegex(RuntimeError, 'exited unsuccessfully') as raised:
++                M.run_owned_workers(self.ci, jobs, time.monotonic() + 10, self.root)
++        self.assertTrue(all(process._carr_family_quiescent for process, _, _ in self.processes))
++        self.assertTrue(all(stream.closed for stream in streams))
++        notes = '\n'.join(raised.exception.__notes__)
++        self.assertIn('secondary close failure', notes)
++        self.assertIn('secondary evidence failure', notes)
++        self.assertIn('original child error', (self.root / 'A/stderr.txt').read_text())
++
++    def test_output_overrun_stops_both_without_accepting_truncation(self):
++        jobs = self.jobs(["print('x'*4096,flush=True); import time; time.sleep(30)\n",
++                          'import time; time.sleep(30)\n'])
++        with mock.patch.object(self.ci, 'PROCESS_LOG_LIMIT_BYTES', 1024):
++            with self.assertRaisesRegex(RuntimeError, 'bounded output allowance'):
++                M.run_owned_workers(self.ci, jobs, time.monotonic() + 10, self.root)
++        self.assert_settled_before_close()
++        self.assertGreater((self.root / 'A/stdout.txt').stat().st_size, 1024)
++
++
++if __name__ == '__main__':
++    unittest.main()

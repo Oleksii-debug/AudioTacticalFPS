@@ -1,0 +1,324 @@
+{
+  "schema": "resonance.successful-u-artifact-readback-source/1",
+  "status": "SOURCE_REVIEW_ONLY",
+  "reviewed_at_utc": "2026-12-04 19:54:17 UTC",
+  "base": {
+    "commit": "cee8cff2b970ae76adebfc5f79bdd271619a770b",
+    "tree": "859790f4a14f4f61004b68932369fc9025812073",
+    "leaves": 4464
+  },
+  "original": {
+    "source": "43f0305b5c38ac38a56a29ef33a8d68e886538eb",
+    "tree": "670ad581867e27b8476e3a69df6734c7dd5b8bad",
+    "run": 47386082267,
+    "attempt": 1,
+    "integrated_job": 145226659858,
+    "run_result": "SUCCESS",
+    "all_three_jobs": "SUCCESS",
+    "artifact": {
+      "id": 15881525658,
+      "name": "carr-windows-43f0305b5c38ac38a56a29ef33a8d68e886538eb-1",
+      "bytes": 4751487,
+      "sha256": "aece6432e2acec46ee77d2fb65effcebd343cb5e799c2464b5accdd68fd9c57d"
+    },
+    "retained_originals": [
+      {
+        "name": "run",
+        "blob": "7bb60dfc2510c02ddf6cfdf83548936c798a1d0f",
+        "bytes": 13558,
+        "sha256": "c91cbcf2f521428086ae011d15d5cf806c866c5d679289f513640d9e7eb3b13e",
+        "remote_exact": true
+      },
+      {
+        "name": "jobs",
+        "blob": "07e1bfba8f7fd116da3c0443ccbc2bf4b59da2e3",
+        "bytes": 20193,
+        "sha256": "52553fd676b9e2481f0b9d786ea6ecfb032f788c46de8f217b5cf5bb92193677",
+        "remote_exact": true
+      },
+      {
+        "name": "artifacts",
+        "blob": "dd8512cb61c9d9e39663393e509e57a18836623c",
+        "bytes": 2364,
+        "sha256": "4ca24aa6151ce950985272b1d0b5afb5372d04dda38455250684382e0fa0d228",
+        "remote_exact": true
+      },
+      {
+        "name": "integrated-original",
+        "blob": "14633ae8954f0aaf879bb285f1d9ffedf36d2c51",
+        "bytes": 5538080,
+        "sha256": "2eee77a8f67459e64cdf43c3122e091484768d06b9a6b858071d2e795cc15a31",
+        "remote_exact": true
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/read_installed_bulk_original.py",
+      "preimage": "3022086c14b00746ae80133ae386fc8391495f9d",
+      "blob": "7b2560d13baf9426a87ab23320baee0a809108a1",
+      "bytes": 13490,
+      "sha256": "326e74070f7af800177e62db7127ca00d8427b2e3344ff1616a54e91726b0e9d",
+      "inverse_exact": true,
+      "changed_literal_groups": 15,
+      "remote_exact": true
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-original-reader.yml",
+      "preimage": "6c7a412772d5f0468211b27fd2af97c9518be4b9",
+      "blob": "65c86e28afddce2cbe09cd237679aa55def2bf71",
+      "bytes": 7021,
+      "sha256": "3227fed47f87c8badedf028ff771d2e28debe0d4df9b82439d94f6bb0440520e",
+      "inverse_exact": true,
+      "changed_literal_groups": 7,
+      "remote_exact": true
+    },
+    {
+      "path": ".github/workflows/resonance-installed-bulk-controller-windows.yml",
+      "preimage": "a3203b0e342f9bc94cb05fb6189dec6bcab80300",
+      "blob": "76ae01693729423a7235d2f8b8a5890f435d9e6c",
+      "bytes": 12619,
+      "sha256": "db30a48ce1b2e721eecf4310f00ec31e3b2ca72c32a815e5da55cf12bef11856",
+      "inverse_exact": true,
+      "changed_literal_groups": 4,
+      "remote_exact": true
+    }
+  ],
+  "patch": {
+    "path": "carr-library/docs/acceptance/installed-bulk-success-u-readback-source-20261204/changes.patch",
+    "blob": "c42e84ca0c90ace7abd140380dc60d9256066c01",
+    "bytes": 10485,
+    "sha256": "92176910df0b1084ffe4ad7670ad38867a4a981964f967e1b374873cda87b0ed"
+  },
+  "literal_changes": {
+    "reader": [
+      [
+        "Read one retained failed public CI artifact",
+        "Read one retained successful public CI artifact",
+        1
+      ],
+      [
+        "SOURCE = \"a23d033720d1917d99fd27113c48e69ce02df9c2\"",
+        "SOURCE = \"43f0305b5c38ac38a56a29ef33a8d68e886538eb\"",
+        1
+      ],
+      [
+        "TREE = \"c1c00ea9b05b61abdea5681e036160314d05a996\"",
+        "TREE = \"670ad581867e27b8476e3a69df6734c7dd5b8bad\"",
+        1
+      ],
+      [
+        "RUN = 47365789504",
+        "RUN = 47386082267",
+        1
+      ],
+      [
+        "JOB = 145155079924",
+        "JOB = 145226659858",
+        1
+      ],
+      [
+        "ARTIFACT = 15862699206",
+        "ARTIFACT = 15881525658",
+        1
+      ],
+      [
+        "ZIP_BYTES = 1303478",
+        "ZIP_BYTES = 4751487",
+        1
+      ],
+      [
+        "ZIP_SHA256 = \"a85bb0f637a4190764ab99bd3a128c2bef311182eba9bd2ee0ea3179c7d67546\"",
+        "ZIP_SHA256 = \"aece6432e2acec46ee77d2fb65effcebd343cb5e799c2464b5accdd68fd9c57d\"",
+        1
+      ],
+      [
+        "TARGETS = (\n    \"installed-bulk-workers/A/failure.json\",\n    \"installed-bulk-workers/result.json\",\n    \"installed-bulk-workers/B/result.json\",\n    \"installed-bulk-workers/processes.json\",\n)",
+        "TARGETS = (\n    \"installed-bulk-workers/result.json\",\n    \"installed-bulk-workers/processes.json\",\n    \"installed-bulk-workers/deadline.json\",\n    \"installed-bulk-workers/A/result.json\",\n    \"installed-bulk-workers/A/installed-before.json\",\n    \"installed-bulk-workers/A/installed-after.json\",\n    \"installed-bulk-workers/B/result.json\",\n    \"installed-bulk-workers/B/installed-before.json\",\n    \"installed-bulk-workers/B/installed-after.json\",\n    \"full-bundle-workflows.json\",\n    \"full-bundle-verified.json\",\n    \"full-bundle-after-test-dependencies-seal.txt\",\n    \"full-bundle-after-embedded-fixtures-seal.txt\",\n    \"full-bundle-after-local-translation-seal.txt\",\n    \"tested-application-wheel.json\",\n    \"standard-installer/result.json\",\n)",
+        1
+      ],
+      [
+        "original-full-T",
+        "original-full-U",
+        2
+      ],
+      [
+        "\"original_result\": \"FAILURE\"",
+        "\"original_result\": \"SUCCESS\"",
+        1
+      ],
+      [
+        "run.get(\"conclusion\") == \"failure\"",
+        "run.get(\"conclusion\") == \"success\"",
+        1
+      ],
+      [
+        "job.get(\"conclusion\") == \"failure\"",
+        "job.get(\"conclusion\") == \"success\"",
+        1
+      ],
+      [
+        "Original failed run identity changed",
+        "Original successful run identity changed",
+        1
+      ],
+      [
+        "Original failed integrated job identity changed",
+        "Original successful integrated job identity changed",
+        1
+      ]
+    ],
+    "dedicated_workflow": [
+      [
+        "name: Read the retained original installed-bulk failure",
+        "name: Read the retained original installed-bulk success",
+        1
+      ],
+      [
+        "name: Windows x64 / read original installed-bulk failure",
+        "name: Windows x64 / read original installed-bulk success",
+        1
+      ],
+      [
+        "3022086c14b00746ae80133ae386fc8391495f9d",
+        "7b2560d13baf9426a87ab23320baee0a809108a1",
+        1
+      ],
+      [
+        "5dd8f8de6f7d069f9789228d99dd613907942a14043949a06a602114db6c5325",
+        "326e74070f7af800177e62db7127ca00d8427b2e3344ff1616a54e91726b0e9d",
+        1
+      ],
+      [
+        "original_artifact = 15862699206; original_source = 'a23d033720d1917d99fd27113c48e69ce02df9c2'",
+        "original_artifact = 15881525658; original_source = '43f0305b5c38ac38a56a29ef33a8d68e886538eb'",
+        1
+      ],
+      [
+        "Read the exact original failed T artifact without executing payloads",
+        "Read the exact original successful U artifact without executing payloads",
+        1
+      ],
+      [
+        "original-full-T-console.txt",
+        "original-full-U-console.txt",
+        1
+      ]
+    ],
+    "inactive_27_workflow": [
+      [
+        "3022086c14b00746ae80133ae386fc8391495f9d",
+        "7b2560d13baf9426a87ab23320baee0a809108a1",
+        1
+      ],
+      [
+        "5dd8f8de6f7d069f9789228d99dd613907942a14043949a06a602114db6c5325",
+        "326e74070f7af800177e62db7127ca00d8427b2e3344ff1616a54e91726b0e9d",
+        1
+      ],
+      [
+        "Read the exact original failed T artifact without executing payloads",
+        "Read the exact original successful U artifact without executing payloads",
+        1
+      ],
+      [
+        "original-full-T-console.txt",
+        "original-full-U-console.txt",
+        1
+      ]
+    ]
+  },
+  "unchanged_transport": {
+    "blob": "6a3bc5d92584aa570b5b7145bfb89cff64755885",
+    "bytes": 28797,
+    "sha256": "fa8618d2f51a00cf7b4fb1fd5da7248806ec5c9e6cf543660700f76d4c5aff98",
+    "scope": "Only existing GET/download Client methods; mutating methods remain disabled by reader."
+  },
+  "unchanged_controller_pins": [
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "blob": "3998691a95fd134ce6eb9fc942b0b3afbb8c6a4e"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_installed_bulk_qualification.py",
+      "blob": "16525ccf67bcfb874213b1e4f3bb7e827f7105f2"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_types.py",
+      "blob": "a94b63e644f800b80b0cb507d52377c8416052bb"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "blob": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+    }
+  ],
+  "targets": [
+    "installed-bulk-workers/result.json",
+    "installed-bulk-workers/processes.json",
+    "installed-bulk-workers/deadline.json",
+    "installed-bulk-workers/A/result.json",
+    "installed-bulk-workers/A/installed-before.json",
+    "installed-bulk-workers/A/installed-after.json",
+    "installed-bulk-workers/B/result.json",
+    "installed-bulk-workers/B/installed-before.json",
+    "installed-bulk-workers/B/installed-after.json",
+    "full-bundle-workflows.json",
+    "full-bundle-verified.json",
+    "full-bundle-after-test-dependencies-seal.txt",
+    "full-bundle-after-embedded-fixtures-seal.txt",
+    "full-bundle-after-local-translation-seal.txt",
+    "tested-application-wheel.json",
+    "standard-installer/result.json"
+  ],
+  "limits": {
+    "reader_seconds": 110,
+    "step_seconds": 120,
+    "job_minutes": 3,
+    "members": 2048,
+    "expanded_bytes": 134217728,
+    "selected_member_bytes": 2097152,
+    "base64_chunk_characters": 4096
+  },
+  "preservation": {
+    "all_three_literal_inverse_exact": true,
+    "full_base_tree_preimages_exact": true,
+    "all_six_controller_pins_exact": true,
+    "all_three_remote_bytes_exact": true,
+    "transport_unchanged": true,
+    "whole_zip_and_all_member_crc_sha256_preserved": true,
+    "selected_members_optional_absent_is_explicit": true,
+    "payload_extraction_or_execution": false,
+    "network_token_redaction_and_origin_rules_unchanged": true,
+    "always_artifact_retention_not_an_application_pass": true,
+    "inactive_27_branch_not_activated": true,
+    "controller_27_test_logic_unchanged": true,
+    "prior_N_27_PASS_overall_HTTP415_FAILURE_preserved": true
+  },
+  "local_check": {
+    "status": "PASS",
+    "scope": "AST/YAML and git apply forward/reverse only; no network/app/test/reader execution",
+    "patch_bytes": 10485,
+    "patch_sha256": "92176910df0b1084ffe4ad7670ad38867a4a981964f967e1b374873cda87b0ed",
+    "hunks": 12,
+    "forward_exact": true,
+    "reverse_exact": true
+  },
+  "scope": {
+    "full_U_application_verdict": "Actual terminal SUCCESS independently retained; reader does not establish or replace it.",
+    "new_application_acceptance_gate": false,
+    "reader_execution": "NOT_RUN",
+    "tests_or_models_rerun": "NONE",
+    "refs_changed": false,
+    "whole_archive_bytes_read_by_this_preparation": false,
+    "console_framing": "Legacy ORIGINAL_FULL_T_ZIP_* and related chunk marker literals remain unchanged framing. Exact U provenance and SUCCESS predicates govern the target; no historical T success claim.",
+    "large_worker_execution_or_collection_display": "NOT_SELECTED; all contents remain in whole ZIP."
+  }
+}

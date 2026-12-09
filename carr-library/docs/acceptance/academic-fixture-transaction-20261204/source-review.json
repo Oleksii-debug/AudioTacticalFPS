@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "kind": "academic-library-schema-fixture-transaction",
+  "status": "SOURCE_REVIEW_ONLY_TARGETED_WINDOWS_EXECUTION_PENDING",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": {
+    "commit": "b42361059fde48b9bf8b13f8aa67dd97aab92a7e",
+    "tree": "356380d28caa27c3ee46f30c34590eabc9a8e3e3",
+    "leaves": 4234,
+    "parent": "daf4a17752a72be2d324ad4e79de6954993c4780"
+  },
+  "scope": "One fixture line only. No production/schema/runner changes. All107 previously collected cases remain selected; no deadline, network policy, assertion or selector change.",
+  "source_inputs": [
+    {
+      "path": "carr-library/tests/research/test_academic_library.py",
+      "sha": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+      "bytes": 39051,
+      "sha256": "d4e1af792fb5ba8caefbd22a9b90eb7fd0b9ac99f52d58fd78d81b645fd601f4"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/academic_library.py",
+      "sha": "f4420ac94bc1978537c87fa05d13d56886d15580",
+      "bytes": 50245,
+      "sha256": "bd028fbf1e972bdb8d8f13b510d7c9ca805e1c92412913562facc73bcb4bb026"
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/_rispy_parser.py",
+      "sha": "f89d29b915c590ff530cc6f3cc65f6a97245a445",
+      "bytes": 11668,
+      "sha256": "3d4f950a14c6830ff9eda9dbafc7cad91bb1814703b07dc4d0251e623bdd551d"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "sha": "b11d33d2da0aecad41db80652624561836a65162",
+      "bytes": 30845,
+      "sha256": "81d868b08e017a0cb6187f1189c1ddcacbc5da3caa7829718c15a7374c29a452"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/research_schema.py",
+      "sha": "52d77986d00c81c498c9a86b4d01173fa34ae08b",
+      "bytes": 6179,
+      "sha256": "6aa83f731b3b85fa5da69b3edf4df410cea74ed1970d3d993e09dd9361567e90"
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/academic_schema.py",
+      "sha": "7332699fcb62950463fcb29e5112d2afa4a238c3",
+      "bytes": 3373,
+      "sha256": "c3fcb4b45678264ab1d1863dda974cb1fc7ef95c05158f5bd6ffbbe40a2b02c0"
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "sha": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "bytes": 19421,
+      "sha256": "a47b268f0cc08736a3ee98537f4b7f211b12a1bd31ade3d50083423e92dc82bd"
+    },
+    {
+      "path": "carr-library/scripts/final_core_windows_selectors.json",
+      "sha": "2b41487c75bdbc9952282ff80fd5201b269375ec",
+      "bytes": 30621,
+      "sha256": "466ccf1ee5397483fc97f950ca4c762c76a4e41d82695f0aeee77503da08c5d1"
+    },
+    {
+      "path": "carr-library/scripts/final_core_selectors.py",
+      "sha": "edd9d9106a534e17fbf5d9c11ca004f1a3de10e7",
+      "bytes": 5416,
+      "sha256": "39571df3ecdf55a4dbef7c5f2ff2d058777ed63d60f573f292952baaeea9b34f"
+    }
+  ],
+  "change": {
+    "preimage": "0273c8a1f4ec9fe3b37bc32e27f5f952b4a49b9f",
+    "postimage": "01500e4be240445346bc53eed588e0312305d1c9",
+    "bytes": 39078,
+    "sha256": "b29fe5e96f569b002d1226ae3f3c46fdf5b622ebb40633d043626c8713d54893",
+    "line": 23,
+    "patch_git_blob": "d83a49929253d1c2b33c3f47645a1517abde815a",
+    "patch_bytes": 707,
+    "patch_sha256": "d587a26e288f7aabb456c6d9c1f0b17e4e5863955ed70372006d92f42a02d2ba",
+    "assertion_lines": 150,
+    "test_functions": 52,
+    "all_test_bodies_unchanged": true,
+    "entire_except_one_fixture_line_exact_inverse": true,
+    "old_line": "    connection.executescript(SCHEMAS[CURRENT_SCHEMA_VERSION])",
+    "new_line": "    connection.executescript('BEGIN;\\n' + SCHEMAS[CURRENT_SCHEMA_VERSION] + '\\nCOMMIT;')",
+    "changed_line_count": 1,
+    "patch_hunks": 1,
+    "actual_remote_fixture_readback": true,
+    "actual_remote_patch_readback": true,
+    "strict_patch_forward_reverse": true
+  },
+  "schema_review": {
+    "source_reconstruction": "Exact literal SCHEMA/CATALOG_V2 and schemaV2…V6 concatenation/replacement sequence from the three current production modules, without importing application code.",
+    "reconstructed_utf8_bytes": 14283,
+    "reconstructed_sha256": "cda318cf246b4e3f28340a5a462d15501e48c091fe53a7f5ad6f506582eff9e2",
+    "top_level_statement_counts": {
+      "CREATE TABLE": 22,
+      "CREATE UNIQUE INDEX": 1,
+      "CREATE TRIGGER": 34,
+      "CREATE VIRTUAL TABLE": 1,
+      "CREATE VIEW": 1,
+      "CREATE INDEX": 4,
+      "ALTER TABLE": 1,
+      "PRAGMA": 1
+    },
+    "top_level_statements": 65,
+    "ddl_statements": 64,
+    "sole_schema_pragma": "PRAGMA user_version=6",
+    "nested_transaction_control": false,
+    "foreign_keys_or_recursive_triggers_or_journal_mode_or_synchronous_pragma_inside_schema": false,
+    "trigger_BEGIN_END_are_trigger_bodies": true,
+    "existing_PRAGMA_foreign_keys_ON_remains_before_BEGIN": true,
+    "existing_PRAGMA_recursive_triggers_ON_remains_before_BEGIN": true
+  },
+  "semantic_preservation": {
+    "same_disk_database_path": true,
+    "same_isolation_level_null": true,
+    "identical_schema_SQL_inside_transaction": true,
+    "existing_four_seed_INSERTs_and_autocommit_boundaries_unchanged": true,
+    "same_existing_following_BEGIN_before_yield": true,
+    "expected_in_transaction_true_at_yield": true,
+    "same_closing_connection_rollback_of_caller_snapshot": true,
+    "same_tables_indexes_triggers_columns_user_version_and_seed_rows_by_unchanged_SQL": true,
+    "no_memory_database_or_template_copy": true,
+    "no_PRAGMA_synchronous_or_journal_weakening": true,
+    "no_cache_timer_or_budget_change": true,
+    "all52_test_bodies_and_decorators_byte_identical": true,
+    "all150_assertion_lines_byte_identical": true,
+    "original107_collection_preserved_by_unchanged_test_definition_bytes": true
+  },
+  "cost_mechanism": {
+    "before": "65 independent schema write statements plus four seed INSERTs in a fresh file with isolation_level=None and no explicit setup transaction.",
+    "after": "One explicit transaction for exactly the65 schema statements, then the same four seed autocommits. Existing caller BEGIN follows unchanged.",
+    "transaction_boundaries_before": 69,
+    "transaction_boundaries_after": 5,
+    "claim_limit": "This counts SQL transaction boundaries, not measured filesystem sync calls or measured execution speed. The change removes64 redundant schema commits per db fixture; execution time improvement is not yet qualified."
+  },
+  "observed_failure": {
+    "source": "daf4a17752a72be2d324ad4e79de6954993c4780",
+    "run_id": 47296910831,
+    "job_id": 144918598540,
+    "step": 44,
+    "overall": "FAILURE",
+    "original_blob": "36c577221309193a0d42b8acbb0a80d5cf59e3e5",
+    "original_bytes": 4924630,
+    "original_sha256": "ccf928d33ae8d01319318efc1d0243d7b53f5404d75fd7413a313751b6a15f70",
+    "whole_module_cap_seconds": 600,
+    "collected": 107,
+    "printed_partial_passes": 89,
+    "last_progress": "test_duplicate_preview_budget_rejects_before_constructing_the_first_entry[4-ris]",
+    "academic_faulthandler_stack_available": false,
+    "causal_limit": "The aggregate600-second module deadline expired. Output was relayed after settlement; no unique hung call or parser deadlock is established. A tiny bounded case's final progress label does not establish time spent within that case.",
+    "prior_actual_source": "9bb2f02a974b165ce907636ef8ae188201046875",
+    "prior_original_blob": "c3449c1c666613f10c8b68d226d0cdfff56e5607",
+    "prior107_pass_seconds": 271.23,
+    "prior_whole_module_seconds": 271.88,
+    "prior_slowest_phases_reported_by_independent_native_and_ocr": [
+      "SETUP6.77",
+      "SETUP6.68",
+      "SETUP6.62",
+      "SETUP6.58",
+      "SETUP6.44"
+    ],
+    "interpretation": "Expensive per-case setup is directly evidenced in the previous identical-module success; mitigation targets that confirmed source inefficiency without asserting it uniquely explains the latest timeout."
+  },
+  "bounded_parser_review": {
+    "case_existing_references": 3,
+    "case_imported_RIS_records": 2,
+    "first_preflight_cost": 5,
+    "patched_limit": 4,
+    "expected_first_preflight_action": "raise ValueError before ImportEntry allocation",
+    "RIS_parser_iteration": "Every while iteration consumes next(lines); finite input ends through caught StopIteration.",
+    "production_change_needed_by_this_review": false
+  },
+  "pin_closure": {
+    "module_not_in109_pinned_selector_plan": true,
+    "plan_blob": "2b41487c75bdbc9952282ff80fd5201b269375ec",
+    "reader_blob": "edd9d9106a534e17fbf5d9c11ca004f1a3de10e7",
+    "public_workflow_selection": "Existing complete271-module group explicitly selects tests/research/test_academic_library.py; list unchanged.",
+    "recipient39_and_MAIN15_helper_pin_sets_do_not_include_this_fixture": true,
+    "no_pin_refresh_required": true
+  },
+  "primary_documentation": [
+    {
+      "url": "https://docs.python.org/3.11/library/sqlite3.html#sqlite3.Cursor.executescript",
+      "supports": "executescript performs no transaction grouping beyond a possible leading implicit commit; explicit BEGIN/COMMIT belongs inside its script."
+    },
+    {
+      "url": "https://docs.python.org/3.11/library/sqlite3.html#transaction-control",
+      "supports": "isolation_level=None permits explicit transactions while otherwise leaving the connection in SQLite autocommit mode."
+    },
+    {
+      "url": "https://www.sqlite.org/lang_transaction.html",
+      "supports": "Write statements otherwise open automatically committed transactions; explicit BEGIN/COMMIT groups them."
+    },
+    {
+      "url": "https://www.sqlite.org/pragma.html#pragma_foreign_keys",
+      "supports": "foreign_keys must be set outside a transaction, as the unchanged fixture already does."
+    }
+  ],
+  "not_claimed": {
+    "syntax_or_source_test_execution": "NOT_RUN",
+    "targeted_Windows107": "PENDING",
+    "full_run_success": "NOT_RUN",
+    "product_hang_fixed": "NOT_ESTABLISHED",
+    "no_tests_skipped_or_assertions_weakened": true
+  },
+  "actions": {
+    "loose_public_fixture_patch_receipt_overlay_only": true,
+    "commits": false,
+    "refs": false,
+    "workflow_runs": false
+  }
+}

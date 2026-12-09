@@ -1,0 +1,322 @@
+{
+  "schema": "res11-actual-merge-provenance-review/1",
+  "reviewed_at_utc": "2026-12-02T01:10:33+00:00",
+  "verdict": "ACCEPT_PR_INCLUSION_NO_IDENTIFIED_INTEGRATION_DEFECT",
+  "mode": "Read-only Git object, exact diff, AST and existing evidence review. No product changes or test execution.",
+  "commits": {
+    "recorded_base": {
+      "commit": "cd79a68cb738df8bef50d9c039be424cb25c9f7f",
+      "tree": "18f77228a5f7739f19d8243728fcb618fda64c57",
+      "parents": [
+        "96c28ff996611f2252249f5bd9de832a04dcedf2"
+      ]
+    },
+    "advanced_base": {
+      "commit": "c4c53ded17a822b65a777a880f8b980758d104d4",
+      "tree": "be59dd389b19eefb385a704af036c1a93be4ef07",
+      "parents": [
+        "cd79a68cb738df8bef50d9c039be424cb25c9f7f",
+        "4c21f535cbf40610b94c1f08ba70f60d850ccc9f"
+      ]
+    },
+    "pr_head": {
+      "commit": "a8e247dfd14e4db6056e2f15a446989ce2de01b8",
+      "tree": "b3fadd537001103dbd22cb734dfd4088f80bd9a1",
+      "parents": [
+        "2b8a692a21c2128a5e187e46dc77e8cfd3c697ea"
+      ]
+    },
+    "actual_merge": {
+      "commit": "2488e9ffdd18bf476d99ffc4e865dd6bcda74c6c",
+      "tree": "f45ac4b009a302739dd43e5a1753708c37df63e7",
+      "parents": [
+        "c4c53ded17a822b65a777a880f8b980758d104d4",
+        "a8e247dfd14e4db6056e2f15a446989ce2de01b8"
+      ]
+    },
+    "composed_ui": {
+      "commit": "879e988a071ee8574cf2ce5293f551d580db715d",
+      "tree": "8c01c9c1efc2959444a86ef5f05c805aa70fd6ad",
+      "parents": [
+        "2555955a608ca541e0d2796a4b5c006161df7bb1"
+      ]
+    },
+    "published_ui": {
+      "commit": "3152272f3807c322695f36ca61f24bdd40e5284a",
+      "tree": "8c01c9c1efc2959444a86ef5f05c805aa70fd6ad",
+      "parents": [
+        "2488e9ffdd18bf476d99ffc4e865dd6bcda74c6c"
+      ]
+    }
+  },
+  "source_inclusion": {
+    "pr_changed_paths": 173,
+    "exact_pr_head_paths": 173,
+    "merge_composed_paths": 0,
+    "missing_pr_paths": 0,
+    "advanced_base_paths": 6,
+    "pr_head_to_merge_paths": 6,
+    "all_pr_path_modes_types_and_objects_match_pr_head": true,
+    "pr_paths_modified_by_parallel_merge": [],
+    "pr_paths_missing_from_actual_merge": [],
+    "parallel_paths_overlap_pr_scope": false,
+    "all_parallel_paths_match_advanced_base": true,
+    "whole_merge_tree_equals_recorded_base_plus_two_disjoint_deltas": true,
+    "no_unexplained_extra_changed_paths": true,
+    "complete_object_matrix": {
+      "file": "res11-actual-merge-object-comparison.json",
+      "sha256": "f718b19f7a5ccfb3639d7567488816773a2eb2dcce900bdf0f435c306bd29484"
+    }
+  },
+  "inherited_paths": [
+    {
+      "path": ".github/workflows/carr-audio.yml",
+      "recorded_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "bec478a3ea75693280f957012275ba92d16da9ae"
+      },
+      "advanced_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "07aeca06149ec6ad57f2923a071ba6bbb29f1b16"
+      },
+      "pr_head": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "bec478a3ea75693280f957012275ba92d16da9ae"
+      },
+      "actual_merge": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "07aeca06149ec6ad57f2923a071ba6bbb29f1b16"
+      },
+      "overlaps_pr_scope": false,
+      "actual_merge_equals_advanced_base": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/live_reading.py",
+      "recorded_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "b8e85055fd3249de7e3d03557f0246170fb27b55"
+      },
+      "advanced_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "a286d74253048259f7e6b2a1b9c3860df9d93f06"
+      },
+      "pr_head": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "b8e85055fd3249de7e3d03557f0246170fb27b55"
+      },
+      "actual_merge": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "a286d74253048259f7e6b2a1b9c3860df9d93f06"
+      },
+      "overlaps_pr_scope": false,
+      "actual_merge_equals_advanced_base": true
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_desk.py",
+      "recorded_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "b5781ed4613f0bf2de84c9db40c05c4ade9d5531"
+      },
+      "advanced_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "113a28ee550840a5b42bea223ea48488ace8b709"
+      },
+      "pr_head": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "b5781ed4613f0bf2de84c9db40c05c4ade9d5531"
+      },
+      "actual_merge": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "113a28ee550840a5b42bea223ea48488ace8b709"
+      },
+      "overlaps_pr_scope": false,
+      "actual_merge_equals_advanced_base": true
+    },
+    {
+      "path": "carr-library/tests/e2e/test_live_reader_flite.py",
+      "recorded_base": null,
+      "advanced_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "8c3cee42eacce133ab13dd3993fbb94377788299"
+      },
+      "pr_head": null,
+      "actual_merge": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "8c3cee42eacce133ab13dd3993fbb94377788299"
+      },
+      "overlaps_pr_scope": false,
+      "actual_merge_equals_advanced_base": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_live_reading.py",
+      "recorded_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "35dc58e21d78a0da4f87c01077af9a7553b83755"
+      },
+      "advanced_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "6796e16100dd2f8c8c36bdae0ce212032b5fb0b8"
+      },
+      "pr_head": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "35dc58e21d78a0da4f87c01077af9a7553b83755"
+      },
+      "actual_merge": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "6796e16100dd2f8c8c36bdae0ce212032b5fb0b8"
+      },
+      "overlaps_pr_scope": false,
+      "actual_merge_equals_advanced_base": true
+    },
+    {
+      "path": "carr-library/tests/ui/test_reader_command_dispatch.py",
+      "recorded_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "04e59448987c4b84f18bf1a62110d1120d78b041"
+      },
+      "advanced_base": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "be71b82f49dd9f1cf13cf9e511a983229c240019"
+      },
+      "pr_head": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "04e59448987c4b84f18bf1a62110d1120d78b041"
+      },
+      "actual_merge": {
+        "mode": "100644",
+        "type": "blob",
+        "oid": "be71b82f49dd9f1cf13cf9e511a983229c240019"
+      },
+      "overlaps_pr_scope": false,
+      "actual_merge_equals_advanced_base": true
+    }
+  ],
+  "reading_desk": {
+    "path": "carr-library/src/carr_library/ui/reading_desk.py",
+    "included_in_173_pr_changed_paths": false,
+    "added_lines": 3,
+    "removed_lines": 0,
+    "comment_lines": 2,
+    "executable_statements_added": 1,
+    "added_statement": "self.cancelled.clear()",
+    "placement": "After the existing closed, busy or missing-current early return; before the unchanged controller.check and visible source selection/cursor capture.",
+    "ast_comparison": "Removing exactly the added second statement in ReadingDialog.read_aloud yields an AST identical to the entire PR-head file. All pre-existing executable statements are preserved.",
+    "whole_file_ast_equal_after_removing_added_statement": true,
+    "authorization_assessment": "The call clears settled operation cancellation for a new explicit command. Busy or closed readers return first, so ongoing work cannot have cancellation cleared by this command. The same current controller check, source identity/selection checks, loader guard, post-dialog check and focus handling remain.",
+    "new_concrete_defect_identified": false
+  },
+  "live_reader_and_workflow_assessment": {
+    "live_reading": "The inherited pause_requested state follows user pause intent across preparation and utterance boundaries. Playback start now also guards close_pending, cancellation and pause intent; explicit resume retains current guard and session playback verification. Stop and settled completion reset sequence flags.",
+    "workflow": "The added focused reader job is limited to new resonance/res02-controls-* push events. Existing supported push, pull_request and workflow_dispatch events retain the original full audio job. This review does not claim execution of either job.",
+    "independent_peer_review": {
+      "file": "res13-inherited-reader-audio-review.json",
+      "sha256": "0bc315f7f518b890e43bc0f941ba19047a6a5eb4e973f010f9e0599ed864980a",
+      "verdict": "ACCEPT_NO_IDENTIFIED_UI_INTEGRATION_DEFECT"
+    },
+    "new_concrete_defect_identified": false
+  },
+  "subsequent_ui_composition": {
+    "observed_composed_commit": "879e988a071ee8574cf2ce5293f551d580db715d",
+    "published_commit": "3152272f3807c322695f36ca61f24bdd40e5284a",
+    "both_have_exact_same_tree": true,
+    "tree": "8c01c9c1efc2959444a86ef5f05c805aa70fd6ad",
+    "ui_changed_paths_vs_actual_merge": 24,
+    "inherited_six_paths_unchanged_in_ui": true,
+    "ui_delta_overlap_inherited_paths": [],
+    "existing_source_log": {
+      "file": "res13-composed-current.log",
+      "sha256": "8a761db6bfb28210c2443e4ba100005ca115d18a3945ed5e4dd819eca8c82eba",
+      "raw_log_included": false,
+      "suite_count": 14,
+      "passed": 445,
+      "failed": 0,
+      "skipped": 0,
+      "source_binding": "The coordinator recorded execution on 879e988a071ee8574cf2ce5293f551d580db715d. This reviewer independently read all 14 canonical PASS summaries and verified its tree identity with published 3152272f3807c322695f36ca61f24bdd40e5284a; the reviewer did not execute these tests.",
+      "inherited_reader_test_files_in_this_selection": [],
+      "counts_not_added_to_prior_res11_qualification": true
+    }
+  },
+  "provenance_method": {
+    "history_is_shallow": true,
+    "merge_base_command_result_used": false,
+    "basis": "Raw commit tree/parent headers and exact git ls-tree object mappings. The recorded PR base is the verified first parent of c4c53ded and is reached through the raw first-parent chain of a8e247. No successful git merge-base result is claimed.",
+    "source_first_parent_chain_to_recorded_base": [
+      "a8e247dfd14e4db6056e2f15a446989ce2de01b8",
+      "2b8a692a21c2128a5e187e46dc77e8cfd3c697ea",
+      "29086d8dfe843700c9d7585d6036e5cc68370179",
+      "7ab01aac652c767e236032b3d463b6fa08798ab5",
+      "f19b972746878af79184a3242572f88f0bf88fe3",
+      "cd79a68cb738df8bef50d9c039be424cb25c9f7f"
+    ],
+    "comparison_commands": [
+      [
+        "git",
+        "cat-file",
+        "-p",
+        "2488e9ffdd18bf476d99ffc4e865dd6bcda74c6c"
+      ],
+      [
+        "git",
+        "diff",
+        "--name-status",
+        "cd79a68cb738df8bef50d9c039be424cb25c9f7f",
+        "a8e247dfd14e4db6056e2f15a446989ce2de01b8"
+      ],
+      [
+        "git",
+        "diff",
+        "--name-status",
+        "cd79a68cb738df8bef50d9c039be424cb25c9f7f",
+        "c4c53ded17a822b65a777a880f8b980758d104d4"
+      ],
+      [
+        "git",
+        "diff",
+        "--name-status",
+        "a8e247dfd14e4db6056e2f15a446989ce2de01b8",
+        "2488e9ffdd18bf476d99ffc4e865dd6bcda74c6c"
+      ],
+      [
+        "git",
+        "ls-tree",
+        "-rz",
+        "--full-tree",
+        "a8e247dfd14e4db6056e2f15a446989ce2de01b8"
+      ],
+      [
+        "git",
+        "ls-tree",
+        "-rz",
+        "--full-tree",
+        "2488e9ffdd18bf476d99ffc4e865dd6bcda74c6c"
+      ]
+    ]
+  },
+  "limits": [
+    "The actual merged tree is f45ac4b009a302739dd43e5a1753708c37df63e7; it is not the frozen f19 tree and is not the final PR-head tree. Prior execution receipts retain their exact original source identities.",
+    "The six inherited changes are accepted as exact advanced-base content. No inherited donor test result is represented as a test run by this reviewer.",
+    "Existing combined 445 source cases do not include test_live_reading.py, test_reader_command_dispatch.py or test_live_reader_flite.py; those paths were reviewed statically here.",
+    "No full merged-platform, installed release, native audio, acoustic quality or NVDA qualification is inferred from this inclusion review."
+  ]
+}

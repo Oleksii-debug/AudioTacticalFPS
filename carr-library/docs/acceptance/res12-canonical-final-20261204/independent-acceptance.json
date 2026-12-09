@@ -1,0 +1,92 @@
+{
+  "scope": "Independent SaveCoordinator immutable revision contract regressions",
+  "ownership": "Only tests/ui/test_res12_save_revision.py; no production edits",
+  "status": "DONE_SOURCE",
+  "cases": {
+    "total": 45,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "first_run": {
+    "total": 45,
+    "failed": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "first_run_explanation": "Fixture expected Studio model to become clean after retyping original text. Real model retains changed revision history. Removed synthetic flag clearing and asserted retained real dirty model; production unchanged.",
+  "original_baseline": {
+    "coordinator_source": "/workspace/scratch/7096a59715ad/catalog-canonical/carr-library/src/carr_library/ui/save_all.py",
+    "source_sha256": "1522eeb9901f701062ec8ba3e74a29a9fd6ce42d471fc0834a2fe283913e7703",
+    "actual_closed": [
+      true
+    ],
+    "actual_dirty": true,
+    "pending_text": "Unsaved late callback derivative",
+    "durable_text": "Immutable Second",
+    "immutable_source": "Immutable Second",
+    "first_durable": "Confirmed first derivative",
+    "observed": false,
+    "baseline_expectation": "A retained dirty draft must keep this close request open.",
+    "exit": 1,
+    "interpretation": "Expected failure: original real coordinator closed while a real stored reading-copy retained newer pending text. No revision keyword or API shim was used."
+  },
+  "coverage": [
+    "Final reverse callback edits previously checked draft during save completion and deferred close",
+    "Actual NarrationController and NarrationStore retain immutable source and durable prior bytes",
+    "Edit/undo observations invalidate stale snapshot; subsequent explicit save and close succeed",
+    "Immutable value equality and scalar type distinction; mutable/custom-equality/NaN values rejected",
+    "Revision reader failures propagate during observation or preserve durable save receipt during final verification",
+    "Registration replacement/removal and newer save generation cannot authorize obsolete close",
+    "Actual note and Studio edit handler counters observed through real production registration callbacks with headless controls",
+    "Legacy registration without revision keeps explicitly documented bounded observation limitation"
+  ],
+  "identities": [
+    {
+      "path": "carr-library/tests/ui/test_res12_save_revision.py",
+      "bytes": 18084,
+      "git_blob": "550f459c52db6d2c7ca57c8a5a2fe1d78f727ec8",
+      "sha256": "9d5058333e8c6845b36521dfb95980ab0486884687a2391a497c5f515836b410"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/save_all.py",
+      "bytes": 17005,
+      "git_blob": "d1c179433391d8acf987d0acebcfc0a7867f8082",
+      "sha256": "5896d3ff8b2243eff268b4b4004533b1f097503e8a4c6349f99e4a1724e2c979"
+    }
+  ],
+  "receipts": [
+    {
+      "path": "new-module.log",
+      "bytes": 99,
+      "sha256": "e3dcbdaecf4f673e12ca8362cb839e4f3a2266e3d8dd8e851708d33b5528b6f8"
+    },
+    {
+      "path": "new-module.xml",
+      "bytes": 7519,
+      "sha256": "cecd07cfbbfc433f0bd501175793a9fad171a980355fcb7a91a3635f4b537069"
+    },
+    {
+      "path": "new-module-first.log",
+      "bytes": 770,
+      "sha256": "ba33a0e5475b61d26c0f050f9d55e50b41572b58e96f7cb2e6847ab5939cd401"
+    },
+    {
+      "path": "new-module-first.xml",
+      "bytes": 7967,
+      "sha256": "3c540ef82ec2260d411400aea6c3b224fc5b0e3337ae99ce7876bd7d72b2d5cc"
+    },
+    {
+      "path": "original-unsafe-close.log",
+      "bytes": 739,
+      "sha256": "9113ff914a636b96cb26dbb295bc9927e536ebf9f90f79e14345a9fe5f78e447"
+    },
+    {
+      "path": "original-unsafe-close.json",
+      "bytes": 562,
+      "sha256": "de71fc1e351127e57820e74279dbdf94872bd7007860e76c53f98750a8500632"
+    }
+  ],
+  "native_windows": "NOT_RUN by these independent source tests",
+  "installed_new_revision_contract": "NOT_RUN by this independent test invocation"
+}

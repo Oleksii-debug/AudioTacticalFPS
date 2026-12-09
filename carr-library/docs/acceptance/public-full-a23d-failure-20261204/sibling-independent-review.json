@@ -1,0 +1,2032 @@
+{
+  "schema": "resonance-actual-sibling-independent-peer/1",
+  "status": "ACTUAL_SIBLING_PASS",
+  "reviewed_date": "2026-12-04",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "source": {
+    "commit": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+    "tree": "c1c00ea9b05b61abdea5681e036160314d05a996",
+    "full_workflow_blob": "88854f3a8d3d7580416c57b9a09dd2c32156723e"
+  },
+  "actual_run": {
+    "id": 47365789504,
+    "attempt": 1,
+    "branch": "resonance/full-qualification-20261203",
+    "overall_conclusion": null,
+    "integrated_job": 145155079924,
+    "integrated_status_in_retained_snapshot": "in_progress"
+  },
+  "reviewed_originals": {
+    "keyboard": {
+      "blob": "3be29bd0d9a765944e921a659f613dce43069458",
+      "bytes": 196949,
+      "sha256": "5ac0cf6f55aef34a2eacce613c362b6e10d5db0dae48d9ac7d6d04054ddcdd7a"
+    },
+    "linux": {
+      "blob": "a5c6384f2aa3a040c93684a0c1ce00265b80b2db",
+      "bytes": 1861822,
+      "sha256": "7682108bde69fd6fa254f46fa71cec19df0c5f381653e8178fbce81943c54070"
+    },
+    "jobs": {
+      "blob": "a894d39677891e70b5bb80c9b750ca232fde76a8",
+      "bytes": 18234,
+      "sha256": "77cc862da99e96f43eacee9c7b98f850e5459612e0172aa76a1ff77fb5a21ecd"
+    },
+    "artifact_metadata": {
+      "blob": "3b34f070a17107f2dcecc3f64879546977f13839",
+      "bytes": 1799,
+      "sha256": "265d684ceefe902602f3ba7e90f6f0f0b0a21bda9d23536a52447242ac777dd4"
+    }
+  },
+  "method": [
+    "Fetched and independently verified each original Git blob's byte length, Git object identity and SHA256; no earlier run counts were inherited.",
+    "Parsed every complete strict PASS record globally, including multiple RUN/PASS records sharing a log line. Matched the complete required RUN and PASS path multisets.",
+    "Reconciled numeric JUnit-based PASS rows with every pytest terminal summary and every verbose PASSED token; rejected positive fail/skip/deselection and nonzero pytest exits.",
+    "Read all five actual Linux mixed-selection JSON receipts, including selected/collected identity, source digests, empty deselections and unexpected skips.",
+    "Parsed all fourteen actual keyboard native PASS receipts; the progress report spans multiple timestamped lines.",
+    "Read the retained actual API snapshot and each completed step conclusion. No new run, test, log polling, artifact download or CRC replay was performed."
+  ],
+  "keyboard": {
+    "job": {
+      "id": 145155080661,
+      "name": "Windows x64 / native commands and draft recovery",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-04T15:33:45Z",
+      "completed_at": "2026-12-04T15:36:05Z",
+      "steps_completed_success": 22,
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47365789504/job/145155080661"
+    },
+    "counts": {
+      "completed_strict_modules": 10,
+      "strict_passed": 302,
+      "mixed_modules": 0,
+      "mixed_passed": 0,
+      "parent_test_executions": 302,
+      "pytest_terminal_summaries": 10,
+      "terminal_passed_sum": 302,
+      "verbose_PASSED_count": 302,
+      "nested_subtests_passed_separate": 0,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "all_strict_pytest_exit_codes": 0,
+      "all_required_RUN_multiset_equals_complete_PASS_multiset": true,
+      "missing_or_duplicate_completion_rows": 0,
+      "adverse_numeric_outcomes_or_error_markers": 0
+    },
+    "strict_modules": {
+      "columns": [
+        "suite",
+        "passed",
+        "elapsed_seconds",
+        "original_log_line"
+      ],
+      "rows": [
+        [
+          "tests/ui/test_command_registry.py",
+          110,
+          0.67,
+          655
+        ],
+        [
+          "tests/storage/test_keyboard_preferences.py",
+          32,
+          0.7,
+          705
+        ],
+        [
+          "tests/ui/test_keyboard_manager.py",
+          44,
+          1.05,
+          767
+        ],
+        [
+          "tests/ui/test_save_all.py",
+          33,
+          0.34,
+          818
+        ],
+        [
+          "tests/ui/test_save_all_current_drafts.py",
+          3,
+          0.62,
+          839
+        ],
+        [
+          "tests/ui/test_desktop_evidence_jobs.py",
+          20,
+          7.09,
+          877
+        ],
+        [
+          "tests/ui/test_reader_command_dispatch.py",
+          17,
+          5.39,
+          912
+        ],
+        [
+          "tests/ui/test_reader_keymap_context.py",
+          11,
+          0.42,
+          941
+        ],
+        [
+          "tests/storage/test_evidence_drafts.py",
+          19,
+          6.67,
+          978
+        ],
+        [
+          "tests/ui/test_evidence_draft_recovery.py",
+          13,
+          5.25,
+          1009
+        ]
+      ]
+    },
+    "native_pass_reports": [
+      {
+        "line_start": 334,
+        "line_end": 334,
+        "command": "& $env:CARR_PYTHON -I tests/ui/native_import_center_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-import-center.txt'",
+        "group_line": 312,
+        "checks": null,
+        "mode": null,
+        "scope": null,
+        "explicit_limits": {
+          "nvda": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 1032,
+        "timestamp_stripped_report_sha256": "941a5b30f17e9d8dbcf7510f1b2e3ef4bc7c3aad2127358af7358dce446dab41"
+      },
+      {
+        "line_start": 381,
+        "line_end": 381,
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_v3_reading_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-v3-reading.txt'",
+        "group_line": 335,
+        "checks": 26,
+        "mode": "source",
+        "scope": null,
+        "explicit_limits": {
+          "nvda": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 2010,
+        "timestamp_stripped_report_sha256": "601e2084779e2fdcf7b1842f5670613347605af9744a52657032d919a1858424"
+      },
+      {
+        "line_start": 427,
+        "line_end": 427,
+        "command": "& $env:CARR_PYTHON -I -B tests/ui/native_document_formats_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-document-formats.txt'",
+        "group_line": 382,
+        "checks": 27,
+        "mode": "installed",
+        "scope": null,
+        "explicit_limits": {
+          "input_selection": "synthetic paths supplied to actual Import Center",
+          "native_file_picker_operation": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 664,
+        "timestamp_stripped_report_sha256": "7b868672294f6219f5c442ccbd9ca18bbda26f461b28643eae34526e3d199c82"
+      },
+      {
+        "line_start": 509,
+        "line_end": 509,
+        "command": "& $env:CARR_PYTHON -I -B tests/ui/native_academic_comparison_smoke.py --require-windows 2>&1 | Tee-Object 'keyboard-results/native-academic-comparison.txt'",
+        "group_line": 428,
+        "checks": 63,
+        "mode": null,
+        "scope": null,
+        "explicit_limits": {
+          "nvda": "NOT_RUN",
+          "os_file_picker": "NOT_EXERCISED",
+          "user_corpus": "NOT_USED"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 4342,
+        "timestamp_stripped_report_sha256": "2f08fde229dd2925bbd2eeba4fb7c7dd52cb6886bb60b41c9fee0c99a4e818fc"
+      },
+      {
+        "line_start": 1064,
+        "line_end": 1064,
+        "command": "& $env:CARR_PYTHON -I -B tests/ui/native_keyboard_settings_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-keyboard-settings.txt'",
+        "group_line": 1011,
+        "checks": 35,
+        "mode": "installed",
+        "scope": null,
+        "explicit_limits": {
+          "nvda": "NOT_RUN",
+          "settings_controls": "native; command filter and shortcut text supplied by probe"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 794,
+        "timestamp_stripped_report_sha256": "5346a9ecbad245d93e6e1dd28b6429d759bcdf28918cae35f612a8e281944574"
+      },
+      {
+        "line_start": 1106,
+        "line_end": 1106,
+        "command": "& $env:CARR_PYTHON -I -B tests/ui/native_reader_keymap_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-reader-keymap.txt'",
+        "group_line": 1065,
+        "checks": 23,
+        "mode": "installed",
+        "scope": null,
+        "explicit_limits": {
+          "nvda": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 731,
+        "timestamp_stripped_report_sha256": "5dd1dcb150636dd6d55683a68ffa3b60d5645adc71a102291620d0df4e547237"
+      },
+      {
+        "line_start": 1139,
+        "line_end": 1139,
+        "command": "& $env:CARR_PYTHON -I -B tests/ui/native_evidence_drafts_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-evidence-drafts.txt'",
+        "group_line": 1107,
+        "checks": 14,
+        "mode": "installed",
+        "scope": null,
+        "explicit_limits": {
+          "nvda": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 426,
+        "timestamp_stripped_report_sha256": "0850418a26ce71f5f87b85470704e09c9788e9df868462e6c33ef734092fc7a9"
+      },
+      {
+        "line_start": 1193,
+        "line_end": 1193,
+        "command": "& $env:CARR_PYTHON -I -B tests/ui/native_save_all_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-save-all.txt'",
+        "group_line": 1140,
+        "checks": 35,
+        "mode": "installed",
+        "scope": null,
+        "explicit_limits": {
+          "nvda": "NOT_RUN",
+          "physical_keyboard": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 1995,
+        "timestamp_stripped_report_sha256": "078fcd24eecfc53562b889e6953a2add9e2dd5e0f12ecbd78cd1709e87e36d4e"
+      },
+      {
+        "line_start": 1247,
+        "line_end": 1290,
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_progress_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-progress.txt'",
+        "group_line": 1194,
+        "checks": 35,
+        "mode": null,
+        "scope": null,
+        "explicit_limits": {
+          "nvda": "NOT_RUN",
+          "audio_listening": "NOT_RUN",
+          "voice_synthesis": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 1805,
+        "timestamp_stripped_report_sha256": "9470f73ff26e87d12344060f554c4911e8329e80bb26ea13ea37f0b35539560f"
+      },
+      {
+        "line_start": 1337,
+        "line_end": 1337,
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_legacy_reading_smoke.py --native 2>&1 | Tee-Object 'keyboard-results/native-reading-history.txt'",
+        "group_line": 1291,
+        "checks": 28,
+        "mode": null,
+        "scope": null,
+        "explicit_limits": {
+          "nvda": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 128,
+        "timestamp_stripped_report_sha256": "78e7e5b27512123a0dff7449b291e5170f1655bbb30f4e351e5864b4565bdbb7"
+      },
+      {
+        "line_start": 1356,
+        "line_end": 1356,
+        "command": "& $env:CARR_PYTHON -I -B tests/ui/native_operations_smoke.py 2>&1 | Tee-Object 'keyboard-results/native-operations.txt'",
+        "group_line": 1338,
+        "checks": null,
+        "mode": null,
+        "scope": null,
+        "explicit_limits": {
+          "manual_nvda": "NOT_RUN",
+          "measured_hardware_capacity": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 243,
+        "timestamp_stripped_report_sha256": "126c3fd9ef63517eff1fff96a50c9320597ba7ae118a7bc7b4cc0c9c431aecd4"
+      },
+      {
+        "line_start": 1535,
+        "line_end": 1535,
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_transcription_smoke.py --native --output keyboard-results/native-transcription.json 2>&1 | Tee-Object 'keyboard-results/native-transcription.txt'",
+        "group_line": 1357,
+        "checks": 158,
+        "mode": "installed",
+        "scope": "Actual English and Ukrainian Windows transcription, timed-subtitle and local-speaker controls and lifecycle with public synthetic fixtures.",
+        "explicit_limits": {
+          "inference": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "scope": "Actual English and Ukrainian Windows transcription, timed-subtitle and local-speaker controls and lifecycle with public synthetic fixtures."
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 9302,
+        "timestamp_stripped_report_sha256": "cb04296822cd1729965e7ec1f1fc986e38c581f595479454756212b6086b0963"
+      },
+      {
+        "line_start": 1589,
+        "line_end": 1589,
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_transcription_smoke.py --native --output keyboard-results/native-transcription.json 2>&1 | Tee-Object 'keyboard-results/native-transcription.txt'",
+        "group_line": 1357,
+        "checks": 53,
+        "mode": null,
+        "scope": "Actual Windows recovery controls and current preparation over public synthetic data.",
+        "explicit_limits": {
+          "inference": "NOT_RUN",
+          "nvda": "NOT_RUN",
+          "scope": "Actual Windows recovery controls and current preparation over public synthetic data."
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 1927,
+        "timestamp_stripped_report_sha256": "043613e0ca25961b3aac86aff235ff6980d4026a8fd8eb4e9baa8edee5fcbfb5"
+      },
+      {
+        "line_start": 1615,
+        "line_end": 1615,
+        "command": "& $env:CARR_PYTHON -I -B scripts/windows_translation_v3_smoke.py --output keyboard-results/native-translation-v3.json 2>&1 | Tee-Object 'keyboard-results/native-translation-v3.txt'",
+        "group_line": 1590,
+        "checks": null,
+        "mode": null,
+        "scope": null,
+        "explicit_limits": {
+          "approval_and_folder_picker": "injected explicit synthetic decisions",
+          "actual_google_api": "NOT_RUN",
+          "nvda": "NOT_RUN"
+        },
+        "status": "PASS",
+        "timestamp_stripped_report_bytes": 944,
+        "timestamp_stripped_report_sha256": "174d46c2f5ae2e4988f04967171835c9cbdcfae6adb9e11a506070bea4da680e"
+      }
+    ],
+    "native_report_count": 14,
+    "original_exact_commit_lines": [
+      101,
+      129
+    ],
+    "limits": "Native wx controls, keyboard command dispatch and synthetic transcription/translation/recovery flows only. These reports explicitly leave NVDA, physical keyboard where specified, listening, voice synthesis, actual Google API and model inference NOT_RUN. No user-corpus or file-picker claim is added."
+  },
+  "linux": {
+    "job": {
+      "id": 145155080743,
+      "name": "Linux / portable shared state and process boundaries",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-04T15:34:42Z",
+      "completed_at": "2026-12-04T15:41:30Z",
+      "steps_completed_success": 13,
+      "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47365789504/job/145155080743"
+    },
+    "counts": {
+      "completed_strict_modules": 233,
+      "strict_passed": 6341,
+      "mixed_modules": 5,
+      "mixed_passed": 751,
+      "parent_test_executions": 7092,
+      "pytest_terminal_summaries": 238,
+      "terminal_passed_sum": 7092,
+      "verbose_PASSED_count": 7092,
+      "nested_subtests_passed_separate": 87,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "all_strict_pytest_exit_codes": 0,
+      "all_required_RUN_multiset_equals_complete_PASS_multiset": true,
+      "missing_or_duplicate_completion_rows": 0,
+      "adverse_numeric_outcomes_or_error_markers": 0
+    },
+    "strict_modules": {
+      "columns": [
+        "suite",
+        "passed",
+        "elapsed_seconds",
+        "original_log_line"
+      ],
+      "rows": [
+        [
+          "tests/test_transcription_receipt.py",
+          138,
+          1.32,
+          1479
+        ],
+        [
+          "tests/test_res07_timing_cancellation.py",
+          6,
+          0.27,
+          1503
+        ],
+        [
+          "tests/test_transcription_subtitles.py",
+          37,
+          1.12,
+          1558
+        ],
+        [
+          "tests/test_transcription_subtitle_safety.py",
+          26,
+          0.47,
+          1602
+        ],
+        [
+          "tests/test_res07_runtime_finalization.py",
+          21,
+          3.42,
+          1641
+        ],
+        [
+          "tests/ui/test_transcription_dialog_language.py",
+          14,
+          0.4,
+          1673
+        ],
+        [
+          "tests/ui/test_transcription_subtitle_editor.py",
+          16,
+          0.43,
+          1707
+        ],
+        [
+          "tests/test_transcription_service.py",
+          51,
+          4.37,
+          1776
+        ],
+        [
+          "tests/ui/test_transcription_diarization.py",
+          24,
+          0.35,
+          1818
+        ],
+        [
+          "tests/packaging/test_nemo_diarization_package.py",
+          19,
+          0.56,
+          1855
+        ],
+        [
+          "tests/test_transcription_terminal_diagnostics.py",
+          27,
+          3.14,
+          1900
+        ],
+        [
+          "scripts/qualification/res07/test_product_diarization_probe.py",
+          11,
+          0.37,
+          1930
+        ],
+        [
+          "tests/ui/test_transcription_dialog.py",
+          31,
+          0.32,
+          1979
+        ],
+        [
+          "tests/audio/test_model_manifest.py",
+          24,
+          2.47,
+          2027
+        ],
+        [
+          "tests/test_transcription_cli.py",
+          19,
+          1.49,
+          2064
+        ],
+        [
+          "tests/test_transcription_diarization.py",
+          79,
+          4.33,
+          2161
+        ],
+        [
+          "tests/test_transcription_exports.py",
+          12,
+          2.65,
+          2191
+        ],
+        [
+          "tests/ui/test_legacy_transcription_recovery.py",
+          12,
+          0.4,
+          2221
+        ],
+        [
+          "tests/operations/test_resources.py",
+          55,
+          2.34,
+          2294
+        ],
+        [
+          "tests/operations/test_portable_policy_location.py",
+          10,
+          0.55,
+          2322
+        ],
+        [
+          "tests/packaging/test_native_launcher_bundle.py",
+          18,
+          0.54,
+          2358
+        ],
+        [
+          "tests/storage/test_transcription_backup.py",
+          72,
+          6.19,
+          2448
+        ],
+        [
+          "tests/storage/test_legacy_transcription_recovery.py",
+          156,
+          6.67,
+          2622
+        ],
+        [
+          "tests/audio/test_capture_ownership.py",
+          31,
+          0.83,
+          2671
+        ],
+        [
+          "tests/packaging/test_standard_installer.py",
+          98,
+          2.03,
+          2787
+        ],
+        [
+          "tests/audio/test_owned_audio_processes.py",
+          27,
+          2.09,
+          2832
+        ],
+        [
+          "tests/ingest/test_worker_process_ownership.py",
+          2,
+          3.01,
+          2852
+        ],
+        [
+          "tests/storage/test_recording_backup.py",
+          13,
+          1.21,
+          2883
+        ],
+        [
+          "tests/ui/test_recording_dialog.py",
+          23,
+          0.55,
+          2924
+        ],
+        [
+          "tests/ui/test_operation_progress.py",
+          26,
+          0.75,
+          2969
+        ],
+        [
+          "tests/ui/test_res13_job_control_state.py",
+          271,
+          4.09,
+          3258
+        ],
+        [
+          "tests/ui/test_audio_publication.py",
+          6,
+          0.35,
+          3282
+        ],
+        [
+          "tests/audio/test_clips.py",
+          79,
+          0.79,
+          3379
+        ],
+        [
+          "tests/audio/test_effect_editing.py",
+          34,
+          0.33,
+          3431
+        ],
+        [
+          "tests/audio/test_master_effects.py",
+          43,
+          4.35,
+          3492
+        ],
+        [
+          "tests/audio/test_recording.py",
+          39,
+          13.63,
+          3549
+        ],
+        [
+          "tests/reader/test_media_overlay.py",
+          25,
+          3.08,
+          3592
+        ],
+        [
+          "tests/audio/test_playback_configuration.py",
+          7,
+          0.37,
+          3617
+        ],
+        [
+          "tests/ui/test_playback_controls.py",
+          16,
+          1.01,
+          3651
+        ],
+        [
+          "tests/audio/test_playback_processing.py",
+          31,
+          3.83,
+          3700
+        ],
+        [
+          "tests/audio/test_publication.py",
+          25,
+          14.91,
+          3743
+        ],
+        [
+          "tests/reader/test_live_playback_controls.py",
+          6,
+          1.27,
+          3767
+        ],
+        [
+          "tests/reader/test_recorded_playback_controls.py",
+          6,
+          1.22,
+          3791
+        ],
+        [
+          "tests/audio/test_recording_monitor.py",
+          20,
+          0.32,
+          3829
+        ],
+        [
+          "tests/audio/test_playback_devices.py",
+          46,
+          0.25,
+          3893
+        ],
+        [
+          "tests/ui/test_reader_playback_controls.py",
+          5,
+          0.98,
+          3916
+        ],
+        [
+          "tests/storage/test_media_conversion_backup.py",
+          20,
+          6.78,
+          3954
+        ],
+        [
+          "tests/ui/test_media_conversion.py",
+          19,
+          0.33,
+          3991
+        ],
+        [
+          "tests/audio/test_clip_input_ownership.py",
+          8,
+          0.85,
+          4017
+        ],
+        [
+          "tests/audio/test_recording_controls.py",
+          36,
+          10.68,
+          4071
+        ],
+        [
+          "tests/audio/test_media_conversion.py",
+          38,
+          9.96,
+          4127
+        ],
+        [
+          "tests/ui/test_audio_effect_editing.py",
+          19,
+          0.59,
+          4164
+        ],
+        [
+          "tests/ui/test_audio_clips.py",
+          9,
+          0.62,
+          4191
+        ],
+        [
+          "tests/reader/test_live_speech.py",
+          50,
+          1.11,
+          4259
+        ],
+        [
+          "tests/reader/test_res02_long_language_route.py",
+          20,
+          1.64,
+          4297
+        ],
+        [
+          "tests/ui/test_live_reading.py",
+          38,
+          0.91,
+          4353
+        ],
+        [
+          "tests/audio/test_clip_render.py",
+          18,
+          4.95,
+          4389
+        ],
+        [
+          "tests/ui/test_media_overlay.py",
+          18,
+          0.4,
+          4425
+        ],
+        [
+          "tests/reader/test_publication_state.py",
+          19,
+          0.64,
+          4462
+        ],
+        [
+          "tests/reader/test_appearance.py",
+          71,
+          0.71,
+          4551
+        ],
+        [
+          "tests/audio/test_clip_consolidation.py",
+          24,
+          6.99,
+          4593
+        ],
+        [
+          "tests/reader/test_pacing.py",
+          31,
+          0.35,
+          4642
+        ],
+        [
+          "tests/ui/test_reader_appearance.py",
+          44,
+          0.54,
+          4704
+        ],
+        [
+          "tests/ui/test_speech_preparation.py",
+          23,
+          0.69,
+          4745
+        ],
+        [
+          "tests/reader/test_book_source.py",
+          21,
+          1.06,
+          4784
+        ],
+        [
+          "tests/reader/test_speech_normalization.py",
+          228,
+          0.82,
+          5030
+        ],
+        [
+          "tests/ui/test_paced_reading.py",
+          14,
+          0.28,
+          5062
+        ],
+        [
+          "tests/ui/test_paced_reader_hooks.py",
+          6,
+          0.5,
+          5086
+        ],
+        [
+          "tests/ui/test_speech_preparation_hooks.py",
+          13,
+          0.62,
+          5117
+        ],
+        [
+          "tests/ui/test_incremental_backup_dialog.py",
+          20,
+          1.51,
+          5155
+        ],
+        [
+          "tests/sync/test_vault.py",
+          49,
+          1.02,
+          5222
+        ],
+        [
+          "tests/sync/test_service_commit_boundaries.py",
+          15,
+          2.47,
+          5255
+        ],
+        [
+          "tests/storage/test_incremental_backup_cli.py",
+          4,
+          5.5,
+          5277
+        ],
+        [
+          "tests/sync/test_res12_crypto_ownership.py",
+          14,
+          3.97,
+          5309
+        ],
+        [
+          "tests/sync/test_res12_portable_archive.py",
+          28,
+          0.34,
+          5355
+        ],
+        [
+          "tests/storage/test_incremental_backup.py",
+          39,
+          10.55,
+          5412
+        ],
+        [
+          "tests/sync/test_res12_vault_native_recovery.py",
+          8,
+          0.74,
+          5438
+        ],
+        [
+          "tests/spelling/test_component.py",
+          13,
+          0.61,
+          5469
+        ],
+        [
+          "tests/spelling/test_session.py",
+          1,
+          0.52,
+          5486
+        ],
+        [
+          "tests/spelling/test_handlers.py",
+          17,
+          2.67,
+          5521
+        ],
+        [
+          "tests/spelling/test_reader_hook.py",
+          9,
+          1.16,
+          5548
+        ],
+        [
+          "tests/storage/test_live_reading_backup.py",
+          7,
+          1.01,
+          5573
+        ],
+        [
+          "tests/sync/test_crypto.py",
+          57,
+          11.29,
+          5648
+        ],
+        [
+          "tests/ui/test_audio_native_probe_policy.py",
+          13,
+          0.31,
+          5679
+        ],
+        [
+          "tests/spelling/test_spellcheck.py",
+          38,
+          6.33,
+          5735
+        ],
+        [
+          "tests/audio/test_publication_fsync.py",
+          11,
+          0.37,
+          5764
+        ],
+        [
+          "tests/audio/test_res12_chunk_rollback_owner.py",
+          5,
+          0.31,
+          5787
+        ],
+        [
+          "tests/audio/test_res12_chunk_rollback_primary.py",
+          4,
+          0.38,
+          5809
+        ],
+        [
+          "tests/storage/test_optional_backup_roots.py",
+          34,
+          1.26,
+          5861
+        ],
+        [
+          "tests/ui/test_legacy_studio_import.py",
+          12,
+          0.71,
+          5891
+        ],
+        [
+          "tests/conversion/test_selected_adapters.py",
+          22,
+          0.84,
+          5931
+        ],
+        [
+          "tests/audio/test_canonical_project_import.py",
+          38,
+          1.29,
+          5987
+        ],
+        [
+          "tests/conversion/test_office_selection.py",
+          22,
+          0.54,
+          6027
+        ],
+        [
+          "tests/audio/test_model_inventory.py",
+          7,
+          0.3,
+          6052
+        ],
+        [
+          "tests/storage/test_legacy_ui_preferences.py",
+          36,
+          0.76,
+          6106
+        ],
+        [
+          "tests/audio/test_model_snapshot.py",
+          2,
+          0.31,
+          6126
+        ],
+        [
+          "tests/storage/test_legacy_state_portability.py",
+          28,
+          0.62,
+          6172
+        ],
+        [
+          "tests/operations/test_state.py",
+          11,
+          0.4,
+          6201
+        ],
+        [
+          "tests/operations/test_transcription_admission.py",
+          12,
+          0.29,
+          6231
+        ],
+        [
+          "tests/operations/test_heavy_admission.py",
+          15,
+          0.86,
+          6264
+        ],
+        [
+          "tests/operations/test_facade.py",
+          13,
+          0.81,
+          6295
+        ],
+        [
+          "tests/conversion/test_selected_adapters_native.py",
+          6,
+          3.88,
+          6319
+        ],
+        [
+          "tests/ui/test_operations_dialog.py",
+          20,
+          0.61,
+          6357
+        ],
+        [
+          "tests/operations/test_policy.py",
+          19,
+          0.75,
+          6394
+        ],
+        [
+          "tests/e2e/test_operations_cli.py",
+          3,
+          0.37,
+          6415
+        ],
+        [
+          "tests/search/test_federated_pagination.py",
+          9,
+          1.21,
+          6442
+        ],
+        [
+          "tests/storage/test_canonical_common_backup.py",
+          40,
+          5.38,
+          6500
+        ],
+        [
+          "tests/search/test_source_pagination.py",
+          23,
+          4.13,
+          6541
+        ],
+        [
+          "tests/ui/test_search_paging.py",
+          6,
+          3.86,
+          6565
+        ],
+        [
+          "tests/e2e/test_search_pages_cli.py",
+          10,
+          5.98,
+          6593
+        ],
+        [
+          "tests/ingest/test_scan_pagination.py",
+          18,
+          4.06,
+          6629
+        ],
+        [
+          "tests/ui/test_import_scan_pages.py",
+          8,
+          0.62,
+          6655
+        ],
+        [
+          "tests/storage/test_scan_pages_backup.py",
+          6,
+          2.01,
+          6679
+        ],
+        [
+          "tests/ingest/test_streamed_ingest.py",
+          10,
+          0.32,
+          6707
+        ],
+        [
+          "tests/ingest/test_streamed_text.py",
+          28,
+          1.02,
+          6753
+        ],
+        [
+          "tests/citations/test_streamed_text_attestation.py",
+          4,
+          0.25,
+          6775
+        ],
+        [
+          "tests/ui/test_source_launch.py",
+          18,
+          0.37,
+          6811
+        ],
+        [
+          "tests/ui/test_source_open_handler.py",
+          39,
+          1.31,
+          6868
+        ],
+        [
+          "tests/reader/test_export_reconciliation.py",
+          20,
+          0.25,
+          6933
+        ],
+        [
+          "tests/e2e/test_import_scan_pages.py",
+          11,
+          6.5,
+          6935
+        ],
+        [
+          "tests/reader/test_export_publication_boundary.py",
+          6,
+          0.4,
+          6959
+        ],
+        [
+          "tests/ui/test_academic_actions.py",
+          63,
+          0.51,
+          7040
+        ],
+        [
+          "tests/research/test_academic_editions.py",
+          14,
+          0.67,
+          7072
+        ],
+        [
+          "tests/storage/test_academic_edition_backup.py",
+          1,
+          1.31,
+          7089
+        ],
+        [
+          "tests/ui/test_res11_academic_edition.py",
+          21,
+          0.81,
+          7128
+        ],
+        [
+          "tests/storage/test_res11_bibliographic_edition_compat.py",
+          21,
+          1.91,
+          7167
+        ],
+        [
+          "tests/ui/test_catalog_tools_dialog.py",
+          43,
+          0.49,
+          7228
+        ],
+        [
+          "tests/ui/test_academic_library_dialog.py",
+          51,
+          1.56,
+          7297
+        ],
+        [
+          "tests/ui/test_import_center.py",
+          25,
+          0.35,
+          7340
+        ],
+        [
+          "tests/ui/test_reading_desk_actions.py",
+          33,
+          1.71,
+          7391
+        ],
+        [
+          "tests/reader/test_streamed_source_view.py",
+          8,
+          9.07,
+          7417
+        ],
+        [
+          "tests/ui/test_academic_export_handler.py",
+          42,
+          2.47,
+          7477
+        ],
+        [
+          "tests/ui/probe_catalog_insights_actions.py",
+          38,
+          2.74,
+          7537
+        ],
+        [
+          "tests/e2e/test_streamed_import_cli.py",
+          8,
+          1.86,
+          7563
+        ],
+        [
+          "tests/ui/test_streamed_import.py",
+          7,
+          0.81,
+          7588
+        ],
+        [
+          "tests/storage/test_publication_migration.py",
+          25,
+          1.59,
+          7631
+        ],
+        [
+          "tests/ingest/test_canonical_publication_binding.py",
+          6,
+          1.81,
+          7655
+        ],
+        [
+          "tests/ingest/test_publication_config_compatibility.py",
+          14,
+          1.34,
+          7687
+        ],
+        [
+          "tests/e2e/test_streamed_source_import.py",
+          5,
+          15.72,
+          7710
+        ],
+        [
+          "tests/storage/test_streamed_source_backup.py",
+          9,
+          21.16,
+          7737
+        ],
+        [
+          "tests/audio/test_engine_profiles.py",
+          38,
+          0.81,
+          7793
+        ],
+        [
+          "tests/audio/test_job_integrity.py",
+          26,
+          0.35,
+          7837
+        ],
+        [
+          "tests/storage/test_state_json_reader.py",
+          34,
+          0.43,
+          7889
+        ],
+        [
+          "tests/ui/test_engine_settings.py",
+          27,
+          0.35,
+          7934
+        ],
+        [
+          "tests/e2e/test_desktop_preferences.py",
+          36,
+          0.51,
+          7988
+        ],
+        [
+          "tests/ui/test_res13_interface_language_dialog.py",
+          33,
+          0.28,
+          8039
+        ],
+        [
+          "tests/reader/test_scoped_pronunciation.py",
+          32,
+          1.2,
+          8089
+        ],
+        [
+          "tests/ui/test_pronunciation_preview.py",
+          18,
+          0.45,
+          8125
+        ],
+        [
+          "tests/reader/test_legacy_reading_import.py",
+          55,
+          0.35,
+          8198
+        ],
+        [
+          "tests/ingest/test_worker_publication_boundary.py",
+          40,
+          11.71,
+          8256
+        ],
+        [
+          "tests/storage/test_legacy_reading_backup.py",
+          16,
+          1.84,
+          8290
+        ],
+        [
+          "tests/ui/test_reading_import.py",
+          14,
+          0.62,
+          8322
+        ],
+        [
+          "tests/e2e/test_google_translation_v3.py",
+          57,
+          0.45,
+          8397
+        ],
+        [
+          "tests/assistant/test_translation_advanced.py",
+          17,
+          1.29,
+          8432
+        ],
+        [
+          "tests/assistant/test_translation_structure.py",
+          17,
+          1.66,
+          8467
+        ],
+        [
+          "tests/ui/test_translation_structure.py",
+          9,
+          1.31,
+          8494
+        ],
+        [
+          "tests/test_translation_cli.py",
+          12,
+          0.84,
+          8530
+        ],
+        [
+          "tests/test_open_existing_library.py",
+          4,
+          0.35,
+          8552
+        ],
+        [
+          "tests/storage/test_translation_structure_backup.py",
+          3,
+          0.94,
+          8573
+        ],
+        [
+          "tests/assistant/test_workflow_template_handlers.py",
+          21,
+          0.79,
+          8612
+        ],
+        [
+          "tests/assistant/test_workflow_templates.py",
+          43,
+          2.67,
+          8673
+        ],
+        [
+          "tests/audio/test_book_cli.py",
+          11,
+          1.37,
+          8702
+        ],
+        [
+          "tests/audio/test_managed_playback_queue.py",
+          56,
+          3.71,
+          8776
+        ],
+        [
+          "tests/assistant/test_transcription_tool.py",
+          40,
+          7.28,
+          8834
+        ],
+        [
+          "tests/ui/test_managed_playback_queue.py",
+          20,
+          2.04,
+          8872
+        ],
+        [
+          "tests/storage/test_legacy_playlist_backup.py",
+          21,
+          1.76,
+          8911
+        ],
+        [
+          "tests/ui/test_legacy_playlist_controls.py",
+          8,
+          0.25,
+          8937
+        ],
+        [
+          "tests/storage/test_legacy_playlist_acceptance.py",
+          6,
+          0.35,
+          8961
+        ],
+        [
+          "tests/ui/test_measured_book_dialog.py",
+          7,
+          0.55,
+          8986
+        ],
+        [
+          "tests/audio/test_legacy_playlist.py",
+          21,
+          3.02,
+          9025
+        ],
+        [
+          "tests/ingest/test_large_source_profiles.py",
+          29,
+          2.46,
+          9072
+        ],
+        [
+          "tests/e2e/test_large_import_cli.py",
+          8,
+          1.45,
+          9098
+        ],
+        [
+          "tests/storage/test_large_source_backup.py",
+          17,
+          2.55,
+          9133
+        ],
+        [
+          "tests/e2e/test_large_source_fixture.py",
+          5,
+          0.43,
+          9156
+        ],
+        [
+          "tests/ui/test_backup_capacity.py",
+          6,
+          0.2,
+          9180
+        ],
+        [
+          "tests/ui/test_large_source_import.py",
+          9,
+          0.9,
+          9207
+        ],
+        [
+          "tests/audio/test_publication_cleanup.py",
+          14,
+          13,
+          9239
+        ],
+        [
+          "tests/audio/test_measured_book_audio.py",
+          15,
+          14.49,
+          9272
+        ],
+        [
+          "tests/audio/test_book_plans.py",
+          16,
+          0.76,
+          9306
+        ],
+        [
+          "tests/audio/test_book_duration_cli.py",
+          1,
+          3.16,
+          9323
+        ],
+        [
+          "tests/ui/test_book_batch_dialog.py",
+          8,
+          0.55,
+          9349
+        ],
+        [
+          "tests/storage/test_book_audio_backup.py",
+          8,
+          2.49,
+          9375
+        ],
+        [
+          "tests/conversion/test_calibre_process_ownership.py",
+          11,
+          0.55,
+          9404
+        ],
+        [
+          "tests/conversion/test_calibre_selection.py",
+          74,
+          1.36,
+          9496
+        ],
+        [
+          "tests/assistant/test_scheduling.py",
+          24,
+          1.09,
+          9538
+        ],
+        [
+          "tests/assistant/test_typed_local_tools.py",
+          26,
+          1.49,
+          9582
+        ],
+        [
+          "tests/assistant/test_scheduling_cli.py",
+          11,
+          0.48,
+          9611
+        ],
+        [
+          "tests/assistant/test_scheduling_handlers.py",
+          10,
+          0.5,
+          9639
+        ],
+        [
+          "tests/storage/test_scoped_locator_capacity.py",
+          4,
+          0.65,
+          9661
+        ],
+        [
+          "tests/packaging/test_library_corpus_benchmark.py",
+          5,
+          8.23,
+          9684
+        ],
+        [
+          "tests/ui/test_translation_advanced.py",
+          10,
+          0.36,
+          9712
+        ],
+        [
+          "tests/assistant/test_local_llm.py",
+          16,
+          0.45,
+          9746
+        ],
+        [
+          "tests/assistant/test_planning_handlers.py",
+          23,
+          0.62,
+          9787
+        ],
+        [
+          "tests/assistant/test_planning_runtime.py",
+          8,
+          0.35,
+          9813
+        ],
+        [
+          "tests/assistant/test_canonical_backup.py",
+          17,
+          1.86,
+          9848
+        ],
+        [
+          "tests/assistant/test_dialog_lifecycle.py",
+          1,
+          0.23,
+          9865
+        ],
+        [
+          "tests/assistant/test_local_assistant.py",
+          26,
+          1.27,
+          9909
+        ],
+        [
+          "tests/assistant/test_execution_deadline.py",
+          9,
+          0.51,
+          9936
+        ],
+        [
+          "tests/assistant/test_production_bridge.py",
+          4,
+          1.74,
+          9958
+        ],
+        [
+          "tests/e2e/test_provider_gateway.py",
+          18,
+          0.33,
+          9995
+        ],
+        [
+          "tests/e2e/test_google_translation_gateway.py",
+          45,
+          0.43,
+          10058
+        ],
+        [
+          "tests/assistant/test_translation.py",
+          41,
+          1.06,
+          10117
+        ],
+        [
+          "tests/ui/test_translation_dialog.py",
+          16,
+          0.31,
+          10151
+        ],
+        [
+          "tests/ui/test_api_connections_locale.py",
+          16,
+          0.35,
+          10185
+        ],
+        [
+          "tests/audio/test_book_batch.py",
+          11,
+          30.58,
+          10214
+        ],
+        [
+          "tests/packaging/test_local_audio_setup.py",
+          28,
+          0.3,
+          10260
+        ],
+        [
+          "tests/packaging/test_local_piper_setup.py",
+          6,
+          0.28,
+          10286
+        ],
+        [
+          "tests/packaging/test_ci_check.py",
+          59,
+          14.12,
+          10374
+        ],
+        [
+          "tests/packaging/test_local_native_setup.py",
+          36,
+          1.27,
+          10428
+        ],
+        [
+          "tests/packaging/test_res14_wheel_admission.py",
+          32,
+          0.26,
+          10478
+        ],
+        [
+          "tests/test_installed_setup.py",
+          68,
+          0.52,
+          10564
+        ],
+        [
+          "tests/packaging/test_supplied_asr_companion.py",
+          33,
+          1.34,
+          10621
+        ],
+        [
+          "tests/audio/test_res12_chunk_rollback_owner.py",
+          5,
+          0.25,
+          10644
+        ],
+        [
+          "tests/audio/test_res12_stage_close.py",
+          14,
+          0.35,
+          10676
+        ],
+        [
+          "tests/audio/test_res12_chunk_rollback_primary.py",
+          4,
+          0.28,
+          10698
+        ],
+        [
+          "tests/audio/test_res12_manifest_close.py",
+          2,
+          0.25,
+          10718
+        ],
+        [
+          "tests/audio/test_publication_alias.py",
+          11,
+          0.25,
+          10747
+        ],
+        [
+          "tests/storage/test_res12_backup_writer_close.py",
+          14,
+          0.35,
+          10779
+        ],
+        [
+          "tests/audio/test_res03_stem_inventory.py",
+          124,
+          0.67,
+          10921
+        ],
+        [
+          "tests/audio/test_res03_receipt_provenance.py",
+          178,
+          1.15,
+          11117
+        ],
+        [
+          "tests/audio/test_collection_import_modes.py",
+          1,
+          1.47,
+          11134
+        ],
+        [
+          "tests/audio/test_res08_aac_cache_upgrade.py",
+          5,
+          3.91,
+          11157
+        ],
+        [
+          "tests/audio/test_dordiai_output_identity.py",
+          3,
+          0.58,
+          11178
+        ],
+        [
+          "tests/e2e/test_import_worker_publication.py",
+          37,
+          107.55,
+          11233
+        ],
+        [
+          "tests/audio/test_res05_neural_checkpoint_revision.py",
+          6,
+          1.4,
+          11257
+        ],
+        [
+          "tests/audio/test_dordiai_native_child.py",
+          36,
+          11.24,
+          11311
+        ],
+        [
+          "tests/ui/test_desktop_handlers.py",
+          73,
+          2.84,
+          11401
+        ],
+        [
+          "tests/audio/test_res08_aac_mov_timescale.py",
+          200,
+          50.18,
+          11618
+        ],
+        [
+          "tests/loopback/test_local_planning.py",
+          17,
+          11.4,
+          11675
+        ],
+        [
+          "tests/loopback/test_translation_local_adapter.py",
+          60,
+          4.92,
+          11753
+        ],
+        [
+          "tests/loopback/test_translation_qwen_adapter.py",
+          38,
+          16.99,
+          11809
+        ],
+        [
+          "tests/packaging/test_local_model_setup.py",
+          35,
+          1.19,
+          11862
+        ],
+        [
+          "tests/packaging/test_ci_assistant_check.py",
+          26,
+          0.26,
+          11929
+        ]
+      ]
+    },
+    "groups": [
+      {
+        "original_group_line": 1079,
+        "strict_modules": 228,
+        "strict_passed": 6165,
+        "mixed_modules": 0,
+        "mixed_passed": 0
+      },
+      {
+        "original_group_line": 11620,
+        "strict_modules": 4,
+        "strict_passed": 150,
+        "mixed_modules": 0,
+        "mixed_passed": 0
+      },
+      {
+        "original_group_line": 11864,
+        "strict_modules": 1,
+        "strict_passed": 26,
+        "mixed_modules": 5,
+        "mixed_passed": 751
+      }
+    ],
+    "mixed_selection_receipts": [
+      {
+        "original_log_line": 11970,
+        "suite": "tests/assistant/test_res06_renderer_identity.py",
+        "status": "PASS",
+        "network": "offline",
+        "passed": 17,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "selection": {
+          "platform": "linux",
+          "status": "PASS",
+          "collected": 17,
+          "selected": 17,
+          "deselected": [],
+          "unexpected_skips": [],
+          "source_sha256": "f4c1386ea584d7ab3a36525c795c879c22659c59d31d5112fdd1d8aa5dc907ad",
+          "policy_sha256": "d49078a093fe36bb1fa9f84a12c5e7247b3e4a8717eccf663d9cae2926f0d125",
+          "possible_platform_cases": 1
+        }
+      },
+      {
+        "original_log_line": 12064,
+        "suite": "tests/assistant/test_res06_artifact_receipts.py",
+        "status": "PASS",
+        "network": "offline",
+        "passed": 71,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "selection": {
+          "platform": "linux",
+          "status": "PASS",
+          "collected": 71,
+          "selected": 71,
+          "deselected": [],
+          "unexpected_skips": [],
+          "source_sha256": "7c94c0847a2ff1ae9721cdef2aec1b3cc115467679417137d08537d00047195e",
+          "policy_sha256": "d49078a093fe36bb1fa9f84a12c5e7247b3e4a8717eccf663d9cae2926f0d125",
+          "possible_platform_cases": 1
+        }
+      },
+      {
+        "original_log_line": 12113,
+        "suite": "tests/assistant/test_backup_receipt_open.py",
+        "status": "PASS",
+        "network": "offline",
+        "passed": 26,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "selection": {
+          "platform": "linux",
+          "status": "PASS",
+          "collected": 26,
+          "selected": 26,
+          "deselected": [],
+          "unexpected_skips": [],
+          "source_sha256": "54af9a4b3753f5e0e9abfd77e7b0e9fea85ce606a2951215787400fe1a51cb3b",
+          "policy_sha256": "d49078a093fe36bb1fa9f84a12c5e7247b3e4a8717eccf663d9cae2926f0d125",
+          "possible_platform_cases": 8
+        }
+      },
+      {
+        "original_log_line": 12305,
+        "suite": "tests/assistant/test_res09_argos_archive_evidence.py",
+        "status": "PASS",
+        "network": "offline",
+        "passed": 169,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "selection": {
+          "platform": "linux",
+          "status": "PASS",
+          "collected": 169,
+          "selected": 169,
+          "deselected": [],
+          "unexpected_skips": [],
+          "source_sha256": "2d806653ee3fd4dce21153dab71036c511de5f1426b30d6eeeb2a1a4698a6016",
+          "policy_sha256": "d49078a093fe36bb1fa9f84a12c5e7247b3e4a8717eccf663d9cae2926f0d125",
+          "possible_platform_cases": 1
+        }
+      },
+      {
+        "original_log_line": 12796,
+        "suite": "tests/assistant/test_res09_argos_installed_evidence.py",
+        "status": "PASS",
+        "network": "offline",
+        "passed": 468,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "selection": {
+          "platform": "linux",
+          "status": "PASS",
+          "collected": 468,
+          "selected": 468,
+          "deselected": [],
+          "unexpected_skips": [],
+          "source_sha256": "38cbe77946a5e1d030ca72582feb2181ba8263e3c588cebe5944ff25c0a89b62",
+          "policy_sha256": "d49078a093fe36bb1fa9f84a12c5e7247b3e4a8717eccf663d9cae2926f0d125",
+          "possible_platform_cases": 44
+        }
+      }
+    ],
+    "nested_subtest_summaries": [
+      {
+        "original_log_line": 1929,
+        "parents_passed": 11,
+        "subtests_passed": 2
+      },
+      {
+        "original_log_line": 2968,
+        "parents_passed": 26,
+        "subtests_passed": 3
+      },
+      {
+        "original_log_line": 7536,
+        "parents_passed": 38,
+        "subtests_passed": 9
+      },
+      {
+        "original_log_line": 9994,
+        "parents_passed": 18,
+        "subtests_passed": 4
+      },
+      {
+        "original_log_line": 10285,
+        "parents_passed": 6,
+        "subtests_passed": 7
+      },
+      {
+        "original_log_line": 10373,
+        "parents_passed": 59,
+        "subtests_passed": 62
+      }
+    ],
+    "original_exact_commit_lines": [
+      116,
+      144
+    ],
+    "limits": "The five mixed modules collected and selected all 751 cases on Linux. Their 55 possible Windows platform-policy entries are not actual Linux deselections. The 87 passing nested subtests are separate observations, not extra parent cases."
+  },
+  "artifact_metadata_only": [
+    {
+      "id": 15857690470,
+      "name": "carr-keyboard-a23d033720d1917d99fd27113c48e69ce02df9c2-1",
+      "size_in_bytes": 26422,
+      "digest": "sha256:c743cdb02f97f35b2c95d53859fee0e959d7b3a5396e771ac498b9623237c205",
+      "expired_at_snapshot": false,
+      "created_at": "2026-12-04T15:36:01Z",
+      "expires_at": "2026-12-11T15:36:00Z",
+      "run_id": 47365789504,
+      "head_sha": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+      "archive_bytes_downloaded_by_this_peer": false,
+      "CRC_verified_by_this_peer": false
+    },
+    {
+      "id": 15857366823,
+      "name": "portable-shared-a23d033720d1917d99fd27113c48e69ce02df9c2",
+      "size_in_bytes": 165608,
+      "digest": "sha256:be208ff928fa96f644d1e816eaa0207c24bebabbdff17e1727b91d103298a1bf",
+      "expired_at_snapshot": false,
+      "created_at": "2026-12-04T15:41:26Z",
+      "expires_at": "2026-12-11T15:41:24Z",
+      "run_id": 47365789504,
+      "head_sha": "a23d033720d1917d99fd27113c48e69ce02df9c2",
+      "archive_bytes_downloaded_by_this_peer": false,
+      "CRC_verified_by_this_peer": false
+    }
+  ],
+  "acceptance_boundary": [
+    "Both reviewed sibling jobs are actual SUCCESS on exact source T, independently supported by their original logs and job metadata.",
+    "Their test counts describe executions within each job; no claim of unique tests across jobs is made.",
+    "Integrated Windows job, installed bulk 6610 cases, overall full T, publisher preflight, release creation, private MAIN and final recipient are outside this sibling acceptance.",
+    "The retained integrated snapshot is in_progress with a null conclusion. No overall full SUCCESS is inferred.",
+    "Previous M and N failures remain original failures; completed sibling evidence does not relabel them.",
+    "Artifact IDs, byte lengths and digests above are API metadata only. This peer does not claim downloaded ZIP bytes, member counts, CRC validation or artifact extraction."
+  ],
+  "mutations": {
+    "code": false,
+    "tests": false,
+    "refs": false,
+    "issues": false,
+    "workflows": false,
+    "release": false,
+    "runs": false
+  }
+}

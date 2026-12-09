@@ -1,0 +1,202 @@
+{
+  "schema": 1,
+  "observed_at_utc": "2026-12-04T22:23:55Z",
+  "observed_at_europe_budapest": "2026-12-04T23:23:55+01:00",
+  "native_run": {
+    "id": 47398598016,
+    "attempt": 1,
+    "job_id": 145270624832,
+    "source": "3e913adba6961b8860c74a884c20c37602dd2cda",
+    "tree": "91a2db2547a0aa37d8eb0437172e6ada9a10384f",
+    "status": "completed",
+    "conclusion": "success",
+    "steps": 10,
+    "all_steps_success": true,
+    "test_passed": 4,
+    "test_failed": 0,
+    "test_skipped": 0,
+    "pytest_exit": 0,
+    "case_ids": [
+      "test_actual_32bit_worker_layout_and_unicode_message_pump",
+      "test_actual_x86_com_vtables_unicode_and_guid_by_value",
+      "test_actual_x86_factory_never_activates_localserver32",
+      "test_clean_windows_runner_reports_missing_sapi4_without_substitution"
+    ],
+    "artifacts": 0,
+    "environment": "Windows Server 2022 / windows-2022 image 20261129.381.1; CPython 3.11.9 x64 controller; actual x86 PowerShell/.NET worker"
+  },
+  "current_owner": {
+    "source": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+    "tree": "2012a64eeaafffbed0d97313a1e314883dce2dec",
+    "run": 47436660251,
+    "status": "queued",
+    "conclusion": null,
+    "acceptance": "PENDING"
+  },
+  "exact_file_matrix": [
+    {
+      "path": "carr-library/src/carr_library/audio/sapi4_worker.py",
+      "all_exact_bytes_equal": true,
+      "revisions": [
+        {
+          "scope": "native ABI source",
+          "commit": "3e913adba6961b8860c74a884c20c37602dd2cda",
+          "git_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+          "bytes": 33902,
+          "sha256": "ad285ff682fe1d33e929342997dde1571c0bccaa120cf5f1372b9adae80d2889"
+        },
+        {
+          "scope": "accepted #2095 head",
+          "commit": "243f89b47e74cd640475ce43ae6f563d02d14123",
+          "git_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+          "bytes": 33902,
+          "sha256": "ad285ff682fe1d33e929342997dde1571c0bccaa120cf5f1372b9adae80d2889"
+        },
+        {
+          "scope": "accepted #2113 merge",
+          "commit": "b3e193f8b02ed7df7d2abfc680af7e7d7279a198",
+          "git_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+          "bytes": 33902,
+          "sha256": "ad285ff682fe1d33e929342997dde1571c0bccaa120cf5f1372b9adae80d2889"
+        },
+        {
+          "scope": "accepted #2119 head",
+          "commit": "53e03ac6d82dc4c8fcc4aaf14dff545b8c382bbe",
+          "git_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+          "bytes": 33902,
+          "sha256": "ad285ff682fe1d33e929342997dde1571c0bccaa120cf5f1372b9adae80d2889"
+        },
+        {
+          "scope": "current receiver",
+          "commit": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+          "git_blob": "008c081fb26b1dc5f04bbfca1c720a47f2def54f",
+          "bytes": 33902,
+          "sha256": "ad285ff682fe1d33e929342997dde1571c0bccaa120cf5f1372b9adae80d2889"
+        }
+      ]
+    },
+    {
+      "path": "carr-library/tests/packaging/test_sapi4_native_abi.py",
+      "all_exact_bytes_equal": true,
+      "revisions": [
+        {
+          "scope": "native ABI source",
+          "commit": "3e913adba6961b8860c74a884c20c37602dd2cda",
+          "git_blob": "f3255cecace78867b757a6ae3ad47dc79e5dac1f",
+          "bytes": 15499,
+          "sha256": "49116b42cc0790abed8914f56b195cbb8275e953e91ceed00620dd59dad59e45"
+        },
+        {
+          "scope": "accepted #2095 head",
+          "commit": "243f89b47e74cd640475ce43ae6f563d02d14123",
+          "git_blob": "f3255cecace78867b757a6ae3ad47dc79e5dac1f",
+          "bytes": 15499,
+          "sha256": "49116b42cc0790abed8914f56b195cbb8275e953e91ceed00620dd59dad59e45"
+        },
+        {
+          "scope": "accepted #2113 merge",
+          "commit": "b3e193f8b02ed7df7d2abfc680af7e7d7279a198",
+          "git_blob": "f3255cecace78867b757a6ae3ad47dc79e5dac1f",
+          "bytes": 15499,
+          "sha256": "49116b42cc0790abed8914f56b195cbb8275e953e91ceed00620dd59dad59e45"
+        },
+        {
+          "scope": "accepted #2119 head",
+          "commit": "53e03ac6d82dc4c8fcc4aaf14dff545b8c382bbe",
+          "git_blob": "f3255cecace78867b757a6ae3ad47dc79e5dac1f",
+          "bytes": 15499,
+          "sha256": "49116b42cc0790abed8914f56b195cbb8275e953e91ceed00620dd59dad59e45"
+        },
+        {
+          "scope": "current receiver",
+          "commit": "b6dd110468706c96c3d5087a5c21640161f59ca8",
+          "git_blob": "f3255cecace78867b757a6ae3ad47dc79e5dac1f",
+          "bytes": 15499,
+          "sha256": "49116b42cc0790abed8914f56b195cbb8275e953e91ceed00620dd59dad59e45"
+        }
+      ]
+    }
+  ],
+  "native_to_accepted_2095_delta": [
+    "A\t.github/workflows/res02-sapi4-selective.yml"
+  ],
+  "accepted_followups": [
+    {
+      "pr": 2113,
+      "merge": "b3e193f8b02ed7df7d2abfc680af7e7d7279a198",
+      "scope": "Unavailable status regression plus source workflow selectors; worker and native ABI module unchanged."
+    },
+    {
+      "pr": 2119,
+      "head": "53e03ac6d82dc4c8fcc4aaf14dff545b8c382bbe",
+      "merge": "6eb7827eb25f66b93f63815653ae31d732e538b2",
+      "scope": "Explicit bilingual SAPI 4 setup names and tests; worker and native ABI module unchanged."
+    }
+  ],
+  "shared_context_comparison": [
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "native_donor_blob": "4b98da80eb43d703bd3babc38ff8fe3aea28ccd9",
+      "receiver_blob": "4b05d70cece9cfb34e40173f693dcf6dc47d6332",
+      "whole_module_exact": false,
+      "checked_definitions": [
+        {
+          "definition": "EngineUnavailable",
+          "ast_identical": true
+        },
+        {
+          "definition": "_run",
+          "ast_identical": true
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "native_donor_blob": "3bb27b87a471e2d107dfbf29e48b0ce372929c3c",
+      "receiver_blob": "d542630569f30541e30fa628e3f3435fb19f746f",
+      "whole_module_exact": false,
+      "checked_definitions": [
+        {
+          "definition": "verified_reader",
+          "ast_identical": true
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "native_donor_blob": "10d28f37b043b046c941ad1c9f0abb625010856a",
+      "receiver_blob": "10d28f37b043b046c941ad1c9f0abb625010856a",
+      "whole_module_exact": true,
+      "checked_definitions": [
+        {
+          "definition": "offline_environment",
+          "ast_identical": true
+        }
+      ]
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "native_donor_blob": "f55ee680c0d1e0924f030c60e1532dcd14670da6",
+      "receiver_blob": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "whole_module_exact": false,
+      "checked_definitions": [
+        {
+          "definition": "start_owned_process",
+          "ast_identical": true
+        },
+        {
+          "definition": "stop_owned_process",
+          "ast_identical": true
+        }
+      ]
+    },
+    {
+      "path": "carr-library/scripts/ci_check.py",
+      "native_donor_blob": "ab2903749c2d669a324213fa2fcf72b37486cc2a",
+      "receiver_blob": "edbfc9f09d45ad5ba93bd3cd4f4b741e8df41bb5",
+      "whole_module_exact": false,
+      "checked_definitions": []
+    }
+  ],
+  "qualification_boundary": "Historical native ABI evidence for exact worker/test bytes. Shared runtime context and harness differ; no current composed Windows execution, installed archive, real licensed voice PCM, native user keyboard/NVDA or physical listening acceptance is inherited."
+}

@@ -1,0 +1,14 @@
+........................................................................ [ 63%]
+...............................F..........                               [100%]
+=================================== FAILURES ===================================
+_ test_installed_voice_review_uses_composed_registry_base_and_explicit_language_check _
+tests/ui/test_managed_voice_profiles.py:150: in test_installed_voice_review_uses_composed_registry_base_and_explicit_language_check
+    assert store._bindings() == {} and 'each selected output language' in view.status.value
+E   AssertionError: assert ({} == {}
+E     
+E     Use -v to get more diff and 'each selected output language' in 'Installed voices loaded. Review the selected voice in each output language before binding.')
+E    +  where 'Installed voices loaded. Review the selected voice in each output language before binding.' = <tests.ui.test_transcription_dialog.Control object at 0x7fd0246db4d0>.value
+E    +    where <tests.ui.test_transcription_dialog.Control object at 0x7fd0246db4d0> = <carr_library.ui.voice_profiles.VoiceProfilesDialog object at 0x7fd0247b66f0>.status
+=========================== short test summary info ============================
+FAILED tests/ui/test_managed_voice_profiles.py::test_installed_voice_review_uses_composed_registry_base_and_explicit_language_check
+1 failed, 113 passed in 2.25s

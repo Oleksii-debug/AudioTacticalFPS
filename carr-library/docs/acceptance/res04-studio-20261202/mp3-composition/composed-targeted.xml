@@ -1,0 +1,525 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="30" time="1.382" timestamp="2026-12-02T00:08:10.873575+00:00" hostname="24e0d42214c4"><testcase classname="" name="test_composed_dsp_mp3_reexport_retains_verified_pcm_and_chapters" time="0.004"><failure message="ValueError: Script line 5: attack_ms must be a finite number between 0.1 and 80.">script = '[output format=mp3 sample_rate=16000 stems=false]\n[role A voice=local:fixture]\n[role B voice=local:fixture]\n[effec....5]\n[master-effect denoise reduction_db=.01 floor_db=-80]\n# Короткий розділ\nA: Short.\n# Second chapter\nB: Longer.'
+
+    def parse_script(script, *, title='Audio project', voice='sapi5:default', language='en', _ranges=None,
+                     _line_sources=None, _role_sources=None):
+        """Parse explicit, bounded instructions; preserve the original script verbatim."""
+        text(script, 'Script', 16 * 1024 * 1024)
+        roles = {'Narrator': Role('Narrator', voice=voice, language=language)}
+        scenes, events, scene_title, music = [], [], title, None
+        clips, minimum_duration, scene_start, version = [], 0.0, 0, 1
+        serial = 0
+        settings = {}
+        used_roles = set()
+        master_effects, master_configured = [], False
+        markers = []
+        selected_take = take_line = delivery = delivery_line = None
+        line_language = language_line = None
+    
+        def event_id():
+            nonlocal serial
+            serial += 1
+            return f'event-{serial:08d}'
+    
+        def finish(end):
+            nonlocal events, clips, minimum_duration
+            if events or clips or minimum_duration:
+                scenes.append(Scene(f'scene-{len(scenes)+1:06d}', scene_title, tuple(events), music,
+                                    tuple(clips), minimum_duration))
+                if _ranges is not None:
+                    _ranges.append((scene_start, end))
+                events, clips, minimum_duration = [], [], 0.0
+    
+        script_lines = script.splitlines()
+        for lineno, original in enumerate(script_lines, 1):
+            line = original.strip()
+            if not line:
+                continue
+            try:
+                pending = take_line or delivery_line or language_line
+                if line.startswith('# '):
+                    if pending is not None:
+                        raise ValueError(f'The directive on line {pending} must precede a spoken line.')
+                    finish(lineno - 1)
+                    scene_start = lineno
+                    scene_title, music = line[2:].strip(), None
+                    text(scene_title, 'Chapter title', 500)
+                    continue
+                if line.startswith('['):
+                    if not line.endswith(']'):
+                        raise ValueError('Close the production directive with ].')
+                    parts = shlex.split(line[1:-1], posix=True)
+                    if not parts:
+                        raise ValueError('Empty production directive.')
+                    kind = parts[0]
+                    if pending is not None and kind not in ('take', 'delivery', 'language'):
+                        raise ValueError(f'The directive on line {pending} must precede a spoken line.')
+                    if kind == 'pause' and len(parts) == 2:
+                        events.append(Pause(event_id(), float(parts[1])))
+                    elif kind == 'take' and len(parts) == 2:
+                        if take_line is not None:
+                            raise ValueError('Set one selected take per line.')
+                        selected_take, take_line = parts[1], lineno
+                        version = 3
+                    elif kind == 'delivery':
+                        if delivery_line is not None:
+                            raise ValueError('Set one delivery per spoken line.')
+                        options = _options(parts[1:], ('profile', *DELIVERY_BOUNDS))
+                        for name in DELIVERY_BOUNDS.keys() &amp; options.keys():
+                            options[name] = float(options[name])
+                        delivery, delivery_line = Delivery(**options), lineno
+                        version = 3
+                    elif kind == 'language' and len(parts) == 2:
+                        if language_line is not None:
+                            raise ValueError('Set one synthesis language per spoken line.')
+                        line_language, language_line = parts[1], lineno
+                        version = 3
+                    elif kind == 'role' and len(parts) &gt;= 2:
+                        name = parts[1]
+                        if name in used_roles:
+                            raise ValueError('Define role settings before that role speaks. Use a different role name for a later voice change.')
+                        p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume'))
+                        for key in ('rate', 'pitch'):
+                            if key in p:
+                                p[key] = int(p[key])
+                        for key in ('volume',):
+                            if key in p:
+                                p[key] = float(p[key])
+                        if 'pan' in p:
+                            p['pan'] = _pan(p['pan'])
+                        roles[name] = replace(roles.get(name, Role(name, voice=voice, language=language)), **p)
+                        if _role_sources is not None:
+                            _role_sources[name] = (lineno, parts)
+                    elif kind == 'music':
+                        if events:
+                            raise ValueError('Set scene music before its first event. Start a new chapter to change the music later.')
+                        if parts[1:] == ['off']:
+                            music = None
+                        else:
+                            fields = ('genre', 'instrumentation', 'key', 'mode', 'meter',
+                                      'intensity', 'fade_in', 'fade_out')
+                            p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine',
+                                                     'model_manifest', *fields))
+                            direction = {key: p.pop(key) for key in fields if key in p}
+                            if direction:
+                                for key in ('intensity', 'fade_in', 'fade_out'):
+                                    if key in direction:
+                                        direction[key] = float(direction[key])
+                                p['direction'] = MusicDirection(**direction)
+                            for key in ('tempo', 'seed'):
+                                if key in p:
+                                    p[key] = int(p[key])
+                            if 'gain' in p:
+                                p['gain'] = float(p['gain'])
+                            music = MusicCue(**p)
+                    elif kind == 'sound' and len(parts) &gt;= 2:
+                        p = _options(parts[2:], ('gain', 'pan'))
+                        if 'gain' in p:
+                            p['gain'] = float(p['gain'])
+                        if 'pan' in p:
+                            p['pan'] = _pan(p['pan'])
+                        events.append(Sound(event_id(), parts[1], **p))
+                    elif kind == 'marker':
+                        if len(markers) &gt;= MAX_MARKERS:
+                            raise ValueError('Choose at most 1024 scene markers.')
+                        options = _options(parts[1:], ('id', 'scene', 'position', 'label'))
+                        if len(options) != 4:
+                            raise ValueError('A marker requires id, scene, position and label.')
+                        markers.append(Marker(options['id'], options['scene'],
+                                              float(options['position']), options['label']))
+                    elif kind == 'clip' and len(parts) &gt;= 2:
+                        p = _options(parts[2:], ('id', 'start', 'gain_db', 'pan', 'track', 'trim_start',
+                                                'duration', 'fade_in', 'fade_out', 'title'))
+                        for key in ('start', 'gain_db', 'trim_start', 'duration', 'fade_in', 'fade_out'):
+                            if key in p:
+                                p[key] = float(p[key])
+                        if 'pan' in p:
+                            p['pan'] = _pan(p['pan'])
+                        clip_id = p.pop('id', None) or ('clip-' + event_id())
+                        clips.append(Clip(clip_id, parts[1], **p))
+                        version = max(version, 2)
+                    elif kind == 'duration' and len(parts) == 2:
+                        if minimum_duration:
+                            raise ValueError('Set the chapter minimum duration once.')
+                        minimum_duration = float(parts[1])
+                        from .models import number, MAX_CLIP_SECONDS
+                        number(minimum_duration, 0.000001, MAX_CLIP_SECONDS, 'Chapter minimum duration')
+                        version = max(version, 2)
+                    elif kind in ('master', 'master-effect'):
+                        if scenes or events or clips or minimum_duration:
+                            raise ValueError('Define master processing before the first timeline event.')
+                        if kind == 'master':
+                            if master_configured:
+                                raise ValueError('Set master dry/wet mix once.')
+                            parameters = _options(parts[1:], ('mix',))
+                            settings['master_mix'] = float(parameters.get('mix', 1))
+                            master_configured = True
+                        elif len(parts) &gt;= 2:
+                            from .models import master_chain
+                            candidate = _effect_options(parts[1], parts[2:])
+                            master_chain((*master_effects, candidate))
+                            master_effects.append(candidate)
+                        else:
+                            raise ValueError('Choose a master effect.')
+                        version = 3
+                    elif kind == 'effect' and len(parts) &gt;= 3:
+                        from .models import EFFECT_PARAMETERS
+                        role_name, effect_name = parts[1:3]
+                        if role_name in used_roles:
+                            raise ValueError('Define a role effect before that role speaks.')
+                        if role_name not in roles or effect_name not in EFFECT_PARAMETERS:
+                            raise ValueError('Declare the role and choose a supported effect first.')
+&gt;                       effect = _effect_options(effect_name, parts[3:])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/carr_library/audio/production.py:289: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/production.py:117: in _effect_options
+    return Effect(kind, tuple((key, float(value)) for key, value in parameters.items()),
+src/carr_library/audio/models.py:133: in __post_init__
+    number(value, *allowed[name], name)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+value = 0.01, low = 0.1, high = 80, name = 'attack_ms'
+
+    def number(value, low, high, name):
+        if type(value) not in (int, float) or not low &lt;= value &lt;= high or not math.isfinite(value):
+&gt;           raise ValueError(f'{name} must be a finite number between {low} and {high}.')
+E           ValueError: attack_ms must be a finite number between 0.1 and 80.
+
+src/carr_library/audio/models.py:21: ValueError
+
+The above exception was the direct cause of the following exception:
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-279/test_composed_dsp_mp3_reexport0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7fbb641d67b0&gt;
+
+    def test_composed_dsp_mp3_reexport_retains_verified_pcm_and_chapters(tmp_path, monkeypatch):
+        binary = Path(os.environ['CARR_FFMPEG']).resolve(strict=True)
+        calls = {'speech': [], 'voice': 0, 'master': 0, 'encode': 0}
+    
+        class Speech:
+            def cache_identity(self, voice):
+                return {'fixture': 'studio-mp3-composition-v1', 'voice': voice}
+    
+            def synthesize(self, text, output, **kwargs):
+                calls['speech'].append(text)
+                frames = 17 if text == 'Short.' else 1600
+                data = array('h', (3000 if i % 8 &lt; 4 else -3000 for i in range(frames)))
+                if sys.byteorder != 'little':
+                    data.byteswap()
+                with wave.open(str(output), 'wb') as stream:
+                    stream.setparams((1, 2, 8000, frames, 'NONE', 'PCM'))
+                    stream.writeframes(data.tobytes())
+                return output
+    
+        for module, name, counter in ((audio, 'process_voice', 'voice'),
+                                      (mastering, 'process_master', 'master'),
+                                      (audio, 'transcode', 'encode')):
+            actual = getattr(module, name)
+    
+            def observed(*args, _actual=actual, _counter=counter, **kwargs):
+                calls[_counter] += 1
+                return _actual(*args, **kwargs)
+    
+            monkeypatch.setattr(module, name, observed)
+    
+&gt;       plan = production.parse_script(
+            '[output format=mp3 sample_rate=16000 stems=false]\n'
+            '[role A voice=local:fixture]\n[role B voice=local:fixture]\n'
+            '[effect A denoise reduction_db=.01 floor_db=-80]\n'
+            '[effect B limiter attack_ms=.01 ceiling_db=-3]\n'
+            '[master mix=.5]\n[master-effect denoise reduction_db=.01 floor_db=-80]\n'
+            '# Короткий розділ\nA: Short.\n# Second chapter\nB: Longer.')
+
+../../composition-evidence/test_studio_mp3_composition.py:49: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+script = '[output format=mp3 sample_rate=16000 stems=false]\n[role A voice=local:fixture]\n[role B voice=local:fixture]\n[effec....5]\n[master-effect denoise reduction_db=.01 floor_db=-80]\n# Короткий розділ\nA: Short.\n# Second chapter\nB: Longer.'
+
+    def parse_script(script, *, title='Audio project', voice='sapi5:default', language='en', _ranges=None,
+                     _line_sources=None, _role_sources=None):
+        """Parse explicit, bounded instructions; preserve the original script verbatim."""
+        text(script, 'Script', 16 * 1024 * 1024)
+        roles = {'Narrator': Role('Narrator', voice=voice, language=language)}
+        scenes, events, scene_title, music = [], [], title, None
+        clips, minimum_duration, scene_start, version = [], 0.0, 0, 1
+        serial = 0
+        settings = {}
+        used_roles = set()
+        master_effects, master_configured = [], False
+        markers = []
+        selected_take = take_line = delivery = delivery_line = None
+        line_language = language_line = None
+    
+        def event_id():
+            nonlocal serial
+            serial += 1
+            return f'event-{serial:08d}'
+    
+        def finish(end):
+            nonlocal events, clips, minimum_duration
+            if events or clips or minimum_duration:
+                scenes.append(Scene(f'scene-{len(scenes)+1:06d}', scene_title, tuple(events), music,
+                                    tuple(clips), minimum_duration))
+                if _ranges is not None:
+                    _ranges.append((scene_start, end))
+                events, clips, minimum_duration = [], [], 0.0
+    
+        script_lines = script.splitlines()
+        for lineno, original in enumerate(script_lines, 1):
+            line = original.strip()
+            if not line:
+                continue
+            try:
+                pending = take_line or delivery_line or language_line
+                if line.startswith('# '):
+                    if pending is not None:
+                        raise ValueError(f'The directive on line {pending} must precede a spoken line.')
+                    finish(lineno - 1)
+                    scene_start = lineno
+                    scene_title, music = line[2:].strip(), None
+                    text(scene_title, 'Chapter title', 500)
+                    continue
+                if line.startswith('['):
+                    if not line.endswith(']'):
+                        raise ValueError('Close the production directive with ].')
+                    parts = shlex.split(line[1:-1], posix=True)
+                    if not parts:
+                        raise ValueError('Empty production directive.')
+                    kind = parts[0]
+                    if pending is not None and kind not in ('take', 'delivery', 'language'):
+                        raise ValueError(f'The directive on line {pending} must precede a spoken line.')
+                    if kind == 'pause' and len(parts) == 2:
+                        events.append(Pause(event_id(), float(parts[1])))
+                    elif kind == 'take' and len(parts) == 2:
+                        if take_line is not None:
+                            raise ValueError('Set one selected take per line.')
+                        selected_take, take_line = parts[1], lineno
+                        version = 3
+                    elif kind == 'delivery':
+                        if delivery_line is not None:
+                            raise ValueError('Set one delivery per spoken line.')
+                        options = _options(parts[1:], ('profile', *DELIVERY_BOUNDS))
+                        for name in DELIVERY_BOUNDS.keys() &amp; options.keys():
+                            options[name] = float(options[name])
+                        delivery, delivery_line = Delivery(**options), lineno
+                        version = 3
+                    elif kind == 'language' and len(parts) == 2:
+                        if language_line is not None:
+                            raise ValueError('Set one synthesis language per spoken line.')
+                        line_language, language_line = parts[1], lineno
+                        version = 3
+                    elif kind == 'role' and len(parts) &gt;= 2:
+                        name = parts[1]
+                        if name in used_roles:
+                            raise ValueError('Define role settings before that role speaks. Use a different role name for a later voice change.')
+                        p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume'))
+                        for key in ('rate', 'pitch'):
+                            if key in p:
+                                p[key] = int(p[key])
+                        for key in ('volume',):
+                            if key in p:
+                                p[key] = float(p[key])
+                        if 'pan' in p:
+                            p['pan'] = _pan(p['pan'])
+                        roles[name] = replace(roles.get(name, Role(name, voice=voice, language=language)), **p)
+                        if _role_sources is not None:
+                            _role_sources[name] = (lineno, parts)
+                    elif kind == 'music':
+                        if events:
+                            raise ValueError('Set scene music before its first event. Start a new chapter to change the music later.')
+                        if parts[1:] == ['off']:
+                            music = None
+                        else:
+                            fields = ('genre', 'instrumentation', 'key', 'mode', 'meter',
+                                      'intensity', 'fade_in', 'fade_out')
+                            p = _options(parts[1:], ('mood', 'tempo', 'gain', 'seed', 'engine',
+                                                     'model_manifest', *fields))
+                            direction = {key: p.pop(key) for key in fields if key in p}
+                            if direction:
+                                for key in ('intensity', 'fade_in', 'fade_out'):
+                                    if key in direction:
+                                        direction[key] = float(direction[key])
+                                p['direction'] = MusicDirection(**direction)
+                            for key in ('tempo', 'seed'):
+                                if key in p:
+                                    p[key] = int(p[key])
+                            if 'gain' in p:
+                                p['gain'] = float(p['gain'])
+                            music = MusicCue(**p)
+                    elif kind == 'sound' and len(parts) &gt;= 2:
+                        p = _options(parts[2:], ('gain', 'pan'))
+                        if 'gain' in p:
+                            p['gain'] = float(p['gain'])
+                        if 'pan' in p:
+                            p['pan'] = _pan(p['pan'])
+                        events.append(Sound(event_id(), parts[1], **p))
+                    elif kind == 'marker':
+                        if len(markers) &gt;= MAX_MARKERS:
+                            raise ValueError('Choose at most 1024 scene markers.')
+                        options = _options(parts[1:], ('id', 'scene', 'position', 'label'))
+                        if len(options) != 4:
+                            raise ValueError('A marker requires id, scene, position and label.')
+                        markers.append(Marker(options['id'], options['scene'],
+                                              float(options['position']), options['label']))
+                    elif kind == 'clip' and len(parts) &gt;= 2:
+                        p = _options(parts[2:], ('id', 'start', 'gain_db', 'pan', 'track', 'trim_start',
+                                                'duration', 'fade_in', 'fade_out', 'title'))
+                        for key in ('start', 'gain_db', 'trim_start', 'duration', 'fade_in', 'fade_out'):
+                            if key in p:
+                                p[key] = float(p[key])
+                        if 'pan' in p:
+                            p['pan'] = _pan(p['pan'])
+                        clip_id = p.pop('id', None) or ('clip-' + event_id())
+                        clips.append(Clip(clip_id, parts[1], **p))
+                        version = max(version, 2)
+                    elif kind == 'duration' and len(parts) == 2:
+                        if minimum_duration:
+                            raise ValueError('Set the chapter minimum duration once.')
+                        minimum_duration = float(parts[1])
+                        from .models import number, MAX_CLIP_SECONDS
+                        number(minimum_duration, 0.000001, MAX_CLIP_SECONDS, 'Chapter minimum duration')
+                        version = max(version, 2)
+                    elif kind in ('master', 'master-effect'):
+                        if scenes or events or clips or minimum_duration:
+                            raise ValueError('Define master processing before the first timeline event.')
+                        if kind == 'master':
+                            if master_configured:
+                                raise ValueError('Set master dry/wet mix once.')
+                            parameters = _options(parts[1:], ('mix',))
+                            settings['master_mix'] = float(parameters.get('mix', 1))
+                            master_configured = True
+                        elif len(parts) &gt;= 2:
+                            from .models import master_chain
+                            candidate = _effect_options(parts[1], parts[2:])
+                            master_chain((*master_effects, candidate))
+                            master_effects.append(candidate)
+                        else:
+                            raise ValueError('Choose a master effect.')
+                        version = 3
+                    elif kind == 'effect' and len(parts) &gt;= 3:
+                        from .models import EFFECT_PARAMETERS
+                        role_name, effect_name = parts[1:3]
+                        if role_name in used_roles:
+                            raise ValueError('Define a role effect before that role speaks.')
+                        if role_name not in roles or effect_name not in EFFECT_PARAMETERS:
+                            raise ValueError('Declare the role and choose a supported effect first.')
+                        effect = _effect_options(effect_name, parts[3:])
+                        roles[role_name] = replace(roles[role_name], effects=(*roles[role_name].effects, effect))
+                    elif kind == 'output':
+                        p = _options(parts[1:], ('format', 'sample_rate', 'stems', 'disk_budget_mb'))
+                        if 'format' in p:
+                            settings['output_format'] = p['format']
+                        if 'sample_rate' in p:
+                            settings['sample_rate'] = int(p['sample_rate'])
+                        if 'stems' in p:
+                            if p['stems'] not in ('true', 'false'):
+                                raise ValueError('Stems must be true or false.')
+                            settings['export_stems'] = p['stems'] == 'true'
+                        if 'disk_budget_mb' in p:
+                            settings['disk_budget_bytes'] = int(p['disk_budget_mb']) * 1024 ** 2
+                    else:
+                        raise ValueError(f'Unsupported production directive: {kind}')
+                    continue
+                name, content = 'Narrator', original
+                if ':' in line:
+                    prefix, spoken = line.split(':', 1)
+                    if prefix in roles or (len(prefix) &lt;= 80 and not any(c in prefix for c in '/\\[]')):
+                        name, content = prefix, spoken.removeprefix(' ')
+                roles.setdefault(name, Role(name, voice=voice, language=language))
+                event = Line(event_id(), name, content, selected_take=selected_take, delivery=delivery,
+                             language=line_language)
+                events.append(event)
+                if _line_sources is not None:
+                    _line_sources[lineno] = (event, take_line, delivery_line, language_line)
+                used_roles.add(name)
+                selected_take = take_line = delivery = delivery_line = None
+                line_language = language_line = None
+            except (ValueError, TypeError, KeyError) as exc:
+&gt;               raise ValueError(f'Script line {lineno}: {exc}') from exc
+E               ValueError: Script line 5: attack_ms must be a finite number between 0.1 and 80.
+
+src/carr_library/audio/production.py:321: ValueError</failure></testcase><testcase classname="tests.audio.test_studio_clip_output_settings" name="test_output_setting_change_invalidates_pending_clip_edit[before_prepare-sample_rate-96000]" time="0.005" /><testcase classname="tests.audio.test_studio_clip_output_settings" name="test_output_setting_change_invalidates_pending_clip_edit[before_prepare-disk_budget_bytes-1048576]" time="0.010" /><testcase classname="tests.audio.test_studio_clip_output_settings" name="test_output_setting_change_invalidates_pending_clip_edit[before_prepare-output_format-flac]" time="0.005" /><testcase classname="tests.audio.test_studio_clip_output_settings" name="test_output_setting_change_invalidates_pending_clip_edit[before_prepare-export_stems-True]" time="0.005" /><testcase classname="tests.audio.test_studio_clip_output_settings" name="test_output_setting_change_invalidates_pending_clip_edit[before_accept-sample_rate-96000]" time="0.006" /><testcase classname="tests.audio.test_studio_clip_output_settings" name="test_output_setting_change_invalidates_pending_clip_edit[before_accept-disk_budget_bytes-1048576]" time="0.006" /><testcase classname="tests.audio.test_studio_clip_output_settings" name="test_output_setting_change_invalidates_pending_clip_edit[before_accept-output_format-flac]" time="0.006" /><testcase classname="tests.audio.test_studio_clip_output_settings" name="test_output_setting_change_invalidates_pending_clip_edit[before_accept-export_stems-True]" time="0.006" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-title-\u041d\u043e\u0432\u0430 \u043d\u0430\u0437\u0432\u0430]" time="0.002" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-voice-test:two]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-language-en]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-input_kind-narration]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-output_options-value4]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-output_options-value5]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-output_options-value6]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-output_options-value7]" time="0.002" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-output_dir-directory]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[True-ffmpeg-executable]" time="0.002" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-title-\u041d\u043e\u0432\u0430 \u043d\u0430\u0437\u0432\u0430]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-voice-test:two]" time="0.002" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-language-en]" time="0.002" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-input_kind-narration]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-output_options-value4]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-output_options-value5]" time="0.002" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-output_options-value6]" time="0.001" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-output_options-value7]" time="0.002" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-output_dir-directory]" time="0.002" /><testcase classname="tests.ui.test_res03_studio_result_binding" name="test_changed_config_invalidates_only_current_receipt[False-ffmpeg-executable]" time="0.002" /><testcase classname="tests.packaging.test_native_effects_probe_origin" name="test_source_mode_accepts_actual_imports_and_default_rejects_checkout" time="0.049"><failure message="AssertionError: carr_library.reader has no verifiable implementation file.">def verify_implementation_origin(*, source=False):
+        """Reject mixed or unexpected application imports without changing sys.path."""
+        if source:
+            roots = (Path(__file__).resolve().parents[1] / 'src' / 'carr_library',)
+        else:
+            roots = tuple(Path(sysconfig.get_path(kind)).resolve() / 'carr_library'
+                          for kind in ('purelib', 'platlib'))
+        modules = [(name, module) for name, module in tuple(sys.modules.items())
+                   if (name == 'carr_library' or name.startswith('carr_library.'))
+                   and module is not None]
+        if not modules:
+            raise AssertionError('No application modules were imported for the native effects probe.')
+        for name, module in modules:
+            try:
+&gt;               origin = Path(module.__file__).resolve(strict=True)
+                         ^^^^^^^^^^^^^^^^^^^^^
+
+scripts/windows_audio_effects_smoke.py:34: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1162: in __init__
+    super().__init__(*args)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;[AttributeError("'PosixPath' object has no attribute '_raw_paths'") raised in repr()] PosixPath object at 0x7fbb63c406d0&gt;
+args = (None,), paths = [], arg = None, path = None
+
+    def __init__(self, *args):
+        paths = []
+        for arg in args:
+            if isinstance(arg, PurePath):
+                if arg._flavour is not self._flavour:
+                    # GH-103631: Convert separators for backwards compatibility.
+                    paths.append(arg.as_posix())
+                else:
+                    paths.extend(arg._raw_paths)
+            else:
+                try:
+                    path = os.fspath(arg)
+                except TypeError:
+                    path = arg
+                if not isinstance(path, str):
+&gt;                   raise TypeError(
+                        "argument should be a str or an os.PathLike "
+                        "object where __fspath__ returns a str, "
+                        f"not {type(path).__name__!r}")
+E                   TypeError: argument should be a str or an os.PathLike object where __fspath__ returns a str, not 'NoneType'
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:373: TypeError
+
+The above exception was the direct cause of the following exception:
+
+probe = &lt;module 'native_effects_probe' from '/workspace/scratch/e28fef40c29c/studio-mp3-rehearsal/carr-library/scripts/windows_audio_effects_smoke.py'&gt;
+
+    def test_source_mode_accepts_actual_imports_and_default_rejects_checkout(probe):
+        from carr_library.audio import models
+        from carr_library.ui import audio_effects
+    
+        assert models and audio_effects
+&gt;       assert probe.verify_implementation_origin(source=True)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/packaging/test_native_effects_probe_origin.py:32: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def verify_implementation_origin(*, source=False):
+        """Reject mixed or unexpected application imports without changing sys.path."""
+        if source:
+            roots = (Path(__file__).resolve().parents[1] / 'src' / 'carr_library',)
+        else:
+            roots = tuple(Path(sysconfig.get_path(kind)).resolve() / 'carr_library'
+                          for kind in ('purelib', 'platlib'))
+        modules = [(name, module) for name, module in tuple(sys.modules.items())
+                   if (name == 'carr_library' or name.startswith('carr_library.'))
+                   and module is not None]
+        if not modules:
+            raise AssertionError('No application modules were imported for the native effects probe.')
+        for name, module in modules:
+            try:
+                origin = Path(module.__file__).resolve(strict=True)
+            except (AttributeError, TypeError, OSError, RuntimeError, ValueError) as error:
+&gt;               raise AssertionError(f'{name} has no verifiable implementation file.') from error
+E               AssertionError: carr_library.reader has no verifiable implementation file.
+
+scripts/windows_audio_effects_smoke.py:36: AssertionError</failure></testcase></testsuite></testsuites>

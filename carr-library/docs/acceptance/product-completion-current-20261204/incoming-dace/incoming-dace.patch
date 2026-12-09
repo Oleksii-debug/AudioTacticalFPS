@@ -1,0 +1,1438 @@
+diff --git a/.github/workflows/carr-audio.yml b/.github/workflows/carr-audio.yml
+index e7522a2964bb048bdc0f1b2d12b1cd113956281a..90ecbc98dd1771f2734375fc7bf7b7c3b032b0b3 100644
+--- a/.github/workflows/carr-audio.yml
++++ b/.github/workflows/carr-audio.yml
+@@ -16,11 +16,11 @@ on:
+ permissions:
+   contents: read
+ 
+-# Keep distinct source acceptance runs alive while development continues.
+-# Duplicate push/PR runs of the same source still coalesce.
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-audio-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-audio-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   windows-audio:
+diff --git a/.github/workflows/carr-bibliography.yml b/.github/workflows/carr-bibliography.yml
+index 4f06de2ce2e7e224813a38e296a778a3c4d7bce7..b32f6c0fdf482284e96bfc18904f8c75c38dc880 100644
+--- a/.github/workflows/carr-bibliography.yml
++++ b/.github/workflows/carr-bibliography.yml
+@@ -16,11 +16,11 @@ on:
+ permissions:
+   contents: read
+ 
+-# Keep distinct source acceptance runs alive while development continues.
+-# Duplicate push/PR runs of the same source still coalesce.
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-bibliography-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-bibliography-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   windows-bibliography:
+diff --git a/.github/workflows/carr-capacity.yml b/.github/workflows/carr-capacity.yml
+index c17652a9a5fdf246dfcaeab92a92f4b872a25deb..d940a7d96ad638bca740286358a4bc3a077ab20e 100644
+--- a/.github/workflows/carr-capacity.yml
++++ b/.github/workflows/carr-capacity.yml
+@@ -24,9 +24,11 @@ on:
+ permissions:
+   contents: read
+ 
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-capacity-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-capacity-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   probe-contracts:
+diff --git a/.github/workflows/carr-large-sources.yml b/.github/workflows/carr-large-sources.yml
+index c084ea9d8c0c42732a9e57f843d589d7124752b0..c8e29d45ba62946e4970df9a3eab934014deab05 100644
+--- a/.github/workflows/carr-large-sources.yml
++++ b/.github/workflows/carr-large-sources.yml
+@@ -27,9 +27,11 @@ on:
+ permissions:
+   contents: read
+ 
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-large-sources-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-large-sources-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   actual-size:
+diff --git a/.github/workflows/carr-managed-update.yml b/.github/workflows/carr-managed-update.yml
+index 3fca93572e993b4279595965f60208f01540b40a..b16886d48217cf21d68801497f72fcfc9bbe2310 100644
+--- a/.github/workflows/carr-managed-update.yml
++++ b/.github/workflows/carr-managed-update.yml
+@@ -16,9 +16,11 @@ on:
+ permissions:
+   contents: read
+ 
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-managed-update-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-managed-update-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   managed-update:
+diff --git a/.github/workflows/carr-publication.yml b/.github/workflows/carr-publication.yml
+index 2522282ecb7d21d2599a9343ac6ab568a1fcbefc..1b495496e0f5379ad7d4fe5be65b39fec7d1724c 100644
+--- a/.github/workflows/carr-publication.yml
++++ b/.github/workflows/carr-publication.yml
+@@ -11,10 +11,11 @@ on:
+ permissions:
+   contents: read
+ 
+-# New development heads do not cancel a different exact-SHA acceptance run.
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-publication-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-publication-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   installed-conformance:
+diff --git a/.github/workflows/carr-sync.yml b/.github/workflows/carr-sync.yml
+index fa62e98e1acc40d85436b409e77c9e53fc48e0fb..16da571b23ba675223eb97d6d01dd3eb18f61fc6 100644
+--- a/.github/workflows/carr-sync.yml
++++ b/.github/workflows/carr-sync.yml
+@@ -12,11 +12,11 @@ on:
+ permissions:
+   contents: read
+ 
+-# Keep distinct source acceptance runs alive while development continues.
+-# Duplicate push/PR runs of the same source still coalesce.
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-sync-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-sync-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   windows-sync:
+diff --git a/.github/workflows/carr-trusted-client.yml b/.github/workflows/carr-trusted-client.yml
+index 4c95aa64c626ffb7ea5588446284ab50b41c3e07..a264180cfa0d45f4322e82b4a1aa2ca1f822402a 100644
+--- a/.github/workflows/carr-trusted-client.yml
++++ b/.github/workflows/carr-trusted-client.yml
+@@ -16,11 +16,11 @@ on:
+ permissions:
+   contents: read
+ 
+-# Keep distinct source acceptance runs alive while development continues.
+-# Duplicate push/PR runs of the same source still coalesce.
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-trusted-client-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-trusted-client-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   signed-client:
+diff --git a/.github/workflows/carr-v3-contracts.yml b/.github/workflows/carr-v3-contracts.yml
+index 0a0aa34e32940c818967a479b389422510107f2b..2b0d8336a65252eb756e0018f1ed7034e0755b1c 100644
+--- a/.github/workflows/carr-v3-contracts.yml
++++ b/.github/workflows/carr-v3-contracts.yml
+@@ -9,9 +9,11 @@ on:
+ permissions:
+   contents: read
+ 
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-v3-contracts-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-v3-contracts-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   source-and-installed:
+diff --git a/.github/workflows/carr-windows.yml b/.github/workflows/carr-windows.yml
+index 9d44c42fd1b66f03234f874bbc2661d2b19d5a2c..03256de72c7304929a13d8a53cbeceee3db94248 100644
+--- a/.github/workflows/carr-windows.yml
++++ b/.github/workflows/carr-windows.yml
+@@ -16,11 +16,11 @@ on:
+ permissions:
+   contents: read
+ 
+-# Keep distinct source acceptance runs alive while development continues.
+-# Duplicate push/PR runs of the same source still coalesce.
++# Canonical pushes share one pending slot without cancelling the active run.
++# PRs, manual runs and other refs retain the exact-source concurrency policy.
+ concurrency:
+-  group: carr-windows-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event.pull_request.head.sha || github.sha }}
+-  cancel-in-progress: true
++  group: carr-windows-${{ github.event.pull_request.head.repo.full_name || github.repository }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/carr-library' && format('canonical-push-{0}', github.ref) || (github.event.pull_request.head.sha || github.sha) }}
++  cancel-in-progress: ${{ github.event_name != 'push' || github.ref != 'refs/heads/carr-library' }}
+ 
+ jobs:
+   integrated-desktop:
+diff --git a/carr-library/docs/acceptance/canonical-ci-pending-20261205/README.md b/carr-library/docs/acceptance/canonical-ci-pending-20261205/README.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..b55ad444ccdb250d2371ed9e154431690bffe1c8
+--- /dev/null
++++ b/carr-library/docs/acceptance/canonical-ci-pending-20261205/README.md
+@@ -0,0 +1,45 @@
++# DONE: обмеження накопичення очікувальних перевірок основної гілки
++
++## Завершений обсяг
++
++Десять стандартних CARR workflow отримують спільну групу очікування для
++`push` саме в `refs/heads/carr-library`. У кожного workflow залишається
++власна група. `cancel-in-progress` для цієї умови має значення `false`:
++активне виконання зберігається, а наступний очікувальний запуск замінює
++попереднього за стандартним правилом одного pending-слота GitHub.
++
++Це виправляє накопичення нового окремого очікувального запуску після
++кожного злиття. Під час вихідного огляду API показав 375 queued і
++14 in_progress у всьому репозиторії. Це разовий знімок, а не поточний лічильник.
++
++Для PR, ручних запусків та інших гілок або тегів збережено попередню
++групу за точним SHA та попереднє `cancel-in-progress: true`. Усі triggers,
++jobs, steps, дозволи, набори перевірок, ліміти, pins і артефакти незмінні.
++Жоден product, packaging або owner workflow файл не змінений.
++
++## Перевірка
++
++[static-review.json](static-review.json) містить точні Git blobs і SHA256
++десяти файлів, підтвердження побайтового зворотного відновлення бази,
++ідентичності всіх job bodies і parsed non-concurrency полів, а також
++статичний розбір восьми event/ref контекстів для кожного workflow.
++80 рядків цього розбору не є запущеними GitHub jobs або тестами продукту.
++Вихідна база: `b6b1ecfc4654e1d9689a0ad16c58fb509aead7df`.
++
++Чинний спільний Windows-кандидат залишається
++`298fb737a7db456c369206512faabd2d91eb13a8`,
++[run 47446912347](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47446912347).
++Ця зміна не створює другого owner build і не переносить результатів між SHA.
++
++## Межі
++
++- `DONE` стосується коду керування чергою та його статичної перевірки.
++  Фактичне застосування нового правила в GitHub після прийняття — `NOT_RUN`.
++- Старі запуски з попередніми SHA-групами не скасовуються заднім числом.
++- Порядок очікування не гарантує, що збережений pending SHA є HEAD гілки.
++  Фінальна поставка далі прив'язується до окремого точного owner candidate.
++- Заміщений очікувальний запуск має статус `SUPERSEDED / NOT_RUN`, не `PASS`.
++- Немає нового `actions: write`, API масового скасування або зміни дозволів.
++
++Правила single pending, conditional cancellation і порядку очікування
++звірено з [офіційною документацією GitHub](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+diff --git a/carr-library/docs/acceptance/canonical-ci-pending-20261205/independent-review.json b/carr-library/docs/acceptance/canonical-ci-pending-20261205/independent-review.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..b4e010316679b4439b936c5757a75365b2cd3ba3
+--- /dev/null
++++ b/carr-library/docs/acceptance/canonical-ci-pending-20261205/independent-review.json
+@@ -0,0 +1,226 @@
++{
++  "schema": "canonical-pending-coalescing-independent-review/1",
++  "reviewed_at_utc": "2026-12-04T23:38:52.412344+00:00",
++  "verdict": "APPROVE_SOURCE_STATIC_ONLY",
++  "reviewed_commit": "6d1207432b54f009fbafdca6efec11063a86dd98",
++  "reviewed_tree": "85571e414f0de5c7961416cdbba8cf938221ac36",
++  "parent_commit": "b6b1ecfc4654e1d9689a0ad16c58fb509aead7df",
++  "changed_files": 12,
++  "workflow_files": 10,
++  "acceptance_files": 2,
++  "workflow_rows": [
++    {
++      "path": ".github/workflows/carr-audio.yml",
++      "before_git_blob": "e7522a2964bb048bdc0f1b2d12b1cd113956281a",
++      "after_git_blob": "90ecbc98dd1771f2734375fc7bf7b7c3b032b0b3",
++      "before_sha256": "6b3e43ea25fa8e481c032a200c78bee311dcb9f1b63715222be4564f3d8727fb",
++      "after_sha256": "2049cda3141ef3073b4810bdbbe2c2221125898c0d2c87e032d5e3aa70849f87",
++      "jobs_bytes": 20139,
++      "body_after_jobs_marker_sha256": "22ee284033d34c39f65c394becaba1175b118811d3336a4b19a4ab7f955a8b09",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-audio-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-audio-"
++    },
++    {
++      "path": ".github/workflows/carr-bibliography.yml",
++      "before_git_blob": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
++      "after_git_blob": "b32f6c0fdf482284e96bfc18904f8c75c38dc880",
++      "before_sha256": "93438f616582f9d376c5215483549bb6da350db7935217e749c2f249b13440ee",
++      "after_sha256": "8db2bd5b83659204d3259426bdcde4727d159923bbc3eae27740ae9878f8be5d",
++      "jobs_bytes": 6595,
++      "body_after_jobs_marker_sha256": "41ff5124b291f938e0e61160ddababb7d492592f1537951292317e93f339b7ac",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-bibliography-"
++    },
++    {
++      "path": ".github/workflows/carr-capacity.yml",
++      "before_git_blob": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb",
++      "after_git_blob": "d940a7d96ad638bca740286358a4bc3a077ab20e",
++      "before_sha256": "88f482fcf0a8ba7fe87da0499ed79f1c9e1c0c111cb97fe4426b0f947e9fdbb2",
++      "after_sha256": "4721145de65a4b7f45562942684de0a47b5dc35e3c0df5be2e77437ab08f6844",
++      "jobs_bytes": 4071,
++      "body_after_jobs_marker_sha256": "061597204a347a566473199877f6888072ffed20e2f66fcf15f94387c2bd9b07",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-capacity-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-capacity-"
++    },
++    {
++      "path": ".github/workflows/carr-large-sources.yml",
++      "before_git_blob": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
++      "after_git_blob": "c8e29d45ba62946e4970df9a3eab934014deab05",
++      "before_sha256": "575fafc41c40eddcf43f2909bf3b414b84ab9b31a5a158d261cd41ddc5de8f20",
++      "after_sha256": "781126e05036e53358f7b05e18fd86f7136d1a7be061e6f9d3763f9fe612e260",
++      "jobs_bytes": 5396,
++      "body_after_jobs_marker_sha256": "d044c5636c278081a868e9f9477b0eacaf6c9c3b1bfca36a2026c479044451ef",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-large-sources-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-large-sources-"
++    },
++    {
++      "path": ".github/workflows/carr-managed-update.yml",
++      "before_git_blob": "3fca93572e993b4279595965f60208f01540b40a",
++      "after_git_blob": "b16886d48217cf21d68801497f72fcfc9bbe2310",
++      "before_sha256": "855f4999e8ea2ae3f22556bf6da6ee65abf278f5e4fe7a8d892e3b6ed0c4b755",
++      "after_sha256": "5f44e904883afc711c17e9decdfe0181a4791ffe2257462dfb4282c387b33861",
++      "jobs_bytes": 23178,
++      "body_after_jobs_marker_sha256": "d1a831f072799a5f9ca743c06b9556573fcffb98f411e641f8cd21fa457139b8",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-managed-update-"
++    },
++    {
++      "path": ".github/workflows/carr-publication.yml",
++      "before_git_blob": "2522282ecb7d21d2599a9343ac6ab568a1fcbefc",
++      "after_git_blob": "1b495496e0f5379ad7d4fe5be65b39fec7d1724c",
++      "before_sha256": "22d4e50f39c587ba13c1389f2c065fd8767f5041485a09395b6c5506c5ecb6c1",
++      "after_sha256": "c073f611f8135c43410bf23d2abe22dccdebb4ef34f3c89a53fec20879e53673",
++      "jobs_bytes": 12066,
++      "body_after_jobs_marker_sha256": "b6476828aa100519f9171f6b01e135cebd69862c1bc5751f180e6401e894814a",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-publication-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-publication-"
++    },
++    {
++      "path": ".github/workflows/carr-sync.yml",
++      "before_git_blob": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
++      "after_git_blob": "16da571b23ba675223eb97d6d01dd3eb18f61fc6",
++      "before_sha256": "1cd7303f790d6000df9be63508c054fc8bd1ac0bd9bf59a029d76fb576f3597f",
++      "after_sha256": "c02a80c1df2e1181bf40341e26ffff16b012b0bb27162a66a648fe8624bcc413",
++      "jobs_bytes": 4051,
++      "body_after_jobs_marker_sha256": "88649fd3bc221dff74730884eeda7fc01293b8963e6d36e3df431213ff061d24",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-sync-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-sync-"
++    },
++    {
++      "path": ".github/workflows/carr-trusted-client.yml",
++      "before_git_blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
++      "after_git_blob": "a264180cfa0d45f4322e82b4a1aa2ca1f822402a",
++      "before_sha256": "3d47567bb71045f91062c062bfda1f6ef9cbe6a8a15e83c60b802747f7670cec",
++      "after_sha256": "1207cdf1db59be3ecf9eac0cc5810ebf60a8716ede85b9b2e00431272a0a0395",
++      "jobs_bytes": 4179,
++      "body_after_jobs_marker_sha256": "49e97355816e59301f1084c2c1c7e48ce7f4a17b77fa1a75d0d13380b0cad171",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-trusted-client-"
++    },
++    {
++      "path": ".github/workflows/carr-v3-contracts.yml",
++      "before_git_blob": "0a0aa34e32940c818967a479b389422510107f2b",
++      "after_git_blob": "2b0d8336a65252eb756e0018f1ed7034e0755b1c",
++      "before_sha256": "7e0f2a29d2ace86eb8d43a797f6c9b29d10b7f3d1229f7aeec5cd39ec05cba1d",
++      "after_sha256": "393b6c3f7abbae6d10090c9ad38dc28e218b5cede13f166de031449de1b747d8",
++      "jobs_bytes": 7536,
++      "body_after_jobs_marker_sha256": "e09a0dd624406da5d65d5064a1fa6884fc2f64dce72b62517b4552cb7456d332",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-v3-contracts-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-v3-contracts-"
++    },
++    {
++      "path": ".github/workflows/carr-windows.yml",
++      "before_git_blob": "9d44c42fd1b66f03234f874bbc2661d2b19d5a2c",
++      "after_git_blob": "03256de72c7304929a13d8a53cbeceee3db94248",
++      "before_sha256": "f0391eb540b7b87c3fc53946d4253e63847545c0f24365c900c56078094ba0a1",
++      "after_sha256": "a5b4c5f81b54bf90866c727c87872598e8cfaa959e412121e4283efdb37f130b",
++      "jobs_bytes": 135168,
++      "body_after_jobs_marker_sha256": "3ec903ea5dfc3f4f719c3adc748bef395e391d26bc16aba192cf84580dbe8183",
++      "parsed_non_concurrency_equal": true,
++      "exact_inverse_equal": true,
++      "no_queue_override": true,
++      "canonical_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "canonical_cancel_in_progress": false,
++      "all_other_events_refs_keep_old_group_and_true_cancel": true,
++      "canonical_push_branch_literal_is_only_matching_filter": true,
++      "group_prefix": "carr-windows-"
++    }
++  ],
++  "expression_review": "Exact documented github-only contexts, truthy format result, SHA fallback, parenthesized fallback and De Morgan cancellation condition; static syntax/semantic review, not GitHub engine execution.",
++  "event_scenarios": [
++    "canonical_push_a",
++    "canonical_push_b",
++    "feature_push",
++    "fork_pull_request",
++    "manual_canonical",
++    "non_push_canonical",
++    "pull_request",
++    "tag_push"
++  ],
++  "event_matrix_rows_independently_checked": 80,
++  "duplicate_yaml_keys": "NONE",
++  "canonical_groups_unique_case_insensitive": true,
++  "effective_branch_scope": "Only push plus refs/heads/carr-library; canonical branch is admitted by its exact literal push filter, while all other admitted patterns contain a slash and cannot admit a case variant of carr-library.",
++  "github_pending_default": "No queue override; documented default single pending slot per group. Running canonical execution is retained, newly pending execution replaces prior pending. Ordering does not establish current branch HEAD.",
++  "preserved": [
++    "all triggers, jobs, steps, permissions, timeouts, selectors, pins and artifact definitions",
++    "all product and packaging source bytes",
++    "all unmodified workflow files",
++    "existing common owner298 workflow blob and run identity",
++    "old behavior for PR, manual and other branch/tag contexts"
++  ],
++  "owner": {
++    "head": "298fb737a7db456c369206512faabd2d91eb13a8",
++    "branch": "resonance/owner-canonical-convergence-20261204",
++    "workflow_blob": "17bd0ba5645c90110cc7c08195f39f83ac42307d",
++    "run": 47446912347,
++    "job": 145438596741,
++    "last_observed_status": "QUEUED"
++  },
++  "limits": [
++    "old SHA-scoped backlog remains unchanged",
++    "GitHub live application NOT_RUN",
++    "no canceled or superseded execution can be labelled PASS",
++    "source/static receipt only; no new native/model/product tests",
++    "no guaranteed selected pending SHA equals canonical HEAD"
++  ],
++  "official_reference": "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency",
++  "blocking_findings": [],
++  "review_product_tests_executed": false,
++  "review_remote_mutations": false,
++  "review_frozen_tree_mutations": false
++}
+diff --git a/carr-library/docs/acceptance/canonical-ci-pending-20261205/static-review.json b/carr-library/docs/acceptance/canonical-ci-pending-20261205/static-review.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c1a7ba4b1981dff99ef9e05f53e7ed79bde44e0b
+--- /dev/null
++++ b/carr-library/docs/acceptance/canonical-ci-pending-20261205/static-review.json
+@@ -0,0 +1,958 @@
++{
++  "schema": 1,
++  "scope": "canonical push concurrency source/static review",
++  "status": "DONE_SOURCE_STATIC",
++  "recorded_at_utc": "2026-12-04T23:34:35.728931+00:00",
++  "base_commit": "b6b1ecfc4654e1d9689a0ad16c58fb509aead7df",
++  "base_tree": "00390d85c262f0561abb070367bddf478c616569",
++  "workflow_count": 10,
++  "workflow_rows": [
++    {
++      "path": ".github/workflows/carr-audio.yml",
++      "before_git_blob": "e7522a2964bb048bdc0f1b2d12b1cd113956281a",
++      "after_git_blob": "90ecbc98dd1771f2734375fc7bf7b7c3b032b0b3",
++      "before_sha256": "6b3e43ea25fa8e481c032a200c78bee311dcb9f1b63715222be4564f3d8727fb",
++      "after_sha256": "2049cda3141ef3073b4810bdbbe2c2221125898c0d2c87e032d5e3aa70849f87",
++      "jobs_bytes": 20146,
++      "jobs_sha256": "780de81912def359ec666269d3d864fdf4091246afcd96704cf66519c8a4b8a7",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    },
++    {
++      "path": ".github/workflows/carr-bibliography.yml",
++      "before_git_blob": "4f06de2ce2e7e224813a38e296a778a3c4d7bce7",
++      "after_git_blob": "b32f6c0fdf482284e96bfc18904f8c75c38dc880",
++      "before_sha256": "93438f616582f9d376c5215483549bb6da350db7935217e749c2f249b13440ee",
++      "after_sha256": "8db2bd5b83659204d3259426bdcde4727d159923bbc3eae27740ae9878f8be5d",
++      "jobs_bytes": 6602,
++      "jobs_sha256": "4cdb2129b706182f7fd03c4c655aeac923a616ad0ddbb5a417ac000d4c4fa615",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    },
++    {
++      "path": ".github/workflows/carr-capacity.yml",
++      "before_git_blob": "c17652a9a5fdf246dfcaeab92a92f4b872a25deb",
++      "after_git_blob": "d940a7d96ad638bca740286358a4bc3a077ab20e",
++      "before_sha256": "88f482fcf0a8ba7fe87da0499ed79f1c9e1c0c111cb97fe4426b0f947e9fdbb2",
++      "after_sha256": "4721145de65a4b7f45562942684de0a47b5dc35e3c0df5be2e77437ab08f6844",
++      "jobs_bytes": 4078,
++      "jobs_sha256": "058b11ba09d92b52be5e55f38aa535052a80274d305c8b884614d1a3d57eeeda",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    },
++    {
++      "path": ".github/workflows/carr-large-sources.yml",
++      "before_git_blob": "c084ea9d8c0c42732a9e57f843d589d7124752b0",
++      "after_git_blob": "c8e29d45ba62946e4970df9a3eab934014deab05",
++      "before_sha256": "575fafc41c40eddcf43f2909bf3b414b84ab9b31a5a158d261cd41ddc5de8f20",
++      "after_sha256": "781126e05036e53358f7b05e18fd86f7136d1a7be061e6f9d3763f9fe612e260",
++      "jobs_bytes": 5403,
++      "jobs_sha256": "bcb0c8df7426ec6017dae42c128891540e700e3dc10e705e99c89f7747dcd9ff",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    },
++    {
++      "path": ".github/workflows/carr-managed-update.yml",
++      "before_git_blob": "3fca93572e993b4279595965f60208f01540b40a",
++      "after_git_blob": "b16886d48217cf21d68801497f72fcfc9bbe2310",
++      "before_sha256": "855f4999e8ea2ae3f22556bf6da6ee65abf278f5e4fe7a8d892e3b6ed0c4b755",
++      "after_sha256": "5f44e904883afc711c17e9decdfe0181a4791ffe2257462dfb4282c387b33861",
++      "jobs_bytes": 23185,
++      "jobs_sha256": "1a0c10b07f78a37c9b1b73d8ea841b55f19dc47928462936b9ce8ccea21d5361",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    },
++    {
++      "path": ".github/workflows/carr-publication.yml",
++      "before_git_blob": "2522282ecb7d21d2599a9343ac6ab568a1fcbefc",
++      "after_git_blob": "1b495496e0f5379ad7d4fe5be65b39fec7d1724c",
++      "before_sha256": "22d4e50f39c587ba13c1389f2c065fd8767f5041485a09395b6c5506c5ecb6c1",
++      "after_sha256": "c073f611f8135c43410bf23d2abe22dccdebb4ef34f3c89a53fec20879e53673",
++      "jobs_bytes": 12073,
++      "jobs_sha256": "e75cdccec774994de3d4d96b5b0f5968f36bc22514faaaccaeeac1ef7f0a6343",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    },
++    {
++      "path": ".github/workflows/carr-sync.yml",
++      "before_git_blob": "fa62e98e1acc40d85436b409e77c9e53fc48e0fb",
++      "after_git_blob": "16da571b23ba675223eb97d6d01dd3eb18f61fc6",
++      "before_sha256": "1cd7303f790d6000df9be63508c054fc8bd1ac0bd9bf59a029d76fb576f3597f",
++      "after_sha256": "c02a80c1df2e1181bf40341e26ffff16b012b0bb27162a66a648fe8624bcc413",
++      "jobs_bytes": 4058,
++      "jobs_sha256": "acbbc17b9208b73b9be4953df763a2d64d0dfc864aa0dd3a9fe107d1e74d390c",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    },
++    {
++      "path": ".github/workflows/carr-trusted-client.yml",
++      "before_git_blob": "4c95aa64c626ffb7ea5588446284ab50b41c3e07",
++      "after_git_blob": "a264180cfa0d45f4322e82b4a1aa2ca1f822402a",
++      "before_sha256": "3d47567bb71045f91062c062bfda1f6ef9cbe6a8a15e83c60b802747f7670cec",
++      "after_sha256": "1207cdf1db59be3ecf9eac0cc5810ebf60a8716ede85b9b2e00431272a0a0395",
++      "jobs_bytes": 4186,
++      "jobs_sha256": "3947fc07912a90fd1d6bfee384934b05d248c3251df29f74b9e6ae185fba48a1",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    },
++    {
++      "path": ".github/workflows/carr-v3-contracts.yml",
++      "before_git_blob": "0a0aa34e32940c818967a479b389422510107f2b",
++      "after_git_blob": "2b0d8336a65252eb756e0018f1ed7034e0755b1c",
++      "before_sha256": "7e0f2a29d2ace86eb8d43a797f6c9b29d10b7f3d1229f7aeec5cd39ec05cba1d",
++      "after_sha256": "393b6c3f7abbae6d10090c9ad38dc28e218b5cede13f166de031449de1b747d8",
++      "jobs_bytes": 7543,
++      "jobs_sha256": "7d93c7b0337c6dd807ed3d4fd050bfa236ecc01fbd98806412471561f549f9bc",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    },
++    {
++      "path": ".github/workflows/carr-windows.yml",
++      "before_git_blob": "9d44c42fd1b66f03234f874bbc2661d2b19d5a2c",
++      "after_git_blob": "03256de72c7304929a13d8a53cbeceee3db94248",
++      "before_sha256": "f0391eb540b7b87c3fc53946d4253e63847545c0f24365c900c56078094ba0a1",
++      "after_sha256": "a5b4c5f81b54bf90866c727c87872598e8cfaa959e412121e4283efdb37f130b",
++      "jobs_bytes": 135175,
++      "jobs_sha256": "ac7ed91f33ad8318f57f636b57485cdc81dfb87516d737256b2341b979d3a398",
++      "inverse_exact": true,
++      "parsed_non_concurrency_equal": true
++    }
++  ],
++  "event_matrix_kind": "static analysis of documented GitHub expressions; not GitHub execution or product tests",
++  "event_matrix": [
++    {
++      "workflow": ".github/workflows/carr-audio.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-audio-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-audio.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-audio-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-audio-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-audio.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-audio.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-audio.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-audio.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-audio.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-audio.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-audio-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-bibliography.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-bibliography.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-bibliography.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-bibliography.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-bibliography.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-bibliography.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-bibliography-contributor/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-bibliography-contributor/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-bibliography.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-bibliography.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-bibliography-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-capacity.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-capacity-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-capacity.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-capacity-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-capacity-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-capacity.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-capacity.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-capacity.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-capacity.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-capacity.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-capacity.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-capacity-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-large-sources.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-large-sources-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-large-sources.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-large-sources-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-large-sources-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-large-sources.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-large-sources.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-large-sources.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-large-sources.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-large-sources.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-large-sources.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-large-sources-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-managed-update.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-managed-update.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-managed-update.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-managed-update.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-managed-update.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-managed-update.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-managed-update-contributor/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-managed-update-contributor/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-managed-update.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-managed-update.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-managed-update-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-publication.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-publication-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-publication.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-publication-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-publication-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-publication.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-publication.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-publication.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-publication.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-publication.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-publication.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-publication-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-sync.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-sync-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-sync.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-sync-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-sync-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-sync.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-sync.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-sync.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-sync.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-sync.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-sync.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-sync-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-trusted-client.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-trusted-client.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-trusted-client.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-trusted-client.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-trusted-client.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-trusted-client.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-trusted-client-contributor/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-trusted-client-contributor/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-trusted-client.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-trusted-client.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-trusted-client-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-v3-contracts.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-v3-contracts-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-v3-contracts.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-v3-contracts-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-v3-contracts-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-v3-contracts.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-v3-contracts.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-v3-contracts.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-v3-contracts.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-v3-contracts.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-v3-contracts.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-v3-contracts-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-windows.yml",
++      "scenario": "canonical_push_a",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-windows.yml",
++      "scenario": "canonical_push_b",
++      "event": "push",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
++      "new_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-canonical-push-refs/heads/carr-library",
++      "cancel_in_progress": false,
++      "unchanged_legacy_behavior": false
++    },
++    {
++      "workflow": ".github/workflows/carr-windows.yml",
++      "scenario": "feature_push",
++      "event": "push",
++      "ref": "refs/heads/feature",
++      "old_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-windows.yml",
++      "scenario": "manual_canonical",
++      "event": "workflow_dispatch",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-windows.yml",
++      "scenario": "pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/42/merge",
++      "old_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-windows.yml",
++      "scenario": "fork_pull_request",
++      "event": "pull_request",
++      "ref": "refs/pull/43/merge",
++      "old_group": "carr-windows-contributor/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-windows-contributor/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-windows.yml",
++      "scenario": "tag_push",
++      "event": "push",
++      "ref": "refs/tags/carr-library",
++      "old_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    },
++    {
++      "workflow": ".github/workflows/carr-windows.yml",
++      "scenario": "non_push_canonical",
++      "event": "workflow_run",
++      "ref": "refs/heads/carr-library",
++      "old_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "new_group": "carr-windows-Oleksii-debug/AudioTacticalFPS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
++      "cancel_in_progress": true,
++      "unchanged_legacy_behavior": true
++    }
++  ],
++  "preserved": [
++    "all triggers, job bodies, steps, selectors, budgets, pins, artifact definitions and permissions",
++    "all product, packaging and owner workflow files",
++    "exact prior group and cancel=true for PR/manual/other-ref contexts"
++  ],
++  "canonical_behavior": {
++    "condition": "github.event_name == 'push' && github.ref == 'refs/heads/carr-library'",
++    "group_scope": "one unique group per existing workflow (existing repository discriminator retained where present)",
++    "cancel_in_progress": false,
++    "pending": "default single pending slot; a new waiter replaces the previous pending waiter"
++  },
++  "limits": [
++    "old SHA-keyed backlog is not retroactively cleared",
++    "pending order is waiting-time order and is not guaranteed to retain repository HEAD",
++    "no extra owner run, cancel API, actions write permission, trigger bypass or removed acceptance gate",
++    "superseded pending runs are NOT_RUN, never PASS",
++    "actual GitHub scheduling after adoption remains NOT_RUN"
++  ],
++  "queue_observation": {
++    "utc_date": "2026-12-04",
++    "queued": 375,
++    "in_progress": 14,
++    "source": "GitHub actions/runs status readback immediately before this receipt",
++    "historical_snapshot_only": true
++  },
++  "retained_owner": {
++    "commit": "298fb737a7db456c369206512faabd2d91eb13a8",
++    "run_id": 47446912347,
++    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47446912347",
++    "status_at_last_read": "queued"
++  },
++  "references": [
++    "https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency"
++  ]
++}

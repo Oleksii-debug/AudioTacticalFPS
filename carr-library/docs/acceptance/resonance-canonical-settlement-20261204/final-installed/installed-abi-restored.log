@@ -1,0 +1,26 @@
+RUN: required suite: tests/audio/test_res01_omnivoice_reference_abi.py
+PASS: isolated installed package bytes match this exact source checkout; 479 declared Python files
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/72bb2e44fd80/catalog-voice-final-validation/installed-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/72bb2e44fd80/catalog-voice-final-installed-source/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/audio/test_res01_omnivoice_reference_abi.py::test_reference_loader_revision PASSED [ 16%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_same_reference_multiple_languages PASSED [ 33%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_cancel_callback_and_release PASSED [ 50%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_non_cancel_error_and_release PASSED [ 66%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_extract_failure_does_not_cache PASSED [ 83%]
+tests/audio/test_res01_omnivoice_reference_abi.py::test_cache_is_instance_local PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-d396jxte/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res01_omnivoice_reference_abi.py::test_same_reference_multiple_languages
+0.00s setup    tests/audio/test_res01_omnivoice_reference_abi.py::test_same_reference_multiple_languages
+0.00s setup    tests/audio/test_res01_omnivoice_reference_abi.py::test_non_cancel_error_and_release
+0.00s setup    tests/audio/test_res01_omnivoice_reference_abi.py::test_cache_is_instance_local
+0.00s setup    tests/audio/test_res01_omnivoice_reference_abi.py::test_cancel_callback_and_release
+============================== 6 passed in 0.18s ===============================
+PASS: tests/audio/test_res01_omnivoice_reference_abi.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.61
+Required suites complete: 1; passed=1; failed=0

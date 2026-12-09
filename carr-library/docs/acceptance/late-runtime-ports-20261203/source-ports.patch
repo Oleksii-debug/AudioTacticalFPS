@@ -1,0 +1,317 @@
+diff --git a/carr-library/src/carr_library/audio/music.py b/carr-library/src/carr_library/audio/music.py
+--- a/carr-library/src/carr_library/audio/music.py
++++ b/carr-library/src/carr_library/audio/music.py
+@@ -343,7 +343,7 @@
+ 
+ 
+ @contextmanager
+-def _musicgen_context(previous, directory, cancelled):
++def _musicgen_context(previous, directory, cancelled, *, expected_sha256=None):
+     """Give older isolated Python workers a bounded canonical PCM16 context."""
+     if previous is None:
+         yield None
+@@ -359,6 +359,29 @@
+     with tempfile.TemporaryDirectory(prefix='.musicgen-context-', dir=directory) as temporary:
+         context = Path(temporary) / 'previous.wav'
+         identity = file_identity(regular_file(previous))
++        if expected_sha256 is not None:
++            # Bind the actual context bytes to the accepted checkpoint hash.
++            # A generated parent is at most 25 seconds of mono PCM16 at 96 kHz.
++            # Copy and hash the same descriptor, then parse only the private copy.
++            if identity[2] > 8 * 1024**2:
++                raise ValueError('MusicGen continuation checkpoint exceeds its byte budget.')
++            snapshot = Path(temporary) / 'checkpoint.wav'
++            digest = hashlib.sha256()
++            with verified_reader(previous, expected_identity=identity) as source, snapshot.open('xb') as target:
++                remaining = identity[2]
++                while remaining:
++                    check()
++                    block = source.read(min(remaining, 65536))
++                    if not block:
++                        raise ValueError('MusicGen continuation checkpoint was truncated.')
++                    digest.update(block)
++                    target.write(block)
++                    remaining -= len(block)
++            check()
++            if digest.hexdigest() != expected_sha256:
++                raise ValueError('MusicGen continuation checkpoint does not match the accepted parent hash.')
++            previous = snapshot
++            identity = file_identity(regular_file(previous))
+         # Bind the header and copy to the same admitted file, not just its name.
+         info = wav_info(previous, expected_identity=identity)
+         if info.channels != 1:
+@@ -376,12 +399,14 @@
+                         raise ValueError('MusicGen continuation context was truncated.')
+                     target.write(block)
+                     remaining -= len(block)
++        if expected_sha256 is not None:
++            snapshot.unlink()
+         check()
+         yield context
+ 
+ 
+ def _render_musicgen_chunk(path, *, frame_count, sample_rate, mood, tempo, seed, gain, ffmpeg,
+-                          manifest, previous, cancelled, description='', direction=None):
++                          manifest, previous, cancelled, description='', direction=None, previous_sha256=None):
+     options = manifest.settings
+     if options.get('source_revision') != MUSICGEN_SOURCE:
+         raise ModelManifestError('Pin the reviewed AudioCraft source revision in the model profile.')
+@@ -413,7 +438,7 @@
+                    'duration': frame_count / sample_rate, 'previous': None,
+                    'prompt': prompt, 'output': str(raw)}
+         check = lambda: _stage_budget(stage, cancelled)
+-        with _musicgen_context(previous, stage, cancelled) as context:
++        with _musicgen_context(previous, stage, cancelled, expected_sha256=previous_sha256) as context:
+             request['previous'] = str(context) if context is not None else None
+             if check():
+                 raise InterruptedError('Music generation cancelled before worker launch.')
+@@ -1045,6 +1070,10 @@
+     # were not qualified under the current worker contract.
+     if engine == 'musicgen':
+         settings['musicgen_receipt_revision'] = 2
++        # Preserve short single-chunk identities; old multi-chunk contexts
++        # were not bound to the exact accepted parent bytes.
++        if frames > sample_rate * 25:
++            settings['musicgen_context_revision'] = 1
+     # ACE-Step receipts and minimum generated duration are also validated now.
+     # Reject legacy checkpoints without deleting their audio or state.
+     elif engine == 'ace-step':
+@@ -1163,7 +1192,8 @@
+                         verify_accepted_chunk(number - 1)
+                     _render_musicgen_chunk(partial, frame_count=count, sample_rate=sample_rate,
+                         mood=mood, tempo=tempo, seed=(seed + number) % (2**63), gain=gain, ffmpeg=binary,
+-                        manifest=model, previous=previous, cancelled=cancelled, **prompt_arguments, **direction_options)
++                        manifest=model, previous=previous, cancelled=cancelled,
++                        previous_sha256=previous_digest, **prompt_arguments, **direction_options)
+                 from .jobs import RenderCancelled, file_identity, sha256_file
+                 partial_identity = file_identity(regular_file(partial))
+                 info = _wave_frames(partial)
+
+diff --git a/carr-library/tests/audio/test_res05_musicgen_context.py b/carr-library/tests/audio/test_res05_musicgen_context.py
+--- a/carr-library/tests/audio/test_res05_musicgen_context.py
++++ b/carr-library/tests/audio/test_res05_musicgen_context.py
+@@ -190,3 +190,94 @@
+             assert (audio.getnchannels(), audio.getsampwidth(), audio.getframerate(), audio.getnframes()) == (1, 2, rate, rate * 5)
+             assert audio.readframes(rate * 5) == original[info.data_offset + 34:info.data_offset + info.data_size]
+     assert source.read_bytes() == original and not staged.exists()
++
++
++@pytest.mark.parametrize('rate', [8000, 16000, 22050, 24000, 44100, 48000, 96000])
++def test_context_bound_to_exact_parent_bytes(tmp_path, rate):
++    import hashlib
++    previous = tmp_path / 'previous.wav'
++    data = _pcm(previous, rate, rate * 6, 'pcm')
++    expected = hashlib.sha256(previous.read_bytes()).hexdigest()
++    with _musicgen_context(previous, tmp_path, lambda: False, expected_sha256=expected) as staged:
++        with wave.open(str(staged), 'rb') as audio:
++            assert audio.getnframes() == rate * 5
++            assert audio.readframes(rate * 5) == data[-rate * 10:]
++        assert list(staged.parent.iterdir()) == [staged]
++    assert list(tmp_path.iterdir()) == [previous]
++
++
++@pytest.mark.parametrize('where', ['before_tail', 'tail'])
++def test_context_rejects_changed_parent_even_with_valid_geometry(tmp_path, where):
++    import hashlib
++    previous = tmp_path / 'previous.wav'
++    _pcm(previous, 8000, 48000, 'pcm')
++    expected = hashlib.sha256(previous.read_bytes()).hexdigest()
++    with previous.open('r+b') as stream:
++        if where == 'before_tail':
++            stream.seek(44)
++        else:
++            stream.seek(-2, 2)
++        stream.write(b'\x08\x00')
++    with pytest.raises(ValueError, match='parent hash'):
++        with _musicgen_context(previous, tmp_path, lambda: False, expected_sha256=expected):
++            pytest.fail('A substituted checkpoint reached the worker.')
++    assert list(tmp_path.iterdir()) == [previous]
++
++
++@pytest.mark.parametrize('stop_at', [1, 2, 5, 10])
++def test_bound_context_cancellation_removes_snapshot(tmp_path, stop_at):
++    import hashlib
++    previous = tmp_path / 'previous.wav'
++    _pcm(previous, 96000, 96000 * 6, 'pcm')
++    original = previous.read_bytes()
++    calls = 0
++
++    def cancelled():
++        nonlocal calls
++        calls += 1
++        return calls >= stop_at
++
++    with pytest.raises(InterruptedError):
++        with _musicgen_context(previous, tmp_path, cancelled,
++                               expected_sha256=hashlib.sha256(original).hexdigest()):
++            pytest.fail('Cancelled snapshot reached the worker.')
++    assert previous.read_bytes() == original
++    assert list(tmp_path.iterdir()) == [previous]
++
++
++def test_bound_context_byte_budget(tmp_path):
++    import hashlib
++    previous = tmp_path / 'previous.wav'
++    _pcm(previous, 96000, 5 * 1024**2, 'pcm')
++    expected = hashlib.sha256(previous.read_bytes()).hexdigest()
++    with pytest.raises(ValueError, match='byte budget'):
++        with _musicgen_context(previous, tmp_path, lambda: False, expected_sha256=expected):
++            pytest.fail('Oversized checkpoint reached the worker.')
++    assert list(tmp_path.iterdir()) == [previous]
++
++
++def test_musicgen_worker_not_launched_for_wrong_parent(tmp_path, monkeypatch):
++    import hashlib
++    from types import SimpleNamespace
++    from carr_library.audio import music
++    previous = tmp_path / 'prior.wav'
++    _pcm(previous, 8000, 48000, 'pcm')
++    expected = hashlib.sha256(previous.read_bytes()).hexdigest()
++    with previous.open('r+b') as stream:
++        stream.seek(-2, 2)
++        stream.write(b'\x08\x00')
++    root = tmp_path / 'model'
++    (root / 'hf-cache').mkdir(parents=True)
++    manifest = SimpleNamespace(root=root, files=(), settings={
++        'source_revision': music.MUSICGEN_SOURCE, 'python': 'python', 'device': 'cpu'},
++        asset=lambda name: root / name)
++    monkeypatch.setattr(music, '_binary', str)
++    monkeypatch.setattr(music, '_run', lambda *args, **kwargs: pytest.fail('Worker must not launch.'))
++    target = tmp_path / 'chunk.partial.wav'
++    with pytest.raises(ValueError, match='parent hash'):
++        music._render_musicgen_chunk(target, frame_count=8000, sample_rate=8000,
++            mood='calm', tempo=90, seed=3, gain=.18, ffmpeg='/local/ffmpeg',
++            manifest=manifest, previous=previous, cancelled=lambda: False,
++            previous_sha256=expected)
++    assert not target.exists()
++    assert set(tmp_path.iterdir()) == {previous, root}
+
+diff --git a/carr-library/tests/audio/test_res05_neural_checkpoint_revision.py b/carr-library/tests/audio/test_res05_neural_checkpoint_revision.py
+--- a/carr-library/tests/audio/test_res05_neural_checkpoint_revision.py
++++ b/carr-library/tests/audio/test_res05_neural_checkpoint_revision.py
+@@ -32,7 +32,7 @@
+     monkeypatch.setattr(music,'_music_profile',lambda *_:None)
+     calls=[]
+     def worker(path,*,frame_count,sample_rate,previous=None,**kwargs):
+-        calls.append((frame_count,Path(previous) if previous is not None else None))
++        calls.append((frame_count,Path(previous) if previous is not None else None,kwargs.get('previous_sha256')))
+         with wave.open(str(path),'wb') as f:
+             f.setparams((1,2,sample_rate,0,'NONE','not compressed'));f.writeframes(b'\x11\x00'*frame_count)
+     monkeypatch.setattr(music,'_render_'+{'ace-step':'acestep'}.get(engine,engine)+'_chunk',worker)
+@@ -46,6 +46,18 @@
+     assert state['settings_sha256']==settings_hash(state['settings'])
+     assert state['chunks']['0']['sha256']==original_digest
+     assert len(calls)==1 and calls[0][1] is None
++    if engine=='musicgen':
++        assert state['settings']['musicgen_context_revision']==1
++        legacy=json.loads(original)
++        del legacy['settings']['musicgen_context_revision']
++        legacy['settings_sha256']=settings_hash(legacy['settings'])
++        state_path.write_text(json.dumps(legacy),encoding='utf-8')
++        old_bytes=state_path.read_bytes()
++        with pytest.raises(ValueError,match='another score'):music._render_music(target,**options)
++        assert not target.exists() and len(calls)==1 and digest(part)==original_digest and state_path.read_bytes()==old_bytes
++        state_path.write_bytes(original)
++    else:
++        assert 'musicgen_context_revision' not in state['settings']
+     if engine in ('musicgen','ace-step'):
+         key,revision,other = ('musicgen_receipt_revision',2,'acestep_receipt_revision') if engine=='musicgen' else ('acestep_receipt_revision',1,'musicgen_receipt_revision')
+         assert state['settings'][key]==revision
+@@ -66,6 +78,6 @@
+     assert digest(target)==result['provenance']['sha256']
+     final_state=json.loads(state_path.read_bytes())
+     if engine=='musicgen':
+-        assert calls[1][1]==part and final_state['chunks']['1']['parent_sha256']==original_digest
++        assert calls[1][1]==part and calls[1][2]==original_digest and final_state['chunks']['1']['parent_sha256']==original_digest
+     else:
+         assert calls[1][1] is None and final_state['chunks']['1']['parent_sha256'] is None
+
+diff --git a/carr-library/src/carr_library/ui/job_control_state.py b/carr-library/src/carr_library/ui/job_control_state.py
+--- a/carr-library/src/carr_library/ui/job_control_state.py
++++ b/carr-library/src/carr_library/ui/job_control_state.py
+@@ -8,7 +8,9 @@
+         self.bar = owner.menu_bar
+         self.menus = tuple((self.bar.GetMenu(i), bool(self.bar.IsEnabledTop(i)))
+                            for i in range(self.bar.GetMenuCount()))
+-        self.controls = tuple((name, control, bool(control.IsEnabled()))
++        # A modal owner can disable ancestors without changing a control's
++        # own flag. Restore that intrinsic flag when this job finishes.
++        self.controls = tuple((name, control, bool(control.IsThisEnabled()))
+                               for name in ('choice', 'book', 'cancel_button')
+                               if (control := getattr(owner, name, None)) is not None)
+         help_menus = [menu for menu, label, _ in getattr(owner, '_canonical_menu_labels', ())
+
+diff --git a/carr-library/tests/ui/test_res13_job_control_state.py b/carr-library/tests/ui/test_res13_job_control_state.py
+--- a/carr-library/tests/ui/test_res13_job_control_state.py
++++ b/carr-library/tests/ui/test_res13_job_control_state.py
+@@ -10,10 +10,14 @@
+ 
+ 
+ class Control:
+-    def __init__(self, enabled):
++    def __init__(self, enabled, parent=None):
+         self.enabled = enabled
++        self.parent = parent
+ 
+     def IsEnabled(self):
++        return self.enabled and (self.parent is None or self.parent.IsEnabled())
++
++    def IsThisEnabled(self):
+         return self.enabled
+ 
+     def Enable(self):
+@@ -154,3 +158,54 @@
+     assert value.menu_bar.enabled == dict(zip(menus, enabled))
+     assert not value.choice.enabled and not value.book.enabled and not value.cancel_button.enabled
+     assert failed == [error] and not done
++
++
++@pytest.mark.parametrize('mask', [0, 1, 4, 5])
++@pytest.mark.parametrize('outcome', ['success', 'failure', 'submit_error'])
++def test_modal_parent_does_not_latch_intrinsically_enabled_controls(frame, mask, outcome):
++    value, queued, future, _, done, failed = frame
++    menus, enabled = setup(value, mask, True)
++    modal_owner = Control(False)
++    controls = (value.choice, value.book, value.cancel_button)
++    for control in controls:
++        control.parent = modal_owner
++    note = Control(True, parent=value.book)
++    original = (enabled[0], enabled[2], False)
++    assert tuple(control.IsThisEnabled() for control in controls) == original
++    assert not any(control.IsEnabled() for control in controls)
++    assert note.IsThisEnabled() and not note.IsEnabled()
++
++    error = OSError('synthetic modal job failure')
++    if outcome == 'submit_error':
++        def reject(operation):
++            raise error
++        value.executor.submit = reject
++    value.run_job('Modal job', lambda: 'result', done.append, failed.append)
++    if outcome == 'submit_error':
++        assert not queued
++    else:
++        assert value.working and value.busy
++        assert not value.choice.IsThisEnabled() and not value.book.IsThisEnabled()
++        assert value.cancel_button.IsThisEnabled()
++        if outcome == 'success':
++            future.set_result('result')
++        else:
++            future.set_exception(error)
++        queued.pop()()
++
++    # Finishing the job must restore each own flag while the modal ancestor
++    # remains disabled. A previously disabled control must stay disabled.
++    assert not value.working and not value.busy
++    assert not modal_owner.IsThisEnabled()
++    assert tuple(control.IsThisEnabled() for control in controls) == original
++    assert not any(control.IsEnabled() for control in controls)
++    assert value.menu_bar.enabled == dict(zip(menus, enabled))
++    assert done == (['result'] if outcome == 'success' else [])
++    assert failed == ([] if outcome == 'success' else [error])
++
++    # Modal exit re-enables the parent; the notebook's unchanged own flag
++    # determines whether its still-enabled editor can receive focus again.
++    modal_owner.Enable()
++    assert tuple(control.IsEnabled() for control in controls) == original
++    assert note.IsThisEnabled()
++    assert note.IsEnabled() == enabled[2]

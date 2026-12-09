@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_PASS",
+  "scope": "JobControlState intrinsic enabled-state snapshot and unchanged DesktopFrame callers",
+  "source": {
+    "base_commit": "ab5947bbf65c0a7f8754c45588a2a78f0a983294",
+    "job_control_state_before": "df3f273ab7de1f0bb33bc08330922470cbd6eb03",
+    "job_control_state_after": "a5977c5027a48664e8de2b6571a1ed5bdf8f6b6b",
+    "tests_before": "4a43af702ae25aa83a3d9e917c953a3757a34560",
+    "tests_after": "12ec76c69317c97279f9b3593f7848ad7ead5f09",
+    "desktop_app": "2eab0df1f1af5e43e761c3e71ad8c74ea318deee",
+    "translation_dialog": "1f9b1d8c4fece97e187d4f2058e45f5909c458fd",
+    "transcription_dialog": "0f3cecbd9b5317bfd9b2e2ac8ed8270bf1e56fa8"
+  },
+  "verified": [
+    "Production reverse comparison is exactly IsEnabled to IsThisEnabled plus two explanatory comment lines",
+    "Current DesktopFrame captures before job lock, restores on submit failure and normal completion, and rejects stale snapshot callbacks",
+    "Actual translation and transcription modal dialogs call the owning frame's run_job while their ShowModal loop is active",
+    "Restore changes only the captured control's own flag; a disabled modal ancestor still prevents effective input",
+    "Original same-native identity checks, rebuilt-control refusal and menu identity state restoration are unchanged",
+    "All existing 259 headless cases remain textually unchanged; twelve added modal cases cover enabled/disabled own flags, success/failure/submit-error and parent re-enable"
+  ],
+  "primary_documentation": [
+    {
+      "url": "https://docs.wxpython.org/wx.Window.html#wx.Window.IsEnabled",
+      "finding": "IsEnabled includes disabled ancestors."
+    },
+    {
+      "url": "https://docs.wxpython.org/wx.Window.html#wx.Window.IsThisEnabled",
+      "finding": "IsThisEnabled reports the intrinsic window flag."
+    }
+  ],
+  "execution": {
+    "new_tests": "NOT_RUN_BY_THIS_REVIEW",
+    "actual_native_modal": "NOT_RUN_BY_THIS_REVIEW",
+    "nvda": "NOT_RUN_BY_THIS_REVIEW"
+  },
+  "material_findings": []
+}

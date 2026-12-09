@@ -1,0 +1,107 @@
+{
+  "schema": "resonance-public-log-derivation/1",
+  "rules": [
+    {
+      "name": "shared_test_python",
+      "replacement": "<SOURCE_TEST_PYTHON>",
+      "purpose": "Remove executor paths only; retain test identities, literal synthetic values, outcomes, timings and failures."
+    },
+    {
+      "name": "executor_workspace",
+      "replacement": "<WORKSPACE>",
+      "purpose": "Remove executor paths only; retain test identities, literal synthetic values, outcomes, timings and failures."
+    },
+    {
+      "name": "ephemeral_junit_output",
+      "replacement": "<TEMP_JUNIT_REPORT>",
+      "purpose": "Remove executor paths only; retain test identities, literal synthetic values, outcomes, timings and failures."
+    }
+  ],
+  "logs": [
+    {
+      "original_file": "res13-composed-current.log",
+      "original_sha256": "8a761db6bfb28210c2443e4ba100005ca115d18a3945ed5e4dd819eca8c82eba",
+      "original_bytes": 84186,
+      "public_file": "res13-composed-current.public.log",
+      "public_sha256": "7fc8dccf1bd36219cd9990464aa6f1fb08063bba2c4ecba6bfb11753f7664f35",
+      "public_bytes": 83206,
+      "replacements": {
+        "shared_test_python": 14,
+        "executor_workspace": 14,
+        "ephemeral_junit_output": 14
+      },
+      "canonical_result_lines_unchanged": true
+    },
+    {
+      "original_file": "res13-engine-current.log",
+      "original_sha256": "9dec3fa5525514bf4c945ef90127ec7ec4a405ad96847537b69142ac64defe56",
+      "original_bytes": 49535,
+      "public_file": "res13-engine-current.public.log",
+      "public_sha256": "ef676dc93eb3ea859be510777cfc7dcecc5b604ff5709c53b3fda3d95677f436",
+      "public_bytes": 49325,
+      "replacements": {
+        "shared_test_python": 3,
+        "executor_workspace": 3,
+        "ephemeral_junit_output": 3
+      },
+      "canonical_result_lines_unchanged": true
+    },
+    {
+      "original_file": "res13-engine-current-fixed.log",
+      "original_sha256": "095c775c6a4872647f0b408ff652cfe3e80623b19b27f05230fa8ece41d56d51",
+      "original_bytes": 30214,
+      "public_file": "res13-engine-current-fixed.public.log",
+      "public_sha256": "7aabad55a474239310f5831e2ab89c7b4c97dad0ca89b38ef25108f81b6212fd",
+      "public_bytes": 30004,
+      "replacements": {
+        "shared_test_python": 3,
+        "executor_workspace": 3,
+        "ephemeral_junit_output": 3
+      },
+      "canonical_result_lines_unchanged": true
+    },
+    {
+      "original_file": "search-locale-final.log",
+      "original_sha256": "e22cf7a6c14c9a24b5093b49204959cc703a5df6a93e507254a453e833652657",
+      "original_bytes": 35869,
+      "public_file": "search-locale-final.public.log",
+      "public_sha256": "21482708af366c19e05e99acb78991670f1c08ecdc3686d8d028b20c3486be8d",
+      "public_bytes": 35449,
+      "replacements": {
+        "shared_test_python": 6,
+        "executor_workspace": 6,
+        "ephemeral_junit_output": 6
+      },
+      "canonical_result_lines_unchanged": true
+    },
+    {
+      "original_file": "search-locale-baseline.log",
+      "original_sha256": "c6ef478c6d7cfe834e1cc444eb3f49222c6a0ff667f300e92031b44b3b69dd23",
+      "original_bytes": 15729,
+      "public_file": "search-locale-baseline.public.log",
+      "public_sha256": "c6ef478c6d7cfe834e1cc444eb3f49222c6a0ff667f300e92031b44b3b69dd23",
+      "public_bytes": 15729,
+      "replacements": {
+        "shared_test_python": 0,
+        "executor_workspace": 0,
+        "ephemeral_junit_output": 0
+      },
+      "canonical_result_lines_unchanged": true
+    },
+    {
+      "original_file": "res13-dialog-localization-strict.log",
+      "original_sha256": "53bb50a249879b46d607dec27b45739840bbb4765a2623f51ed2c9b9a95a1c76",
+      "original_bytes": 18892,
+      "public_file": "res13-dialog-localization-strict.public.log",
+      "public_sha256": "b1a4b35dd180804c70468cb083cbd8b5e263f8138ee8b32104b7a27c12928c86",
+      "public_bytes": 18542,
+      "replacements": {
+        "shared_test_python": 5,
+        "executor_workspace": 5,
+        "ephemeral_junit_output": 5
+      },
+      "canonical_result_lines_unchanged": true
+    }
+  ],
+  "note": "Original raw logs are identified by hash, not presented as attached bytes. Public .public.log files are the attached derived artifacts. Synthetic /tmp values that are test inputs are preserved."
+}

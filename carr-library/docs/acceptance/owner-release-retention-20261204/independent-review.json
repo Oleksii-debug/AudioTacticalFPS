@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "status": "INDEPENDENT_SOURCE_REVIEW_PASS_EXECUTION_PENDING",
+  "reviewed_at_utc": "2026-12-04 04:41:24 UTC",
+  "reviewer": "import_acceptance",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base": "a935da8c50d016cdc0f53c0d782975e6256415cb",
+  "source": {
+    "script": {
+      "path": "carr-library/scripts/retain_owner_release.py",
+      "bytes": 28708,
+      "sha256": "e1f454c96fb83135dc2ff15a5d27cd60d6a0460761eed13095a4e1cc28533078",
+      "git_blob": "09cfb255eb5aac6cc95ed6ea1574ecbd2f3150f8"
+    },
+    "workflow": {
+      "path": ".github/workflows/resonance-retain-owner-release.yml",
+      "bytes": 2875,
+      "sha256": "b87b11cba4094b37bc1263ea92f7820f7c55b990bbce16c5df347d0519ccd5a3",
+      "git_blob": "a10b00f7a276431e72ba87cbfcb11a8efaea5b29"
+    },
+    "overlay": "30d7b9eb8844f0b5282ed776b0ac4e4dcd929d65",
+    "patch": "6b0a41cbc5d8c6954ddb83cc810cbb0200fbf346",
+    "all_four_overlay_bytes_and_hashes_verified": true,
+    "exact_two_added_files_reconstructed_from_patch": true
+  },
+  "actual_upstream_bindings": {
+    "owner": {
+      "run": 47261873316,
+      "job": 144803025494,
+      "source": "e56b7926ee5c88a72066a96650868f100a14afbd",
+      "tree": "e97f338c3d839aae660617f9528cbf910782077b",
+      "workflow": "167264bec72708b653c76758b1ca2bfae9fc2fd8",
+      "accepted_peer": "18d362d3204b3f2ed667e21c1328f8813243f703"
+    },
+    "carr": {
+      "run": 47264682033,
+      "jobs": [
+        144812302803,
+        144812303096,
+        144812303190
+      ],
+      "source": "f15cba6f9eb2eb2d3b9f4a58c7b73cc559fd9495",
+      "workflow": "b795d33f8217f380c217741e82a24f8c4887ff27",
+      "exact_live_job_names_read": true,
+      "overall_success_not_claimed_by_this_review": true
+    },
+    "three_raw_file_id_size_digest_rows_exactly_match_owner_acceptance": true
+  },
+  "checks": {
+    "fixed_public_repository_and_two_literal_branch_guards": true,
+    "preflight_contents_read_actions_read_publish_contents_write_actions_read": true,
+    "same_exact_publisher_commit_required_between_phases": true,
+    "current_script_and_workflow_git_objects_bound_to_live_publisher_run": true,
+    "requires_completed_success_attempt_one_for_both_original_runs_and_all_exact_jobs": true,
+    "public_source_trees_and_workflow_git_blobs_checked": true,
+    "exact_artifact_producer_metadata_before_download_and_before_mutation": true,
+    "read_only_preflight_has_no_release_mutations": true,
+    "preflight_job_gate_requires_one_success_and_one_skipped_exact_named_job": true,
+    "shared_concurrency_group_cancel_in_progress_false": true,
+    "finite_https_host_and_redirect_admission": true,
+    "cross_origin_redirect_permanently_drops_authorization": true,
+    "exact_raw_size_sha256_before_rename_and_during_upload": true,
+    "no_archive_extraction_rewrite_or_rebuild": true,
+    "existing_unknown_duplicate_changed_assets_refused": true,
+    "exact_tag_target_draft_name_body_and_prerelease_identity": true,
+    "ordinary_draft_create_only_after_all_readbacks": true,
+    "per_asset_returned_sha256_readback_and_final_three_asset_inventory": true,
+    "failures_keep_partial_draft_and_do_not_overwrite_or_delete": true,
+    "no_native_app_or_model_execution": true,
+    "json_limit_bytes": 2097152,
+    "download_redirect_limit": 5,
+    "file_deadline_seconds": 900,
+    "code_deadline_seconds": 1500,
+    "job_limit_minutes": 30
+  },
+  "primary_api_review": {
+    "raw_artifact_download": "Official actions/toolkit downloadArtifactPublic uses the same archive_format='zip' API route and separately handles raw unarchived response bytes. The publisher preserves that stream and requires the exact original byte/hash tuple; actual preflight must still establish the returned bytes.",
+    "toolkit_source": "https://github.com/actions/toolkit/blob/main/packages/artifact/src/internal/download/download-artifact.ts",
+    "toolkit_read_blob": "9e85347038e3ce2f3c00794d472dbe0d74d27e7a",
+    "api_docs": [
+      "https://docs.github.com/en/rest/actions/artifacts?apiVersion=2022-11-28#download-an-artifact",
+      "https://docs.github.com/en/rest/releases/releases?apiVersion=2022-11-28#create-a-release",
+      "https://docs.github.com/en/rest/releases/assets?apiVersion=2022-11-28#upload-a-release-asset"
+    ]
+  },
+  "explicit_execution_constraint": {
+    "kind": "CREATE_RELEASE_WORKFLOW_PERMISSION",
+    "observed_public_default": {
+      "branch": "main",
+      "commit": "576c60ad86bae377cf5645908ad18e2c86aa72b8",
+      "leaves": 2,
+      "workflow_files": 0
+    },
+    "fixed_e56_target_has_workflow_additions": true,
+    "documented_boundary": "GitHub documents additional workflow-write authorization when the release target changes workflow files relative to default. GITHUB_TOKEN cannot receive that permission; HTTP403/404 may result.",
+    "policy": "Root explicitly retained one normal documented exact-e56 draft-create attempt after successful read-only preflight, with any actual denial retained and execution stopped. No alternative token, target, prerequisite bypass or widened permission is proposed by this review.",
+    "distinction": "PREFLIGHT_PASS verifies reads and originals, not create authorization. Only actual successful create/upload/readback may produce DRAFT_READY.",
+    "default_branch_tag_release_mutations_by_reviewer": 0
+  },
+  "limitations": {
+    "actual_preflight": "NOT_RUN",
+    "actual_publish": "NOT_RUN",
+    "source_syntax_execution": "NOT_RUN: local executor HTTP502",
+    "binary_artifacts_downloaded_by_reviewer": false,
+    "ref_or_workflow_activation_by_reviewer": 0
+  },
+  "finding": "No additional concrete source/API/transport/identity blocker found within the authorized two-phase design. The known release-create permission boundary remains explicit and must not be represented as preflight authorization or a completed draft."
+}

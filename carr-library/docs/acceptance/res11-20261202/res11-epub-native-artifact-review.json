@@ -1,0 +1,150 @@
+{
+  "archive_sha256": "534fa2d94c09234a7e15b07155bf580a1b3ee3fb60d376b5c455cc34c99c86c1",
+  "files": [
+    {
+      "path": "source-tests.txt",
+      "sha256": "001a171d54a774e67bd159ae7074a14fcde7799cc8283984a99de68c45310957",
+      "bytes": 2611
+    },
+    {
+      "path": "pytest-env-observation.json",
+      "sha256": "06b9d306c03377657c2a4683090bf79674e12870393076bd98dfc91d2c8cb105",
+      "bytes": 1329
+    },
+    {
+      "path": "tested-commit.txt",
+      "sha256": "21df91e3522154051e93871ed904a672fafd02e60140420753a8b3dd92aef9fd",
+      "bytes": 42
+    }
+  ],
+  "source_commit": "2b8a692a21c2128a5e187e46dc77e8cfd3c697ea",
+  "strict_test_result": {
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "pytest_exit": 0,
+    "elapsed_seconds": 13.74
+  },
+  "environment_observations": {
+    "schema": "res11-native-pytest-env-observation-v1",
+    "source_commit": "2b8a692a21c2128a5e187e46dc77e8cfd3c697ea",
+    "python": "3.11.9",
+    "pytest": "9.0.2",
+    "platform": "win32",
+    "max_xml_bytes": 1048576,
+    "pytest_function_sha256": "18f4241a9767a2034f7a9b225f68aa80e76351ec96e4b3cc27d95cb6015a4c0e",
+    "observations": [
+      {
+        "case": "original_oversized",
+        "phase": "setup",
+        "nodeid_characters": 1048628,
+        "result": "ERROR",
+        "error_type": "ValueError",
+        "errno": null,
+        "winerror": null,
+        "message": "the environment variable is longer than 32767 characters"
+      },
+      {
+        "case": "original_oversized",
+        "phase": "teardown",
+        "nodeid_characters": 1048628,
+        "result": "ERROR",
+        "error_type": "ValueError",
+        "errno": null,
+        "winerror": null,
+        "message": "the environment variable is longer than 32767 characters"
+      },
+      {
+        "case": "corrected_short",
+        "phase": "setup",
+        "nodeid_characters": 64,
+        "result": "ASSIGNMENT_ACCEPTED"
+      },
+      {
+        "case": "corrected_short",
+        "phase": "teardown",
+        "nodeid_characters": 64,
+        "result": "ASSIGNMENT_ACCEPTED"
+      }
+    ],
+    "scope": "Actual pytest environment assignment only; not the original job traceback."
+  },
+  "schema": "res11-epub-native-artifact-review-v1",
+  "workflow_commit": "89604ae266c430d057d35adfc166914406eaf3b5",
+  "run_id": 46782459181,
+  "job_id": 143123869582,
+  "artifact_id": 15557985408,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/46782459181",
+  "source_tree": "63259b6b9cdbdf503801016d3885520a735afccb",
+  "test_git_blob": "3dcac1a6ec1d3f7947894afb3f4fc3ab04c2679d",
+  "test_sha256": "1064bcb7c533b3bca8ef23a3f12b295fceea0407bec9c516563717ab8bf67e4e",
+  "published_test_blob_verified": true,
+  "environment_mechanism": "REPRODUCED: real pytest setup/teardown helper rejects original oversized node ID and accepts short ID on Windows.",
+  "old_job_cause": "NOT_PROVEN_FROM_ORIGINAL_TRACEBACK: original incomplete log contains ERROR markers without traceback; independent native reproduction establishes a matching mechanism.",
+  "old_job_snapshot": "original-windows-run-snapshot.json",
+  "public_log": {
+    "name": "res11-epub-native-public.log",
+    "sha256": "fa026f7c933100b8ec6baaaf8d2bc53170883130cb3c4970900e2d8f778fa8e3"
+  },
+  "raw_test_log": {
+    "name": "source-tests.txt",
+    "sha256": "001a171d54a774e67bd159ae7074a14fcde7799cc8283984a99de68c45310957",
+    "included": false
+  },
+  "api_job_status": "completed",
+  "api_job_conclusion": "success",
+  "api_status_observed_utc": "2026-12-02T00:54:26Z",
+  "completed_steps": [
+    {
+      "number": 1,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 4,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 5,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 6,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 7,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 13,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 14,
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "number": 15,
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "verdict": "PASS_FOR_CORRECTED_EPUB_FILE_AND_SEPARATE_ENV_DIAGNOSTIC"
+}

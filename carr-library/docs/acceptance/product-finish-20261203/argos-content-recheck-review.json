@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "status": "SOURCE_REVIEW_ACCEPTED_EXECUTION_PENDING",
+  "scope": "Second narrow Argos installed-evidence QA correction",
+  "base_commit": "5932694fe086a85bb2c79882ef2018a654ed8c48",
+  "base_tree": "3c99f57e25d972fb6c1a7faf100ac5ee898f3cac",
+  "exact_changes": [
+    {
+      "path": "carr-library/scripts/res09_argos_installed_evidence.py",
+      "before": "372a99797a84774ee3e3f050670fb113b2f37c32",
+      "after": "58a8970bb210e5736e70a2c20fd61819f7cab8f5",
+      "edits": [
+        {
+          "before": "with open(path, 'rb', opener=lambda name, mode: os.open(name, mode | flags)) as stream:",
+          "after": "with open(path, 'rb', buffering=0,\n              opener=lambda name, mode: os.open(name, mode | flags)) as stream:"
+        },
+        {
+          "before": "        digest, count = file_digest(stream, expected['bytes'])\n        if (digest != expected['sha256'] or count != expected['bytes'] or\n                _native_metadata.stream_change_time(stream) != changed or\n",
+          "after": "        digest, count = file_digest(stream, expected['bytes'])\n        # Native timestamps can remain equal across a same-size write. Re-read\n        # the held, unbuffered descriptor within the same declared byte bound.\n        stream.seek(0)\n        confirmed_digest, confirmed_count = file_digest(stream, expected['bytes'])\n        changed_after = _native_metadata.stream_change_time(stream)\n        if (digest != expected['sha256'] or count != expected['bytes'] or\n                (confirmed_digest, confirmed_count) != (digest, count) or\n                changed_after != changed or\n"
+        }
+      ],
+      "whole_file_inverse_exact": true
+    },
+    {
+      "path": "carr-library/tests/assistant/test_res09_argos_installed_evidence.py",
+      "before": "171ece2ecf488ced51f62660ea0094b04a24a69d",
+      "after": "95ec1f0ad66593510ba54d76fa787371fcbd4383",
+      "insertion_only": true,
+      "all_existing_464_cases_unchanged": true,
+      "new_cases": 4,
+      "new_total_cases": 468,
+      "windows_selected_cases": 424,
+      "existing_platform_exclusions": 44
+    }
+  ],
+  "observed_failure": {
+    "run": 47057419232,
+    "job": 144084180461,
+    "raw_log_blob": "a7f410dcd5c8c6b3ba59acd66b3a90a50a1d44d6",
+    "raw_log_characters": 2692019,
+    "raw_log_readback_exact": true,
+    "receipt_blob": "862090078e747e37903e901eebc7e058de3ca287",
+    "test": "tests/assistant/test_res09_argos_installed_evidence.py::test_mutation_during_hash[uk-en]"
+  },
+  "code_review": {
+    "same_held_descriptor": true,
+    "unbuffered_stream": true,
+    "second_pass_rewinds_same_descriptor": true,
+    "identical_declared_byte_bound_on_both_hashes": true,
+    "first_and_second_digests_and_lengths_must_agree_with_original_expected": true,
+    "native_change_time_queries": 2,
+    "native_final_query_unconditional_before_failure_expression": true,
+    "final_fstat_and_selected_path_identity_guards_retained": true,
+    "original_real_mutation_test_unchanged": true,
+    "new_regressions": "Both directions, unchanged and real same-size post-digest mutation, with restored mtime and both ordinary/native metadata deliberately blind. This removes timestamp-resolution dependence while checking unchanged trees remain admitted.",
+    "independent_reviewer": "catalog_convergence",
+    "independent_verdict": "ACCEPT"
+  },
+  "execution": "NOT_RUN: executor unavailable; no inferred corrected Windows outcome",
+  "limits": [
+    "Only evidence scripts/tests change; no shipped runtime, build input, lock or sealed guide changes.",
+    "This remains read-only selected-file evidence, not an atomic filesystem snapshot or engine-loaded-weight attestation.",
+    "No exact cause of equal native timestamps is inferred from the failure.",
+    "Original native guard and all existing tests remain; no deselection, suppression or retry-to-pass introduced.",
+    "No branch or workflow run created by this reviewer."
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "schema": "carr-role-effect-preset/1",
+  "name": "Близький голос / Close voice",
+  "effects": [
+    {
+      "kind": "highpass",
+      "parameters": [
+        [
+          "frequency",
+          80
+        ]
+      ],
+      "enabled": true
+    },
+    {
+      "kind": "lowshelf",
+      "parameters": [
+        [
+          "frequency",
+          180
+        ],
+        [
+          "gain_db",
+          2
+        ],
+        [
+          "q",
+          0.707
+        ]
+      ],
+      "enabled": true
+    },
+    {
+      "kind": "equalizer",
+      "parameters": [
+        [
+          "frequency",
+          2200
+        ],
+        [
+          "gain_db",
+          3
+        ],
+        [
+          "q",
+          1
+        ]
+      ],
+      "enabled": true
+    }
+  ]
+}
