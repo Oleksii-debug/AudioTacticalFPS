@@ -193,6 +193,13 @@ class RemoteTranscriptionDialog:
             self.buttons[name].Bind(self.wx.EVT_BUTTON, handler)
         self.saved.Bind(self.wx.EVT_LISTBOX, lambda event: self.controls())
         self.dialog.Bind(self.wx.EVT_CLOSE, self.close)
+        dialog_id = self.dialog.GetId()
+        def destroyed(event):
+            if event.GetId() == dialog_id:
+                self.session.closed = True
+                self.session.cancel.set()
+            event.Skip()
+        self.dialog.Bind(self.wx.EVT_WINDOW_DESTROY, destroyed)
 
     def report(self, message):
         if not self.session.closed:
@@ -379,7 +386,7 @@ class RemoteTranscriptionDialog:
             event.Veto()
 
     def _finish_close(self):
-        if self.dialog.IsModal():
+        if self.dialog and self.dialog.IsModal():
             self.dialog.EndModal(self.wx.ID_CLOSE)
 
     def show(self, *, on_ready=None):
@@ -393,7 +400,8 @@ class RemoteTranscriptionDialog:
         finally:
             self.session.closed = True
             self.session.cancel.set()
-            self.dialog.Destroy()
+            if self.dialog:
+                self.dialog.Destroy()
 
 
 def show_remote_transcription(frame, *, profile=None, task_policy=None, preference_store=None,

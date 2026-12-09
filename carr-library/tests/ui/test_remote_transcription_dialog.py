@@ -1,6 +1,7 @@
 """Remote task review handlers; native keyboard/NVDA evidence is separate."""
 from types import SimpleNamespace
 from unittest.mock import Mock
+from threading import Event
 import pytest
 from carr_library.remote_transcription import RemoteReview
 from carr_library.ui import remote_transcription_dialog as ui
@@ -118,6 +119,27 @@ def test_durable_review_publication_failure_never_dispatches(tmp_path):
     with pytest.raises(ValueError):
         dialog.session.submit.call_args.args[1]()
     dialog.service.run.assert_not_called()
+
+
+def test_parent_destruction_cancels_the_session_using_the_captured_native_dialog_id(tmp_path):
+    dialog, _ = handler(tmp_path)
+    dialog.buttons = {name: SimpleNamespace(Bind=Mock()) for name in
+        ('file', 'new', 'prepare', 'send', 'refresh', 'load', 'export', 'stop', 'close')}
+    dialog.saved = SimpleNamespace(Bind=Mock())
+    dialog.dialog = SimpleNamespace(GetId=lambda: 42, Bind=Mock())
+    dialog.session.cancel, dialog.session.closed = Event(), False
+    dialog.wx.EVT_BUTTON, dialog.wx.EVT_LISTBOX = 1, 2
+    dialog.wx.EVT_CLOSE, dialog.wx.EVT_WINDOW_DESTROY = 3, 4
+    dialog._bind()
+    destroyed = next(call.args[1] for call in dialog.dialog.Bind.call_args_list if call.args[0] == 4)
+    unrelated = SimpleNamespace(GetId=lambda: 99, Skip=Mock())
+    destroyed(unrelated)
+    assert not dialog.session.closed and not dialog.session.cancel.is_set()
+    final = SimpleNamespace(GetId=lambda: 42, Skip=Mock(), GetEventObject=Mock(return_value=object()))
+    destroyed(final)
+    assert dialog.session.closed and dialog.session.cancel.is_set()
+    final.GetEventObject.assert_not_called()
+    final.Skip.assert_called_once()
 
 
 @pytest.mark.parametrize('already_recorded', [False, True])
