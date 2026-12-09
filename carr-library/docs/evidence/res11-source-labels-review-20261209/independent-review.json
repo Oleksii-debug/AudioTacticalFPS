@@ -1,0 +1,175 @@
+{
+  "schema": "carr-independent-source-label-review/1",
+  "result": "ACCEPT_BOUNDED_SOURCE_CORRECTION",
+  "base": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "donor": "f69c1dbc3f64c2e298bcc323fc62a1d3fbe71fe7",
+  "donor_branch": "res11/source-labels-04047fd86ac5",
+  "worktree_clean": true,
+  "files": [
+    {
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+      "git_blob": "99c11d9ac973da8897ad94d65e00d29546639a56"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "a1f95ba1c3440f0ca9df611ab0f5094d6d67fe6fe1aaf0bc75279edd2abf7d94",
+      "git_blob": "a3b22efe8d7cb95343290ca52ce9912be0b0ac1d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_answers.py",
+      "sha256": "672c8b313d71927f07d3d497fddc2230b8992c9f0bf91c8a6a4063dd541cf277",
+      "git_blob": "2c6e879c50c763a29173875b6906c2e9d98354b4"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "sha256": "11f7e37b49c35dec9750835a3d1f8c8a642abcf139302c41197106f700d74e5b",
+      "git_blob": "e006f1d9cfd421bfb20ab8b4de37ac2009a828f5"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "sha256": "3a987b91eb0e4b2c656da0838137ea51ada52328b061a18114d52101c6540d4a",
+      "git_blob": "1160c32a04a0680d42bce688aeb61ab8a89b8519"
+    }
+  ],
+  "primary_evidence": [
+    {
+      "path": "summary.json",
+      "bytes": 3812,
+      "sha256": "7134a94864b70476917a6d5c1337f6b4503e5f1c477e4b317d53ae225da43d2c"
+    },
+    {
+      "path": "source-labels-f69c1dbc.patch",
+      "bytes": 23762,
+      "sha256": "4c4fe2ddc78847cacf73b0252df3c189d4d35161bbf762e6e9602d914a6a66c1"
+    },
+    {
+      "path": "baseline-labels.log",
+      "bytes": 68079,
+      "sha256": "164660386ed42c516c5683a770ff6e6258f490df8338d608369b002ef8ea5f42"
+    },
+    {
+      "path": "baseline-labels.xml",
+      "bytes": 46842,
+      "sha256": "fa1f62a4b63321d148ee949e9d11bd3a7c9072b1b30e2bacb883d24547183a17",
+      "suites": [
+        {
+          "tests": 14,
+          "failures": 14,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "path": "complete-module.log",
+      "bytes": 180,
+      "sha256": "bb611d53445e4608d9d345d5ab11cbbbc0ae2bea780ad20408060103c76ace62"
+    },
+    {
+      "path": "complete-module.xml",
+      "bytes": 31415,
+      "sha256": "e49449b9b206780aa0c91157408cf01772a7a73965055d95efe63c0641e21b38",
+      "suites": [
+        {
+          "tests": 105,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "path": "relevant-modules.log",
+      "bytes": 261,
+      "sha256": "7891c6485f98415e7ac7bdc2e9f61db93e4e48ddde7bf39835a5d174c0c6a22c"
+    },
+    {
+      "path": "relevant-modules.xml",
+      "bytes": 48593,
+      "sha256": "943ef2368ba0767898a34e415c57bb1987777ec95f0c21f2e5349ef4f65dfd18",
+      "suites": [
+        {
+          "tests": 206,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      ]
+    },
+    {
+      "path": "independent-strict.log",
+      "bytes": 32112,
+      "sha256": "2b9857f237558f05d83e0ce079969eee0da9bcb062d4dabb4407ef5b9cb822ba"
+    }
+  ],
+  "source_review": {
+    "only_changed_runtime_functions": [
+      "research_source_labels (new)",
+      "_research_source_bytes (new)",
+      "prepare_research",
+      "research_request",
+      "ResearchDialogs.approve"
+    ],
+    "unchanged": [
+      "SYSTEM",
+      "SUMMARY_SYSTEM",
+      "research_prompt",
+      "research_schema",
+      "research_spans",
+      "_parse",
+      "generate_research",
+      "render_research",
+      "save_research"
+    ],
+    "allowlist": [
+      "title",
+      "edition"
+    ],
+    "labels_are_untrusted_json_data": true,
+    "quote_only_spans_and_authenticated_rendering": true,
+    "consent_hash_binds_all_request_fields": true,
+    "source_and_label_bytes_limit": 24000,
+    "source_count_limit": 32,
+    "request_text_bytes_limit": 262144,
+    "complete_wire_bytes_limit": 524288,
+    "full_wire_checked_before_reservation": true
+  },
+  "independent_same_quote_probe": {
+    "status": "PASS",
+    "real_model_calls": 0,
+    "actual_library_editions": [
+      "First",
+      "Revised"
+    ],
+    "quote_sha256": "8f710c87ed3a2763e9989027b54e8ac8e03bfa92acba8b5006b4f5c328b731c4",
+    "requests": [
+      "158838d41718bbfd57723bcdb4fda28a26de72ae93702fba74fe9fa5e05e6007",
+      "7f6ab2adae04f8cfaa7a5bc77d0c740bbc812346d5b521eb1ceb77fe50a08fc1"
+    ],
+    "proper_synthetic_dispatches_per_edition": 1,
+    "changed_label_rejected_under_old_approval_before_dispatch": true,
+    "quote_only_rendering": true,
+    "private_note_excluded": true
+  },
+  "integration": {
+    "target_branch": "res11/plan6-research-answer-20261209",
+    "target_pr": 3668,
+    "last_verified_head": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+    "dependent_on_parent": true,
+    "receiver_has_research_module": false,
+    "receiver": "54e6d3ab3e253afae12063f768c1f546d968acae",
+    "span_donor": "a379cc4444265e1b8085e59ff2c6428312e3fd12",
+    "span_three_way_merge_exit": 0,
+    "span_and_labels_merged_source_sha256": "9c0d88e01bd87adb41a23a760b5a5edd673c932e636dc667ce065539306507c5",
+    "branch_schema_review_commit": "ce9f51c0da68dda936a8d94df19e888c262130bb",
+    "branch_schema_source_hunks_disjoint": true
+  },
+  "scope_limitations": [
+    "No native Windows/NVDA acceptance",
+    "No real-model quality inference or claim",
+    "No held-out cohort accessed or changed",
+    "Plan 6 D12-B and whole-plan quality remain FAIL/open",
+    "Publish/reuse author branch only after a fresh owner/ref check; compose in the existing parent freeze before qualification"
+  ]
+}

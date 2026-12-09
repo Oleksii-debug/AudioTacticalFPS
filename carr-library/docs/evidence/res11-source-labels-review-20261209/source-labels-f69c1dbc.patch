@@ -1,0 +1,379 @@
+From f69c1dbc3f64c2e298bcc323fc62a1d3fbe71fe7 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 9 Dec 2026 22:00:31 +0000
+Subject: [PATCH] fix(research): preserve approved source title and edition
+ labels
+
+---
+ .../scripts/qualify_local_research_answers.py |   7 +-
+ .../carr_library/research/local_answers.py    |  40 +++++-
+ .../src/carr_library/ui/research_answers.py   |  20 ++-
+ .../test_local_answer_qualification.py        |  35 ++++-
+ .../tests/research/test_local_answers.py      | 124 +++++++++++++++++-
+ 5 files changed, 207 insertions(+), 19 deletions(-)
+
+diff --git a/carr-library/scripts/qualify_local_research_answers.py b/carr-library/scripts/qualify_local_research_answers.py
+index 09883ef1..99c11d9a 100644
+--- a/carr-library/scripts/qualify_local_research_answers.py
++++ b/carr-library/scripts/qualify_local_research_answers.py
+@@ -43,7 +43,8 @@ def source_metadata_bindings(case):
+     distinct edition display titles for that declared work. Keep their exact
+     title/edition strings in a reversible edition label and use an explicit
+     synthetic work alias; never guess a shared title or split the work identity.
+-    This metadata is retained for audit and is not included in the model data.
++    The request includes only the stored title/edition label fields. The full
++    binding stays local for audit; original source bytes are never rewritten.
+     """
+     groups = {}
+     for source in case['sources']:
+@@ -74,10 +75,10 @@ def prepare_case(app, case, *, metadata_receipt=None):
+     source_ids = set()
+     bindings = source_metadata_bindings(case)
+     if metadata_receipt is not None:
+-        _json(metadata_receipt, dict(schema='carr-research-fixture-metadata-binding/1',
++        _json(metadata_receipt, dict(schema='carr-research-fixture-metadata-binding/2',
+             case_id=case['id'], workspace=workspace, topic=topic, bindings=bindings,
+             source_bytes_changed=False, declared_work_groups_changed=False,
+-            metadata_sent_to_model=False))
++            model_request_metadata_fields=['title', 'edition'], model_calls=0))
+     for source, binding in zip(case['sources'], bindings):
+         identity = source['id']
+         _require(identity not in source_ids, 'The fixture repeats a source identity.')
+diff --git a/carr-library/src/carr_library/research/local_answers.py b/carr-library/src/carr_library/research/local_answers.py
+index 04485778..a3b22efe 100644
+--- a/carr-library/src/carr_library/research/local_answers.py
++++ b/carr-library/src/carr_library/research/local_answers.py
+@@ -15,7 +15,7 @@ from ..application import LibraryApp
+ from ..assistant.llm import (_check_unicode_scalars, _constant, _finite_float,
+                              _object, _proposal_text)
+ from ..assistant.models import canonical
+-from ..citations.anchors import Anchor, format_citation
++from ..citations.anchors import Anchor, Metadata, format_citation
+ from ..providers import (JobApproval, LocalResearchRequest, ProfileStore,
+                          ProviderGateway, ProviderProfile)
+ from .saved_evidence import SavedEvidenceStore
+@@ -283,6 +283,34 @@ class ResearchDraft:
+     request_sha256: str
+ 
+ 
++def research_source_labels(anchor):
++    """Disclose only the selected source's authenticated title and edition.
++
++    These labels identify an excerpt; they are not additional factual evidence.
++    Keep missing values and exact Unicode rather than inventing a description.
++    Author, volume, local identities, paths and notes are outside this allowlist.
++    """
++    if not isinstance(anchor, Anchor) or type(anchor.metadata) is not Metadata:
++        raise ValueError('Use authenticated research source metadata.')
++    labels = dict(title=anchor.metadata.title, edition=anchor.metadata.edition)
++    for value in labels.values():
++        if value is not None:
++            if type(value) is not str or '\x00' in value:
++                raise ValueError('Invalid research source label.')
++            if len(value) > MAX_SOURCE_BYTES:
++                raise ValueError('The research source label exceeds its evidence budget.')
++            try:
++                value.encode('utf-8', errors='strict')
++            except UnicodeError:
++                raise ValueError('Invalid research source label Unicode.') from None
++    return labels
++
++
++def _research_source_bytes(anchor):
++    return (len(anchor.quote.encode('utf-8')) +
++            len(canonical(research_source_labels(anchor)).encode('utf-8')))
++
++
+ def prepare_research(app, workspace, topic, question, *, mode='answer', language='en',
+                      cancelled=lambda: False):
+     """Capture the visible topic's exact saved excerpts, never private note text.
+@@ -311,7 +339,7 @@ def prepare_research(app, workspace, topic, question, *, mode='answer', language
+             for anchor in row.anchors:
+                 _check(cancelled)
+                 if anchor not in unique:
+-                    size += len(anchor.quote.encode('utf-8'))
++                    size += _research_source_bytes(anchor)
+                     if len(unique) >= MAX_SOURCES or size > MAX_SOURCE_BYTES:
+                         raise ValueError('Choose a smaller research topic: the local draft evidence budget is exceeded.')
+                     unique[anchor] = row
+@@ -330,11 +358,15 @@ def prepare_research(app, workspace, topic, question, *, mode='answer', language
+ def research_request(selected):
+     if not isinstance(selected, ResearchInput):
+         raise TypeError('Prepare an authenticated research input first.')
+-    # Identity and locator remain in the local snapshot; the model sees only
+-    # opaque references and the exact approved excerpts, not notes or filenames.
++    if (len(selected.sources) > MAX_SOURCES or
++            sum(_research_source_bytes(row.anchor) for row in selected.sources) > MAX_SOURCE_BYTES):
++        raise ValueError('Choose a smaller research topic: the local draft evidence budget is exceeded.')
++    # Identity and locator remain local. The exact title/edition labels bind
++    # opaque references to the selected editions without disclosing other metadata.
+     spans = research_spans(selected)
+     document = dict(mode=selected.mode, language=selected.language,
+         question=selected.question, sources=[dict(id=row.key,
++            labels=research_source_labels(row.anchor),
+             spans=[dict(id=span.key, text=span.text) for span in spans
+                    if span.source_key == row.key]) for row in selected.sources])
+     return LocalResearchRequest('llm', canonical(document),
+diff --git a/carr-library/src/carr_library/ui/research_answers.py b/carr-library/src/carr_library/ui/research_answers.py
+index 200b118d..2c6e879c 100644
+--- a/carr-library/src/carr_library/ui/research_answers.py
++++ b/carr-library/src/carr_library/ui/research_answers.py
+@@ -3,7 +3,8 @@ from uuid import uuid4
+ 
+ from ..providers import BudgetLedger, JobApproval, ProfileStore, ProviderGateway
+ from ..research.local_answers import (generate_research, prepare_research,
+-                                      render_research, research_request, save_research)
++                                      render_research, research_request,
++                                      research_source_labels, save_research)
+ from .studio_dialog_language import dialog_translator
+ from .research_actions import localize_dialog_buttons
+ 
+@@ -23,7 +24,10 @@ _UK = {
+     'Configure a local language-model profile in AI and API connections first.': 'Спочатку налаштуйте профіль локальної мовної моделі в підключеннях ШІ та API.',
+     'Choose a valid local profile.': 'Виберіть чинний локальний профіль.',
+     'Review the exact local research request': 'Перегляньте точний локальний дослідницький запит',
+-    'Send these saved excerpts and the question to {endpoint} using {model}? Research notes are excluded.': 'Надіслати ці збережені уривки й запитання до {endpoint} для моделі {model}? Дослідницькі нотатки не передаються.',
++    'Send these source titles, edition labels, saved excerpts and the question to {endpoint} using {model}? Research notes are excluded.': 'Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до {endpoint} для моделі {model}? Дослідницькі нотатки не передаються.',
++    'Source title: {value}': 'Назва джерела: {value}',
++    'Edition: {value}': 'Видання: {value}',
++    'Not recorded': 'Не зазначено',
+     'Exact excerpts approved for this local request': 'Точні уривки, дозволені для цього локального запиту',
+     'Generate &locally': 'Створити локально (&L)',
+     'Cancel': 'Скасувати',
+@@ -130,10 +134,16 @@ class ResearchDialogs:
+ 
+     def approve(self, frame, selected, profile):
+         import wx
+-        value = _tr(frame, 'Send these saved excerpts and the question to {endpoint} using {model}? Research notes are excluded.',
++        value = _tr(frame, 'Send these source titles, edition labels, saved excerpts and the question to {endpoint} using {model}? Research notes are excluded.',
+                     endpoint=profile.endpoint, model=profile.model)
+-        value += '\n\n' + selected.question + '\n\n' + '\n\n'.join(
+-            row.key + ':\n' + row.anchor.quote for row in selected.sources)
++        value += '\n\n' + selected.question
++        for row in selected.sources:
++            labels = research_source_labels(row.anchor)
++            display = {name: (_tr(frame, 'Not recorded') if label is None else label)
++                       for name, label in labels.items()}
++            value += ('\n\n' + row.key + ':\n' +
++                _tr(frame, 'Source title: {value}', value=display['title']) + '\n' +
++                _tr(frame, 'Edition: {value}', value=display['edition']) + '\n' + row.anchor.quote)
+         dialog = make_text_dialog(frame, title='Review the exact local research request',
+             name='Exact excerpts approved for this local request', value=value,
+             affirmative='Generate &locally')
+diff --git a/carr-library/tests/research/test_local_answer_qualification.py b/carr-library/tests/research/test_local_answer_qualification.py
+index b059838e..e006f1d9 100644
+--- a/carr-library/tests/research/test_local_answer_qualification.py
++++ b/carr-library/tests/research/test_local_answer_qualification.py
+@@ -11,10 +11,12 @@ from scripts import qualify_local_research_answers as qualification
+ 
+ 
+ @pytest.mark.parametrize('positive_mode', ['answer', 'summary'])
+-def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, monkeypatch, positive_mode):
++def test_actual_library_harness_excludes_expected_labels_and_keeps_raw_failure(tmp_path, monkeypatch, positive_mode):
+     cases = [dict(id='plumbing-a', language='en', mode=positive_mode,
+         question='How long was the synthetic observation?',
+-        sources=[dict(id='source-a', title='Plumbing fixture',
++        sources=[dict(id='source-a', title='Plumbing fixture', edition='Recorded edition',
++            author='PRIVATE_AUTHOR_SENTINEL', volume='PRIVATE_VOLUME_SENTINEL',
++            path='PRIVATE_PATH_SENTINEL', note='PRIVATE_SOURCE_NOTE_SENTINEL',
+             text='The synthetic observation lasted 37 minutes. Every result was retained beside the original review log.')],
+         expected_status='answer', expected_claim_substrings=['37'],
+         forbidden_claim_substrings=['EXPECTED_LABEL_SENTINEL'],
+@@ -71,6 +73,7 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path,
+     assert len(calls) == report['model_calls'] == 2
+     assert all('EXPECTED_LABEL_SENTINEL' not in str(wire) and 'expected_status' not in str(wire)
+                and 'Synthetic fixture note' not in str(wire) for wire in calls)
++    assert all('PRIVATE_' not in str(wire) for wire in calls)
+     assert report['status'] == 'FAIL' and report['automatic_passes'] == 1
+     assert report['cases'][0]['status'] == 'AUTOMATIC_CHECKS_PASS'
+     assert report['cases'][1]['status'] == 'FAIL'
+@@ -92,7 +95,17 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path,
+         assert [x['role'] for x in calls[number - 1]['messages']] == ['system', 'user']
+         prefix = calls[number - 1]['messages'][0]['content']
+         assert calls[number - 1]['response_format']['schema']
+-        assert set(json.loads(calls[number - 1]['messages'][1]['content'])) == {'mode', 'language', 'question', 'sources'}
++        data = json.loads(calls[number - 1]['messages'][1]['content'])
++        assert set(data) == {'mode', 'language', 'question', 'sources'}
++        source, = data['sources']
++        original, = cases[number - 1]['sources']
++        assert set(source) == {'id', 'labels', 'spans'}
++        assert source['labels'] == dict(title=original['title'], edition=original.get('edition'))
++        binding = json.loads((case_dir / 'source-metadata-binding.json').read_text())
++        assert binding['schema'] == 'carr-research-fixture-metadata-binding/2'
++        assert binding['model_request_metadata_fields'] == ['title', 'edition']
++        assert binding['model_calls'] == 0
++        assert 'metadata_sent_to_model' not in binding
+         row = report['cases'][number - 1]
+         assert row['prompt_sha256'] == sha256(prefix.encode('utf-8')).hexdigest()
+         assert row['prompt_sha256'] == prompts[row['language']][row['mode']]
+@@ -183,15 +196,25 @@ def test_distinct_edition_titles_share_one_declared_work_and_remain_reversible(t
+     binding = json.loads(receipt.read_text())
+     assert binding['source_bytes_changed'] is False
+     assert binding['declared_work_groups_changed'] is False
+-    assert binding['metadata_sent_to_model'] is False
++    assert binding['schema'] == 'carr-research-fixture-metadata-binding/2'
++    assert binding['model_request_metadata_fields'] == ['title', 'edition']
++    assert binding['model_calls'] == 0
++    assert 'metadata_sent_to_model' not in binding
+     assert {row['original_title'] for row in binding['bindings']} == {row['title'] for row in case['sources']}
+     for row in binding['bindings']:
+         assert row['declared_work_id'] == 'one-declared-work'
+         assert json.loads(row['catalog_edition']) == dict(
+             edition=row['original_edition'], source_title=row['original_title'])
+     wire = json.loads(qualification.local_answers.research_request(selected).text)
+-    assert 'Synthetic qualification work' not in json.dumps(wire)
+-    assert 'source_title' not in json.dumps(wire)
++    for source, selected_source in zip(wire['sources'], selected.sources):
++        assert set(source) == {'id', 'labels', 'spans'}
++        assert source['id'] == selected_source.key
++        assert source['labels'] == dict(title=selected_source.anchor.metadata.title,
++                                       edition=selected_source.anchor.metadata.edition)
++        assert ''.join(span['text'] for span in source['spans']) == selected_source.anchor.quote
++        assert set(source['labels']) == {'title', 'edition'}
++    assert all(field not in json.dumps(wire) for field in
++               ('original_title', 'declared_work_id', 'source_sha256', 'workspace', 'topic'))
+ 
+ 
+ def test_shared_work_with_identical_titles_keeps_original_metadata(tmp_path):
+diff --git a/carr-library/tests/research/test_local_answers.py b/carr-library/tests/research/test_local_answers.py
+index 60bdbaec..1160c32a 100644
+--- a/carr-library/tests/research/test_local_answers.py
++++ b/carr-library/tests/research/test_local_answers.py
+@@ -231,7 +231,9 @@ def test_approved_actual_request_uses_its_immutable_mode_prefix(research, langua
+     actual_input = json.loads(content)
+     assert research.calls[0]['response_format']['schema'] == research_schema(selected)
+     assert actual_input['mode'] == mode and actual_input['language'] == language
+-    assert actual_input['sources'] == [dict(id='E1', spans=[dict(id='E1.1', text=research.raw)])]
++    assert actual_input['sources'] == [dict(id='E1',
++        labels=dict(title='Original edition', edition='First'),
++        spans=[dict(id='E1.1', text=research.raw)])]
+     assert 'PRIVATE NOTE' not in content and 'OTHER WORKSPACE' not in content
+ 
+ 
+@@ -782,3 +784,123 @@ def test_late_stop_does_not_hide_an_already_committed_save_receipt(research):
+         research.workspace, research.topic))
+     assert frame.messages[-1].startswith('Research draft saved as a new note.')
+     assert len(frame.jobs) == 3 and len(research.calls) == 1
++
++
++def _selected_source_labels(selected, **labels):
++    source, = selected.sources
++    anchor = replace(source.anchor, metadata=replace(source.anchor.metadata, **labels))
++    return replace(selected, sources=(replace(source, anchor=anchor),))
++
++
++def test_source_label_swap_changes_actual_request_without_changing_original_spans(tmp_path):
++    """The edition name may occur only in authentic bibliography, not the quote."""
++    selections = []
++    for number, labels in enumerate((('First', 'Revised'), ('Revised', 'First'))):
++        app = LibraryApp(tmp_path / f'label-library-{number}')
++        workspace = app.create_workspace('Source labels')
++        topic = app.create_topic(workspace, 'Selected editions')
++        for days, edition in zip((6, 11), labels):
++            raw = f'The permitted interval is {days} days.'
++            app.add_text(workspace, 'Test manual', raw, edition=edition)
++            hit, = app.search(workspace, raw)
++            app.save_hit(workspace, topic, hit.ref, hit.revision)
++        selections.append(prepare_research(app, workspace, topic,
++            'What is the permitted interval in the revised edition?'))
++    first, second = map(research_request, selections)
++    documents = [json.loads(request.text) for request in (first, second)]
++    originals = [[dict(id=source['id'], spans=source['spans'])
++                  for source in document['sources']] for document in documents]
++    assert originals[0] == originals[1]
++    assert first.response_schema == second.response_schema
++    assert first.system_text == second.system_text
++    assert first.text != second.text
++    profile = ProviderProfile('local-labels', 'Local labels', 'openai-compatible',
++        'http://127.0.0.1:8080/v1', 'fixture-model', ('llm',), local=True)
++    assert first.fingerprint(profile) != second.fingerprint(profile)
++    revised_texts = [next(''.join(span['text'] for span in source['spans'])
++        for source in document['sources'] if source['labels']['edition'] == 'Revised')
++        for document in documents]
++    assert revised_texts == ['The permitted interval is 11 days.',
++                             'The permitted interval is 6 days.']
++
++
++@pytest.mark.parametrize(('title', 'edition'), [
++    (None, None), ('', ''),
++    ('Науковий «Літопис»\nСерія І', 'Переглянуте — 2026'),
++    ('Cafe\u0301 🧭', 'Druhé vydanie'),
++], ids=['missing', 'empty', 'uk-multiline', 'decomposed-and-astral'])
++def test_source_labels_preserve_missing_values_and_exact_unicode(research, title, edition):
++    selected = _selected_source_labels(research.selected, title=title, edition=edition,
++        author='AUTHOR_NOT_FOR_MODEL', volume='VOLUME_NOT_FOR_MODEL')
++    request = research_request(selected)
++    source, = json.loads(request.text)['sources']
++    assert source['labels'] == dict(title=title, edition=edition)
++    assert set(source) == {'id', 'labels', 'spans'}
++    assert ''.join(span['text'] for span in source['spans']) == research.raw
++    for private in ('AUTHOR_NOT_FOR_MODEL', 'VOLUME_NOT_FOR_MODEL', 'PRIVATE NOTE',
++                    'OTHER WORKSPACE', str(research.app.root), selected.workspace,
++                    selected.topic, selected.sources[0].evidence_id):
++        assert private not in request.text
++    assert not research.calls
++
++
++@pytest.mark.parametrize(('field', 'value'), [
++    ('title', 23), ('edition', False), ('title', 'bad\x00label'),
++    ('edition', '\ud800'), ('title', 'x' * 24_001),
++], ids=['title-type', 'edition-type', 'nul', 'surrogate', 'oversized'])
++def test_invalid_source_labels_fail_before_any_local_request(research, field, value):
++    selected = _selected_source_labels(research.selected, **{field: value})
++    with pytest.raises(ValueError):
++        research_request(selected)
++    assert not research.calls
++
++
++def test_source_labels_share_the_existing_evidence_budget(research, monkeypatch):
++    from carr_library.research import local_answers
++    # Original text alone exactly fits. Its newly disclosed labels must also fit,
++    # not escape the bound merely because they are catalog metadata.
++    monkeypatch.setattr(local_answers, 'MAX_SOURCE_BYTES', len(research.raw.encode('utf-8')))
++    with pytest.raises(ValueError, match='budget'):
++        prepare_research(research.app, research.workspace, research.topic,
++            research.selected.question)
++    with pytest.raises(ValueError, match='budget'):
++        research_request(research.selected)
++    assert not research.calls
++
++
++def test_source_label_change_cannot_reuse_an_old_consent_fingerprint(research):
++    previous = _selected_source_labels(research.selected, edition='Previously approved edition')
++    request = research_request(previous)
++    approval = JobApproval(uuid4().hex, research.profile.fingerprint,
++        (request.fingerprint(research.profile),), allow_loopback=True)
++    with pytest.raises(ProviderError, match='outside the approved job'):
++        generate_research(research.app, research.selected, research.gateway,
++            research.profile, approval=approval, operation_id=uuid4().hex,
++            profile_store=research.store)
++    assert not research.calls
++
++
++@pytest.mark.parametrize('language', ['en', 'uk'])
++def test_source_labels_are_disclosed_by_the_ordinary_consent_dialog(research, monkeypatch, language):
++    import sys
++    from carr_library.ui import research_answers
++    selected = _selected_source_labels(research.selected,
++        title='Науковий «Літопис»', edition='Переглянуте — 2026')
++    preview = {}
++    destroyed = []
++    def dialog(frame, **options):
++        preview.update(options)
++        return SimpleNamespace(ShowModal=lambda: 1, Destroy=lambda: destroyed.append(True))
++    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1))
++    monkeypatch.setattr(research_answers, 'make_text_dialog', dialog)
++    assert research_answers.ResearchDialogs().approve(
++        SimpleNamespace(ui_language=language), selected, research.profile)
++    labels = json.loads(research_request(selected).text)['sources'][0]['labels']
++    assert labels['title'] in preview['value'] and labels['edition'] in preview['value']
++    assert research.raw in preview['value'] and selected.question in preview['value']
++    assert research.profile.endpoint in preview['value'] and research.profile.model in preview['value']
++    assert ('назви джерел' if language == 'uk' else 'source titles') in preview['value']
++    assert ('Назва джерела:' if language == 'uk' else 'Source title:') in preview['value']
++    assert ('Видання:' if language == 'uk' else 'Edition:') in preview['value']
++    assert 'PRIVATE NOTE' not in preview['value'] and str(research.app.root) not in preview['value']
++    assert destroyed == [True] and not research.calls
+-- 
+2.56.1
+
