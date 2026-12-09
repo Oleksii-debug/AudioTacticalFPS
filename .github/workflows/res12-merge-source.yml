@@ -8,6 +8,7 @@ on:
       - 'carr-library/src/**'
       - 'carr-library/tests/storage/test_backup_merge.py'
       - 'carr-library/tests/storage/test_backup_merge_content_stop.py'
+      - 'carr-library/tests/storage/test_backup_merge_typed_union.py'
       - 'carr-library/tests/storage/test_res12_merge_decision_snapshot.py'
       - 'carr-library/tests/storage/test_res15_merge_*.py'
       - 'carr-library/tests/ui/test_backup_merge_dialog.py'
@@ -94,6 +95,7 @@ jobs:
             tests/storage/test_backup_merge.py \
             tests/ui/test_backup_merge_dialog.py \
             tests/storage/test_backup_merge_content_stop.py \
+            tests/storage/test_backup_merge_typed_union.py \
             tests/storage/test_res12_merge_decision_snapshot.py \
             tests/storage/test_res15_merge_independent.py \
             tests/storage/test_res15_merge_natural_conflicts.py \
@@ -117,13 +119,14 @@ jobs:
           assert dict(rows) == {'tests/storage/test_backup_merge.py': '21',
                                 'tests/ui/test_backup_merge_dialog.py': '14',
                                 'tests/storage/test_backup_merge_content_stop.py': '5',
+                                'tests/storage/test_backup_merge_typed_union.py': '4',
                                 'tests/storage/test_res12_merge_decision_snapshot.py': '1',
                                 'tests/storage/test_res15_merge_independent.py': '8',
                                 'tests/storage/test_res15_merge_natural_conflicts.py': '2',
                                 'tests/storage/test_res15_merge_page_and_choices.py': '2'}
-          assert 'Required suites complete: 7; passed=7; failed=0' in log
+          assert 'Required suites complete: 8; passed=8; failed=0' in log
           report = {'schema': 'res12-backup-merge-source/1', 'status': 'PASS',
-              'source_commit': os.environ['TESTED_SHA'], 'passed': 53, 'failed': 0, 'skipped': 0,
+              'source_commit': os.environ['TESTED_SHA'], 'passed': 57, 'failed': 0, 'skipped': 0,
               'modules': dict(rows), 'source_unchanged': True,
               'independent_library_page_surrogates': 'rebuilt with semantic citations unchanged',
               'native_keyboard_nvda': 'SEPARATE_WORKFLOW', 'application_build': 'NOT_RUN',
