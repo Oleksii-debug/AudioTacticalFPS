@@ -11,7 +11,9 @@ from types import ModuleType, SimpleNamespace
 import pytest
 
 from carr_library.application import LibraryApp
-from carr_library.provider_preferences import FILENAME, ProviderPreferenceStore
+from carr_library.provider_preferences import (
+    FILENAME, SCOPE_FILENAME, ProviderPreferences, ProviderPreferenceStore,
+)
 from carr_library.provider_preference_transfer import review_restored_preferences
 from carr_library.providers import (BudgetLedger, ProfileStore, ProviderError, ProviderGateway,
                                     WindowsCredentialVault)
@@ -19,7 +21,7 @@ from carr_library.ui.api_connection_labels import UK
 from carr_library.ui.provider_preference_recovery import review_restored_choices
 from carr_library.ui.studio_dialog_language import dialog_translator
 from tests.storage.test_provider_preference_transfer import (
-    offline, saved_choices, restored_choices, reconnect,
+    archived_preferences, offline, saved_choices, restored_choices, reconnect,
 )
 
 
@@ -124,11 +126,13 @@ class NativeDecisions:
 def assert_inert(value, *, expected=None, profiles_unchanged=True):
     assert (value.root / FILENAME).read_bytes() == (value.raw if expected is None else expected)
     assert (value.original.root / FILENAME).read_bytes() == value.raw
-    assert (value.backup / FILENAME).read_bytes() == value.raw
+    assert archived_preferences(value.backup).read_bytes() == value.raw
     if profiles_unchanged:
         assert (value.root / 'api-connections.json').read_bytes() == value.profile_raw
     assert not (value.root / 'api-task-reviews').exists()
     assert not (value.root / 'api-operations.sqlite').exists()
+    assert not (value.root / SCOPE_FILENAME).exists()
+    assert not list(value.backup.rglob(SCOPE_FILENAME))
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
@@ -154,7 +158,9 @@ def test_actual_recovery_requires_two_default_no_reviews_and_current_accounts(co
     assert context.current_remote.name in driver.questions[1][0]
     assert (context.root / 'api-connections.json').read_bytes() == context.profile_raw
     assert (context.original.root / FILENAME).read_bytes() == context.raw
-    assert (context.backup / FILENAME).read_bytes() == context.raw
+    assert archived_preferences(context.backup).read_bytes() == context.raw
+    assert (context.root / SCOPE_FILENAME).read_bytes() != (context.original.root / SCOPE_FILENAME).read_bytes()
+    assert not list(context.backup.rglob(SCOPE_FILENAME))
     assert not (context.root / 'api-task-reviews').exists()
     assert not (context.root / 'api-operations.sqlite').exists()
 
@@ -166,8 +172,11 @@ def test_each_cancel_keeps_all_restored_scopes_exact(context, monkeypatch, halt)
     assert driver.run() is None
     assert_inert(context)
     assert all(picker.destroyed for picker in driver.pickers)
-    with pytest.raises(ProviderError, match='another library'):
-        context.store.load()
+    restored = context.store.load()
+    assert restored.restored_inactive and restored.preferences == ProviderPreferences()
+    assert restored.library_scope is None and restored.token == sha256(context.raw).hexdigest()
+    with pytest.raises(ProviderError, match='No default account'):
+        context.store.task('translation')
 
 
 @pytest.mark.parametrize('when', [0, 1])
