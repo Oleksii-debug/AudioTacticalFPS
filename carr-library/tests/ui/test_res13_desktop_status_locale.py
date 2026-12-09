@@ -48,7 +48,8 @@ def desktop(monkeypatch):
     assert {node.name for node in frame.body} == names
     destroyed, reports, jobs, vetoes = [], [], [], []
     dialog = NS(ShowModal=lambda: 1, GetPaths=lambda: ['fixture.pdf'],
-                GetSelection=lambda: 0, Destroy=lambda: destroyed.append(True))
+                GetSelection=lambda: 0, SetName=lambda name: None,
+                Destroy=lambda: destroyed.append(True))
     wx = NS(ID_OK=1, FD_OPEN=2, FD_FILE_MUST_EXIST=4, FD_MULTIPLE=8,
             FileDialog=lambda *a, **k: dialog, SingleChoiceDialog=lambda *a, **k: dialog,
             CallAfter=lambda *a: pytest.fail('Unexpected deferred close'))

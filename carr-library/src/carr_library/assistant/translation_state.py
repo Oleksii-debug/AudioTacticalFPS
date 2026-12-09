@@ -20,7 +20,7 @@ from ..ingest.writer_guard import exclusive_writer
 from ..providers import (GoogleTranslationRequest, JobApproval, ProviderProfile,
                          GOOGLE_TRANSLATION_ENDPOINT, GOOGLE_TRANSLATION_PROVIDERS, TRANSLATION_PROVIDERS,
                          LOCAL_TRANSLATION_PROVIDER, QWEN_TRANSLATION_PROVIDER,
-                         decode_translation_response,
+                         decode_translation_response, decoded_translation_sha256,
                          google_v3_parent, translation_request)
 
 DIRECTORY = 'state/translation'
@@ -377,7 +377,9 @@ def validate_translation_job(value, *, identity=None):
     if advanced:
         receipt_keys.update(('reported_model', 'glossary'))
     for index, row in enumerate(receipts):
-        if type(row) is not dict or set(row) != receipt_keys or type(row['index']) is not int or row['index'] != index:
+        if (type(row) is not dict or (set(row) != receipt_keys
+                and (not mask[index] or set(row) != receipt_keys | {'decoded_sha256'}))
+                or type(row['index']) is not int or row['index'] != index):
             raise ValueError('Invalid translation receipt order.')
         # Qwen keeps a contiguous whitespace run as one literal receipt. Its
         # bound is the exact validated source chunk, not the provider output cap.
@@ -401,6 +403,9 @@ def validate_translation_job(value, *, identity=None):
             if row['detected_source'] is not None and (
                     not isinstance(row['detected_source'], str) or not language_pattern.fullmatch(row['detected_source'])):
                 raise ValueError('Invalid detected source language.')
+            if ('decoded_sha256' in row and row['decoded_sha256'] !=
+                    decoded_translation_sha256(translated, row['detected_source'])):
+                raise ValueError('Invalid decoded translation evidence.')
             if local and ((value['source_language'] == 'auto') != (row['detected_source'] is not None)):
                 raise ValueError('The local receipt must match the explicitly selected detection mode.')
             if local and row['detected_source'] is not None and (

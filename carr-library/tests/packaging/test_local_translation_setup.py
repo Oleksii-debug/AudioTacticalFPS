@@ -53,6 +53,69 @@ def tcp_pair():
         return client, accepted
 
 
+class DownloadDeadlineContracts(unittest.TestCase):
+    def download(self, *, delay=1801, exact=True, expected=None, rate=1,
+                 cancel_after_read=False, eof_delay=0):
+        import hashlib
+        payload = b'x' * 2000
+        now = [0]
+        chunks = iter((payload, b''))
+        def read(size):
+            block = next(chunks)
+            self.assertLessEqual(len(block), size)
+            now[0] += delay if block else eof_delay
+            return block
+        response = Mock(status=200)
+        response.geturl.return_value = 'https://huggingface.co/synthetic'
+        response.read1.side_effect = read
+        context = Mock()
+        context.__enter__ = Mock(return_value=response)
+        context.__exit__ = Mock(return_value=False)
+        opener = Mock()
+        opener.open.return_value = context
+        row = {'url': 'https://huggingface.co/synthetic',
+               'bytes' if exact else 'max_bytes': len(payload),
+               'sha256': expected or hashlib.sha256(payload).hexdigest()}
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / 'asset'
+            with patch.object(subject.urllib.request, 'build_opener', return_value=opener), \
+                    patch.object(subject.time, 'monotonic', side_effect=lambda: now[0]), \
+                    patch.object(subject, 'DOWNLOAD_RATE', rate), \
+                    patch.object(subject.shutil, 'disk_usage', return_value=SimpleNamespace(free=subject.RESERVE + 1)):
+                result = subject._download(row, target,
+                    lambda: cancel_after_read and now[0] > 0)
+            self.assertEqual(target.read_bytes(), payload)
+            self.assertEqual(opener.open.call_args.kwargs['timeout'], 15)
+            return result
+
+    def test_exact_large_asset_can_outlast_small_asset_budget(self):
+        self.assertEqual(self.download()['bytes'], 2000)
+
+    def test_small_pinned_asset_keeps_original_deadline(self):
+        with self.assertRaises(TimeoutError):
+            self.download(rate=1024**2)
+
+    def test_unpinned_size_bound_does_not_extend_deadline(self):
+        with self.assertRaises(TimeoutError):
+            self.download(exact=False)
+
+    def test_extended_deadline_is_still_absolute(self):
+        with self.assertRaises(TimeoutError):
+            self.download(delay=2300)
+
+    def test_late_eof_cannot_publish(self):
+        with self.assertRaises(TimeoutError):
+            self.download(delay=1000, eof_delay=1300)
+
+    def test_cancellation_after_read_prevents_success(self):
+        with self.assertRaises(InterruptedError):
+            self.download(cancel_after_read=True)
+
+    def test_extended_transfer_still_requires_exact_sha256(self):
+        with self.assertRaisesRegex(ValueError, 'exact original identity'):
+            self.download(expected='0' * 64)
+
+
 class PreparedFixture(unittest.TestCase):
     def setUp(self):
         self.temporary = TemporaryDirectory()

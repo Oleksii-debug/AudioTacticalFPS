@@ -1455,18 +1455,28 @@ class DesktopFrame(WorkspaceFrame):
                 from .progress_labels import caption
                 self.report(caption(getattr(self, 'ui_language', 'en'), 'There are no interrupted imports in this library.'))
                 return
-            dialog = wx.SingleChoiceDialog(self,'Choose an import to resume from its retained original.',
-                'Resume import',[f'{i}. {row["file"]}: {row["state"].replace("_"," ")}' for i,row in enumerate(rows,1)])
+            from .research_actions import localize_dialog_buttons
+            from .library_lifecycle_labels import import_state_caption
+            tr = self._library_text
+            dialog = wx.SingleChoiceDialog(self, tr('Choose an import to resume from its retained original.'),
+                tr('Resume import'), [f'{i}. {row["file"]}: {import_state_caption(self, row["state"])}'
+                              for i,row in enumerate(rows,1)])
             try:
+                dialog.SetName(tr('Resume import'))
+                localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                selected = rows[dialog.GetSelection()]
+                index = dialog.GetSelection()
+                if type(index) is not int or not 0 <= index < len(rows):
+                    self.report(tr('Choose one import from the list.'))
+                    return
+                selected = rows[index]
             finally:
                 dialog.Destroy()
             def done(result):
-                state = result['state'].replace('_',' ')
-                self.report(f'Import {state}. ' + (result.get('message') or result.get('error') or '') +
-                    (' Choose Library, Review pending imported page to check this page.'
+                state = import_state_caption(self, result['state'])
+                self.report(tr('Import {state}. ', state=state) + (result.get('message') or result.get('error') or '') +
+                    (tr(' Choose Library, Review pending imported page to check this page.')
                      if result['state'] == 'quarantined' else ''))
                 if self.book is not None:
                     self.book.GetPage(1).refresh()
@@ -1484,13 +1494,22 @@ class DesktopFrame(WorkspaceFrame):
                 from .progress_labels import caption
                 self.report(caption(getattr(self, 'ui_language', 'en'), 'There are no pending imported pages in this library.'))
                 return
-            dialog = wx.SingleChoiceDialog(self,'Choose the import whose current page you want to review.',
-                'Review imported page',[f'{i}. {row["file"]}: {row["state"].replace("_"," ")}'
-                                        for i,row in enumerate(rows,1)])
+            from .research_actions import localize_dialog_buttons
+            from .library_lifecycle_labels import import_state_caption
+            tr = self._library_text
+            dialog = wx.SingleChoiceDialog(self, tr('Choose the import whose current page you want to review.'),
+                tr('Review imported page'), [f'{i}. {row["file"]}: {import_state_caption(self, row["state"])}'
+                              for i,row in enumerate(rows,1)])
             try:
+                dialog.SetName(tr('Review imported page'))
+                localize_dialog_buttons(dialog, self, wx)
                 if dialog.ShowModal() != wx.ID_OK:
                     return
-                selected = rows[dialog.GetSelection()]
+                index = dialog.GetSelection()
+                if type(index) is not int or not 0 <= index < len(rows):
+                    self.report(tr('Choose one import from the list.'))
+                    return
+                selected = rows[index]
             finally:
                 dialog.Destroy()
             request_id = selected['request_id']
@@ -1500,16 +1519,16 @@ class DesktopFrame(WorkspaceFrame):
                     from .progress_labels import caption
                     self.report(caption(getattr(self, 'ui_language', 'en'), 'This import has no page awaiting review. Choose Resume interrupted import to continue it.'))
                     return
-                show_text(self,'Imported page to compare with the original',
-                    f'{selected["file"]}\nPhysical PDF page {page["physical"]}\n\n'
-                    'Compare the entire extracted text below with the same physical page of the original PDF.\n\n' +
-                    page['raw_text'])
-                if wx.MessageBox('Have you independently compared all the extracted text with this original PDF page? '
-                        'Confirm only after that comparison. Printed page numbers remain unverified.',
-                        'Confirm independent imported-page review',
+                show_text(self, tr('Imported page to compare with the original'),
+                    selected['file'] + '\n' + tr('Physical PDF page {page}', page=page['physical']) + '\n\n' +
+                    tr('Compare the entire extracted text below with the same physical page of the original PDF.') +
+                    '\n\n' + page['raw_text'])
+                if wx.MessageBox(tr('Have you independently compared all the extracted text with this original PDF page? '
+                        'Confirm only after that comparison. Printed page numbers remain unverified.'),
+                        tr('Confirm independent imported-page review'),
                         wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,self) != wx.YES:
                     return
-                reviewer = text_dialog(self,'Independent page review','Reviewer name')
+                reviewer = text_dialog(self, tr('Independent page review'), tr('Reviewer name'))
                 if reviewer is None:
                     return
 
@@ -1521,14 +1540,15 @@ class DesktopFrame(WorkspaceFrame):
 
                 def resumed(result):
                     if result['state'] == 'complete':
-                        message = 'Page review saved. The imported book is ready to search.'
+                        message = tr('Page review saved. The imported book is ready to search.')
                     elif result['state'] == 'quarantined':
-                        message = ('Page review saved. Another page needs independent review. '
-                                   'Choose Library, Review pending imported page again.')
+                        message = tr('Page review saved. Another page needs independent review. '
+                                     'Choose Library, Review pending imported page again.')
                     else:
-                        message = ('Page review saved. Import ' + result['state'].replace('_',' ') + '. ' +
+                        message = (tr('Page review saved. Import {state}. ',
+                                      state=import_state_caption(self, result['state'])) +
                                    (result.get('message') or result.get('error') or '') +
-                                   ' Choose Resume interrupted import when ready.')
+                                   tr(' Choose Resume interrupted import when ready.'))
                     self.report(message)
                     if self.book is not None:
                         self.book.GetPage(1).refresh()
@@ -1539,7 +1559,7 @@ class DesktopFrame(WorkspaceFrame):
                 lambda: self.library.pending_review(workspace,request_id,
                     cancelled=self.cancel_event.is_set),prepared)
         except Exception as exc:
-            self.report(f'Imported page review was not started: {exc}')
+            self.report(self._library_text('Imported page review was not started: {error}', error=exc))
 
     def edit_metadata(self, event):
         edit_selected_book(self)
@@ -1699,67 +1719,88 @@ class DesktopFrame(WorkspaceFrame):
         except Exception as exc:
             self.report(tr('Saved search command not completed: {error}', error=exc))
 
+    def _backup_directory(self, message):
+        from .backup_dialog_labels import backup_translator
+        title = backup_translator(self)(message)
+        dialog = wx.DirDialog(self, title)
+        try:
+            dialog.SetName(title)
+            return Path(dialog.GetPath()) if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            dialog.Destroy()
+
     def backup(self, event):
         from .backup_capacity import choose_backup_capacity
+        from .backup_dialog_labels import backup_translator
+        tr = backup_translator(self)
         library = self.library
         accepted, capacity_profile = choose_backup_capacity(self)
         if not accepted:
             return
         if self.library is not library:
-            raise ValueError('The library folder changed. Choose the backup again.')
-        dialog = wx.DirDialog(self, 'Choose a parent folder for a backup of libraries and retained import jobs')
-        try:
-            if dialog.ShowModal() != wx.ID_OK:
-                return
-            parent = Path(dialog.GetPath())
-        finally:
-            dialog.Destroy()
+            raise ValueError(tr('The library folder changed. Choose the backup again.'))
+        parent = self._backup_directory('Choose a parent folder for a backup of libraries and retained import jobs')
+        if parent is None:
+            return
         if self.library is not library:
-            raise ValueError('The library folder changed. Choose the backup again.')
+            raise ValueError(tr('The library folder changed. Choose the backup again.'))
         from datetime import datetime
         destination = parent / ('ResearchLibrary-backup-' + datetime.now().strftime('%Y%m%d-%H%M%S'))
         def done(checksum):
-            show_text(self, 'Backup complete', f'Backup folder: {destination}\n\n'
-                'All completed libraries, original files, saved evidence, notes, tags, searches, '
+            current = backup_translator(self)
+            show_text(self, current('Backup complete'), current('Backup folder: {path}', path=destination) + '\n\n' +
+                current('All completed libraries, original files, saved evidence, notes, tags, searches, '
                 'reading positions, bookmarks and saved reading-copy projects are included. '
                 'Retained import jobs, required source snapshots and pending reviews are included. '
-                'External model packs and credentials require separate recovery; inspect the manifest.\n\n'
-                f'Keep this checksum separately; it is needed to verify a restore:\n{checksum}')
+                'External model packs and credentials require separate recovery; inspect the manifest.') + '\n\n' +
+                current('Keep this checksum separately; it is needed to verify a restore:') + '\n' + checksum)
         def operation():
             if self.library is not library:
-                raise ValueError('The library folder changed before backup started.')
+                raise ValueError(tr('The library folder changed before backup started.'))
             return library.backup(destination, capacity_profile=capacity_profile,
                                   cancelled=self.cancel_event.is_set)
         self.run_job('Backing up all libraries', operation, done)
 
     def restore_backup(self, event):
-        dialog = wx.DirDialog(self, 'Select the backup folder')
-        try:
-            if dialog.ShowModal() != wx.ID_OK:
-                return
-            source = Path(dialog.GetPath())
-        finally:
-            dialog.Destroy()
-        checksum = text_dialog(self, 'Verify backup', 'Paste the manifest checksum saved when this backup was created.')
-        if checksum is None:
+        from .backup_dialog_labels import backup_translator
+        from .research_actions import localize_dialog_buttons
+        tr = backup_translator(self)
+        source = self._backup_directory('Select the backup folder')
+        if source is None:
             return
-        dialog = wx.DirDialog(self, 'Choose a parent folder for the restored libraries')
+        title = tr('Verify backup')
+        dialog = wx.TextEntryDialog(self, tr('Paste the manifest checksum saved when this backup was created.'), title)
         try:
+            dialog.SetName(title)
+            localize_dialog_buttons(dialog, self, wx)
             if dialog.ShowModal() != wx.ID_OK:
                 return
-            parent = Path(dialog.GetPath())
+            checksum = dialog.GetValue()
         finally:
             dialog.Destroy()
+        parent = self._backup_directory('Choose a parent folder for the restored libraries')
+        if parent is None:
+            return
         from datetime import datetime
         from ..library_backup import restore_backup
         destination = parent / ('ResearchLibrary-restored-' + datetime.now().strftime('%Y%m%d-%H%M%S'))
         def done(path):
-            if wx.MessageBox('Backup restored successfully. Open the restored libraries now?',
-                'Restore complete',wx.YES_NO | wx.ICON_QUESTION,self) == wx.YES:
+            current = backup_translator(self)
+            confirmation = wx.MessageDialog(self,
+                current('Backup restored successfully. Open the restored libraries now?'),
+                current('Restore complete'), wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION)
+            try:
+                confirmation.SetName(current('Restore complete'))
+                confirmation.SetYesNoLabels(current('Open restored libraries'), current('Open later'))
+                open_now = confirmation.ShowModal() == wx.ID_YES
+            finally:
+                confirmation.Destroy()
+            if open_now:
                 self._open_data_root(path)
             else:
-                show_text(self,'Restore complete',f'Restored library folder: {path}\n\n'
-                    'You can open it later through Library, Open existing library folder.')
+                show_text(self, current('Restore complete'),
+                    current('Restored library folder: {path}', path=path) + '\n\n' +
+                    current('You can open it later through Library, Open existing library folder.'))
         self.run_job('Restoring backup', lambda: restore_backup(source, destination, expected_manifest_sha256=checksum.strip(),
                 cancelled=self.cancel_event.is_set),
             done)

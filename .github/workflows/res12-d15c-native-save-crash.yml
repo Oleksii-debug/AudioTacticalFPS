@@ -138,7 +138,8 @@ jobs:
                      "test_nvda_process_ownership.py", "test_nvda_portable_setup.py",
                      "test_nvda_distribution_admission.py", "test_windows_audio_session_observer.py",
                      "test_nvda_installed_research.py", "test_nvda_audio_sidecar.py",
-                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py")
+                     "test_nvda_pcm_observer.py", "test_nvda_feed_integration.py",
+                     "test_native_nvda_save_recovery.py")
           for pattern in modules:
               cases = loader.discover("tests/ui", pattern=pattern)
               assert cases.countTestCases() > 0, pattern
@@ -184,7 +185,7 @@ jobs:
         run: |
           pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -SourceCommit $env:EXPECTED_SOURCE 2>&1 | Tee-Object nvda-source-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require existing real research NVDA keyboard and eSpeak flows in this restored locale
+      - name: Require actual application-process crash and ordinary native UI recovery
         id: research
         if: ${{ always() && steps.prepare.outcome == 'success' }}
         timeout-minutes: 15
@@ -197,7 +198,7 @@ jobs:
             $exception = $null
             $log = "nvda-source-results/research-$language-console.txt"
             try {
-              & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_nvda_research_smoke.py --nvda-root (Join-Path $env:NVDA_SOURCE_WORK 'portable') --output "nvda-source-results/research-$language" --ui-language $language --source . --speech-output espeak --restored-library --save-crash-reopen --owned-source-receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object $log
+              & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 tests/ui/native_nvda_save_recovery.py --output "nvda-source-results/research-$language" --ui-language $language --receipt nvda-source-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE 2>&1 | Tee-Object $log
               $code = $LASTEXITCODE
             } catch {
               $exception = $_.Exception.ToString()
@@ -207,7 +208,7 @@ jobs:
           }
           $outcomes | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 nvda-source-results/research-outcomes.json
           if ($outcomes.Count -ne 1 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
-            throw 'At least one required real research NVDA flow failed; both independent outcomes are retained.'
+            throw 'At least one required real research NVDA flow failed; all child-process outcomes are retained.'
           }
       - name: Remove only the temporary audio endpoint owned by this runner attempt
         id: cleanup
@@ -276,110 +277,43 @@ jobs:
           results = root / "nvda-source-results"
           expected = os.environ["EXPECTED_SOURCE"]
           assert not list(metadata.distributions(name="universal-research-library"))
-          required = {"bootstrap", "carr_library.application", "carr_library.ui.desktop_app",
-                      "carr_library.ui.federated_search"}
-          def require_bound_wasapi(report, directory, receipt, startup, transcript, *,
-                                   audio_key="loopback_render_audio", wave_name=None):
-              selected = receipt["render_capture"]
-              assert selected["schema"] == 1 and selected["backend"] == "wasapi-loopback"
-              endpoint = selected["endpoint"]
-              assert report["selected_render_endpoint"] == endpoint
-              assert endpoint["adapter_instance_id"] == receipt["audio_endpoint"]["device_ids"][0]
-              audio = report[audio_key]
-              assert audio["status"] == "PASS" and audio["backend"] == "wasapi-loopback"
-              assert audio["actual_native"] == "WASAPI_CAPTURED" and audio["binding_status"] == "PASS"
-              assert audio["selected_endpoint"] == audio["binding_before"] == audio["binding_after"] == endpoint
-              assert audio["endpoint_id"] == endpoint["endpoint_id"]
-              assert audio["cleanup"] == "OWNED_RESOURCES_CLOSED" and audio["ended_by"] == "owner_stop"
-              assert audio["capture_error"] is None and not audio["capture_errors"]
-              assert audio["signal_packets"] >= 10 and audio["nonzero_samples"] > 0
-              assert audio["packet_count"] == len(audio["packets"]) >= 10
-              assert audio["physical_hearing"] == "NOT_RUN"
-              assert audio["speaker_or_process_identity"] == "NOT_ESTABLISHED"
-              assert startup["configured_output_device"] == endpoint["endpoint_id"]
-              rows = [json.loads(line) for line in transcript.read_text(encoding="utf-8").splitlines()]
-              assert rows[-1]["configured_output_device"] == endpoint["endpoint_id"]
-              helpers = audio["source_helper_sha256"]
-              assert set(helpers) == {"nvda_render_capture.py", "windows_render_endpoints.py", "windows_wasapi_capture.py"}
-              for name, digest in helpers.items():
-                  assert sha256((root / "scripts" / name).read_bytes()).hexdigest() == digest
-              wave = directory / (wave_name or ("synthetic-reader-output.wav" if "nvda_runtime" in report else "synthetic-research-output.wav"))
-              assert wave.stat().st_size == audio["wav_bytes"]
-              assert sha256(wave.read_bytes()).hexdigest() == audio["wav_sha256"]
-          for language in (os.environ["RESEARCH_LANGUAGE"],):
-              directory = results / ("research-" + language)
-              report = json.loads((directory / "result.json").read_text(encoding="utf-8"))
-              assert report["status"] == "PASS" and not report["failures"]
-              assert report["ui_language"] == language and report["mode"] == "source"
-              assert report["source_commit"] == expected
-              assert report["application_installed"] is False and report["source_uninstalled_required"] is True
-              assert report["owned_source_contract"] is True and report["speech_output"] == "espeak"
-              assert report["requested_synth"] == "espeak" and report["nvda"]["synth"] == "espeak"
-              assert Path(report["source_override"]).resolve() == root
-              receipt = report["owned_source_runtime"]
-              assert receipt["run_id"] == os.environ["GITHUB_RUN_ID"]
-              assert receipt["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
-              shutdown = report["nvda_shutdown"]
-              assert shutdown["status"] == "PASS" and shutdown["forced_termination"] is False
-              assert shutdown["owned_pid"] == report["nvda"]["pid"] and shutdown["exit_code"] == 0
-              assert type(report["product_pid"]) is int and report["product_pid"] > 0
-              audio = report["loopback_render_audio"]
-              assert audio["capture_error"] is None and audio["packet_count"] >= 10 and audio["nonzero_packets"] >= 10
-              assert audio["captured_bytes"] > 0
-              assert sha256((directory / "synthetic-research-output.wav").read_bytes()).hexdigest() == audio["wav_sha256"]
-              transcript = directory / "profile/resonance-speech.jsonl"
-              assert sha256(transcript.read_bytes()).hexdigest() == report["transcript_sha256"]
-              require_bound_wasapi(report, directory, receipt, report["nvda"], transcript)
-              recovered_audio = report["recovered_note_render_audio"]
-              assert recovered_audio["capture_error"] is None and recovered_audio["packet_count"] >= 10 and recovered_audio["nonzero_packets"] >= 10
-              assert recovered_audio["captured_bytes"] > 0
-              require_bound_wasapi(report, directory, receipt, report["nvda"], transcript,
-                                   audio_key="recovered_note_render_audio", wave_name="synthetic-recovered-note-output.wav")
-              assert report["restore_worker"]["exit_code"] == 73
-              assert report["restore_worker"]["incomplete_marker"] and report["restore_worker"]["database_published"]
-              modules = report["product_module_sha256"]
-              assert required.issubset(modules)
-              for name, digest in modules.items():
-                  pieces = name.split(".")
-                  source = root / ("bootstrap" if pieces[0] == "bootstrap" else "src/carr_library")
-                  assert pieces[0] in ("bootstrap", "carr_library")
-                  source = source.joinpath(*pieces[1:])
-                  source = source / "__init__.py" if source.is_dir() else source.with_suffix(".py")
-                  assert sha256(source.read_bytes()).hexdigest() == digest
-              assert report["probe_sha256"] == sha256((root / "tests/ui/native_nvda_research_smoke.py").read_bytes()).hexdigest()
-              assert report["owned_support_sha256"] == sha256((root / "scripts/windows_nvda_reader_smoke.py").read_bytes()).hexdigest()
-              assert report["observer_sha256"] == sha256((root / "tests/ui/nvda_capture_plugin.py").read_bytes()).hexdigest()
-              for private in report["profile_isolation"].values():
-                  assert Path(private).is_relative_to(Path(os.environ["RUNNER_TEMP"]).resolve())
-              restored = report["restored_library"]
-              assert restored["status"] == restored["native_postcheck"] == "PASS"
-              assert restored["editions"] == restored["originals"] == 520
-              assert restored["sqlite_integrity"] == "ok"
-              assert all(restored[key] is True for key in ("original_root_removed", "source_hashes_equal", "archive_unchanged", "evidence_equal", "result_equal"))
-              events = [json.loads(line) for line in transcript.read_text(encoding="utf-8").splitlines()]
-              by_sequence = {row["sequence"]: row for row in events}
-              assert len(by_sequence) == len(events)
-              names = {"dialog and search input", "selected source library", "unchecked source state",
-                       "checked source state", "source result identity", "read-only details name",
-                       "exact quotation in native details", "original context window",
-                       "original English and Ukrainian source text", "result after context dismissal",
-                       "result after copying source", "original unsaved research note", "recovered saved note"}
-              recovery = report["save_crash_reopen"]
-              assert recovery["status"] == recovery["ctrl_s"] == recovery["save_all"] == "PASS"
-              assert recovery["worker_exit"] == 73 and recovery["originals"] == 520
-              assert all(recovery[key] is True for key in ("source_root_detached", "exact_saved_evidence", "archive_unchanged"))
-              assert recovery["permission_ui"] == "NOT_RUN"
-              assert {row["name"] for row in report["speech_assertions"]} == names
-              for assertion in report["speech_assertions"]:
-                  rows = [by_sequence[seq] for seq in assertion["sequences"]]
-                  assert rows and all(row["kind"] == "synth_speech" and row["pid"] == report["nvda"]["pid"]
-                                      and row["synth"] == "espeak"
-                                      and row.get("focus", {}).get("process_id") == report["product_pid"] for row in rows)
-                  assert [row["text"] for row in rows] == assertion["actual_text"]
-                  joined = " ".join(assertion["actual_text"]).casefold()
-                  assert all(part.casefold() in joined for part in assertion["required_text"])
-              assert report["physical_keyboard"] == report["manual_listening"] == "NOT_RUN"
-          print("PASS: actual owned restored-library research, original bytes, native keyboard, eSpeak transcript and WASAPI.")
+          import importlib.util
+          probe = root / "tests/ui/native_nvda_save_recovery.py"
+          spec = importlib.util.spec_from_file_location("completed_crash_recovery_verifier", probe)
+          helper = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(helper)
+          language = os.environ["RESEARCH_LANGUAGE"]
+          directory = results / ("research-" + language)
+          report = json.loads((directory / "result.json").read_text(encoding="utf-8"))
+          assert report["status"] == "PASS" and not report["failures"]
+          assert report["source_commit"] == expected and report["ui_language"] == language
+          assert report["ctrl_s"] == report["save_all"] == "PASS"
+          assert report["actual_application_crash"] == report["actual_nvda_replay"] == report["actual_wasapi"] == "PASS"
+          assert report["controlled_profile_requests"] == 0
+          assert report["physical_keyboard"] == report["manual_listening"] == "NOT_RUN"
+          crash = report["application_crash"]
+          recovered = report["recovery"]
+          assert crash["status"] == recovered["status"] == "PASS"
+          assert crash["normal_shutdown"] is False and crash["exit_code"] != 0
+          assert crash["pid"] != recovered["pid"]
+          assert recovered["ordinary_restore_ui"] == recovered["ordinary_reopen_ui"] == "PASS"
+          assert recovered["default_open_later"] == recovered["restored_reconnection_ui"] == "PASS"
+          assert recovered["restored_profile_count"] == 0 and recovered["originals"] == 3
+          assert all(recovered[key] is True for key in (
+              "exact_saved_evidence", "exact_originals", "archive_unchanged", "original_root_detached"))
+          for phase, leaf, verdict in (("save", "ready.json", "READY_TO_CRASH"), ("restore", "result.json", "PASS")):
+              file = directory / phase / leaf
+              child = json.loads(file.read_text(encoding="utf-8"))
+              assert child["status"] == verdict and child["phase"] == phase
+              assert child["product_pid"] == (crash if phase == "save" else recovered)["pid"]
+              assert sha256(file.read_bytes()).hexdigest() == (crash if phase == "save" else recovered)["child_report_sha256"]
+              assert child["owned_source_runtime"]["run_id"] == os.environ["GITHUB_RUN_ID"]
+              assert child["owned_source_runtime"]["run_attempt"] == os.environ["GITHUB_RUN_ATTEMPT"]
+              helper.check_observation(child, directory / phase, expected, language)
+              required_speech = ({"saved note before crash"} if phase == "save" else
+                                 {"restored saved note", "restored connection status"})
+              assert required_speech.issubset({row["name"] for row in child["speech_assertions"]})
+          print("PASS: held application process crash, fresh ordinary native UI restore/open, exact note/source bytes, reconnection UI, NVDA and bound WASAPI.")
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml ../.github/scripts/windows_nvda_audio_sessions.py ../.github/scripts/test_windows_nvda_audio_sessions.py
@@ -387,7 +321,7 @@ jobs:
       - name: Expose bounded diagnostics from the owned synthetic scenario
         if: always()
         run: |
-          foreach ($relative in @('source/nvda-events.ndjson', 'source/nvda.log', 'research-en/profile/resonance-speech.jsonl', 'research-en/nvda.log', 'research-uk/profile/resonance-speech.jsonl', 'research-uk/nvda.log')) {
+          foreach ($relative in @('research-en/save-console.txt', 'research-en/restore-console.txt', 'research-uk/save-console.txt', 'research-uk/restore-console.txt', 'research-en/save/profile/resonance-speech.jsonl', 'research-en/restore/profile/resonance-speech.jsonl', 'research-uk/save/profile/resonance-speech.jsonl', 'research-uk/restore/profile/resonance-speech.jsonl')) {
             $diagnostic = Join-Path 'nvda-source-results' $relative
             if (Test-Path -LiteralPath $diagnostic -PathType Leaf) {
               [ordered]@{ diagnostic = $relative; tail = @(Get-Content -LiteralPath $diagnostic -Tail 100) } | ConvertTo-Json -Depth 4

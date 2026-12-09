@@ -6,11 +6,12 @@ on:
       - '.github/workflows/res01-openvoice-receiver-qualification.yml'
       - 'carr-library/src/carr_library/audio/kx47_named_voice.py'
       - 'carr-library/src/carr_library/audio/kx47_voice_profile.py'
+      - 'carr-library/tests/audio/test_res01_direct_stage_authority.py'
 permissions:
   contents: read
 jobs:
   source:
-    if: github.head_ref == 'resonance/res01-receiver-openvoice-bc7d1b3'
+    if: github.head_ref == 'resonance/res01-receiver-openvoice-bc7d1b3' || github.head_ref == 'resonance/res01-receiver-openvoice-entry-fence-bff3bd0'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:

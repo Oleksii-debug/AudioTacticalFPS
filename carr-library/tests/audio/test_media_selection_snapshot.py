@@ -47,7 +47,7 @@ def setup(tmp_path):
     lines=source.splitlines(keepends=True)
     exec('class MediaConversionService:\n'+''.join(''.join(lines[node.lineno-1:node.end_lineno]) for node in methods),env)
     service=env['MediaConversionService'](); service.library_root=tmp_path; service.root=root; service.ffmpeg=None
-    service._current=lambda:None; service._ensure=lambda:None; service.jobs=lambda:(); service._save=lambda *a:None
+    service._current=lambda:None; service._ensure=lambda:None; service.jobs=lambda *, cancelled=lambda: False:(); service._save=lambda *a:None
     @contextmanager
     def admission(*args,**kwargs):
         reservations.append(kwargs.get('disk',0)); yield SimpleNamespace(checkpoint=lambda:None)

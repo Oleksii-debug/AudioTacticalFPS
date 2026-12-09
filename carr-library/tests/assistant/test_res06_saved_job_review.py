@@ -39,6 +39,8 @@ def handler():
              frame=SimpleNamespace(library=SimpleNamespace(root='root')),
              buttons={key: Control() for key in ('run', 'schedule', 'studio')},
              review=Control(), instruction=Control(), events=[], reports=[])
+    # The extracted closure must retain the real dialog's language binding.
+    e['_'] = assistant_dialog.dialog_translator(e['frame'], assistant_dialog._UK)
     complete = SimpleNamespace(id='saved', status='complete', completed=1, total=1,
                                results=({'production_plan': {}},), message='saved')
     attention = SimpleNamespace(id='saved', status='attention', completed=1, total=1,

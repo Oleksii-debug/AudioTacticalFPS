@@ -41,7 +41,7 @@ def classes():
     chooser = Mock()
     chooser.ShowModal.return_value = 1
     chooser.GetSelection.return_value = 0
-    wx = SimpleNamespace(CallAfter=queued.append,YES=1,ID_OK=1,YES_NO=2,NO_DEFAULT=4,ICON_QUESTION=8,
+    wx = SimpleNamespace(CallAfter=queued.append,YES=1,ID_OK=1,ID_CANCEL=9,YES_NO=2,NO_DEFAULT=4,ICON_QUESTION=8,
                          SingleChoiceDialog=Mock(return_value=chooser),
                          MessageBox=Mock(return_value=0),TheClipboard=Mock(),TextDataObject=lambda value:value)
     search_base = load_class('search_panel.py', 'SearchPanel', {'wx': SimpleNamespace(Panel=object)})
@@ -1309,3 +1309,89 @@ def test_semantic_completion_error_still_reaches_failure_handler(classes, broken
     classes[1].pop()()
     done.assert_called_once_with('result')
     failed.assert_called_once_with(error)
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('method', ['resume_import', 'review_pending_import'])
+@pytest.mark.parametrize('index', [-1, 1, None, True])
+def test_retained_import_refuses_invalid_explicit_selection(classes, language, method, index):
+    f, _ = pending_import_frame(classes)
+    f.ui_language = language
+    chooser = classes[0]['wx'].SingleChoiceDialog.return_value
+    chooser.GetSelection.return_value = index
+    getattr(f, method)(None)
+    chooser.Destroy.assert_called_once()
+    f.run_job.assert_not_called()
+    f.library.confirm_import_review.assert_not_called()
+    f.library.resume_import.assert_not_called()
+    f.report.assert_called_once_with(
+        'Виберіть один імпорт зі списку.' if language == 'uk' else 'Choose one import from the list.')
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('method', ['resume_import', 'review_pending_import'])
+def test_retained_import_localized_chooser_preserves_literal_source_and_cancellation(classes, language, method):
+    f, _ = pending_import_frame(classes)
+    f.ui_language = language
+    f.library.import_requests.return_value = [
+        dict(request_id='exact-request', file='Оригінал & {literal}.pdf', state='quarantined')]
+    wx = classes[0]['wx']
+    wx.SingleChoiceDialog.return_value.ShowModal.return_value = wx.ID_CANCEL
+    getattr(f, method)(None)
+    _, prompt, title, labels = wx.SingleChoiceDialog.call_args.args
+    assert title == (
+        {'resume_import': 'Продовжити імпорт', 'review_pending_import': 'Перевірити імпортовану сторінку'}[method]
+        if language == 'uk' else
+        {'resume_import': 'Resume import', 'review_pending_import': 'Review imported page'}[method])
+    assert prompt.startswith('Виберіть' if language == 'uk' else 'Choose')
+    assert labels == ['1. Оригінал & {literal}.pdf: ' + (
+        'потребує незалежної перевірки сторінки' if language == 'uk' else 'quarantined')]
+    wx.SingleChoiceDialog.return_value.Destroy.assert_called_once()
+    f.run_job.assert_not_called()
+    f.library.confirm_import_review.assert_not_called()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_retained_import_resume_preserves_exact_request_and_literal_diagnostic(classes, language):
+    f, _ = pending_import_frame(classes)
+    f.ui_language = language
+    f.resume_import(None)
+    title, operation, done = f.run_job.call_args.args
+    assert title == 'Resuming import'
+    f.library.resume_import.return_value = dict(state='quarantined', message='raw {x} & Ω')
+    done(operation())
+    f.library.resume_import.assert_called_once_with('a', 'request', cancelled=f.cancel_event.is_set)
+    report = f.report.call_args.args[0]
+    assert 'raw {x} & Ω' in report
+    assert report.startswith('Імпорт: потребує незалежної перевірки сторінки.' if language == 'uk'
+                             else 'Import quarantined.')
+    assert ('Перевірити імпортовану сторінку' if language == 'uk' else 'Review pending imported page') in report
+
+
+def test_pending_import_uk_review_preserves_source_and_explicit_checksum_authority(classes):
+    f, page = pending_import_frame(classes)
+    f.ui_language = 'uk'
+    page['raw_text'] = 'Оригінал {raw} & Ω\nExact last line.'
+    env, _ = classes
+    env['wx'].MessageBox.return_value = env['wx'].YES
+    env['text_dialog'].return_value = 'Reviewer {literal}'
+    f.review_pending_import(None)
+    _, prepare, display = f.run_job.call_args.args
+    display(prepare())
+    assert env['show_text'].call_args.args[1] == 'Імпортована сторінка для звірення з оригіналом'
+    shown = env['show_text'].call_args.args[2]
+    assert shown.startswith('Original.pdf\nФізична сторінка PDF 2\n\n')
+    assert shown.endswith(page['raw_text'])
+    _, title, style, parent = env['wx'].MessageBox.call_args.args
+    assert title == 'Підтвердити незалежну перевірку імпортованої сторінки'
+    assert style & env['wx'].NO_DEFAULT and parent is f
+    assert env['text_dialog'].call_args.args[1:] == (
+        'Незалежна перевірка сторінки', 'Ім’я особи, яка перевірила сторінку')
+    f.library.confirm_import_review.assert_not_called()
+    _, approve, done = f.run_job.call_args.args
+    f.library.resume_import.return_value = dict(state='quarantined')
+    done(approve())
+    f.library.confirm_import_review.assert_called_once_with(
+        'a', 'request', 'Reviewer {literal}', confirmed=True,
+        expected_checksum=page['checksum'], cancelled=f.cancel_event.is_set)
+    assert 'Ще одна сторінка потребує незалежної перевірки' in f.report.call_args.args[0]

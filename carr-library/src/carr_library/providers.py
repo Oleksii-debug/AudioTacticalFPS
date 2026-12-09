@@ -134,6 +134,12 @@ def _digest(value):
     return sha256(_json(value)).hexdigest()
 
 
+def decoded_translation_sha256(text, detected_source):
+    """Independent, versioned binding of accepted decoded translation semantics."""
+    return _digest({'schema': 'carr-decoded-translation/1', 'text': text,
+                    'detected_source': detected_source})
+
+
 def _plain(path, *, directory=False):
     path = Path(path)
     if any(parent.is_symlink() for parent in (path, *path.parents)):
@@ -1003,7 +1009,9 @@ class BudgetLedger:
         with self._db() as db:
             db.executescript('CREATE TABLE IF NOT EXISTS approval (id TEXT PRIMARY KEY, digest TEXT NOT NULL);'
                 'CREATE TABLE IF NOT EXISTS operation (id TEXT PRIMARY KEY, job TEXT NOT NULL, request_hash TEXT NOT NULL,'
-                'estimate_micros INTEGER NOT NULL, state TEXT NOT NULL, output_sha256 TEXT);')
+                'estimate_micros INTEGER NOT NULL, state TEXT NOT NULL, output_sha256 TEXT);'
+                'CREATE TABLE IF NOT EXISTS translation_receipt (id TEXT PRIMARY KEY, decoded_sha256 TEXT NOT NULL, '
+                'FOREIGN KEY(id) REFERENCES operation(id));')
 
     @contextmanager
     def _db(self):
@@ -1091,16 +1099,29 @@ class BudgetLedger:
         with self._operation_guard(identity):
             self._finish_locked(identity, output_sha256=output_sha256)
 
-    def _finish_locked(self, identity, *, output_sha256=None):
+    def _finish_locked(self, identity, *, output_sha256=None, decoded_sha256=None):
         if output_sha256 is not None and (not isinstance(output_sha256, str)
                 or not re.fullmatch('[0-9a-f]{64}', output_sha256)):
             raise ProviderError('Completion requires an exact output SHA-256 or an uncertain result.')
+        if decoded_sha256 is not None and (output_sha256 is None or not isinstance(decoded_sha256, str)
+                or not re.fullmatch('[0-9a-f]{64}', decoded_sha256)):
+            raise ProviderError('Decoded translation evidence requires a completed raw response.')
         with self._db() as db:
             cursor = db.execute(
                 "UPDATE operation SET state=?, output_sha256=? WHERE id=? AND state='reserved'",
                 ('complete' if output_sha256 is not None else 'uncertain', output_sha256, identity))
             if cursor.rowcount != 1:
                 raise ProviderError('Only a reserved operation can be finalized.')
+            if decoded_sha256 is not None:
+                # The raw response settlement and decoded evidence commit together.
+                db.execute('INSERT INTO translation_receipt(id, decoded_sha256) VALUES(?,?)',
+                           (identity, decoded_sha256))
+
+    def translation_receipts(self, job_id):
+        """Keep the shared operation report and historical ledger rows unchanged."""
+        with self._db() as db:
+            return dict(db.execute('SELECT r.id, r.decoded_sha256 FROM translation_receipt r '
+                                   'JOIN operation o ON r.id=o.id WHERE o.job=?', (job_id,)))
 
     def report(self, job_id):
         with self._db() as db:
@@ -1455,11 +1476,18 @@ class ProviderGateway:
                 output = self.transport.post(profile, route, raw, headers, **transport_options)
             if not isinstance(output, bytes) or not 0 < len(output) <= _response_budget(profile, route):
                 raise ProviderError('Invalid or oversized provider result.')
+            decoded_sha256 = None
             if isinstance(request, GoogleTranslationRequest):
-                decode_translation_response(request, output, secret=secret, profile=profile)
+                decoded = decode_translation_response(request, output, secret=secret, profile=profile)
+                if request.operation != 'languages':
+                    decoded_sha256 = decoded_translation_sha256(decoded['text'], decoded['detected_source'])
             elif request.capability == 'llm':
                 _validate_llm_response(output, secret=secret)
-            self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
+            if decoded_sha256 is None:
+                self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest())
+            else:
+                self.ledger._finish_locked(operation_id, output_sha256=sha256(output).hexdigest(),
+                                           decoded_sha256=decoded_sha256)
             return output
         except BaseException as exc:
             settlement_failed = False

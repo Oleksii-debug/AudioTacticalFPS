@@ -37,6 +37,8 @@ HOST, DEFAULT_PORT = '127.0.0.1', 18090
 MAX_META, MAX_FILE = 8 * 1024**2, 12 * 1024**3
 MAX_ENTRIES, MAX_TOTAL, RESERVE = 4096, 12 * 1024**3, 512 * 1024**2
 WORKING_DISK = 12 * 1024**3
+# Exact multi-GiB assets need a bounded size-proportional transfer allowance.
+DOWNLOAD_BASE_SECONDS, DOWNLOAD_RATE, DOWNLOAD_MARGIN_SECONDS = 1800, 1024**2, 300
 HOSTS = frozenset(('github.com', 'release-assets.githubusercontent.com',
     'objects.githubusercontent.com', 'raw.githubusercontent.com', 'huggingface.co',
     'cdn-lfs.huggingface.co', 'cdn-lfs.hf.co', 'cas-bridge.xethub.hf.co',
@@ -238,7 +240,11 @@ def _download(row, destination, cancelled):
         urllib.request.HTTPSHandler(context=ssl.create_default_context()), _Redirects())
     request = urllib.request.Request(_url(row['url']), headers={
         'Accept-Encoding': 'identity', 'User-Agent': 'Resonance-explicit-local-translator-setup/1'})
-    deadline, total, digest = time.monotonic() + 1800, 0, hashlib.sha256()
+    allowance = DOWNLOAD_BASE_SECONDS
+    if 'bytes' in row:
+        allowance = max(allowance, (maximum + DOWNLOAD_RATE - 1) // DOWNLOAD_RATE
+                        + DOWNLOAD_MARGIN_SECONDS)
+    deadline, total, digest = time.monotonic() + allowance, 0, hashlib.sha256()
     _cancel(cancelled)
     with opener.open(request, timeout=15) as response, destination.open('xb') as output:
         _url(response.geturl())
@@ -250,6 +256,9 @@ def _download(row, destination, cancelled):
                 raise TimeoutError('A translator asset download exceeded its time allowance.')
             read = getattr(response, 'read1', response.read)
             block = read(min(1024**2, maximum - total + 1))
+            _cancel(cancelled)
+            if time.monotonic() >= deadline:
+                raise TimeoutError('A translator asset download exceeded its time allowance.')
             if not block:
                 break
             total += len(block)

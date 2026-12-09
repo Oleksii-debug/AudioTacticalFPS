@@ -209,3 +209,24 @@ def test_explicit_source_location_range_is_distinct_from_epub_chapter(library):
     with pytest.raises(ValueError, match='explicit first and last'):
         source.capture_sources(app, [dict(workspace=workspace, edition=first['edition'],
             kind='range', first=2)])
+
+
+def test_fragment_metadata_cannot_be_repaired_by_guard_after_admission(library):
+    app, workspace, first, _, _ = library
+    captured = source.capture_source(app, workspace, first['edition'])
+    page = source.source_pages(captured)[0]
+    key = (workspace, first['edition'], captured['source_anchor']['revision'])
+    reviewed = dict(captured['source_metadata'], title='Not the reviewed source title')
+    metadata = {key: reviewed}
+    called = []
+
+    def repair():
+        called.append(True)
+        reviewed.update(captured['source_metadata'])
+
+    origin = dict(location=page['location'], ordinal=page['ordinal'], start=0, end=1)
+    with pytest.raises(ValueError, match='metadata'):
+        source.validate_fragments(app, [origin], metadata=metadata, guard=repair)
+    assert called
+    assert reviewed == captured['source_metadata']
+    assert app._selections == {}

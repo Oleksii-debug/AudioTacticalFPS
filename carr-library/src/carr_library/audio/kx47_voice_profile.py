@@ -361,6 +361,15 @@ def _run(root, paths, output, *, action, python, cancelled, progress,
                     if digest_file(model, cancelled=cancelled, max_bytes=MAX_MODEL_BYTES) != expected:
                         raise ValueError('A staged OpenVoice model changed before launch.')
                 _staged_model_paths(models, model_identity)
+                # The interpreter is a trusted executable, not just receipt metadata.
+                # Re-admit both entry files after all preparation callbacks and
+                # hold the existing reader fences across the child lifetime.
+                for entry, expected, limit in ((script, SCRIPT_SHA256, 512 * 1024),
+                                               (executable, interpreter, None)):
+                    _stopped(cancelled)
+                    guard.enter_context(verified_reader(entry))
+                    if digest_file(entry, cancelled=cancelled, max_bytes=limit) != expected:
+                        raise ValueError('The KX-47 entry files changed before launch.')
                 run_engine([executable, '-I', '-B', '-c', _WORKER, script, SCRIPT_SHA256,
                             action, result, models, *ready], cwd=stage, env=env, output=result,
                            timeout=600, cancelled=cancelled)

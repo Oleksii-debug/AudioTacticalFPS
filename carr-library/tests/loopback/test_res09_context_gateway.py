@@ -231,6 +231,9 @@ class ContextGatewayTest(unittest.TestCase):
                 self.assertEqual(len(receipts),1)
                 self.assertEqual(receipts[0]['estimate_micros'],0)
                 self.assertEqual(receipts[0]['request_hash'],req.fingerprint(p))
+                from carr_library.providers import decoded_translation_sha256
+                self.assertEqual(gateway.ledger.translation_receipts(permit.job_id),
+                    {'b'*32: decoded_translation_sha256('synthetic', None)})
                 with self.assertRaises(ValueError):
                     execute()
                 self.assertEqual(len(calls),1)
