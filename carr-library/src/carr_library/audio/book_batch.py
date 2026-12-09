@@ -150,9 +150,14 @@ class BookBatchService:
         return result
 
     def saved(self, *, cancelled=lambda: False):
+        stopping = lambda: self.books._stopping(cancelled)
+        self._check(cancelled, lambda: None)
         with self.books.library.read(self.books.workspace):
             pass
-        return self.books.store.saved(workspace=self.books.workspace, batches=True, cancelled=cancelled)
+        self._check(cancelled, lambda: None)
+        result = self.books.store.saved(workspace=self.books.workspace, batches=True, cancelled=stopping)
+        self._check(cancelled, lambda: None)
+        return result
 
     def _check(self, cancelled, guard):
         if self.books._stopping(cancelled):
