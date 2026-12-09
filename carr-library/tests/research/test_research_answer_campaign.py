@@ -642,14 +642,14 @@ def test_recorded_wire_has_only_compact_selected_span_references_and_bound_outpu
     assert source_span['text'] == 'A synthetic excerpt.'
     branches = wire['response_format']['schema']['anyOf']
     for branch in branches:
-        assert branch['properties']['schema']['const'] == 'carr-research-draft/3'
+        assert branch['properties']['schema']['const'] == 'carr-research-draft/4'
         part = branch['properties']['assessment']['items']['properties']
         assert set(part) == {'requirement', 'source_id', 'span_ids', 'sufficient'}
         assert source_span['id'] in part['span_ids']['items']['enum']
     claim = branches[0]['properties']['claims']['items']['properties']['text']
     assert 'enum' not in claim and 'const' not in claim
     report = audit(synthetic, campaign.COHORTS[0])
-    assert report['errors'] == [] and report['wire_protocol'] == 'carr-research-draft/3'
+    assert report['errors'] == [] and report['wire_protocol'] == 'carr-research-draft/4'
     assert report['max_output_tokens'] == 1536 and report['independent_claim_review'] == 'PENDING'
 
 

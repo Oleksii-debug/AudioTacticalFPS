@@ -10,7 +10,7 @@ import pytest
 from carr_library.application import LibraryApp
 from carr_library.providers import (BudgetLedger, JobApproval, ProfileStore, ProviderError,
                                     ProviderGateway, ProviderProfile)
-from carr_library.research.local_answers import (SCHEMA, generate_research, prepare_research,
+from carr_library.research.local_answers import (SCHEMA, ResearchDraft, generate_research, prepare_research,
     render_research, research_prompt, research_request, research_schema, research_spans, save_research)
 
 
@@ -142,7 +142,7 @@ def test_model_cannot_supply_a_replacement_literal_span(research):
 def test_decode_schema_cannot_emit_an_answer_with_a_false_assessment(research):
     answer, abstain = research_schema(research.selected)['anyOf']
     assert answer['properties']['assessment']['items']['properties']['sufficient'] == dict(type='boolean', const=True)
-    assert abstain['properties']['assessment']['items']['properties']['sufficient'] == dict(type='boolean')
+    assert abstain['properties']['assessment']['items']['properties']['sufficient'] == dict(type='boolean', const=False)
     assert abstain['properties']['claims'] == dict(const=[])
     # Application parsing still validates the same invariant independently.
     research.document['assessment'][0]['sufficient'] = False
@@ -161,6 +161,63 @@ def test_related_source_abstention_keeps_no_answer_claims(research):
     assert draft.status == 'abstain' and draft.claims == ()
     assert 'Abstained: insufficient evidence.' in render_research(draft)
     # This proves the protocol, not the actual model's answer-support accuracy.
+
+
+def test_current_abstention_rejects_mixed_checklist_without_rewrite_or_retry(research):
+    research.document = response(status='abstain', claims=[],
+        reason='The supplied excerpts do not establish the requested fact.',
+        assessment=[dict(requirement='Observation duration', source_id='E1',
+                         span_ids=['E1.1'], sufficient=True),
+                    dict(requirement='Measured temperature', source_id='E1',
+                         span_ids=['E1.1'], sufficient=False)])
+    original = json.dumps(research.document, sort_keys=True)
+    evidence = research.app.evidence(research.workspace, research.topic)
+    with pytest.raises(ValueError, match='only missing requested parts'):
+        generate(research)
+    assert json.dumps(research.document, sort_keys=True) == original
+    assert len(research.calls) == 1
+    assert research.app.evidence(research.workspace, research.topic) == evidence
+
+
+def test_legacy_schema_approval_cannot_dispatch_the_new_protocol(research):
+    # Keep the old approval separate: a protocol change never authorizes a
+    # replacement dispatch under a consent issued for the prior wire format.
+    current = research_request(research.selected)
+    legacy_schema = json.loads(current.response_schema)
+    for branch in legacy_schema['anyOf']:
+        branch['properties']['schema']['const'] = 'carr-research-draft/3'
+    legacy_schema['anyOf'][1]['properties']['assessment']['items']['properties']['sufficient'] = dict(type='boolean')
+    legacy = replace(current, response_schema=json.dumps(legacy_schema,
+        ensure_ascii=False, sort_keys=True, separators=(',', ':')))
+    assert SCHEMA == 'carr-research-draft/4'
+    assert current.fingerprint(research.profile) != legacy.fingerprint(research.profile)
+    approval = JobApproval(uuid4().hex, research.profile.fingerprint,
+        (legacy.fingerprint(research.profile),), allow_loopback=True)
+    with pytest.raises((PermissionError, ProviderError)):
+        generate_research(research.app, research.selected, research.gateway, research.profile,
+            approval=approval, operation_id=uuid4().hex, profile_store=research.store)
+    assert research.calls == []
+
+
+def test_legacy_saved_abstention_survives_reopen_backup_restore_without_dispatch(research):
+    from carr_library.library_backup import create_backup, restore_backup
+    # Persisted drafts have always contained status/claims/reason, independent
+    # of the old model's mixed sufficiency checklist. Preserve that contract.
+    legacy = ResearchDraft(research.selected, 'abstain', (),
+        'The supplied excerpts do not establish the requested fact.',
+        research.profile.model, 'legacy-schema3-operation', 'f' * 64)
+    saved = save_research(research.app, legacy)
+    original = research.app.get_notebook_hit(research.workspace, research.topic, saved).evidence
+    reopened = LibraryApp(research.app.root)
+    assert reopened.get_notebook_hit(research.workspace, research.topic, saved).evidence == original
+    root = research.app.root.parent
+    manifest = create_backup(reopened, root / 'legacy-abstention-backup')
+    restore_backup(root / 'legacy-abstention-backup', root / 'legacy-abstention-restored', manifest)
+    restored = LibraryApp(root / 'legacy-abstention-restored')
+    assert restored.get_notebook_hit(research.workspace, research.topic, saved).evidence == original
+    assert original.note == render_research(legacy)
+    assert 'legacy-schema3-operation' in original.note
+    assert research.calls == []
 
 
 def test_empty_topic_abstains_without_a_model_or_profile(research):

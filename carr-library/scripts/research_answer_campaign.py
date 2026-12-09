@@ -23,7 +23,7 @@ COHORTS = ('regression-v1', 'regression-v2', 'regression-v3', 'regression-v4',
 ROLES = ('REGRESSION',) * 6 + ('UNTOUCHED',)
 PENDING = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
 POLICY_SHA256 = 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
-RESEARCH_WIRE = dict(draft_schema='carr-research-draft/3',
+RESEARCH_WIRE = dict(draft_schema='carr-research-draft/4',
                      assessment_reference='span_ids', max_output_tokens=1536)
 SERVER_PARAMETERS = ('--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 '
                      '--n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536')
@@ -207,7 +207,7 @@ def binding(campaign, digest, source, cohort):
         qualifier_sha256=campaign['source_components']['qualifier']['files']['scripts/qualify_local_research_answers.py']['sha256'],
         prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
         model=campaign['model'], qualifier_seconds=3600, maximum_model_calls=10,
-        wire_protocol='carr-research-draft/3', max_output_tokens=1536, automatic_retry=False, first_failed_attempt_replaced=False)
+        wire_protocol='carr-research-draft/4', max_output_tokens=1536, automatic_retry=False, first_failed_attempt_replaced=False)
 
 
 def ancestry(campaign, source, output):
