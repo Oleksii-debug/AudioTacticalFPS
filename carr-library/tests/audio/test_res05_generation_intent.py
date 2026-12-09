@@ -26,7 +26,7 @@ class Harness:
                                          FileDialog=self.file_dialog)
         monkeypatch.setattr(generation, 'NativeDialogs', lambda: self)
         monkeypatch.setattr(generation, 'resolve_ffmpeg', lambda path: path)
-        monkeypatch.setattr(generation, 'digest_file', lambda *args, **kwargs: 'a' * 64)
+        monkeypatch.setattr(generation, 'digest_file', lambda *args, **kwargs: 'a' * 64, raising=False)
         monkeypatch.setattr(generation, 'LocalModelManifest', SimpleNamespace(load=lambda *args, **kwargs:
                             SimpleNamespace(settings={'device': 'cpu'})))
         monkeypatch.setattr(generation, 'generation_request', lambda *args, **kwargs: object())
