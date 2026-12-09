@@ -46,7 +46,7 @@ jobs:
           git rev-parse HEAD:carr-library/src | Set-Content res07-video-results/source-tree.txt
           python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -m pip --isolated install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt uv==0.13.9
+          python -m pip --isolated install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt uv==0.13.9 zstandard==0.25.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
