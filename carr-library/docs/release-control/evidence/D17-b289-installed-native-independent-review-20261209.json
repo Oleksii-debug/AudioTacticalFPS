@@ -1,0 +1,241 @@
+{
+  "schema": "independent-installed-native-prerequisite-delta-audit/1",
+  "reviewed_at_utc": "2026-12-09T23:50:39.099676+00:00",
+  "verdict": "ACCEPT_SCOPED_INTERMEDIATE_PREREQUISITE",
+  "source_commit": "b289a79e749b472df3c4a19cfff90f084547c8ba",
+  "source_tree": "970d4bb3239530b9e3d656d5d1147a083bd70df4",
+  "source_src_tree": "aec899f0513b27e7b8485eba66f10ee168e61804",
+  "compared_to_source": "a96fb593f1b01a16b5fbcd40d64d9ea226088738",
+  "run_id": 48430918163,
+  "job_id": 148756991472,
+  "job_conclusion": "success",
+  "artifact_id": 16348032494,
+  "archive_bytes": 3891014,
+  "archive_sha256": "cad727c50920546b6e6b39c8eb2d2471d54e7d0a636c843799df0d1cf5e49b2c",
+  "server_digest_size_unique_51_members_and_CRC": "PASS",
+  "wheel_sha256": "58b0dd90c6f406e252d3545b6e252812270634dbc9d67210d0cf24d92205ec46",
+  "git_payload_files_verified": 595,
+  "git_python_files_verified": 523,
+  "wheel_RECORD_hashes_and_sizes_verified": 611,
+  "loaded_source_maps": {
+    "desktop": {
+      "verified": 296,
+      "changed_from_a96": []
+    },
+    "native_OCR": {
+      "verified": 6,
+      "changed_from_a96": []
+    },
+    "Piper": {
+      "verified": 8,
+      "changed_from_a96": []
+    },
+    "NVDA_en": {
+      "verified": 299,
+      "changed_from_a96": []
+    },
+    "NVDA_uk": {
+      "verified": 299,
+      "changed_from_a96": []
+    }
+  },
+  "manifest_cross_bindings": {
+    "core_manifest_sha256": "1fde74f821c25f11f30aafcb5677ba13d25a83fbd61efbf44b27ed32da1e33fd",
+    "local_manifest_sha256": "89f5324fb01674ca1cf17a58139188ed324a9899e1c56ae2579f595bcd594f04",
+    "native_manifest_sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948",
+    "windows_qualification_sha256": "83b8a00b18882aa8a14189fd91dd29544ab818e11a5cc91a07573645aeae85ee"
+  },
+  "source_install_helper_bindings": {
+    "tools/install-setup/add_native_runtime.py": {
+      "source": "carr-library/packaging/add_native_runtime.py",
+      "sha256": "56d8ba199d1b707001c377c2f2f394df17238973068d7d53bb4167773aeec9e0"
+    },
+    "tools/install-setup/install_windows.py": {
+      "source": "carr-library/packaging/install_windows.py",
+      "sha256": "aa5448febb6df3a2ec23a6e634acc2f3ff7761b8f5b1fd0c31ade31ecb56b1f8"
+    },
+    "tools/install-setup/local-install-helper.lock.json": {
+      "source": "carr-library/packaging/local-install-helper.lock.json",
+      "sha256": "7a99a93c959b1bec599fca30fbe9683830cfe8eee2cf234206b326b56c7c001e"
+    },
+    "tools/install-setup/native-runtime/README.txt": {
+      "source": "carr-library/packaging/native-runtime/README.txt",
+      "sha256": "e685c5510e456e5b4c36fd93b1f35e7df0cd3b74504903175a7b53035cdd37fc"
+    },
+    "tools/install-setup/native-runtime/pe-compatibility.json": {
+      "source": "carr-library/packaging/native-runtime/pe-compatibility.json",
+      "sha256": "dd2fe3da5bff6d0488f09cded05d9e8a5a87d54edd6ea75cb4084a13c55d9350"
+    },
+    "tools/install-setup/native-runtime/source-lock.json": {
+      "source": "carr-library/packaging/native-runtime/source-lock.json",
+      "sha256": "3785f3f70973df00b4bde67191e67d094fbb0d58b9f2065dcc919a6e1df1a3ad"
+    },
+    "tools/install-setup/prepare_native_runtime.py": {
+      "source": "carr-library/packaging/prepare_native_runtime.py",
+      "sha256": "fbb65d7d800aac1452de120874c8debfbc2d79316545e55bb2cfc41597f1d174"
+    },
+    "tools/install-setup/setup_local_install.py": {
+      "source": "carr-library/packaging/setup_local_install.py",
+      "sha256": "789243ab41ac17d836d1ea5d5d251559e9025c0b496ebdd97c22eaf3108de94d"
+    }
+  },
+  "qualification_harness_source_sha256": {
+    ".github/workflows/res14-owner-local-package.yml": "4a3f374ee9754a5801701057b317212b795529f57e012aa334e601cc41852d73",
+    "carr-library/packaging/res10_private_package.py": "06ec9959cd3a9d244eec395d81e6c2b81e8efbab3ee39fca9117dc1a5691b39b",
+    "carr-library/packaging/build_windows_bundle.py": "793c32aac7858b602a193b54cc0fec9fada100c63b416d32a3441fd3357e807f",
+    "carr-library/scripts/ci_check.py": "1b32e71540dbf062e39af35491ef46227a8b479e7c790c7126e6d2edcb1fd6bf",
+    "carr-library/scripts/windows_installer_launchers_smoke.py": "b2516894602e8a29420b91c7334402f24131ed8aa0097dca1b9da04e91ecc953",
+    "carr-library/scripts/windows_installed_desktop_smoke.py": "3d973b0064a297c75188ce31f88f2f909ac6bbe099780895b16ee57417d3dd18",
+    "carr-library/scripts/windows_automatic_ocr_smoke.py": "060e8f84d05b2f75ffed9162d116b324f6bb22c77f9d1e27c2100f19e5718dfc",
+    "carr-library/scripts/qualify_piper_studio.py": "088472f08f8afb4b4b65ebca24e5a9787256f22800b72596651c21fa9176feac",
+    "carr-library/scripts/prepare_piper_studio_runtime.py": "93449e5fd8ab45e53d5f5a03090a4f0dac3eabbbd4c53524dd72644cd5756835",
+    "carr-library/scripts/windows_nvda_smoke.py": "4e7129f6e06a9b9202e66ce69b90b06d6f4bc82f430aa2cd3f67c2f51a02dcff",
+    "carr-library/scripts/nvda_speech_observer.py": "2d47728660bf089438fe7eb549b835fc2e5babf7611cec19d858a0f67894b733",
+    "carr-library/scripts/nvda-runtime.json": "26510e234578095ecfb23b9ed4ec8505c01cba0614c8c6a085391e40f32914b1"
+  },
+  "qualification_harnesses_unchanged_from_a96": true,
+  "installed": {
+    "outcomes": {
+      "offline_install": "PASS",
+      "production_native_checks": "PASS",
+      "shipped_launchers": "PASS",
+      "installed_desktop": "PASS",
+      "installed_contracts": "PASS",
+      "native_ocr_controls": "PASS",
+      "installed_payload_integrity": "PASS"
+    },
+    "production_python": "3.11.18",
+    "full_dependency_count": 55,
+    "core_self_test_operations": 9,
+    "shipped_launcher_cases": 14,
+    "desktop_checks": 23,
+    "native_OCR_checks": 26,
+    "contracts": {
+      "modules": 10,
+      "passed": 359,
+      "failed": 0,
+      "skipped": 0,
+      "unique_verbose_nodeids_match_controller_receipts": true
+    },
+    "audio_export_contracts": {
+      "modules": 16,
+      "passed": 1187,
+      "failed": 0,
+      "skipped": 0,
+      "unique_verbose_nodeids_match_controller_receipts": true
+    }
+  },
+  "Piper": {
+    "status": "PASS",
+    "all_seven_phases": "PASS",
+    "new_actual_synthesis_calls": 5,
+    "ukrainian_piper_calls": 4,
+    "english_flite_calls": 1,
+    "three_Ukrainian_speakers": 3,
+    "initial_render_frames": 420814,
+    "sample_rate": 24000,
+    "initial_render_seconds": 17.533916666666666,
+    "initial_decoded_pcm": {
+      "frames": 420814,
+      "sample_rate": 24000,
+      "channels": 2,
+      "float32_sha256": "3cb2d5e59268efc6e876eec7a5849ea99b6bc792e1ff6c4a83ada3b77619c0c4",
+      "sample_peak": 0.8822727799415588,
+      "ffprobe_sha256": "ff181a5b52664aae7a9f673c3a718440706b33511e8a3e38064ff4f21f1a7bed"
+    },
+    "initial_encoded_measurements": {
+      "artifact": "master.mp3",
+      "format": "mp3",
+      "sha256": "12cf0e087b1e3b1acf1019c2dee8ce3b4d22cf1249924607d95ffde36a13842a",
+      "integrated_lufs": -18.17,
+      "true_peak_dbfs": -0.91,
+      "loudness_range_lu": 5.6,
+      "status": "measured",
+      "true_peak_over_full_scale": false,
+      "measurement": "FFmpeg loudnorm decoded input measurements"
+    },
+    "selective_rerender_calls": 1,
+    "completed_and_restored_reuse_calls": 0,
+    "restored_project_files": 102,
+    "original_detached_and_restored_output_confined": true,
+    "unchanged_harness_sha256": "088472f08f8afb4b4b65ebca24e5a9787256f22800b72596651c21fa9176feac",
+    "result_sha256": "c556995bc1393eba3cb3067ef89cd13fddd11af63cccbe1d29208547503e8f00",
+    "audio_bytes_retained": false,
+    "physical_listening": "NOT_RUN",
+    "physical_playback": "NOT_RUN",
+    "offline_scope": "Exact Windows workflow activates and verifies outbound firewall blocks for seven selected executables; kernel_offline is false and no Linux namespace proof is claimed."
+  },
+  "NVDA": {
+    "version": "2026.3.2",
+    "selected_synthesizer": "oneCore",
+    "official_download_sha256": "daf2abfe6f94ba4cb842d39f1a65224a6c6954ad1cb965332d554b70169bd13e",
+    "receipt_mechanism": "Unchanged passive pre_speechQueued observer, not generated speech or a replaced synthesizer.",
+    "languages": {
+      "en": {
+        "accepted_scope": "Native keyboard/focus and actual NVDA queued speech only",
+        "events": 82,
+        "event_kinds": {
+          "observer_ready": 1,
+          "queued_speech": 67,
+          "focus": 12,
+          "ordinary_exit_requested": 1,
+          "observer_stopped": 1
+        },
+        "fresh_required_speech_phases": 5,
+        "native_key_and_text_receipts": 12,
+        "installed_loaded_modules": 299,
+        "owned_pid_transcript_exact_matches": true,
+        "ordinary_app_and_NVDA_shutdown": "PASS",
+        "actual_audio_device_result": "FAILED_TO_OPEN",
+        "original_log_failed_audio_open": true,
+        "original_log_winerror_2147023728": true,
+        "primary_audio_exception": "OneCore callback -> nvwave.WavePlayer.open -> OSError WinError -2147023728 Element not found",
+        "UIA_subscriber_COM_exception_present": false,
+        "manual_nvda": "NOT_RUN",
+        "auditory_quality": "NOT_RUN",
+        "physical_braille": "NOT_RUN"
+      },
+      "uk": {
+        "accepted_scope": "Native keyboard/focus and actual NVDA queued speech only",
+        "events": 82,
+        "event_kinds": {
+          "observer_ready": 1,
+          "queued_speech": 67,
+          "focus": 12,
+          "ordinary_exit_requested": 1,
+          "observer_stopped": 1
+        },
+        "fresh_required_speech_phases": 5,
+        "native_key_and_text_receipts": 12,
+        "installed_loaded_modules": 299,
+        "owned_pid_transcript_exact_matches": true,
+        "ordinary_app_and_NVDA_shutdown": "PASS",
+        "actual_audio_device_result": "FAILED_TO_OPEN",
+        "original_log_failed_audio_open": true,
+        "original_log_winerror_2147023728": true,
+        "primary_audio_exception": "OneCore callback -> nvwave.WavePlayer.open -> OSError WinError -2147023728 Element not found",
+        "UIA_subscriber_COM_exception_present": true,
+        "manual_nvda": "NOT_RUN",
+        "auditory_quality": "NOT_RUN",
+        "physical_braille": "NOT_RUN"
+      }
+    },
+    "audible_or_rendered_speech": "NOT_ESTABLISHED; native proof is bounded to queued speech; actual audio exceptions are classified per original language log",
+    "physical_keyboard": "NOT_RUN; native keys injected by wx.UIActionSimulator into owned application"
+  },
+  "material_delta": [
+    "The new wheel, manifests and installed execution are bound to b289; a96 receipts are used only for comparison.",
+    "The entire application src tree is unchanged from a96 and all loaded module hashes are independently checked against the new wheel and exact Git source.",
+    "The installed bundle helper inventory binds the corrected PYTHONUTF8 policy to exact b289 source; the final owner wrapper is a separate qualification.",
+    "Piper frame counts, measurements and NVDA transcript/event/audio-error observations come from this new original archive, not copied earlier results."
+  ],
+  "limits": [
+    "Intermediate b289 first-party wheel/textual prerequisite only; no final owner handoff ZIP, no-host-Python/Git wrapper, final signing, or physical human acceptance claim.",
+    "The final owner bootstrap run must independently execute the corrected helper from this exact application; inventory admission alone does not establish that wrapper outcome.",
+    "Runtime/model/audio payloads are not retained here; their original measured receipts and exact harness/source binding are checked, not independently rehashed from absent bytes.",
+    "Earlier installation nvda=NOT_RUN receipt is preserved; separate later queued-speech proof does not erase it or any original audio exceptions."
+  ],
+  "public_write": false,
+  "code_changes": false,
+  "UI_or_CI_or_inference_reruns": false
+}
