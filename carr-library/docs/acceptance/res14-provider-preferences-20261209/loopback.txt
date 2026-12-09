@@ -1,0 +1,23 @@
+RUN: required suite: tests/loopback/test_provider_audio_upload.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/4f565aa71295/provider-preferences-integrated/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/loopback/test_provider_audio_upload.py::test_real_numeric_loopback_transmits_exact_multipart_and_settles_once PASSED [ 25%]
+tests/loopback/test_provider_audio_upload.py::test_actual_sent_upload_cancels_waiting_reply_and_retains_uncertain_reservation PASSED [ 50%]
+tests/loopback/test_provider_audio_upload.py::test_actual_invalid_or_rate_limited_reply_cannot_be_saved_or_retried[wrong-content-type] PASSED [ 75%]
+tests/loopback/test_provider_audio_upload.py::test_actual_invalid_or_rate_limited_reply_cannot_be_saved_or_retried[quota-refusal] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-e8buezlj/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.21s call     tests/loopback/test_provider_audio_upload.py::test_actual_sent_upload_cancels_waiting_reply_and_retains_uncertain_reservation
+0.01s call     tests/loopback/test_provider_audio_upload.py::test_real_numeric_loopback_transmits_exact_multipart_and_settles_once
+0.01s call     tests/loopback/test_provider_audio_upload.py::test_actual_invalid_or_rate_limited_reply_cannot_be_saved_or_retried[quota-refusal]
+0.01s teardown tests/loopback/test_provider_audio_upload.py::test_actual_invalid_or_rate_limited_reply_cannot_be_saved_or_retried[wrong-content-type]
+0.01s call     tests/loopback/test_provider_audio_upload.py::test_actual_invalid_or_rate_limited_reply_cannot_be_saved_or_retried[wrong-content-type]
+============================== 4 passed in 0.38s ===============================
+PASS: tests/loopback/test_provider_audio_upload.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.82
+Required suites complete: 1; passed=1; failed=0

@@ -1,0 +1,129 @@
+"""Regression candidates for two observed preference integration defects.
+
+All service, policy, ledger and UI handlers are real. Existing controlled
+widgets, fake Vault and in-process transport prevent external calls. These
+cases do not claim native Windows or actual-provider qualification.
+"""
+import pytest
+import json
+from dataclasses import replace
+
+from carr_library.provider_preferences import (
+    ProfileChoice, ProviderPreferences, ProviderPreferenceStore)
+from carr_library.providers import ProviderError, ProviderRequest
+from tests.assistant.test_translation import ready, text_calls
+from tests.e2e.test_provider_preferences import context
+from tests.ui import test_translation_locale as locale_fixture
+
+
+def test_ordinary_translation_entry_respects_persisted_local_only(tmp_path, monkeypatch):
+    service, remote, vault, transport = ready.__wrapped__(tmp_path, monkeypatch)
+    preferences = ProviderPreferenceStore(service.root, service.profiles)
+    preferences.save(ProviderPreferences('LOCAL_ONLY', (ProfileChoice.of(remote),),
+        (('translation', ProfileChoice.of(remote)),)))
+    before = preferences.path.read_bytes()
+    # Keep the actual ordinary show_translation construction and handlers;
+    # replace only the existing fixture's presentation-only service with the
+    # real typed translation service and its already fake transport.
+    monkeypatch.setattr(locale_fixture, 'PresentationService', lambda root: service)
+    open_view = locale_fixture.open_workspace.__wrapped__(service.root, monkeypatch)
+
+    def inspect(view):
+        view.find('Maximum approved reservation in USD; no default price').ChangeValue('0')
+        view.click('Preview')
+        view.click('Translate / resume')
+        view.drain()
+        assert not text_calls(transport), 'Ordinary translation ignored the saved LOCAL_ONLY mode.'
+        assert not service.list(), 'LOCAL_ONLY created an approved remote translation job.'
+        assert preferences.path.read_bytes() == before
+
+    # Approving text transfer is not an implicit network-mode override.
+    open_view('en', inspect, approve=lambda *args: True)
+
+
+def test_mode_change_after_review_is_checked_before_dispatch(tmp_path):
+    controller, remote, vault, transport = context.__wrapped__(tmp_path)
+    controller.preferences.save(ProviderPreferences('HYBRID', (ProfileChoice.of(remote),),
+        (('llm', ProfileChoice.of(remote)),)))
+    profile, policy = controller.preferences.task('llm')
+    changed = []
+
+    def cancellation_observer():
+        if not changed:
+            current = controller.preferences.load()
+            controller.preferences.save(ProviderPreferences('LOCAL_ONLY'),
+                expected_token=current.token)
+            changed.append(True)
+        return False
+
+    output = tmp_path / 'result.txt'
+    with pytest.raises((ProviderError, InterruptedError)):
+        controller.run(profile, ProviderRequest('llm', 'Public synthetic review text'),
+            output, approved=True, estimate_micros=0, task_policy=policy,
+            cancelled=cancellation_observer)
+    assert changed and controller.preferences.load().preferences.mode == 'LOCAL_ONLY'
+    assert not transport.calls, 'A stale reviewed policy reached the transport.'
+    assert not output.exists()
+
+
+@pytest.mark.parametrize('mode,index', [('APPROVED_REMOTE', 1), ('HYBRID', 2)])
+def test_ordinary_translation_requires_explicit_mode_override_then_exact_data_consent(
+        tmp_path, monkeypatch, mode, index):
+    service, remote, vault, transport = ready.__wrapped__(tmp_path, monkeypatch)
+    preferences = ProviderPreferenceStore(service.root, service.profiles)
+    preferences.save(ProviderPreferences('LOCAL_ONLY', (ProfileChoice.of(remote),),
+        (('translation', ProfileChoice.of(remote)),)))
+    original = preferences.path.read_bytes()
+    calls = len(transport.calls)
+    monkeypatch.setattr(locale_fixture, 'PresentationService', lambda root: service)
+    open_view = locale_fixture.open_workspace.__wrapped__(service.root, monkeypatch)
+    def inspect(view):
+        assert len(transport.calls) == calls
+        view.click('Task network mode')
+        assert len(transport.calls) == calls and preferences.path.read_bytes() == original
+        view.find('Maximum approved reservation in USD; no default price').ChangeValue('0')
+        view.click('Preview')
+        assert not text_calls(transport)
+        view.click('Translate / resume')
+        view.drain()
+        assert len(text_calls(transport)) == 1 and text_calls(transport)[0][1] == remote.id
+        path, = (service.root / 'api-task-reviews').glob('*.json')
+        record = json.loads(path.read_text())
+        assert record['mode'] == mode and record['explicit_override'] is True
+        assert record['call_approval_mode'] == 'APPROVED_REMOTE'
+        assert preferences.path.read_bytes() == original
+    open_view('en', inspect, choices=[index])
+
+
+def test_ordinary_translation_uses_exact_workspace_default_over_library_and_first_account(
+        tmp_path, monkeypatch):
+    from carr_library.assistant.translation import language_approval
+    service, first, vault, transport = ready.__wrapped__(tmp_path, monkeypatch)
+    second = service.profiles.save(replace(first, id='selected-second',
+        name='Z selected workspace account', credential_ref=None), secret='synthetic-reconnected-key')
+    service.refresh_languages(second, approval=language_approval(second))
+    preferences = ProviderPreferenceStore(service.root, service.profiles)
+    saved = preferences.save(ProviderPreferences('LOCAL_ONLY', (ProfileChoice.of(first),),
+        (('translation', ProfileChoice.of(first)),)))
+    preferences.save(ProviderPreferences('HYBRID', (ProfileChoice.of(second),),
+        (('translation', ProfileChoice.of(second)),)), project='workspace-a', expected_token=saved.token)
+    original = preferences.path.read_bytes()
+    calls = len(transport.calls)
+    monkeypatch.setattr(locale_fixture, 'PresentationService', lambda root: service)
+    open_view = locale_fixture.open_workspace.__wrapped__(service.root, monkeypatch)
+    def inspect(view):
+        control = view.find('Translation connection; Google Basic, Advanced or local')
+        assert control.GetSelection() == 1 and control.choices[1].startswith(second.name)
+        assert len(transport.calls) == calls
+        view.find('Maximum approved reservation in USD; no default price').ChangeValue('0')
+        view.click('Preview')
+        view.click('Translate / resume')
+        view.drain()
+        assert len(text_calls(transport)) == 1 and text_calls(transport)[0][1] == second.id
+        path, = (service.root / 'api-task-reviews').glob('*.json')
+        record = json.loads(path.read_text())
+        assert record['project'] == 'workspace-a' and record['mode'] == 'HYBRID'
+        assert record['explicit_override'] is False
+        assert record['allowed_profiles'] == [{'id': second.id, 'fingerprint': second.fingerprint}]
+        assert preferences.path.read_bytes() == original
+    open_view('en', inspect, workspace='workspace-a')
