@@ -1159,7 +1159,8 @@ class LibraryApp:
                     meta.edition, locator.display()])) + ' [extracted text requires independent review]'
             reason = hit.get('reason', 'literal source match')
             if mode == 'semantic' and self.semantic_ranker is None:
-                reason = 'Semantic model unavailable; using lexical thematic search.'
+                notice = 'Semantic model unavailable; using lexical thematic search.'
+                reason = notice + ' ' + reason if hit.get('question_fallback') is True else notice
             results.append(SearchResult(workspace, ref, identity.revision, identity.edition_id,
                 meta.title, meta.author or 'Unknown author', meta.edition or '', locator.display(),
                 raw[selected.start:selected.end], citation, verified, reason))

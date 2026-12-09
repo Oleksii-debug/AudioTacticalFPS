@@ -561,3 +561,17 @@ def test_native_listbox_caret_reader_binds_pointer_sized_owned_window_query(monk
     assert send.argtypes == (ctypes.c_void_p, ctypes.c_uint, ctypes.c_size_t, ctypes.c_ssize_t)
     assert send.restype is ctypes.c_ssize_t
     assert [entry.args for entry in send.call_args_list] == [(handle, 0x019F, 0, 0)] * 4
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('prefix', ['', 'Semantic model unavailable; using lexical thematic search. '])
+def test_partial_question_match_is_visible_in_federated_details(language, prefix):
+    from carr_library.search.question_terms import QUESTION_FALLBACK_REASON
+    row = N(workspace='w', verified=True, title='Source', author='Author',
+            edition='1', page='1', quote='railway bridge', citation='Exact citation',
+            reason=prefix + QUESTION_FALLBACK_REASON)
+    details = module.result_details(N(result=row, library_name='Library'), language)
+    assert row.quote in details and row.citation in details
+    assert ('частковий збіг' if language == 'uk' else 'partial terms') in details
+    if prefix:
+        assert ('модель недоступна' if language == 'uk' else prefix) in details

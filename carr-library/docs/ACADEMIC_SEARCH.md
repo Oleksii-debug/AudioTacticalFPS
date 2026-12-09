@@ -176,7 +176,7 @@ callers should refresh after a concurrent-change error.
 | Selected libraries | Explicit nonempty list/tuple; at most 20 distinct IDs |
 | Source-search query | Nonblank text, at most 500 characters; prohibited control characters and surrogates rejected |
 | Results | 1–100 per library; service/UI default 50; UI choices 10, 25, 50, 100 |
-| Catalog scope | Existing host limit of 500 editions per library after filters |
+| Complete-search catalog scope | Literal modes resolve all filtered editions within the existing page, character and time budgets; thematic/semantic modes and explicit edition-ID filters retain their 500-edition cap |
 | Search deadline | One total cooperative budget, greater than 0 and at most 60 seconds |
 | Saved topic queries | Query up to 500 characters; 1–100 results; manager pages up to 100 definitions |
 
@@ -308,6 +308,17 @@ Independent source-review requirements remain in force.
 Other search modes retain their original semantics. Typing `war OR peace` in
 Exact phrase searches for those literal words; choose Advanced for the OR
 operator. Thematic and Semantic remain separate modes for discovery.
+
+For explicit, simple natural-language questions in English, Ukrainian or
+Slovak, the thematic route first tries the ordinary all-concepts query. Only
+when it returns nothing, a bounded keyword fallback can require two distinct
+concepts in one source span, or a single literal number plus a textual
+concept. The result reason identifies partial-term matching. Quoted queries,
+field prefixes, Boolean expressions, exclusions and ambiguous multiple
+numbers retain strict behavior. This is lexical discovery, not translation,
+answer verification or inferred edition selection. The real model's hybrid
+ranking is unchanged. The ordinary keyword route also serves a missing or
+capacity-limited model. No original text or source identity changes.
 
 ## Limits and cancellation
 

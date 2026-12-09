@@ -60,7 +60,8 @@ def result_label(hit, library_label=None, language='en'):
 
 
 def result_details(hit, language='en'):
-    from .search_result_notices import edition_display, factual_support_notice, source_verification_notice
+    from .search_result_notices import (edition_display, factual_support_notice,
+                                        retrieval_reason_notice, source_verification_notice)
 
     def caption(text):
         return search_caption(text, language)
@@ -72,10 +73,10 @@ def result_details(hit, language='en'):
         f'{caption("Title")}: {row.title}\n{caption("Author")}: {row.author}\n{caption("Edition")}: {edition_display(row.edition, language)}'
         f'\n{caption("Source location")}: {row.page}', caption('Source excerpt') + ':\n' + row.quote,
         caption('Citation') + ':\n' + row.citation,
-        caption('Retrieval information') + ':\n' + (row.reason or caption('Source match'))))
+        caption('Retrieval information') + ':\n' + (retrieval_reason_notice(row.reason, language) or caption('Source match'))))
 
 
-def result_summary(session, names, limit, page, notices, language='en'):
+def result_summary(session, names, limit, page, notices, language='en', *, mode=None):
     """Localize only presentation templates, never source names or service notices."""
     def label(text):
         return search_caption(text, language)
@@ -92,6 +93,13 @@ def result_summary(session, names, limit, page, notices, language='en'):
                       if page.next_cursor else 'All selected source windows have been searched.')
     if any(hit.result.verified is not True for hit in session.hits):
         text += label(' Unverified extraction is labelled and cannot be saved as a quotation.')
+    # Empty intermediate pages have a continuation; do not suggest abandoning
+    # the current query until its bounded source windows are exhausted.
+    if not session.hits and (page is None or not page.next_cursor):
+        if mode == 'thematic':
+            text += '\n' + label('No thematic excerpts matched the search concepts. Try fewer keywords or semantic search; a keyword match does not establish an answer.')
+        elif mode == 'semantic':
+            text += '\n' + label('No semantic excerpts were returned on this search page. This does not prove that the answer is absent. Try another wording or exact keywords.')
     if notices:
         text += '\n' + '\n'.join(dict.fromkeys(notices))
     return text
@@ -342,7 +350,8 @@ class SearchCenter:
                 self.view.show_results(tuple(
                     f'{number}. {result_label(hit, names[hit.workspace], language)}'
                     for number, hit in enumerate(self.rows, 1)))
-                text = result_summary(session, names, options.limit_per_library, page, notices, language)
+                text = result_summary(session, names, options.limit_per_library, page, notices, language,
+                                      mode=options.mode)
                 self.view.report(text, focus=not self.rows)
                 if self.rows:
                     self.view.select(0)
