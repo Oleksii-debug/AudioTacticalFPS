@@ -336,7 +336,10 @@ class ContextGatewayTest(unittest.TestCase):
     def test_terminology_job_pause_resume_and_backup(self):
         self._exercise_context_job(backup=True, terminology=True)
 
-    def _exercise_context_job(self, *, backup, schema=None, terminology=False):
+    def test_terminology_cli_exact_review_and_resume(self):
+        self._exercise_context_job(backup=False, terminology=True, cli=True)
+
+    def _exercise_context_job(self, *, backup, schema=None, terminology=False, cli=False):
         from copy import deepcopy
         from hashlib import sha256
         from carr_library.library_backup import create_backup, restore_backup, verify_backup
@@ -412,7 +415,55 @@ class ContextGatewayTest(unittest.TestCase):
                         permit=translation_approval(p,text,source,target,0,**options)
                         with self.assertRaises(ValueError):
                             service.submit(p,text,source,target,approval=permit,**changed_options)
-                        jobid=service.submit(p,text,source,target,approval=permit,**options)
+                        if not cli:
+                            jobid=service.submit(p,text,source,target,approval=permit,**options)
+                        else:
+                            from contextlib import redirect_stdout
+                            from io import StringIO
+                            from carr_library import translation_cli
+                            def invoke(*args):
+                                stream = StringIO()
+                                with redirect_stdout(stream):
+                                    code = translation_cli.main(['--data-dir', str(app.root), *args],
+                                        service_factory=lambda root: service)
+                                return code, json.loads(stream.getvalue())
+                            source_path = Path(tmp) / (source + '.txt')
+                            source_path.write_bytes(text.encode('utf-8'))
+                            args = ['--profile', p.id, '--input', str(source_path), '--source', source,
+                                    '--target', target, '--budget-micros', '0']
+                            no_calls = len(calls)
+                            code, listing = invoke('preview', *args, '--list-fragments')
+                            self.assertEqual(code, 0, listing)
+                            self.assertEqual(listing['fragments'], fragments)
+                            self.assertFalse(listing['network_performed'])
+                            self.assertEqual(len(calls), no_calls)
+                            terms_path = Path(tmp) / (source + '-terms.json')
+                            def write_terms(values, digest=listing['fragments_sha256']):
+                                terms_path.write_text(json.dumps({'fragments_sha256': digest,
+                                    'terminology': values}, ensure_ascii=False), encoding='utf-8')
+                            args += ['--terminology-file', str(terms_path)]
+                            write_terms(hints, '0' * 64)
+                            self.assertEqual(invoke('preview', *args)[0], 1)
+                            write_terms(hints)
+                            code, reviewed = invoke('preview', *args)
+                            self.assertEqual(code, 0, reviewed)
+                            self.assertEqual(reviewed['terminology'], hints)
+                            self.assertEqual(reviewed['job_schema'], HYMT_TERMINOLOGY_SCHEMA)
+                            consent = ['--approve-profile', p.fingerprint, '--approve-preview',
+                                       reviewed['review_sha256'], '--approve-transfer']
+                            write_terms(changed)
+                            self.assertEqual(invoke('queue', *args, *consent)[0], 1)
+                            write_terms(hints)
+                            code, queued = invoke('queue', *args, *consent)
+                            self.assertEqual(code, 0, queued)
+                            jobid = queued['id']
+                            code, inspected = invoke('inspect', '--job', jobid)
+                            self.assertEqual(code, 0, inspected)
+                            self.assertEqual(inspected['terminology_sha256'], reviewed['terminology_sha256'])
+                            code, retained = invoke('read', '--job', jobid, '--part', 'terminology')
+                            self.assertEqual(code, 0, retained)
+                            self.assertEqual(retained['value'], hints)
+                            self.assertEqual(len(calls), no_calls)
                     initial=service.jobs.load(jobid)
                     self.assertEqual(initial['schema'],schema)
                     alternate=deepcopy(initial)
