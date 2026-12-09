@@ -34,7 +34,7 @@ jobs:
           evidence="$PWD/plan7-libre-provider-results"
           git rev-parse HEAD > "$evidence/commit.txt"
           git rev-parse HEAD:carr-library | tee "$evidence/product-tree.txt"
-          test "$(cat "$evidence/product-tree.txt")" = 206ee11c3337181d19cdbf0d47aac9f75b011b52
+          test "$(cat "$evidence/product-tree.txt")" = e004665e3bf7f7c121bbc39e475c6330d6cca71b
           stage="$RUNNER_TEMP/plan7-libre-provider"
           mkdir "$stage"
           echo "RES09_STAGE=$stage" >> "$GITHUB_ENV"
@@ -94,7 +94,7 @@ jobs:
       - name: Require strict current and historical export verification
         run: |
           set -euo pipefail
-          "$RES09_STAGE/client/bin/python" -B scripts/ci_check.py --jobs 2 tests/assistant/test_res09_probe_current_export.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_join_consumers.py 2>&1 | tee plan7-libre-provider-results/export-contracts.txt
+          "$RES09_STAGE/client/bin/python" -B scripts/ci_check.py --jobs 2 tests/assistant/test_res09_probe_current_export.py tests/assistant/test_res09_probe_export_binding.py tests/assistant/test_res09_join_consumers.py tests/assistant/test_res09_runtime_probe.py tests/assistant/test_res09_chunk_separators.py tests/assistant/test_res09_quality_capture.py tests/assistant/test_res09_observer_schema.py tests/assistant/test_res09_wire_response_binding.py 2>&1 | tee plan7-libre-provider-results/export-contracts.txt
       - name: Require retained Hy-MT chunk policy and offline receipt authority
         run: |
           set -euo pipefail
