@@ -3,6 +3,7 @@
 Synthetic PCM, archived model receipts and an in-memory provider transport
 only. This is not a real cloning, ASR or translation model inference test.
 """
+from contextlib import closing
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -19,7 +20,7 @@ from carr_library.audio import media_backup, media_conversion
 from carr_library.audio.voice_profiles import VoiceProfileStore, ManagedVoiceEngine
 from carr_library.library_backup import create_backup, restore_backup, verify_backup
 from carr_library.providers import (BudgetLedger, ProfileStore, ProviderGateway,
-                                    ProviderProfile, GOOGLE_TRANSLATION_ENDPOINT)
+                                    ProviderProfile, ProviderError, GOOGLE_TRANSLATION_ENDPOINT)
 from carr_library.reader.narration import NarrationStore
 from carr_library.reader.reading_state import ReadingState
 from carr_library.sync.service import SyncService
@@ -39,7 +40,7 @@ GRAPH_TABLES = ('workspace', 'revision', 'page', 'sealed', 'active', 'catalog_as
 
 
 def graph(database):
-    with sqlite3.connect(Path(database).as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(Path(database).as_uri() + '?mode=ro', uri=True)) as db:
         assert db.execute('PRAGMA integrity_check').fetchall() == [('ok',)]
         assert db.execute('PRAGMA foreign_key_check').fetchall() == []
         return {name: sorted(db.execute('SELECT * FROM ' + name).fetchall(), key=repr)
@@ -53,6 +54,10 @@ def sidecar_hashes(folder, manifest):
 
 @pytest.mark.parametrize('route', ['direct', 'protected'])
 def test_all_typed_components_share_one_real_library_restore(combined, tmp_path, route):
+    _check_complete_graph(combined, tmp_path, route)
+
+
+def _check_complete_graph(combined, tmp_path, route, *, before_restore=None):
     app, studio_root, page, bookmark, reading, reading_draft = combined
     workspace = page.location.workspace
     edition = page.location.edition
@@ -109,10 +114,24 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     completed = submit(translation, selected, doc)
     assert translation.resume(completed)['status'] == 'complete'
     queued = submit(translation, selected, doc)
+    uncertain = submit(translation, selected, doc)
+    transport.error = TimeoutError('synthetic provider timeout after dispatch')
+    try:
+        with pytest.raises(ProviderError, match='uncertain charge'):
+            translation.resume(uncertain)
+    finally:
+        transport.error = None
+    assert translation.jobs.load(uncertain)['status'] == 'attention'
+    uncertain_rows = gateway.ledger.report(uncertain)
+    assert len(uncertain_rows) == 1 and uncertain_rows[0]['state'] == 'uncertain'
     calls = len(text_calls(transport))
+    reopened_translation = TranslationService(app.root, gateway=gateway, profiles=profiles)
+    with pytest.raises(ProviderError, match='not retried'):
+        reopened_translation.resume(uncertain)
+    assert len(text_calls(transport)) == calls
 
     before = graph(app.database)
-    with sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(app.database.as_uri() + '?mode=ro', uri=True)) as db:
         source_asset = db.execute('SELECT asset FROM catalog_edition WHERE workspace=? AND id=?',
                                   (workspace, edition)).fetchone()
         duplicate_asset = db.execute('SELECT asset FROM catalog_edition WHERE workspace=? AND id=?',
@@ -129,6 +148,8 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     originals = {p.name: sha256(p.read_bytes()).hexdigest()
                  for p in (backup / 'originals').iterdir()}
     target = tmp_path / 'new-library'
+    if before_restore is not None:
+        before_restore(backup, digest)
     if route == 'protected':
         sync = SyncService(app)
         password = 'Synthetic protected complete graph 2026 Ω'
@@ -183,8 +204,16 @@ def test_all_typed_components_share_one_real_library_restore(combined, tmp_path,
     assert not (target / 'api-operations.sqlite').exists()
     moved_translation = TranslationService(target)
     assert moved_translation.export(completed, tmp_path / 'offline-export')['status'] == 'complete'
-    with pytest.raises(PermissionError, match='moved/restored'):
-        moved_translation.resume(queued)
+    for moved_job in (queued, uncertain):
+        with pytest.raises(PermissionError, match='moved/restored'):
+            moved_translation.resume(moved_job)
+    # TranslationService initializes a fresh local ledger on construction.
+    # The restored backup had no ledger; the new ledger must remain empty.
+    with closing(sqlite3.connect(target / 'api-operations.sqlite')) as restored_ledger:
+        assert restored_ledger.execute('SELECT COUNT(*) FROM operation').fetchone() == (0,)
+        assert restored_ledger.execute('SELECT COUNT(*) FROM approval').fetchone() == (0,)
+    assert not (target / 'api-connections.json').exists()
+    assert BudgetLedger(app.root / 'api-operations.sqlite').report(uncertain) == uncertain_rows
     assert len(text_calls(transport)) == calls
 
     rebound = recovered.import_batch(workspace, batch['batch_id'])
