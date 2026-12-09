@@ -72,7 +72,7 @@ jobs:
           source = root / 'src'
           with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
               stream.write('PYTHONPATH=' + str(source) + os.pathsep + str(root) + '\n')
-          sys.path.insert(0, str(source))
+          sys.path[:0] = [str(source), str(root)]
           from carr_library.sync import collection
           assert pathlib.Path(collection.__file__).resolve() == source / 'carr_library/sync/collection.py'
           commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
