@@ -111,6 +111,31 @@ ATTRIBUTION = (
     "This small English observation is not Ukrainian or general model quality evidence.\n"
 )
 
+SORTFORMER = dict(repository="nvidia/diar_streaming_sortformer_4spk-v2",
+    revision="5240a64075176943f677d30fa2171c780229f341",
+    file="model/diar_streaming_sortformer_4spk-v2.q8_0.gguf", bytes=147075776,
+    sha256="0679cfeb1ce356d0dea9470b31274f4bfc7eb927497d82005483770666da998a",
+    license="CC-BY-4.0", max_speakers=4)
+
+
+def model_profile(variant):
+    """Pinned public diagnostic only; default product-facing constants remain unchanged."""
+    if variant == "nemotron":
+        return MODEL, ASSETS, ATTRIBUTION
+    if variant != "sortformer-v2":
+        raise ValueError("Unknown reviewed public model variant.")
+    base = "https://huggingface.co/" + SORTFORMER["repository"] + "/resolve/" + SORTFORMER["revision"] + "/"
+    assets = tuple(
+        (SORTFORMER["file"], base + PurePosixPath(SORTFORMER["file"]).name,
+         SORTFORMER["bytes"], SORTFORMER["sha256"], None) if row[0] == MODEL_FILE
+        else ("licenses/model-card.md", base + "README.md", None, None, None)
+        if row[0] == "licenses/model-card.md" else row
+        for row in ASSETS if row[0] != "licenses/OpenMDW-1.1.txt")
+    attribution = ATTRIBUTION.replace(
+        "Model: NVIDIA Nemotron-3-Diarization, OpenMDW License Agreement 1.1.",
+        "Model: NVIDIA diar_streaming_sortformer_4spk-v2, CC BY 4.0.")
+    return SORTFORMER, assets, attribution
+
 
 def _ordinary(path, *, directory=False):
     path = Path(path)
@@ -337,16 +362,17 @@ def fixture_for(name):
     raise ValueError("Unknown public qualification fixture.")
 
 
-def attribution_for(name):
+def attribution_for(name, *, model_variant="nemotron"):
     fixture_for(name)
+    _, _, attribution = model_profile(model_variant)
     if name == "baseline":
-        return ATTRIBUTION
+        return attribution
     if name == "full-recording":
-        return ATTRIBUTION.replace(
+        return attribution.replace(
             "30.0--60.0 s PCM frames, equivalent to original meeting 2162.5--2192.5 s.",
             "0.0--60.0 s PCM frames, equivalent to original meeting 2132.5--2192.5 s."
         ).replace("has three reference speakers.", "has four reference speakers.")
-    return ATTRIBUTION.replace(
+    return attribution.replace(
         "30.0--60.0 s PCM frames, equivalent to original meeting 2162.5--2192.5 s.",
         "0.0--30.0 s PCM frames, equivalent to original meeting 2132.5--2162.5 s."
     ).replace("has three reference speakers.", "has four reference speakers.")
@@ -394,8 +420,9 @@ def derive_fixture(pack, *, fixture_name="baseline"):
                 cropped_rttm_sha256=_digest(pack / fixture["reference"]))
 
 
-def prepare(work, evidence, source_commit, *, fixture_name="baseline"):
+def prepare(work, evidence, source_commit, *, fixture_name="baseline", model_variant="nemotron"):
     fixture_for(fixture_name)
+    model_profile(model_variant)
     if re.fullmatch("[0-9a-f]{40}", source_commit) is None:
         raise ValueError("Require the exact checked-out source commit.")
     work, evidence = Path(work).absolute(), Path(evidence).absolute()
@@ -406,7 +433,7 @@ def prepare(work, evidence, source_commit, *, fixture_name="baseline"):
     work.mkdir(mode=0o700)
     evidence.mkdir(mode=0o700)
     try:
-        return _prepare_private(work, evidence, source_commit, fixture_name=fixture_name)
+        return _prepare_private(work, evidence, source_commit, fixture_name=fixture_name, model_variant=model_variant)
     except BaseException as error:
         try:
             _json(evidence / "prepare-failure.json", dict(
@@ -427,25 +454,26 @@ def _publish_inventory_member(source, target, entry):
     _publish(target, data)
 
 
-def _prepare_private(work, evidence, source_commit, *, fixture_name="baseline"):
+def _prepare_private(work, evidence, source_commit, *, fixture_name="baseline", model_variant="nemotron"):
     fixture = fixture_for(fixture_name)
+    model, assets, _ = model_profile(model_variant)
     pack = work / "pack"
     pack.mkdir()
-    for name, url, size, digest, git_blob in ASSETS:
+    for name, url, size, digest, git_blob in assets:
         _download(url, pack / name, size=size, sha256=digest, git_blob=git_blob)
     card = (pack / "licenses/model-card.md").read_text(encoding="utf-8")
-    if not card.startswith("---\n") or "\nlicense: openmdw-1.1\n" not in card[:1024]:
+    if not card.startswith("---\n") or ("\nlicense: " + model["license"].lower() + "\n") not in card[:1024]:
         raise ValueError("Pinned model card does not declare the reviewed license.")
     extract_runtime(pack / "runtime.zip", pack / "runtime")
     _ordinary(pack / EXE)
-    with (pack / MODEL_FILE).open("rb") as model_stream:
+    with (pack / model["file"]).open("rb") as model_stream:
         if model_stream.read(4) != b"GGUF":
             raise ValueError("Expected a materialized GGUF model.")
     derived = derive_fixture(pack, fixture_name=fixture_name)
-    _publish(pack / "licenses/ATTRIBUTION.txt", attribution_for(fixture_name).encode("utf-8"))
+    _publish(pack / "licenses/ATTRIBUTION.txt", attribution_for(fixture_name, model_variant=model_variant).encode("utf-8"))
     files = inventory(pack)
     manifest = dict(schema=SCHEMA, source_commit=source_commit, runtime=RUNTIME,
-                    model=MODEL, fixture=fixture, files=files)
+                    model=model, fixture=fixture, files=files)
     _json(work / "pack-manifest.json", manifest)
     manifest_sha = _digest(work / "pack-manifest.json", 1024**2)
     for name in sorted(p for p in files if p.startswith("licenses/")):
@@ -454,15 +482,16 @@ def _prepare_private(work, evidence, source_commit, *, fixture_name="baseline"):
     _publish_inventory_member(pack / fixture["pcm"], evidence / "public-input.wav", files[fixture["pcm"]])
     _publish_inventory_member(pack / fixture["reference"], evidence / "reference.rttm", files[fixture["reference"]])
     result = dict(schema="res07-native-diarization-prepare-v1", source_commit=source_commit,
-        manifest_sha256=manifest_sha, runtime=RUNTIME, model=MODEL, fixture=fixture,
+        manifest_sha256=manifest_sha, runtime=RUNTIME, model=model, fixture=fixture,
         derived=derived, inventory=files, status="PREPARED", inference="NOT_RUN",
         quality="NOT_RUN", acceptance="NOT_CERTIFIED")
     _json(evidence / "prepare-report.json", result)
     return dict(manifest_sha256=manifest_sha, executable=str(pack / EXE))
 
 
-def review_pack(work, expected_sha, source_commit, *, fixture_name="baseline"):
+def review_pack(work, expected_sha, source_commit, *, fixture_name="baseline", model_variant="nemotron"):
     fixture = fixture_for(fixture_name)
+    model, _, _ = model_profile(model_variant)
     work = Path(work).absolute()
     _ordinary(work, directory=True)
     manifest = work / "pack-manifest.json"
@@ -475,11 +504,11 @@ def review_pack(work, expected_sha, source_commit, *, fixture_name="baseline"):
     if (type(meta) is not dict or set(meta) !=
             {"schema", "source_commit", "runtime", "model", "fixture", "files"}
             or meta["schema"] != SCHEMA or meta["source_commit"] != source_commit
-            or meta["runtime"] != RUNTIME or meta["model"] != MODEL or meta["fixture"] != fixture):
+            or meta["runtime"] != RUNTIME or meta["model"] != model or meta["fixture"] != fixture):
         raise ValueError("Expected the exact reviewed native qualification pack.")
     if (type(meta["files"]) is not dict
             or meta["files"].get("runtime.zip") != dict(bytes=RUNTIME["archive_bytes"], sha256=RUNTIME["archive_sha256"])
-            or meta["files"].get(MODEL_FILE) != dict(bytes=MODEL["bytes"], sha256=MODEL["sha256"])
+            or meta["files"].get(model["file"]) != dict(bytes=model["bytes"], sha256=model["sha256"])
             or EXE not in meta["files"]):
         raise ValueError("Manifest omits the fixed public runtime or model identity.")
     if inventory(work / "pack") != meta["files"]:
@@ -623,11 +652,14 @@ def segmentation_args(mode, profile):
     return list(SEGMENTATION_PROFILES[profile])
 
 
-def inference_args(executable, media, model, mode, *, segmentation_profile="default", fixture_name="baseline"):
+def inference_args(executable, media, model, mode, *, segmentation_profile="default", fixture_name="baseline", model_variant="nemotron"):
     """Keep mode and experimental postprocessing independent; default stays identical."""
     fixture = fixture_for(fixture_name)
+    model_profile(model_variant)
+    if model_variant == "sortformer-v2" and segmentation_profile != "default":
+        raise ValueError("Sortformer comparison uses its reviewed default segmentation only.")
     if mode == "streaming":
-        options = ["--preset", "v3-offline"]
+        options = ["--preset", "offline" if model_variant == "sortformer-v2" else "v3-offline"]
     elif mode == "full-attention":
         if fixture["duration_ms"] > DURATION_MS:
             raise ValueError("Full-attention is limited to the reviewed 30-second public fixture.")
@@ -640,27 +672,28 @@ def inference_args(executable, media, model, mode, *, segmentation_profile="defa
 
 
 def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
-            *, inference_mode="streaming", segmentation_profile="default", fixture_name="baseline"):
+            *, inference_mode="streaming", segmentation_profile="default", fixture_name="baseline", model_variant="nemotron"):
     fixture = fixture_for(fixture_name)
+    model_spec, _, _ = model_profile(model_variant)
     work, evidence = Path(work).absolute(), Path(evidence).absolute()
     _ordinary(evidence, directory=True)
     report = dict(schema="res07-native-diarization-run-v1", source_commit=source_commit,
-        status="FAIL", phase="preflight", runtime=RUNTIME, model=MODEL, fixture=fixture,
+        status="FAIL", phase="preflight", runtime=RUNTIME, model=model_spec, fixture=fixture,
         environment=dict(system=platform.system(), release=platform.release(),
                          version=platform.version(), machine=platform.machine(),
                          python=platform.python_version()),
         manifest_sha256=manifest_sha256, inference_mode=inference_mode,
         segmentation_profile=segmentation_profile, segmentation_defaults=SEGMENTATION_DEFAULTS,
-        development_only=segmentation_profile != "default", inference="NOT_RUN", quality="NOT_RUN",
+        development_only=model_variant != "nemotron" or segmentation_profile != "default", inference="NOT_RUN", quality="NOT_RUN",
         os_network_isolation=False, child_exit_code=None, listening="NOT_RUN",
         ukrainian_quality="NOT_RUN", distribution="NOT_CERTIFIED", acceptance="NOT_CERTIFIED")
     started = time.monotonic()
     try:
         report["segmentation_options"] = segmentation_args(inference_mode, segmentation_profile)
-        meta = review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name)
+        meta = review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name, model_variant=model_variant)
         report["cpu_preflight"] = cpu_preflight()
         pack, executable = work / "pack", work / "pack" / EXE
-        model, media = pack / MODEL_FILE, pack / fixture["pcm"]
+        model, media = pack / model_spec["file"], pack / fixture["pcm"]
         report["firewall_before"] = observe_firewall(firewall_rule, executable)
         run_dir = work / "execution"
         run_dir.mkdir()
@@ -672,7 +705,7 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
             HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", DO_NOT_TRACK="1",
             OMP_NUM_THREADS="2", MKL_NUM_THREADS="2", OPENBLAS_NUM_THREADS="2")
         args = inference_args(executable, media, model, inference_mode,
-                              segmentation_profile=segmentation_profile, fixture_name=fixture_name)
+                              segmentation_profile=segmentation_profile, fixture_name=fixture_name, model_variant=model_variant)
         report["phase"] = "native_inference"
         try:
             result = run_process(args, cwd=run_dir, env=env, owned_tree=True, allow_failure=True,
@@ -699,7 +732,7 @@ def qualify(work, evidence, manifest_sha256, source_commit, firewall_rule=None,
             raise RuntimeError("The observed native diarizer did not exit successfully.")
         report["phase"] = "observation_admission"
         scored = admit_output(pack, evidence, result.stdout, fixture_name=fixture_name)
-        if review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name) != meta:
+        if review_pack(work, manifest_sha256, source_commit, fixture_name=fixture_name, model_variant=model_variant) != meta:
             raise ValueError("Prepared pack changed during native inference.")
         report["firewall_after"] = observe_firewall(firewall_rule, executable)
         report["os_network_isolation"] = bool(report["firewall_before"].get("enforced") and
@@ -737,16 +770,17 @@ def main():
     parser.add_argument("--inference-mode", choices=("streaming", "full-attention"), default="streaming")
     parser.add_argument("--segmentation-profile", choices=tuple(SEGMENTATION_PROFILES), default="default")
     parser.add_argument("--fixture", choices=("baseline", "first-half", "full-recording"), default="baseline")
+    parser.add_argument("--model-variant", choices=("nemotron", "sortformer-v2"), default="nemotron")
     args = parser.parse_args()
     if args.mode == "prepare":
-        result = prepare(args.work_dir, args.evidence_dir, args.source_commit, fixture_name=args.fixture)
+        result = prepare(args.work_dir, args.evidence_dir, args.source_commit, fixture_name=args.fixture, model_variant=args.model_variant)
     else:
         if not args.manifest_sha256:
             parser.error("--manifest-sha256 is required for qualification.")
         result = qualify(args.work_dir, args.evidence_dir, args.manifest_sha256,
                          args.source_commit, args.firewall_rule,
                          inference_mode=args.inference_mode, segmentation_profile=args.segmentation_profile,
-                         fixture_name=args.fixture)
+                         fixture_name=args.fixture, model_variant=args.model_variant)
     print(json.dumps(result, ensure_ascii=True, allow_nan=False, sort_keys=True))
 
 

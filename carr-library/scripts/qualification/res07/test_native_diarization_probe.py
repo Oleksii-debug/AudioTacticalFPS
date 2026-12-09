@@ -655,5 +655,39 @@ class NativeProbeContracts(unittest.TestCase):
             probe.review_pack(work, probe._digest(work / "pack-manifest.json"), "1"*40)
 
 
+
+class SortformerDiagnosticTests(unittest.TestCase):
+    def test_pinned_variant_keeps_default_profile_and_assets_separate(self):
+        default, default_assets, _ = probe.model_profile("nemotron")
+        alt, assets, attribution = probe.model_profile("sortformer-v2")
+        self.assertEqual(default, probe.MODEL)
+        self.assertEqual(default_assets, probe.ASSETS)
+        self.assertEqual(alt["max_speakers"], 4)
+        self.assertEqual(alt["license"], "CC-BY-4.0")
+        self.assertEqual(alt["sha256"], "0679cfeb1ce356d0dea9470b31274f4bfc7eb927497d82005483770666da998a")
+        self.assertIn(alt["revision"], next(row[1] for row in assets if row[0] == alt["file"]))
+        self.assertNotIn(probe.MODEL_FILE, [row[0] for row in assets])
+        self.assertNotIn("licenses/OpenMDW-1.1.txt", [row[0] for row in assets])
+        self.assertIn("CC BY 4.0", attribution)
+        self.assertNotIn("Nemotron", attribution)
+        with self.assertRaises(ValueError):
+            probe.model_profile("unreviewed")
+
+    def test_variant_commands_use_v2_geometry_and_exact_four_speaker_fixture(self):
+        for fixture in ("first-half", "full-recording"):
+            args = probe.inference_args("local.exe", "fixed.wav", "local.gguf",
+                                        "streaming", fixture_name=fixture,
+                                        model_variant="sortformer-v2")
+            self.assertEqual(args[args.index("--preset")+1], "offline")
+            self.assertEqual(args[args.index("--recording-id")+1],
+                             probe.fixture_for(fixture)["recording_id"])
+        self.assertIn("--offline", probe.inference_args("local.exe", "fixed.wav", "local.gguf",
+                       "full-attention", fixture_name="first-half", model_variant="sortformer-v2"))
+        self.assertIn("v3-offline", probe.inference_args("local.exe", "fixed.wav", "local.gguf", "streaming"))
+        with self.assertRaises(ValueError):
+            probe.inference_args("local.exe", "fixed.wav", "local.gguf", "full-attention",
+                                 segmentation_profile="short-turns", model_variant="sortformer-v2")
+
+
 if __name__ == "__main__":
     unittest.main()
