@@ -718,6 +718,14 @@ def main():
                 "actual_reopened_dialog": True, "additional_requests": 0}
             yield from button(restored_dialog, "Cl&ose")
             yield from wait(lambda: modal("AI and API connections") is None, "restored settings close")
+            frame.cancel_event.set()
+            frame.executor.shutdown(wait=True, cancel_futures=True)
+            # Retire the last accessibility server while wx still dispatches
+            # messages. A later one-shot Yield does not prove native destruction
+            # before the synchronous wait for NVDA's UIA/COM shutdown.
+            report["restored_desktop_retirement"] = yield from retire_desktop(wx, gui, frame, native)
+            frame = None
+            report["final_desktop_cleanup"] = "PASS"
             report["status"] = "PASS"
             gui.ExitMainLoop()
 
