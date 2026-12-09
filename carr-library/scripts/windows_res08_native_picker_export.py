@@ -41,7 +41,7 @@ KEYS = dict(inspect='I', apply='A', prepare='P', start='S', verify='V', new='N',
 ORDER = ('files', 'inspect', 'apply', 'prepare', 'start', 'verify', 'new', 'refresh', 'load', 'verify', 'export', 'close')
 
 
-def drive_owned_pickers(owner, stages, records):
+def drive_owned_pickers(owner, stages, records, speech_watermark):
     """Drive only the isolated current process's exact owned native modal by keyboard.
 
     No product dialog replacement, SetValue, WM_SETTEXT, clipboard, UIA invocation
@@ -170,7 +170,8 @@ def drive_owned_pickers(owner, stages, records):
             require(actual == expected, 'Native Unicode edit did not settle: ' + title)
             row = dict(kind=kind, title=title, hwnd=hwnd, owner=owner, owner_chain=owner_chain(hwnd),
                        pid=os.getpid(), edit=edit, edit_class=get_text(edit, True), typed=expected,
-                       edit_readback=actual, input='SendInput Unicode + Enter', settled=False)
+                       edit_readback=actual, input='SendInput Unicode + Enter', settled=False,
+                       speech_before_enter=speech_watermark())
             records.append(row)
             key(hwnd, title, 0x0D)
             require(wait(lambda: not owned(hwnd, title), 8), 'Native modal did not accept Enter: ' + title)
@@ -197,7 +198,7 @@ def extra_route(private, events, nvda, native, report, *, support):
 
     result = report['same_recording_ui'] = dict(status='IN_PROGRESS', actions=[],
         fixture_and_preset_selection='NATIVE_FILE_HARNESS_PRESET', export_destination='NATIVE_UI',
-        system_file_pickers='PENDING', picker_receipts=[], manual_nvda='NOT_RUN',
+        system_file_pickers='PENDING', picker_receipts=[], picker_returns=[], manual_nvda='NOT_RUN',
         physical_keyboard='NOT_RUN', physical_hearing='NOT_RUN')
     original = private / 'Україна — player tone reference.wav'
     directory = Path(report['output_directory'])
@@ -308,14 +309,35 @@ def extra_route(private, events, nvda, native, report, *, support):
                 require(not exported_dir.exists(), 'Export target must be new.')
                 titles = PICKER_TITLES[language]
                 def picker_button(key, stages):
+                    def watermark():
+                        rows = support.read_events(events)
+                        return rows[-1]['sequence'] if rows else 0
+                    control = view.buttons[key]
                     with ThreadPoolExecutor(max_workers=1, thread_name_prefix='res08-picker') as worker:
                         future = worker.submit(drive_owned_pickers, int(view.dialog.GetHandle()),
-                                               stages, result['picker_receipts'])
-                        button(view.dialog, view.buttons[key], MEDIA[language][key], 'converter', key,
+                                               stages, result['picker_receipts'], watermark)
+                        button(view.dialog, control, MEDIA[language][key], 'converter', key,
                                provider=PICKER_CAPTIONS[language][key])
                         future.result(timeout=45)
-                    require(pump(lambda: owned(view.dialog) and focused(view.buttons[key])),
+                    require(pump(lambda: owned(view.dialog) and focused(control)),
                             'Native picker did not return focus: ' + key)
+                    # Native shell return is asynchronous for NVDA even after wx focus returns.
+                    # Require its own fresh receipt before moving focus to the next command.
+                    # The prior run delivered this speech ~9.4 s after the last edit echo,
+                    # then Inspect only after the unchanged 10 s command deadline.
+                    after = result['picker_receipts'][-1]['speech_before_enter']
+                    speech = None
+                    def returned():
+                        nonlocal speech
+                        speech = support.spoken(support.read_events(events), after, pid,
+                            text=MEDIA[language][key], name=PICKER_CAPTIONS[language][key])
+                        return (owned(view.dialog) and focused(control) and speech is not None
+                                and speech['focus']['role'] == 'BUTTON'
+                                and speech['focus']['hwnd'] == int(control.GetHandle()))
+                    require(pump(returned, 25), 'Fresh NVDA picker-return speech absent: ' + key)
+                    result['picker_returns'].append(dict(action=key, after=after,
+                        speech_sequence=speech['sequence'], focus=speech['focus'], text=speech['text'],
+                        control_hwnd=int(control.GetHandle()), owned_window=int(view.dialog.GetHandle())))
                 picker_button('files', [('file', titles[0], str(original))])
                 require(view.sources == (str(original.absolute()),)
                         and view.source_list.GetCount() == 1, 'File chooser did not select exact source.')
@@ -502,6 +524,22 @@ def verify(directory, expected):
     rows = {r['sequence']: r for r in map(json.loads,
             (directory / 'nvda-events.ndjson').read_text(encoding='utf-8').splitlines())}
     support = helper.load_reader_support()
+    returns = route['picker_returns']
+    require([r['action'] for r in returns] == ['files', 'export'], 'Missing picker-return receipts.')
+    for returned, picker, following in zip(returns, (pickers[0], pickers[2]), ('inspect', 'close')):
+        key = returned['action']
+        action = next(a for a in actions if a['stage'] == 'converter' and a['action'] == key)
+        next_action = next(a for a in actions if a['stage'] == 'converter' and a['action'] == following)
+        row = rows[returned['speech_sequence']]
+        require(action['speech_sequence'] <= returned['after'] == picker['speech_before_enter']
+                < row['sequence'] <= next_action['after']
+                and returned['owned_window'] == action['owned_window'] == picker['owner']
+                and returned['focus'] == row['focus'] and returned['text'] == row['text']
+                and row['focus']['hwnd'] == returned['control_hwnd'] == action['focus']['hwnd']
+                and row['focus']['role'] == 'BUTTON'
+                and support.spoken([row], returned['after'], report['product_pid'],
+                    text=MEDIA[report['ui_language']][key], name=PICKER_CAPTIONS[report['ui_language']][key]) == row,
+                'Unbound or out-of-order native picker-return speech.')
     previous = 0
     for action in actions:
         row = rows[action['speech_sequence']]
