@@ -252,3 +252,23 @@ def test_valid_lazy_overlap_and_overrun_remain_visible():
     assert result['chunk_boundary_check'] == 'FAIL'
     assert result['segments'] == [dict(start=1.1,end=1.8,text='first'),
                                   dict(start=1.5,end=2.1,text='second')]
+
+
+@pytest.mark.parametrize('raw,frames', [([{'start': 100, 'end': 1000}], 4000),
+    ([{'start': 0, 'end': 4000}], 4000), ([{'start': 2000, 'end': 2001}], 4000)])
+def test_full_single_span_uses_original_pcm(raw, frames):
+    from copy import deepcopy
+    saved = deepcopy(raw)
+    assert S.extend_span_tails(raw, frames, full_single_span=True) == [{'start': 0, 'end': frames}]
+    assert raw == saved
+
+
+@pytest.mark.parametrize('raw', [[], [{'start': 100, 'end': 1000}, {'start': 2000, 'end': 3000}]])
+def test_full_single_span_keeps_empty_and_multispan_policy(raw):
+    assert S.extend_span_tails(raw, 4000, full_single_span=True) == S.extend_span_tails(raw, 4000)
+
+
+@pytest.mark.parametrize('bad', [1, None, 'true'])
+def test_full_single_span_requires_explicit_boolean(bad):
+    with pytest.raises(ValueError, match='context policy'):
+        S.extend_span_tails([{'start': 100, 'end': 1000}], 4000, full_single_span=bad)

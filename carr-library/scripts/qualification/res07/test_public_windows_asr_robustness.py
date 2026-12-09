@@ -448,3 +448,44 @@ def test_unsplit_retains_overlap_and_overrun_for_independent_scoring():
     result = S.decode_unsplit(transcribe, pcm, frames=32000, selected='uk', vad_filter=False, multilingual=False)
     assert result['segments'] == original
     assert result['decoder_calls'] == 1 and result['inference_completed'] is True
+
+
+def full_single_pair():
+    cases, baseline, candidate, quality = split_pair()
+    helper = S.split_helper()
+    for row in candidate:
+        row['full_single_span'] = row['vad_split']
+        if row['vad_split'] and row['speech_spans']:
+            span = row['speech_spans'][0]
+            span.update(start=0, end=32000, duration=2.)
+            row.update(helper.summarize_spans(row['speech_spans'], 32000))
+    return cases, baseline, candidate, quality
+
+
+def test_full_single_span_comparison_preserves_manual_and_empty_calls():
+    cases, baseline, candidate, quality = full_single_pair()
+    result = S.compare_modes(cases, cases, baseline, candidate, quality,
+                             vad_split=True, full_single_span=True)
+    assert len(result) == 9 and sum(r['decoder_calls'] for r in result) == 8
+    assert all(r['split_errors'] == 0 for r in result)
+    assert next(r for r in result if r['case'] == 'silence')['decoder_calls'] == 0
+
+
+def test_full_single_span_rejects_old_cropped_receipt():
+    cases, baseline, candidate, quality = split_pair()
+    for row in candidate:
+        row['full_single_span'] = row['vad_split']
+    with pytest.raises(ValueError, match='bounded PCM context'):
+        S.compare_modes(cases, cases, baseline, candidate, quality,
+                        vad_split=True, full_single_span=True)
+
+
+def test_full_single_span_requires_mode_receipt_and_never_changes_manual_language():
+    cases, baseline, candidate, quality = full_single_pair()
+    with pytest.raises(ValueError, match='single-span context'):
+        S.compare_modes(cases, cases, baseline, candidate, quality, vad_split=True)
+    manual = next(r for r in candidate if r['selected_language'] == 'uk')
+    manual['full_single_span'] = True
+    with pytest.raises(ValueError, match='single-span context'):
+        S.compare_modes(cases, cases, baseline, candidate, quality,
+                        vad_split=True, full_single_span=True)
