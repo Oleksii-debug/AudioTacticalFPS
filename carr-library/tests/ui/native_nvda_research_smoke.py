@@ -442,6 +442,14 @@ def main():
                 return False
 
         gui = ProbeApp(False)
+        if args.save_crash_reopen:
+            # The recovery probe deliberately retires its last desktop before
+            # asynchronous restoration creates the next one. Keep the wx event
+            # loop owned by the probe across that interval, as in the existing
+            # native incremental-backup gate. Final acceptance/cleanup exits it
+            # explicitly; closing the old frame must not tear down the loop
+            # while the sequence still owns timers and a restore future.
+            gui.SetExitOnFrameDelete(False)
         simulator = wx.UIActionSimulator()
         foreground = ctypes.windll.user32.GetForegroundWindow
         foreground.restype = ctypes.c_void_p
@@ -1089,6 +1097,8 @@ os._exit(74)
 
 
 if __name__ == "__main__":
+    import faulthandler
+    faulthandler.enable()
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
