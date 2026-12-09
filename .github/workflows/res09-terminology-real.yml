@@ -126,8 +126,9 @@ jobs:
           cli=(root/'src/carr_library/translation_cli.py').read_bytes()
           assert sha1(b'blob '+str(len(cli)).encode()+b'\0'+cli).hexdigest()==m.CLI_BLOB
           assert m.validate_cases()==12
-          import types
-          base_protocol=types.SimpleNamespace(context_user_prompt=lambda q,d,b: 'baseline:'+b, strict_json=lambda b,maximum: __import__('json').loads(b), MAX_TEXT=131072)
+          spec=importlib.util.spec_from_file_location('terminology_preflight_setup',root/'packaging/setup_local_translation.py')
+          helper=importlib.util.module_from_spec(spec); spec.loader.exec_module(helper)
+          base_protocol=helper._protocol(helper.context_inputs())
           protocol=m.ExperimentalProtocol(base_protocol)
           p=ProviderProfile(id='local-translator',name='Synthetic',provider='libretranslate-local',
               endpoint='http://127.0.0.1:18090',model=m.FAMILY,capabilities=('translation',),local=True)
@@ -141,9 +142,32 @@ jobs:
               direction=source+'-'+target
               message=protocol.context_user_prompt(q,direction,b['background'])
               assert message.endswith(q) and message.startswith('Reference the following translations:')
-              assert protocol.context_user_prompt(q,direction,focused)=='baseline:'+focused
+              assert protocol.context_user_prompt(q,direction,focused)==base_protocol.context_user_prompt(q,direction,focused)
               assert protocol.rendered_context_prompt({'prompt':message},q,direction,b['background'])==message
               print(case,source,target,len(q.encode('utf-8')))
+          for invalid in (
+              [['missing term','target']],
+              [['lease','target'],['lease','another']],
+              [['lease','target\nextra']],
+              [['lease','[Source Text]']],
+              [['The lease was signed by Iryna Melnyk on 2 March 2026.','reference']],
+              [['lease','<|special']],
+          ):
+              try:
+                  m.terminology_background('The lease was signed by Iryna Melnyk on 2 March 2026.', invalid)
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError('Malformed terminology fixture was accepted.')
+          q='The lease was signed by Iryna Melnyk on 2 March 2026.'
+          bg=m.terminology_background(q,[['lease','договір оренди']])
+          for invalid in (bg+'\n',m.MARKER+'[[\"lease\", \"договір оренди\"]]',m.MARKER+'[]'):
+              try:
+                  protocol.context_user_prompt(q,'en-uk',invalid)
+              except ValueError:
+                  pass
+              else:
+                  raise AssertionError('Noncanonical term payload was accepted.')
           '@
             $preflight | python -I -B -X utf8 - $project $controller
             if ($LASTEXITCODE -ne 0) { throw 'Current receiver corpus preflight failed.' }
