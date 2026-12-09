@@ -48,7 +48,11 @@ jobs:
         run: |
           python -B -c "from pathlib import Path; import carr_library; import importlib.metadata as m; assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve()); assert not list(m.distributions(name='universal-research-library'))"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_completion_marker.py tests/assistant/test_res06_language_admission.py tests/assistant/test_res06_receiver_proposal_summary.py tests/assistant/test_res06_proposal_authority.py tests/assistant/test_local_llm.py tests/assistant/test_res06_catalogue_refresh.py tests/assistant/test_res06_concrete_sapi_voice.py 2>&1 | Tee-Object receiver-authority-results/source-tests.txt
+          python -B scripts/ci_check.py --jobs 2 tests/assistant/test_res06_completion_marker.py tests/assistant/test_res06_language_admission.py tests/assistant/test_res06_receiver_proposal_summary.py tests/assistant/test_local_llm.py tests/assistant/test_res06_catalogue_refresh.py tests/assistant/test_res06_concrete_sapi_voice.py 2>&1 | Tee-Object receiver-authority-results/source-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require only the allowlisted synthetic numeric-loopback proposal fixture
+        run: |
+          python -B scripts/ci_check.py --jobs 1 --allow-loopback tests/assistant/test_res06_proposal_authority.py 2>&1 | Tee-Object receiver-authority-results/proposal-loopback-tests.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve exact source-only evidence
         if: always()
