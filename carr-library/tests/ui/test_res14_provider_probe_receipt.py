@@ -4,6 +4,8 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -105,3 +107,113 @@ assert callable(helper.start_nvda) and callable(helper.read_events)
     result = subprocess.run([sys.executable, '-I', '-B', '-c', code, str(Path(probe.__file__).resolve())],
                             capture_output=True, text=True, timeout=15, check=False)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.fixture
+def desktop_lifetime():
+    wx = SimpleNamespace(EVT_WINDOW_DESTROY=object())
+    callbacks = []
+    timer = SimpleNamespace(running=True)
+    timer.IsRunning = lambda: timer.running
+    progress = SimpleNamespace(closed=False, timer=timer)
+    frame = SimpleNamespace(_closing=False, operation_progress=progress,
+                            Destroy=Mock(side_effect=AssertionError('Raw Destroy bypasses production close.')))
+    frame.Bind = lambda kind, callback: callbacks.append((kind, callback))
+
+    def close():
+        frame._closing = progress.closed = True
+        timer.running = False
+        return True
+
+    frame.Close = Mock(side_effect=close)
+    gui = SimpleNamespace(running=True, exit_on_delete=False, SetTopWindow=Mock())
+    gui.IsMainLoopRunning = lambda: gui.running
+    gui.GetExitOnFrameDelete = lambda: gui.exit_on_delete
+
+    def destroyed(target):
+        event = SimpleNamespace(GetEventObject=lambda: target, Skip=Mock())
+        for kind, callback in callbacks:
+            assert kind is wx.EVT_WINDOW_DESTROY
+            callback(event)
+        event.Skip.assert_called_once()
+
+    return SimpleNamespace(wx=wx, gui=gui, frame=frame, destroyed=destroyed, callbacks=callbacks)
+
+
+def test_retirement_requires_exact_native_destroy_and_is_idempotent(probe, desktop_lifetime):
+    value, state = desktop_lifetime, {}
+    route = probe.retire_desktop(value.wx, value.gui, value.frame, state)
+    predicate, description, timeout = next(route)
+    assert timeout == 20 and 'native retirement' in description
+    assert not predicate()
+    value.destroyed(object())
+    assert not predicate(), 'A child destroy event cannot release the library root.'
+    value.destroyed(value.frame)
+    assert predicate()
+    with pytest.raises(StopIteration) as complete:
+        next(route)
+    assert complete.value.value == dict(destroyed=True, close_requested=True, frame_closing=True,
+        progress_closed=True, progress_timer_stopped=True, main_loop_running=True, exit_on_frame_delete=False)
+    again = probe.retire_desktop(value.wx, value.gui, value.frame, state)
+    assert next(again)[0]()
+    with pytest.raises(StopIteration):
+        next(again)
+    value.frame.Close.assert_called_once_with()
+    value.frame.Destroy.assert_not_called()
+    assert len(value.callbacks) == 1
+
+
+@pytest.mark.parametrize('fault', ['veto', 'frame-open', 'progress-open', 'timer-running'])
+def test_retirement_refuses_incomplete_production_close(probe, desktop_lifetime, fault):
+    value = desktop_lifetime
+    normal = value.frame.Close.side_effect
+
+    def close():
+        if fault == 'veto':
+            return False
+        normal()
+        if fault == 'frame-open':
+            value.frame._closing = False
+        elif fault == 'progress-open':
+            value.frame.operation_progress.closed = False
+        elif fault == 'timer-running':
+            value.frame.operation_progress.timer.running = True
+        return True
+
+    value.frame.Close.side_effect = close
+    with pytest.raises(AssertionError):
+        next(probe.retire_desktop(value.wx, value.gui, value.frame, {}))
+    value.frame.Destroy.assert_not_called()
+
+
+@pytest.mark.parametrize('fault', ['missing-destroy', 'stopped-loop', 'automatic-exit'])
+def test_retirement_does_not_release_root_before_complete_lifetime(probe, desktop_lifetime, fault):
+    value = desktop_lifetime
+    route = probe.retire_desktop(value.wx, value.gui, value.frame, {})
+    next(route)
+    if fault != 'missing-destroy':
+        value.destroyed(value.frame)
+    if fault == 'stopped-loop':
+        value.gui.running = False
+    elif fault == 'automatic-exit':
+        value.gui.exit_on_delete = True
+    with pytest.raises(AssertionError, match='complete native retirement'):
+        next(route)
+
+
+def test_cleanup_resumes_interrupted_retirement_without_reclosing(probe, desktop_lifetime):
+    value, state = desktop_lifetime, {}
+    original = probe.retire_desktop(value.wx, value.gui, value.frame, state)
+    next(original)
+    original.close()
+    value.gui.running = False
+    cleanup = probe.retire_desktop(value.wx, value.gui, value.frame, state, require_main_loop=False)
+    predicate, _, _ = next(cleanup)
+    assert not predicate()
+    value.destroyed(value.frame)
+    assert predicate()
+    with pytest.raises(StopIteration) as complete:
+        next(cleanup)
+    assert complete.value.value['destroyed'] and not complete.value.value['main_loop_running']
+    value.frame.Close.assert_called_once_with()
+    value.frame.Destroy.assert_not_called()

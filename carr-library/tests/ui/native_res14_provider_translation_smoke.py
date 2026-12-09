@@ -135,6 +135,37 @@ def nvda_source_helper():
     return helper
 
 
+def retire_desktop(wx, gui, frame, retired, *, require_main_loop=True):
+    """Close once through production and wait for this frame's native death."""
+    if not retired:
+        retired.update(destroyed=False, close_requested=False)
+
+        def observe_destroy(event):
+            if event.GetEventObject() is frame:
+                retired['destroyed'] = True
+            event.Skip()
+
+        frame.Bind(wx.EVT_WINDOW_DESTROY, observe_destroy)
+    if not retired['close_requested']:
+        gui.SetTopWindow(None)
+        if not frame.Close():
+            raise AssertionError('The provider desktop refused its normal close handler.')
+        retired.update(close_requested=True, frame_closing=bool(frame._closing),
+                       progress_closed=bool(frame.operation_progress.closed),
+                       progress_timer_stopped=not frame.operation_progress.timer.IsRunning())
+    if not all(retired[key] for key in ('frame_closing', 'progress_closed', 'progress_timer_stopped')):
+        raise AssertionError('The provider desktop did not stop progress before destruction.')
+    yield (lambda: retired['destroyed'], 'provider desktop completed native retirement', 20)
+    receipt = {key: retired[key] for key in ('destroyed', 'close_requested', 'frame_closing',
+                                           'progress_closed', 'progress_timer_stopped')}
+    receipt.update(main_loop_running=bool(gui.IsMainLoopRunning()),
+                   exit_on_frame_delete=bool(gui.GetExitOnFrameDelete()))
+    if (not receipt['destroyed'] or receipt['exit_on_frame_delete']
+            or require_main_loop and not receipt['main_loop_running']):
+        raise AssertionError('The provider desktop did not complete native retirement.')
+    return receipt
+
+
 def run_native(args, report):
     import wx
     from carr_library.application import LibraryApp
@@ -147,7 +178,7 @@ def run_native(args, report):
     from carr_library.ui.studio_dialog_language import accessible_caption
 
     checks, failures, actions = report['checks'], report['failures'], report['keyboard_events']
-    timers, frames = [], []
+    timers, frames, frame_lifetimes = [], [], {}
     state = {'done': False, 'failed': False, 'pending': None}
     nvda_process = nvda_events = nvda_identity = None
     capture = None
@@ -394,13 +425,9 @@ def run_native(args, report):
         frame.Show()
         frame.Raise()
         frames.append(frame)
+        frame_lifetimes[id(frame)] = {}
         gui.SetTopWindow(frame)
         return frame
-
-    def destroy_frame(frame):
-        frame.cancel_event.set()
-        frame.executor.shutdown(wait=True, cancel_futures=True)
-        frame.Destroy()
 
     with ExitStack() as resources, TemporaryDirectory(prefix='res14-native-provider-') as temporary, \
             local_endpoint(selected=False) as unused, local_endpoint(selected=True) as selected_server:
@@ -547,7 +574,8 @@ def run_native(args, report):
                     and len(selected_server['calls']) == 2)
             yield from activate(control(dialog, 'Cl&ose'), 'Close translation workspace')
             yield from wait(lambda: modal(title) is None, 'Translation workspace closed')
-            destroy_frame(frame)
+            report['original_desktop_retirement'] = yield from retire_desktop(
+                wx, gui, frame, frame_lifetimes[id(frame)])
             backup = root / 'backup'
             checksum = create_backup(library, backup)
             verify_backup(backup, checksum)
@@ -621,6 +649,8 @@ def run_native(args, report):
                 'keys': 'local profiles have no keys; no private credential used'}
             yield from activate(control(dialog, 'Cl&ose'), 'Close restored translation')
             yield from wait(lambda: modal(title) is None, 'Restored translation closed')
+            report['restored_desktop_retirement'] = yield from retire_desktop(
+                wx, gui, frame, frame_lifetimes[id(frame)])
             report['http_calls'] = {'unused_profile': unused['calls'], 'selected_profile': selected_server['calls']}
             report['http_errors'] = unused['errors'] + selected_server['errors']
             checked('No fixture HTTP errors', not report['http_errors'])
@@ -666,10 +696,24 @@ def run_native(args, report):
             driver.close()
             for timer in timers:
                 timer.Stop()
+            cleanup_loop = wx.GUIEventLoop()
+            activation = wx.EventLoopActivator(cleanup_loop)
             for frame in frames:
-                if frame:
-                    destroy_frame(frame)
-            gui.Yield()
+                try:
+                    retirement = retire_desktop(wx, gui, frame, frame_lifetimes[id(frame)],
+                                                require_main_loop=False)
+                    for predicate, description, timeout in retirement:
+                        deadline = monotonic() + timeout
+                        while not predicate():
+                            if monotonic() >= deadline:
+                                raise TimeoutError(description)
+                            gui.Yield()
+                            gui.ProcessPendingEvents()
+                            cleanup_loop.ProcessIdle()
+                            wx.MilliSleep(10)
+                except BaseException:
+                    failures.append('Desktop retirement cleanup: ' + traceback.format_exc())
+            del activation
     if report['status'] != 'PASS' or failures:
         report['status'] = 'FAIL'
         raise AssertionError('Native provider route failed; see retained failures.')

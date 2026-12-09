@@ -17,13 +17,20 @@ on:
       - 'carr-library/tests/assistant/test_res09_probe_export_binding.py'
       - 'carr-library/tests/loopback/test_translation_local_adapter.py'
       - 'carr-library/tests/loopback/test_res12_qwen_versioned_backup.py'
+      - 'carr-library/tests/ui/native_nvda_research_smoke.py'
+      - 'carr-library/scripts/windows_incremental_backup_smoke.py'
+      - 'carr-library/scripts/windows_nvda_reader_smoke.py'
+      - 'carr-library/scripts/prepare_nvda_portable.py'
+      - 'carr-library/scripts/nvda-runtime.json'
+      - 'carr-library/packaging/windows-cp311.lock'
+      - 'carr-library/packaging/windows-sync-test-cp311.lock'
 
 permissions:
   contents: read
 
 concurrency:
   group: res14-provider-ui-${{ github.event.pull_request.number }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   source:
