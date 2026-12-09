@@ -1,0 +1,167 @@
+# Adapted from the existing RES-05 ACE-Step qualification workflow at
+# c635092d8354fb14d401a9b03976fd64cbfe48f8; model/runtime pins are unchanged.
+name: RES-05 generated source and explicit 1-3-10 hour assembly
+on:
+  push:
+    branches: ['res05/generated-long-audio-4eda-20261209']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actual-outpaint-turbo-cpu:
+    if: github.ref == 'refs/heads/res05/generated-long-audio-4eda-20261209'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 110
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      RES05_TESTED_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify pinned checkpoint source staging on synthetic files
+        run: |
+          set -euo pipefail
+          mkdir -p res05-ace-outpaint-results
+          python -B -c 'import ast; from pathlib import Path; ast.parse(Path("carr-library/scripts/acestep_turbo_outpaint_qualification.py").read_text())'
+          python -B carr-library/scripts/test_acestep_checkpoint_staging.py 2>&1 | tee res05-ace-outpaint-results/staging-tests.log
+          python -B carr-library/scripts/test_acestep_outpaint_plan.py 2>&1 | tee res05-ace-outpaint-results/window-plan-tests.log
+          python -B carr-library/scripts/test_acestep_seam_metrics.py 2>&1 | tee res05-ace-outpaint-results/seam-tests.log
+      - name: Acquire pinned CPU framework and candidate inference dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p res05-ace-outpaint-results
+          git rev-parse HEAD > res05-ace-outpaint-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$RES05_TESTED_SHA"
+          python -B carr-library/scripts/test_ci_apt.py
+          bash carr-library/scripts/res05_ci_apt.sh /etc/apt ffmpeg libsndfile1
+          python -m pip install --only-binary=:all: --no-cache-dir filelock==3.29.0
+          PYTHONPATH="$PWD/carr-library/src:$PWD/carr-library/scripts" python -B -m unittest -v test_long_audio_benchmark_generated 2>&1 | tee res05-ace-outpaint-results/generated-source-contract-tests.log
+          python -m venv --copies "$RUNNER_TEMP/ace-runtime"
+          PY="$RUNNER_TEMP/ace-runtime/bin/python"
+          python -B carr-library/scripts/test_acestep_dependency_lock.py
+          export PIP_CONSTRAINT="$RUNNER_TEMP/ace-constraints-linux.txt"
+          python -B carr-library/scripts/acestep_dependency_lock.py constraints linux "$PIP_CONSTRAINT"
+          "$PY" -m pip install --only-binary=:all: --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.10.0+cpu torchaudio==2.10.0+cpu torchvision==0.25.0+cpu
+          "$PY" -m pip install --only-binary=:all: --no-cache-dir transformers==4.57.1 tokenizers==0.22.1 diffusers==0.37.0 accelerate==1.12.0 loguru==0.7.3 einops==0.8.1 soundfile==0.13.1 scipy==1.15.3 numpy==2.2.6 peft==0.18.0 numba==0.63.1 vector-quantize-pytorch==1.27.15 pytorch-wavelets==1.3.0 pywavelets==1.9.0 torchao==0.16.0 torchcodec==0.9.1 toml==0.10.2 setuptools==71.1.0
+          "$PY" -m pip check
+          "$PY" -m pip list --format=json > res05-ace-outpaint-results/dependencies.json
+          python -B carr-library/scripts/acestep_dependency_lock.py verify linux res05-ace-outpaint-results/dependencies.json
+      - name: Acquire the exact upstream source before explicit model preparation
+        run: |
+          set -euo pipefail
+          SOURCE="$RUNNER_TEMP/ace-source"
+          git init "$SOURCE"
+          git -C "$SOURCE" -c credential.helper= fetch --depth=1 https://github.com/ACE-Music/ACE-Step-1.5.git ca1e85fe9430179831e6bc6be790c332190a3866
+          git -C "$SOURCE" checkout --detach FETCH_HEAD
+          test "$(git -C "$SOURCE" rev-parse HEAD)" = ca1e85fe9430179831e6bc6be790c332190a3866
+          cp -a "$SOURCE/acestep" "$RUNNER_TEMP/ace-runtime/lib/python3.11/site-packages/acestep"
+          git -C "$SOURCE" rev-parse HEAD > res05-ace-outpaint-results/upstream-commit.txt
+      - name: Acquire the reviewed pinned test-only model and verify independent runtime
+        env:
+          HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          HF_HUB_DOWNLOAD_TIMEOUT: '120'
+        run: |
+          set -euo pipefail
+          PY="$RUNNER_TEMP/ace-runtime/bin/python"
+          python -B -c 'import os,shutil; available=shutil.disk_usage(os.environ["RUNNER_TEMP"]).free; print("Free bytes before model acquisition:",available); assert available >= 16*1024**3, "Need model and complete ten-hour PCM disk budget"'
+          "$PY" -B carr-library/scripts/acestep_turbo_inference_qualification.py prepare --source-root "$PWD/carr-library" --root "$RUNNER_TEMP/ace-runtime" --results "$PWD/res05-ace-outpaint-results" --work "$RUNNER_TEMP/ace-outpaint-work" --tested-sha "$RES05_TESTED_SHA" 2>&1 | tee res05-ace-outpaint-results/preparation.log
+      - name: Generate two genuine context windows and resume their actual model checkpoint offline
+        run: |
+          set -euo pipefail
+          parent_ns="$(readlink /proc/self/ns/net)"
+          PY="$RUNNER_TEMP/ace-runtime/bin/python"
+          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" HOME="$HOME" \
+            PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+            HF_HUB_DISABLE_TELEMETRY=1 TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 \
+            OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 \
+            "$PY" -B carr-library/scripts/acestep_turbo_outpaint_qualification.py \
+            --source-root "$PWD/carr-library" --root "$RUNNER_TEMP/ace-runtime" \
+            --results "$PWD/res05-ace-outpaint-results" --work "$RUNNER_TEMP/ace-outpaint-work" \
+            --parent-netns "$parent_ns" --tested-sha "$RES05_TESTED_SHA" \
+            --windows 2 --stop-after 1 2>&1 | tee res05-ace-outpaint-results/render.log
+      - name: Stop the explicit repeated ten-hour assembly after five hours have been copied
+        run: |
+          set -euo pipefail
+          parent_ns="$(readlink /proc/self/ns/net)"
+          PY="$RUNNER_TEMP/ace-runtime/bin/python"
+          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" HOME="$HOME" \
+            PYTHONPATH="$PWD/carr-library/src:$PWD/carr-library/scripts" \
+            PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+            HF_HUB_DISABLE_TELEMETRY=1 TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 \
+            OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 \
+            "$PY" -B carr-library/scripts/long_audio_benchmark.py --sample-rate 48000 --hours 1 3 10 \
+            --ffmpeg "$(command -v ffmpeg)" --generated-phase prepare \
+            --generated-source "$RUNNER_TEMP/ace-outpaint-work/long.wav" \
+            --generated-receipt "$PWD/res05-ace-outpaint-results/long-acceptance.json" \
+            --work "$RUNNER_TEMP/ace-generated-long-work" --tested-sha "$RES05_TESTED_SHA" \
+            --parent-netns "$parent_ns" \
+            --report "$PWD/res05-ace-outpaint-results/generated-midpoint.json" \
+            2>&1 | tee res05-ace-outpaint-results/generated-midpoint.log
+      - name: Reopen the durable cache in a new process and verify all real 1-3-10 hour PCM bytes
+        run: |
+          set -euo pipefail
+          parent_ns="$(readlink /proc/self/ns/net)"
+          PY="$RUNNER_TEMP/ace-runtime/bin/python"
+          sudo unshare --net -- runuser -u "$(id -un)" -- env PATH="$PATH" HOME="$HOME" \
+            PYTHONPATH="$PWD/carr-library/src:$PWD/carr-library/scripts" \
+            PYTHONUTF8=1 PYTHONDONTWRITEBYTECODE=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+            HF_HUB_DISABLE_TELEMETRY=1 TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 \
+            OMP_NUM_THREADS=4 MKL_NUM_THREADS=4 OPENBLAS_NUM_THREADS=1 \
+            "$PY" -B carr-library/scripts/long_audio_benchmark.py --sample-rate 48000 --hours 1 3 10 \
+            --ffmpeg "$(command -v ffmpeg)" --generated-phase resume \
+            --generated-source "$RUNNER_TEMP/ace-outpaint-work/long.wav" \
+            --generated-receipt "$PWD/res05-ace-outpaint-results/long-acceptance.json" \
+            --work "$RUNNER_TEMP/ace-generated-long-work" --tested-sha "$RES05_TESTED_SHA" \
+            --parent-netns "$parent_ns" \
+            --report "$PWD/res05-ace-outpaint-results/generated-long-acceptance.json" \
+            2>&1 | tee res05-ace-outpaint-results/generated-resume.log
+      - name: Check the exact acceptance scope and unchanged product source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$RES05_TESTED_SHA"
+          git diff HEAD --exit-code -- carr-library/src carr-library/scripts
+          python -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          folder = Path("res05-ace-outpaint-results")
+          actual = json.loads((folder / "long-acceptance.json").read_text())
+          long = json.loads((folder / "generated-long-acceptance.json").read_text())
+          assert actual["status"] == long["status"] == "PASS"
+          assert actual["tested_sha"] == long["source"]["tested_sha"] == os.environ["RES05_TESTED_SHA"]
+          assert actual["final_sha256"] == long["source"]["source_sha256"]
+          assert long["source"]["source_seconds"] == 20
+          assert long["source"]["distinct_generated_windows"] == 2
+          assert long["prepare_pid"] != long["resume_pid"]
+          assert long["midpoint_stop"] == long["checkpoint_reopen"] == "PASS"
+          assert long["copied_seconds_before_stop"] == 18000
+          assert long["observed_midpoint_file_bytes"] == 18000 * 48000 * 4 + 80
+          assert long["fresh_neural_calls_during_assembly"] == 0
+          assert all(long[key] == "NOT_RUN" for key in (
+              "full_length_original_neural_music", "listening_quality",
+              "physical_keyboard_nvda", "redistribution"))
+          assert [x["duration_seconds"] for x in long["checks"]] == [3600, 10800, 36000]
+          assert [x["container"] for x in long["checks"]] == ["RIFF", "RIFF", "RF64"]
+          assert all(x["compared_pcm_bytes"] == x["frames"] * 4 for x in long["checks"])
+          assert long["network"]["network_isolated"] is True
+          assert long["source_network"]["network_isolated"] is True
+          print("PASS: actual 20s source; explicit repeated 1/3/10h assembly; process recovery; no listening or full original neural-hours claim.")
+          PY
+      - name: Preserve only text evidence (no model, audio or production manifest)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res05-generated-long-${{ github.sha }}
+          path: res05-ace-outpaint-results/
+          if-no-files-found: warn
+          retention-days: 7
+
