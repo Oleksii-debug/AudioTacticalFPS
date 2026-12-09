@@ -1289,19 +1289,39 @@ class DesktopFrame(WorkspaceFrame):
             self._return_library_focus(context)
 
     def rename_library(self, event):
+        context, renamed = None, False
+        tr = self._library_text
         try:
+            context = self._library_context()
+            library = context[0]
             workspace = self._workspace()
-            current = next(w for w in self.library.workspaces() if w.id == workspace)
-            name = text_dialog(self, 'Rename library', 'Library name', current.name)
-            if name is not None:
-                description = text_dialog(self, 'Describe library', 'Library description (optional)',
-                                          current.description, multiline=True)
-                if description is None:
-                    return
-                self.library.rename_workspace(workspace, name, description)
-                self.refresh_scopes()
+            current = next((row for row in library.workspaces() if row.id == workspace), None)
+            if current is None:
+                raise ValueError(tr('The library is no longer active.'))
+            name = text_dialog(self, tr('Rename library'), tr('Library name'), current.name)
+            if name is None:
+                return
+            self._require_library_context(context)
+            if next((row for row in library.workspaces() if row.id == workspace), None) != current:
+                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
+            description = text_dialog(self, tr('Describe library'), tr('Library description (optional)'),
+                                      current.description, multiline=True)
+            if description is None:
+                return
+            self._require_library_context(context)
+            if next((row for row in library.workspaces() if row.id == workspace), None) != current:
+                raise ValueError(tr('The library changed while the dialog was open. Review it and try again.'))
+            library.rename_workspace(workspace, name, description)
+            renamed = True
+            self._require_library_context(context)
+            self.refresh_scopes()
         except Exception as exc:
-            self.report(str(exc))
+            if not getattr(self, '_closing', False):
+                self.report(tr('Library "{name}" was renamed, but its view could not be refreshed: {error}',
+                               name=name, error=tr(str(exc))) if renamed else
+                            tr('Library was not renamed: {error}', error=tr(str(exc))))
+        finally:
+            self._return_library_focus(context)
 
     def archive_library(self, event):
         context, archived = None, False
