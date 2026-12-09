@@ -103,9 +103,9 @@ jobs:
           git rev-parse HEAD | Set-Content -LiteralPath 'evidence/tested-source.txt' -Encoding utf8
           git rev-parse HEAD:carr-library/src | Set-Content -LiteralPath 'evidence/source-tree.txt' -Encoding utf8
           Set-Location carr-library
-          & $env:QWEN_CONTROLLER -B scripts/ci_check.py --jobs 2 tests/packaging/test_local_model_setup.py tests/packaging/test_windows_bundle.py tests/assistant/test_res09_qwen_receipt_json.py tests/assistant/test_res09_qwen_control_preflight.py 2>&1 | Tee-Object -FilePath '../evidence/source-contracts.txt'
+          & $env:QWEN_CONTROLLER -B scripts/ci_check.py --jobs 2 tests/packaging/test_windows_bundle.py tests/assistant/test_res09_qwen_receipt_json.py tests/assistant/test_res09_qwen_control_preflight.py 2>&1 | Tee-Object -FilePath '../evidence/source-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          & $env:QWEN_CONTROLLER -B scripts/ci_check.py --allow-loopback --jobs 1 tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_res12_qwen_versioned_backup.py 2>&1 | Tee-Object -FilePath '../evidence/loopback-contracts.txt'
+          & $env:QWEN_CONTROLLER -B scripts/ci_check.py --allow-loopback --jobs 1 tests/packaging/test_local_model_setup.py tests/loopback/test_translation_qwen_adapter.py tests/loopback/test_res12_qwen_versioned_backup.py 2>&1 | Tee-Object -FilePath '../evidence/loopback-contracts.txt'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Actual pinned Windows preparation, owned start, application translation and stop
         shell: pwsh
