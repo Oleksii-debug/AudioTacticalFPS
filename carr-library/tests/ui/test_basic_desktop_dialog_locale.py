@@ -2,6 +2,7 @@
 import ast
 from copy import deepcopy
 from html import escape
+import importlib.util
 from pathlib import Path
 from string import Formatter
 from threading import Event
@@ -259,3 +260,69 @@ def test_long_native_report_uses_document_control_without_changing_content(text,
     exec(compile(ast.Module(body=[func],type_ignores=[]),str(source),'exec'),env)
     env['show_text'](None,'Exact report',text)
     assert observed == dict(value=text, style=64|128|(256 if rich else 0), name='Exact report',position=0,focus=True,modal=True,destroyed=True)
+
+
+@pytest.fixture
+def long_report_provider_contract():
+    # Pure observation-contract fixture; actual Windows providers are required
+    # by the separate native gate. No production control or value is replaced.
+    path = Path(__file__).resolve().parents[2] / 'scripts/windows_basic_desktop_dialog_smoke.py'
+    spec = importlib.util.spec_from_file_location('basic_provider_contract', path)
+    helper = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(helper)
+    expected = ('Literal {source} & Україна \U0001f600\n' * 200) + 'Exact final \f marker'
+    uia = expected.replace('\n', '\r')
+    msaa = (uia + '\r').encode('utf-16-le')[:4095 * 2].decode('utf-16-le', errors='surrogatepass')
+    target = dict(control='report', hwnd=123, expected_name='Report', expected_uia_role=50030,
+        expected_msaa_role=42, expected_value=expected, expected_focus=True, expected_enabled=True,
+        expected_readonly=True, value_pattern='text', native_class='RICHEDIT50W')
+    def value(text, method):
+        return dict(result='OBSERVED', complete=True, value=text, method=method, limit=65536,
+            utf16_units=len(text.encode('utf-16-le', errors='surrogatepass')) // 2)
+    row = dict(control='report', hwnd=123,
+        uia=dict(result='OBSERVED', name='Report', role=50030, enabled=True, focusable=True, has_focus=True,
+            value_observation=value(uia, 'IUIAutomationTextPattern.DocumentRange.GetText')),
+        msaa=dict(result='OBSERVED', name='Report', role=42, state=0x100000 | 0x40 | 4,
+            value_observation=value(msaa, 'IAccessible.accValue(CHILDID_SELF)')))
+    return helper, target, row
+
+
+def test_long_report_full_text_and_limited_legacy_value_remain_distinct(long_report_provider_contract):
+    helper, target, row = long_report_provider_contract
+    before = deepcopy(row)
+    result = helper.provider_conformance(target, row, allow_legacy_limit=True)
+    assert row == before and row['msaa']['value_observation']['complete'] is True
+    assert result['uia']['result'] == 'OBSERVED_FULL_VALUE' and result['uia']['complete'] is True
+    assert result['msaa']['result'] == 'OBSERVED_LIMITED_PREFIX' and result['msaa']['complete'] is False
+    assert result['msaa']['provider_limit_utf16'] == result['msaa']['utf16_units'] == 4095
+    assert row['uia']['value_observation']['value'].endswith('Exact final \f marker')
+
+
+@pytest.mark.parametrize('damage', [
+    'uia-truncated', 'uia-unavailable', 'uia-error', 'uia-wrong-method',
+    'msaa-prefix', 'msaa-short', 'msaa-long', 'uia-focus', 'msaa-focus', 'not-report',
+])
+def test_legacy_value_limit_never_admits_incomplete_or_wrong_native_evidence(long_report_provider_contract, damage):
+    helper, target, row = long_report_provider_contract
+    uia, msaa = row['uia']['value_observation'], row['msaa']['value_observation']
+    if damage == 'uia-truncated':
+        uia['value'] = msaa['value']
+        uia['utf16_units'] = 4095
+    elif damage in ('uia-unavailable', 'uia-error'):
+        uia['result'] = 'UNAVAILABLE' if damage == 'uia-unavailable' else 'ERROR'
+    elif damage == 'uia-wrong-method':
+        uia['method'] = 'IUIAutomationValuePattern.CurrentValue'
+    elif damage == 'msaa-prefix':
+        msaa['value'] = '!' + msaa['value'][1:]
+    elif damage in ('msaa-short', 'msaa-long'):
+        count = 4094 if damage == 'msaa-short' else 4096
+        msaa['value'] = uia['value'].encode('utf-16-le')[:count * 2].decode('utf-16-le', errors='surrogatepass')
+        msaa['utf16_units'] = count
+    elif damage == 'uia-focus':
+        row['uia']['has_focus'] = False
+    elif damage == 'msaa-focus':
+        row['msaa']['state'] &= ~4
+    before = deepcopy(row)
+    with pytest.raises(AssertionError):
+        helper.provider_conformance(target, row, allow_legacy_limit=damage != 'not-report')
+    assert row == before

@@ -91,6 +91,71 @@ def retained_bytes(raw):
     return dict(sha256=sha256(raw).hexdigest(), bytes=len(raw), content_base64=b64encode(raw).decode('ascii'))
 
 
+def rich_value_matches(actual, expected, layer):
+    # Match the entire native paragraph representation, retaining the raw value.
+    # RichEdit TOM uses CR/CRLF paragraphs and an undeletable final CR in MSAA:
+    # https://learn.microsoft.com/en-us/windows/win32/api/tom/nn-tom-itextrange
+    # https://learn.microsoft.com/en-us/windows/win32/api/tom/nf-tom-itextrange-gettext
+    # Never strip whitespace, remove formfeeds, or accept a truncated prefix.
+    suffix = '\r' if layer == 'msaa' else ''
+    return layer in ('uia', 'msaa') and actual in (
+        expected + suffix, expected.replace('\n', '\r') + suffix,
+        expected.replace('\n', '\r\n') + suffix)
+
+
+def provider_conformance(target, row, *, allow_legacy_limit=False):
+    """Validate actual providers without changing their original observations."""
+    require(row['control'] == target['control'] and row['hwnd'] == target['hwnd'], 'Observed provider identity changed.')
+    for layer in ('uia', 'msaa'):
+        actual = row[layer]
+        require(actual['result'] == 'OBSERVED' and actual['name'] == target['expected_name']
+            and actual['role'] == target['expected_' + layer + '_role'], repr(row))
+    state = row['msaa']['state']
+    require(row['uia']['enabled'] is True and not state & 1
+        and row['uia']['has_focus'] is target['expected_focus']
+        and bool(state & 4) is target['expected_focus'], repr(row))
+    if 'expected_readonly' in target:
+        require(bool(state & 0x40) is target['expected_readonly']
+            and row['uia']['focusable'] is True and bool(state & 0x100000), repr(row))
+    if 'expected_value' not in target:
+        return None
+    expected, rich = target['expected_value'], target['value_pattern'] == 'text'
+    coverage = dict(control=target['control'], hwnd=target['hwnd'])
+    for layer in ('uia', 'msaa'):
+        value = row[layer]['value_observation']
+        require(value['result'] == 'OBSERVED' and value['complete'] is True, repr(row))
+        raw = value['value']
+        units = len(raw.encode('utf-16-le', errors='surrogatepass')) // 2
+        require(value['utf16_units'] == units and value['limit'] == 65536 and units <= 65536, repr(row))
+        if rich:
+            require(value['method'] == ('IUIAutomationTextPattern.DocumentRange.GetText' if layer == 'uia'
+                else 'IAccessible.accValue(CHILDID_SELF)'), repr(row))
+            full = rich_value_matches(raw, expected, layer)
+        else:
+            full = raw.replace('\r\n', '\n') == expected
+        if full:
+            coverage[layer] = dict(result='OBSERVED_FULL_VALUE', complete=True, utf16_units=units)
+            continue
+        # A long RichEdit has full UIA TextPattern content, while its legacy
+        # accValue can expose only 4095 UTF-16 units. This is limited evidence,
+        # never a complete MSAA value. Bind it to the full independently read UIA
+        # text, keep the raw row immutable, and require every prefix code unit.
+        native_units = len(expected.replace('\r\n', '\n').replace('\n', '\r\n').encode('utf-16-le', errors='surrogatepass')) // 2
+        require(allow_legacy_limit and rich and layer == 'msaa' and target['expected_readonly'] is True
+            and native_units > 4096 and units == 4095
+            and target['native_class'].casefold() in ('richedit20w', 'richedit50w')
+            and coverage['uia']['complete'] is True, repr(row))
+        full_uia = row['uia']['value_observation']['value']
+        full_native = (full_uia + '\r').encode('utf-16-le', errors='surrogatepass')
+        require(len(full_native) > 4095 * 2 and raw.encode('utf-16-le', errors='surrogatepass') == full_native[:4095 * 2], repr(row))
+        coverage[layer] = dict(result='OBSERVED_LIMITED_PREFIX', complete=False,
+            utf16_units=units, provider_limit_utf16=4095,
+            raw_sha256=sha256(raw.encode('utf-16-le', errors='surrogatepass')).hexdigest(),
+            complete_text_source='IUIAutomationTextPattern.DocumentRange.GetText',
+            full_uia_sha256=sha256(full_uia.encode('utf-16-le', errors='surrogatepass')).hexdigest())
+    return coverage
+
+
 def observe_native(app, targets, timeout):
     """Use the original real provider reader with a declared full-Help bound.
 
@@ -179,45 +244,33 @@ class Probe:
         return next((w for w in self.wx.GetTopLevelWindows() if isinstance(w, self.wx.Dialog)
             and not w.IsBeingDeleted() and w.IsShown() and w.IsModal() and w.GetTitle() == title), None)
 
-    def target(self, control, name, *, value=None):
+    def target(self, control, name, *, value=None, rich=False):
         text = isinstance(control, self.wx.TextCtrl)
-        rich = text and bool(control.GetWindowStyleFlag() & self.wx.TE_RICH2)
         row = dict(control=str(control.GetId()), hwnd=int(control.GetHandle()), expected_name=name,
             expected_uia_role=(50030 if rich else 50004) if text else 50000, expected_msaa_role=42 if text else 43,
             expected_focus=bool(control.HasFocus()), expected_enabled=True)
         if text:
-            row.update(value_pattern='multiline', expected_value=value, expected_readonly=not control.IsEditable(),
-                       rich_document=rich)
+            row.update(value_pattern='text' if rich else 'multiline', expected_value=value, expected_readonly=not control.IsEditable())
+        if rich:
+            require(text, 'A full RichEdit value requires an actual text control.')
+            row['native_class'] = self.native.text(row['hwnd'], class_name=True)
+            require(row['native_class'].casefold() in ('richedit20w', 'richedit50w'), 'The long report is not a native Unicode RichEdit.')
         return row
 
     def providers(self, phase, targets):
-        stage = dict(case=self.case, phase=phase, status='FAIL', targets=targets, rows=[])
+        stage = dict(case=self.case, phase=phase, status='FAIL', targets=targets, rows=[], content_conformance=[])
         self.report['provider_stages'].append(stage)
         stage['rows'] = observe_native(self.app, targets, min(25, max(1, self.deadline - monotonic())))
         for target, row in zip(targets, stage['rows'], strict=True):
-            require(row['control'] == target['control'] and row['hwnd'] == target['hwnd'], 'Observed provider identity changed.')
-            for layer in ('uia', 'msaa'):
-                actual = row[layer]
-                require(actual['result'] == 'OBSERVED' and actual['name'] == target['expected_name']
-                    and actual['role'] == target['expected_' + layer + '_role'], repr(row))
-                if 'expected_value' in target:
-                    value = actual['value_observation']
-                    require(value['result'] == 'OBSERVED' and value['complete'] is True, repr(row))
-                    raw = value['value']
-                    normalized = raw.replace('\r\n', '\n')
-                    if target.get('rich_document'):
-                        normalized = normalized.replace('\r', '\n')
-                        # RichEdit MSAA can expose its mandatory terminal paragraph mark.
-                        if layer == 'msaa' and raw.endswith('\r') and normalized == target['expected_value'] + '\n':
-                            normalized = normalized[:-1]
-                    require(normalized == target['expected_value'], repr(row))
-            state = row['msaa']['state']
-            require(row['uia']['enabled'] is True and not state & 1
-                and row['uia']['has_focus'] is target['expected_focus']
-                and bool(state & 4) is target['expected_focus'], repr(row))
-            if 'expected_readonly' in target:
-                require(bool(state & 0x40) is target['expected_readonly']
-                    and row['uia']['focusable'] is True and bool(state & 0x100000), repr(row))
+            if target.get('value_pattern') == 'text':
+                require(self.native.text(target['hwnd'], class_name=True) == target['native_class'],
+                        'The observed RichEdit class changed.')
+            coverage = provider_conformance(target, row, allow_legacy_limit=phase in ('full_body', 'import_warning'))
+            if coverage is not None:
+                stage['content_conformance'].append(coverage)
+                if coverage['msaa']['complete'] is False:
+                    self.report['msaa_value_limits'].append(dict(case=self.case, phase=phase,
+                        control=target['control'], hwnd=target['hwnd'], **coverage['msaa']))
         stage['status'] = 'PASS'
 
     def settled(self):
@@ -265,11 +318,16 @@ class Probe:
         yield from self.wait(lambda: self.native.title(title) and field.HasFocus(), 'The real full report did not receive initial focus.')
         require(not field.IsEditable() and field.IsMultiLine() and field.GetValue() == expected,
                 'The actual complete report differs from its declared body.')
+        native_units = len(expected.replace('\r\n', '\n').replace('\n', '\r\n').encode('utf-16-le', errors='surrogatepass')) // 2
+        rich = native_units > 4096
+        require(bool(field.GetWindowStyleFlag() & self.wx.TE_RICH2) is rich,
+                'The actual report control differs from the declared native value-length boundary.')
         close = dialog.FindWindow(self.wx.ID_CANCEL)
         require(close.GetLabel().replace('&', '') == self.labels['close'], 'The native close button is not localized.')
-        self.providers(phase, [self.target(field, title, value=expected), self.target(close, self.labels['close'])])
+        self.providers(phase, [self.target(field, title, value=expected, rich=rich), self.target(close, self.labels['close'])])
         self.report['full_bodies'].append(dict(case=self.case, title=title, text=field.GetValue(),
-            sha256=sha256(field.GetValue().encode('utf-8')).hexdigest(), readonly=True, multiline=True))
+            sha256=sha256(field.GetValue().encode('utf-8')).hexdigest(), readonly=True, multiline=True,
+            rich=rich, native_crlf_utf16_units=native_units))
         self.key(title, self.wx.WXK_ESCAPE)
         yield from self.wait(lambda: self.modal(title) is None and self.settled(), 'Read-only report did not close normally.')
 
@@ -699,7 +757,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     report = dict(status='FAIL', language=args.language, source_commit=args.source_commit,
         report_path=str(args.report.resolve()), cases=[], keyboard_events=[], menu_events=[], provider_stages=[],
-        text_inputs=[], file_picker_inputs=[], format_selections=[], full_bodies=[], worker_events=[], imports=[], exports={}, confirmation_returns=[],
+        text_inputs=[], file_picker_inputs=[], format_selections=[], full_bodies=[], worker_events=[], imports=[], exports={}, confirmation_returns=[], msaa_value_limits=[],
         nvda='NOT_RUN', physical_keyboard='NOT_RUN', human_language_acceptance='NOT_RUN',
         application_build='NOT_RUN', application_install='NOT_RUN', application_installed=False)
     finished = threading.Event()

@@ -77,7 +77,7 @@ jobs:
           print(json.dumps(data))
           '@ | python -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Twelve complete source suites and exact 449-case receipt
+      - name: Twelve complete source suites and exact 468-case receipt
         id: source
         if: ${{ always() && steps.setup.outcome == 'success' }}
         timeout-minutes: 7
@@ -100,8 +100,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           @'
           import json, pathlib, re
-          expected = {'tests/ui/test_basic_desktop_dialog_locale.py':34,'tests/ui/test_desktop_handlers.py':104,
-              'tests/ui/test_res13_saved_search_locale.py':46,'tests/ui/test_res13_desktop_status_locale.py':23,
+          expected = {'tests/ui/test_basic_desktop_dialog_locale.py':45,'tests/ui/test_desktop_handlers.py':104,
+              'tests/ui/test_res13_saved_search_locale.py':54,'tests/ui/test_res13_desktop_status_locale.py':23,
               'tests/ui/test_res13_keyboard_refresh_guide.py':16,'tests/ui/test_res14_pdfium_credits.py':11,
               'tests/ui/test_import_center.py':25,'tests/e2e/test_res11_topic_export_cancellation.py':14,
               'tests/ui/test_audio_studio.py':66,'tests/ui/test_audio_studio_entry_locale.py':50,
@@ -109,9 +109,9 @@ jobs:
           log = pathlib.Path('res02-basic-desktop-results/source.txt').read_text(encoding='utf-8-sig')
           rows = re.findall(r'^PASS: ([^:]+): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,',log,re.M)
           assert len(rows) == len(expected) == 12 and {path:int(count) for path,count in rows} == expected
-          assert sum(expected.values()) == 449
+          assert sum(expected.values()) == 468
           pathlib.Path('res02-basic-desktop-results/source-tests.json').write_text(json.dumps(
-              dict(status='PASS',suites=expected,passed=449,failed=0,skipped=0),indent=2),encoding='utf-8')
+              dict(status='PASS',suites=expected,passed=468,failed=0,skipped=0),indent=2),encoding='utf-8')
           '@ | python -I -B -X utf8 -
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Sixteen actual English basic desktop cases
@@ -157,7 +157,7 @@ jobs:
           root = pathlib.Path.cwd().resolve()
           output = root/'res02-basic-desktop-results'
           source = json.loads((output/'source.json').read_text(encoding='utf-8'))
-          accepted, errors = [], []
+          accepted, errors, limited_provider_values = [], [], []
           def digest(raw):
               return hashlib.sha256(raw).hexdigest()
           def load_helper(filename,name):
@@ -206,11 +206,13 @@ jobs:
                       assert record['kind'] == 'python-source' and digest(raw) == record['sha256']
                       assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest() == record['git_blob']
               assert not data.get('error') and not data.get('primary_error') and not data.get('watchdog_error')
-          def providers(stage, *, limit):
+          def providers(stage, *, limit, allow_legacy_limit=False):
               assert stage['status'] == 'PASS' and len(stage['targets']) == len(stage['rows'])
+              conformance = []
               for target,row in zip(stage['targets'],stage['rows'],strict=True):
                   assert row['control'] == target['control'] and row['hwnd'] == target['hwnd'] and row['hwnd'] > 0
                   assert target['expected_enabled'] is True and type(target['expected_focus']) is bool
+                  coverage = dict(control=target['control'],hwnd=target['hwnd'])
                   for layer in ('uia','msaa'):
                       value = row[layer]
                       assert value['result'] == 'OBSERVED' and value['role'] == target['expected_' + layer + '_role']
@@ -219,25 +221,47 @@ jobs:
                           observation = value['value_observation']
                           assert observation['result'] == 'OBSERVED' and observation['complete'] is True and observation['limit'] == limit
                           raw = observation['value']
-                          normalized = raw.replace('\r\n','\n')
-                          if target.get('rich_document',False):
-                              assert target['expected_uia_role'] == 50030 and target['expected_msaa_role'] == 42
-                              normalized = normalized.replace('\r','\n')
-                              if layer == 'msaa' and raw.endswith('\r') and normalized == target['expected_value']+'\n':
-                                  normalized = normalized[:-1]
-                          assert normalized == target['expected_value']
-                          assert observation['utf16_units'] == len(observation['value'].encode('utf-16-le',errors='surrogatepass'))//2 <= limit
+                          units = len(raw.encode('utf-16-le',errors='surrogatepass'))//2
+                          assert observation['utf16_units'] == units <= limit
+                          if target['value_pattern'] == 'text':
+                              assert observation['method'] == ('IUIAutomationTextPattern.DocumentRange.GetText' if layer == 'uia'
+                                  else 'IAccessible.accValue(CHILDID_SELF)')
+                              expected = target['expected_value']
+                              suffix = '\r' if layer == 'msaa' else ''
+                              full = raw in (expected+suffix,expected.replace('\n','\r')+suffix,
+                                  expected.replace('\n','\r\n')+suffix)
+                          else:
+                              full = raw.replace('\r\n','\n') == target['expected_value']
+                          if full:
+                              coverage[layer] = dict(result='OBSERVED_FULL_VALUE',complete=True,utf16_units=units)
+                          else:
+                              assert allow_legacy_limit and stage['phase'] in ('full_body','import_warning')
+                              assert layer == 'msaa' and target['value_pattern'] == 'text' and target['expected_readonly'] is True
+                              assert target['native_class'].casefold() in ('richedit20w','richedit50w')
+                              expected = target['expected_value']
+                              assert len(expected.replace('\r\n','\n').replace('\n','\r\n').encode('utf-16-le',errors='surrogatepass'))//2 > 4096
+                              assert units == 4095 and coverage['uia']['complete'] is True
+                              full_uia = row['uia']['value_observation']['value']
+                              full_native = (full_uia+'\r').encode('utf-16-le',errors='surrogatepass')
+                              assert len(full_native) > 8190 and raw.encode('utf-16-le',errors='surrogatepass') == full_native[:8190]
+                              coverage[layer] = dict(result='OBSERVED_LIMITED_PREFIX',complete=False,utf16_units=4095,
+                                  provider_limit_utf16=4095,raw_sha256=digest(raw.encode('utf-16-le',errors='surrogatepass')),
+                                  complete_text_source='IUIAutomationTextPattern.DocumentRange.GetText',
+                                  full_uia_sha256=digest(full_uia.encode('utf-16-le',errors='surrogatepass')))
                   state = row['msaa']['state']
                   assert type(state) is int and not state & 1 and bool(state & 4) is target['expected_focus']
                   assert row['uia']['enabled'] is True and row['uia']['has_focus'] is target['expected_focus']
                   if 'expected_readonly' in target:
-                      assert target['value_pattern'] == 'multiline' and type(target['expected_readonly']) is bool
+                      assert target['value_pattern'] in ('multiline','text') and type(target['expected_readonly']) is bool
                       assert bool(state & 0x40) is target['expected_readonly']
+                  if 'expected_value' in target:
+                      conformance.append(coverage)
+              return conformance
           def source_tests():
               assert os.environ['SOURCE_OUTCOME'] == 'success'
               data = json.loads((output/'source-tests.json').read_text(encoding='utf-8'))
-              assert data['status'] == 'PASS' and data['passed'] == 449 and data['failed'] == data['skipped'] == 0
-              assert len(data['suites']) == 12 and sum(data['suites'].values()) == 449
+              assert data['status'] == 'PASS' and data['passed'] == 468 and data['failed'] == data['skipped'] == 0
+              assert len(data['suites']) == 12 and sum(data['suites'].values()) == 468
           def basic_routes(language):
               data = json.loads((output/('basic-'+language+'.json')).read_text(encoding='utf-8'))
               identity(data,'basic',language)
@@ -261,10 +285,17 @@ jobs:
               assert [(s['case'],s['phase']) for s in stages] == phases and len(stages) == 17
               assert sum(len(s['rows']) for s in stages) == 32
               text_values = iter(('',basic.TITLE,'',basic.TITLE,basic.BODY))
+              expected_limits = []
               for stage in stages:
-                  providers(stage,limit=65536)
+                  coverage = providers(stage,limit=65536,allow_legacy_limit=stage['phase'] in ('full_body','import_warning'))
+                  assert stage['content_conformance'] == coverage
+                  for record in coverage:
+                      if record['msaa']['complete'] is False:
+                          expected_limits.append(dict(case=stage['case'],phase=stage['phase'],
+                              control=record['control'],hwnd=record['hwnd'],**record['msaa']))
                   targets = stage['targets']
                   phase = stage['phase']
+                  rich = False
                   assert len(targets) == (3 if phase == 'text_entry' else 2 if phase in ('full_body','import_warning') else 1)
                   assert [target['expected_focus'] for target in targets] == [True]+[False]*(len(targets)-1)
                   if phase == 'text_entry':
@@ -273,21 +304,25 @@ jobs:
                   elif phase in ('full_body','import_warning','status'):
                       assert targets[0]['expected_readonly'] is True
                       if len(targets) == 2: assert targets[1]['expected_name'] == labels['close']
+                      if phase in ('full_body','import_warning'):
+                          text = targets[0]['expected_value']
+                          rich = len(text.replace('\r\n','\n').replace('\n','\r\n').encode('utf-16-le',errors='surrogatepass'))//2 > 4096
+                          assert targets[0]['value_pattern'] == ('text' if rich else 'multiline')
+                          if rich: assert targets[0]['native_class'].casefold() in ('richedit20w','richedit50w')
                   for target in targets:
-                      if 'expected_value' in target:
-                          long_report = phase in ('full_body','import_warning') and len(target['expected_value'].replace('\r\n','\n').replace('\n','\r\n').encode('utf-16-le',errors='surrogatepass'))//2 > 4096
-                          assert target.get('rich_document',False) is long_report
-                          assert (target['expected_uia_role'],target['expected_msaa_role']) == (50030 if long_report else 50004,42)
-                      else:
-                          assert (target['expected_uia_role'],target['expected_msaa_role']) == (50000,43)
+                      assert (target['expected_uia_role'],target['expected_msaa_role']) == (
+                          (50030 if rich else 50004,42) if 'expected_value' in target else (50000,43))
                   for row in stage['rows']:
                       assert row['uia']['focusable'] is True and row['msaa']['state'] & 0x100000
+              assert data['msaa_value_limits'] == expected_limits
               bodies = data['full_bodies']
               assert [row['case'] for row in bodies] == list(basic.CASES[:4])+['import_markdown']
               for body in bodies:
                   assert body['readonly'] is True and body['multiline'] is True and body['sha256'] == digest(body['text'].encode('utf-8'))
                   stage = next(s for s in stages if s['case'] == body['case'] and s['phase'] in ('full_body','import_warning'))
                   assert stage['targets'][0]['expected_name'] == body['title'] and stage['targets'][0]['expected_value'] == body['text']
+                  units = len(body['text'].replace('\r\n','\n').replace('\n','\r\n').encode('utf-16-le',errors='surrogatepass'))//2
+                  assert body['native_crlf_utf16_units'] == units and body['rich'] is (units > 4096)
               assert bodies[0]['title'] == labels['keyboard'] and len(bodies[0]['text']) > 500
               assert bodies[1]['title'] == labels['installation'] and bodies[1]['text'] == '\n'.join(labels['checks'])+'\n\n'+labels['all_passed']
               assert bodies[2]['title'] == bodies[2]['text'].split('\n',1)[0] and len(bodies[2]['text']) > 500
@@ -375,6 +410,7 @@ jobs:
               assert confirmation['case'] == 'export_existing_no' and confirmation['returned'] is False
               assert confirmation['destination'] == files[4]['observed_path'] and confirmation['parent_hwnd'] == data['desktop_hwnd']
               assert confirmation['thread'] == worker_events[0]['main_thread']
+              limited_provider_values.extend(dict(language=language,**row) for row in expected_limits)
           def studio_routes(language):
               data = json.loads((output/('studio-'+language+'.json')).read_text(encoding='utf-8'))
               identity(data,'studio',language)
@@ -395,18 +431,23 @@ jobs:
               stages = data['provider_stages']
               assert [s['phase'] for s in stages] == list(studio.PROVIDER_PHASES) and [len(s['rows']) for s in stages] == [3,3]+[1]*8
               assert sum(len(s['rows']) for s in stages) == 14
-              for stage in stages:
+              for number,stage in enumerate(stages):
                   providers(stage,limit=16384)
-                  for index,t in enumerate(stage['targets']):
-                      rich = stage['phase'] in studio.PROVIDER_PHASES[:2] and index == 0
-                      assert t['rich_document'] is rich
-                      assert (t['expected_uia_role'],t['expected_msaa_role']) == (50030 if rich else 50004,42)
+                  assert [(t['expected_uia_role'],t['expected_msaa_role']) for t in stage['targets']] == (
+                      [(50030,42),(50004,42),(50004,42)] if number < 2 else [(50004,42)])
+                  assert [t['value_pattern'] for t in stage['targets']] == (
+                      ['text','multiline','multiline'] if number < 2 else ['multiline'])
               for number,stage in enumerate(stages[:2]):
                   targets = stage['targets']
                   assert [t['expected_name'] for t in targets] == [labels['script'],labels['title'],labels['studio_status']]
                   assert [t['expected_focus'] for t in targets] == [True,False,False]
                   assert [t['expected_readonly'] for t in targets] == [False,False,True]
                   assert targets[0]['expected_value'] == (studio.RAW if number else '')
+                  actual = stage['rows'][0]
+                  assert actual['uia']['value_observation']['method'] == 'IUIAutomationTextPattern.DocumentRange.GetText'
+                  assert actual['uia']['value_observation']['value'] == targets[0]['expected_value']
+                  assert actual['msaa']['value_observation']['method'] == 'IAccessible.accValue(CHILDID_SELF)'
+                  assert actual['msaa']['value_observation']['value'] == targets[0]['expected_value']+'\r'
                   assert targets[1]['expected_value'] == (studio.TITLE if number else 'Audio project')
                   assert targets[2]['expected_value'].split('\n',1)[0] in (labels['voices_loaded'],labels['voices_empty'])
               messages = [labels['missing'],labels['open_busy'],labels['source_busy'],labels['job']+'…',
@@ -437,11 +478,12 @@ jobs:
               assert any(r['case'] == 'prepare_cancelled' and r['key'] == wx.WXK_SPACE and r['modifiers'] == 0 for r in events)
               for case in ('open_empty','prepare_selected'):
                   assert any(r['case'] == case and r['key'] == wx.WXK_ESCAPE for r in events)
-          verify('twelve complete source suites: 449',source_tests)
+          verify('twelve complete source suites: 468',source_tests)
           for language in ('en','uk'):
               verify('sixteen basic native routes: '+language,lambda language=language:basic_routes(language))
               verify('eight Audio Studio entry routes: '+language,lambda language=language:studio_routes(language))
           verdict = dict(status='FAIL' if errors else 'PASS',source_commit=os.environ['GITHUB_SHA'],accepted=accepted,errors=errors,
+              msaa_value_limits=limited_provider_values,full_report_text='REQUIRED_COMPLETE_NATIVE_UIA_VALUE_OR_TEXT_PATTERN',
               source_only=True,physical_keyboard='NOT_RUN',nvda='NOT_RUN',human_listening='NOT_RUN',human_language_acceptance='NOT_RUN',
               synthesis='NOT_RUN',playback='NOT_RUN',whole_studio='NOT_CLAIMED',application_build='NOT_RUN',application_install='NOT_RUN',
               whole_plan_acceptance='NOT_CLAIMED')

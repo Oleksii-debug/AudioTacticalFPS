@@ -173,12 +173,13 @@ def run_native(report, timeout, persist_failure):
         return next((w for w in wx.GetTopLevelWindows() if isinstance(w, wx.Dialog)
                      and not w.IsBeingDeleted() and w.IsShown() and w.IsModal() and w.GetTitle() == title), None)
 
-    def observe(phase, fields):
+    def observe(phase, fields, *, rich_script=None):
+        require(rich_script is None or bool(rich_script.GetWindowStyleFlag() & wx.TE_RICH2),
+                'The declared Studio document must be its actual native rich-edit script.')
         targets = [dict(control=name, hwnd=int(control.GetHandle()), expected_name=name,
             expected_value=value, expected_focus=focused, expected_enabled=True, expected_readonly=readonly,
-            expected_uia_role=50030 if control.GetWindowStyleFlag() & wx.TE_RICH2 else 50004,
-            expected_msaa_role=42, value_pattern='multiline',
-            rich_document=bool(control.GetWindowStyleFlag() & wx.TE_RICH2))
+            expected_uia_role=50030 if control is rich_script else 50004, expected_msaa_role=42,
+            value_pattern='text' if control is rich_script else 'multiline')
             for control, name, value, focused, readonly in fields]
         stage = dict(case=active['case'], phase=phase, status='FAIL', targets=targets, rows=[])
         report['provider_stages'].append(stage)
@@ -192,14 +193,18 @@ def run_native(report, timeout, persist_failure):
                 check(layer + ' exact name and text role', data['result'] == 'OBSERVED'
                       and data['name'] == target['expected_name'] and data['role'] == target['expected_' + layer + '_role'])
                 value = data['value_observation']
-                require(value['result'] == 'OBSERVED' and value['complete'] is True, repr(row))
-                raw = value['value']
-                normalized = raw.replace('\r\n', '\n')
-                if target['rich_document']:
-                    normalized = normalized.replace('\r', '\n')
-                    if layer == 'msaa' and raw.endswith('\r') and normalized == target['expected_value'] + '\n':
-                        normalized = normalized[:-1]
-                check(layer + ' complete literal value', normalized == target['expected_value'])
+                if target['value_pattern'] == 'text':
+                    # RichEdit exposes a UIA Document and its MSAA story includes
+                    # exactly one final CR even when empty (Microsoft ITextRange).
+                    # Preserve every source character, including the literal FF.
+                    method = ('IUIAutomationTextPattern.DocumentRange.GetText' if layer == 'uia'
+                              else 'IAccessible.accValue(CHILDID_SELF)')
+                    literal = target['expected_value'] + ('\r' if layer == 'msaa' else '')
+                    matches = value.get('method') == method and value.get('value') == literal
+                else:
+                    matches = value['value'].replace('\r\n', '\n') == target['expected_value']
+                check(layer + ' complete literal value', value['result'] == 'OBSERVED'
+                      and value['complete'] is True and matches)
             check('native focus enabled and readonly state remain independent',
                   row['uia']['enabled'] is True and row['uia']['has_focus'] is target['expected_focus']
                   and not bool(row['msaa']['state'] & 1)
@@ -307,7 +312,8 @@ def run_native(report, timeout, persist_failure):
             yield from wait(script.HasFocus, 'Real Shift+Tab did not return to the exact source field.')
             observe(active['case'], [(script, expected['script'], RAW if imported else '', True, False),
                                     (project_title, expected['title'], TITLE if imported else 'Audio project', False, False),
-                                    (studio_status, expected['studio_status'], voice_notice, False, True)])
+                                    (studio_status, expected['studio_status'], voice_notice, False, True)],
+                    rich_script=script)
             if imported:
                 key(dialog, ord('S'), wx.MOD_CONTROL)
                 yield from wait(lambda: len(managed.projects()) == 1 and dialog.GetTitle() == expected['window'],

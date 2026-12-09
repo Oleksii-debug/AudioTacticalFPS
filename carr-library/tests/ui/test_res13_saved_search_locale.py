@@ -38,9 +38,10 @@ def _load(path, module, names=None, frame_methods=()):
 
 
 class Control:
-    def __init__(self, *, value='', label='', choices=(), identity=None):
+    def __init__(self, *, value='', label='', choices=(), identity=None, style=0):
         self.value, self.label, self.choices, self.identity = value, label, list(choices), identity
         self.name, self.selection, self.focused, self.insertion = '', -1, False, None
+        self.style = style
 
     def SetName(self, value): self.name = value
     def SetLabel(self, value): self.label = value
@@ -76,9 +77,11 @@ class Dialog:
 
 
 class FakeWx:
+    Platform = '__WXMSW__'
     ID_OK, ID_CANCEL = 5100, 5101
     OK, CANCEL, TE_MULTILINE, TE_READONLY, VERTICAL = 1, 2, 4, 8, 16
     LEFT, RIGHT, TOP, BOTTOM, ALL, EXPAND, ALIGN_RIGHT = 32, 64, 128, 256, 512, 1024, 2048
+    TE_RICH2 = 4096
     ID_ANY, EVT_MENU = -1, object()
 
     def __init__(self):
@@ -106,7 +109,7 @@ class FakeWx:
 
     def BoxSizer(self, *_): return Mock()
     def StaticText(self, dialog, *, label): return self._control(dialog, label=label)
-    def TextCtrl(self, dialog, *, value, style): return self._control(dialog, value=value)
+    def TextCtrl(self, dialog, *, value, style): return self._control(dialog, value=value, style=style)
     def Choice(self, dialog, *, choices): return self._control(dialog, choices=choices)
     def SpinCtrl(self, dialog, *, min, max, initial): return self._control(dialog, value=initial)
     def Button(self, dialog, identity, label): return self._control(dialog, identity=identity, label=label)
@@ -503,6 +506,27 @@ def test_common_desktop_dialogs_localize_without_touching_data(probe):
     label, reader, close = result.controls
     assert label.label == 'Title {raw}'
     assert reader.value == value and reader.focused and reader.insertion == 0
+    assert reader.style == probe.wx.TE_READONLY | probe.wx.TE_MULTILINE
+    assert close.name == 'Закрити' and close.identity == probe.wx.ID_CANCEL
+    assert result.escape_id == probe.wx.ID_CANCEL and result.destroyed
+
+
+@pytest.mark.parametrize('padding,tail,rich', [
+    (4096, '', False), (4097, '', True),
+    (4094, '\n', False), (4095, '\n', True),
+    (4094, '\r\n', False), (4095, '\r\n', True),
+    (4094, '\U0001f600', False), (4095, '\U0001f600', True),
+], ids=['plain-limit', 'plain-over', 'lf-limit', 'lf-over',
+        'crlf-limit', 'crlf-over', 'utf16-limit', 'utf16-over'])
+def test_full_report_provider_cutoff_preserves_literal_content_and_modal_behavior(probe, padding, tail, rich):
+    value = 'x' * padding + tail
+    probe.desktop.show_text(frame(), 'Literal {title} & Ж', value)
+    result = probe.wx.dialogs[-1]
+    label, reader, close = result.controls
+    assert label.label == reader.name == 'Literal {title} & Ж'
+    assert reader.value == value and reader.focused and reader.insertion == 0
+    assert reader.style == (probe.wx.TE_READONLY | probe.wx.TE_MULTILINE |
+                            (probe.wx.TE_RICH2 if rich else 0))
     assert close.name == 'Закрити' and close.identity == probe.wx.ID_CANCEL
     assert result.escape_id == probe.wx.ID_CANCEL and result.destroyed
 
