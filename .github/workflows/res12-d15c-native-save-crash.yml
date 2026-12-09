@@ -278,13 +278,14 @@ jobs:
           assert not list(metadata.distributions(name="universal-research-library"))
           required = {"bootstrap", "carr_library.application", "carr_library.ui.desktop_app",
                       "carr_library.ui.federated_search"}
-          def require_bound_wasapi(report, directory, receipt, startup, transcript):
+          def require_bound_wasapi(report, directory, receipt, startup, transcript, *,
+                                   audio_key="loopback_render_audio", wave_name=None):
               selected = receipt["render_capture"]
               assert selected["schema"] == 1 and selected["backend"] == "wasapi-loopback"
               endpoint = selected["endpoint"]
               assert report["selected_render_endpoint"] == endpoint
               assert endpoint["adapter_instance_id"] == receipt["audio_endpoint"]["device_ids"][0]
-              audio = report["loopback_render_audio"]
+              audio = report[audio_key]
               assert audio["status"] == "PASS" and audio["backend"] == "wasapi-loopback"
               assert audio["actual_native"] == "WASAPI_CAPTURED" and audio["binding_status"] == "PASS"
               assert audio["selected_endpoint"] == audio["binding_before"] == audio["binding_after"] == endpoint
@@ -302,7 +303,7 @@ jobs:
               assert set(helpers) == {"nvda_render_capture.py", "windows_render_endpoints.py", "windows_wasapi_capture.py"}
               for name, digest in helpers.items():
                   assert sha256((root / "scripts" / name).read_bytes()).hexdigest() == digest
-              wave = directory / ("synthetic-reader-output.wav" if "nvda_runtime" in report else "synthetic-research-output.wav")
+              wave = directory / (wave_name or ("synthetic-reader-output.wav" if "nvda_runtime" in report else "synthetic-research-output.wav"))
               assert wave.stat().st_size == audio["wav_bytes"]
               assert sha256(wave.read_bytes()).hexdigest() == audio["wav_sha256"]
           for language in (os.environ["RESEARCH_LANGUAGE"],):
@@ -329,6 +330,13 @@ jobs:
               transcript = directory / "profile/resonance-speech.jsonl"
               assert sha256(transcript.read_bytes()).hexdigest() == report["transcript_sha256"]
               require_bound_wasapi(report, directory, receipt, report["nvda"], transcript)
+              recovered_audio = report["recovered_note_render_audio"]
+              assert recovered_audio["capture_error"] is None and recovered_audio["packet_count"] >= 10 and recovered_audio["nonzero_packets"] >= 10
+              assert recovered_audio["captured_bytes"] > 0
+              require_bound_wasapi(report, directory, receipt, report["nvda"], transcript,
+                                   audio_key="recovered_note_render_audio", wave_name="synthetic-recovered-note-output.wav")
+              assert report["restore_worker"]["exit_code"] == 73
+              assert report["restore_worker"]["incomplete_marker"] and report["restore_worker"]["database_published"]
               modules = report["product_module_sha256"]
               assert required.issubset(modules)
               for name, digest in modules.items():

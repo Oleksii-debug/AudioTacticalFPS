@@ -653,7 +653,7 @@ def main():
             frame.Raise()
 
             def sequence():
-                nonlocal frame, library
+                nonlocal frame, library, capture, capture_started
                 yield from wait(lambda: not frame.working and frame.evidence is not None
                                 and frame.evidence.displayed is not None
                                 and frame.evidence.displayed.evidence_id == evidence_id,
@@ -805,13 +805,28 @@ def main():
                     saved_evidence = library.evidence(workspace, topic)
                     check("both keyboard saves preserved the retained source",
                           library.assets.resolve(imported["asset"]).read_bytes() == before_source)
+                    # Complete the original native capture before bulk disk I/O.
+                    # Each speech phase independently meets the same hard
+                    # duration, byte, endpoint, cleanup and PCM gates.
+                    support.record_capture_boundary(report, "end")
+                    capture.__exit__(None, None, None)
+                    report["loopback_render_audio"] = capture.evidence()
+                    support.require(capture_started and capture.error is None
+                                    and capture.packet_count >= 10 and capture.nonzero_packets >= 10
+                                    and capture.path.is_file(), "Original native capture failed.")
+                    capture = None
+                    capture_started = False
                     second_archive = root / "post-native-save-backup"
-                    second_digest = library.backup(second_archive)
-                    verify_backup(second_archive, second_digest)
                     def second_inventory():
                         return {str(p.relative_to(second_archive)): sha256(p.read_bytes()).hexdigest()
                                 for p in second_archive.rglob("*") if p.is_file()}
-                    saved_archive = second_inventory()
+                    def prepare_second_archive():
+                        digest = library.backup(second_archive)
+                        verify_backup(second_archive, digest)
+                        return digest, second_inventory()
+                    archive_future = frame.executor.submit(prepare_second_archive)
+                    yield from wait(archive_future.done, "bounded second backup and verification", 120)
+                    second_digest, saved_archive = archive_future.result()
                     interrupted = root / "interrupted-native-recovery"
                     # Same real no-replace database publication boundary as
                     # the accepted D15-B process-death test. Separate process;
@@ -826,11 +841,11 @@ from carr_library import library_backup
 if (Path(bootstrap.__file__).resolve().parent != checkout / "bootstrap"
         or Path(library_backup.__file__).resolve() != checkout / "src/carr_library/library_backup.py"):
     raise RuntimeError("Restore worker did not import the admitted checkout.")
-destination = Path(sys.argv[3])
+destination = Path(sys.argv[3]).resolve()
 original = library_backup.file_jobs.publish_noreplace
 def publish(source, target, **kwargs):
     result = original(source, target, **kwargs)
-    if Path(target) == destination / library_backup.DATABASE:
+    if Path(target).resolve() == destination / library_backup.DATABASE:
         os._exit(73)
     return result
 library_backup.file_jobs.publish_noreplace = publish
@@ -843,12 +858,21 @@ os._exit(74)
                         subprocess.run,
                         [sys.executable, "-I", "-B", "-c", crash_script,
                          str(checkout), str(second_archive), str(interrupted), second_digest],
-                        timeout=120, check=False)
+                        timeout=120, check=False, capture_output=True,
+                        encoding="utf-8", errors="replace")
                     yield from wait(child_future.done, "bounded restore worker exit", 125)
                     child = child_future.result()
                     from carr_library import library_backup as recovery
+                    report["restore_worker"] = {
+                        "exit_code": child.returncode,
+                        "incomplete_marker": (interrupted / recovery.INCOMPLETE).is_file(),
+                        "database_published": (interrupted / recovery.DATABASE).is_file(),
+                        "stdout_tail": child.stdout[-2000:], "stderr_tail": child.stderr[-4000:],
+                    }
+                    print("RESTORE_WORKER: " + json.dumps(report["restore_worker"]), flush=True)
                     check("restore worker exited abruptly after actual database publication",
-                          child.returncode == 73 and (interrupted / recovery.INCOMPLETE).is_file())
+                          child.returncode == 73 and report["restore_worker"]["incomplete_marker"]
+                          and report["restore_worker"]["database_published"])
                     try:
                         LibraryApp(interrupted)
                     except ValueError as exc:
@@ -856,7 +880,9 @@ os._exit(74)
                               "restore is incomplete" in str(exc))
                     else:
                         raise AssertionError("Incomplete restored root opened.")
-                    verify_backup(second_archive, second_digest)
+                    verify_future = frame.executor.submit(verify_backup, second_archive, second_digest)
+                    yield from wait(verify_future.done, "bounded retained archive verification", 120)
+                    verify_future.result()
                     # Explicitly retire the source window and detach its data
                     # before creating a second ordinary desktop on recovered data.
                     frame.cancel_event.set()
@@ -867,12 +893,24 @@ os._exit(74)
                     old_root = library.root
                     old_root.rename(root / "detached-post-save-library")
                     target = root / "recovered-after-native-save"
-                    library = LibraryApp(restore_backup(second_archive, target, second_digest))
-                    check("post-save recovery retained exact note and all original bytes",
-                          not old_root.exists() and library.evidence(workspace, topic) == saved_evidence
-                          and {asset: sha256(library.assets.resolve(asset).read_bytes()).hexdigest()
-                               for asset in originals} == originals
-                          and second_inventory() == saved_archive)
+                    from concurrent.futures import ThreadPoolExecutor
+                    def recover_and_verify():
+                        restored = LibraryApp(restore_backup(second_archive, target, second_digest))
+                        exact = (not old_root.exists() and restored.evidence(workspace, topic) == saved_evidence
+                                 and {asset: sha256(restored.assets.resolve(asset).read_bytes()).hexdigest()
+                                      for asset in originals} == originals
+                                 and second_inventory() == saved_archive)
+                        return restored, exact
+                    with ThreadPoolExecutor(max_workers=1) as restore_executor:
+                        restored_future = restore_executor.submit(recover_and_verify)
+                        yield from wait(restored_future.done, "bounded clean restore and byte verification", 120)
+                        library, exact_restore = restored_future.result()
+                    check("post-save recovery retained exact note and all original bytes", exact_restore)
+                    capture = support.create_render_capture(receipt, output / "synthetic-recovered-note-output.wav")
+                    capture.__enter__()
+                    capture_started = True
+                    report["recovered_note_capture_window"] = {}
+                    support.record_capture_boundary(report["recovered_note_capture_window"], "start")
                     frame = DesktopFrame(library, ui_language=args.ui_language)
                     frame._open_workspace(workspace, topic)
                     frame.SetSize((1180, 980))
@@ -982,12 +1020,14 @@ os._exit(74)
         if capture is not None:
             try:
                 if capture_started:
-                    support.record_capture_boundary(report, 'end')
+                    support.record_capture_boundary(report.get('recovered_note_capture_window', report), 'end')
                     capture.__exit__(None, None, None)
             except BaseException:
                 report["failures"].append(traceback.format_exc())
             try:
-                report["loopback_render_audio"] = capture.evidence()
+                audio_key = ("recovered_note_render_audio" if "recovered_note_capture_window" in report
+                             else "loopback_render_audio")
+                report[audio_key] = capture.evidence()
                 support.require(capture_started and capture.error is None
                                 and capture.packet_count >= 10 and capture.nonzero_packets >= 10
                                 and capture.path.is_file(),
