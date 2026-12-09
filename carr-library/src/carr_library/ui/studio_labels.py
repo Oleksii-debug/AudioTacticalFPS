@@ -159,6 +159,8 @@ _UK = {
     "The Studio text or project changed. Preview stress again.": "Текст або проєкт студії змінився. Повторіть перегляд наголосів.",
     "Apply": "Застосувати",
     "Cancel": "Скасувати",
+    "Save changes": "Зберегти зміни",
+    "Discard changes": "Відхилити зміни",
     "Discovering installed local voices": "Пошук установлених локальних голосів",
     "Reviewing Ukrainian word stress": "Перевірка наголосів в українських словах",
     "Preparing local KX-47 voice processing": "Підготовка локальної обробки голосу KX-47",
