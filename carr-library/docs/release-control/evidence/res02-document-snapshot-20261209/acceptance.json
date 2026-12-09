@@ -1,0 +1,176 @@
+{
+  "schema": "resonance.reader-snapshot-independent-primary-review/1",
+  "status": "DONE_SCOPED_INTEGRATED",
+  "recorded_utc": "2026-12-09T22:12:31Z",
+  "pull_request": 3747,
+  "run_id": 48416391447,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48416391447",
+  "tested_commit": "3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d",
+  "implementation_base": "54e6d3ab3e253afae12063f768c1f546d968acae",
+  "method": "Independent complete primary-log and job-metadata reads; every strict suite receipt parsed exactly once; decoded-log UTF-8 digests recomputed by independent reviewer; all five exact committed files fetched and four source/test SHA256 values matched to both execution receipts. No qualification rerun.",
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "git_blob": "9fd5fa4519c85595672588deab59225f607615d8",
+      "bytes": 5572,
+      "sha256": "f2b8d2b99eb55dbb2a2f8424d8da4cff08b20b6b89ddc01c8a75d6f0dcd4153c"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration_text.py",
+      "git_blob": "4904083f09c6032157f327b8d513c0f3d19ead90",
+      "bytes": 19651,
+      "sha256": "38526185b8fce51f3be2845c0cf525eadec1ce91f1e39b82b33fa612bd59c8d4"
+    },
+    {
+      "path": "carr-library/tests/reader/test_res02_document_native_freshness.py",
+      "git_blob": "fab69c57ca3601cc30e943ba41d11ad65920bc80",
+      "bytes": 4348,
+      "sha256": "8a1b748d6f1ee125ea9ee4cee6447d1ed226c8105cb380d86282f57da2af7447"
+    },
+    {
+      "path": "carr-library/tests/test_reader_document_admission.py",
+      "git_blob": "78c10edff52e5e5ba5f44205ab54f6c855ccbd53",
+      "bytes": 6340,
+      "sha256": "fc8e1071cffc23187568620c1a2cc64d4b0d173fb2d07790a9e73f275d787aff"
+    },
+    {
+      "path": ".github/workflows/res02-receiver-document-snapshot.yml",
+      "git_blob": "ecc2fa7c8de75c5b2e006c1aacb2b44420e81cf2",
+      "bytes": 5844,
+      "sha256": "88fdb47839e197a79d42fa4a724af95022a6c25cba58fad7a9cfd2caa11ff1b4"
+    }
+  ],
+  "common_complete_modules": {
+    "tests/test_reader_document_admission.py": 25,
+    "tests/reader/test_res02_document_native_freshness.py": 9,
+    "tests/reader/test_narration_text.py": 9,
+    "tests/reader/test_narration_empty_and_digest.py": 16,
+    "tests/reader/test_res02_draft_metadata_publication.py": 26,
+    "tests/reader/test_narration.py": 44,
+    "tests/ui/test_narration_editor.py": 22,
+    "tests/audio/test_res04_managed_admission.py": 19,
+    "tests/citations/test_documents.py": 9,
+    "tests/citations/test_regeneration.py": 21
+  },
+  "jobs": [
+    {
+      "job_id": 148705522285,
+      "platform": "windows-2022",
+      "platform_identity": "Windows-10-10.0.20348-SP0",
+      "python": "3.11.9",
+      "conclusion": "success",
+      "complete_modules": 10,
+      "passed": 200,
+      "failed": 0,
+      "skipped_test_cases": 0,
+      "pytest_exit_codes": [
+        0
+      ],
+      "source_hashes_match_committed_bytes": true,
+      "dependency_check": "PASS",
+      "postrun_git_clean_check": "PASS",
+      "decoded_log_file": "windows-primary.log",
+      "decoded_log_utf8_bytes": 105678,
+      "decoded_log_utf8_sha256": "9ebab9c240c7f38353c47be0a629fc94a11f597c5d507e04c4cbbe7223db2886",
+      "log_digest_representation": "Returned complete log encoded as UTF-8, including initial BOM and 890 CRLF pairs",
+      "artifact_id": 16341380855,
+      "artifact_bytes": 7373,
+      "artifact_sha256": "07ff3407887d35c36ba056259c5dfd451fb3139c1e9e3c07c868bfc0e872890f"
+    },
+    {
+      "job_id": 148705522995,
+      "platform": "ubuntu-24.04",
+      "platform_identity": "Linux-7.0.0-1020-azure-x86_64-with-glibc2.39",
+      "python": "3.11.18",
+      "conclusion": "success",
+      "complete_modules": 11,
+      "common_passed": 200,
+      "additional_module": "tests/reader/test_res02_document_open_race.py",
+      "additional_passed": 27,
+      "passed": 227,
+      "failed": 0,
+      "skipped_test_cases": 0,
+      "pytest_exit_codes": [
+        0
+      ],
+      "source_hashes_match_committed_bytes": true,
+      "dependency_check": "PASS",
+      "postrun_git_clean_check": "PASS",
+      "decoded_log_file": "linux-primary.log",
+      "decoded_log_utf8_bytes": 110474,
+      "decoded_log_utf8_sha256": "45841c16a48e58f8a97e4fc0948eedfc24312b8d0d9f399d4b3999b962574321",
+      "log_digest_representation": "Returned complete log encoded as UTF-8, including initial BOM and original LF endings",
+      "artifact_id": 16340207296,
+      "artifact_bytes": 8695,
+      "artifact_sha256": "c3891c343c69236483128141c3edbb4bcc19aa6bb593341caab0e1f37538b26a"
+    }
+  ],
+  "artifact_verification": "Both primary upload receipts match GitHub artifact metadata; ZIP contents and CRC were not independently downloaded/replayed. Complete returned primary logs are preserved beside this record.",
+  "source_review": {
+    "status": "APPROVE_SCOPED",
+    "existing_native_metadata_definitions": "UNCHANGED_AST",
+    "narration_changed_definition": "read_document only, plus imports",
+    "new_helpers": [
+      "open_snapshot_descriptor",
+      "_open_windows_snapshot_descriptor",
+      "snapshot_selection"
+    ],
+    "test_repair": "Replace stale Path.open fixture with actual descriptor/fdopen boundary; require intended mutation attempt, mandatory Windows denial and unchanged original bytes; preserve strict POSIX refusal."
+  },
+  "integration": {
+    "status": "DONE",
+    "commit": "3d7f1f35116c8a235950a63d9fa0e19f6d5904db",
+    "tree": "fa8b2ec8ac12f2dd87d8ec58c69e5cef3e2d4819",
+    "observed_parents": [
+      "335a6b5193ab13ac08d68c748cd9666581277b85",
+      "3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d"
+    ],
+    "expected_head_checked": "3b0d5dc7aa3fedebf7040f8116d7c74c4c5d300d",
+    "first_merge_attempt": "GitHub refused because base changed; reviewed current base then retried normally.",
+    "postmerge_compare": "335a6b5193ab13ac08d68c748cd9666581277b85...3d7f1f35116c8a235950a63d9fa0e19f6d5904db",
+    "exact_changed_paths": 5,
+    "all_five_postimage_blobs_match_qualified_source": true,
+    "compatibility_review": "54e6->f7ee: recording-dialog selection/generation and queued playback guards, its tests/workflow; no reader/metadata/caller file contract change. f7ee->cd0: DOCX authored-break parsing, literal BibTeX DOI/URL decoding and early package transfer refusal, with their tests/docs/workflow; no changed read_document contract or reviewed source dependency. cd0->335: acceptance documentation only. All reviewed receiver changes preserved; full successor runtime is not claimed to have been reexecuted by the narrow source run."
+  },
+  "accepted_scope": [
+    "Actual Windows concurrent-write/delete denial throughout selected-document admission and reading, preserving exact original bytes",
+    "Existing-writer refusal, concurrent-reader compatibility and descriptor release after success or rejected admission",
+    "Native change-time drift refusal and exact Unicode preservation",
+    "Existing narration editing/saving, UI controller, managed-project metadata, citation import and regeneration callers",
+    "POSIX opening and descriptor-lifetime regressions",
+    "Pending D02-A donor convergence integrated into the existing shared product branch"
+  ],
+  "historical_local_observations": {
+    "environment": "Linux CPython 3.12.16; not current Windows authority",
+    "old_admission": {
+      "passed": 13,
+      "failed": 8
+    },
+    "new_native_contract_on_old_source": {
+      "passed": 3,
+      "failed": 6
+    },
+    "focused_fixed": {
+      "passed": 96,
+      "failed": 0,
+      "skipped": 0
+    },
+    "initial_expanded_callers": {
+      "passed": 83,
+      "failed": 32,
+      "reason": "Missing sparse bootstrap and QuickJS environment resources"
+    },
+    "later_expanded_callers": {
+      "status": "NOT_COMPLETED",
+      "exit_code": 137,
+      "notes": "An incomplete progress stream included one F; no completed traceback or final report. Cause of that individual assertion not established."
+    },
+    "raw_files": "Lost during executor reset; not referenced as available files. Current complete GitHub primary results are authoritative."
+  },
+  "limitations": [
+    "Hosted Windows Server 2022 source execution, not manual Windows 11 device acceptance",
+    "No final build/install, NVDA, model quality, human pronunciation or complete-plan acceptance",
+    "D02-A existing scoped DONE preserved; no new CEU and no whole Plan 4/common-candidate promotion",
+    "Plan 7 remains its separately accepted exact 95699e79 scope; this record does not change RELEASE.json"
+  ]
+}
