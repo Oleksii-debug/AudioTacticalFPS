@@ -110,14 +110,18 @@ def load_fresh_cohorts(raw):
     return result
 
 
-def bind_fresh_source_inputs(registry_raw, cohort_raws, root, expected_source):
+def bind_fresh_source_inputs(registry_raw, cohort_raws, root, expected_source, *,
+                             registry_name=FRESH_REGISTRY_NAME, files=FRESH_FILES):
     """Require the registry and its inputs to be exact committed source bytes."""
     require(type(expected_source) is str and re.fullmatch(r'[0-9a-f]{40}', expected_source),
             'An exact fresh-cohort source commit is required.')
-    require(set(cohort_raws) == set(FRESH_FILES), 'Fresh source inputs are incomplete.')
-    files = {FRESH_REGISTRY_NAME: registry_raw,
-             **{FRESH_FILES[key]: raw for key, raw in cohort_raws.items()}}
-    for name, raw in files.items():
+    require(set(cohort_raws) == set(files), 'Fresh source inputs are incomplete.')
+    require(len(set(files.values())) == len(files) and registry_name not in files.values(),
+            'Committed registry and cohort input names must be distinct.')
+    inputs = {registry_name: registry_raw, **{files[key]: raw for key, raw in cohort_raws.items()}}
+    for name, raw in inputs.items():
+        require(type(name) is str and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*\.json', name),
+                'Invalid committed cohort input name.')
         path = 'carr-library/tests/search/fixtures/' + name
         try:
             committed = subprocess.check_output(
@@ -127,7 +131,7 @@ def bind_fresh_source_inputs(registry_raw, cohort_raws, root, expected_source):
             raise ValueError('Fresh input is not committed at the expected source: ' + name) from exc
         require(type(raw) is bytes and raw == committed,
                 'Fresh input differs from its committed source: ' + name)
-    return {name: sha256(raw).hexdigest() for name, raw in files.items()}
+    return {name: sha256(raw).hexdigest() for name, raw in inputs.items()}
 
 
 def verify_cohorts(raws, policy, *, cohorts=COHORTS):
@@ -359,7 +363,7 @@ def bind_native_isolation(before, after, cleanup):
             'scope': 'process-scoped native outbound rules for actual Python/ONNX execution'}
 
 
-def bind_product_replay(report, root, expected_source):
+def bind_product_replay(report, root, expected_source, *, successor_protocol=None):
     """Recompute all384 ordinary replay outcomes; no model or threshold search."""
     import replay_selected_query_development as replay
     from carr_library.semantic import APPROVED_MANIFEST, admission_policy_catalog
@@ -370,9 +374,21 @@ def bind_product_replay(report, root, expected_source):
         ('predictions.json', 'selection.json', 'protocol-before-selection.json'))
     projected, frozen, policies = replay.frozen_inputs(fixture.read_bytes(), predictions.read_bytes(),
                                                       selection.read_bytes(), protocol.read_bytes())
-    expected_inventory = replay.source_inventory((fixture, predictions, selection, protocol))
-    require(type(report) is dict and report.get('schema') == 'res11-selected-product-replay/2'
-            and report.get('status') == 'MATCH' and report.get('source_commit') == expected_source
+    input_paths = (fixture, predictions, selection, protocol)
+    schema, status = 'res11-selected-product-replay/2', 'MATCH'
+    if successor_protocol is not None:
+        import retrieval_successor_protocol as successor
+        runtime_binding = successor.bind_runtime(root, expected_source, successor_protocol)
+        input_paths += (root / successor.PROTOCOL_PATH, root / successor_protocol['independent_label_review']['file'])
+        schema, status = 'res11-selected-product-comparison/1', successor.COMPARISON_COMPLETE
+        require(type(report) is dict
+                and report.get('successor_protocol_sha256') == successor.PROTOCOL_SHA256
+                and same_execution_identity(report.get('runtime_freeze_binding'), runtime_binding)
+                and 'error' not in report and 'model_after_error' not in report,
+                'Successor comparison does not bind its frozen runtime or retained failure.')
+    expected_inventory = replay.source_inventory(input_paths)
+    require(type(report) is dict and report.get('schema') == schema
+            and report.get('status') == status and report.get('source_commit') == expected_source
             and report.get('master_fixture_sha256') == replay.development.FIXTURE_SHA256
             and report.get('prediction_sha256') == replay.PREDICTION_SHA256
             and report.get('selection_sha256') == replay.SELECTION_SHA256
@@ -415,7 +431,18 @@ def bind_product_replay(report, root, expected_source):
                 'Ordinary replay result/source/profile evidence is inconsistent.')
     summary = replay.decision_summary(rows)
     require(same_execution_identity(report.get('decision'), summary)
-            and not summary['prediction_mismatches'] and summary['complete_scopes'] == 384,
+            and summary['complete_scopes'] == 384,
+            'Actual ordinary summary differs from its complete retained decisions.')
+    if successor_protocol is not None:
+        comparison = successor.historical_comparison(rows)
+        require(same_execution_identity(report.get('historical_comparison'), comparison),
+                'The successor historical comparison conceals or changes a decision.')
+        return {'status': successor.COMPARISON_COMPLETE,
+                'scope': 'EXPOSED_DEVELOPMENT_COMPARISON_NOT_QUALITY',
+                'decision': summary, 'historical_comparison': comparison,
+                'runtime_freeze_binding': runtime_binding,
+                'admission_policy_catalog': admission_policy_catalog()}
+    require(not summary['prediction_mismatches'],
             'Actual ordinary results disagree with the fixed development prediction.')
     return {'status': 'MATCH', 'scope': 'DEVELOPMENT_REPLAY_NOT_INDEPENDENT_QUALITY',
             'decision': summary, 'admission_policy_catalog': admission_policy_catalog()}
@@ -433,8 +460,19 @@ def main():
     parser.add_argument('--reports', required=True, type=Path)
     parser.add_argument('--expected-source', required=True)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--successor-protocol', type=Path,
+                        help='Explicit exposed-regression successor; cannot establish independent acceptance.')
+    parser.add_argument('--independent-registry', type=Path,
+                        help='Author-frozen new cohort for the explicit successor; all old gates remain required.')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
+    require(args.independent_registry is None or args.successor_protocol is not None,
+            'An independent successor registry requires its explicit frozen protocol.')
+    successor_protocol = None
+    if args.successor_protocol is not None:
+        import retrieval_successor_protocol as successor
+        successor_protocol = successor.canonical_protocol(root, args.successor_protocol)
+        successor.bind_runtime(root, args.expected_source, successor_protocol)
     fixtures = root / 'tests/search/fixtures'
     policy = load_policy(read(fixtures / 'plan6_acceptance_policy_v1.json', 1024 * 1024))
     fresh_registry_raw = read(fixtures / FRESH_REGISTRY_NAME, 65536)
@@ -455,6 +493,18 @@ def main():
                    'regression-v3': regression_v3_raws, 'independent': independent_raws}
     admission = preflight_query_admission({role + '-' + scope: raws[scope]
         for role, raws in cohort_raws.items() for scope in ('topic', 'selected')})
+    new_cohorts = None
+    if args.independent_registry is not None:
+        exposed_hashes = {digest for cohort in (COHORTS, EXPOSED_V2_COHORTS, EXPOSED_V3_COHORTS, fresh_cohorts)
+                          for _, digest in cohort.values()} | set(EXPOSED_V3_ORIGINAL_SHA256.values())
+        new_registry_raw, new_cohorts = successor.canonical_independent_registry(
+            root, args.independent_registry, successor_protocol, exposed_hashes)
+        new_raws = {key: read(fixtures / spec[0], 1024 * 1024) for key, spec in new_cohorts.items()}
+        new_layout = verify_cohorts(new_raws, policy, cohorts=new_cohorts)
+        new_source_inputs = bind_fresh_source_inputs(new_registry_raw, new_raws, root, args.expected_source,
+            registry_name=args.independent_registry.name, files={key: spec[0] for key, spec in new_cohorts.items()})
+        admission = successor.extend_query_preflight(admission, new_raws)
+        cohort_raws[successor.INDEPENDENT_ROLE] = new_raws
     dual = read(fixtures / 'res11_uk_morphology_revision_holdout_20261205.json', 1024 * 1024)
     legacy_raws = {
         'gold': read(fixtures / 'res11_retrieval_gold_v1.json', 1024 * 1024),
@@ -462,8 +512,9 @@ def main():
         'frozen-topic': read(fixtures / 'retrieval_edition_unseen_topic_uk_en_sk.json', 1024 * 1024),
         'frozen-answer': read(fixtures / 'retrieval_edition_unseen_answer_uk_en_sk.json', 1024 * 1024),
     }
+    required_axes = REQUIRED_REPORT_AXES + (successor.EXTRA_REPORT_AXES if new_cohorts is not None else ())
     report_bytes = {axis: read(args.reports / ('retrieval-' + axis + '.json'), 4 * 1024 * 1024)
-                    for axis in REQUIRED_REPORT_AXES}
+                    for axis in required_axes}
     # The composition exercises both public ranking choices. These aliases are
     # explicit byte copies of the ordinary default, never a fallback to whichever
     # ranking happened to pass or a second model execution.
@@ -498,9 +549,20 @@ def main():
     decision = combine_decisions(independent_decision,
         regressions={'regression': regression_decision, 'regression-v2': regression_v2_decision,
                      'regression-v3': regression_v3_decision})
+    if successor_protocol is not None:
+        # All four cohorts are exposed for this new representation. Preserve
+        # every existing threshold/failure while naming the fourth scope honestly.
+        new_decision = (assess(qualities[successor.INDEPENDENT_ROLE]['topic'],
+            qualities[successor.INDEPENDENT_ROLE]['selected'],
+            reports[successor.INDEPENDENT_ROLE + '-topic'], reports[successor.INDEPENDENT_ROLE + '-selected'], policy)
+            if new_cohorts is not None else dict(independent_decision, failures=[]))
+        decision = combine_decisions(new_decision,
+            regressions={'regression': regression_decision, 'regression-v2': regression_v2_decision,
+                         'regression-v3': regression_v3_decision, 'regression-v4': independent_decision})
     replay_raw = read(args.reports / 'selected-product-replay.json', 4 * 1024 * 1024)
+    replay_options = {} if successor_protocol is None else {'successor_protocol': successor_protocol}
     product_replay = bind_product_replay(json.loads(replay_raw, object_pairs_hook=unique_object),
-                                        root, args.expected_source)
+                                        root, args.expected_source, **replay_options)
     if legacy['status'] != 'PASS':
         decision['failures'].append({'scope': 'legacy', 'metric': 'legacy_topic_gate', 'actual': 'FAIL'})
     result = {'schema': 'carr-independent-retrieval-qualification/1',
@@ -533,6 +595,19 @@ def main():
                         for axis in ALL_AXES},
               'independent_execution_review': 'PENDING', 'd12_b_acceptance': 'NOT_DECIDED',
               'factual_answer_support': 'NOT_ASSESSED'}
+    if successor_protocol is not None:
+        result = successor.exposed_result(result, successor_protocol, independent_decision)
+        if new_cohorts is not None:
+            result.update(schema='carr-independent-retrieval-successor-qualification/1',
+                status='FAIL' if decision['failures'] else AUTOMATIC_PASS,
+                campaign_scope='ALL_FOUR_EXPOSED_REGRESSIONS_AND_AUTHOR_FROZEN_INDEPENDENT_V5',
+                new_independent_cohort='EXECUTED_PENDING_INDEPENDENT_EXECUTION_REVIEW',
+                independent_execution_review='PENDING',
+                independent_v5=qualities[successor.INDEPENDENT_ROLE], independent_v5_decision=new_decision,
+                independent_v5_layout=new_layout,
+                independent_v5_registry_sha256=sha256(new_registry_raw).hexdigest(),
+                independent_v5_source_input_sha256=new_source_inputs,
+                independent_v5_cohort_sha256={key: spec[1] for key, spec in new_cohorts.items()})
     with args.output.open('x', encoding='utf-8') as stream:
         json.dump(result, stream, ensure_ascii=False, allow_nan=False, sort_keys=True)
         stream.write('\n')

@@ -1,0 +1,66 @@
+{
+  "schema": "res11-source-boundary-successor-local-validation/1",
+  "runtime_source": "6030c98dddf6d07d7bf4343df255c0a8d13dbd9d",
+  "runtime_src_tree": "f1643e06ee4598edecf9d0377942b76ee597a070",
+  "successor_protocol_sha256": "7cd572ee49c47fa38effa5911632c6fb399a947d3af5f7d0b5761e859daf50ee",
+  "independent_registry_sha256": "c86bbacb6c721ecb08e7772fb382be14e5b41353ba6340e17eef34aa2818861a",
+  "independent_label_review_sha256": "08f74d22805097128a44f76f580750f8993b3b9602386d794c352617b53ad7db",
+  "status": "PROTOCOL_PASS_FULL_SOURCE_LOCALLY_BLOCKED_SHARED_RESOURCE_TIMEOUT",
+  "validation": {
+    "full_30_source_modules": {
+      "log": "successor-source-validation.log",
+      "log_sha256": "cd04a928f940a38bbcbd124d506f4f1915ab598f2fbc4d8528dc7d2c4888d12a",
+      "modules": 30,
+      "passed_modules": 28,
+      "failed_modules": 2,
+      "passed_cases": 1683,
+      "failed_cases": 2,
+      "skipped_cases": 0
+    },
+    "final_protocol_modules": {
+      "log": "successor-protocol-validation.log",
+      "log_sha256": "3fbbb5d0f29e769b480c2493e5b59b10a06fbbb58405b1cd6fcc477c3661385a",
+      "modules": 4,
+      "passed_modules": 4,
+      "failed_modules": 0,
+      "passed_cases": 123,
+      "failed_cases": 0,
+      "skipped_cases": 0
+    },
+    "single_pdf_resource_retry": {
+      "log": "successor-pdf-resource-retry.log",
+      "log_sha256": "429c5bfdfc6028b2b100a2d1bd0c26ee096899da883e0c89c74882f666c1a12d",
+      "modules": 2,
+      "passed_modules": 0,
+      "failed_modules": 2,
+      "passed_cases": 286,
+      "failed_cases": 2,
+      "skipped_cases": 0
+    }
+  },
+  "local_resource_failures": [
+    "tests/search/test_federated.py::test_real_pdf_preview_cannot_be_copied_or_saved_as_verified",
+    "tests/ui/test_federated_search.py::test_pdf_preview_has_no_verified_actions"
+  ],
+  "failure_detail": "Both failures raise ResourceTimeout: Timed out waiting for shared resources; heavy work was not started. Both unchanged PDF paths fail again in the one retained retry. No further retries, production resource changes, timeout relaxation or skips were made.",
+  "unchanged_policy_functions_ast": [
+    "load_policy",
+    "verify_cohorts",
+    "verify_product_query_admission",
+    "assess",
+    "combine_decisions",
+    "bind_execution",
+    "bind_native_isolation"
+  ],
+  "fixtures_verified_without_fact_inspection": {
+    "plan6_independent_v5_registry.json": "c86bbacb6c721ecb08e7772fb382be14e5b41353ba6340e17eef34aa2818861a",
+    "plan6_independent_v5_topic.json": "09542528f0eb702652666e93349f8db14c6fb0a490a5bf50c4006ae0c709f8b3",
+    "plan6_independent_v5_selected.json": "7d042544be2c09d935dfd5af5c9f35ca7b446a9c1d613c5ea75985c9672a47b5",
+    "plan6_independent_v5_selected_selections.json": "2c48b14abdad9497d56a44a4d18a3c49045cbbee6a1444c912103a5408b79170"
+  },
+  "model_calls": 0,
+  "quality_qualification": "NOT_RUN",
+  "D12_B": "NOT_DECIDED",
+  "required_next_gate": "The unchanged mandatory source job must pass all 30 modules on Linux and Windows before the native actual-model job is allowed to start.",
+  "final_test_revision": "The full-source invocation preceded two added independent label-review binding tests; the final four affected modules include both added tests and passed 123 cases."
+}

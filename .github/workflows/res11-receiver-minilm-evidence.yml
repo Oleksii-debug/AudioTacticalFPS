@@ -15,10 +15,12 @@ on:
       - 'carr-library/scripts/qualify_legacy_retrieval.py'
       - 'carr-library/scripts/qualify_independent_retrieval.py'
       - 'carr-library/scripts/replay_selected_query_development.py'
+      - 'carr-library/scripts/retrieval_successor_protocol.py'
       - 'carr-library/scripts/observe_selected_query_development.py'
       - 'carr-library/docs/acceptance/res11-selected-development-20261209/**'
       - 'carr-library/docs/acceptance/evidence/res11-selected-scope-calibration-20261209/selected-scope-coverage-calibration-v3/**'
       - 'carr-library/docs/acceptance/res11-selected-p3-representation-20261209/**'
+      - 'carr-library/docs/acceptance/res11-source-phrase-boundaries-20261209/successor-protocol.json'
       - 'carr-library/scripts/retrieval_quality_contract.py'
       - 'carr-library/docs/acceptance/RES11_QUERY_ADMISSION_PROTOCOL_20261209.md'
       - 'carr-library/docs/acceptance/evidence/res11-query-floor-refinement-20261209/**'
@@ -102,6 +104,7 @@ jobs:
             tests/search/test_selected_policy_receipts.py \
             tests/search/test_selected_product_replay.py \
             tests/search/test_selected_replay_binding.py \
+            tests/search/test_res11_successor_protocol.py \
             tests/search/test_res11_concept_coverage.py \
             tests/search/test_res11_window_join_controls.py \
             tests/search/test_thematic_semantic_windows.py \
@@ -161,6 +164,8 @@ jobs:
       with:
         ref: ${{ github.sha }}
         persist-credentials: 'false'
+        # Bind the execution's complete src tree to its public runtime freeze.
+        fetch-depth: 0
     - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
       with:
         python-version: '3.11'
@@ -200,8 +205,12 @@ jobs:
         sys.path.insert(0, 'scripts')
         from qualify_independent_retrieval import (COHORTS, EXPOSED_V2_COHORTS, EXPOSED_V3_COHORTS,
             FRESH_REGISTRY_NAME, bind_fresh_source_inputs, load_fresh_cohorts,
-            load_policy, preflight_query_admission, verify_cohorts)
+            load_policy, preflight_query_admission, verify_cohorts, EXPOSED_V3_ORIGINAL_SHA256)
         import replay_selected_query_development as replay
+        import retrieval_successor_protocol as successor
+        successor_path = Path('.') / successor.PROTOCOL_PATH
+        successor_protocol = successor.canonical_protocol(Path('.'), successor_path)
+        runtime_freeze = successor.bind_runtime(Path('.'), os.environ['EXPECTED_SOURCE'], successor_protocol)
         root = Path('tests/search/fixtures')
         policy = load_policy((root / 'plan6_acceptance_policy_v1.json').read_bytes())
         registry = (root / FRESH_REGISTRY_NAME).read_bytes()
@@ -216,16 +225,34 @@ jobs:
             if role == 'independent':
                 fresh_source = bind_fresh_source_inputs(registry, raws, Path('.'), os.environ['EXPECTED_SOURCE'])
         admission = preflight_query_admission(query_inputs)
+        exposed_hashes = {digest for cohort in (COHORTS, EXPOSED_V2_COHORTS, EXPOSED_V3_COHORTS, fresh)
+                          for _, digest in cohort.values()} | set(EXPOSED_V3_ORIGINAL_SHA256.values())
+        independent_path = root / successor_protocol['independent_registry']['file']
+        new_registry, new_cohorts = successor.canonical_independent_registry(
+            Path('.'), independent_path, successor_protocol, exposed_hashes)
+        new_raws = {key: (root / spec[0]).read_bytes() for key, spec in new_cohorts.items()}
+        layouts[successor.INDEPENDENT_ROLE] = verify_cohorts(new_raws, policy, cohorts=new_cohorts)
+        independent_source = bind_fresh_source_inputs(new_registry, new_raws, Path('.'),
+            os.environ['EXPECTED_SOURCE'], registry_name=independent_path.name,
+            files={key: spec[0] for key, spec in new_cohorts.items()})
+        admission = successor.extend_query_preflight(admission, new_raws)
         paths = tuple(replay.P3_BASE / name for name in
             ('predictions.json', 'selection.json', 'protocol-before-selection.json'))
         projected, predictions, policies = replay.frozen_inputs(replay.development.FIXTURE.read_bytes(),
             *(path.read_bytes() for path in paths))
-        inventory = replay.source_inventory((replay.development.FIXTURE, *paths))
+        review_path = Path('.') / successor_protocol['independent_label_review']['file']
+        inventory = replay.source_inventory((replay.development.FIXTURE, *paths, successor_path, review_path))
         replay.require_committed(inventory, os.environ['EXPECTED_SOURCE'])
         print(json.dumps({'pre_acquisition_frozen_input_check': 'PASS', 'coverage': layouts,
                           'query_admission_preflight': admission,
-                          'fresh_registry_sha256': sha256(registry).hexdigest(),
-                          'fresh_source_input_sha256': fresh_source,
+                          'campaign_scope': 'ALL_FOUR_EXPOSED_REGRESSIONS_AND_AUTHOR_FROZEN_INDEPENDENT_V5',
+                          'cohort_roles': successor_protocol['cohort_roles'],
+                          'runtime_freeze_binding': runtime_freeze,
+                          'successor_protocol_sha256': successor.PROTOCOL_SHA256,
+                          'exposed_v4_registry_sha256': sha256(registry).hexdigest(),
+                          'exposed_v4_source_input_sha256': fresh_source,
+                          'independent_v5_registry_sha256': sha256(new_registry).hexdigest(),
+                          'independent_v5_source_input_sha256': independent_source,
                           'ordinary_replay_scopes': len(projected['scopes']),
                           'original_p3_prediction_sha256': replay.PREDICTION_SHA256,
                           'original_p3_admitted_scopes': sum(row['admitted'] for row in predictions['cases']),
@@ -301,12 +328,12 @@ jobs:
       run: |
         & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/search/test_semantic_window_page_ranking.py 2>&1 | Tee-Object res11-model-results/tokenizer-boundary-contracts.txt
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Replay all384 frozen development scopes through uninstrumented ordinary selected search
+    - name: Compare all384 frozen development scopes through uninstrumented ordinary selected search
       timeout-minutes: 21
       run: |
         $ErrorActionPreference = 'Stop'
         $p3 = 'docs/acceptance/evidence/res11-selected-scope-calibration-20261209/selected-scope-coverage-calibration-v3'
-        & $env:CARR_SOURCE_PYTHON -B scripts/replay_selected_query_development.py --predictions "$p3/predictions.json" --selection "$p3/selection.json" --protocol "$p3/protocol-before-selection.json" --model-dir $env:CARR_TEST_MODEL_DIR --expected-source $env:EXPECTED_SOURCE --output res11-model-results/selected-product-replay.json | Tee-Object res11-model-results/selected-product-replay-summary.json
+        & $env:CARR_SOURCE_PYTHON -B scripts/replay_selected_query_development.py --predictions "$p3/predictions.json" --selection "$p3/selection.json" --protocol "$p3/protocol-before-selection.json" --successor-protocol docs/acceptance/res11-source-phrase-boundaries-20261209/successor-protocol.json --model-dir $env:CARR_TEST_MODEL_DIR --expected-source $env:EXPECTED_SOURCE --output res11-model-results/selected-product-replay.json | Tee-Object res11-model-results/selected-product-replay-summary.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Evaluate the frozen concept candidate on the separate calibration corpus
       timeout-minutes: 12
@@ -407,16 +434,18 @@ jobs:
         '@
         $confirmation | & $env:CARR_SOURCE_PYTHON -B -
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Apply frozen legacy topic regression gate before independent cohort
+    - name: Apply frozen legacy topic regression gate before exposed cohorts
       timeout-minutes: 3
       run: |
         & $env:CARR_SOURCE_PYTHON -B scripts/qualify_legacy_retrieval.py --reports res11-model-results --output res11-model-results/legacy-topic-gate.json | Tee-Object res11-model-results/legacy-topic-gate-log.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Evaluate three exposed regressions and untouched v4 topic and selected-edition cohorts
+    - name: Evaluate all four exposed regressions and author-frozen independent v5 cohorts
       timeout-minutes: 12
       run: |
         $ErrorActionPreference = 'Stop'
         $fixtureRoot = 'tests/search/fixtures'
+        $successorProtocol = Get-Content -LiteralPath 'docs/acceptance/res11-source-phrase-boundaries-20261209/successor-protocol.json' -Raw | ConvertFrom-Json
+        $newCohort = Get-Content -LiteralPath (Join-Path $fixtureRoot $successorProtocol.independent_registry.file) -Raw | ConvertFrom-Json
         $evaluations = @(
           @{ Name = 'regression-topic'; Role = 'REGRESSION'; Fixture = 'plan6_independent_topic_20261209.json'; Selection = $null },
           @{ Name = 'regression-selected'; Role = 'REGRESSION'; Fixture = 'plan6_independent_selected_20261209.json'; Selection = 'plan6_independent_selection_20261209.json' },
@@ -424,8 +453,10 @@ jobs:
           @{ Name = 'regression-v2-selected'; Role = 'REGRESSION_V2'; Fixture = 'plan6_independent_v2_selected.json'; Selection = 'plan6_independent_v2_selected_selections.json' },
           @{ Name = 'regression-v3-topic'; Role = 'REGRESSION_V3_FORMAT2'; Fixture = 'plan6_regression_v3_topic_format2.json'; Selection = $null },
           @{ Name = 'regression-v3-selected'; Role = 'REGRESSION_V3_FORMAT2'; Fixture = 'plan6_regression_v3_selected_format2.json'; Selection = 'plan6_regression_v3_selected_selections_format2.json' },
-          @{ Name = 'independent-topic'; Role = 'UNTOUCHED_V4'; Fixture = 'plan6_independent_v4_topic.json'; Selection = $null },
-          @{ Name = 'independent-selected'; Role = 'UNTOUCHED_V4'; Fixture = 'plan6_independent_v4_selected.json'; Selection = 'plan6_independent_v4_selected_selections.json' }
+          @{ Name = 'independent-topic'; Role = 'EXPOSED_V4_HISTORICAL_FILENAME_ONLY'; Fixture = 'plan6_independent_v4_topic.json'; Selection = $null },
+          @{ Name = 'independent-selected'; Role = 'EXPOSED_V4_HISTORICAL_FILENAME_ONLY'; Fixture = 'plan6_independent_v4_selected.json'; Selection = 'plan6_independent_v4_selected_selections.json' },
+          @{ Name = 'independent-v5-topic'; Role = 'AUTHOR_FROZEN_UNTOUCHED_V5'; Fixture = $newCohort.cohorts.topic.file; Selection = $null },
+          @{ Name = 'independent-v5-selected'; Role = 'AUTHOR_FROZEN_UNTOUCHED_V5'; Fixture = $newCohort.cohorts.selected.file; Selection = $newCohort.cohorts.selection.file }
         )
         $records = @()
         foreach ($evaluation in $evaluations) {
@@ -505,6 +536,7 @@ jobs:
         import hashlib, json, os, pathlib, subprocess, sys
         sys.path.insert(0, 'scripts')
         from qualify_independent_retrieval import COHORT_REPORT_AXES
+        from retrieval_successor_protocol import EXTRA_REPORT_AXES
         from carr_library.semantic import APPROVED_MANIFEST, DEFAULT_QUERY_SIMILARITY
         from carr_library.search import semantic_coverage
         from carr_library.semantic_cache import model_identity
@@ -517,7 +549,8 @@ jobs:
         evaluated.extend((ranking, name, '-' + ranking) for ranking in ('diverse', 'relevance')
                          for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer'))
         evaluated.extend(('diverse', name, '') for name in COHORT_REPORT_AXES)
-        assert len(evaluated) == 19 and len({name + suffix for _, name, suffix in evaluated}) == 19
+        evaluated.extend(('diverse', name, '') for name in EXTRA_REPORT_AXES)
+        assert len(evaluated) == 21 and len({name + suffix for _, name, suffix in evaluated}) == 21
         for ranking, name, suffix in evaluated:
             report = json.loads((root / 'res11-model-results' / ('retrieval-' + name + suffix + '.json')).read_text(encoding='utf-8-sig'))
             assert report['ranking'] == ranking
@@ -545,10 +578,12 @@ jobs:
         '@
         $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/report-identity-audit.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-    - name: Recompute frozen independent acceptance and bind the actual execution
+    - name: Recompute all frozen regression and independent criteria and bind actual execution
       timeout-minutes: 3
       run: |
-        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_independent_retrieval.py --reports res11-model-results --expected-source $env:EXPECTED_SOURCE --output res11-model-results/independent-qualification.json | Tee-Object res11-model-results/independent-qualification-log.json
+        $successorProtocol = Get-Content -LiteralPath 'docs/acceptance/res11-source-phrase-boundaries-20261209/successor-protocol.json' -Raw | ConvertFrom-Json
+        $independentRegistry = Join-Path 'tests/search/fixtures' $successorProtocol.independent_registry.file
+        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_independent_retrieval.py --reports res11-model-results --expected-source $env:EXPECTED_SOURCE --successor-protocol docs/acceptance/res11-source-phrase-boundaries-20261209/successor-protocol.json --independent-registry $independentRegistry --output res11-model-results/independent-successor-qualification.json | Tee-Object res11-model-results/independent-successor-qualification-log.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Preserve textual evaluation evidence
       if: always()

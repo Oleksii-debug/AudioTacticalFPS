@@ -500,16 +500,16 @@ def test_main_refuses_any_missing_v3_or_v4_report_without_fallback(
     assert not output.exists() and not verified and not executions
 
 
-def test_workflow_requires_pre_acquisition_admission_and_all_nineteen_raw_receipts():
+def test_workflow_requires_pre_acquisition_admission_and_all_twenty_one_raw_receipts():
     import textwrap
 
     workflow = (Path(__file__).resolve().parents[3] /
                 '.github/workflows/res11-receiver-minilm-evidence.yml').read_text()
     step_names = [
         'Validate every frozen cohort query before model acquisition',
-        'Replay all384 frozen development scopes through uninstrumented ordinary selected search',
-        'Evaluate three exposed regressions and untouched v4 topic and selected-edition cohorts',
-        'Recompute frozen independent acceptance and bind the actual execution']
+        'Compare all384 frozen development scopes through uninstrumented ordinary selected search',
+        'Evaluate all four exposed regressions and author-frozen independent v5 cohorts',
+        'Recompute all frozen regression and independent criteria and bind actual execution']
     for name in step_names:
         block = workflow.split('    - name: ' + name + '\n', 1)[1].split('    - name:', 1)[0]
         assert '\n      if:' not in '\n' + block.split('      run: |', 1)[0]
@@ -519,13 +519,23 @@ def test_workflow_requires_pre_acquisition_admission_and_all_nineteen_raw_receip
     tree = ast.parse(preflight)
     assert 'preflight_query_admission(query_inputs)' in preflight
     assert 'EXPOSED_V3_COHORTS' in preflight
+    assert 'successor.bind_runtime(' in preflight
+    assert 'successor.extend_query_preflight(admission, new_raws)' in preflight
+    assert 'successor.canonical_independent_registry(' in preflight
+    assert 'successor_path' in preflight.split('replay.source_inventory(', 1)[1]
+    assert 'UNTOUCHED_V4' not in workflow
+    for name in (step_names[1], step_names[3]):
+        block = workflow.split('    - name: ' + name + '\n', 1)[1].split('    - name:', 1)[0]
+        assert '--successor-protocol docs/acceptance/res11-source-phrase-boundaries-20261209/successor-protocol.json' in block
+    assert '--independent-registry $independentRegistry' in block
     assert not any(isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
                    and node.func.id in {'SemanticRanker', 'hf_hub_download'} for node in ast.walk(tree))
     cohort_step = workflow.split('    - name: ' + step_names[2] + '\n', 1)[1]
     evaluations = cohort_step.split('        $evaluations = @(\n', 1)[1].split('        )\n', 1)[0]
     names = re.findall(r"Name = '([^']+)'", evaluations)
-    assert len(names) == len(set(names)) == 8
-    assert set(names) == set(qualification.COHORT_REPORT_AXES)
+    import retrieval_successor_protocol as successor
+    assert len(names) == len(set(names)) == 10
+    assert set(names) == {*qualification.COHORT_REPORT_AXES, *successor.EXTRA_REPORT_AXES}
     assert 'retries = $false' in workflow
     identity = workflow.split("$identity = @'\n", 1)[1].split("\n        '@", 1)[0]
     identity = ast.parse(textwrap.dedent(identity))
@@ -539,12 +549,13 @@ def test_workflow_requires_pre_acquisition_admission_and_all_nineteen_raw_receip
                 and isinstance(node.value.func.value, ast.Name)
                 and node.value.func.value.id == 'evaluated'):
             inventory_nodes.append(node)
-    namespace = {'COHORT_REPORT_AXES': qualification.COHORT_REPORT_AXES}
+    namespace = {'COHORT_REPORT_AXES': qualification.COHORT_REPORT_AXES,
+                 'EXTRA_REPORT_AXES': successor.EXTRA_REPORT_AXES}
     exec(compile(ast.Module(body=inventory_nodes, type_ignores=[]), '<workflow inventory>', 'exec'), namespace)
     rows = namespace['evaluated']
     names = {name + suffix for _, name, suffix in rows}
-    assert len(rows) == len(names) == 19
-    assert names == {'concept-calibration', *qualification.COHORT_REPORT_AXES,
+    assert len(rows) == len(names) == 21
+    assert names == {'concept-calibration', *qualification.COHORT_REPORT_AXES, *successor.EXTRA_REPORT_AXES,
                      *(axis + '-' + ranking for axis in qualification.ALL_AXES
                        for ranking in ('diverse', 'relevance'))}
 

@@ -80,7 +80,7 @@ def source_inventory(extra_paths):
     paths = {p for p in (ROOT / 'src/carr_library').rglob('*.py')}
     paths.update(ROOT / 'scripts' / name for name in (
         'replay_selected_query_development.py', 'observe_selected_query_development.py',
-        'evaluate_retrieval.py'))
+        'evaluate_retrieval.py', 'retrieval_successor_protocol.py'))
     paths.update(Path(p).resolve() for p in extra_paths)
     return {p.relative_to(ROOT).as_posix(): sha256(p.read_bytes()).hexdigest()
             for p in sorted(paths)}
@@ -150,8 +150,11 @@ def decision_summary(rows):
 
 
 def replay(raw, predictions_raw, selection_raw, protocol_raw, model_dir, *, expected_source,
-           input_paths, checkpoint=lambda report: None):
+           input_paths, checkpoint=lambda report: None, successor_protocol=None):
     projected, predictions, policies = frozen_inputs(raw, predictions_raw, selection_raw, protocol_raw)
+    if successor_protocol is not None:
+        import retrieval_successor_protocol as successor
+        runtime_binding = successor.bind_runtime(ROOT, expected_source, successor_protocol)
     docs, queries = evaluation.load_gold(raw)
     inventory = source_inventory(input_paths)
     require_committed(inventory, expected_source)
@@ -167,6 +170,10 @@ def replay(raw, predictions_raw, selection_raw, protocol_raw, model_dir, *, expe
         'python_socket_policy': 'BLOCKED', 'native_egress': 'NOT_MEASURED',
         'timing_scope': 'ordinary app.search only; sequential scopes; cache may warm; source verification excluded',
         'independent_quality': 'NOT_ASSESSED', 'qualification': 'NOT_DECIDED'}
+    if successor_protocol is not None:
+        report.update(schema='res11-selected-product-comparison/1',
+                      successor_protocol_sha256=successor.PROTOCOL_SHA256,
+                      runtime_freeze_binding=runtime_binding)
     start = monotonic()
     ranker = None
 
@@ -231,8 +238,12 @@ def replay(raw, predictions_raw, selection_raw, protocol_raw, model_dir, *, expe
                                   ('fastembed', 'onnxruntime', 'tokenizers', 'numpy')}
             report['decision'] = decision_summary(report['scopes'])
             check()
-            report['status'] = ('MATCH' if report['decision']['complete_scopes'] == 384
-                                and not report['decision']['prediction_mismatches'] else 'FAIL')
+            if successor_protocol is not None:
+                report['historical_comparison'] = successor.historical_comparison(report['scopes'])
+                report['status'] = successor.COMPARISON_COMPLETE
+            else:
+                report['status'] = ('MATCH' if report['decision']['complete_scopes'] == 384
+                                    and not report['decision']['prediction_mismatches'] else 'FAIL')
     except (Exception, KeyboardInterrupt) as exc:
         report.update(status='FAIL', error={'type': type(exc).__name__, 'message': str(exc)})
     finally:
@@ -253,7 +264,7 @@ def replay(raw, predictions_raw, selection_raw, protocol_raw, model_dir, *, expe
         if report['total_deadline_exceeded']:
             previous_status = report['status']
             report['status'] = 'FAIL'
-            if previous_status == 'MATCH' and 'error' not in report:
+            if previous_status in ('MATCH', 'COMPARISON_COMPLETE') and 'error' not in report:
                 report['error'] = {'type': 'TimeoutError',
                     'message': 'Ordinary selected replay total deadline exceeded.'}
         checkpoint(report)
@@ -269,6 +280,8 @@ def main():
     parser.add_argument('--model-dir', type=Path, required=True)
     parser.add_argument('--expected-source', required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--successor-protocol', type=Path,
+                        help='Explicit frozen successor comparison; default keeps exact historical equality.')
     args = parser.parse_args()
     def read(path, maximum):
         with path.open('rb') as stream:
@@ -281,6 +294,13 @@ def main():
     selection = read(args.selection, 1024 * 1024)
     protocol = read(args.protocol, 1024 * 1024)
     frozen_inputs(raw, predictions, selection, protocol)
+    successor_protocol = None
+    input_paths = (args.fixture, args.predictions, args.selection, args.protocol)
+    if args.successor_protocol is not None:
+        import retrieval_successor_protocol as successor
+        successor_protocol = successor.canonical_protocol(ROOT, args.successor_protocol)
+        successor.bind_runtime(ROOT, args.expected_source, successor_protocol)
+        input_paths += (args.successor_protocol, ROOT / successor_protocol['independent_label_review']['file'])
     # Reserve once; every checkpoint belongs to this one original execution.
     with args.output.open('x', encoding='utf-8') as stream:
         stream.write('{}\n')
@@ -292,10 +312,14 @@ def main():
         staging.replace(args.output)
     report = replay(raw, predictions, selection, protocol, args.model_dir,
         expected_source=args.expected_source,
-        input_paths=(args.fixture, args.predictions, args.selection, args.protocol), checkpoint=checkpoint)
-    print(json.dumps({key: report[key] for key in ('schema', 'status', 'source_commit', 'decision',
-                                                  'elapsed_seconds', 'qualification')}, sort_keys=True))
-    raise SystemExit(0 if report['status'] == 'MATCH' else 2)
+        input_paths=input_paths, checkpoint=checkpoint, successor_protocol=successor_protocol)
+    summary = {key: report[key] for key in ('schema', 'status', 'source_commit', 'decision',
+                                           'elapsed_seconds', 'qualification')}
+    if successor_protocol is not None:
+        summary['historical_comparison'] = report.get('historical_comparison')
+    print(json.dumps(summary, sort_keys=True))
+    expected_status = 'COMPARISON_COMPLETE' if successor_protocol is not None else 'MATCH'
+    raise SystemExit(0 if report['status'] == expected_status else 2)
 
 
 if __name__ == '__main__':

@@ -84,7 +84,8 @@ def test_changed_runtime_policy_cannot_relabel_the_frozen_prediction(monkeypatch
 
 
 @pytest.mark.parametrize('first_error', [False, True])
-def test_final_verification_deadline_preserves_results_cleanup_and_first_failure(monkeypatch, first_error):
+@pytest.mark.parametrize('successor_mode', [False, True])
+def test_final_verification_deadline_preserves_results_cleanup_and_first_failure(monkeypatch, first_error, successor_mode):
     """A controlled clock/runtime exercises orchestration, never model quality."""
     from carr_library import application
     projected, predictions, _ = replay.frozen_inputs(*originals())
@@ -139,8 +140,15 @@ def test_final_verification_deadline_preserves_results_cleanup_and_first_failure
     monkeypatch.setattr(application, 'LibraryApp', Application)
     monkeypatch.setattr(replay.development, '_hits', original_source_check)
     monkeypatch.setattr(semantic, 'verify_model_bundle', verify_model)
+    options = {}
+    if successor_mode:
+        import retrieval_successor_protocol as successor
+        record = successor.load_protocol((ROOT / successor.PROTOCOL_PATH).read_bytes())
+        monkeypatch.setattr(successor, 'bind_runtime', lambda *args: {'synthetic_binding': True})
+        options['successor_protocol'] = record
     report = replay.replay(*originals(), Path('no-model'), expected_source='f' * 40,
-        input_paths=(), checkpoint=lambda value: checkpoints.append((value['status'], len(value['scopes']))))
+        input_paths=(), checkpoint=lambda value: checkpoints.append((value['status'], len(value['scopes']))),
+        **options)
     assert report['status'] == 'FAIL' and report['elapsed_seconds'] == replay.TOTAL_SECONDS + 1
     assert report['total_deadline_exceeded'] is True
     assert verified == [Path('no-model')] and len(inventories) == 2

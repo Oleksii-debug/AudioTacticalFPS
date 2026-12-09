@@ -1,0 +1,912 @@
+{
+  "schema": "carr-independent-retrieval-label-review/1",
+  "status": "READY_FOR_FIRST_V5_QUALIFICATION",
+  "reviewer": "/root (independent of corpus author; automated, not human)",
+  "review_started_at": "2026-12-09T22:19:29+00:00",
+  "review_completed_at": "2026-12-09T22:20:27.649337+00:00",
+  "runtime_freeze_source": "6030c98dddf6d07d7bf4343df255c0a8d13dbd9d",
+  "implementation_freeze": {
+    "commit": "6030c98dddf6d07d7bf4343df255c0a8d13dbd9d",
+    "tree": "91101ba6ce5ed650ed4b42c4395f8bf896847cf9",
+    "service_path": "src/carr_library/search/semantic_coverage.py",
+    "service_sha256": "9be558acc63e22568f865efe16300c861742b6bf0e0f6e245f17926eed6d119b",
+    "remote_readback_completed_at": "2026-12-09T22:10:51+00:00",
+    "remote_readback_authority": "Parent agent verified immutable public object through GitHub API; author independently read exact local Git object before writing cases."
+  },
+  "unchanged_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "input_artifacts": [
+    {
+      "path": "author-label-review.json",
+      "sha256": "6237978c4b00b380db6e6ac927a4b1ff76d07496e76c1025b4613f938fde6679",
+      "bytes": 17013
+    },
+    {
+      "path": "author-provenance.json",
+      "sha256": "ed8f2a84ea10d49e63edb286a244f7e57167d1a0d64c1e57cfb374a424776df9",
+      "bytes": 2750
+    },
+    {
+      "path": "plan6_independent_v5_registry.json",
+      "sha256": "c86bbacb6c721ecb08e7772fb382be14e5b41353ba6340e17eef34aa2818861a",
+      "bytes": 637
+    },
+    {
+      "path": "plan6_independent_v5_selected.json",
+      "sha256": "7d042544be2c09d935dfd5af5c9f35ca7b446a9c1d613c5ea75985c9672a47b5",
+      "bytes": 14321
+    },
+    {
+      "path": "plan6_independent_v5_selected_selections.json",
+      "sha256": "2c48b14abdad9497d56a44a4d18a3c49045cbbee6a1444c912103a5408b79170",
+      "bytes": 944
+    },
+    {
+      "path": "plan6_independent_v5_topic.json",
+      "sha256": "09542528f0eb702652666e93349f8db14c6fb0a490a5bf50c4006ae0c709f8b3",
+      "bytes": 14937
+    }
+  ],
+  "documents_reviewed": 24,
+  "works_reviewed": 12,
+  "labels_passed": 72,
+  "labels_failed": 0,
+  "unresolved_authoring_ambiguities": [],
+  "positive_queries_per_language_per_scope": 12,
+  "negative_queries_per_language_per_scope": 6,
+  "cross_language_meanings_checked": true,
+  "selected_scope_mappings_checked": true,
+  "source_and_query_bytes_preserved": true,
+  "corpus_or_policy_mutations": 0,
+  "product_or_prompt_changed": false,
+  "target_model_calls": 0,
+  "target_retrieval_executions": 0,
+  "tests_run": 0,
+  "remote_mutations": 0,
+  "execution_accounting_scope": "This pre-inference label-review phase only.",
+  "judgments": [
+    {
+      "axis": "topic",
+      "query_index": 0,
+      "language": "en",
+      "query": "ferry ramp inspection before boarding",
+      "expected_relevant": [
+        "v5_ferry_early",
+        "v5_ferry_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss ramp inspection before ferry embarkation."
+    },
+    {
+      "axis": "topic",
+      "query_index": 1,
+      "language": "en",
+      "query": "seed vault packet labels",
+      "expected_relevant": [
+        "v5_seeds_early",
+        "v5_seeds_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss seed-storage packet labels; the English query is an ordinary translation of the Ukrainian subject."
+    },
+    {
+      "axis": "topic",
+      "query_index": 2,
+      "language": "en",
+      "query": "humidity protection for silk textiles",
+      "expected_relevant": [
+        "v5_silk_early",
+        "v5_silk_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss humidity control to protect silk textiles in display cases."
+    },
+    {
+      "axis": "topic",
+      "query_index": 3,
+      "language": "en",
+      "query": "adjusting bicycle wheel spoke tension",
+      "expected_relevant": [
+        "v5_spokes_early",
+        "v5_spokes_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss bicycle spoke tension measurement and rim adjustment."
+    },
+    {
+      "axis": "topic",
+      "query_index": 4,
+      "language": "en",
+      "query": "clay kiln exhaust ventilation",
+      "expected_relevant": [
+        "v5_kiln_early",
+        "v5_kiln_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss exhaust ventilation ducts for clay-kiln fumes."
+    },
+    {
+      "axis": "topic",
+      "query_index": 5,
+      "language": "en",
+      "query": "photometry of changing comet brightness",
+      "expected_relevant": [
+        "v5_comet_early",
+        "v5_comet_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss photometry of comet brightness changes."
+    },
+    {
+      "axis": "topic",
+      "query_index": 6,
+      "language": "en",
+      "query": "beehive insulation during winter",
+      "expected_relevant": [
+        "v5_hive_early",
+        "v5_hive_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss winter beehive insulation."
+    },
+    {
+      "axis": "topic",
+      "query_index": 7,
+      "language": "en",
+      "query": "calibrating compass on coastal buoys",
+      "expected_relevant": [
+        "v5_buoy_early",
+        "v5_buoy_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss compass calibration for a coastal buoy."
+    },
+    {
+      "axis": "topic",
+      "query_index": 8,
+      "language": "en",
+      "query": "measuring sourdough starter acidity",
+      "expected_relevant": [
+        "v5_starter_early",
+        "v5_starter_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss measuring sourdough starter acidity with a pH probe."
+    },
+    {
+      "axis": "topic",
+      "query_index": 9,
+      "language": "en",
+      "query": "braille embossing on thick paper",
+      "expected_relevant": [
+        "v5_braille_early",
+        "v5_braille_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss Braille embossing on thick paper."
+    },
+    {
+      "axis": "topic",
+      "query_index": 10,
+      "language": "en",
+      "query": "corrosion inspection of geothermal well casing",
+      "expected_relevant": [
+        "v5_well_early",
+        "v5_well_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss corrosion inspection of geothermal well casing."
+    },
+    {
+      "axis": "topic",
+      "query_index": 11,
+      "language": "en",
+      "query": "trapped air bubbles in glacier cores",
+      "expected_relevant": [
+        "v5_glacier_early",
+        "v5_glacier_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss trapped atmospheric air bubbles in glacier cores."
+    },
+    {
+      "axis": "topic",
+      "query_index": 12,
+      "language": "en",
+      "query": "ferry engine fuel injection",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Ramp inspections do not discuss engine fuel injection; no other corpus document supplies this topic."
+    },
+    {
+      "axis": "topic",
+      "query_index": 13,
+      "language": "en",
+      "query": "seed germination under moonlight",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Seed packet storage and labeling do not discuss germination under moonlight; no other corpus document supplies it."
+    },
+    {
+      "axis": "topic",
+      "query_index": 14,
+      "language": "en",
+      "query": "silk dye extraction from insects",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Silk humidity conservation does not discuss extracting dye from insects; no other corpus document supplies it."
+    },
+    {
+      "axis": "topic",
+      "query_index": 15,
+      "language": "en",
+      "query": "bicycle electronic gear firmware",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Mechanical spoke tension and rim adjustment do not discuss electronic gear firmware; no other corpus document supplies it."
+    },
+    {
+      "axis": "topic",
+      "query_index": 16,
+      "language": "en",
+      "query": "stellar neutrino detection",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Comet photometry concerns optical brightness and does not discuss stellar neutrino detection; no other corpus document supplies it."
+    },
+    {
+      "axis": "topic",
+      "query_index": 17,
+      "language": "en",
+      "query": "antibiotic resistance in bread cultures",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Starter pH/acidity does not discuss antibiotic resistance; no other corpus document supplies it."
+    },
+    {
+      "axis": "topic",
+      "query_index": 18,
+      "language": "uk",
+      "query": "огляд рампи порома перед посадкою",
+      "expected_relevant": [
+        "v5_ferry_early",
+        "v5_ferry_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss ramp inspection before ferry embarkation."
+    },
+    {
+      "axis": "topic",
+      "query_index": 19,
+      "language": "uk",
+      "query": "етикетки пакетів насіння у сховищі",
+      "expected_relevant": [
+        "v5_seeds_early",
+        "v5_seeds_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss seed-storage packet labels; the English query is an ordinary translation of the Ukrainian subject."
+    },
+    {
+      "axis": "topic",
+      "query_index": 20,
+      "language": "uk",
+      "query": "вологість для захисту шовкових тканин",
+      "expected_relevant": [
+        "v5_silk_early",
+        "v5_silk_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss humidity control to protect silk textiles in display cases."
+    },
+    {
+      "axis": "topic",
+      "query_index": 21,
+      "language": "uk",
+      "query": "регулювання натягу спиць велосипедного колеса",
+      "expected_relevant": [
+        "v5_spokes_early",
+        "v5_spokes_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss bicycle spoke tension measurement and rim adjustment."
+    },
+    {
+      "axis": "topic",
+      "query_index": 22,
+      "language": "uk",
+      "query": "витяжна вентиляція печі для глини",
+      "expected_relevant": [
+        "v5_kiln_early",
+        "v5_kiln_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss exhaust ventilation ducts for clay-kiln fumes."
+    },
+    {
+      "axis": "topic",
+      "query_index": 23,
+      "language": "uk",
+      "query": "фотометрія змін яскравості комети",
+      "expected_relevant": [
+        "v5_comet_early",
+        "v5_comet_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss photometry of comet brightness changes."
+    },
+    {
+      "axis": "topic",
+      "query_index": 24,
+      "language": "uk",
+      "query": "утеплення бджолиних вуликів узимку",
+      "expected_relevant": [
+        "v5_hive_early",
+        "v5_hive_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss winter beehive insulation."
+    },
+    {
+      "axis": "topic",
+      "query_index": 25,
+      "language": "uk",
+      "query": "калібрування компаса берегового буя",
+      "expected_relevant": [
+        "v5_buoy_early",
+        "v5_buoy_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss compass calibration for a coastal buoy."
+    },
+    {
+      "axis": "topic",
+      "query_index": 26,
+      "language": "uk",
+      "query": "вимірювання кислотності хлібної закваски",
+      "expected_relevant": [
+        "v5_starter_early",
+        "v5_starter_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss measuring sourdough starter acidity with a pH probe."
+    },
+    {
+      "axis": "topic",
+      "query_index": 27,
+      "language": "uk",
+      "query": "тиснення шрифту Брайля на цупкому папері",
+      "expected_relevant": [
+        "v5_braille_early",
+        "v5_braille_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss Braille embossing on thick paper."
+    },
+    {
+      "axis": "topic",
+      "query_index": 28,
+      "language": "uk",
+      "query": "перевірка корозії обсадної труби геотермальної свердловини",
+      "expected_relevant": [
+        "v5_well_early",
+        "v5_well_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss corrosion inspection of geothermal well casing."
+    },
+    {
+      "axis": "topic",
+      "query_index": 29,
+      "language": "uk",
+      "query": "повітряні бульбашки у керні льодовика",
+      "expected_relevant": [
+        "v5_glacier_early",
+        "v5_glacier_late"
+      ],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss trapped atmospheric air bubbles in glacier cores."
+    },
+    {
+      "axis": "topic",
+      "query_index": 30,
+      "language": "uk",
+      "query": "впорскування пального у двигун порома",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Ramp inspections do not discuss engine fuel injection; no other corpus document supplies this topic."
+    },
+    {
+      "axis": "topic",
+      "query_index": 31,
+      "language": "uk",
+      "query": "проростання насіння під місячним світлом",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Seed packet storage and labeling do not discuss germination under moonlight; no other corpus document supplies it."
+    },
+    {
+      "axis": "topic",
+      "query_index": 32,
+      "language": "uk",
+      "query": "добування барвника для шовку з комах",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Silk humidity conservation does not discuss extracting dye from insects; no other corpus document supplies it."
+    },
+    {
+      "axis": "topic",
+      "query_index": 33,
+      "language": "uk",
+      "query": "прошивка електронного перемикача велосипеда",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Mechanical spoke tension and rim adjustment do not discuss electronic gear firmware; no other corpus document supplies it."
+    },
+    {
+      "axis": "topic",
+      "query_index": 34,
+      "language": "uk",
+      "query": "виявлення зоряних нейтрино",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Comet photometry concerns optical brightness and does not discuss stellar neutrino detection; no other corpus document supplies it."
+    },
+    {
+      "axis": "topic",
+      "query_index": 35,
+      "language": "uk",
+      "query": "стійкість хлібних культур до антибіотиків",
+      "expected_relevant": [],
+      "selected_edition": null,
+      "label_verdict": "PASS",
+      "reasoning": "Starter pH/acidity does not discuss antibiotic resistance; no other corpus document supplies it."
+    },
+    {
+      "axis": "selected",
+      "query_index": 0,
+      "language": "en",
+      "query": "ferry ramp inspection before boarding",
+      "expected_relevant": [
+        "v5_ferry_early"
+      ],
+      "selected_edition": "v5_ferry_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss ramp inspection before ferry embarkation. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 1,
+      "language": "en",
+      "query": "seed vault packet labels",
+      "expected_relevant": [
+        "v5_seeds_early"
+      ],
+      "selected_edition": "v5_seeds_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss seed-storage packet labels; the English query is an ordinary translation of the Ukrainian subject. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 2,
+      "language": "en",
+      "query": "humidity protection for silk textiles",
+      "expected_relevant": [
+        "v5_silk_early"
+      ],
+      "selected_edition": "v5_silk_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss humidity control to protect silk textiles in display cases. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 3,
+      "language": "en",
+      "query": "adjusting bicycle wheel spoke tension",
+      "expected_relevant": [
+        "v5_spokes_early"
+      ],
+      "selected_edition": "v5_spokes_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss bicycle spoke tension measurement and rim adjustment. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 4,
+      "language": "en",
+      "query": "clay kiln exhaust ventilation",
+      "expected_relevant": [
+        "v5_kiln_early"
+      ],
+      "selected_edition": "v5_kiln_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss exhaust ventilation ducts for clay-kiln fumes. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 5,
+      "language": "en",
+      "query": "photometry of changing comet brightness",
+      "expected_relevant": [
+        "v5_comet_early"
+      ],
+      "selected_edition": "v5_comet_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss photometry of comet brightness changes. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 6,
+      "language": "en",
+      "query": "beehive insulation during winter",
+      "expected_relevant": [
+        "v5_hive_early"
+      ],
+      "selected_edition": "v5_hive_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss winter beehive insulation. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 7,
+      "language": "en",
+      "query": "calibrating compass on coastal buoys",
+      "expected_relevant": [
+        "v5_buoy_early"
+      ],
+      "selected_edition": "v5_buoy_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss compass calibration for a coastal buoy. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 8,
+      "language": "en",
+      "query": "measuring sourdough starter acidity",
+      "expected_relevant": [
+        "v5_starter_early"
+      ],
+      "selected_edition": "v5_starter_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss measuring sourdough starter acidity with a pH probe. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 9,
+      "language": "en",
+      "query": "braille embossing on thick paper",
+      "expected_relevant": [
+        "v5_braille_early"
+      ],
+      "selected_edition": "v5_braille_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss Braille embossing on thick paper. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 10,
+      "language": "en",
+      "query": "corrosion inspection of geothermal well casing",
+      "expected_relevant": [
+        "v5_well_early"
+      ],
+      "selected_edition": "v5_well_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss corrosion inspection of geothermal well casing. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 11,
+      "language": "en",
+      "query": "trapped air bubbles in glacier cores",
+      "expected_relevant": [
+        "v5_glacier_early"
+      ],
+      "selected_edition": "v5_glacier_early",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss trapped atmospheric air bubbles in glacier cores. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 12,
+      "language": "en",
+      "query": "ferry engine fuel injection",
+      "expected_relevant": [],
+      "selected_edition": "v5_ferry_early",
+      "label_verdict": "PASS",
+      "reasoning": "Ramp inspections do not discuss engine fuel injection; no other corpus document supplies this topic. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 13,
+      "language": "en",
+      "query": "seed germination under moonlight",
+      "expected_relevant": [],
+      "selected_edition": "v5_seeds_early",
+      "label_verdict": "PASS",
+      "reasoning": "Seed packet storage and labeling do not discuss germination under moonlight; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 14,
+      "language": "en",
+      "query": "silk dye extraction from insects",
+      "expected_relevant": [],
+      "selected_edition": "v5_silk_early",
+      "label_verdict": "PASS",
+      "reasoning": "Silk humidity conservation does not discuss extracting dye from insects; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 15,
+      "language": "en",
+      "query": "bicycle electronic gear firmware",
+      "expected_relevant": [],
+      "selected_edition": "v5_spokes_early",
+      "label_verdict": "PASS",
+      "reasoning": "Mechanical spoke tension and rim adjustment do not discuss electronic gear firmware; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 16,
+      "language": "en",
+      "query": "stellar neutrino detection",
+      "expected_relevant": [],
+      "selected_edition": "v5_comet_early",
+      "label_verdict": "PASS",
+      "reasoning": "Comet photometry concerns optical brightness and does not discuss stellar neutrino detection; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 17,
+      "language": "en",
+      "query": "antibiotic resistance in bread cultures",
+      "expected_relevant": [],
+      "selected_edition": "v5_starter_early",
+      "label_verdict": "PASS",
+      "reasoning": "Starter pH/acidity does not discuss antibiotic resistance; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 18,
+      "language": "uk",
+      "query": "огляд рампи порома перед посадкою",
+      "expected_relevant": [
+        "v5_ferry_late"
+      ],
+      "selected_edition": "v5_ferry_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss ramp inspection before ferry embarkation. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 19,
+      "language": "uk",
+      "query": "етикетки пакетів насіння у сховищі",
+      "expected_relevant": [
+        "v5_seeds_late"
+      ],
+      "selected_edition": "v5_seeds_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss seed-storage packet labels; the English query is an ordinary translation of the Ukrainian subject. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 20,
+      "language": "uk",
+      "query": "вологість для захисту шовкових тканин",
+      "expected_relevant": [
+        "v5_silk_late"
+      ],
+      "selected_edition": "v5_silk_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss humidity control to protect silk textiles in display cases. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 21,
+      "language": "uk",
+      "query": "регулювання натягу спиць велосипедного колеса",
+      "expected_relevant": [
+        "v5_spokes_late"
+      ],
+      "selected_edition": "v5_spokes_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss bicycle spoke tension measurement and rim adjustment. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 22,
+      "language": "uk",
+      "query": "витяжна вентиляція печі для глини",
+      "expected_relevant": [
+        "v5_kiln_late"
+      ],
+      "selected_edition": "v5_kiln_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss exhaust ventilation ducts for clay-kiln fumes. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 23,
+      "language": "uk",
+      "query": "фотометрія змін яскравості комети",
+      "expected_relevant": [
+        "v5_comet_late"
+      ],
+      "selected_edition": "v5_comet_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss photometry of comet brightness changes. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 24,
+      "language": "uk",
+      "query": "утеплення бджолиних вуликів узимку",
+      "expected_relevant": [
+        "v5_hive_late"
+      ],
+      "selected_edition": "v5_hive_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss winter beehive insulation. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 25,
+      "language": "uk",
+      "query": "калібрування компаса берегового буя",
+      "expected_relevant": [
+        "v5_buoy_late"
+      ],
+      "selected_edition": "v5_buoy_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss compass calibration for a coastal buoy. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 26,
+      "language": "uk",
+      "query": "вимірювання кислотності хлібної закваски",
+      "expected_relevant": [
+        "v5_starter_late"
+      ],
+      "selected_edition": "v5_starter_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss measuring sourdough starter acidity with a pH probe. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 27,
+      "language": "uk",
+      "query": "тиснення шрифту Брайля на цупкому папері",
+      "expected_relevant": [
+        "v5_braille_late"
+      ],
+      "selected_edition": "v5_braille_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss Braille embossing on thick paper. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 28,
+      "language": "uk",
+      "query": "перевірка корозії обсадної труби геотермальної свердловини",
+      "expected_relevant": [
+        "v5_well_late"
+      ],
+      "selected_edition": "v5_well_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions discuss corrosion inspection of geothermal well casing. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 29,
+      "language": "uk",
+      "query": "повітряні бульбашки у керні льодовика",
+      "expected_relevant": [
+        "v5_glacier_late"
+      ],
+      "selected_edition": "v5_glacier_late",
+      "label_verdict": "PASS",
+      "reasoning": "Both editions explicitly discuss trapped atmospheric air bubbles in glacier cores. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 30,
+      "language": "uk",
+      "query": "впорскування пального у двигун порома",
+      "expected_relevant": [],
+      "selected_edition": "v5_ferry_late",
+      "label_verdict": "PASS",
+      "reasoning": "Ramp inspections do not discuss engine fuel injection; no other corpus document supplies this topic. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 31,
+      "language": "uk",
+      "query": "проростання насіння під місячним світлом",
+      "expected_relevant": [],
+      "selected_edition": "v5_seeds_late",
+      "label_verdict": "PASS",
+      "reasoning": "Seed packet storage and labeling do not discuss germination under moonlight; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 32,
+      "language": "uk",
+      "query": "добування барвника для шовку з комах",
+      "expected_relevant": [],
+      "selected_edition": "v5_silk_late",
+      "label_verdict": "PASS",
+      "reasoning": "Silk humidity conservation does not discuss extracting dye from insects; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 33,
+      "language": "uk",
+      "query": "прошивка електронного перемикача велосипеда",
+      "expected_relevant": [],
+      "selected_edition": "v5_spokes_late",
+      "label_verdict": "PASS",
+      "reasoning": "Mechanical spoke tension and rim adjustment do not discuss electronic gear firmware; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 34,
+      "language": "uk",
+      "query": "виявлення зоряних нейтрино",
+      "expected_relevant": [],
+      "selected_edition": "v5_comet_late",
+      "label_verdict": "PASS",
+      "reasoning": "Comet photometry concerns optical brightness and does not discuss stellar neutrino detection; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    },
+    {
+      "axis": "selected",
+      "query_index": 35,
+      "language": "uk",
+      "query": "стійкість хлібних культур до антибіотиків",
+      "expected_relevant": [],
+      "selected_edition": "v5_starter_late",
+      "label_verdict": "PASS",
+      "reasoning": "Starter pH/acidity does not discuss antibiotic resistance; no other corpus document supplies it. Only the explicitly selected edition is eligible in this route; the other edition remains outside selected scope."
+    }
+  ],
+  "limits": [
+    "Synthetic finite thematic retrieval labels, not a universal semantic quality claim.",
+    "This is a pre-inference data review; actual FPR/recall/latency remain NOT_RUN."
+  ]
+}
