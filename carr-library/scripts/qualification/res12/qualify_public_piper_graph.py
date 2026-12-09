@@ -10,6 +10,7 @@ import json
 import os
 import shutil
 import subprocess
+from dataclasses import asdict
 
 import pytest
 
@@ -59,7 +60,8 @@ def _output_receipts(result, root, binary):
 
 
 @pytest.mark.parametrize('route', ['direct', 'protected'])
-def test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatch, route):
+def test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatch, route,
+                                                 *, before_restore=None, capture=None):
     app, _, page, *_ = combined
     workspace = page.location.workspace
     model_path = Path(os.environ['CARR_RES12_PUBLIC_PIPER_MANIFEST']).resolve(strict=True)
@@ -116,7 +118,7 @@ def test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatc
 
     # Reuse the complete existing typed graph checks; do not weaken the
     # historical ASR, translation, research, import or credential assertions.
-    _check_complete_graph(combined, tmp_path, route)
+    snapshot = _check_complete_graph(combined, tmp_path, route, before_restore=before_restore)
     app.root.rename(tmp_path / 'detached-original-library')
     assert not app.root.exists()
     target = tmp_path / 'new-library'
@@ -174,3 +176,16 @@ def test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatc
         'asr_model': 'NOT_RUN', 'translation_model': 'NOT_RUN',
         'human_listening': 'NOT_RUN', 'native_nvda': 'NOT_RUN',
     }, ensure_ascii=False), flush=True)
+    if capture is not None:
+        capture(dict(snapshot=snapshot, project=project.as_posix(), project_sha256=project_hash,
+            script=script, plan=asdict(studio.plan()), outputs=hashes,
+            frames=result['frames'], manifest_sha256=manifest.manifest_sha256,
+            readmitted_profile_id=new_profile.id,
+            render=dict(status=result['status'], frames=result['frames'], files=result['files'],
+                output=Path(result['output']).relative_to(app.root).as_posix(),
+                subtitles=Path(result['subtitles']).relative_to(app.root).as_posix(),
+                stems=[Path(path).relative_to(app.root).as_posix() for path in result['stems']]),
+            workspace=workspace, request=request, final_id=final['id'],
+            ocr_receipt=ocr_receipt, token=token, quote=hit.quote,
+            original_scan_sha256=original_scan_hash, actual_piper_calls=len(registry.calls),
+            restored_synthesis_calls=len(restored_registry.calls)))

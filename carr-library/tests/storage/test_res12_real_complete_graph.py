@@ -228,3 +228,5 @@ def _check_complete_graph(combined, tmp_path, route, *, before_restore=None):
     second = tmp_path / 'verified-rebackup'
     verify_backup(second, create_backup(reopened, second))
     assert sidecar_hashes(backup / 'sidecars', manifest) == expected
+    return {'backup_checksum': digest,
+            'protected_token': receipt['token'] if route == 'protected' else None}
