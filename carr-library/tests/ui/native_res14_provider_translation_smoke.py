@@ -142,6 +142,22 @@ def nvda_probe_paths(report_path):
     return folder, folder / 'profile', folder / 'nvda.log'
 
 
+def read_native_derivative(capture, wx, simulator, foreground, actions,
+                           control, expected, wait):
+    """Finish owned key edges before the next navigation event can be sent."""
+    if control.GetValue() != expected:
+        raise AssertionError('The focused native derivative changed before review.')
+    reader = capture.NativeReadAll(wx, simulator, foreground, actions, control, expected)
+    completed = False
+    try:
+        # Reuse the qualified reader: Ctrl+Home and NVDA+Down each deliver one
+        # key edge per event-loop turn, including every modifier release.
+        yield from wait(reader, 'Native derivative read command and modifier release', 10)
+        completed = True
+    finally:
+        reader.close(suppress_errors=not completed)
+
+
 def native_confirmation_button(rows, *, affirmative):
     """Resolve one owned enabled native button, never trust an ambiguous ID."""
     captions = {'Yes', '&Yes', 'Так', '&Так'} if affirmative else {'No', '&No', 'Ні', '&Ні'}
@@ -509,16 +525,6 @@ def run_native(args, report):
             'events': [{'sequence': row['sequence'], 'text': row['text'],
                         'focus': row['focus']} for row in observed]})
 
-    def read_focused_line():
-        checked('NVDA review stays in owned foreground', bool(owned_foreground()))
-        if not simulator.KeyDown(wx.WXK_INSERT):
-            raise RuntimeError('NVDA Insert modifier was rejected.')
-        try:
-            press(wx.WXK_UP)
-        finally:
-            simulator.KeyUp(wx.WXK_INSERT)
-        actions.append({'nvda': 'Insert+Up current line'})
-
     menu_state = {}
     def observe_menu_open(event):
         if native_menu_matches(event.GetMenu(), menu_state.get('command_ids', ())):
@@ -802,9 +808,9 @@ def run_native(args, report):
             checked('Original remains unchanged', library.assets.resolve(imported['asset']).read_bytes() == original_bytes)
             before = mark()
             yield from focus(result, 'Accepted derivative')
-            press(wx.WXK_HOME, wx.MOD_CONTROL)
             if nvda_events is not None:
-                read_focused_line()
+                yield from read_native_derivative(capture, wx, simulator, foreground,
+                                                  actions, result, DERIVATIVE, wait)
             yield from speech_since(before, [DERIVATIVE], 'actual accepted derivative')
             ledger, = service.gateway.ledger.report(identity)
             checked('Local task has one settled zero-cost record', ledger['state'] == 'complete' and ledger['estimate_micros'] == 0)
@@ -874,9 +880,9 @@ def run_native(args, report):
                 if wanted_title == 'Translation':
                     before = mark()
                     yield from focus(result, 'Restored accepted derivative')
-                    press(wx.WXK_HOME, wx.MOD_CONTROL)
                     if nvda_events is not None:
-                        read_focused_line()
+                        yield from read_native_derivative(capture, wx, simulator, foreground,
+                                                          actions, result, DERIVATIVE, wait)
                     yield from speech_since(before, [DERIVATIVE], 'restored accepted derivative')
                 else:
                     yield from activate(control(dialog, 'T&ranslate / resume'), 'Attempt historical queued resume')
