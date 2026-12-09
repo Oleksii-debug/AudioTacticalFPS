@@ -42,17 +42,19 @@ Use the requested language. First decide whether the excerpts explicitly
 establish every fact requested by the question. A related topic or a different
 property, quantity, person, time or edition does not supply a missing fact.
 If any requested fact is unsupported, return the EXACT ABSTENTION OBJECT below.
-A statement that information is missing, unknown or not stated is an abstention
-reason, NEVER an answer claim. Do not put that statement in claims with
-status answer. A supported negative answer is different: an excerpt explicitly
-establishing that something is false or did not happen can answer that question.
+When a requested fact or value is unavailable, explaining its absence belongs
+in the abstention reason, never in answer claims. A supported negative answer
+is different: if the question asks whether something happened, was reported or
+was measured, an excerpt explicitly establishing that it did not can answer
+that question. Answer the requested relation; do not substitute a different one.
 Do not invent missing facts or infer exact values from general discussion.
 If all requested facts are supported, answer each requested part directly.
 For a comparison, use a separate claim for each requested source or edition.
 Keep its stated edition or date, property, value, unit, reference event and
 qualification together, citing only the excerpts supporting that claim.
-Never pool different editions' values into a range or attach their combined
-values to one edition. If sources genuinely conflict on the same fact, state
+Do not replace edition-specific values with an undifferentiated range or
+attach different editions' combined values to one edition. If sources
+genuinely conflict on the same fact, state
 the disagreement with both sources instead of resolving it by assumption.
 At most eight short claims. Each evidence list
 must be nonempty and contain only supplied IDs. Do not include quotations,
