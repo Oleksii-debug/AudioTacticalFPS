@@ -44,15 +44,37 @@ def _music_device_allowance(limits, devices):
     return gpu, capacity
 
 
-def generation_request(seconds, root, limits, *, music_device=None):
+def generation_request(seconds, root, limits, *, music_device=None, sound_cue=None, resume_pcm_bytes=0,
+                       resume_engine=None):
     import math
 
-    if type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds <= 0 or seconds > 1e12:
+    if type(seconds) not in (float, int) or not 0 < seconds <= 1e12 or not math.isfinite(seconds):
         raise ValueError('Choose a positive finite generated audio duration.')
     if limits.memory_bytes <= 0:
         raise ResourceUnavailable('Configure a positive declared memory allowance before generating audio.')
     gpu, capacity = _music_device_allowance(limits, () if music_device is None else (music_device,))
-    disk = math.ceil(seconds * 48000 * 2 * 4) + 32 * MIB
+    # Credit at most one PCM copy, leaving the other three copies and the
+    # original scratch allowance. Neural routes identify their engine explicitly;
+    # CPU/GPU admission is unchanged. The renderer refuses to regenerate credit.
+    if (type(resume_pcm_bytes) is not int or resume_pcm_bytes < 0
+            or resume_pcm_bytes % 2 or resume_pcm_bytes > round(seconds * 48000) * 2
+            or (resume_engine is not None and (resume_engine not in ('musicgen', 'ace-step')
+                or music_device not in ('cpu', 'cuda') or sound_cue is not None))
+            or (resume_pcm_bytes and (sound_cue is not None
+                or (music_device is not None and resume_engine is None)))):
+        raise ValueError('Invalid music resume disk credit.')
+    if sound_cue is None:
+        disk = math.ceil(seconds * 48000 * 2 * 4) + 32 * MIB - resume_pcm_bytes
+    else:
+        # The sound renderer stages one mono PCM16 WAV on the output volume
+        # and moves it into place without copying. Use its own admission
+        # contract; do not reserve four music-sized PCM copies for a cue.
+        from ..audio.music import _sound_cue_frames
+        if music_device is not None or type(sound_cue) is not tuple or len(sound_cue) != 2:
+            raise ValueError('Choose a procedural sound cue and its seed without a music device.')
+        cue, seed = sound_cue
+        frames = _sound_cue_frames(cue, seconds, seed)
+        disk = frames * 2 + 32 * MIB
     return ResourceRequest(cpu_slots=1, memory_bytes=limits.memory_bytes, gpu_device=gpu,
                            gpu_memory_bytes=capacity, disk_bytes=disk, disk_path=root)
 

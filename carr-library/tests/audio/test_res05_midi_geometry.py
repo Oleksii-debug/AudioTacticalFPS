@@ -169,3 +169,48 @@ def test_wire_clock_checkpoint_identity(tmp_path, monkeypatch, engine, backend, 
             music._render_music(target, **options)
     assert state_path.read_bytes() == old_bytes
     assert not target.exists()
+
+
+@pytest.mark.parametrize('delta,expected', [
+    (0x0fffffff, []),
+    (0x10000000, [0x0fffffff]),
+    (2 * 0x0fffffff + 3, [0x0fffffff, 2 * 0x0fffffff]),
+])
+def test_midi_long_delta_encoding(tmp_path, delta, expected):
+    from carr_library.audio.music import _write_midi_event
+    from io import BytesIO
+
+    track = BytesIO()
+    _write_midi_event(track, delta, b'\xff\x2f\x00', lambda: False)
+    payload = track.getvalue()
+    path = tmp_path / 'delta.mid'
+    path.write_bytes(b'MThd' + struct.pack('>IHHH', 6, 0, 1, 480) +
+                     b'MTrk' + struct.pack('>I', len(payload)) + payload)
+    assert parse_score(path) == [(tick, 255, 1, b'') for tick in expected] + [(delta, 255, 47, b'')]
+
+
+def test_midi_long_delta_cancellation():
+    from carr_library.audio.music import _write_midi_event
+    from io import BytesIO
+
+    stream = BytesIO()
+    calls = iter((False, True))
+    with pytest.raises(InterruptedError, match='cancelled'):
+        _write_midi_event(stream, 2 * 0x0fffffff + 1,
+                          b'\xff\x2f\x00', lambda: next(calls))
+    assert stream.getvalue() == b'\xff\xff\xff\x7f\xff\x01\x00'
+
+
+def test_forty_hour_silent_score_midi(tmp_path):
+    # The legal PCM budget permits this at 8 kHz. Zero musical intensity
+    # intentionally generates no sounding MIDI events; the end tick must
+    # nevertheless retain the full duration, even beyond one VLQ.
+    path = tmp_path / 'silent.mid'
+    rate, seconds = 8000, 40 * 3600
+    _write_midi(path, frames=seconds * rate, sample_rate=rate, mood='calm',
+                tempo=240, seed=13, cancelled=lambda: False,
+                direction=MusicDirection(intensity=0))
+    events = parse_score(path)
+    assert events[5:] == [(0x0fffffff, 255, 1, b''),
+                          (seconds * 1920, 255, 47, b'')]
+    assert path.stat().st_size < 128
