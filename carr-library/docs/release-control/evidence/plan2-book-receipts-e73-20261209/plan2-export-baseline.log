@@ -1,0 +1,637 @@
+FFFFFFFFFFFFFFF                                                          [100%]
+=================================== FAILURES ===================================
+_ test_control_after_publication_keeps_current_and_earlier_parts[1-KeyboardInterrupt-False] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba16bb8c0>, '313998b78b004f0f896369d234756ecf', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': '8447960e6e014e4a9eeaa96836e39572', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba1f07e60>
+retained = False, kind = <class 'KeyboardInterrupt'>, failed_part = 1
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = KeyboardInterrupt('Injected export resource cleanup control signal')
+expected = [('c7f781a4f7764212b2cb4fe72ad7ba35', 1)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'accepted_parts'
+
+tests/audio/test_res03_book_error_receipts.py:69: KeyError
+_ test_control_after_publication_keeps_current_and_earlier_parts[1-KeyboardInterrupt-True] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba1778170>, '2d7899fff102477880e86e105c5f9b6a', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': '36a00a81538a4313b8c6ead1fe17a36e', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba1778080>
+retained = True, kind = <class 'KeyboardInterrupt'>, failed_part = 1
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = KeyboardInterrupt('Injected export resource cleanup control signal')
+expected = [('d02abbc4d6ba44ab8113f4447b86772c', 1)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'accepted_parts'
+
+tests/audio/test_res03_book_error_receipts.py:69: KeyError
+_ test_control_after_publication_keeps_current_and_earlier_parts[1-SystemExit-False] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba176f320>, '72a5cf7e531e4573bb3d2650862248ad', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': '7a6551a3f8de4793bccf113a79b8725c', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba176f5c0>
+retained = False, kind = <class 'SystemExit'>, failed_part = 1
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = SystemExit('Injected export resource cleanup control signal')
+expected = [('0cd5a8418c4945ab86438ec0fd54a800', 1)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'accepted_parts'
+
+tests/audio/test_res03_book_error_receipts.py:69: KeyError
+_ test_control_after_publication_keeps_current_and_earlier_parts[1-SystemExit-True] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba1687d10>, '20e3b9e123fd422981a42987ba7cff90', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'ff4349ea926a4234ae09774b31f3dd66', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba17167b0>
+retained = True, kind = <class 'SystemExit'>, failed_part = 1
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = SystemExit('Injected export resource cleanup control signal')
+expected = [('9313a7f6bd634c68b8e14b1ac4c15d1d', 1)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'accepted_parts'
+
+tests/audio/test_res03_book_error_receipts.py:69: KeyError
+_ test_control_after_publication_keeps_current_and_earlier_parts[1-GeneratorExit-False] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba15d48f0>, '3c232f4339d94db0b0add7d0ea702d9c', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': '394338adba5c4d60a99996258f4da2a6', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication4')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba15d7e30>
+retained = False, kind = <class 'GeneratorExit'>, failed_part = 1
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = GeneratorExit('Injected export resource cleanup control signal')
+expected = [('ef96c767ac75435ba8f7c1ab88bb94f1', 1)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'accepted_parts'
+
+tests/audio/test_res03_book_error_receipts.py:69: KeyError
+_ test_control_after_publication_keeps_current_and_earlier_parts[1-GeneratorExit-True] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba169b1d0>, 'd7041ab89adf410aaca584188224f757', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': '529e16c8cb5c4d25b899427bae5f6cda', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication5')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba16988c0>
+retained = True, kind = <class 'GeneratorExit'>, failed_part = 1
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = GeneratorExit('Injected export resource cleanup control signal')
+expected = [('a281107fcd2245489094580eaa6b6c59', 1)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'accepted_parts'
+
+tests/audio/test_res03_book_error_receipts.py:69: KeyError
+_ test_control_after_publication_keeps_current_and_earlier_parts[2-KeyboardInterrupt-False] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba1716120>, 'f2a56eb8654940759c1f806f8abf682e', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'f74876b88a904d38858a4eb39dfdb406', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication6')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba1715340>
+retained = False, kind = <class 'KeyboardInterrupt'>, failed_part = 2
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = KeyboardInterrupt('Injected export resource cleanup control signal')
+expected = [('c1589531465d4b8aa1ccb35a3c673867', 1), ('c1589531465d4b8aa1ccb35a3c673867', 2)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+E       AssertionError: assert 1 == 2
+E        +  where 2 = len([('c1589531465d4b8aa1ccb35a3c673867', 1), ('c1589531465d4b8aa1ccb35a3c673867', 2)])
+
+tests/audio/test_res03_book_error_receipts.py:69: AssertionError
+_ test_control_after_publication_keeps_current_and_earlier_parts[2-KeyboardInterrupt-True] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba15d7320>, '32ece075fef5415cb842010f0472fd7e', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'd8fabff361aa40cc8e443d74c9a3598a', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba15d7ce0>
+retained = True, kind = <class 'KeyboardInterrupt'>, failed_part = 2
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = KeyboardInterrupt('Injected export resource cleanup control signal')
+expected = [('2401b6384b6b4c2aa2f06f7eaa9da63e', 1), ('2401b6384b6b4c2aa2f06f7eaa9da63e', 2)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+E       AssertionError: assert 1 == 2
+E        +  where 2 = len([('2401b6384b6b4c2aa2f06f7eaa9da63e', 1), ('2401b6384b6b4c2aa2f06f7eaa9da63e', 2)])
+
+tests/audio/test_res03_book_error_receipts.py:69: AssertionError
+_ test_control_after_publication_keeps_current_and_earlier_parts[2-SystemExit-False] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba16cb2c0>, '674bf54b08b948f6a3f7aba4969f953c', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'cbff9afb64484e87b66e7b3839213657', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication8')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba16cbe30>
+retained = False, kind = <class 'SystemExit'>, failed_part = 2
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = SystemExit('Injected export resource cleanup control signal')
+expected = [('2f0f6076a53740e294257d5a3361aa74', 1), ('2f0f6076a53740e294257d5a3361aa74', 2)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+E       AssertionError: assert 1 == 2
+E        +  where 2 = len([('2f0f6076a53740e294257d5a3361aa74', 1), ('2f0f6076a53740e294257d5a3361aa74', 2)])
+
+tests/audio/test_res03_book_error_receipts.py:69: AssertionError
+_ test_control_after_publication_keeps_current_and_earlier_parts[2-SystemExit-True] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba178cd70>, 'd8b2be140fa344d1afcc091b4f1263ce', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': '7067cee30e7e4678801dd0f76d064ad1', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication9')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba1776690>
+retained = True, kind = <class 'SystemExit'>, failed_part = 2
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = SystemExit('Injected export resource cleanup control signal')
+expected = [('8a9b79a8f7494a2f94b508afeee12e6d', 1), ('8a9b79a8f7494a2f94b508afeee12e6d', 2)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+E       AssertionError: assert 1 == 2
+E        +  where 2 = len([('8a9b79a8f7494a2f94b508afeee12e6d', 1), ('8a9b79a8f7494a2f94b508afeee12e6d', 2)])
+
+tests/audio/test_res03_book_error_receipts.py:69: AssertionError
+_ test_control_after_publication_keeps_current_and_earlier_parts[2-GeneratorExit-False] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba1776930>, 'a93be414162f4215a661f64a268a84c3', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': '4e4aa1b9cfd14fcea1810c5b5a33bf06', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication10')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba1775c10>
+retained = False, kind = <class 'GeneratorExit'>, failed_part = 2
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = GeneratorExit('Injected export resource cleanup control signal')
+expected = [('7bee14af66fd47af832728b8a8cca28e', 1), ('7bee14af66fd47af832728b8a8cca28e', 2)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+E       AssertionError: assert 1 == 2
+E        +  where 2 = len([('7bee14af66fd47af832728b8a8cca28e', 1), ('7bee14af66fd47af832728b8a8cca28e', 2)])
+
+tests/audio/test_res03_book_error_receipts.py:69: AssertionError
+_ test_control_after_publication_keeps_current_and_earlier_parts[2-GeneratorExit-True] _
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba1684e90>, 'b21776ab048b4b31b695b088b48c3eb8', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'd8346560ee2143abab142e071e0e069c', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_control_after_publication11')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba1686fc0>
+retained = True, kind = <class 'GeneratorExit'>, failed_part = 2
+
+    @pytest.mark.parametrize('retained', [False, True])
+    @pytest.mark.parametrize('kind', [KeyboardInterrupt, SystemExit, GeneratorExit])
+    @pytest.mark.parametrize('failed_part', [1, 2])
+    def test_control_after_publication_keeps_current_and_earlier_parts(
+            library, tmp_path, monkeypatch, retained, kind, failed_part):
+        s = prepare(library, tmp_path, chapters=True)
+        plan = s.plans[0]
+        assert len(plan.parts) >= 3
+        output = s.output
+        if retained:
+            first = s.books.run(plan.id, output, approval=s.ready.books[0].fingerprint)
+            assert len(first) == len(plan.parts)
+            output = tmp_path / 'new-export'
+            output.mkdir()
+        review = s.books.review(plan, output)
+        before = len(s.engine.calls)
+        failure = kind('Injected export resource cleanup control signal')
+        interrupt_cleanup(monkeypatch, plan.job_id(failed_part), failure)
+        with pytest.raises(kind) as caught:
+            s.books.run(plan.id, output, approval=review.fingerprint)
+        assert caught.value is failure
+>       summary = assert_accepted(failure, [(plan.id, i) for i in range(1, failed_part + 1)])
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/audio/test_res03_export_cleanup_receipt.py:52: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = GeneratorExit('Injected export resource cleanup control signal')
+expected = [('2b69cce509b84061888ebd0716b35f35', 1), ('2b69cce509b84061888ebd0716b35f35', 2)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+E       AssertionError: assert 1 == 2
+E        +  where 2 = len([('2b69cce509b84061888ebd0716b35f35', 1), ('2b69cce509b84061888ebd0716b35f35', 2)])
+
+tests/audio/test_res03_book_error_receipts.py:69: AssertionError
+_______ test_batch_keeps_earlier_book_and_current_accepted_cleanup_part ________
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba17189e0>, '3c6c08d4169542e3b8daa820117c9abc', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': 'f8070409a13d499bbf51f3a18eaf0f2f', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_batch_keeps_earlier_book_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba1718a10>
+
+    def test_batch_keeps_earlier_book_and_current_accepted_cleanup_part(library, tmp_path, monkeypatch):
+        s = prepare(library, tmp_path, books=3)
+        failure = KeyboardInterrupt('Second book export cleanup stopped')
+        interrupt_cleanup(monkeypatch, s.plans[1].job_id(1), failure)
+        with pytest.raises(KeyboardInterrupt) as caught:
+            s.batches.run(s.batch.id, s.outputs, approval=s.ready.fingerprint)
+        assert caught.value is failure
+>       assert_accepted(failure, [(s.plans[0].id, 1), (s.plans[1].id, 1)])
+
+tests/audio/test_res03_export_cleanup_receipt.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = KeyboardInterrupt('Second book export cleanup stopped')
+expected = [('0ff46bb54ca04659af9fea2632c03064', 1), ('3c40b0d19814460caf16630d28981940', 1)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+E       AssertionError: assert 1 == 2
+E        +  where 2 = len([('0ff46bb54ca04659af9fea2632c03064', 1), ('3c40b0d19814460caf16630d28981940', 1)])
+
+tests/audio/test_res03_book_error_receipts.py:69: AssertionError
+_____ test_repeated_control_signal_cannot_reuse_old_export_receipt[early] ______
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba1619a30>, '8604b96247384fa787b8b1cbb45358dd', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': '05e1a9dbdb154ca69e1485cd2b817705', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_repeated_control_signal_c0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba1619b20>
+phase = 'early'
+
+    @pytest.mark.parametrize('phase', ['early', 'visible'])
+    def test_repeated_control_signal_cannot_reuse_old_export_receipt(library, tmp_path, monkeypatch, phase):
+        s = prepare(library, tmp_path)
+        plan = s.plans[0]
+        failure = KeyboardInterrupt('Repeated control signal')
+        with monkeypatch.context() as first:
+            interrupt_cleanup(first, plan.job_id(1), failure)
+            with pytest.raises(KeyboardInterrupt):
+                s.books.run(plan.id, s.output, approval=s.ready.books[0].fingerprint)
+>           assert_accepted(failure, [(plan.id, 1)])
+
+tests/audio/test_res03_export_cleanup_receipt.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = KeyboardInterrupt('Repeated control signal')
+expected = [('79c0be814e8b4f2a89f32f4147bbd826', 1)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'accepted_parts'
+
+tests/audio/test_res03_book_error_receipts.py:69: KeyError
+____ test_repeated_control_signal_cannot_reuse_old_export_receipt[visible] _____
+
+library = (<carr_library.application.LibraryApp object at 0x7f2ba16cb920>, '827ecc3666d64bbc86a61a8d8da8977c', {'asset': '97c9d3...ff2808d40bd2c4681fecb825be87b497a', 'completed': 1, 'edition': '390bf29c57fb4e59a7c84daf491d17b9', 'error': None, ...})
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-26/test_repeated_control_signal_c1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f2ba1d6c290>
+phase = 'visible'
+
+    @pytest.mark.parametrize('phase', ['early', 'visible'])
+    def test_repeated_control_signal_cannot_reuse_old_export_receipt(library, tmp_path, monkeypatch, phase):
+        s = prepare(library, tmp_path)
+        plan = s.plans[0]
+        failure = KeyboardInterrupt('Repeated control signal')
+        with monkeypatch.context() as first:
+            interrupt_cleanup(first, plan.job_id(1), failure)
+            with pytest.raises(KeyboardInterrupt):
+                s.books.run(plan.id, s.output, approval=s.ready.books[0].fingerprint)
+>           assert_accepted(failure, [(plan.id, 1)])
+
+tests/audio/test_res03_export_cleanup_receipt.py:79: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+error = KeyboardInterrupt('Repeated control signal')
+expected = [('0b8f1e0432d44928a3fecbfbdc9a52a3', 1)]
+
+    def assert_accepted(error, expected):
+        summary = accepted_book_exports(error)
+>       assert summary['accepted_parts'] == len(expected)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'accepted_parts'
+
+tests/audio/test_res03_book_error_receipts.py:69: KeyError
+=========================== short test summary info ============================
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[1-KeyboardInterrupt-False]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[1-KeyboardInterrupt-True]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[1-SystemExit-False]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[1-SystemExit-True]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[1-GeneratorExit-False]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[1-GeneratorExit-True]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[2-KeyboardInterrupt-False]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[2-KeyboardInterrupt-True]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[2-SystemExit-False]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[2-SystemExit-True]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[2-GeneratorExit-False]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_control_after_publication_keeps_current_and_earlier_parts[2-GeneratorExit-True]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_batch_keeps_earlier_book_and_current_accepted_cleanup_part
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_repeated_control_signal_cannot_reuse_old_export_receipt[early]
+FAILED tests/audio/test_res03_export_cleanup_receipt.py::test_repeated_control_signal_cannot_reuse_old_export_receipt[visible]
+15 failed in 46.00s

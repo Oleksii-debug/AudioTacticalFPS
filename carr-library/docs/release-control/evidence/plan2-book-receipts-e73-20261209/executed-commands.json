@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "provenance": "Reconstructed only from actual tool invocations and retained original JUnit/log bytes; no reruns.",
+  "platform": "Linux x86_64; CPython3.12.16; source imports through existing pytest pythonpath src and project cwd; application not installed.",
+  "environments": {
+    "shared-read-only": {
+      "interpreter": "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+      "scope": "existing env used read-only with PYTHONDONTWRITEBYTECODE=1; not modified",
+      "versions_observed": {
+        "pytest": "9.0.2",
+        "pypdf": "6.21.4",
+        "pypdfium2": "5.13.0",
+        "defusedxml": "0.7.1",
+        "filelock": "3.29.0",
+        "platformdirs": "4.10.0",
+        "python-docx": "1.2.0",
+        "Pillow": "13.0.0",
+        "iniconfig": "2.3.1",
+        "pluggy": "1.7.0",
+        "Pygments": "2.21.0",
+        "packaging": "26.4"
+      },
+      "limit": "pypdf6.21.4 differs from current declared7.1.1. First85 tests are scoped local source evidence, not exact pinned distribution qualification."
+    },
+    "own-isolated": {
+      "interpreter": "/workspace/scratch/7441f03d0d3d/plan2-venv/bin/python",
+      "creation_argv": [
+        "python",
+        "-m",
+        "venv",
+        "--system-site-packages",
+        "/workspace/scratch/7441f03d0d3d/plan2-venv"
+      ],
+      "install_argv": [
+        "/workspace/scratch/7441f03d0d3d/plan2-venv/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "pytest==9.0.2",
+        "defusedxml==0.7.1",
+        "pypdf==7.1.1",
+        "pypdfium2==5.13.0",
+        "filelock==3.29.0",
+        "platformdirs==4.10.0",
+        "python-docx==1.2.0",
+        "Pillow==13.0.0"
+      ],
+      "limit": "Targeted declared dependencies installed into own env; system-site-packages enabled. Not the complete cp311 Windows dependency lock or a final installed application."
+    },
+    "own-isolated-moved": {
+      "interpreter": "/tmp/plan2-venv-7441/bin/python",
+      "source_environment": "own-isolated",
+      "move_argv": [
+        "mv",
+        "/workspace/scratch/7441f03d0d3d/plan2-venv",
+        "/tmp/plan2-venv-7441"
+      ],
+      "reason": "Free only own22MB after shared workspace20GB exhausted; imports verified pytest9.0.2,pypdf7.1.1 under moved prefix. No other environment/files removed."
+    }
+  },
+  "audio_limit": "Actual system FFmpeg/FFprobe through existing fixture; command-v observed/usr/bin/ffmpeg and/usr/bin/ffprobe. Exact binary hashes were not recorded at execution. Synthetic ToneEngine/PCM; no neural inference, physical microphone, NVDA or listening qualification.",
+  "runs": [
+    {
+      "id": "plan2-landmark-baseline",
+      "role": "baseline",
+      "cwd_at_execution": "/workspace/scratch/7441f03d0d3d/plan2-work/carr-library",
+      "environment": "shared-read-only",
+      "environment_variables": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "argv": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_res03_landmark_cancel.py",
+        "--junitxml=/workspace/scratch/7441f03d0d3d/plan2-landmark-baseline.xml"
+      ],
+      "source_identity": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92 runtime; exact bbfd5c2 donor regression test copied before source change",
+      "pytest_exit_code": null,
+      "outcome": {
+        "tests": 24,
+        "failures": 6,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 0.313,
+      "junit": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-landmark-baseline.xml",
+        "sha256": "21522c8a9bf7d03196056f16cb807e4e18af0ee2614d1a683225c60d6ef6dd85"
+      },
+      "log": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-landmark-baseline.log",
+        "sha256": "d3ba16cfbe9d554a6cf79ede824654e9847eadd2c1db0b125c6b1cba64ca0eaf"
+      },
+      "execution_note": "pytest stdout+stderr redirected to the named log; subsequent tail made whole shell return 0. pytest exit code was not separately captured; original JUnit records six failures and eighteen passes."
+    },
+    {
+      "id": "plan2-landmark-fixed",
+      "role": "fixed",
+      "cwd_at_execution": "/workspace/scratch/7441f03d0d3d/plan2-work/carr-library",
+      "environment": "shared-read-only",
+      "environment_variables": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "argv": [
+        "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_res03_landmark_cancel.py",
+        "tests/audio/test_book_plans.py",
+        "tests/reader/test_ebook_contents.py",
+        "tests/reader/test_book_source.py",
+        "--junitxml=/workspace/scratch/7441f03d0d3d/plan2-landmark-fixed.xml"
+      ],
+      "source_identity": "working source and tests subsequently committed without changes as 3e92bd4e0fb541f6f7afa911bbe312323b6eab36",
+      "pytest_exit_code": 0,
+      "outcome": {
+        "tests": 85,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 3.675,
+      "junit": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-landmark-fixed.xml",
+        "sha256": "2b211044aaa97f2e15c502ad562acd085b15ce55f03183cba5513fea5aa0344b"
+      },
+      "log": null,
+      "execution_note": "Direct exec_command output returned pytest exit0 and85passed; no stdout file was created. Original JUnit retained."
+    },
+    {
+      "id": "plan2-export-baseline",
+      "role": "baseline",
+      "cwd_at_execution": "/workspace/scratch/7441f03d0d3d/plan2-work/carr-library",
+      "environment": "own-isolated",
+      "environment_variables": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "argv": [
+        "/workspace/scratch/7441f03d0d3d/plan2-venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_res03_export_cleanup_receipt.py",
+        "--junitxml=/workspace/scratch/7441f03d0d3d/plan2-export-baseline.xml"
+      ],
+      "source_identity": "3e92bd4e0fb541f6f7afa911bbe312323b6eab36 runtime; exact donor cleanup regression module copied before source change",
+      "pytest_exit_code": 1,
+      "outcome": {
+        "tests": 15,
+        "failures": 15,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 46.001,
+      "junit": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-export-baseline.xml",
+        "sha256": "6007849d9749c79ca5cfb99a14c84af20daa044e24a6eb2fe1f9966bf0dc2808"
+      },
+      "log": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-export-baseline.log",
+        "sha256": "e93ad0cfb6b012547c70dc2b7ffe728d5c79eaf9c6a3c7f324bb75d68ae935d2"
+      },
+      "execution_note": "Python wrapper subprocess.run(argv,stdout=PIPE,stderr=STDOUT,text=True); exact combined output written to log; wrapper sys.exit(r.returncode)."
+    },
+    {
+      "id": "plan2-export-fixed",
+      "role": "fixed",
+      "cwd_at_execution": "/workspace/scratch/7441f03d0d3d/plan2-work/carr-library",
+      "environment": "own-isolated",
+      "environment_variables": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "argv": [
+        "/workspace/scratch/7441f03d0d3d/plan2-venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_res03_export_cleanup_receipt.py",
+        "tests/audio/test_res03_book_error_receipts.py",
+        "tests/audio/test_res03_export_control.py",
+        "tests/audio/test_res03_render_stop.py",
+        "tests/audio/test_res03_content_stop_forwarding.py",
+        "--junitxml=/workspace/scratch/7441f03d0d3d/plan2-export-fixed.xml"
+      ],
+      "source_identity": "working source and tests subsequently committed without changes as cf52da6403c00965908076e935c83d059e071014",
+      "pytest_exit_code": 0,
+      "outcome": {
+        "tests": 74,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 86.156,
+      "junit": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-export-fixed.xml",
+        "sha256": "f0ae1e7dff8ef2bf3d1c73656d80975f161bd929009b73327412c8b3cdc30319"
+      },
+      "log": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-export-fixed.log",
+        "sha256": "d1ef4aafd423172e8d77f020ff1a3a9bb635ebb616fc0344955fd016a927e4df"
+      },
+      "execution_note": "Python wrapper subprocess.run(argv,stdout=PIPE,stderr=STDOUT,text=True); exact combined output written to log; wrapper sys.exit(r.returncode)."
+    },
+    {
+      "id": "plan2-export-stop-baseline",
+      "role": "baseline",
+      "cwd_at_execution": "/workspace/scratch/7441f03d0d3d/plan2-work/carr-library",
+      "environment": "own-isolated-moved",
+      "environment_variables": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "argv": [
+        "/tmp/plan2-venv-7441/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_res03_export_receipt_identity.py",
+        "--junitxml=/workspace/scratch/7441f03d0d3d/plan2-export-stop-baseline.xml"
+      ],
+      "source_identity": "cf52da6403c00965908076e935c83d059e071014 runtime; full donor receipt_identity tests with current content_cancelled API adapter copied before source change",
+      "pytest_exit_code": 1,
+      "outcome": {
+        "tests": 43,
+        "failures": 6,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 5.548,
+      "junit": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-export-stop-baseline.xml",
+        "sha256": "407f0ca4584701649e9a869b6112c36884e7eace1498460662d02cf305bb8ac6"
+      },
+      "log": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-export-stop-baseline.log",
+        "sha256": "f8876f0ccb78337362a0395883a4045aaa72ec884b2dacd29e50db0091f95b0d"
+      },
+      "execution_note": "Python wrapper subprocess.run(argv,stdout=PIPE,stderr=STDOUT,text=True); exact combined output written to log; wrapper sys.exit(r.returncode)."
+    },
+    {
+      "id": "plan2-export-stop-fixed",
+      "role": "fixed",
+      "cwd_at_execution": "/workspace/scratch/7441f03d0d3d/plan2-work/carr-library",
+      "environment": "own-isolated-moved",
+      "environment_variables": {
+        "PYTHONDONTWRITEBYTECODE": "1"
+      },
+      "argv": [
+        "/tmp/plan2-venv-7441/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/audio/test_res03_export_receipt_identity.py",
+        "tests/audio/test_res03_export_control.py",
+        "tests/audio/test_res03_content_stop_forwarding.py",
+        "--junitxml=/workspace/scratch/7441f03d0d3d/plan2-export-stop-fixed.xml"
+      ],
+      "source_identity": "working source and tests subsequently committed without changes as 8870c25288d7a8b31d6b587d70837e9c832435cc",
+      "pytest_exit_code": 0,
+      "outcome": {
+        "tests": 69,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 6.554,
+      "junit": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-export-stop-fixed.xml",
+        "sha256": "d05d0f5c2ccaf32846a95275da530f7438e9c6d4f414bd424fbf5b6cec7eea39"
+      },
+      "log": {
+        "path": "/workspace/scratch/7441f03d0d3d/plan2-export-stop-fixed.log",
+        "sha256": "faa1d397bdaa308ec65b231367a7a546693614e8012857b0a3626d3a44d0a38d"
+      },
+      "execution_note": "Python wrapper subprocess.run(argv,stdout=PIPE,stderr=STDOUT,text=True); exact combined output written to log; wrapper sys.exit(r.returncode)."
+    }
+  ],
+  "additional_non_test_invocation": {
+    "cwd_at_execution": "/workspace/scratch/7441f03d0d3d/plan2-work/carr-library",
+    "environment_variables": {
+      "PYTHONDONTWRITEBYTECODE": "1"
+    },
+    "argv": [
+      "/workspace/scratch/04e260502900/plan6-schema-venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-p",
+      "no:cacheprovider",
+      "tests/audio/test_res03_landmark_cancel.py",
+      "tests/audio/test_book_plans.py",
+      "tests/audio/test_book_audio.py",
+      "--junitxml=/workspace/scratch/7441f03d0d3d/plan2-landmark-fixed.xml"
+    ],
+    "exit_code": 4,
+    "outcome": "No tests ran: tests/audio/test_book_audio.py does not exist. Corrected to actual ebook_contents/book_source modules; no assertions or acceptance criteria changed. Tool output retains this invocation; later valid run owns retained fixedXML."
+  },
+  "overlap_notice": "Fixed groups85/74/69 overlap and were executed at successive exact sources; do not sum them as one final-candidate full run."
+}

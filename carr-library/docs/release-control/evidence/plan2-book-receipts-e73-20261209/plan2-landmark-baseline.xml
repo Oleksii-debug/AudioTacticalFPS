@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="24" time="0.313" timestamp="2026-12-09T21:54:26.766474+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_uncancelled_exact_offsets[headings-30]" time="0.001" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_uncancelled_exact_offsets[bookmarks-3]" time="0.002" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_passive_entries_cancellation[headings-1]" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_passive_entries_cancellation[headings-5]" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_passive_entries_cancellation[headings-30]" time="0.001" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_passive_entries_cancellation[bookmarks-1]" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_passive_entries_cancellation[bookmarks-5]" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_passive_entries_cancellation[bookmarks-8]" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_capture_interrupts_during_catalog_iteration[headings]" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_capture_interrupts_during_catalog_iteration[bookmarks]" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_discovery_cancels_before_opening_reader" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_validate_current_checks_cancel_before_encoding" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_stop_during_real_retained_bookmark_decode[capture]" time="0.002" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_stop_during_real_retained_bookmark_decode[discovery]" time="0.001" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_bookmark_inventory_preserves_scope_order_and_cancels_after_read" time="0.011" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_heading_capture_rejects_mismatched_identity[workspace]" time="0.001"><failure message="Failed: Must reject before review">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f89c8e95250&gt;
+field = 'workspace'
+
+    @pytest.mark.parametrize('field', ['workspace', 'edition_id', 'revision', 'asset_sha256'])
+    def test_heading_capture_rejects_mismatched_identity(monkeypatch, field):
+        source, snapshot = fixture('headings')
+        contents = _heading_inventory(snapshot)
+        contents[field] = 'wrong'
+        monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: contents)
+        monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+        with pytest.raises(ValueError, match='changed'):
+&gt;           landmarks.capture(None, source, 'headings')
+
+tests/audio/test_res03_landmark_cancel.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/book_landmarks.py:150: in capture
+    entries(source, snapshot, cancelled=cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ({'source_anchor': {'asset_sha256': '1111111111111111111111111111111111111111111111111111111111111111', 'edition': 'ed...5, 'title': 'Підрозділ 5'}, ...], 'member': 'chapter-2.xhtml', 'ordinal': 3, ...}], 'schema': 'carr-book-landmarks/1'})
+k = {'cancelled': &lt;function &lt;lambda&gt; at 0x7f89c8be82c0&gt;}
+
+&gt;   monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Must reject before review
+
+tests/audio/test_res03_landmark_cancel.py:166: Failed</failure></testcase><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_heading_capture_rejects_mismatched_identity[edition_id]" time="0.000"><failure message="Failed: Must reject before review">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f89c8c0bfb0&gt;
+field = 'edition_id'
+
+    @pytest.mark.parametrize('field', ['workspace', 'edition_id', 'revision', 'asset_sha256'])
+    def test_heading_capture_rejects_mismatched_identity(monkeypatch, field):
+        source, snapshot = fixture('headings')
+        contents = _heading_inventory(snapshot)
+        contents[field] = 'wrong'
+        monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: contents)
+        monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+        with pytest.raises(ValueError, match='changed'):
+&gt;           landmarks.capture(None, source, 'headings')
+
+tests/audio/test_res03_landmark_cancel.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/book_landmarks.py:150: in capture
+    entries(source, snapshot, cancelled=cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ({'source_anchor': {'asset_sha256': '1111111111111111111111111111111111111111111111111111111111111111', 'edition': 'ed...5, 'title': 'Підрозділ 5'}, ...], 'member': 'chapter-2.xhtml', 'ordinal': 3, ...}], 'schema': 'carr-book-landmarks/1'})
+k = {'cancelled': &lt;function &lt;lambda&gt; at 0x7f89c8be82c0&gt;}
+
+&gt;   monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Must reject before review
+
+tests/audio/test_res03_landmark_cancel.py:166: Failed</failure></testcase><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_heading_capture_rejects_mismatched_identity[revision]" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_heading_capture_rejects_mismatched_identity[asset_sha256]" time="0.000" /><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_heading_capture_rejects_duplicate_ordinal[True]" time="0.000"><failure message="Failed: Must reject before review">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f89c8c0dbb0&gt;
+identical = True
+
+    @pytest.mark.parametrize('identical', [True, False])
+    def test_heading_capture_rejects_duplicate_ordinal(monkeypatch, identical):
+        source, snapshot = fixture('headings')
+        contents = _heading_inventory(snapshot)
+        duplicate = deepcopy(contents['chapters'][0])
+        if not identical:
+            duplicate['title'] = 'Неправильний розділ'
+        contents['chapters'].append(duplicate)
+        monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: contents)
+        monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+        with pytest.raises(ValueError, match='duplicate'):
+&gt;           landmarks.capture(None, source, 'headings')
+
+tests/audio/test_res03_landmark_cancel.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/book_landmarks.py:150: in capture
+    entries(source, snapshot, cancelled=cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ({'source_anchor': {'asset_sha256': '1111111111111111111111111111111111111111111111111111111111111111', 'edition': 'ed...5, 'title': 'Підрозділ 5'}, ...], 'member': 'chapter-2.xhtml', 'ordinal': 3, ...}], 'schema': 'carr-book-landmarks/1'})
+k = {'cancelled': &lt;function &lt;lambda&gt; at 0x7f89c8be82c0&gt;}
+
+&gt;   monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Must reject before review
+
+tests/audio/test_res03_landmark_cancel.py:180: Failed</failure></testcase><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_heading_capture_rejects_duplicate_ordinal[False]" time="0.000"><failure message="Failed: Must reject before review">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f89c8c0ecc0&gt;
+identical = False
+
+    @pytest.mark.parametrize('identical', [True, False])
+    def test_heading_capture_rejects_duplicate_ordinal(monkeypatch, identical):
+        source, snapshot = fixture('headings')
+        contents = _heading_inventory(snapshot)
+        duplicate = deepcopy(contents['chapters'][0])
+        if not identical:
+            duplicate['title'] = 'Неправильний розділ'
+        contents['chapters'].append(duplicate)
+        monkeypatch.setattr(landmarks, 'open_ebook', lambda *a, **k: contents)
+        monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+        with pytest.raises(ValueError, match='duplicate'):
+&gt;           landmarks.capture(None, source, 'headings')
+
+tests/audio/test_res03_landmark_cancel.py:182: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/audio/book_landmarks.py:150: in capture
+    entries(source, snapshot, cancelled=cancelled)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+a = ({'source_anchor': {'asset_sha256': '1111111111111111111111111111111111111111111111111111111111111111', 'edition': 'ed...5, 'title': 'Підрозділ 5'}, ...], 'member': 'chapter-2.xhtml', 'ordinal': 3, ...}], 'schema': 'carr-book-landmarks/1'})
+k = {'cancelled': &lt;function &lt;lambda&gt; at 0x7f89c8be82c0&gt;}
+
+&gt;   monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must reject before review'))
+                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: Must reject before review
+
+tests/audio/test_res03_landmark_cancel.py:180: Failed</failure></testcase><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_heading_capture_honors_stop_after_io[cancel]" time="0.000"><failure message="ValueError: The retained EPUB heading inventory changed during review.">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f89c8c0fa70&gt;
+stop = 'cancel'
+
+    @pytest.mark.parametrize('stop', ['cancel', 'guard'])
+    def test_heading_capture_honors_stop_after_io(monkeypatch, stop):
+        source, snapshot = fixture('headings')
+        contents = _heading_inventory(snapshot)
+        opened = []
+        def open_ebook(*a, **k):
+            opened.append(True)
+            contents['revision'] = 'stale'
+            return contents
+        def guard():
+            if stop == 'guard' and opened:
+                raise InterruptedError('guard')
+        monkeypatch.setattr(landmarks, 'open_ebook', open_ebook)
+        monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must stop before review'))
+        with pytest.raises(InterruptedError):
+&gt;           landmarks.capture(None, source, 'headings',
+                              cancelled=lambda: stop == 'cancel' and bool(opened), guard=guard)
+
+tests/audio/test_res03_landmark_cancel.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+library = None
+source = {'source_anchor': {'asset_sha256': '1111111111111111111111111111111111111111111111111111111111111111', 'edition': 'edi...': 300, 'index': 3, 'kind': 'logical_segment', 'ordinal': 3, ...}], 'revision': 'revision', ...}, 'source_topic': None}
+kind = 'headings'
+
+    def capture(library, source, kind, *, bookmark_ids=None, cancelled=lambda: False, guard=lambda: None):
+        """Capture only the existing retained descriptor or explicitly selected IDs."""
+        def check():
+            guard()
+            _check(cancelled)
+        check()
+        anchor = source['source_anchor']
+        if kind == 'headings':
+            if bookmark_ids is not None:
+                raise ValueError('Bookmark identities apply only to bookmark splitting.')
+            contents = open_ebook(library, anchor['workspace'], anchor['edition'],
+                                  authorized_topic=source['source_topic'], cancelled=cancelled)
+            if (contents['revision'], contents['asset_sha256']) != (anchor['revision'], anchor['asset_sha256']):
+&gt;               raise ValueError('The retained EPUB heading inventory changed during review.')
+E               ValueError: The retained EPUB heading inventory changed during review.
+
+src/carr_library/audio/book_landmarks.py:117: ValueError</failure></testcase><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_heading_capture_honors_stop_after_io[guard]" time="0.000"><failure message="ValueError: The retained EPUB heading inventory changed during review.">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f89c8c0d220&gt;
+stop = 'guard'
+
+    @pytest.mark.parametrize('stop', ['cancel', 'guard'])
+    def test_heading_capture_honors_stop_after_io(monkeypatch, stop):
+        source, snapshot = fixture('headings')
+        contents = _heading_inventory(snapshot)
+        opened = []
+        def open_ebook(*a, **k):
+            opened.append(True)
+            contents['revision'] = 'stale'
+            return contents
+        def guard():
+            if stop == 'guard' and opened:
+                raise InterruptedError('guard')
+        monkeypatch.setattr(landmarks, 'open_ebook', open_ebook)
+        monkeypatch.setattr(landmarks, 'entries', lambda *a, **k: pytest.fail('Must stop before review'))
+        with pytest.raises(InterruptedError):
+&gt;           landmarks.capture(None, source, 'headings',
+                              cancelled=lambda: stop == 'cancel' and bool(opened), guard=guard)
+
+tests/audio/test_res03_landmark_cancel.py:200: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+library = None
+source = {'source_anchor': {'asset_sha256': '1111111111111111111111111111111111111111111111111111111111111111', 'edition': 'edi...': 300, 'index': 3, 'kind': 'logical_segment', 'ordinal': 3, ...}], 'revision': 'revision', ...}, 'source_topic': None}
+kind = 'headings'
+
+    def capture(library, source, kind, *, bookmark_ids=None, cancelled=lambda: False, guard=lambda: None):
+        """Capture only the existing retained descriptor or explicitly selected IDs."""
+        def check():
+            guard()
+            _check(cancelled)
+        check()
+        anchor = source['source_anchor']
+        if kind == 'headings':
+            if bookmark_ids is not None:
+                raise ValueError('Bookmark identities apply only to bookmark splitting.')
+            contents = open_ebook(library, anchor['workspace'], anchor['edition'],
+                                  authorized_topic=source['source_topic'], cancelled=cancelled)
+            if (contents['revision'], contents['asset_sha256']) != (anchor['revision'], anchor['asset_sha256']):
+&gt;               raise ValueError('The retained EPUB heading inventory changed during review.')
+E               ValueError: The retained EPUB heading inventory changed during review.
+
+src/carr_library/audio/book_landmarks.py:117: ValueError</failure></testcase><testcase classname="tests.audio.test_res03_landmark_cancel" name="test_heading_capture_preserves_valid_metadata" time="0.001" /></testsuite></testsuites>

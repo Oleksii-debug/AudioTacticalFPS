@@ -1,0 +1,135 @@
+{
+  "schema": "resonance-plan2-sequential-source-sections/1",
+  "scope": "Three sequential source implementation sections within original Plan 2; not three whole plans",
+  "original_plan": 2,
+  "whole_plan_status": "NOT_COMPLETED",
+  "source_sha": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+  "source_tree": "7e0c43bf3b14d97a7e7e85953f06bf7e04a41eec",
+  "whole_tested_tree": "aade373fd4fdd0309a1342ff9a19677fb7540c5b",
+  "receiver_base": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "reviewed_premerge_receiver": "cd0d379e506e41ad80d7e224f9262c9655ae1a45",
+  "merge_sha": "01791f92314947e228821d849d0b909d882499c3",
+  "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3749",
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48416770143",
+  "run_api_projection": {
+    "id": 48416770143,
+    "head_sha": "e73ccafe38eeeaf0c8bef1c86ab56313570f7ae1",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "run_attempt": 1,
+    "created_at": "2026-12-09T22:07:42Z",
+    "updated_at": "2026-12-09T22:16:41Z",
+    "path": ".github/workflows/res03-receiver-book-landmark-receipts.yml",
+    "html_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48416770143"
+  },
+  "sections": [
+    {
+      "order": 1,
+      "status": "DONE",
+      "name": "Exact source heading identity and immediate cancellation",
+      "local_implementation_commit": "3e92bd4e0fb541f6f7afa911bbe312323b6eab36",
+      "baseline_failures": 6,
+      "scope": "Match workspace, edition, revision and source asset; reject duplicate chapter ordinals; check Stop/source guard immediately after EPUB inventory I/O."
+    },
+    {
+      "order": 2,
+      "status": "DONE",
+      "name": "Keep already committed exports through cleanup interruption",
+      "local_implementation_commit": "cf52da6403c00965908076e935c83d059e071014",
+      "baseline_failures": 15,
+      "scope": "Retain the current chapter's accepted receipt on the original control exception, bound to this invocation. Keep prior exports and all unconfirmed-publication behavior."
+    },
+    {
+      "order": 3,
+      "status": "DONE",
+      "name": "Stop between retained export receipt reads",
+      "local_implementation_commit": "8870c25288d7a8b31d6b587d70837e9c832435cc",
+      "baseline_failures": 6,
+      "scope": "Check cancellation after inventory, receipt, provenance, verification and synchronization boundaries, before interpreting a mismatch. Preserve content_cancelled API."
+    }
+  ],
+  "verification": {
+    "windows": {
+      "job_id": 148706903361,
+      "artifact_id": 16341697534,
+      "passed": 333,
+      "failed": 0,
+      "skipped": 0,
+      "complete_modules": 16
+    },
+    "linux": {
+      "job_id": 148706903962,
+      "artifact_id": 16341181822,
+      "passed": 333,
+      "failed": 0,
+      "skipped": 0,
+      "complete_modules": 16
+    },
+    "same_cases_on_both_systems": true,
+    "independent_source_review": "ACCEPT_SCOPED; three sequential commits and whole published tree reviewed by an independent agent.",
+    "primary_zip_verification": "Both original API SHA256/size, ZIP CRC, exact commit and source tree, all members and sixteen strict suite receipts independently verified.",
+    "merged_readback": [
+      {
+        "path": ".github/workflows/res03-receiver-book-landmark-receipts.yml",
+        "sha": "ea17131bce1cec7dd632c8b6285432cad0e0b0cd",
+        "exact_content": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_audio.py",
+        "sha": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3",
+        "exact_content": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_export.py",
+        "sha": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+        "exact_content": true
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+        "sha": "bed25539033b45dfe847ef5df2473a0b9c3a608d",
+        "exact_content": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_export_cleanup_receipt.py",
+        "sha": "9eb109372812e7a17df0bb2d09080468a9ecdfa9",
+        "exact_content": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_export_receipt_identity.py",
+        "sha": "a188c54a56009c14c4a1245fb72fa9e8abcf5ad7",
+        "exact_content": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_landmark_cancel.py",
+        "sha": "af2b272d41b7d3534246c2abe76dfe1a8d0df94a",
+        "exact_content": true
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_render_stop.py",
+        "sha": "c289769ab550587aa1c043c5c052571d447227b6",
+        "exact_content": true
+      }
+    ]
+  },
+  "compatibility": {
+    "intervening_receiver_commits": 4,
+    "intervening_changed_paths": 23,
+    "overlap_with_eight_patch_paths": 0,
+    "preserved": "Historical Qwen schema compatibility, recording-preview lifecycle, DOCX explicit breaks, bibliography literals and delivery precheck; shared book content query, resource ownership, retained output verifier and reader source identity unchanged by that receiver delta.",
+    "whole_current_candidate_claim": false
+  },
+  "remaining_original_plan_requirements": [
+    "D04-B: actual authorized physical microphone, monitoring/playback and device measurements",
+    "D04-C: complete manual keyboard/NVDA recording and mixing workflow and independent listening on the agreed candidate"
+  ],
+  "not_run": [
+    "physical devices",
+    "human listening",
+    "manual Windows 11 NVDA",
+    "neural model inference",
+    "final application build/install"
+  ],
+  "local_evidence": "Original baseline/fixed logs and JUnit plus exact command manifest retained. Initial pypdf6.21.4 limit and one no-tests exit4 remain explicit; final two-system run uses pypdf7.1.1.",
+  "count_policy": "27 distinct baseline failed cases demonstrate three problems; overlapping local follow-up totals are not added."
+}
