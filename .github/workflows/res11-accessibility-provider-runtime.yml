@@ -76,6 +76,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Match the existing source/NVDA gate's PDF-fixture dependencies.
+          # Pillow is already pinned in the application runtime lock.
+          & $python -B -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -B -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $python -B -c "import carr_library,bootstrap,importlib.metadata as m,pathlib,platform,sys,wx,json; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(source=str(pathlib.Path(carr_library.__file__).resolve()),python=sys.version,windows=platform.platform(),wx=wx.version(),application_installed=False)))" | Tee-Object res11-provider-results/source-runtime.json
