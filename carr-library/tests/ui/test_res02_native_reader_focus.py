@@ -197,14 +197,33 @@ def test_native_language_voice_modal_has_localized_controls_and_preserves_focus(
                                                      (wx.ID_CANCEL, 'Cancel', 'Скасувати')):
                     button = dialog.FindWindow(identity)
                     assert button.GetName() == (ukrainian if language == 'uk' else english)
-                assert tuple(dialog.GetSelections()) == (0,)
-                dialog.SetSelections([1])
-                assert tuple(dialog.GetSelections()) == (1,)
+                # GetSelections is the committed result, filled by the native
+                # OK handler's TransferDataFromWindow, not the live checklist.
+                choices = [child for child in dialog.GetChildren()
+                           if isinstance(child, wx.CheckListBox)]
+                assert len(choices) == 1
+                checklist = choices[0]
+                assert checklist.GetCount() == 2
+                assert tuple(i for i in range(checklist.GetCount())
+                             if checklist.IsChecked(i)) == (0,)
+                checklist.Check(0, False)
+                checklist.Check(1, True)
+                assert tuple(i for i in range(checklist.GetCount())
+                             if checklist.IsChecked(i)) == (1,)
+                # Dispatch the native standard button; EndModal(ID_OK) would
+                # bypass validation and the committed selection transfer.
+                identity = wx.ID_OK if accept else wx.ID_CANCEL
+                button = dialog.FindWindow(identity)
+                event = wx.CommandEvent(wx.EVT_BUTTON.typeId, identity)
+                event.SetEventObject(button)
+                assert button.GetEventHandler().ProcessEvent(event)
+                assert not dialog.IsModal()
+                if accept:
+                    assert tuple(dialog.GetSelections()) == (1,)
             except BaseException as exc:
                 errors.append(exc)
-            finally:
                 if dialog.IsModal():
-                    dialog.EndModal(wx.ID_OK if accept and not errors else wx.ID_CANCEL)
+                    dialog.EndModal(wx.ID_CANCEL)
         wx.CallAfter(answer)
         return dialog
 
