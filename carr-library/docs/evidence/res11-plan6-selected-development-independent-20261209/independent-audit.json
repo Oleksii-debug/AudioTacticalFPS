@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "status": "PASS_FOR_DEVELOPMENT_COLLECTION_AND_FROZEN_ARITHMETIC",
+  "source_commit": "87db720a2f28e6bc245813608f9ad3bb3e1a7cec",
+  "source_tree": "98eecffee2da52261829054911d1e306d3301303",
+  "source_equivalent_local_commit": "32b9ad51455bf89e1943b99145a1de8376fa8c0f",
+  "run": 48350811366,
+  "job": 148470521258,
+  "artifact": 16308493388,
+  "archive_sha256": "30f7bc2550f8d0b640e8a164defbaa896ce58abcb8e9450c05d3d5385000c3ed",
+  "feature_receipt_sha256": "9d8c841258e889a0e32c72d6369db8fc0084ab4bd15cbe1ecd980a0ac496e6ca",
+  "source_files_compared_with_git": 1095,
+  "exact_git_bytes": 1094,
+  "source_before_after_count": 1095,
+  "feature_source_count": 492,
+  "unexplained_source_mismatches": [],
+  "checkout_line_endings": [
+    {
+      "path": "../.github/workflows/res11-selected-development.yml",
+      "git_sha256": "2f810565edd5019f958e78adda35541db45fdb854847c12292dd063847234b77",
+      "checkout_sha256": "afb78704e8edadf884382be94a03edf117258aeb6cd8f6742ffabf0dab549db7",
+      "exact_transform": "LF to CRLF only",
+      "server_execution_source": "GitHub Actions workflow at immutable87db / blob999edd28516b4e3e86fe6217f46657e8745561ce"
+    }
+  ],
+  "versions": {
+    "fastembed": "0.9.1",
+    "numpy": "2.3.5",
+    "onnxruntime": "1.32.0",
+    "tokenizers": "0.23.3"
+  },
+  "model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+  "model_files": 9,
+  "model_after_verified": true,
+  "native_isolation_before_after_cleanup": "PASS",
+  "native_network_attempts": "NOT_MEASURED",
+  "source_contracts_passed": 31,
+  "scopes": 384,
+  "complete_original_text_windows": 384,
+  "coverage_states": {
+    "observed": 95,
+    "below-hit-floor": 289
+  },
+  "positive_eligible_scopes": 36,
+  "positive_coverage_observations": 36,
+  "extra_rank_calls": 95,
+  "elapsed_seconds": 86.89099999999996,
+  "timing_scope": "INSTRUMENTED_DEVELOPMENT_NOT_PRODUCT_LATENCY",
+  "candidate_count": 140,
+  "feasible_count": 10,
+  "selected": {
+    "query_floor": 0.3,
+    "coverage_floor": 0.2,
+    "eligible": true,
+    "counts": {
+      "overall": {
+        "positive": 36,
+        "retained_positive": 36,
+        "negative": 348,
+        "admitted_negative": 46
+      },
+      "uk": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 17
+      },
+      "en": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 14
+      },
+      "sk": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 15
+      }
+    },
+    "negative_subgroups": {
+      "original-negative": {
+        "negative": 192,
+        "admitted_negative": 24
+      },
+      "wrong-edition": {
+        "negative": 156,
+        "admitted_negative": 22
+      }
+    },
+    "original_negative_queries_admitted_any_scope": 8,
+    "original_negative_query_denominator": 12,
+    "predicted_coverage_window_evaluations": 84
+  },
+  "reviewer_inference_calls": 0,
+  "unchanged_policy": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "preserved_first_result": "fbdc1acd independent selected recall21/24 FAIL; not rescored or relabelled",
+  "limitations": [
+    "Development features and selector do not qualify production or an independent corpus.",
+    "Selection source uses exact current commit identity; run it in the immutable remote87db checkout.",
+    "Instrumented cached collection timing does not establish product latency.",
+    "All prior failures remain retained; no inference was repeated by this reviewer."
+  ]
+}

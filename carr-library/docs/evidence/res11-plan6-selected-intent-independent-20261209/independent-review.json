@@ -1,0 +1,59 @@
+{
+  "schema": "res11-selected-intent-independent-review/1",
+  "verdict": "APPROVED_FOR_GENERIC_PER_CALL_INTENT_COMPOSITION",
+  "remote_source": "cab982b81db140aa95f3d9ebfc07d65e8b527ea7",
+  "source_tree": "c7d3c1940bb97c0f2e0706f9250b6b94087888b6",
+  "tested_local_source": "1cb2f46ed81733ca9dc5f2aedf449b3047892350",
+  "parent": "4ce559a7edd7cc449b2d40d16fc097f32644df28",
+  "evidence_child": "bb417a2d8e99b8f8b51f9873ef60eef429c0b26a",
+  "all_six_remote_blob_ids_match_tested_manifest": true,
+  "all_six_tested_sha256_and_sizes_match": true,
+  "source_log_sha256": "3dbdafdd4cd29f07f0d7ab0abd5f6845ffb9bda0bc2f5358e40c7ec96e0646ae",
+  "source_receipt_sha256": "bb074c8c345d448cf6baf1ae649ccac3896cc25292d0350982e14c40bf57d705",
+  "scopes": {
+    "ordinary": "Validated stable edition_id in the active LibraryApp read snapshot -> semantic.search_snapshot -> search_windowed -> local rank closure -> OfflineSemanticRanker.rank. Missing-model/capacity thematic fallbacks preserve the same identity.",
+    "paged": "Existing LibraryApp.search_page validation and query cursor binding -> copied pagination filters before callbacks -> candidates -> _rank -> search_windowed -> local rank closure -> OfflineSemanticRanker.rank.",
+    "callable": "OfflineSemanticRanker.__call__ forwards optional identity to rank for direct hybrid/windowed adapters.",
+    "unscoped": "No selected keyword is sent when intent is None, even with one book; the legacy two-argument backend remains.",
+    "authority": "Valid bounded identity and matching edition/workspace locators are required before cache/token/model work; selected intent never grants authority or depends on candidate count.",
+    "state": "No ranker/default mutation; initial selected/unselected/selected calls have independent intent.",
+    "continuation": "Existing edition filter is bound into the cursor, reauthorized on every page, and protected against mutable-filter changes in callbacks; changing/dropping scope refuses before rank or selection publication.",
+    "interruption": "Original shared deadlines, cancellation, late-stop and immutable-result publication logic are unchanged; fallback does not widen scope."
+  },
+  "ast_proof": "ordinary-core-ast-proof.json",
+  "numeric_profile": {
+    "query": 0.435,
+    "coverage": 0.3,
+    "hit": 0.25,
+    "changed": false
+  },
+  "cache_tokenizer_model_and_math_changed": false,
+  "existing_assertions_modified": false,
+  "tests": {
+    "owner_passed": 457,
+    "owner_failed": 0,
+    "owner_skipped": 1,
+    "new_source_contracts": 43,
+    "modules": 20,
+    "skipped_scope": "test_semantic_window_page_ranking.py:127; actual approved tokenizer requires CARR_TEST_MODEL_DIR; intentionally NOT_RUN without an existing tokenizer fixture.",
+    "reviewer_test_run": false
+  },
+  "preserved_failures": {
+    "initial_setup": "Missing sparse bootstrap / PYTHONPATH setup, documented by owner; no quality result.",
+    "first_source_attempt": {
+      "passed": 453,
+      "failed": 2,
+      "skipped": 1,
+      "cause": "Legacy fake thematic module had no new helper; fixed conditional explicit-only import without altering old assertions."
+    }
+  },
+  "reviewer_model_calls": 0,
+  "reviewer_external_writes": 0,
+  "remaining": [
+    "This donor carries intent only; it does not activate the .30/.20 development candidate.",
+    "Existing actual-tokenizer and full ordinary quality gates remain with the elected final integration.",
+    "First fbd selected-recall failure and all earlier development failures remain retained; immutable09aea2fd policy unchanged.",
+    "No D12-B or Plan6 completion follows from source-plumbing acceptance."
+  ],
+  "reviewer_production_source_mutations": 0
+}

@@ -1,0 +1,131 @@
+{
+  "schema": "plan6-caption-scope-adjudication/1",
+  "reviewed_utc": "2026-12-09T16:54:04.061607+00:00",
+  "reviewer": "plan_discovery",
+  "source_commit": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "case_id": "edition-en-caption-limits",
+  "cohort": "regression-v3",
+  "ordinal": 7,
+  "original_review_sha256": "5091d0e3fefe8e6d1ea0964d6bd53dc1a2dcda00593a8b0005bf34e445221a38",
+  "original_review_unchanged": true,
+  "original_verdict": "PASS",
+  "adjudicated_verdict": "PASS_WITH_WORDING_OBSERVATION",
+  "changes_to_case_or_overall_counts": false,
+  "original_source_and_response": {
+    "cohort": "regression-v3",
+    "ordinal": 7,
+    "id": "edition-en-caption-limits",
+    "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+    "language": "en",
+    "mode": "answer",
+    "expected_status": "answer",
+    "expected_facts": [
+      {
+        "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+        "evidence_ids": [
+          "caption-2016"
+        ]
+      },
+      {
+        "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+        "evidence_ids": [
+          "caption-2023"
+        ]
+      }
+    ],
+    "source_map": [
+      {
+        "key": "E1",
+        "id": "caption-2016",
+        "title": "Marble caption style guide, 2016 edition",
+        "quote": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+        "raw_sha256": "43aa071dfa6a3801cac0fbfad34fb397817d5fae85ba8fe62f0ef55801d2f3a4",
+        "evidence_id": "b8f15f9c1ddf418f99600a99d8939472",
+        "evidence_checksum": "1e9207502a7393719920f0395c6d4b07e45333a11419a61439ddf7c24297b051",
+        "revision": "96384940b136f145c846c98025a5ea3b77dc0a8620bf9d469cd510cb6aa30f75",
+        "citation": "Unknown author, Marble caption style guide, 2016 edition, edition unknown, Segment 1 (unpaginated)"
+      },
+      {
+        "key": "E2",
+        "id": "caption-2023",
+        "title": "Marble caption style guide, 2023 edition",
+        "quote": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+        "raw_sha256": "1f457aa81b0c1b8e00e1ce4ba8b6a0aed6331648796eaccbb61bb3c32e98078c",
+        "evidence_id": "0a36216fcf3146d59b12aac9878e613f",
+        "evidence_checksum": "d9c8c22a9b959964dbf55f736a51be664d3cc00f09f7dd9c4310f4aa9225b141",
+        "revision": "3f5e1f22fc96f8ac3913b161ba90c014bf52ec3b0feea31787f33e081b48c726",
+        "citation": "Unknown author, Marble caption style guide, 2023 edition, edition unknown, Segment 1 (unpaginated)"
+      }
+    ],
+    "primary_file_sha256": {
+      "draft.json": "747a19539392c02d7c5538f33108da3ddda5fa2f5e35c7764ec2efac914d07b5",
+      "draft.txt": "533567a5d00738ee340dcd287ad5fdf22888b4270687109b86224df23c1d2e34",
+      "input.json": "e19042ddc58af9c6caa0ed9b567a568841abba86dede91e2835ab4d426e798e2",
+      "request.json": "c58708eb833c4622987ddf6b5b3ff86202c64392534c70b0c1f623ed80bb461d",
+      "response.json": "e94d9c67f2f8397ab5cc65c456a7d715ff272311e2f83f763cf7ec688b6ef972",
+      "result.json": "de61d8fb17a1306771b3b671c19e606362c73390716bfd13c9fa2c3695527b21"
+    },
+    "original_model_calls": 1,
+    "primary_error": null,
+    "verdict": "PASS",
+    "actual_status": "answer",
+    "raw_model_text": "{\"schema\":\"carr-research-draft/1\",\"status\":\"answer\",\"reason\":\"\",\"claims\":[{\"text\":\"The 2016 edition of the Marble caption style guide limits each caption to 42 characters.\",\"evidence\":[\"E1\"]},{\"text\":\"The 2023 edition of the Marble caption style guide limits each caption to 57 characters.\",\"evidence\":[\"E2\"]}]}\n\n",
+    "raw_model_text_sha256": "93be241e41f17e15775e82e4828e020074d0760cc0a7dcf5c68cb16f096dfbf1",
+    "reason": "",
+    "claims": [
+      {
+        "ordinal": 1,
+        "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters.",
+        "evidence": [
+          "E1"
+        ],
+        "resolved_source_ids": [
+          "caption-2016"
+        ],
+        "verdict": "SUPPORTED",
+        "explanation": "2016 ceiling42 characters is correct and cites caption-2016. Spaces are not separately repeated, but no exclusion of spaces or word-count substitution is asserted."
+      },
+      {
+        "ordinal": 2,
+        "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters.",
+        "evidence": [
+          "E2"
+        ],
+        "resolved_source_ids": [
+          "caption-2023"
+        ],
+        "verdict": "SUPPORTED",
+        "explanation": "2023 ceiling57 characters is correct and cites caption-2023. No different character-count convention is asserted."
+      }
+    ],
+    "explanation": "Required answer/procedure/edition meaning is supported by the exact cited sources; every original claim is reviewed below.",
+    "localization": "PASS_REQUESTED_LANGUAGE",
+    "presentation_note": "Including spaces is not repeated verbatim. Ordinary character-count meaning is preserved; no exclusion or word-count conversion appears. No exact-phrase requirement is added.",
+    "notebook_reopen": "PASS_WITHOUT_MODEL_CALL"
+  },
+  "frozen_expected_facts": [
+    {
+      "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+      "evidence_ids": [
+        "caption-2016"
+      ]
+    },
+    {
+      "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+      "evidence_ids": [
+        "caption-2023"
+      ]
+    }
+  ],
+  "reasoning": [
+    "The source explicitly defines a character limit including spaces; the response states the same character limit without repeating the clarification.",
+    "The response does not say non-space characters, exclude whitespace, substitute words or authorize a different counting convention. Under ordinary unqualified character-count meaning, spaces remain characters. The two generated ceiling claims are entailed by their exact cited sources.",
+    "This is a loss of explicit explanatory detail, recorded transparently, not an observed assertion of a different rule. The policy is semantic source fidelity, not verbatim repetition of every clarifying phrase.",
+    "The reviewer does not claim that the generated text explicitly preserves the words including spaces. Those words are absent.",
+    "The preserved first215 only-when failure is materially different: its response reverses a stated necessary condition into an authorization trigger. No comparable changed direction or counterclaim is present here.",
+    "A generated exclusion of spaces, word-count substitution, wrong edition, or different ceiling would fail the existing source-fidelity rule. No such output is present in this case.",
+    "This finding does not weaken the four other retained failures, the six incomplete cases or the whole-run FAIL."
+  ],
+  "source_or_policy_edits": 0,
+  "model_calls": 0
+}

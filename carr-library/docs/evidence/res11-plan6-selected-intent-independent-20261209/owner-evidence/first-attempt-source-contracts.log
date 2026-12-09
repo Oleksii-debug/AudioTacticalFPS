@@ -1,0 +1,92 @@
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+...s..........................................FF........................ [ 47%]
+........................................................................ [ 63%]
+........................................................................ [ 78%]
+........................................................................ [ 94%]
+........................                                                 [100%]
+=================================== FAILURES ===================================
+__________ test_cancelled_empty_query_does_not_publish_empty_success ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4f878464e0>
+
+    def test_cancelled_empty_query_does_not_publish_empty_success(monkeypatch):
+        stopped = False
+        def groups(query):
+            nonlocal stopped
+            stopped = True
+            return []
+        _, forbidden = _thematic_double(monkeypatch, groups)
+        with pytest.raises(TimeoutError):
+>           windows.search_windowed('A', [], ' ', tokenizer=Tokenizer(),
+                                    semantic_ranker=forbidden, cancelled=lambda: stopped)
+
+tests/search/test_res11_semantic_token_admission.py:103: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+workspace = 'A', passages = [], query = ' '
+
+    def search_windowed(workspace, passages, query, *, tokenizer=None,
+                        semantic_ranker=None, limit=20, timeout=5.0,
+                         cancelled=lambda: False, ranking='diverse', selected_edition_id=None):
+        """Rank source pages with complete lexical and bounded semantic evidence.
+    
+        The caller owns snapshot authorization and model approval. This adapter
+        accepts no arbitrary model prefixes. On budget errors the caller must show
+        an explicit degraded status before retrying ordinary lexical search.
+        Window cuts never remove whole-page lexical matches. Semantic windows are
+        deduplicated to their source pages before combining the two page rankings.
+        """
+>       from .thematic import (Passage, _groups, _source_id, _validate_selected_edition,
+                               search, search_hybrid, fuse_scoped_rankings)
+E       ImportError: cannot import name '_validate_selected_edition' from 'carr_library.search.thematic' (unknown location)
+
+src/carr_library/search/semantic_windows.py:93: ImportError
+_______________ test_query_stop_wins_over_overlong_token_budget ________________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f4f8791cb00>
+
+    def test_query_stop_wins_over_overlong_token_budget(monkeypatch):
+        stopped = False
+        Passage, forbidden = _thematic_double(monkeypatch, lambda _: [('query',)])
+        p = Passage()
+        p.workspace, p.work_id, p.edition_id, p.revision_id, p.passage_id = ('A', 'work', 'ed', 'rev', 'p')
+        p.raw_page, p.start, p.end = 'Київ', 0, 4
+        p.physical_index, p.segment_index = 1, None
+        p.page_sha256 = sha256(p.raw_page.encode()).hexdigest()
+        class Stop(Tokenizer):
+            def encode(self, text, add_special_tokens=True):
+                nonlocal stopped
+                stopped = True
+                return super().encode(text, add_special_tokens)
+        with pytest.raises(TimeoutError):
+>           windows.search_windowed('A', [p], 'a' * 127, tokenizer=Stop(),
+                                    semantic_ranker=forbidden, cancelled=lambda: stopped)
+
+tests/search/test_res11_semantic_token_admission.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+workspace = 'A'
+passages = [<test_res11_semantic_token_admission.Passage object at 0x7f4f8791f4a0>]
+query = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'
+
+    def search_windowed(workspace, passages, query, *, tokenizer=None,
+                        semantic_ranker=None, limit=20, timeout=5.0,
+                         cancelled=lambda: False, ranking='diverse', selected_edition_id=None):
+        """Rank source pages with complete lexical and bounded semantic evidence.
+    
+        The caller owns snapshot authorization and model approval. This adapter
+        accepts no arbitrary model prefixes. On budget errors the caller must show
+        an explicit degraded status before retrying ordinary lexical search.
+        Window cuts never remove whole-page lexical matches. Semantic windows are
+        deduplicated to their source pages before combining the two page rankings.
+        """
+>       from .thematic import (Passage, _groups, _source_id, _validate_selected_edition,
+                               search, search_hybrid, fuse_scoped_rankings)
+E       ImportError: cannot import name '_validate_selected_edition' from 'carr_library.search.thematic' (unknown location)
+
+src/carr_library/search/semantic_windows.py:93: ImportError
+=========================== short test summary info ============================
+FAILED tests/search/test_res11_semantic_token_admission.py::test_cancelled_empty_query_does_not_publish_empty_success
+FAILED tests/search/test_res11_semantic_token_admission.py::test_query_stop_wins_over_overlong_token_budget
+2 failed, 453 passed, 1 skipped in 13.74s

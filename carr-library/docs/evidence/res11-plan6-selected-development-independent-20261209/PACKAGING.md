@@ -1,0 +1,3 @@
+# Evidence packaging
+
+The original18 GitHub artifact members are retained byte-for-byte in original-artifact.zip.base64.json. Decode its data field as base64 and verify original_zip_sha256 before extraction. No model result or original archive member is edited. All11 other files listed in original-decoded-packet-manifest.json are stored directly alongside this note. Paths beginning artifact/ in that manifest refer to the unmodified ZIP members after extraction, not missing standalone repository files. The full29-file decoded analysis packet can therefore be reconstructed exactly. This is development and independent arithmetic evidence only, not product qualification.

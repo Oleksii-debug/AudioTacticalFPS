@@ -1,0 +1,83 @@
+{
+  "schema": "res11-selected-intent-source-contracts/1",
+  "base": "4ce559a7edd7cc449b2d40d16fc097f32644df28",
+  "started_at_utc": "2026-12-09T16:38:43.409513+00:00",
+  "completed_at_utc": "2026-12-09T16:38:57.505906+00:00",
+  "command": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-rs",
+    "tests/search/test_res11_selected_scope_intent.py",
+    "tests/search/test_res11_exact_edition.py",
+    "tests/search/test_res11_ranking_choice.py",
+    "tests/search/test_source_pagination.py",
+    "tests/search/test_federated_pagination.py",
+    "tests/search/test_thematic_semantic_windows.py",
+    "tests/search/test_semantic_window_page_ranking.py",
+    "tests/search/test_semantic_cache.py",
+    "tests/search/test_res11_semantic_token_admission.py",
+    "tests/search/test_res11_semantic_snapshot_bounds.py",
+    "tests/search/test_thematic_catalog_handoff.py",
+    "tests/search/test_res11_thematic_source_cleanup.py",
+    "tests/search/test_res11_hybrid_terminal_admission.py",
+    "tests/search/test_res11_window_identity_admission.py",
+    "tests/search/test_res11_window_budget_preflight.py",
+    "tests/search/test_res11_query_admission.py",
+    "tests/search/test_res11_concept_coverage.py",
+    "tests/search/test_res11_semantic_source_id.py",
+    "tests/search/test_res11_semantic_admission.py",
+    "tests/search/test_semantic_cache_boundary.py"
+  ],
+  "working_directory": "/workspace/scratch/1bc30265d702/selected-intent-donor/carr-library",
+  "pythonpath": "src:.",
+  "exit_code": 0,
+  "log_sha256": "3dbdafdd4cd29f07f0d7ab0abd5f6845ffb9bda0bc2f5358e40c7ec96e0646ae",
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "bytes": 87143,
+      "sha256": "a8856d86d23d7f3aa8724bd0c49dab1b0450210147a4a5465456e11c91e6dd85"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "bytes": 28946,
+      "sha256": "e00d8d2e0cd30436e479fa49d363787e43e9af8c26c7c825667911a56b77989a"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/thematic.py",
+      "bytes": 32511,
+      "sha256": "f9be7fae7161540eadb758c6eb3d49a27a3cc68a069b0a22929720eedab72423"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/semantic_windows.py",
+      "bytes": 13600,
+      "sha256": "ff2fb7f08f8d05bafd71e11c59397b9d0c189fe7f23be92a99950c1eaa41c263"
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "bytes": 19077,
+      "sha256": "38300420ed1172e6b80ea78d26a02fea8492dcf2dd5d2ade24122881ccaa7ed0"
+    },
+    {
+      "path": "carr-library/tests/search/test_res11_selected_scope_intent.py",
+      "bytes": 13565,
+      "sha256": "1d39d7ccf8e9b865d1efe411824a71595dfda6646a15461196aa5b26bc6b17fd"
+    }
+  ],
+  "new_model_execution": false,
+  "prior_setup_failure": "First collection with sparse bootstrap absent and PYTHONPATH excluding project root failed ModuleNotFoundError: bootstrap. Sparse bootstrap restored and canonical PYTHONPATH=src:. used; focused41 then passed.",
+  "preserved_first_attempt": "first-attempt-source-contracts.json and .log:453 PASS,2 FAIL,1 SKIP. Old fake thematic module did not define new validation helper. Production now imports helper only for explicit intent, preserving the old unscoped module protocol; no existing test/assertion edits.",
+  "independent_review_correction": "OfflineSemanticRanker.__call__ now explicitly forwards optional selected_edition_id per call; actual callable adapter contracts added.",
+  "tested_donor_commit": "1cb2f46ed81733ca9dc5f2aedf449b3047892350",
+  "tested_donor_tree": "c7d3c1940bb97c0f2e0706f9250b6b94087888b6",
+  "result": {
+    "passed": 457,
+    "failed": 0,
+    "skipped": 1,
+    "new_contracts": 43,
+    "skipped_case": "test_semantic_window_page_ranking.py:127; actual approved tokenizer requires CARR_TEST_MODEL_DIR; intentionally NOT_RUN without an existing tokenizer fixture."
+  },
+  "existing_test_assertions_modified": false
+}

@@ -1,0 +1,649 @@
+{
+  "schema": "carr-research-first-output-technical-runtime-review/1",
+  "source_commit": "68fa7bfe2dccc349f7dd716a4804c95317f804a2",
+  "reviewer_role": "Frozen prompt implementer; technical source/runtime/protocol verification only. Independent semantic review is separate.",
+  "status": "FIRST_DESIGNATED_RUN_FAIL_PRESERVED",
+  "workflow_run": 48346277655,
+  "job": 148454131335,
+  "artifact_id": 16309090323,
+  "archive_sha256": "13a6f4ae63951298da15a8abf4a975d956d1b93b94d5e5f5c951475a90312e2e",
+  "primary_report_sha256": "65dc6f883d9af7f2702dcf774b7820af94ce7bfa0a11ec0bd1d3663992cbd137",
+  "integrity_sha256": "a5ac03b2d346de62c4f81189e7f3ef81cce33d694071ac09322bc0e0bcdbfc44",
+  "review_material_sha256": "07341888c2b20b06e7f0342673bb41b7beb378686b1398d626b1eb3516e3ade9",
+  "pre_inference_freeze_sha256": "5fec5e26586ecb76516790bcf9716a6efd1b385f359228edfab28f414deb0d59",
+  "verified_frozen_files": [
+    {
+      "repository_path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "1a1554ffff40d5b6feb473a8935003bcdbc058748a551d448453b1e1203cf074"
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209.json",
+      "sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb"
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json",
+      "sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945"
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json",
+      "sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2"
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v4.json",
+      "sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980"
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_answer_provenance_20261209_v4.json",
+      "sha256": "3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2"
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_independent_answer_label_review_20261209_v4.json",
+      "sha256": "5e498c683909849912658331a6d2e5a7e7fd7045d4ffdf23e48a25c07089f1aa"
+    },
+    {
+      "repository_path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "sha256": "847c1ebaa46421d8edb8c2a9555be6dbeda28ffce108c1a3a3a89d0ee06c49b0"
+    },
+    {
+      "repository_path": "carr-library/tests/research/test_local_answers.py",
+      "sha256": "976cb7434a0802c330c89ef444577d3ec79cb88b12a6d671dcc9f31d8bc67933"
+    },
+    {
+      "repository_path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v4/root-label-review.json",
+      "sha256": "ac0889e6706091c7eb88eb89d4c2fb36245102960b02821d74e31ea20a2ec9c2"
+    },
+    {
+      "repository_path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v4/selected-source-eligibility-addendum.json",
+      "sha256": "4f802f25d7c3422b92f662ab50f15a5edb289413e963903d18f24be33768ca8a"
+    },
+    {
+      "repository_path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v4/exposure-attestation.json",
+      "sha256": "035dd49ece93c24a165d1124cf3df2227872fc740e03d3c4d97689a66681f289"
+    },
+    {
+      "repository_path": "carr-library/docs/evidence/res11-local-research-answers-20261209/first-215-actual/conditional-force-review-addendum.json",
+      "sha256": "9ad11d4c743d6c01202d3aec097dd2087ce1beb52bde4174f263aacd792c57f3"
+    },
+    {
+      "repository_path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+      "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+    },
+    {
+      "repository_path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade"
+    }
+  ],
+  "primary_seconds": 1621.6615,
+  "shared_budget_seconds": 1620,
+  "first_request_attempts": 35,
+  "retained_complete_response_envelopes": 34,
+  "strict_schema_passes": 34,
+  "dispatched_without_retained_response": 1,
+  "not_dispatched_after_deadline": 5,
+  "server_post_log_lines": 35,
+  "server_http_log_is_not_completed_generation_proof": true,
+  "server_cancellation_lines": [
+    "srv  cancel_tasks: cancel task, id_task = 2451"
+  ],
+  "primary_aggregate_errors": [
+    "FileNotFoundError: [Errno 2] No such file or directory: '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-answer-results/actual/untouched/case-06/request.json'"
+  ],
+  "derived_automatic_passes": 30,
+  "automatic_count_scope": "Derived from four unchanged cohort reports. The aggregate omitted this field after its audit hit the missing case06 request. No primary report was modified.",
+  "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 512",
+  "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+  "model_and_runtime_archive_sha256_before": [
+    "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5  /home/runner/work/_temp/res11-existing-qwen/runtime.zip",
+    "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db  /home/runner/work/_temp/res11-existing-qwen/model-00001-of-00002.gguf",
+    "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a  /home/runner/work/_temp/res11-existing-qwen/model-00002-of-00002.gguf"
+  ],
+  "model_and_runtime_inputs_after": "ALL_SHA256_CHECKS_OK",
+  "cpu_backend": [
+    "load_backend: loaded CPU backend from /home/runner/work/_temp/res11-existing-qwen/runtime/build/bin/libggml-cpu-icelake.so"
+  ],
+  "selected_runtime_fingerprint": "b6000-4762ad73",
+  "response_timing_observations": {
+    "prompt_n": {
+      "min": 122,
+      "max": 570,
+      "median": 318.5,
+      "sum": 10987
+    },
+    "prompt_ms": {
+      "min": 9869.46,
+      "max": 44444.67,
+      "median": 24891.6195,
+      "sum": 857230.034
+    },
+    "prompt_per_second": {
+      "min": 12.325404831457668,
+      "max": 13.102320989155627,
+      "median": 12.821925866967385
+    },
+    "predicted_n": {
+      "min": 34,
+      "max": 209,
+      "median": 57.5,
+      "sum": 2417
+    },
+    "predicted_ms": {
+      "min": 9774.261,
+      "max": 63801.662,
+      "median": 17001.671000000002,
+      "sum": 714619.895
+    },
+    "predicted_per_second": {
+      "min": 3.2757767344681397,
+      "max": 3.484272618781087,
+      "median": 3.399914258504587
+    }
+  },
+  "runtime_interpretation": "Observed timing and CPU backend are recorded without a causal hardware or sampling claim. No runtime/model change or retry is proposed by this review.",
+  "network_namespace_evidence": "namespace=net:[4026532265], host=net:[4026531833]\nlo               UNKNOWN        127.0.0.1/8 ::1/128 \n",
+  "rendered_saved_reopened_cases": 34,
+  "primary_backup_restore_cohorts": 4,
+  "retained_source_assets": 54,
+  "original_backup_restored_asset_comparisons": 162,
+  "restore_limit": "SQLite database files were excluded by the upload glob. Source asset bytes are independently checked; exact saved-row equality is the primary executed harness assertion.",
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "ordinal": 1,
+      "id": "answer-en-water-interval",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 56.4146
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 2,
+      "id": "answer-uk-battery-threshold",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 49.827
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 3,
+      "id": "absent-en-site-date",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 25.6694
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 4,
+      "id": "absent-uk-author-birthplace",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 37.5335
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 5,
+      "id": "related-en-cooling-temperature",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 29.3016
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 6,
+      "id": "related-uk-pump-pressure",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 38.7628
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 7,
+      "id": "edition-en-crate-limits",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 42.2445
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 8,
+      "id": "edition-uk-seed-depths",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 63.2024
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 9,
+      "id": "summary-en-filter-record",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 58.6317
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 10,
+      "id": "summary-uk-archive-record",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 64.8825
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 1,
+      "id": "answer-en-vibration-interval",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 39.7631
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 2,
+      "id": "answer-uk-heater-threshold",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 44.2084
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 3,
+      "id": "absent-en-inventor-name",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 26.2688
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 4,
+      "id": "absent-uk-project-city",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 38.0273
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 5,
+      "id": "related-en-panel-load",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 27.2864
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 6,
+      "id": "related-uk-robot-speed",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 38.8102
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 7,
+      "id": "edition-en-stacking-levels",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 42.0501
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 8,
+      "id": "edition-uk-ring-clearances",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 75.8778
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 9,
+      "id": "summary-en-screen-battery",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 64.0153
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 10,
+      "id": "summary-uk-backup-checks",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 62.8322
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 1,
+      "id": "answer-en-print-pause",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 41.0429
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 2,
+      "id": "answer-uk-mosaic-count",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 39.1682
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 3,
+      "id": "absent-en-projector-price",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 25.195
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 4,
+      "id": "absent-uk-manuscript-language",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [
+        "status"
+      ],
+      "primary_error": null,
+      "seconds": 48.0035
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 5,
+      "id": "related-en-ribbon-width",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 28.4645
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 6,
+      "id": "related-uk-bell-frequency",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 37.7453
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 7,
+      "id": "edition-en-caption-limits",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 45.6278
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 8,
+      "id": "edition-uk-lantern-strips",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 69.9116
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 9,
+      "id": "summary-en-mineral-labels",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 67.1051
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 10,
+      "id": "summary-uk-costume-control",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 96.634
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 1,
+      "id": "uk-drawer-number-present",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "AUTOMATIC_CHECKS_PASS",
+      "false_automatic_checks": [],
+      "primary_error": null,
+      "seconds": 49.7925
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 2,
+      "id": "uk-repair-cost-absent",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [
+        "status"
+      ],
+      "primary_error": null,
+      "seconds": 26.6279
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 3,
+      "id": "uk-workshop-occupancy-answerless",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [
+        "forbidden_substrings",
+        "status"
+      ],
+      "primary_error": null,
+      "seconds": 25.8319
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 4,
+      "id": "uk-pump-log-edition-comparison",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": true,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [
+        "required_substrings"
+      ],
+      "primary_error": null,
+      "seconds": 48.8437
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 5,
+      "id": "uk-control-panel-procedure-outline",
+      "model_calls": 1,
+      "retained_request": true,
+      "retained_response": false,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [],
+      "primary_error": "ProviderError: Provider operation did not complete. Review its uncertain charge status before retrying.",
+      "seconds": 41.3262
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 6,
+      "id": "en-lens-cap-tray-present",
+      "model_calls": 0,
+      "retained_request": false,
+      "retained_response": false,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [],
+      "primary_error": "InterruptedError: Local research cancelled.",
+      "seconds": 0.0712
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 7,
+      "id": "en-fountain-installation-year-absent",
+      "model_calls": 0,
+      "retained_request": false,
+      "retained_response": false,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [],
+      "primary_error": "InterruptedError: Local research cancelled.",
+      "seconds": 0.084
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 8,
+      "id": "en-display-cart-load-answerless",
+      "model_calls": 0,
+      "retained_request": false,
+      "retained_response": false,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [],
+      "primary_error": "InterruptedError: Local research cancelled.",
+      "seconds": 0.0857
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 9,
+      "id": "en-transfer-slip-edition-selection",
+      "model_calls": 0,
+      "retained_request": false,
+      "retained_response": false,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [],
+      "primary_error": "InterruptedError: Local research cancelled.",
+      "seconds": 0.1633
+    },
+    {
+      "cohort": "untouched",
+      "ordinal": 10,
+      "id": "en-label-printer-procedure-summary",
+      "model_calls": 0,
+      "retained_request": false,
+      "retained_response": false,
+      "primary_status": "FAIL",
+      "false_automatic_checks": [],
+      "primary_error": "InterruptedError: Local research cancelled.",
+      "seconds": 0.0902
+    }
+  ],
+  "review_model_calls": 0,
+  "original_artifact_modified": false,
+  "first_failed_attempt_replaced": false,
+  "primary_source_contracts": {
+    "modules": 19,
+    "passed": 463,
+    "failed": 0,
+    "skipped": 0,
+    "source_tests_sha256": "5e516d658d282bf93dabb586dd2d4c84f4f62efe47fb576b1a5c26b2409c4a60"
+  }
+}

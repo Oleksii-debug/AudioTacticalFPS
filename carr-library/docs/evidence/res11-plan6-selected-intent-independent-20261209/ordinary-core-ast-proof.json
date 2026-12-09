@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "base": "4ce559a7edd7cc449b2d40d16fc097f32644df28",
+  "candidate": "cab982b81db140aa95f3d9ebfc07d65e8b527ea7",
+  "source_tree": "c7d3c1940bb97c0f2e0706f9250b6b94087888b6",
+  "method": "AST comparisons only; no application import, test or model execution",
+  "checks": {
+    "OfflineSemanticRanker.__init__": true,
+    "OfflineSemanticRanker.cache_for": true,
+    "OfflineSemanticRanker.bind_cache": true,
+    "cosine_scores": true,
+    "_unit": true,
+    "verify_model_bundle": true,
+    "_verified_model_bundle": true,
+    "rank_identical_after_removing_only_new_parameter_and_two_explicit_scope_guards": true,
+    "LibraryApp.search_page_complete_ast_unchanged": true,
+    "LibraryApp.search_identical_after_removing_only_one_selection_dict_and_two_forwardings": true,
+    "application.py:module_imports_constants_statements_unchanged": true,
+    "semantic.py:module_imports_constants_statements_unchanged": true,
+    "search/thematic.py:module_imports_constants_statements_unchanged": true,
+    "search/semantic_windows.py:module_imports_constants_statements_unchanged": true,
+    "search/pagination.py:module_imports_constants_statements_unchanged": true
+  },
+  "normalization_limits": "Only explicitly enumerated newly added selected-identity parameter/guards/forwarding are removed for the equality check; original numerical/cache/token/deadline body remains exact.",
+  "numerical_profile_changed": false
+}
