@@ -20,7 +20,7 @@ from carr_library.operations.models import ResourceLimits
 from carr_library.storage.revisions import CURRENT_SCHEMA_VERSION, Storage
 
 
-def prepare(tmp_path, *, count=1):
+def prepare(tmp_path, *, count=1, frames=4800):
     app = LibraryApp(tmp_path / 'library')
     app.create_workspace('Synthetic media snapshot')
     broker = ResourceBroker.for_app(app.root, limits=ResourceLimits(
@@ -32,7 +32,7 @@ def prepare(tmp_path, *, count=1):
         path = tmp_path / ('Оригінал Ω ' + str(index) + '.wav')
         with wave.open(str(path), 'wb') as output:
             output.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
-            output.writeframes(struct.pack('<h', 1000 + index) * 4800)
+            output.writeframes(struct.pack('<h', 1000 + index) * frames)
         originals.append(path)
     choices = [MediaChoice(row, row.streams[0].index, ConversionPreset())
                for row in service.inspect(originals)]
@@ -238,3 +238,56 @@ def test_only_exact_current_native_lock_locations_are_excluded(tmp_path, case):
     with pytest.raises((ValueError, OSError)):
         media_backup.state_paths(app.root)
     assert path.read_bytes() == raw
+
+
+@pytest.mark.parametrize('slack', [-1, 0, 1], ids=['over-budget', 'exact-budget', 'within-budget'])
+def test_partial_media_budget_includes_every_retained_input(tmp_path, slack):
+    from carr_library.audio.media_conversion import verified_results
+    from carr_library.audio.media_types import digest, metadata_reserve, validate_definition
+
+    app, service, identity, _ = prepare(tmp_path, count=2, frames=150000)
+    stop = threading.Event()
+    with pytest.raises(InterruptedError):
+        service.run(identity, cancelled=stop.is_set,
+            progress=lambda done, total, state: stop.set() if done == 1 else None)
+    job = service.root / identity
+    definition = service.definition(identity)
+    receipt_path = job / 'results/000001/receipt.json'
+    receipt = read_json(receipt_path)
+    checkpoint = read_json(job / 'job.json')
+    assert checkpoint['completed'] == 1
+    assert not (job / 'results/000002').exists()
+    retained = sum(row['bytes'] for row in definition['inputs'])
+    output = receipt['output']['bytes']
+    # Bind the synthetic fixture to a new internally consistent reviewed budget.
+    # The serialized allowance can change the metadata reserve by a few bytes.
+    for _ in range(5):
+        definition['allowance']['disk_bytes'] = retained + output + metadata_reserve(definition) + slack
+    budget = definition['allowance']['disk_bytes']
+    assert budget == retained + output + metadata_reserve(definition) + slack
+    assert budget > definition['inputs'][0]['bytes'] + output + metadata_reserve(definition)
+    validate_definition(definition, job_id=identity)
+    checkpoint['definition_sha256'] = receipt['definition_sha256'] = digest(definition)
+    atomic_json(job / 'definition.json', definition)
+    atomic_json(job / 'job.json', checkpoint)
+    atomic_json(receipt_path, receipt)
+    archive = tmp_path / 'boundary-snapshot'
+    if slack <= 0:
+        for verify_inputs in (False, True):
+            with pytest.raises(ValueError, match='disk allowance'):
+                verified_results(job, definition, verify_inputs=verify_inputs)
+        with pytest.raises(ValueError, match='disk allowance'):
+            service.verify(identity)
+        with pytest.raises(ValueError, match='disk allowance'):
+            media_backup.validate_state_tree(None, app.root)
+        with pytest.raises((ValueError, RuntimeError), match='disk allowance'):
+            create_backup(app, archive)
+        assert not archive.exists()
+    else:
+        for verify_inputs in (False, True):
+            assert len(verified_results(job, definition, verify_inputs=verify_inputs)) == 1
+        summary = service.verify(identity)
+        backup = create_backup(app, archive)
+        verify_backup(archive, backup)
+        restored = restore_backup(archive, tmp_path / 'boundary-restored', backup)
+        assert MediaConversionService(restored).verify(identity) == summary
