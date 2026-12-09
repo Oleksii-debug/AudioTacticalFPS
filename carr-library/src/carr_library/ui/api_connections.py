@@ -57,6 +57,18 @@ def parse_budget(text):
     return micros * 10 ** scale
 
 
+class ProviderOutputSaveError(ProviderError):
+    """Keep a completed request's recovery identity separate from its caption."""
+    def __init__(self, recovery_path, operation, *, durable):
+        self.recovery_path = str(recovery_path)
+        self.operation = operation
+        self.durable = durable
+        state = (f'Recover the complete result from {self.recovery_path}' if durable else
+                 f'A partial result may remain at {self.recovery_path}')
+        super().__init__('The provider completed but its output could not be saved. '
+                         f'{state}. Operation {operation}; do not repeat the paid request.')
+
+
 class ConnectionsController:
     def __init__(self, root, *, vault=None, transport=None):
         self.root = Path(root)
@@ -81,7 +93,7 @@ class ConnectionsController:
         operation = uuid.uuid4().hex
         # Prove basic output access before incurring a provider request.
         fd, temporary = tempfile.mkstemp(prefix='.provider-result-', dir=output.parent)
-        completed, durable = False, False
+        completed, durable, audio_result = False, False, None
         try:
             with os.fdopen(fd, 'wb') as stream:
                 result = gateway.perform(profile, request, approval=approval, operation_id=operation,
@@ -89,6 +101,9 @@ class ConnectionsController:
                 completed = True
                 if request.capability == 'llm':
                     result = json.loads(result)['choices'][0]['message']['content'].encode('utf-8')
+                elif request.capability in ('voice_cloning', 'transcription'):
+                    from ..provider_audio import decode_audio_response
+                    audio_result = decode_audio_response(request, result)
                 stream.write(result)
                 stream.flush()
                 os.fsync(stream.fileno())
@@ -107,9 +122,7 @@ class ConnectionsController:
                 raise
         except Exception as failure:
             if completed:
-                state = f'Recover the complete result from {temporary}' if durable else f'A partial result may remain at {temporary}'
-                raise ProviderError(f'The provider completed but its output could not be saved. '
-                    f'{state}. Operation {operation}; do not repeat the paid request.') from None
+                raise ProviderOutputSaveError(temporary, operation, durable=durable) from None
             try:
                 os.unlink(temporary)
             except OSError as cleanup_error:
@@ -118,8 +131,11 @@ class ConnectionsController:
                 failure.add_note('Temporary provider result cleanup failed: ' +
                                  type(cleanup_error).__name__)
             raise
-        return {'output': str(output), 'operation': operation,
-                'estimated_micros': estimate_micros, 'billed_cost': 'unknown', 'mode': mode}
+        receipt = {'output': str(output), 'operation': operation,
+                   'estimated_micros': estimate_micros, 'billed_cost': 'unknown', 'mode': mode}
+        if audio_result is not None:
+            receipt['audio_result'] = audio_result
+        return receipt
 
 
 def show_api_connections(frame):
@@ -145,6 +161,7 @@ def show_api_connections(frame):
             self.task_mode.SetName(t('Task mode'))
             self.task_mode.SetSelection(default_mode_index(controller.root))
             self.layout.Add(self.task_mode, 0, wx.EXPAND | wx.ALL, 4)
+            self.layout.Add(wx.StaticText(self, label=t('Connection status')), 0, wx.ALL, 8)
             self.status = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
             self.status.SetName(t('Connection status'))
             self.layout.Add(self.status, 1, wx.EXPAND | wx.ALL, 8)
@@ -235,7 +252,7 @@ def show_api_connections(frame):
             self.status.ChangeValue(t('{name}\nEndpoint: {endpoint}\nModel: {model}\n'
                 'Capabilities: {capabilities}\nCredential: {credential}\n'
                 'No requests have been sent by opening this dialog.',
-                name=p.name, endpoint=p.endpoint, model=p.model, capabilities=', '.join(p.capabilities),
+                name=p.name, endpoint=p.endpoint, model=p.model, capabilities=', '.join(t(value) for value in p.capabilities),
                 credential=t('stored in Windows vault' if p.credential_ref else 'not connected')))
 
         def prompt(self, title, label, value='', *, password=False, multiline=False):
@@ -261,12 +278,16 @@ def show_api_connections(frame):
                 'Google Cloud Translation Advanced v3 (NMT; IAM/ADC OAuth)',
                 'Local LibreTranslate service (explicit loopback; no credentials)',
                 'Local Qwen 2.5 translation (English/Ukrainian; reviewed runtime)',
-                'Local English/Ukrainian translator (Hy-MT3)'])
+                'Local English/Ukrainian translator (Hy-MT3)',
+                'OpenAI-compatible speech recognition (reviewed audio upload)',
+                'ElevenLabs voice cloning (authorized recordings)'])
             if provider_index is None:
                 return
             provider = ('openai-compatible', 'elevenlabs', *TRANSLATION_PROVIDERS,
-                        LOCAL_TRANSLATION_PROVIDER)[provider_index]
+                        LOCAL_TRANSLATION_PROVIDER, 'openai-compatible', 'elevenlabs')[provider_index]
             hymt3 = provider_index == 2 + len(TRANSLATION_PROVIDERS)
+            transcription = provider_index == 3 + len(TRANSLATION_PROVIDERS)
+            cloning = provider_index == 4 + len(TRANSLATION_PROVIDERS)
             fields = {}
             prompts = [('name', 'Friendly account name',
                         t('Local English/Ukrainian translator (Hy-MT3)') if hymt3 else '')]
@@ -302,12 +323,19 @@ def show_api_connections(frame):
                     prompts.extend([
                         ('endpoint', 'Selected local translator origin; loopback IP and port', 'http://127.0.0.1:5000'),
                         ('model', 'Your reviewed local runtime label; the API does not attest model files', '')])
+            elif cloning:
+                fields.update(model='instant-voice-cloning', endpoint='https://api.elevenlabs.io/v1')
             else:
                 prompts.extend([
                     ('endpoint', 'API base URL (loopback IP for local service)',
+                     'https://api.openai.com/v1' if transcription else
                      'http://127.0.0.1:8080/v1' if provider_index == 0 else 'https://api.elevenlabs.io/v1'),
-                    ('model', 'Installed model ID or provider model ID', '')])
+                    ('model', 'Installed model ID or provider model ID', 'whisper-1' if transcription else '')])
             unchanged_adapter = previous is not None and previous.provider == provider
+            if unchanged_adapter and provider == 'openai-compatible':
+                unchanged_adapter = (previous.capabilities == ('transcription',)) == transcription
+            if unchanged_adapter and provider == 'elevenlabs':
+                unchanged_adapter = (previous.capabilities == ('voice_cloning',)) == cloning
             if unchanged_adapter and provider == LOCAL_TRANSLATION_PROVIDER:
                 # The generic and Hy-MT3 choices share a provider ID but not
                 # their default endpoint or model. Retain the old values only
@@ -320,11 +348,13 @@ def show_api_connections(frame):
                 if value is None:
                     return
                 fields[key] = value.strip()
-            if provider_index == 0:
+            if provider_index == 0 or transcription:
                 kind = self.choose('Network location', ['User-installed loopback service', 'Remote HTTPS provider; per-task approval required'])
                 if kind is None:
                     return
-                local, capabilities = kind == 0, ('llm',)
+                local, capabilities = kind == 0, ('transcription',) if transcription else ('llm',)
+            elif cloning:
+                local, capabilities = False, ('voice_cloning',)
             elif provider in TRANSLATION_PROVIDERS:
                 local, capabilities = provider in LOCAL_TRANSLATION_PROVIDERS, ('translation',)
             else:
@@ -472,9 +502,9 @@ def show_api_connections(frame):
                         except Exception as exc:
                             frame.report(t(str(exc)))
                     self.EndModal(wx.ID_OK)
-                    # The modal loop drains pending wx events before returning.
-                    # Queue the next dialog only after the outer finally has
-                    # destroyed this one, never from that draining loop.
+                    # The modal loop and native retirement may both defer.
+                    # The outer owner queues the exact-mode handoff only after
+                    # its own top-level destroy event.
                     translation_handoff = open_translation
                     return
                 validate_mode(profile, mode)
@@ -487,6 +517,11 @@ def show_api_connections(frame):
                     capability = task_capability
                     if capability not in profile.capabilities:
                         raise ProviderError('Choose an explicit saved account for this task capability.')
+                if capability in ('voice_cloning', 'transcription'):
+                    from .provider_audio_tasks import run_audio_provider_task
+                    run_audio_provider_task(frame, self, controller, profile, capability,
+                        prompt=self.prompt, translate=t, parse_budget=parse_budget, mode=mode)
+                    return
                 text = self.prompt('Task data', 'Only this exact text will be sent to the selected service.', multiline=True)
                 if text is None:
                     return
@@ -532,12 +567,23 @@ def show_api_connections(frame):
                 self.status.SetFocus()
 
     dialog = Dialog()
+    # Destruction can expose a different base-class wx wrapper; the framework
+    # window ID captured while it is live remains the same throughout it.
+    dialog_id = dialog.GetId()
+    def after_settings_destroyed(event):
+        nonlocal translation_handoff
+        if event.GetId() == dialog_id and translation_handoff is not None:
+            callback, translation_handoff = translation_handoff, None
+            # Run after this owner's destructor returns. Child destroy events
+            # cannot release the handoff, and it can only be scheduled once.
+            wx.CallAfter(callback)
+        event.Skip()
     try:
         dialog.ShowModal()
+        if translation_handoff is not None:
+            dialog.Bind(wx.EVT_WINDOW_DESTROY, after_settings_destroyed, id=dialog_id)
     finally:
         dialog.Destroy()
-    if translation_handoff is not None:
-        wx.CallAfter(translation_handoff)
 
 
 def install_api_connection_actions(frame):

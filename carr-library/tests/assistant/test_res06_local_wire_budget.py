@@ -120,7 +120,8 @@ def test_injected_transport_cannot_bypass_local_llm_budget(tmp_path, size, monke
     ('google-translation-v3', False, ':translateText', 1024 * 1024),
 ])
 def test_shared_limit_does_not_reduce_other_capability_budgets(provider, local, route, expected):
-    selected = SimpleNamespace(provider=provider, local=local)
+    selected = SimpleNamespace(provider=provider, local=local,
+                               capabilities=('llm',) if provider == 'openai-compatible' else ())
     assert providers._response_budget(selected, route) == expected
 
 

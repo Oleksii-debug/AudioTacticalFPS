@@ -31,6 +31,9 @@ jobs:
       TRANSFORMERS_OFFLINE: '1'
       DO_NOT_TRACK: '1'
     steps:
+      - name: Preserve exact source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -42,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res14-defaults-results
-          git rev-parse HEAD | tee res14-provider-results/tested-commit.txt
+          git rev-parse HEAD | tee res14-defaults-results/tested-commit.txt
           python -m pip install --only-binary=:all: --require-hashes -r packaging/trusted-client.lock
           python - <<'PY'
           import importlib.metadata as m
@@ -63,7 +66,13 @@ jobs:
               raise SystemExit('Source-only qualification requires the application not be installed.')
           PY
           python -m pip check
-          python -m pip list --format=json > res14-provider-results/dependencies.json
+          python -m pip list --format=json > res14-defaults-results/dependencies.json
+          python - <<'PYHASH'
+          import hashlib, json
+          from pathlib import Path
+          rows = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src').rglob('*')) if p.is_file()}
+          Path('res14-defaults-results/source-before.json').write_text(json.dumps(rows, indent=2) + '\n', encoding='utf-8')
+          PYHASH
       - name: Provider profile, framing, consent, budget and offline data
         run: |
           set -euo pipefail
@@ -72,8 +81,10 @@ jobs:
             tests/e2e/test_provider_capabilities.py \
             tests/e2e/test_provider_capabilities_media.py \
             tests/e2e/test_provider_media.py \
-            tests/e2e/test_provider_transcription.py \
+            tests/e2e/test_provider_audio.py \
             tests/ui/test_provider_preferences.py \
+            tests/ui/test_provider_audio_tasks.py \
+            tests/ui/test_res14_audio_tasks_native_probe.py \
             tests/assistant/test_translation_modes.py \
             tests/ui/test_provider_handoff_probe.py \
             tests/ui/test_native_api_profile_input.py \
@@ -109,14 +120,14 @@ jobs:
             tests/ui/test_translation_locale.py \
             tests/ui/test_translation_dialog.py \
             tests/ui/test_translation_advanced.py \
-            2>&1 | tee res14-provider-results/provider.txt
+            2>&1 | tee res14-defaults-results/provider.txt
       - name: Explicit numeric loopback only
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
           python scripts/ci_check.py --allow-loopback --jobs 2 \
             tests/e2e/test_res14_profile_restore.py \
-            tests/loopback/test_provider_file_transcription.py \
+            tests/loopback/test_provider_audio_upload.py \
             tests/loopback/test_provider_media_wire.py \
             tests/assistant/test_res06_local_wire_budget.py \
             tests/assistant/test_res06_local_budget_review_handoff.py \
@@ -127,17 +138,17 @@ jobs:
             tests/loopback/test_res09_context_gateway.py \
             tests/assistant/test_res09_gateway_loopback.py \
             tests/assistant/test_res09_runtime_probe_wire.py \
-            2>&1 | tee res14-provider-results/loopback.txt
+            2>&1 | tee res14-defaults-results/loopback.txt
       - name: Preserve current Windows credential vault contracts
         if: ${{ !cancelled() }}
         run: |
           set -euo pipefail
-          python scripts/res15_check_junit.py --pytest --noconftest -p no:cacheprovider -ra -q tests/security/test_res14_vault_blob_admission.py tests/security/test_res14_oauth_record_type.py --junitxml=res14-provider-results/vault.xml 2>&1 | tee res14-provider-results/vault.txt
+          python scripts/res15_check_junit.py --pytest --noconftest -p no:cacheprovider -ra -q tests/security/test_res14_vault_blob_admission.py tests/security/test_res14_oauth_record_type.py --junitxml=res14-defaults-results/vault.xml 2>&1 | tee res14-defaults-results/vault.txt
       - name: Native Windows credential manager roundtrip
         if: ${{ runner.os == 'Windows' && !cancelled() }}
         run: |
           set -euo pipefail
-          python scripts/res15_check_junit.py --pytest --noconftest -p no:cacheprovider -ra -q tests/security/test_windows_vault.py tests/security/test_res14_native_vault_admission.py --junitxml=res14-provider-results/native-vault.xml 2>&1 | tee res14-provider-results/native-vault.txt
+          python scripts/res15_check_junit.py --pytest --noconftest -p no:cacheprovider -ra -q tests/security/test_windows_vault.py tests/security/test_res14_native_vault_admission.py --junitxml=res14-defaults-results/native-vault.xml 2>&1 | tee res14-defaults-results/native-vault.txt
       - name: Require exact unchanged source and every selected module
         if: ${{ !cancelled() }}
         run: |
@@ -149,7 +160,7 @@ jobs:
           after = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(Path('src').rglob('*')) if p.is_file()}
           assert before == after, 'Application source changed during qualification.'
           results = {}
-          for name, count in (('provider', 41), ('loopback', 12)):
+          for name, count in (('provider', 43), ('loopback', 12)):
               value = Path('res14-defaults-results/' + name + '.txt').read_text(encoding='utf-8')
               rows = re.findall(r'^PASS: (.+?): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0,', value, re.M)
               assert len(rows) == count and len({row[0] for row in rows}) == count
@@ -163,6 +174,6 @@ jobs:
         if: always()
         with:
           name: res14-defaults-${{ matrix.os }}-${{ github.sha }}
-          path: carr-library/res14-provider-results/
+          path: carr-library/res14-defaults-results/
           if-no-files-found: error
           retention-days: 7

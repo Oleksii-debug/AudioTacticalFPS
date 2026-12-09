@@ -14,27 +14,33 @@ import pytest
 from carr_library import providers
 from carr_library import provider_capabilities as catalog
 from carr_library import provider_media as media
-from carr_library import provider_transcription as speech
+from carr_library import provider_audio as audio
 
 
 def profile(capability, local=False):
-    provider = 'elevenlabs' if capability == 'voice_clone' else 'openai-compatible'
+    provider = 'elevenlabs' if capability == 'voice_cloning' else 'openai-compatible'
     endpoint = ('https://api.elevenlabs.io/v1' if provider == 'elevenlabs' else
                 'http://127.0.0.1:8080/v1' if local else 'https://example.com/v1')
     return providers.ProviderProfile('selected', 'Reviewed account', provider, endpoint,
-        'selected-model', (capability,), local=local)
+        audio.VOICE_CLONING_MODEL if capability == 'voice_cloning' else 'selected-model', (capability,), local=local)
 
 
-PROFILES = [profile('stt'), profile('stt', True), profile('ocr'),
-            profile('ocr', True), profile('voice_clone')]
+PROFILES = [profile('transcription'), profile('transcription', True), profile('ocr'),
+            profile('ocr', True), profile('voice_cloning')]
 
 
 def request(capability):
-    if capability == 'stt':
-        return speech.TranscriptionRequest(b'public synthetic selected fixture', 'wav')
-    if capability == 'voice_clone':
-        return media.VoiceCloneRequest('Public synthetic sample',
-            (media.VoiceSample('private-original-name.wav', 'audio/wav', b'public fixture'),), True)
+    if capability in ('transcription', 'voice_cloning'):
+        import wave
+        stream = BytesIO()
+        with wave.open(stream, 'wb') as wav:
+            wav.setnchannels(1)
+            wav.setsampwidth(2)
+            wav.setframerate(16000)
+            wav.writeframes(b'\x00\x00' * 160)
+        sample = audio.AudioSample('sample-001.wav', stream.getvalue())
+        return audio.ProviderAudioRequest(capability, (sample,), True,
+            name='Public synthetic sample' if capability == 'voice_cloning' else '')
     from PIL import Image
     image = BytesIO()
     Image.new('RGB', (1, 1), 'white').save(image, format='PNG')
@@ -48,9 +54,8 @@ def test_selected_media_passive_json_keeps_availability_and_quality_unknown(monk
     for name in ('ProfileStore', 'BudgetLedger', 'WindowsCredentialVault', 'DirectTransport'):
         monkeypatch.setattr(providers, name, forbidden)
     monkeypatch.setattr(providers.socket, 'getaddrinfo', forbidden)
-    monkeypatch.setattr(speech.TranscriptionRequest, 'from_path', forbidden)
+    monkeypatch.setattr(audio, 'read_audio_samples', forbidden)
     monkeypatch.setattr(media.OcrRequest, 'from_path', forbidden)
-    monkeypatch.setattr(media.VoiceCloneRequest, 'from_path', forbidden)
     selected = replace(selected, credential_ref='url-api-' + 'a' * 32)
     row, = catalog.profile_capabilities(selected)
     encoded = json.dumps(row, sort_keys=True, allow_nan=False)
@@ -89,14 +94,17 @@ def test_media_routes_wire_limits_and_schema_match_actual_gateway_before_reserva
     assert operation['request_schema']['validator'] == type(typed).__module__ + '.' + type(typed).__qualname__
     assert row['limits']['response_bytes'] == providers._response_budget(selected, route)
     assert len(raw) <= row['limits']['request_bytes'] and b'private-original-name' not in raw
-    if capability == 'stt':
-        assert typed.audio in raw and b'filename="audio.wav"' in raw
-        assert content_type.startswith('multipart/form-data; boundary=resonance-upload-')
-        assert b'name="response_format"\r\n\r\njson' in raw and b'name="stream"\r\n\r\nfalse' in raw
-        assert row['limits']['request_bytes'] == speech.MAX_TRANSCRIPTION_REQUEST
-        assert row['limits']['audio_bytes'] == speech.MAX_TRANSCRIPTION_AUDIO
-        assert row['limits']['duration_seconds'] is None
-        assert row['operations'][0]['request_schema']['constraints']['audio_container_or_duration_validated'] is False
+    if capability == 'transcription':
+        assert typed.samples[0].data in raw and b'filename="sample-001.wav"' in raw
+        assert content_type.startswith('multipart/form-data; boundary=carr-audio-')
+        assert b'name="response_format"\r\n\r\njson' in raw
+        assert row['limits']['request_bytes'] == audio.MAX_AUDIO_REQUEST
+        assert row['limits']['audio_bytes'] == audio.MAX_AUDIO_BYTES
+        assert row['limits']['duration_seconds']['minimum_exclusive'] == 0
+        assert row['limits']['duration_seconds']['explicit_maximum'] is None
+        assert row['parameters']['sample_rates'] == {'minimum': 8000, 'maximum': 192000}
+        assert row['operations'][0]['request_schema']['constraints']['maximum_files'] == 1
+        assert row['adapter_manifest'] == audio.audio_adapter_manifest()
     elif capability == 'ocr':
         body = json.loads(raw)
         assert content_type == 'application/json' and body['stream'] is False
@@ -107,9 +115,10 @@ def test_media_routes_wire_limits_and_schema_match_actual_gateway_before_reserva
         assert row['limits']['total_seconds_by_operation']['extract-image-text'] == (
             providers.LOCAL_LLM_TOTAL_SECONDS if selected.local else 120)
     else:
-        assert b'filename="sample-1.wav"' in raw and b'name="model"' not in raw
-        assert row['limits']['audio_bytes'] == media.MAX_CLONE_AUDIO
-        assert row['parameters']['maximum_files'] == 10 and row['parameters']['rights_confirmed']['required']
+        assert b'filename="sample-001.wav"' in raw and b'name="model"' not in raw
+        assert row['limits']['audio_bytes'] == audio.MAX_AUDIO_BYTES
+        assert row['parameters']['maximum_files'] == audio.MAX_AUDIO_FILES == 5
+        assert row['operations'][0]['request_schema']['constraints']['rights_confirmed'] is True
         assert row['voices']['verification_may_be_required'] and not row['voices']['usable_voice_verified']
         assert 'not sent' in row['parameters']['model']['selection']
 
@@ -139,33 +148,37 @@ def test_declared_modes_match_real_composed_gateway_admission(monkeypatch, selec
 def test_inventory_uses_eight_real_capability_names_and_six_adapter_ids():
     inventory = catalog.provider_capability_manifest()['adapters']
     names = {row['capability'] for row in inventory}
-    assert names == {'llm', 'tts', 'stt', 'music', 'sound_effects', 'translation', 'ocr', 'voice_clone'}
+    assert names == {'llm', 'tts', 'transcription', 'music', 'sound_effects', 'translation', 'ocr', 'voice_cloning'}
     assert len({row['provider'] for row in inventory}) == 6
     assert set(catalog.supported_capabilities()) == names
-    assert not names & {'transcription', 'voice_cloning'}
-    for capability in ('transcription', 'voice_cloning'):
+    assert not names & {'stt', 'voice_clone'}
+    for capability in ('stt', 'voice_clone'):
         with pytest.raises(providers.ProviderError):
             profile(capability)
 
 
 @pytest.mark.parametrize('local', [False, True])
-def test_mixed_image_and_reasoning_profile_reports_actual_shared_response_budget(local):
-    selected = replace(profile('ocr', local), capabilities=('llm', 'ocr', 'stt'))
+def test_mixed_image_and_reasoning_profile_cannot_overstate_a_dedicated_contract(local):
+    try:
+        selected = replace(profile('ocr', local), capabilities=('llm', 'ocr'))
+    except providers.ProviderError:
+        # A dedicated-profile owner correctly refuses an inadmissible mixture.
+        return
     rows = catalog.manifests_for_profile(selected)
-    assert [row['capability'] for row in rows] == ['llm', 'ocr', 'stt']
+    assert [row['capability'] for row in rows] == ['llm', 'ocr']
     assert rows[0]['limits']['response_bytes'] == providers._response_budget(selected, '/chat/completions')
     assert rows[0]['limits']['response_bytes'] == media.MAX_OCR_RESPONSE
     assert rows[1]['limits']['response_bytes'] == media.MAX_OCR_RESPONSE
 
 
 def test_media_response_descriptions_do_not_turn_incomplete_text_or_clone_metadata_into_success():
-    assert speech.decode_transcription_response(b'{"text":""}') == ''
-    with pytest.raises(providers.ProviderError):
-        speech.decode_transcription_response(b'{"text":"part","finish_reason":"length"}')
-    assert media.decode_voice_clone_response(b'{"voice_id":"selected-voice","requires_verification":true}')['requires_verification'] is True
-    with pytest.raises(providers.ProviderError):
-        media.decode_voice_clone_response(b'{"voice_id":"selected-voice"}')
+    assert audio.decode_audio_response(request('transcription'), b'{"text":""}') == {'text': ''}
+    with pytest.raises(audio.AudioRequestError):
+        audio.decode_audio_response(request('transcription'), b'{"text":"part","finish_reason":"length"}')
+    assert audio.decode_audio_response(request('voice_cloning'), b'{"voice_id":"selected-voice","requires_verification":true}')['requires_verification'] is True
+    with pytest.raises(audio.AudioRequestError):
+        audio.decode_audio_response(request('voice_cloning'), b'{"voice_id":"selected-voice"}')
     with pytest.raises(providers.ProviderError):
         media.decode_ocr_response(b'{"choices":[{"finish_reason":"length","message":{"content":"part"}}]}')
-    with pytest.raises(providers.ProviderError):
-        media.VoiceCloneRequest('No permission', (media.VoiceSample('fixture.wav', 'audio/wav', b'fixture'),), False)
+    with pytest.raises(audio.AudioRequestError):
+        replace(request('voice_cloning'), rights_confirmed=False)

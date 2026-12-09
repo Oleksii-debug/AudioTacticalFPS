@@ -19,7 +19,7 @@ from .security._files import json_value, read_bytes
 PREFERENCES_FILE = 'api-preferences.json'
 MAX_PREFERENCES_BYTES = 16 * 1024
 MODES = ('LOCAL_ONLY', 'APPROVED_REMOTE', 'HYBRID')
-CAPABILITIES = ('llm', 'tts', 'stt', 'music', 'sound_effects', 'translation', 'ocr', 'voice_clone')
+CAPABILITIES = ('llm', 'tts', 'transcription', 'music', 'sound_effects', 'translation', 'ocr', 'voice_cloning')
 _ID = re.compile(r'[a-zA-Z0-9_-]{1,100}')
 _SHA = re.compile(r'[0-9a-f]{64}')
 

@@ -136,6 +136,111 @@ def test_relative_report_binds_nvda_profile_and_log_before_its_cwd_change(probe,
     assert not list(portable.iterdir())
 
 
+@pytest.fixture
+def native_review(probe):
+    class Text:
+        value = probe.DERIVATIVE
+
+        def GetValue(self):
+            return self.value
+
+        def GetHandle(self):
+            return 0x100000001
+
+        def IsEditable(self):
+            return False
+
+        def GetInsertionPoint(self):
+            return 0
+
+    control, actions, calls = Text(), [], []
+    owner = SimpleNamespace(GetHandle=lambda: 0x200000001)
+    state = SimpleNamespace(focus=control, held=set(), turn=0, navigation_turn=-1)
+    wx = SimpleNamespace(TextCtrl=Text, Window=SimpleNamespace(FindFocus=lambda: state.focus),
+        GetTopLevelParent=lambda _focus: owner,
+        WXK_CONTROL=1, WXK_HOME=2, WXK_INSERT=3, WXK_DOWN=4)
+
+    def down(key):
+        calls.append(('down', key, state.turn))
+        state.held.add(key)
+        if key in (wx.WXK_HOME, wx.WXK_DOWN):
+            state.navigation_turn = state.turn
+        return True
+
+    def up(key):
+        calls.append(('up', key, state.turn))
+        # The real failing trace reported NVDA+Tab instead of plain Tab.
+        # Model the pinned NVDA reinjection window refusing an early release.
+        if key not in (wx.WXK_CONTROL, wx.WXK_INSERT) or state.turn != state.navigation_turn:
+            state.held.discard(key)
+        return True
+
+    def wait(predicate, label, timeout):
+        yield predicate, label, timeout
+
+    simulator = SimpleNamespace(KeyDown=down, KeyUp=up)
+    driver = probe.read_native_derivative(probe.nvda_source_helper(), wx, simulator,
+        owner.GetHandle, actions, control, probe.DERIVATIVE, wait)
+    return SimpleNamespace(driver=driver, state=state, actions=actions,
+                           calls=calls, control=control)
+
+
+def test_native_derivative_navigation_waits_for_every_modifier_release(native_review):
+    f = native_review
+    predicate, label, timeout = next(f.driver)
+    assert timeout == 10 and 'modifier release' in label
+    for turn in range(8):
+        f.state.turn = turn
+        assert predicate() is False
+    f.state.turn += 1
+    assert predicate() is True
+    with pytest.raises(StopIteration):
+        next(f.driver)
+    assert [(edge, key) for edge, key, _ in f.calls] == [
+        ('down', 1), ('down', 2), ('up', 2), ('up', 1),
+        ('down', 3), ('down', 4), ('up', 4), ('up', 3)]
+    assert len({turn for _, _, turn in f.calls}) == 8
+    assert not f.state.held
+    assert all(row['wx_accepted'] and not row['cleanup'] for row in f.actions)
+
+
+@pytest.mark.parametrize('edges', [1, 2, 5, 6])
+def test_interrupted_derivative_review_releases_only_its_attempted_keys(native_review, edges):
+    f = native_review
+    predicate, _, _ = next(f.driver)
+    for turn in range(edges):
+        f.state.turn = turn
+        assert predicate() is False
+    held = set(f.state.held)
+    f.state.turn += 1
+    f.driver.close()
+    cleanup = [row for row in f.actions if row['cleanup']]
+    assert {row['key'] for row in cleanup} == held
+    assert all(row['event'] == 'key_up' and row['wx_accepted'] for row in cleanup)
+    assert not f.state.held
+
+
+def test_changed_derivative_refuses_review_before_any_key(native_review):
+    f = native_review
+    f.control.value += ' changed'
+    with pytest.raises(AssertionError, match='changed before review'):
+        next(f.driver)
+    assert f.calls == []
+
+
+def test_derivative_review_loses_focus_without_sending_the_next_key(native_review):
+    f = native_review
+    predicate, _, _ = next(f.driver)
+    assert predicate() is False
+    f.state.focus = object()
+    f.state.turn += 1
+    with pytest.raises(RuntimeError, match='immutable control'):
+        predicate()
+    f.driver.close()
+    assert [(edge, key) for edge, key, _ in f.calls] == [('down', 1), ('up', 1)]
+    assert not f.state.held
+
+
 def test_nvda_profile_evidence_must_be_fresh_before_launch(probe, tmp_path):
     folder = tmp_path / 'result-nvda'
     folder.mkdir()
@@ -367,6 +472,199 @@ def test_native_consent_refuses_untrusted_button(probe, fault):
     rows = [row, {**row, 'hwnd': 456}] if fault == 'ambiguous' else [row]
     with pytest.raises(AssertionError, match='Native confirmation button'):
         probe.native_confirmation_button(rows, affirmative=True)
+
+
+@pytest.fixture
+def consent_window():
+    state = SimpleNamespace(windows={100: (42, 7), 101: (42, 7), 102: (42, 7),
+                                    200: (42, 7), 201: (42, 8), 202: (99, 7)},
+                            visible=True, enabled=True, button_id=0)
+
+    def owner(hwnd, output):
+        process, thread = state.windows.get(hwnd, (0, 0))
+        output._obj.value = process
+        return thread
+
+    native = SimpleNamespace(IsWindow=lambda hwnd: hwnd in state.windows,
+        GetWindowThreadProcessId=owner,
+        IsChild=lambda parent, child: parent == 100 and child in {101, 102, 201, 202},
+        IsWindowVisible=lambda hwnd: state.visible,
+        IsWindowEnabled=lambda hwnd: state.enabled,
+        GetDlgCtrlID=lambda hwnd: state.button_id,
+        PostMessageW=Mock(return_value=1))
+    no = dict(hwnd=101, caption='No', id=0, owned=True, visible=True, enabled=True, **{'class': 'Button'})
+    yes = {**no, 'hwnd': 102, 'caption': 'Yes'}
+    boundary = {'event_index': 1, 'sequence': 102, 'perf_counter_ns': 359200000000}
+    # Actual generated_speech shape retained from the failed 22cad EN run:
+    # TaskDialog text is accessible even when native child captions omit it.
+    speech = dict(sequence=103, kind='generated_speech', pid=3444,
+        perf_counter_ns=359579684000, synth='silence',
+        text='Approve supported-language discovery dialog Contact this selected local translator at '
+             'http://127.0.0.1:56356 for its declared language pairs? No selected text or credential is sent.',
+        focus={'process_id': 42, 'window_handle': 101, 'name': 'No'})
+    return SimpleNamespace(native=native, state=state, no=no, yes=yes,
+                           boundary=boundary, speech=speech)
+
+
+@pytest.mark.parametrize('focus_hwnd', [100, 101])
+def test_consent_uses_fresh_owned_dialog_or_child_accessibility_text(probe, consent_window, focus_hwnd):
+    v = consent_window
+    v.speech['focus']['window_handle'] = focus_hwnd
+    stale = {**v.speech, 'sequence': 102, 'perf_counter_ns': 359100000000}
+    evidence = probe.confirmation_speech_evidence([stale, v.speech], v.boundary,
+        native=v.native, dialog_hwnd=100, observer_pid=3444, process_id=42,
+        required=['http://127.0.0.1:56356', 'No selected text or credential is sent.'])
+    assert evidence['source'] == 'owned NVDA generated_speech'
+    assert evidence['boundary'] == v.boundary
+    assert evidence['dialog_hwnd'] == 100 and evidence['dialog_thread_id'] == 7
+    assert evidence['events'] == [v.speech]
+    assert evidence['observed_content'] == v.speech['text']
+    v.native.PostMessageW.assert_not_called()
+
+
+@pytest.mark.parametrize('fault', ['old-index', 'old-sequence', 'old-clock', 'wrong-kind',
+    'wrong-observer', 'wrong-synth', 'wrong-app', 'sibling', 'other-thread', 'foreign-child',
+    'dead-child', 'missing-endpoint', 'different-case', 'missing-model', 'missing-text-length'])
+def test_consent_cannot_borrow_stale_foreign_or_inexact_speech(probe, consent_window, fault):
+    v = consent_window
+    required = ['http://127.0.0.1:56356']
+    if fault == 'old-index':
+        v.boundary['event_index'] = 2
+    elif fault == 'old-sequence':
+        v.speech['sequence'] = v.boundary['sequence']
+    elif fault == 'old-clock':
+        v.speech['perf_counter_ns'] = v.boundary['perf_counter_ns']
+    elif fault == 'wrong-kind':
+        v.speech['kind'] = 'synth_speech'
+    elif fault == 'wrong-observer':
+        v.speech['pid'] += 1
+    elif fault == 'wrong-synth':
+        v.speech['synth'] = 'espeak'
+    elif fault == 'wrong-app':
+        v.speech['focus']['process_id'] += 1
+    elif fault in {'sibling', 'other-thread', 'foreign-child'}:
+        v.speech['focus']['window_handle'] = {'sibling': 200, 'other-thread': 201, 'foreign-child': 202}[fault]
+    elif fault == 'dead-child':
+        del v.state.windows[101]
+    elif fault == 'missing-endpoint':
+        required = ['http://127.0.0.1:56357']
+    elif fault == 'different-case':
+        required = ['HTTP://127.0.0.1:56356']
+    elif fault == 'missing-model':
+        required.append('controlled-selected-runtime')
+    else:
+        required.append('Text length: 40 characters.')
+    assert probe.confirmation_speech_evidence([{}, v.speech], v.boundary,
+        native=v.native, dialog_hwnd=100, observer_pid=3444, process_id=42,
+        required=required) is None
+    v.native.PostMessageW.assert_not_called()
+
+
+@pytest.mark.parametrize('fault', ['empty-requirements', 'empty-string', 'dead-dialog',
+                                    'foreign-dialog', 'invalid-boundary'])
+def test_consent_refuses_unbound_content_requests(probe, consent_window, fault):
+    v = consent_window
+    required = ['http://127.0.0.1:56356']
+    if fault == 'empty-requirements':
+        required = []
+    elif fault == 'empty-string':
+        required = ['']
+    elif fault == 'dead-dialog':
+        del v.state.windows[100]
+    elif fault == 'foreign-dialog':
+        v.state.windows[100] = (99, 7)
+    else:
+        v.boundary['event_index'] = -1
+    with pytest.raises(AssertionError, match='consent'):
+        probe.confirmation_speech_evidence([{}, v.speech], v.boundary,
+            native=v.native, dialog_hwnd=100, observer_pid=3444, process_id=42, required=required)
+
+
+def test_consent_mark_precedes_synchronous_activation_speech(probe):
+    events, order = [], []
+
+    def focus():
+        order.append('focus start')
+        yield 'focus pending'
+        events.append({'sequence': 8})
+        order.append('focus ready')
+
+    def mark():
+        order.append('observation mark')
+        return probe.confirmation_event_mark(events, 100)
+
+    def activate():
+        order.append('activation')
+        events.append({'sequence': 9, 'text': 'Actual dialog text emitted during native activation'})
+
+    route = probe.observed_activation(focus(), mark, activate)
+    assert next(route) == 'focus pending'
+    assert order == ['focus start']
+    with pytest.raises(StopIteration) as complete:
+        next(route)
+    assert complete.value.value == {'event_index': 1, 'sequence': 8, 'perf_counter_ns': 100}
+    assert order == ['focus start', 'focus ready', 'observation mark', 'activation']
+    assert events[complete.value.value['event_index']]['sequence'] == 9
+
+
+@pytest.mark.parametrize('sequences,clock', [([2, 1], 10), ([1, 1], 10), ([True], 10), ([1], 0)])
+def test_consent_boundary_refuses_ambiguous_source_events(probe, sequences, clock):
+    with pytest.raises(AssertionError, match='observation boundary'):
+        probe.confirmation_event_mark([{'sequence': value} for value in sequences], clock)
+
+
+def test_failure_cleanup_posts_only_exact_owned_semantic_no(probe, consent_window):
+    v = consent_window
+    receipt = probe.reject_owned_confirmation(v.native, 100, [v.yes, v.no], process_id=42)
+    v.native.PostMessageW.assert_called_once_with(101, 0x00F5, 0, 0)
+    assert receipt == {'dialog_hwnd': 100, 'button_hwnd': 101, 'button_id': 0,
+        'button_caption': 'No', 'method': 'owned semantic No BM_CLICK', 'acceptance_evidence': False}
+    assert v.native.IsWindow(100), 'Posting a refusal is not native window retirement evidence.'
+
+
+@pytest.mark.parametrize('fault', ['foreign-dialog', 'dead-dialog', 'foreign-child', 'other-thread',
+    'not-child', 'dead-child', 'hidden', 'disabled', 'changed-id', 'ambiguous', 'yes-only', 'post-failure'])
+def test_failure_cleanup_never_clicks_unproven_or_affirmative_button(probe, consent_window, fault):
+    v = consent_window
+    rows = [v.no, v.yes]
+    if fault == 'foreign-dialog':
+        v.state.windows[100] = (99, 7)
+    elif fault == 'dead-dialog':
+        del v.state.windows[100]
+    elif fault == 'foreign-child':
+        v.state.windows[101] = (99, 7)
+    elif fault == 'other-thread':
+        v.state.windows[101] = (42, 8)
+    elif fault == 'not-child':
+        v.no['hwnd'] = 200
+    elif fault == 'dead-child':
+        del v.state.windows[101]
+    elif fault == 'hidden':
+        v.state.visible = False
+    elif fault == 'disabled':
+        v.state.enabled = False
+    elif fault == 'changed-id':
+        v.state.button_id = 6
+    elif fault == 'ambiguous':
+        rows.append({**v.no, 'hwnd': 102})
+    elif fault == 'yes-only':
+        rows = [v.yes]
+    else:
+        v.native.PostMessageW.return_value = 0
+    with pytest.raises(AssertionError):
+        probe.reject_owned_confirmation(v.native, 100, rows, process_id=42)
+    if fault == 'post-failure':
+        v.native.PostMessageW.assert_called_once_with(101, 0x00F5, 0, 0)
+    else:
+        v.native.PostMessageW.assert_not_called()
+
+
+def test_failure_cleanup_deadline_cannot_be_suppressed_by_logging(probe, monkeypatch):
+    exit_process = Mock()
+    monkeypatch.setattr('builtins.print', Mock(side_effect=OSError('receipt unavailable')))
+    with pytest.raises(OSError, match='receipt unavailable'):
+        probe.failed_cleanup_exit(exit_process)
+    exit_process.assert_called_once_with(1)
 
 
 def menu_wrapper(command_ids):

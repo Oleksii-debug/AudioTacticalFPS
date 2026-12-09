@@ -24,7 +24,7 @@ DIAGNOSTIC = 'Backend {profile}: literal & Ångström'
 @pytest.fixture
 def settings(tmp_path, monkeypatch):
     def open_view(language, inspect, *, profile=None, profiles=(), choices=(), answers=(), approved=False,
-                  drain_pending_during_exit=False):
+                  drain_pending_during_exit=False, defer_connections_destroy=False):
         root = tmp_path / 'library'
         root.mkdir(exist_ok=True)
         class Vault:
@@ -43,11 +43,12 @@ def settings(tmp_path, monkeypatch):
         monkeypatch.setattr(api_connections, 'ConnectionsController', lambda selected: controller)
         wx = ModuleType('wx')
         widgets, forms, questions, queued, jobs, reports = [], [], [], [], [], []
+        pending_destructions = []
         remaining_choices, remaining_answers = list(choices), list(answers)
         constants = ('VERTICAL', 'HORIZONTAL', 'ALL', 'EXPAND', 'TE_MULTILINE', 'TE_READONLY',
             'TE_PASSWORD', 'ID_CLOSE', 'ID_OK', 'ID_CANCEL', 'ID_ANY', 'EVT_BUTTON',
             'EVT_LISTBOX', 'YES', 'YES_NO', 'NO_DEFAULT', 'ICON_QUESTION', 'OK', 'CANCEL',
-            'CLOSE', 'FD_SAVE')
+            'CLOSE', 'FD_SAVE', 'EVT_WINDOW_DESTROY')
         for index, name in enumerate(constants):
             setattr(wx, name, 1 << index)
 
@@ -55,7 +56,7 @@ def settings(tmp_path, monkeypatch):
             def __init__(self, parent=None, *args, **kwargs):
                 self.parent, self.title = parent, kwargs.get('title', '')
                 self.label, self.value = kwargs.get('label', ''), kwargs.get('value', '')
-                self.identifier = kwargs.get('id', None)
+                self.identifier = kwargs.get('id', 1000 + len(widgets))
                 self.name, self.selection, self.items = '', -1, list(kwargs.get('choices', ()))
                 self.bindings, self.destroyed = {}, False
                 self.added = []
@@ -65,6 +66,7 @@ def settings(tmp_path, monkeypatch):
             def SetName(self, value): self.name = value
             def SetLabel(self, value): self.label = value
             def SetEscapeId(self, value): self.escape_id = value
+            def GetId(self): return self.identifier
             def SetFocus(self): self.focused = True
             def Bind(self, event, callback, id=None): self.bindings[event, id] = callback
             def ChangeValue(self, value): self.value = value
@@ -73,7 +75,21 @@ def settings(tmp_path, monkeypatch):
             def SetItems(self, values): self.items = list(values)
             def SetSelection(self, value): self.selection = value
             def GetSelection(self): return self.selection
-            def Destroy(self): self.destroyed = True
+            def notify_destroy(self, source=None):
+                source = self if source is None else source
+                event = N(GetEventObject=lambda: source, GetId=source.GetId,
+                          Skip=lambda: None)
+                callback = self.bindings.get((wx.EVT_WINDOW_DESTROY, self.identifier))
+                if callback is not None:
+                    callback(event)
+            def finish_destroy(self, source=None):
+                self.notify_destroy(source)
+                self.destroyed = True
+            def Destroy(self):
+                if defer_connections_destroy and self.parent is frame:
+                    pending_destructions.append(self)
+                else:
+                    self.finish_destroy()
             def EndModal(self, value): self.modal_result = value
             def FindWindow(self, identifier):
                 return next((w for w in widgets if w.parent is self and w.identifier == identifier), None)
@@ -83,7 +99,8 @@ def settings(tmp_path, monkeypatch):
             def ShowModal(self):
                 inspect(N(dialog=self, find=find, click=click, controller=controller,
                     transport=transport, forms=forms, questions=questions, frame=frame,
-                    queued=queued, wx=wx, widgets=widgets, output=tmp_path / 'result.txt'))
+                    queued=queued, wx=wx, widgets=widgets, pending_destructions=pending_destructions,
+                    output=tmp_path / 'result.txt'))
                 if drain_pending_during_exit:
                     # wxEventLoopManual::DoRun drains pending wx events after
                     # EndModal but before ShowModal returns to its caller.
@@ -150,7 +167,7 @@ def settings(tmp_path, monkeypatch):
         frame = N(library=N(root=root), ui_language=language, cancel_event=Event(),
                   run_job=run_job, report=reports.append, jobs=jobs, reports=reports)
         api_connections.show_api_connections(frame)
-        assert all(w.destroyed for w in widgets if w.title)
+        assert all(w.destroyed or w in pending_destructions for w in widgets if w.title)
         return controller, transport, forms, questions
     return open_view
 
@@ -336,6 +353,40 @@ def test_translation_handoff_cannot_reenter_the_exiting_connections_modal(settin
     assert not handed, 'Translation opened while the previous modal was still being unwound.'
     assert view.dialog.destroyed and len(view.queued) == 1
     callback, args, kwargs = view.queued[0]
+    callback(*args, **kwargs)
+    assert handed == [(view.frame, {'initial_profile': profile, 'initial_mode': 'LOCAL_ONLY'}, True)]
+    assert not view.transport.calls and not view.frame.jobs and not view.frame.reports
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('different_wrapper', [False, True])
+def test_translation_handoff_waits_for_actual_top_level_destruction(
+        settings, monkeypatch, language, different_wrapper):
+    """Destroy() can return while the old hidden native settings HWND survives."""
+    from carr_library.ui import translation_dialog
+    views, handed = [], []
+    profile = ProviderProfile('chosen', NAME, 'libretranslate-local', 'http://127.0.0.1:18089',
+                              MODEL, ('translation',), local=True)
+    def observe(frame, **options):
+        handed.append((frame, options, views[0].dialog.destroyed))
+    monkeypatch.setattr(translation_dialog, 'show_translation', observe)
+    def inspect(view):
+        views.append(view)
+        view.click('Run a reviewed task' if language == 'en' else 'Виконати погоджене завдання')
+    settings(language, inspect, profile=profile, drain_pending_during_exit=True,
+             defer_connections_destroy=True)
+    view, = views
+    assert view.pending_destructions == [view.dialog] and not view.dialog.destroyed
+    assert not view.queued and not handed, 'A hidden but live settings owner must retire first.'
+    # Child destruction propagates too; it cannot release the top-level handoff.
+    view.dialog.notify_destroy(view.dialog.profiles)
+    assert not view.queued and not handed
+    wrapper = N(GetId=view.dialog.GetId) if different_wrapper else view.dialog
+    view.dialog.finish_destroy(wrapper)
+    assert view.dialog.destroyed and len(view.queued) == 1 and not handed
+    view.dialog.notify_destroy()
+    assert len(view.queued) == 1, 'The same owner must not schedule translation twice.'
+    callback, args, kwargs = view.queued.pop(0)
     callback(*args, **kwargs)
     assert handed == [(view.frame, {'initial_profile': profile, 'initial_mode': 'LOCAL_ONLY'}, True)]
     assert not view.transport.calls and not view.frame.jobs and not view.frame.reports
