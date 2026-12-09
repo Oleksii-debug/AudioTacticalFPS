@@ -6,16 +6,27 @@
   "states": [
     {
       "id": "D08-A",
-      "status": "UNRECONCILED",
-      "candidate_sha": null,
-      "evidence_urls": [],
-      "known_evidence": [],
-      "verified_scope": null,
+      "status": "DONE",
+      "candidate_sha": "6ab637826daaa247ee77e81c775b656cb09a6f40",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3487",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242963",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474/job/147898242533",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3444",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/6ab637826daaa247ee77e81c775b656cb09a6f40...38062b69d1f1566749b4412bf8dbd9844ed3cd2a"
+      ],
+      "known_evidence": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3444",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48152495079",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3487",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185190474"
+      ],
+      "verified_scope": "Exact #3487 candidate 6ab6378, merged as 38062b69d1f1566749b4412bf8dbd9844ed3cd2a. Independently parsed original logs: Windows 94 strict module receipts / 7593 PASS, Linux 53 / 4077 PASS, each 0 FAIL/SKIP, exit 0. Both actual service multi-hour cases 5/5: 1h WAV/MP3, 2h FLAC late Stop/Resume, 2h Opus/M4A; exact retained source, FFmpeg decode/reopen, channels/rate/frame count, original hashes, final signal, lease/staging cleanup; Windows native all five output formats, two-track video explicit soundtrack selection and stereo lossless sample order. Structural RIFF/MOV/ADTS/ASF, Matroska/WebM/AVI and MP3 truncation, bounded MP3 scanning and cancellation, Linux real ENOSPC/crash recovery. Merge delta reviewed: media_worker.py blob 5e7a1774bcbe10053066e366a8bef4ded1a5aa0f and tests/audio/test_res08_mp3_extent.py blob 38b7a638c82755ef09aa9e9ec616ed52e03c840f identical at donor and receiver; other paths ASR/OCR/citations/voice probe/docs, not media dependencies. Scope: audio/media_conversion.py, media_worker, verified PCM extent/decoder, retained input and output publication, native media controls, pinned FFmpeg and corresponding suites; physical playback, human listening and full NVDA separate D08-B/C.",
       "pending_pr": null,
       "pending_run": null,
       "blocker": null,
-      "next_action": "Звірити наявні первинні докази з повним критерієм; зарахувати відповідні без повтору або зафіксувати точний незакритий критерій і candidate.",
-      "updated_utc": "2026-12-08T23:27:41Z"
+      "next_action": "Preserve D08-A DONE. Reconcile this exact qualified receiver with common #2204/#3307; close D08-B/C physical output and NVDA, not repeat unchanged conversion matrix.",
+      "updated_utc": "2026-12-08T23:59:14Z"
     },
     {
       "id": "D08-B",
