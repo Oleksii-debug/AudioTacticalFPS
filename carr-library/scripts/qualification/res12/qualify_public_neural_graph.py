@@ -93,6 +93,10 @@ def local_qwen(tmp_path_factory):
                    'model_revision': lock['model']['revision'], 'model_files': lock['model']['files']}
         finally:
             capture_process.stop_owned_process(process)
+            # This server sees only the fixed public qualification paragraphs.
+            # Retain its real outcome when the gateway correctly masks errors.
+            print('PUBLIC_QWEN_SERVER_DIAGNOSTIC: ' + (folder / 'server.log').read_text(
+                encoding='utf-8', errors='replace')[-16000:], flush=True)
         assert process.poll() is not None
     assert sha(server) == server_hash
     for name, pin in lock['model']['files'].items():
@@ -150,7 +154,14 @@ def actual_translation(app, workspace, info, route, tmp_path):
             body = json.loads(payload)
             text = json.loads(body['prompt'].split('<|im_start|>user\n', 1)[1]
                               .split('<|im_end|>\n', 1)[0])['source_text']
-            raw = super().post(profile, route, payload, headers, **options)
+            try:
+                raw = super().post(profile, route, payload, headers, **options)
+            except Exception as exc:
+                print('PUBLIC_QWEN_TRANSPORT_DIAGNOSTIC: ' + json.dumps({
+                    'exception': type(exc).__name__, 'message': str(exc)},
+                    ensure_ascii=False), flush=True)
+                raise
+            print('PUBLIC_QWEN_RESPONSE_DIAGNOSTIC: ' + raw.decode('utf-8'), flush=True)
             translated = json.loads(json.loads(raw)['content'])['translation']
             calls.append((text, digest(raw), translated))
             return raw
