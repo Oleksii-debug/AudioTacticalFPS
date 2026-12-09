@@ -419,6 +419,7 @@ def exercise_player(private, events, nvda, native, report, *, support):
     import wx
     from carr_library.application import LibraryApp
     from carr_library.audio.ffmpeg import wav_info
+    from carr_library.audio.jobs import file_identity, regular_file
     from carr_library.audio.player import WavePlayer
     from carr_library.audio.runtime import resolve_ffmpeg
     from carr_library.ui.desktop_app import DesktopFrame
@@ -582,6 +583,16 @@ def exercise_player(private, events, nvda, native, report, *, support):
                     report['player_prepared'] = dict(frames=info.frames, sample_rate=info.rate,
                         channels=info.channels, sha256=sha256(prepared.audio.read_bytes()).hexdigest(),
                         source_time_accuracy=prepared.source_time_accuracy, speed=SPEED)
+                    raw_stage = Path(prepared._temporary.name)
+                    canonical_stage = raw_stage.resolve(strict=True)
+                    report['player_prepared_paths'] = dict(
+                        raw_stage=str(raw_stage), canonical_stage=str(canonical_stage),
+                        stage_same_file=raw_stage.samefile(canonical_stage),
+                        raw_stage_identity=list(file_identity(raw_stage.stat())),
+                        canonical_stage_identity=list(file_identity(canonical_stage.stat())),
+                        prepared_audio=str(prepared.audio),
+                        canonical_audio=str(prepared.audio.resolve(strict=True)),
+                        prepared_audio_identity=list(file_identity(regular_file(prepared.audio))))
                     report['checks'].append('actual typed speed preparation preserves exact PCM extent')
                     focus_button('play', activate=False)
                     capture = support.create_render_capture(report['nvda_runtime'], directory / 'player-output.wav')
@@ -595,6 +606,10 @@ def exercise_player(private, events, nvda, native, report, *, support):
                                     and started.device_name == selected_device['name'],
                                     'Actual WavePlayer opened a different output device.')
                             report['player_started'] = started.to_dict()
+                            report['player_prepared_paths'].update(
+                                player_path=str(player.path),
+                                player_audio_identity=list(file_identity(regular_file(player.path))),
+                                prepared_equals_player=prepared.audio == player.path)
                             wait_seconds(9)
                     finally:
                         report['player_capture'] = capture.evidence()
@@ -702,6 +717,19 @@ def exercise_player(private, events, nvda, native, report, *, support):
                     press(wx.WXK_ESCAPE)
                 except BaseException:
                     failures.append(traceback.format_exc())
+                    # Preserve the live refusal/status before Close releases
+                    # the prepared file and destroys its native controls.
+                    try:
+                        selected = workspace.selection
+                        report['player_failure_state'] = dict(
+                            native_status=player.status().to_dict(),
+                            status_text=window.status.GetValue(),
+                            player_path=str(player.path) if player.path is not None else None,
+                            prepared_audio=str(selected.prepared.audio) if selected is not None else None,
+                            prepared_raw_stage=(selected.prepared._temporary.name
+                                if selected is not None and selected.prepared._temporary is not None else None))
+                    except BaseException as diagnostic_error:
+                        report['player_failure_state_error'] = type(diagnostic_error).__name__
                     window.close()
 
             wx.CallLater(250, scenario)
