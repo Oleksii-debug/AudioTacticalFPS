@@ -899,12 +899,18 @@ def test_corpus_dialog_destroyed_even_if_unregister_fails(monkeypatch, tmp_path,
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
-def test_corpus_playback_known_error_localizes_in_failure_callback(monkeypatch, tmp_path, language):
+@pytest.mark.parametrize('raw, uk', [
+    ('The selected WAV is outside the selected directory.', 'Вибраний WAV розташований поза вибраною папкою.'),
+    ('Stop the microphone recording and confirm cleanup before starting playback.',
+     'Зупиніть запис із мікрофона та підтвердьте звільнення ресурсів перед початком відтворення.'),
+    ('Progress audio has not released its device. Playback was not started.',
+     'Звукові повідомлення про перебіг не звільнили пристрій. Відтворення не розпочато.'),
+])
+def test_corpus_playback_known_error_localizes_in_failure_callback(monkeypatch, tmp_path, language, raw, uk):
     review, row, _ = real_review(tmp_path)
     Path(row['audio_path']).write_bytes(b'synthetic; player is a double')
     playback, request = Mock(), Mock()
     monkeypatch.setattr(player, 'WavePlayer', Mock(return_value=playback))
-    raw = 'The selected WAV is outside the selected directory.'
     def media_action(action, **kwargs):
         kwargs['failed'](ValueError(raw))
         return request
@@ -913,7 +919,7 @@ def test_corpus_playback_known_error_localizes_in_failure_callback(monkeypatch, 
                                              media_action=media_action)
     def interact(wx):
         wx.buttons[3].click()
-        expected = ('Не вдалося відтворити зразок. Вибраний WAV розташований поза вибраною папкою.'
+        expected = ('Не вдалося відтворити зразок. ' + uk
                     if language == 'uk' else 'Could not play the candidate. ' + raw)
         assert wx.texts[-1].value == expected
         wx.buttons[-1].click()
