@@ -1,0 +1,187 @@
+{
+  "schema_version": 1,
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewed_on": "2026-12-09",
+  "review_kind": "Requirement reconciliation and read-only review of existing primary execution evidence",
+  "original_requirement_reconciliation": {
+    "arbitrary_two_to_four_hour_neural_minimum": "NOT_ESTABLISHED_BY_REVIEWED_ORIGINAL_REQUIREMENTS",
+    "original_D05_B": {
+      "source_commit": "f858a1aa48c2f814a76a2cdd3168e1e61b557399",
+      "source_blob": "690d0b9843af9f67aa8730ca2c24b59e329c3b0b",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f858a1aa48c2f814a76a2cdd3168e1e61b557399/carr-library/docs/release-control/GATES.json",
+      "criterion": "Реальний дозволений локальний нейронний MusicGen або погоджений еквівалент: довга генерація, продовження, ресурсні межі, ідентичність моделі.",
+      "numeric_minimum_hours": null
+    },
+    "original_V3_N": {
+      "receiver_blob": "d0b2761dd22b33233b311d4800230fb47f5d3d8b",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
+      "requirements": [
+        "Actual local-only MusicGen sample generation on supported hardware and neural/MIDI comparison.",
+        "At least one genuine multi-scene extended-generation run with measured continuity.",
+        "Separate actual many-hour end-to-end streaming assembly/resume using representative generated segments; target 1/3/10+ hour output tests.",
+        "Distinguish full-duration original neural generation from repeated or synthetic fixtures; do not claim unexecuted neural hours.",
+        "Manual listening and Windows/NVDA remain separate required acceptance."
+      ],
+      "interpretation": "The 1/3/10+ hour targets concern final output/streaming. No fixed 2–4 hour original-neural inference minimum is stated. The genuine extended multi-scene requirement is retained."
+    },
+    "release_plan": {
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/carr-library/carr-library/docs/RELEASE_PLAN_UK.md",
+      "observed_blob": "6e24ff74ba6c96b0ec12e66c6e22977a947cc5d4",
+      "table_direction_5": "Procedural route and short real measured MusicGen render are bounded DONE; supported actual Windows engine, MIDI/FluidSynth, quality and long duration remain separately stated.",
+      "plan_3": "Separate Windows procedural, MIDI/FluidSynth and authorized neural runs; duration, peaks, loudness, load and Stop; editable director plan through the same manual local commands, explicit consent and reopen.",
+      "numeric_minimum_hours": null
+    },
+    "issue_1": {
+      "duration_directive_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/1#issuecomment-7204175716",
+      "directive_created_utc": "2026-11-26T21:54:25Z",
+      "scope": "MusicGen first-class optional local engine; 1/3/10+ hour output via resumable scene/chunk generation, continuity, disk-backed streaming, stems and checkpoint/resume; no unlimited one-shot claim.",
+      "comments_searched": 464,
+      "comments_later_than_directive": 311,
+      "latest_comment_reviewed": "https://github.com/Oleksii-debug/AudioTacticalFPS/issues/1#issuecomment-7535098593",
+      "latest_comment_created_utc": "2026-12-08T23:51:26Z",
+      "later_explicit_2_to_4_hour_neural_directive": "NOT_FOUND_IN_THIS_REVIEWED_ISSUE_HISTORY"
+    },
+    "persistent_tool_scope": {
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92/carr-library/docs/acceptance/RES05_PERSISTENT_NEURAL_QUALIFICATION.md",
+      "blob": "57046641c4a1793e89bc498fe03a42abad689fc3",
+      "note": "The 720–1440 ten-second window range belongs to the later #3599 persistent qualification tool. The document explicitly says the tool does not change production or acceptance thresholds. Tool implementation and source tests do not create an original numeric requirement."
+    }
+  },
+  "independently_reviewed_primary_evidence": {
+    "ace_step": {
+      "engine": "ACE-Step 1.5 Turbo; not MusicGen",
+      "tested_sha": "c635092d8354fb14d401a9b03976fd64cbfe48f8",
+      "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+      "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+      "profile": "right-outpaint-v1; test-only rights",
+      "linux": {
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48163791364/job/147823069836",
+        "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48163791364/artifacts/16223764489",
+        "artifact_sha256": "91bd2e2bda50f42bcba55b316605b3c31b752dcbc60e610995b0c964f9781848",
+        "artifact_bytes": 9251,
+        "crc": "PASS",
+        "duration_seconds": 120,
+        "windows": 12,
+        "unique_chunk_hashes": 12,
+        "parent_links": 11,
+        "cancellation_boundaries": [
+          4,
+          8
+        ],
+        "frames": 5760000,
+        "sample_rate": 48000,
+        "channels": 1,
+        "integrated_lufs": -17.84,
+        "true_peak_dbtp": -1.2,
+        "elapsed_seconds_excluding_negative_probes": 3582.448450613,
+        "child_peak_rss_kib": 14808820,
+        "dependency_versions": 57,
+        "network": "distinct Linux OS network namespace",
+        "assembly_maximum_pcm_error": 0,
+        "join_measurements": 11,
+        "final_pcm_sha256": "4a7123788210ac7fc71b5748d669be7670a6b3da604668aff5a430e42988a64d"
+      },
+      "windows": {
+        "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48163791230/job/147823069608",
+        "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48163791230/artifacts/16222582165",
+        "artifact_sha256": "e108f8167fbd14c26a8b8b0a2781a02609b3f0bc36c534859e709aa51cd2d731",
+        "artifact_bytes": 11221,
+        "crc": "PASS",
+        "duration_seconds": 20,
+        "windows": 2,
+        "unique_chunk_hashes": 2,
+        "parent_links": 1,
+        "cancellation_boundaries": [
+          1
+        ],
+        "frames": 960000,
+        "sample_rate": 48000,
+        "channels": 1,
+        "integrated_lufs": -17.17,
+        "true_peak_dbtp": -1.2,
+        "elapsed_seconds_excluding_negative_probes": 1141.937,
+        "sampled_process_tree_peak_rss_bytes": 13437935616,
+        "dependency_versions": 58,
+        "network": "program-specific outbound block; not an OS-wide sandbox",
+        "assembly_maximum_pcm_error": 0,
+        "join_measurements": 1,
+        "final_pcm_sha256": "5d3395d5e97e45c7a54836a058bc1ae093ac347c9a8b29a3c93df71db4bdc860"
+      },
+      "negative_checks": "Changed seed, tempo, output disk budget and model tensor were refused; accepted prefix unchanged and tensor restored.",
+      "primary_limitations": [
+        "Archives contain text receipts, not complete generated WAVs or model weights. Receipt assertions and source were reviewed; no independent WAV sample remeasurement is claimed.",
+        "The qualifier calls render_music for one unchanged prompt and one score. Twelve dependent windows do not demonstrate multiple distinct production scenes.",
+        "Both actual receipts explicitly retain continuous_neural_composition, neural_continuity, listening, NVDA and redistribution as NOT_RUN.",
+        "Measured join diagnostics are not subjective musical-continuity acceptance."
+      ]
+    },
+    "musicgen_short": {
+      "tested_sha": "b8d8fade6ce8c1422e5ed1402246b4c590ed8ab3",
+      "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/47828686441/job/146661534797",
+      "primary_job_log_reviewed": true,
+      "actual_musicgen_inference": "PASS",
+      "duration_seconds": 2,
+      "frames": 96000,
+      "sample_rate": 48000,
+      "elapsed_seconds": 110.982,
+      "integrated_lufs": -40.84,
+      "true_peak_dbtp": -19.98,
+      "source_revision": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
+      "model_revision": "4c8334b02c6ec4e8664a91979669a501ec497792",
+      "audio_sha256": "f787f357b6f0144c09eb749e0fb8cc40bf8792ef9a660e97059e98aff288aacd",
+      "limit": "Separate historical short sample; not the 120-second ACE-Step continuation run or current multi-scene execution."
+    }
+  },
+  "receiver_runtime_carry": {
+    "tested_source": "c635092d8354fb14d401a9b03976fd64cbfe48f8",
+    "observed_receiver": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+    "scope": "Preserve historical bounded direct engine qualification; not a new inference or whole-product run.",
+    "unchanged_blobs": {
+      "carr-library/src/carr_library/audio/music.py": "3d962bc71315cec1426d926807b2f1c9753578ee",
+      "carr-library/scripts/acestep_turbo_outpaint_qualification.py": "5289c51e40ceb89db17db901776237eba40baa9d",
+      "carr-library/src/carr_library/audio/jobs.py": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "carr-library/src/carr_library/audio/music_binary.py": "eca9dcf9bc88e39facb4a92b4cc110d79fb949a8",
+      "carr-library/src/carr_library/audio/models.py": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+      "carr-library/src/carr_library/audio/loudness_measurement.py": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+      "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "carr-library/src/carr_library/audio/cleanup.py": "f73a023a1078cce32138bfe0d8ba88076f40da4c"
+    },
+    "reviewed_changed_modules": [
+      {
+        "path": "audio/engines.py",
+        "review": "The music-imported _binary/_number/_output/_publish/_run and _stop have identical ASTs. Changed functions concern speech-adapter lease forwarding and cleanup."
+      },
+      {
+        "path": "audio/capture_process.py",
+        "review": "native_audio_environment/start_owned_process/stop_owned_process have identical ASTs. The changed run_process is not the direct music worker entrypoint."
+      },
+      {
+        "path": "native_file_metadata.py",
+        "review": "stream_change_time/identity_timestamp_ns/_handle_change_time/_windows_file_api have identical ASTs. Removed document snapshot helpers are not used in this qualified music path."
+      },
+      {
+        "path": "audio/model_manifest.py",
+        "review": "load adds validated max_bytes with the same prior default; qualifier uses the unchanged default budget. No inference/profile/asset admission relaxation."
+      },
+      {
+        "path": "audio/ffmpeg.py",
+        "tested_blob": "45f7889fc783f29f9153a7b0ddcb4a66fe46141b",
+        "receiver_blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+        "review": "Delta delegates measure_peak to exact PCM16 peak helper. The music-imported wav_info and _write_header have identical ASTs; this qualifier does not call measure_peak. Do not call the complete ffmpeg.py blob unchanged."
+      }
+    ],
+    "no_material_change_found_in_reviewed_direct_music_path": true,
+    "broader_application_dependencies": "Production, operation broker/facade and UI have additional changes. No full receiver application or installed-runtime acceptance is claimed."
+  },
+  "recommendation": {
+    "status": "D05-B BLOCKED; scoped historical bounded inference evidence remains accepted",
+    "reject_unsupported_blocker": "Do not present 2–4 hours of original neural inference as a sourced original minimum.",
+    "acceptance_proposal": "Retain exact 120-second Linux / 20-second Windows ACE-Step continuation, resource, identity, Stop/resume and assembly proof as completed bounded engine evidence with the reviewed receiver source carry.",
+    "reason_no_new_D05_B_DONE": "The original genuine multi-scene extended-generation/continuity acceptance is not established by this one-score 12-window qualifier. Neither a numeric long-duration minimum nor authority to replace this explicit condition with 120 seconds has been found. Separate repeated/FluidSynth hours do not establish that missing neural scenario.",
+    "historical_many_hour_streaming": "Existing documentation reports 1/3/10-hour repeated procedural streaming and two-hour actual FluidSynth. Those are separate scopes. Their complete current receiver runtime carry was not certified by this review.",
+    "precise_remaining_action": "Locate an already accepted exact real multi-scene extended neural run and reconcile its primary evidence to the current source, or execute that original finite scenario in an authorized reviewed offline runtime. Preserve measured joins separately from human quality; no automatic 2–4-hour workload is implied.",
+    "whole_plan_3": "NOT_DONE: human musical quality, physical keyboard/NVDA, rights and whole-candidate acceptance remain separate.",
+    "remote_writes": "NONE",
+    "duplicate_CI_or_model_inference": "NONE"
+  }
+}
