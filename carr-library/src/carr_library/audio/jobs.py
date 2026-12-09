@@ -1,7 +1,7 @@
 """Crash-safe local checkpoints and content-addressed audio cache."""
 from __future__ import annotations
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import ctypes
 import hashlib
 import json
@@ -524,9 +524,18 @@ def atomic_json(path, value, *, guard=None, limit=None, create_only=False):
             publish_noreplace(stage, path, cancelled=admit_guard,
                               expected_stage_identity=admitted,
                               expected_parent_identity=parent_identity)
+            # Rename can legitimately change ctime, but not the encoded
+            # receipt, its ownership or the admitted parent directory.
+            # Directory sync may return after an external same-size edit.
             published = regular_file(path)
             if (file_identity(published)[:4] != admitted[:4]
                     or published.st_nlink != 1):
+                raise ValueError('JSON publication identity changed during creation.')
+            confirmed = _admit_json_stage(path, owner, encoded)
+            final_parent = checked_directory(path.parent).lstat()
+            if (confirmed != _replacement_identity(published)
+                    or _replacement_identity(regular_file(path)) != confirmed
+                    or (final_parent.st_dev, final_parent.st_ino) != parent_identity):
                 raise ValueError('JSON publication identity changed during creation.')
         else:
             replace_json_file(name, path, **checks)
@@ -792,7 +801,7 @@ def storage_bytes(root, *, cancelled=lambda: False):
             entries = os.scandir(directory)
         except FileNotFoundError:
             continue  # A subprocess may have just removed its private stage.
-        with entries:
+        with _close_stage_resource(entries, label='Audio storage inventory') as entries:
             for entry in entries:
                 check_cancelled(cancelled)
                 try:
@@ -836,15 +845,36 @@ def project_lock(root, *, lock_name='.render.lock'):
         raise ValueError('A native project lock needs a bounded local .lock basename.')
     root = checked_directory(root, create=True)
     path = root / lock_name
-    if path.is_symlink():
-        raise ValueError('Unsafe render lock.')
-    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0), 0o600)
-    with _close_stage_resource(descriptor, label='Project lock descriptor', close=os.close):
-        info = os.fstat(descriptor)
-        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or getattr(info, 'st_file_attributes', 0) & 0x400:
+
+    def lock_identity(info):
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or not info.st_ino
+                or getattr(info, 'st_file_attributes', 0) & 0x400):
             raise ValueError('Render lock must be a regular, unlinked local file.')
-        if info.st_size == 0:
-            os.write(descriptor, b'0')
+        return info.st_dev, info.st_ino
+
+    root_info = root.lstat()
+    root_identity = root_info.st_dev, root_info.st_ino
+    if not root_info.st_ino or not stat.S_ISDIR(root_info.st_mode):
+        raise ValueError('Render lock root identity is unavailable.')
+    try:
+        existing = lock_identity(path.lstat())
+    except FileNotFoundError:
+        existing = None
+
+    def require_bound(descriptor):
+        current_root = root.lstat()
+        if (checked_directory(root) != root
+                or (current_root.st_dev, current_root.st_ino) != root_identity):
+            raise RuntimeError('Render lock root changed during acquisition.')
+        identity = lock_identity(os.fstat(descriptor))
+        if (lock_identity(path.lstat()) != identity
+                or (existing is not None and existing != identity)):
+            raise RuntimeError('Render lock changed during acquisition.')
+
+    descriptor = os.open(path, os.O_CREAT | os.O_RDWR | getattr(os, 'O_NOFOLLOW', 0)
+                         | getattr(os, 'O_NONBLOCK', 0), 0o600)
+    with _close_stage_resource(descriptor, label='Project lock descriptor', close=os.close):
+        require_bound(descriptor)
         os.lseek(descriptor, 0, os.SEEK_SET)
         try:
             if os.name == 'nt':
@@ -855,7 +885,18 @@ def project_lock(root, *, lock_name='.render.lock'):
                 fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as exc:
             raise RuntimeError('Another render is already using this project. Try again when it finishes.') from exc
+        require_bound(descriptor)
+        # A contending or substituted descriptor must never receive the marker.
+        # Windows byte-range locks can extend beyond EOF.
+        if os.fstat(descriptor).st_size == 0:
+            os.write(descriptor, b'0')
+        require_bound(descriptor)
         yield root
+
+
+def _needs_final_cache_digest():
+    """Native Windows timestamps can coincide for distinct payload bytes."""
+    return os.name == 'nt'
 
 
 class ChunkCache:
@@ -880,16 +921,39 @@ class ChunkCache:
             raise ValueError('Invalid chunk identity.')
         return key
 
+    @staticmethod
+    def _directory_binding(path):
+        info = checked_directory(path).lstat()
+        return info.st_dev, info.st_ino
+
+    def _require_directory_binding(self, path, expected):
+        try:
+            current = self._directory_binding(path)
+        except (OSError, ValueError) as exc:
+            raise RuntimeError('Audio cache directory changed; retry.') from exc
+        if current != expected:
+            raise RuntimeError('Audio cache directory changed; retry.')
+
     def reserve(self, expected_bytes):
+        root_binding = self._directory_binding(self.root)
+        budget_binding = self._directory_binding(self.budget_root)
+
+        def require_scope():
+            self._require_directory_binding(self.root, root_binding)
+            self._require_directory_binding(self.budget_root, budget_binding)
+
         check_cancelled(self.cancelled)
+        require_scope()
         if type(expected_bytes) is not int or expected_bytes < 0:
             raise ValueError('Invalid audio disk estimate.')
         self.used = self._retained_bytes()
         check_cancelled(self.cancelled)
+        require_scope()
         if self.used + expected_bytes > self.disk_budget_bytes:
             raise RuntimeError('The project disk budget would be exceeded. Increase the budget or use smaller outputs.')
         free_bytes = shutil.disk_usage(self.root).free
         check_cancelled(self.cancelled)
+        require_scope()
         if free_bytes < expected_bytes + 16 * 1024 ** 2:
             raise OSError('There is not enough free space to finish this audio step.')
 
@@ -897,16 +961,28 @@ class ChunkCache:
         key = self._key(key)
         audio, meta = self.root / (key + '.wav'), self.root / (key + '.json')
         paths = (audio, meta, self.root / (key + '.mid'), self.root / (key + '.music.json'))
+        root_binding = self._directory_binding(self.root)
         check_cancelled(self.cancelled)
         def entry_snapshot(path):
+            self._require_directory_binding(self.root, root_binding)
             # lstat also binds dangling links and distinguishes a missing
             # component from an inaccessible one. Never follow a bad link.
             try:
                 entry = path.lstat()
             except FileNotFoundError:
                 return None
-            return (file_identity(entry), entry.st_mode, entry.st_nlink,
-                    getattr(entry, 'st_file_attributes', 0))
+            identity = file_identity(entry)
+            attributes = getattr(entry, 'st_file_attributes', 0)
+            native_time = None
+            # A Windows stat identity may retain its creation time and mtime
+            # after an in-place write. Bind every ordinary cache member to its
+            # native change time before any receipt or payload verification.
+            # Invalid links/reparse points remain inert quarantine candidates.
+            if os.name == 'nt' and stat.S_ISREG(entry.st_mode) and not attributes & 0x400:
+                from ..native_file_metadata import stream_change_time
+                with verified_reader(path, expected_identity=identity) as stream:
+                    native_time = stream_change_time(stream)
+            return (identity, entry.st_mode, entry.st_nlink, attributes, native_time)
 
         def require_empty_inventory():
             # A Stop callback can dispatch a publisher. Do not authorize a new
@@ -979,6 +1055,29 @@ class ChunkCache:
             # companions, after every callback and before returning a hit.
             if any(entry_snapshot(path) != admitted[path] for path in paths):
                 raise RuntimeError('A cached audio component changed during verification; retry.')
+            if _needs_final_cache_digest():
+                # Keep at most four immutable read leases for this one cache
+                # key. Timestamps can coincide after a late NTFS write even
+                # when the first verified reader itself was protected.
+                # All caller callbacks are complete before this phase.
+                try:
+                    with ExitStack() as held:
+                        for path, identity in identities.items():
+                            held.enter_context(verified_reader(path, expected_identity=identity))
+                        if _json_bytes(read_json(meta, limit=65536)) != _json_bytes(info):
+                            raise RuntimeError('A cached audio component changed during verification; retry.')
+                        if sha256_file(audio, expected_identity=identities[audio]) != info['sha256']:
+                            raise RuntimeError('A cached audio component changed during verification; retry.')
+                        for companion in companions:
+                            path = self.root / companion['name']
+                            if sha256_file(path, expected_identity=identities[path]) != companion['sha256']:
+                                raise RuntimeError('A cached audio component changed during verification; retry.')
+                        if any(entry_snapshot(path) != admitted[path] for path in paths):
+                            raise RuntimeError('A cached audio component changed during verification; retry.')
+                except (FileNotFoundError, ValueError, KeyError, TypeError) as exc:
+                    # An initially admitted member changed or became
+                    # unreadable. Never quarantine a newly observed version.
+                    raise RuntimeError('A cached audio component changed during verification; retry.') from exc
             return audio, info
         except (ValueError, OSError, KeyError, TypeError, json.JSONDecodeError) as exc:
             # Stop or an unreadable component is not proof of corruption.
@@ -1012,7 +1111,20 @@ class ChunkCache:
             return None
 
     def seal(self, key, source, *, provenance=None, companions=()):
-        check_cancelled(self.cancelled)
+        root_binding = self._directory_binding(self.root)
+        budget_binding = self._directory_binding(self.budget_root)
+
+        def require_scope():
+            self._require_directory_binding(self.root, root_binding)
+            self._require_directory_binding(self.budget_root, budget_binding)
+
+        def scoped_cancelled():
+            stopped = self.cancelled()
+            if not stopped:
+                require_scope()
+            return stopped
+
+        check_cancelled(scoped_cancelled)
         key = self._key(key)
         receipt = self.root / (key + '.json')
         # Do not publish payloads against a checkpoint we did not create.
@@ -1025,13 +1137,13 @@ class ChunkCache:
         source = Path(source)
         from .ffmpeg import wav_info
         source_identity = file_identity(regular_file(source))
-        check_cancelled(self.cancelled)
+        check_cancelled(scoped_cancelled)
         info = wav_info(source)
-        check_cancelled(self.cancelled)
+        check_cancelled(scoped_cancelled)
         size = source_identity[2]
         prepared, seen, payload_size = [], set(), size
         for suffix in companions:
-            check_cancelled(self.cancelled)
+            check_cancelled(scoped_cancelled)
             if suffix not in ('.mid', '.music.json') or suffix in seen:
                 raise ValueError('Unsupported or duplicate music companion.')
             seen.add(suffix)
@@ -1040,22 +1152,24 @@ class ChunkCache:
             prepared.append((path, key + suffix, identity))
             payload_size += identity[2]
         self.reserve(payload_size)
-        checksum = sha256_file(source, cancelled=self.cancelled, expected_identity=source_identity)
+        require_scope()
+        checksum = sha256_file(source, cancelled=scoped_cancelled, expected_identity=source_identity)
         target = self.root / (key + '.wav')
         metadata = {'schema_version': 1, 'key': key, 'sha256': checksum, 'size': size,
                     'sample_rate': info.rate, 'channels': info.channels, 'frames': info.frames,
                     'provenance': provenance or {}, 'companions': []}
         for path, name, identity in prepared:
             metadata['companions'].append({'name': name, 'size': identity[2],
-                'sha256': sha256_file(path, cancelled=self.cancelled, expected_identity=identity)})
-        check_cancelled(self.cancelled)
+                'sha256': sha256_file(path, cancelled=scoped_cancelled, expected_identity=identity)})
+        check_cancelled(scoped_cancelled)
         metadata_size = len(_json_bytes(metadata))
-        check_cancelled(self.cancelled)
+        check_cancelled(scoped_cancelled)
         if metadata_size > 65536:
             raise ValueError('Oversized chunk checkpoint.')
         # Reserve every copied companion and exactly the checkpoint bytes before
         # exposing any new payload; quarantine never releases storage allowance.
         self.reserve(payload_size + metadata_size)
+        require_scope()
         published = []
         inventory = {}
         inventory_conflict = False
@@ -1081,6 +1195,7 @@ class ChunkCache:
         def require_inventory():
             nonlocal inventory_conflict
             try:
+                require_scope()
                 for path, ownership in published:
                     if snapshot(path, ownership) != inventory[path]:
                         raise RuntimeError('Published audio inventory changed; retry.')
@@ -1096,19 +1211,19 @@ class ChunkCache:
                 raise
 
         def guard():
-            check_cancelled(self.cancelled)
+            check_cancelled(scoped_cancelled)
             require_inventory()
 
         try:
             for path, name, identity in prepared:
-                check_cancelled(self.cancelled)
+                check_cancelled(scoped_cancelled)
                 destination = self.root / name
-                ownership = publish_new(path, destination, cancelled=self.cancelled, expected_identity=identity)
+                ownership = publish_new(path, destination, cancelled=scoped_cancelled, expected_identity=identity)
                 published.append((destination, ownership))
-            check_cancelled(self.cancelled)
-            ownership = publish_new(source, target, cancelled=self.cancelled, expected_identity=source_identity)
+            check_cancelled(scoped_cancelled)
+            ownership = publish_new(source, target, cancelled=scoped_cancelled, expected_identity=source_identity)
             published.append((target, ownership))
-            check_cancelled(self.cancelled)
+            check_cancelled(scoped_cancelled)
             # Verify the actual destinations, not only the original/staging
             # bytes. A callback or another publisher may have changed a path
             # after publish_new returned. Retain the whole conflicting set
@@ -1118,7 +1233,7 @@ class ChunkCache:
                     admitted = snapshot(path, ownership)
                     wanted_size, wanted_hash = expected[path]
                     if (admitted[0][2] != wanted_size
-                            or sha256_file(path, cancelled=self.cancelled,
+                            or sha256_file(path, cancelled=scoped_cancelled,
                                            expected_identity=admitted[0][:5]) != wanted_hash
                             or snapshot(path, ownership) != admitted):
                         raise RuntimeError('Published audio inventory checksum changed; retry.')
@@ -1189,4 +1304,5 @@ class ChunkCache:
                 primary.add_note('Audio chunk storage accounting also failed: ' + type(accounting).__name__)
             raise
         self.used = storage_bytes(self.budget_root)
+        require_scope()
         return target, metadata
