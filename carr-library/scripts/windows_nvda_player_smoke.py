@@ -605,8 +605,53 @@ def exercise_player(private, events, nvda, native, report, *, support):
                     report['player_signal_match'] = proof
                     report['checks'].append('actual player tone code captured on its exact prepared endpoint')
 
-                    focus_button('pause')
-                    require(pump(lambda: player.status().state == 'paused'), 'Actual keyboard Pause did not settle.')
+                    # Observe the actual native button dispatch and the player/UI
+                    # state before cleanup can overwrite a transient refusal.
+                    # Never invoke the handler or supply an alternate keyboard edge.
+                    pause_trace = report['pause_transition'] = dict(events=[], states=[])
+                    pause_button = window.buttons['pause']
+                    pause_start = monotonic()
+
+                    def pause_snapshot():
+                        snapshot = player.status().to_dict()
+                        focus = wx.Window.FindFocus()
+                        return dict(elapsed_ms=round((monotonic() - pause_start) * 1000),
+                                    player=snapshot, ui_status=window.status.GetValue(),
+                                    enabled=pause_button.IsEnabled(),
+                                    focused=focused(pause_button),
+                                    focused_window=int(focus.GetHandle()) if focus is not None else None)
+
+                    def observe_pause_button(event):
+                        try:
+                            if len(pause_trace['events']) < 8:
+                                pause_trace['events'].append(dict(
+                                    event_id=event.GetId(), button_id=pause_button.GetId(),
+                                    snapshot=pause_snapshot()))
+                        finally:
+                            event.Skip()  # Continue through the original production binding.
+
+                    pause_button.Bind(wx.EVT_BUTTON, observe_pause_button)
+                    try:
+                        pause_trace['before'] = pause_snapshot()
+                        focus_button('pause')
+
+                        def observed_paused():
+                            snapshot = pause_snapshot()
+                            states = pause_trace['states']
+                            if len(states) < 128 and (not states or
+                                    (snapshot['player']['state'], snapshot['player']['error'],
+                                     snapshot['ui_status'], snapshot['focused'], snapshot['enabled']) !=
+                                    (states[-1]['player']['state'], states[-1]['player']['error'],
+                                     states[-1]['ui_status'], states[-1]['focused'], states[-1]['enabled'])):
+                                states.append(snapshot)
+                            return snapshot['player']['state'] == 'paused'
+
+                        settled = pump(observed_paused)
+                        pause_trace['after'] = pause_snapshot()
+                        require(settled, 'Actual keyboard Pause did not settle: ' +
+                                repr(pause_trace['after']))
+                    finally:
+                        pause_button.Unbind(wx.EVT_BUTTON, handler=observe_pause_button)
                     paused = player.status().position_frames
                     wait_seconds(.35)
                     require(player.status().position_frames == paused, 'The paused native playhead moved.')
