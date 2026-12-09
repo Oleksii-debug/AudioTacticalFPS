@@ -1,7 +1,7 @@
 name: RES-15 receiver restored notebook and exports
 on:
   push:
-    branches: ['resonance/res15-receiver-restored-notebook-20261209']
+    branches: ['resonance/res15-combined-restored-20261209']
 permissions:
   contents: read
 concurrency:
@@ -63,7 +63,7 @@ jobs:
           import tomllib
           results = Path('res15-receiver-restored-notebook-results')
           results.mkdir()
-          base = '6d7cf1607b86ba067179bde71c3c42bce9742234'
+          base = '3a3855f202f9b7c46ea6a7e017f70baadddd66a0'
           def git(*args):
               return subprocess.check_output(['git', *args], text=True, encoding='utf-8').strip()
           assert git('rev-parse', 'HEAD') == os.environ['GITHUB_SHA']
