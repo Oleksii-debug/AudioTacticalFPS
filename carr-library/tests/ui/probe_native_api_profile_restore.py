@@ -85,6 +85,8 @@ class _WindowsDesktop:
         api.IsChild.restype = wintypes.BOOL
         api.IsWindowVisible.argtypes = [wintypes.HWND]
         api.IsWindowVisible.restype = wintypes.BOOL
+        api.SetForegroundWindow.argtypes = [wintypes.HWND]
+        api.SetForegroundWindow.restype = wintypes.BOOL
         api.GetDlgCtrlID.argtypes = [wintypes.HWND]
         api.GetDlgCtrlID.restype = ctypes.c_int
         api.PostMessageW.argtypes = [wintypes.HWND, wintypes.UINT,
@@ -114,6 +116,14 @@ class _WindowsDesktop:
         pid = self.dword()
         thread = self.api.GetWindowThreadProcessId(handle, self.ctypes.byref(pid))
         return thread, pid.value
+
+    def activate_owned(self, handle):
+        """Request initial focus only for this process's visible native dialog."""
+        assert handle, 'The initial owned dialog has no native handle.'
+        thread, pid = self.process(handle)
+        assert thread and pid == os.getpid(), 'Cannot activate an unowned native dialog.'
+        assert self.api.IsWindowVisible(handle), 'Cannot activate a hidden native dialog.'
+        return bool(self.api.SetForegroundWindow(handle))
 
     def owners(self, handle):
         result = []
@@ -184,6 +194,22 @@ class _WindowsDesktop:
             assert self.api.PostMessageW(buttons[0], 0x00F5, 0, 0)
             return
         assert self.api.PostMessageW(handle, 0x0010, 0, 0)  # WM_CLOSE
+
+
+@pytest.mark.parametrize('condition', ['accepted', 'os-declined', 'foreign', 'no-thread', 'hidden', 'zero'])
+def test_initial_activation_never_targets_a_foreign_hidden_or_dead_window(condition):
+    desktop = _WindowsDesktop.__new__(_WindowsDesktop)
+    desktop.process = Mock(return_value=(0 if condition == 'no-thread' else 12,
+                                        -1 if condition == 'foreign' else os.getpid()))
+    desktop.api = SimpleNamespace(IsWindowVisible=Mock(return_value=condition != 'hidden'),
+                                  SetForegroundWindow=Mock(return_value=condition != 'os-declined'))
+    if condition in {'foreign', 'no-thread', 'hidden', 'zero'}:
+        with pytest.raises(AssertionError):
+            desktop.activate_owned(0 if condition == 'zero' else 123)
+        desktop.api.SetForegroundWindow.assert_not_called()
+    else:
+        assert desktop.activate_owned(123) is (condition == 'accepted')
+        desktop.api.SetForegroundWindow.assert_called_once_with(123)
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
@@ -351,6 +377,14 @@ def _exercise_native(tmp_path, monkeypatch, language, decision):
                 state['phase'] = 'launch'
             elif phase == 'launch':
                 listing = wx.FindWindowByName(label('Saved provider accounts'), outer)
+                # Show/Raise and wx focus can precede Windows' foreground
+                # activation. Wait within the original scenario deadline,
+                # sending no key until the exact owned native dialog is ready.
+                target = desktop.snapshot()
+                if target['foreground'] != handle or not target['focus_inside']:
+                    desktop.activate_owned(handle)
+                    listing.SetFocus()
+                    return
                 assert wx.Window.FindFocus() is listing
                 state['phase'] = 'file'
                 press(handle, ord('I'), title=outer_title, modifiers=wx.MOD_ALT)

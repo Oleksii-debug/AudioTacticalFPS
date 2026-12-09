@@ -152,7 +152,7 @@ jobs:
               raise SystemExit(run.returncode)
           subprocess.check_call([sys.executable, 'scripts/res15_check_junit.py', str(report)])
           cases = ElementTree.parse(report).findall('.//testcase')
-          assert len(cases) == 24
+          assert len(cases) == 30
           assert sum('test_native_query_modal_keyboard_language_and_literal_result[' in case.attrib['name']
                      for case in cases) == 4
           assert sum('test_native_buttons_support_space_and_restore_tree_focus[' in case.attrib['name']
@@ -161,7 +161,7 @@ jobs:
                      for case in cases) == 6
           (results / 'native-scope.json').write_text(json.dumps(dict(status='PASS',
               source_sha=os.environ['GITHUB_SHA'], actual_native_scenarios=12,
-              owned_key_dispatch_controls=12, native_nvda='NOT_RUN', physical_keyboard='NOT_RUN',
+              owned_key_dispatch_controls=18, native_nvda='NOT_RUN', physical_keyboard='NOT_RUN',
               final_installation='NOT_RUN'), indent=2), encoding='utf-8')
       - name: Verify unchanged source and preserve evidence
         if: always()
