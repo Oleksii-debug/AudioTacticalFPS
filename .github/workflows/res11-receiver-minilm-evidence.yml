@@ -185,6 +185,31 @@ jobs:
           & $env:CARR_SOURCE_PYTHON -B scripts/project_retrieval_intents.py --fixture $fixture --axis $axis --output $projection | Tee-Object (Join-Path 'res11-model-results' ('projection-' + $axis + '-receipt.json'))
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
+    - name: Enforce process-scoped native outbound isolation for actual evaluation
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $base = (& $env:CARR_SOURCE_PYTHON -I -B -c "import sys; print(sys._base_executable)").Trim()
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot identify base interpreter' }
+        $programs = @(@($env:CARR_SOURCE_PYTHON, $base) | ForEach-Object { (Get-Item -LiteralPath $_ -ErrorAction Stop).FullName } | Sort-Object -Unique)
+        if ($programs.Count -ne 2 -or @($programs | Where-Object { [IO.Path]::GetExtension($_) -ne '.exe' }).Count -ne 0) { throw 'Unexpected interpreter inventory' }
+        $prefix = 'RES11-minilm-job-' + [guid]::NewGuid().ToString('N')
+        $profiles = @(Get-NetFirewallProfile | Select-Object Name,Enabled)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected firewall profiles' }
+        $profiles | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-profiles-before.json')
+        $names = @("$prefix-0","$prefix-1")
+        $names | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-owned.json')
+        $programs | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-programs.json')
+        Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
+        for ($i=0; $i -lt $programs.Count; $i++) {
+          New-NetFirewallRule -Name $names[$i] -DisplayName $names[$i] -Direction Outbound -Action Block -Profile Any -Program $programs[$i] -Enabled True | Out-Null
+        }
+        $receipt = 'firewall-before.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
     - name: Evaluate gold and both holdout axes sequentially
       timeout-minutes: 20
       run: |
@@ -215,6 +240,82 @@ jobs:
           & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
+    - name: Verify native outbound rules remained active through actual evaluation
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $names = @(Get-Content -LiteralPath (Join-Path $e 'firewall-owned.json') -Raw | ConvertFrom-Json)
+        $programs = @(Get-Content -LiteralPath (Join-Path $e 'firewall-programs.json') -Raw | ConvertFrom-Json)
+        $receipt = 'firewall-after.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+    - name: Restore only owned native firewall state
+      if: always()
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $rp = Join-Path $e 'firewall-owned.json'
+        $pp = Join-Path $e 'firewall-profiles-before.json'
+        if (!(Test-Path -LiteralPath $pp)) { exit 0 }
+        if (Test-Path -LiteralPath $rp) {
+          $names = @(Get-Content -LiteralPath $rp -Raw | ConvertFrom-Json)
+          if ($names.Count -ne 2 -or @($names | Where-Object { $_ -cnotmatch '^RES11-minilm-job-[0-9a-f]{32}-[01]      timeout-minutes: 3
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture res11-model-results/holdout-topic.json --report res11-model-results/retrieval-holdout-topic.json --other-fixture res11-model-results/holdout-answer.json --other-report res11-model-results/retrieval-holdout-answer.json | Tee-Object res11-model-results/paired-receipt-audit.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture tests/search/fixtures/retrieval_edition_unseen_topic_uk_en_sk.json --report res11-model-results/retrieval-frozen-topic.json --other-fixture tests/search/fixtures/retrieval_edition_unseen_answer_uk_en_sk.json --other-report res11-model-results/retrieval-frozen-answer.json | Tee-Object res11-model-results/frozen-paired-receipt-audit.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $identity = @'
+        import hashlib, json, os, pathlib, subprocess
+        from carr_library.semantic import APPROVED_MANIFEST
+        from carr_library.semantic_cache import model_identity
+        root = pathlib.Path('.')
+        source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+        assert source == os.environ['EXPECTED_SOURCE']
+        harness = hashlib.sha256((root / 'scripts/evaluate_retrieval.py').read_bytes()).hexdigest()
+        reports = []
+        for name in ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer'):
+            report = json.loads((root / 'res11-model-results' / ('retrieval-' + name + '.json')).read_text(encoding='utf-8-sig'))
+            assert report['harness_sha256'] == harness
+            assert report['model'] == APPROVED_MANIFEST
+            assert report['model_identity'] == model_identity(APPROVED_MANIFEST)
+            assert report['executed_modes'] == ['thematic', 'semantic'] and report['semantic_status'] == 'EXECUTED'
+            profile = report['runtime_profile']
+            assert profile['requested_provider'] == 'CPUExecutionProvider' and profile['threads'] == 2
+            assert profile['minimum_similarity'] == 0.25 and profile['diagnostic_threshold_override'] is False
+            assert profile['minimum_prominence'] is None
+            for module, expected in report['module_sha256'].items():
+                path = root.joinpath('src', *module.split('.')).with_suffix('.py')
+                assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
+            reports.append({'fixture': name, 'source_evidence': report['source_evidence'],
+                            'aggregate_source_checks': report['source_checks']})
+        print(json.dumps({'source_commit': source, 'report_identity': 'MATCH',
+                          'harness_sha256': harness, 'reports': reports,
+                          'quality_qualification': 'NOT_DECIDED', 'native_egress': 'NOT_MEASURED'}, sort_keys=True))
+        '@
+        $identity | & $env:CARR_SOURCE_PYTHON -B - | Tee-Object res11-model-results/report-identity-audit.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve textual evaluation evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-model-evaluation-${{ github.sha }}
+        path: carr-library/res11-model-results/
+        if-no-files-found: error
+        retention-days: 7
+ }).Count -ne 0) { throw 'Refusing unrelated firewall cleanup' }
+          foreach ($name in $names) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
+          if (@($names | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains' }
+        }
+        $profiles = @(Get-Content -LiteralPath $pp -Raw | ConvertFrom-Json)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected original firewall profiles' }
+        foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled }
+        if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Firewall profile restoration failed' }
+        @{status='PASS'} | ConvertTo-Json | Tee-Object -FilePath (Join-Path $e 'firewall-cleanup.json')
     - name: Audit paired rankings and exact report identity
       timeout-minutes: 3
       run: |
