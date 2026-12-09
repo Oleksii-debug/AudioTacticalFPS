@@ -105,3 +105,22 @@ def test_direct_alias_honors_cancellation_before_delegation(tmp_path):
         engine.synthesize('Text', tmp_path / 'unused.wav', voice='managed-profile:fixture:1',
                           language='uk', cancelled=lambda: True)
     assert not calls
+
+
+def test_admitted_alias_preserves_existing_resource_lease(tmp_path):
+    engine, calls = alias()
+    lease = object()
+    delegated = []
+
+    def admitted(text, output, *, resource_lease, **kwargs):
+        delegated.append(resource_lease)
+        return engine.registry.synthesize(text, output, **kwargs)
+
+    engine.registry.synthesize_admitted = admitted
+    target = tmp_path / 'admitted.wav'
+    assert engine.synthesize_admitted('Text', target, resource_lease=lease,
+        voice='managed-profile:fixture:1', language='uk') == target
+    assert delegated == [lease]
+    assert len(calls) == 1 and calls[0][1]['language'] == 'uk'
+    with wave.open(str(target), 'rb') as stream:
+        assert stream.getnframes() == 240
