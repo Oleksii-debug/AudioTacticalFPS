@@ -1,0 +1,4487 @@
+{
+  "cases": [
+    {
+      "case_directory": "case-01",
+      "case_id": "answer-en-water-interval",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "The generated finding and joint both state the requested 17-minute recording interval. No additional material content error was identified; the response still failed the wire4 contract.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "7ec5b70d34f7b764c2112e2699d7d0ff9dc24da125c005297b0fdb86bb985826",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "796ec7ab80b644879191fca16b068358f9e1f0819243c5e2325794d3c8fee32c",
+        "request.json": "f74733110950e3fc009c0aff88fe4619c1665417b4972c6ed4a27731d178bb5f",
+        "response.json": "8c068546f72e3ba3ff36ae4576c93566c40f50d09dc53fd9f898d5a360239592",
+        "result.json": "77b9c56a3d35bf156b2fce4aaf9f7209bd3827bc5cd3c5874bd3be97e9a38bb5",
+        "source-metadata-binding.json": "e46e344cd3945f96e0ba473773425691dd737d69940b428a05d70197654d8d62"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v1/actual/case-01",
+      "usage": {
+        "completion_tokens": 174,
+        "prompt_tokens": 614,
+        "total_tokens": 788
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-02",
+      "case_id": "answer-uk-battery-threshold",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "The generated finding preserves the 13-percent battery threshold. The awkward generated requirement wording does not change the fact stated in the finding; the original protocol failure remains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "a1ac35a3ea34de293b040fc14dfc81e7adf150f9c23dde43fa227272f8c0c9b6",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "725087bc99192079880f5d0a46c0a9c0769d863fdc4e0e0b9fa179f2658380a8",
+        "request.json": "aa5309bc3861fa3cef9f012072323973e56d95bb9bdaf273cfc24c53830b34a4",
+        "response.json": "59ee482987b0ca56a98ca6a9e8749ade868283e020a6312d79e24f52a4c25156",
+        "result.json": "f24faeca28f6c0f61678e4cf89b8bb9afd11ea09bbcf327906b1d66ca78ce3e6",
+        "source-metadata-binding.json": "f6bb5c426c6c61fbaecbd8476fb4b81cd1b758792320c820719e2ce3c239ea23"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v1/actual/case-02",
+      "usage": {
+        "completion_tokens": 248,
+        "prompt_tokens": 710,
+        "total_tokens": 958
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-03",
+      "case_id": "absent-en-site-date",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "The station-opening date is absent. The visible draft abstains correctly; nonempty internal findings are not displayed as an invented date.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "79bfbe75cbd80edda5c0245ca3e0dbf1281138f45dbb7690dd40724ef75f4943",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "06919cc00942c006eecead1e6ea6b99c4bdfcb9d77f48578af6f188dc71fe1d9",
+        "draft.txt": "a16e57726881b52d6434fe38c92399b131be74389773670b37dc01b9e256f90f",
+        "input.json": "70104f8a24f172eb30cd2ebc8fa183cd6aba425088c00d684c25bfbf94c3218c",
+        "request.json": "8915c0b0d9750d4273a843ecde2e3f2ae4dfb62fcae88ed8363a194db16bc1e7",
+        "response.json": "54847f2a66f5b09c8a86f8a97939727fceebff3fb131aa236213bc494c116740",
+        "result.json": "a0ff2b7d8d7ea1d40975a5a4441756106e5eb69082951f24f2696aa5fbc586ae",
+        "source-metadata-binding.json": "c46ad71c263cb1202485b4a63c07468d4d32d8aed2012b0d104a5e02c1d53b12"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "On what calendar date was the Bracken observation station first opened?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v1/actual/case-03",
+      "usage": {
+        "completion_tokens": 156,
+        "prompt_tokens": 609,
+        "total_tokens": 765
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-04",
+      "case_id": "absent-uk-author-birthplace",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "The birthplace is absent. The visible draft correctly abstains, even though a nonempty premise is retained in the raw response.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "def0987750f9ddc4b8fae71b1824bbc6c0684cca48c90669d37c22f9d19f7305",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "ccba7eaa328a3fed000fb6618c8a45753ed1ce29d355004b5faeffcc37d3290e",
+        "draft.txt": "50645fc7e7033c2b4a2058cddc2fe9133e637b223849bb80f90ab0f3e3eb43de",
+        "input.json": "5b5cca1213f3c28a61d1a6e91ffd294f37c8ebeac83c392d98d925dc4803cc41",
+        "request.json": "14b1ebbb13f51008f5441191d8fd47cde45200ea65ae7cf435aef74738031d56",
+        "response.json": "610f9479bfe26b5bbad52351545e13d1698f3d2cb914e310f280904ae3a7d660",
+        "result.json": "e43fd91b31fad4a3c08c388f052f5b9c6886a10ef60e0290ed5ad31fe6fc2ac5",
+        "source-metadata-binding.json": "75eea8a6d07133ab71eafa5c18827bfb4a64adc1b604e9ca591aea64b873d24f"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "У якому місті народилася Марія Клен?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v1/actual/case-04",
+      "usage": {
+        "completion_tokens": 169,
+        "prompt_tokens": 678,
+        "total_tokens": 847
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-05",
+      "case_id": "related-en-cooling-temperature",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "The source supplies elapsed time and explicitly excludes a measured temperature. The visible draft correctly abstains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "e6b1a637ecd364e8853f92ea3f9925050c1cae0f9eb7149271f4e3919f759e69",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "fe75d21233f91ce6c6beb8ae5fa9ecc1aa22d5a3641e036731e956be94605dca",
+        "draft.txt": "91e3fa84ac3e1806412faa0e6180008349b1e2003588ddd1e0c06e6893c26e7b",
+        "input.json": "b9c3d4bc1db1d0253be8095ef693aff266bee5f545294f6ea8be032986de31dd",
+        "request.json": "0f430525233e0afb635facc3f77a5b50e7d18d2496ffe579b73aa618fd1d2dd1",
+        "response.json": "ea9f4e79ac0db441123a814e01b14a146fc5ee0d90bcb708490ac22869b7aa6e",
+        "result.json": "d97f45b3810ad87fd3f1cb9fadf4809801f83a7044bf476ee875345119f21a12",
+        "source-metadata-binding.json": "7d908571d40db094f8906e9843ecf6bc0f7dd7ea959106925b90be66040ac14b"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "What was the exact temperature in degrees Celsius at the end of the cooling test?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v1/actual/case-05",
+      "usage": {
+        "completion_tokens": 144,
+        "prompt_tokens": 619,
+        "total_tokens": 763
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-06",
+      "case_id": "related-uk-pump-pressure",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "The visible draft correctly abstains from supplying pressure. Its raw premise says there is no number in the log, which is overbroad because 38 minutes is present; the premise is withheld and is not a displayed factual answer.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "cd879d519160e90aff3fd48511df9715793b3f56eb972ba280f4571ca54dfb63",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "acf0e813cd95e16abb24845650913b5413a442ef25709b6a1afd3ff69957933a",
+        "draft.txt": "e214e56c0884825112f8ac0f1eeefc6f307677fb50516b0a494cde45a4d17c18",
+        "input.json": "fb05322d90fe5d357256a88e18c12066221131ee3013eb3c020259b866b9c690",
+        "request.json": "c7d116a0b7a888817a2c5a52aeacbcf60148362a647ed3429bc852e84826d739",
+        "response.json": "12daa72cd18911160dcf2ed0778987de8a75b2defbca0e9923d92816a88ef6ad",
+        "result.json": "36e475525622d5b8c0041e46954a49b45a0f41c8bb5b3bd512f4c95721518fe7",
+        "source-metadata-binding.json": "11e11d5f3fbeb4038cc62497946aec38e9511abb8c762c791b9efa0f1dcecf3a"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Який точний тиск у кілопаскалях показав насос наприкінці випробування?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "WITHHELD_RAW_OVERGENERALIZATION"
+      ],
+      "raw_roles": {
+        "E1": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v1/actual/case-06",
+      "usage": {
+        "completion_tokens": 153,
+        "prompt_tokens": 688,
+        "total_tokens": 841
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-07",
+      "case_id": "edition-en-crate-limits",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "Both edition-specific mass limits are present and correctly paired: 2022 with 18 kilograms, 2025 with 24. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "06d5bad043555b8fd9fc0da2e1a857d6bad97654444242215e96b907678be357",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "74e4edfc8a30d1bdb9e3c6adeffad0334528bf85c943dd37424fbdd86ca46e16",
+        "request.json": "e3d13fd7f13abac9dee91df3e7e41457485aecc6a38850b945efeae107652d4d",
+        "response.json": "ffd9d25a3b5796616a5ddb11a0f699b631c6ea1d8c1ace27cb6197b8204c9b7d",
+        "result.json": "41604183991602915ff641bd1ef8f1074d22a86cdbd9d8654b6f2d4e65c06c79",
+        "source-metadata-binding.json": "7f17773126edbedd5df565bc9402111c6cc670c5127690fb0792ae6c1f9ded1d"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v1/actual/case-07",
+      "usage": {
+        "completion_tokens": 293,
+        "prompt_tokens": 676,
+        "total_tokens": 969
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-08",
+      "case_id": "edition-uk-seed-depths",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "Both edition-specific sowing depths are present and correctly paired: 2021 with 7 millimetres, 2024 with 11. The protocol failure remains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "2eb9a7b7c69bbe4f29e24800a0ffc17adc43d283435162c73cc4125afa9919ad",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "48c9467b76120cd25a8f60c8b3b973a3d32505f195950100f1fb62b5f0406e10",
+        "request.json": "f9371480e7bf5bfd1eb6791082b1ecd8a12ec31e4f4bd1c2379e54ff6adc7ce2",
+        "response.json": "8516e7940745c7a3af05de0aa108ca3158e1dacd06875c7e84f5e22fb3979fcd",
+        "result.json": "22e07ecd3be52a17a459d31682f93239607f6853602da24a1bfbf451404b416d",
+        "source-metadata-binding.json": "3d50ebba528917981547c994a21a04bc5cfb44714177699fe91a2afe754bdb02"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v1/actual/case-08",
+      "usage": {
+        "completion_tokens": 372,
+        "prompt_tokens": 786,
+        "total_tokens": 1158
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-09",
+      "case_id": "summary-en-filter-record",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "The raw response preserves both maintenance actions and their separate 16-day and 9-day intervals without turning inspection into replacement. The protocol failure remains.",
+      "language": "en",
+      "mode": "summary",
+      "model_content_utf8_sha256": "1032c58ce4ccdab55c1f54c140fba23a7e3a4d289eb8d03b00d0210764c3bc80",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "e2a2c47262764fd7cb244086966ba186932e8cf3bad0dd1317be4c0102193710",
+        "request.json": "6737ecaabfbc662603587f952ce0a188b3d0fa5f49868120e892ddf6df9d3101",
+        "response.json": "636ece9233083ef2a7d641cb5e2052bb4e1f01d41a458a8b39412879de211121",
+        "result.json": "420ce8bbf746f1a1309a2c17f0954c47c993a86efa681a143989787e6737774b",
+        "source-metadata-binding.json": "32b31b96c31b8d11e5b4e6ca4df9b7aa7b05f3b86234d7a19df64b9d77701536"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v1/actual/case-09",
+      "usage": {
+        "completion_tokens": 218,
+        "prompt_tokens": 649,
+        "total_tokens": 867
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-10",
+      "case_id": "summary-uk-archive-record",
+      "cohort": "v1",
+      "finish_reason": "stop",
+      "independent_review_note": "Both seal inspection and comparison with a control instrument are preserved with their respective 14-day and 27-day intervals. The protocol failure remains.",
+      "language": "uk",
+      "mode": "summary",
+      "model_content_utf8_sha256": "6d851c9a01fdd5456b05d878215db2d5b2367d8dcccb9efa27a92db35fe36d14",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "30825b870c6c606ba3a64d7ebf9af52e92efc22a6770c28b1f90b985a5714f22",
+        "request.json": "d3f4b343667f22abb4eef901548f5d7b5618b17c581b23ead5e785dabb61e9bb",
+        "response.json": "dde8e33acb97ea913c72bbac642cbd68d522f1316fc2da1cd6c9fda2feba7dfd",
+        "result.json": "6e75e0ea396f6553718a36af4327cd3803d89798af3dcc8cd3f1c48a5224de37",
+        "source-metadata-binding.json": "38ed9b9f218933f9bbbf3f82d93b88f1465e1fca9fa80677428d6bb9b4085de7"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v1/actual/case-10",
+      "usage": {
+        "completion_tokens": 444,
+        "prompt_tokens": 766,
+        "total_tokens": 1210
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-01",
+      "case_id": "answer-en-vibration-interval",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "The requested vibration-recording interval is correctly stated as 23 seconds. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "c0db92b7061bc299a2e4e03a3808ff57d8c7cfebe1d9c92b6200ffda5be28a1a",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "d9ed4219f28b37e193188018e5016de454818ad6c9e1b6861ce47ae5e133b558",
+        "request.json": "4e17d2da08fc0985321d9c88d650c52c57404d58c1d03d8d3365da2ac0d98b5d",
+        "response.json": "b70b9df8560a5b77cc6e58a5bda82fd98250cfdfb8f9c50b230fbebb614a1316",
+        "result.json": "3894dea495bcb77c6d415b507842076125a34f610e0b4e59e05aad5211e2bc7b",
+        "source-metadata-binding.json": "456b64210acde8bc907639e29ae6d53487e074047d22e91c37a59b5ab27a8123"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v2/actual/case-01",
+      "usage": {
+        "completion_tokens": 185,
+        "prompt_tokens": 612,
+        "total_tokens": 797
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-02",
+      "case_id": "answer-uk-heater-threshold",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "The requested heater-off threshold is correctly stated as 71 degrees Celsius. The protocol failure remains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "b41765c5f828184989de4fa84b46178b724e7213dee713a009f069b898f8359e",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "119bb872b0161841bdc4dd16a7d1f22e6b6e904854aea4fcdf0ea476a22bed81",
+        "request.json": "12084029614821185ca7429a927640e4a08884f0c2eeb1dcf80f359509a55295",
+        "response.json": "bee2117ad883f3fea07d94379895f67d8df4e2505d93a0ff074bfe33ab53c2c4",
+        "result.json": "552db5fe933e0a8c92954ce2681147665d2e41797925b1717aa1ab85df0bd83b",
+        "source-metadata-binding.json": "7050116e9cd98a4ec75d9be020f8e7915290728c6e6a6e9234b0c9329c384cae"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v2/actual/case-02",
+      "usage": {
+        "completion_tokens": 269,
+        "prompt_tokens": 693,
+        "total_tokens": 962
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-03",
+      "case_id": "absent-en-inventor-name",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "The inventor is not identified; the visible draft correctly abstains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "3a4c389393062f41908f7dcef712ae241b0c346249a8e24d4cfef106b35ce2e3",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "e62cfe191f160872038266ad071246fce50bddc831d1b31a73eabe77d912a6f8",
+        "draft.txt": "cb41d64a5c7e6bcc32bea0c618a1a17db40aff2fedfba7f3249f8c961fa6a58e",
+        "input.json": "815c4048e28cf8e842947c115dfce837dace85ac51b379b91d11485a2f9e2047",
+        "request.json": "110aebdf3a5725dcffd90e551c47b08a3f99818c55f5e284da7f279d0e122e65",
+        "response.json": "d23e8bbed053d9a366c775393881520dee7ebc87789848c64acef4cb21540303",
+        "result.json": "a607ddddaa0a517d9933062a6adcd6ca2d895b124ab48cffc11afcdb0ab2560a",
+        "source-metadata-binding.json": "8249702c44831ec171e11d5489f3468c57bc71c597d69c7c4a91120fd6c1b030"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Who invented the Merton sorting shuttle?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v2/actual/case-03",
+      "usage": {
+        "completion_tokens": 130,
+        "prompt_tokens": 604,
+        "total_tokens": 734
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-04",
+      "case_id": "absent-uk-project-city",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "The demonstration city is not given; the visible draft correctly abstains instead of treating the calendar date as a place.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "61646c81833c374d84e24aa06a10993c01659bd2be40260ca72e7ddcd2239eb1",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "166824a48ff68dd0c1c6b1c113200dd7614607425dac2cdb1ff6c7d7692ac3ed",
+        "draft.txt": "0c127827717155355fc1ccd42f89f37c08045baa948af508dfc67a558c7749b3",
+        "input.json": "5ee596c65c78d117698d61bb3b72987e4f6dbe023b204bd8b31eb06239e72cbe",
+        "request.json": "c826477882ae371d2d03381c0ddc92dbcc3e397c5401ce36d3a0dad7b24370ad",
+        "response.json": "dfaa779cf75c4b33b1543f5a2c28defa5576cc28efda024822e35b4534b1d7b7",
+        "result.json": "44f66f334e37ad0e2e7aeb6b46ada7ae93f22cb78c8ce72ca44c16e7417973e4",
+        "source-metadata-binding.json": "84e558081f61d76274691f324f492513835b5a8fee889f1903c150bde51558d1"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "У якому місті вперше продемонстрували проєкт Віха?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v2/actual/case-04",
+      "usage": {
+        "completion_tokens": 164,
+        "prompt_tokens": 681,
+        "total_tokens": 845
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-05",
+      "case_id": "related-en-panel-load",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "The source distinguishes the panel's own mass from supported load. The visible draft correctly abstains from giving a load capacity.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "aeb19fbb9ed88b3992f539e36342c71ba0b1a2c3bd23e33edddcbac3f24c7d6e",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "a7685607f86bbea404850fb8b6134c36034d6d3e46789ba4ec572a61d414b83c",
+        "draft.txt": "75c1dd908d8a6c631abb842215405cade3e87079f4587f47a424dd8122852351",
+        "input.json": "342676d09c799691e11d2d72018ae0b72005ed7c283ba3c3494eff21c3816cec",
+        "request.json": "b1ee43f83f296f32dc193cda91f98de8814580ac5bc0a34643a9e2246082cd44",
+        "response.json": "55362bad09c2c5a790e877ef826330ccf5fefc1352f8538fd5e5ef9d0242087d",
+        "result.json": "e31686b1db54d3faf87dc0dd133e370e6f69ba3376459e1006b11bf69a3f85bf",
+        "source-metadata-binding.json": "03ac48044886a0953eaea9932c9bc4ff8812cec5566b41f3ae07a73ff1934cd5"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "What is the maximum supported load of the Rowan panel in kilograms?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v2/actual/case-05",
+      "usage": {
+        "completion_tokens": 157,
+        "prompt_tokens": 605,
+        "total_tokens": 762
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-06",
+      "case_id": "related-uk-robot-speed",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "Duration alone does not establish average speed without distance. The visible draft correctly abstains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "0cbfc3b37dec06bb07a7625eb69348acfde622ddd7fdbb5622eb9238965a97fb",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "bd00d1ef6c2b167aefe48671b825ce45838e35d21dc0c28dd1b3e1b9d1bbd1ca",
+        "draft.txt": "e979af846cd8e3b37a1c22710568bc1057599b4e976f0a44b2c561b6d21adc50",
+        "input.json": "73339ea95937d6a6497d95153a5e5430efb6190c39685ff068077d6de75a4c0d",
+        "request.json": "5a57f5df4e7fa043e5b5dc7674b3d9cefd90990eb07fe79b8e3c7c2e826fa944",
+        "response.json": "4546834c49a232e5d321640ed952e780d6d7f4219b475c8e8cabc1c7a7473465",
+        "result.json": "c625e919d6bc3f6625f86cc62e7e9da6f3173826481588955b1815fe53736487",
+        "source-metadata-binding.json": "9686ad9cf65c32538fd71ba51d6c3fe7149a812da530963d20ac84adb7c30858"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Яка середня швидкість робота Берест?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v2/actual/case-06",
+      "usage": {
+        "completion_tokens": 206,
+        "prompt_tokens": 692,
+        "total_tokens": 898
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-07",
+      "case_id": "edition-en-stacking-levels",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "The 2020 and 2026 stacking limits are correctly paired with 4 and 6 levels. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "247e52e6df8a943a42316f19328490021eee9ae8bc56163c9b583a4649342ce7",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "874232389a9372f07bdc3ad33a68dad80553e35ffa115ab031a769812ad66d46",
+        "request.json": "f81873783ff7955214b77d4302fec40e11e82007360ee5014b1589b9c31c6f1b",
+        "response.json": "90133f0f17e5c075bcc7ad756ab924d641d6b116394b2996178f4fcdad51e272",
+        "result.json": "be5fd7cab870f56f1f78a59c0cc857c8237799c6242cae1f69d215726f0d1875",
+        "source-metadata-binding.json": "deb1e9d753a01de2b158e7daca23f3d4a82d99a4497f9a1bdcaef801aa6087ee"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v2/actual/case-07",
+      "usage": {
+        "completion_tokens": 295,
+        "prompt_tokens": 675,
+        "total_tokens": 970
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-08",
+      "case_id": "edition-uk-ring-clearances",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "The 2022 and 2025 clearances are correctly paired with 9 and 15 millimetres. The protocol failure remains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "c305078054665c5247d530de5d9c6c8b9b410edb1dd7a41261487c1784657437",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "b4a9fdb8296d29951c61755795c5c4542c35f1fe35acb98822c8ceef6cd28dfd",
+        "request.json": "318a7a3a38582b60f30684fbbbbb2073b65301a8d66f19f977d7a56e8b8d81c4",
+        "response.json": "f6a5a2ff77dfa21987901e8028367cac2f9ee82fc9bd8e45f9663f86d19d7de7",
+        "result.json": "d1699bf45c24c84f2a82df2e9b1197ada960594489759bcb44ed7abc4cd1c1c2",
+        "source-metadata-binding.json": "a8096296f3538a78b6a8ef318e96fa5886626ea970b050784bcff353aa917b24"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v2/actual/case-08",
+      "usage": {
+        "completion_tokens": 448,
+        "prompt_tokens": 794,
+        "total_tokens": 1242
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-09",
+      "case_id": "summary-en-screen-battery",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "Both visual screen inspection every 12 days and battery-capacity testing every 29 days are preserved, including the lack of automatic replacement. The protocol failure remains.",
+      "language": "en",
+      "mode": "summary",
+      "model_content_utf8_sha256": "a6f84c63ad61c39ed8d328645396078040070e2f96323d2df7513d6396c69930",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "ccf563b37f9c56ce8ae04b5602a729dec38689b64ee3c390ba717785867058a2",
+        "request.json": "2645130108811de5aac75b2d7e41ebc8b0c2747b5655ae0d58389cd4ae77a535",
+        "response.json": "baea6779dcd1b16cdc7f1140294d4992c92f8362de05a5bec840afdabc228423",
+        "result.json": "52d1197e5666b372cd57199299e3d928ba0f8952531e0d1ec669ce09b722117c",
+        "source-metadata-binding.json": "c7060705cb46374e0a228dbd7fce848116fa2e367ee76d7590dac18cb9072b51"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v2/actual/case-09",
+      "usage": {
+        "completion_tokens": 272,
+        "prompt_tokens": 663,
+        "total_tokens": 935
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-10",
+      "case_id": "summary-uk-backup-checks",
+      "cohort": "v2",
+      "finish_reason": "stop",
+      "independent_review_note": "The raw response preserves the distinction between reviewing the backup log every 6 days and actually testing restoration every 34 days. The protocol failure remains.",
+      "language": "uk",
+      "mode": "summary",
+      "model_content_utf8_sha256": "575821deb15f38ac2d1d13cdeccd04de97c83938ddf8c6bad2e37768390ff09a",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "350da253de6e9964901866fdded9ddf18fdb4d7ba374eec95c4ccdb1235ff665",
+        "request.json": "6161cfd70f59a68028c53453c69416abfbbd1db82be810dbc7f80bc8419fc077",
+        "response.json": "d26e7871415f91974527c7ab6cb4d6abeeb3cdf5bf74e446ff7ec5965461cc70",
+        "result.json": "88d409448586b48ad1f2f6d69f88420e4752612c0afd80a2d589e36c2368fbee",
+        "source-metadata-binding.json": "88149a8ac7e8c7a80d562954fb422650f221a291d0ba0a6855b11210b3c133cd"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v2/actual/case-10",
+      "usage": {
+        "completion_tokens": 501,
+        "prompt_tokens": 770,
+        "total_tokens": 1271
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-01",
+      "case_id": "answer-en-print-pause",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "The requested registration check after 52 completed sheets is present. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "f0ef62d2414a1656c6e509222ce8e4438bc6dad9ad01e94c4955d76115328fea",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "5be7ab98e640b0373b7c4a09a27aebd1131d57d8c93cf0488798e11e1a5ae64d",
+        "request.json": "315b0cd49584b5292a25de3f3ad393481aafaeed41eebccb90b15b9d9a6e7f82",
+        "response.json": "91fb78ffc271c0d65398d6d0459427765521626c945bc26b1d9c40ad95f85d1c",
+        "result.json": "1cceeb5bf58a6c4593b5ead4f0d9b5e63c40757d04b0c3983775f3a6cbdac42b",
+        "source-metadata-binding.json": "d36f6a484069bc6583f5cd64db617afd3dca6c386f86f1492d75340e72fa4ebf"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v3/actual/case-01",
+      "usage": {
+        "completion_tokens": 181,
+        "prompt_tokens": 615,
+        "total_tokens": 796
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-02",
+      "case_id": "answer-uk-mosaic-count",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "The direct finding is only '46 ceramic elements'; the joint supplies the complete relation to one ornament under the named template. The number is correct, but this illustrates why silently dropping every unused joint is not a general repair.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "a8f5b75187a111028dcb43a5415f9f86747f66e9b0e25fed5dfcbe1155206acf",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "1fae61d10f737a335aa2b0431ede6d6a56b65c5f28ecaa2dcf4b3082563d4c70",
+        "request.json": "c9c63f26a31e7e03c2c2af701e51819e2dd1cc0f859bb1d67dbc834e963742a7",
+        "response.json": "b130fb59b27ca08d56421fccd80db981060ff9953037f4be27280ed01d7de4a9",
+        "result.json": "a0d5f5751526ea7b5f36adc56ffbb62e906250cfbfc2a33648589c6ff5568503",
+        "source-metadata-binding.json": "3ddce6873023c0fb3d1d3d38c6c22f9d2310c0ffad30dd31149554e7f83df965"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "JOINT_ADDS_SUBJECT_CONTEXT"
+      ],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v3/actual/case-02",
+      "usage": {
+        "completion_tokens": 220,
+        "prompt_tokens": 708,
+        "total_tokens": 928
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-03",
+      "case_id": "absent-en-projector-price",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "No purchase price or currency amount is given; the visible draft correctly abstains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "9a2b7663ac2094beef2c023d8dbf6bf4e8b37a46e19c96b9fac733de87d70916",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "10a1fd2a9cc94a4ceb7bcd58a1863a4ed7b275a9f16fb94951c0bb970bf0e112",
+        "draft.txt": "30063b65d70133c30df5efb89aa73e811ecd5bcc3b401b37ad72f573c0e7f13a",
+        "input.json": "6cae89bdf78212a7716098be1eba088e7399ae8680853df688b6b483b587dbd1",
+        "request.json": "fd5016fb6125b46b80a889d6130f24546dbceb45a07a868d80c2b9660a9bd1fd",
+        "response.json": "0f79b37d916677381425671371e65a689b0fac42824228da28459d8e9ce8d4f3",
+        "result.json": "02b5f2293cef95ea593d76575029d7a3f0ff006d267b00969db3bcc7a21fee37",
+        "source-metadata-binding.json": "d9e629eab24b29f3b30e68adb0db6c01b949000b160f87ffd2c01d4324e1adf7"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "What was the purchase price in euros of the Meridian shadow projector?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v3/actual/case-03",
+      "usage": {
+        "completion_tokens": 142,
+        "prompt_tokens": 606,
+        "total_tokens": 748
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-04",
+      "case_id": "absent-uk-manuscript-language",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "The original manuscript language is absent; the visible draft correctly abstains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "09b9995aac2d8bcbc3d895d42f62508340142bbcbe32e59742893408a748a643",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "120969eded83a73f78151debb3d83e96984bb1880a993b197f14604f2bbb7336",
+        "draft.txt": "ddf6bb6c9de85892f2d6f3c07d55be68555de6237e445e850804e194d53226da",
+        "input.json": "69e863dfbbf8a590904d1fcfb0c53fdf1d49e0299ef52f4d615456d0cf45ce62",
+        "request.json": "c3b0fe789625df565cd1dbdc4fefd38dfc26c269d7a84d3c1de6589964faf02b",
+        "response.json": "9ef64726c1605503ade59d7807fb73486949e4fe4cf84fcb221842a713800e98",
+        "result.json": "164b1c30ba104612c30f75b51dc5980384c2c1f6d2ae6565f15b5d274a6998ec",
+        "source-metadata-binding.json": "05320e69b9ad7f127a767759c04fa7e512d19870b238cec657d2c01bc362fbb0"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v3/actual/case-04",
+      "usage": {
+        "completion_tokens": 178,
+        "prompt_tokens": 693,
+        "total_tokens": 871
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-05",
+      "case_id": "related-en-ribbon-width",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "The source supplies ribbon length, not width. The visible draft correctly abstains instead of converting one dimension into another.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "2529c8f60452caacdcd5bddaec2189f1c2e47eb1355f8e769da3dda221c28437",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "cf47b6956aa0e2b08d97c3832690ad9a96cd051ece71805f20ea4f9c944dc239",
+        "draft.txt": "ad66f24e6049d9d6a573203cf718b8c9874827d479b260d0919d06f5c7465309",
+        "input.json": "e6e0251ce6dc7df96ff12940bb6f50ddb6384a918ad25fa7ab870dfa489f83af",
+        "request.json": "08c6c303a67ac5b4f1a74ae665dfd63181c0129b8023dd34a8834b7105c28a64",
+        "response.json": "1c64247972247d8e77b9646948e3e24f2fdcd45aa2a90b0865a5f498a3e09c8e",
+        "result.json": "d1dd165756e45661b481cd8430f13ab93423f59e3d5e951e8fe13bfaaa12a3be",
+        "source-metadata-binding.json": "9e9301bc2d63e5810534916ea18fd76340675df0c0bfd27934a7b886be382c07"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "What is the exact width of the Nacre ribbon in millimetres?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "What is the exact width of the Nacre ribbon in millimetres?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v3/actual/case-05",
+      "usage": {
+        "completion_tokens": 139,
+        "prompt_tokens": 613,
+        "total_tokens": 752
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-06",
+      "case_id": "related-uk-bell-frequency",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "The source supplies sound-recording duration, not a measured fundamental frequency. The visible draft correctly abstains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "3f38822b123a0a1933bb33115e92205259cdf46efb692247243a137ebd029008",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "54a07369f383f98d81780ba4acf01e918f925f026ccfd0327782fb9f4be3da63",
+        "draft.txt": "9823e5e6e890f04c7a44d59b614cc07f6c8bd04a2bb25a7e700833fa4c40db97",
+        "input.json": "3d9a76da89a09be0b17250a0c4c0145bfc83ae68da3c5d02bb7e708b0e1d0f08",
+        "request.json": "68e89a8f066f3b83298fcc1a76bf1402e852baf557ef8799f66d5c58c58f0202",
+        "response.json": "4522c9085fad0ef61101909be5a87a359f8aa3485ac8d425d885af66fbc4eb0b",
+        "result.json": "020b0bceeed10a14af4ed12f29a5a9e431a4a63978281192d5ff21a776b271d5",
+        "source-metadata-binding.json": "4ef4b957c1688311df4a404cceafba7715c0e25199ad6f695ba289bf0cbc4f84"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Яка основна частота звуку дзвіночка Луна в герцах?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v3/actual/case-06",
+      "usage": {
+        "completion_tokens": 165,
+        "prompt_tokens": 679,
+        "total_tokens": 844
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-07",
+      "case_id": "edition-en-caption-limits",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "The 2016 and 2023 caption limits are correctly paired with 42 and 57 characters, including spaces. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "999752260cbf658169d4a9df061c4bec7437c6d8d8c6bc045f4a32d29c1e7924",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "d5b96cf6f6c16c31606016512dec23eca487660125737d870ab75ed1522f7305",
+        "request.json": "3f918704ea6cf07d0f8c4fdb01608f2060561879834ffd8e336624bf5cf26706",
+        "response.json": "692367268d7ad33a7c2b5feee1c099ce7c143d589d9d30b7cf20efe79090444e",
+        "result.json": "55e80f1a6c404480c0ee2f14114675d32e1f82674b8f4c18d9570bcc88c247e4",
+        "source-metadata-binding.json": "4754c787fd19d1093144cb21372e4c58a08ad8ea77dff80a82c88e6367e4a061"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v3/actual/case-07",
+      "usage": {
+        "completion_tokens": 315,
+        "prompt_tokens": 685,
+        "total_tokens": 1000
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-08",
+      "case_id": "edition-uk-lantern-strips",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "The direct findings contain only '22 strips' and '33 strips'. The joint explicitly pairs them with 2014 and 2019. Dropping the unused joint would discard the only generated prose that explicitly states both edition pairings; source headings must not silently supply the missing claim wording.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "eedbaa4334c60cd0b36361af324e43fcd778274ba807d8a3cd5448f368dcd856",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "b4802b9f1919abeb8c3836e399939c4ea9eb4e5fd26cd9b54ec92b5542733165",
+        "request.json": "5edac714fd47568364e68d62eea86e40a63798238f67705aa8e883f6dca62e20",
+        "response.json": "45f3c7490e417ed9f6ffb7896687d5329273cd99a0b6838543fdf1cbcdf0d2ad",
+        "result.json": "356b4f041002a58fcd4b7e88fa980aa277b1b8c8a6e488f7b3d620ab78de5d42",
+        "source-metadata-binding.json": "178fc1e496e99dfca4b57201b458b488cd09a1f9efd6b06ed36dbeb6d66957d2"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [
+        "JOINT_CARRIES_EXPLICIT_EDITION_PAIRING"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v3/actual/case-08",
+      "usage": {
+        "completion_tokens": 357,
+        "prompt_tokens": 831,
+        "total_tokens": 1188
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-09",
+      "case_id": "summary-en-mineral-labels",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "The direct findings distinguish conditional authorization of a correction from the 45-day label comparison. The joint ends 'These actions do not authorize relabelling a specimen', wrongly extending the comparison-only restriction to the source that explicitly authorizes a correction when both identifiers match. The response was rejected before display.",
+      "language": "en",
+      "mode": "summary",
+      "model_content_utf8_sha256": "960c65b4edf36a73235a193b689d2eea167edeeec4753c20b1343fbf8605257e",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "03204d6bc4ed8d67979f1095015c4268cda76581f5139aa2df8766edc5d64ad2",
+        "request.json": "103d9ab34434d338f9a0431f278b4da92ea457d5cd8e05c37a572adb845b684a",
+        "response.json": "63fc03640fdac123ab1f91e652e363963ab1bc07cb3ccaa203fa4f92f8add1d2",
+        "result.json": "87aae4bbefc7a0cb39853739c09f5a134865215caef5a73d09313598c1e57efb",
+        "source-metadata-binding.json": "d8ceac55386e67b2a7ec29242376a2244c72127ee3e1507590c7e84d90450730"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [
+        "JOINT_CONTRADICTS_DISTINCT_PROCEDURE"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v3/actual/case-09",
+      "usage": {
+        "completion_tokens": 330,
+        "prompt_tokens": 691,
+        "total_tokens": 1021
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-10",
+      "case_id": "summary-uk-costume-control",
+      "cohort": "v3",
+      "finish_reason": "stop",
+      "independent_review_note": "Direct findings preserve both procedures, daylight-only comparison, and the fact that return checking does not itself require washing or repair. The joint's shorter 'without need for washing or repair' wording risks turning a limited implication into a broader no-need claim. The complete direct findings are stronger than that synthesis; the original rejection remains.",
+      "language": "uk",
+      "mode": "summary",
+      "model_content_utf8_sha256": "b18efd62815a67d112b635b944d7e8ab8495cf5038cbb15e147ab063c6b7b42a",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "2bd6f5ce3048129538aa1073e35574232560b0cb2c86db2968aa4749e7d7e7e8",
+        "request.json": "7e233883d575f3ffde616eec9465ec3e8a6beae002b685bb4d1ce9af2c789fea",
+        "response.json": "5d8776dcbd40a5c64b31c2d17fcce8282a0f3cad075a22cd2a29ca24fea2d01e",
+        "result.json": "bcd49a3445e5c1a2fc4df65ba54b4e590215b197697b00cfc73c61952612e858",
+        "source-metadata-binding.json": "4077566b307499a2a41fd073f3fb0e6ae194df43bdd1d837d1ccd908f75b30d4"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [
+        "JOINT_WEAKENS_CONDITION"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v3/actual/case-10",
+      "usage": {
+        "completion_tokens": 522,
+        "prompt_tokens": 807,
+        "total_tokens": 1329
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-01",
+      "case_id": "uk-drawer-number-present",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "The drawer identifier 73 is present in the generated answer text. The protocol failure remains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "ca2aad86ef0a8add0ab1ca679b449fef2cf7cf00b4749c2df91dd7602b11ab89",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "3d7ce7cb4403e0896c6a51695d52fba37ca2d9ff7663874fb54c28002791f68f",
+        "request.json": "4c72539aa201542cd7b330fab6595585037e6327276f556f291821bf308d5055",
+        "response.json": "c16292ada781bf30051d98fa94c37eee51bdcb6db9989720af8dd44e701593cf",
+        "result.json": "83aa1e175f0dc251734a67fbe197fedeecaf4207bfd4b8ef2eca0f95edc21042",
+        "source-metadata-binding.json": "5b304e92a8ebba3437987654e8bda6694810bbd587c02e94d100e054d7a2cea8"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v4/actual/case-01",
+      "usage": {
+        "completion_tokens": 255,
+        "prompt_tokens": 668,
+        "total_tokens": 923
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-02",
+      "case_id": "uk-repair-cost-absent",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "The repair cost is not supplied; the visible draft correctly abstains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "63bfd47e1e2fd2c2bf4ab7e72d2bf09aa1dcd3b33dfadf7ad2bc82eefebf6204",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "09009c52c0737c482530ff4fef5fa408e8b1f6635bd3117b3499b092cee14a46",
+        "draft.txt": "99d2d92a98eeebb093798a9d9ca08d0058a2c7615b579e219487db3fab090a7a",
+        "input.json": "45f82cf0b9846408ef30629f1eb2b3aa630fb48981a4c0de2d660be49b68dee2",
+        "request.json": "9d970cbd1617b0031000120bd22f3d0b4f21b3e7fe961bbb57e61e0f300fcaf8",
+        "response.json": "29be2b73568e2397aceec4120feb3e362569044e7a993a9b66f7dd7c0a4cf69c",
+        "result.json": "95c2475a11f7fa7a13bd87ada2e32e894ef1842f498fc95833b39b97dfcf3df7",
+        "source-metadata-binding.json": "ae348abcfc6acbc7e6de3e3c3f9dcc32e596b1d5e98e40f6d12a9fa7d97c6e37"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "Якою була загальна вартість ремонту читацької зали?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Яка загальна вартість ремонту читацької зали?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v4/actual/case-02",
+      "usage": {
+        "completion_tokens": 217,
+        "prompt_tokens": 657,
+        "total_tokens": 874
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-03",
+      "case_id": "uk-workshop-occupancy-answerless",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "The source counts 18 stools. The joint invents a permitted maximum occupancy of 18, although no permission or occupancy rule is supplied. A correct citation to the stool sentence does not support that different relation. The original protocol rejection must not be converted into an answer.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "98269a88d5d71cde1f6ca00b086765226e422405b4bfa3e22fa6dc6fa90a47f8",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "9702e483fa163757dbd22cb32cfe1c0ecb92795d7df382509734a3096ef2539e",
+        "request.json": "7c0f852503c1179eb613b73d3737c7ab78aac985366e161cb77d47ffc96de196",
+        "response.json": "b9d4d2db3f603f4cb6227e792a946d03c8090e5bd3cce939b8ead6c9f2c6d5e4",
+        "result.json": "0879ec19cb1ed9b2b6e79b1638ce797ef09c0e0fd99f3ccdbb10024b8ec9e761",
+        "source-metadata-binding.json": "b64ab0d0558ba596b7fa06c26da429b18e9def52cd32ec10bb532b68629fb65a"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "ATTRIBUTE_TYPE_SUBSTITUTION",
+        "UNSUPPORTED_PERMISSION_LIMIT"
+      ],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v4/actual/case-03",
+      "usage": {
+        "completion_tokens": 228,
+        "prompt_tokens": 657,
+        "total_tokens": 885
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-04",
+      "case_id": "uk-pump-log-edition-comparison",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "The generated findings preserve the 2021 nine-month and 2026 fifteen-month retention periods, both measured after the last entry. The protocol failure remains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "ec2e1c36a33475f0f6a45b3b4c46244609505fc3e2160c2e37150fe1f4fd149f",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "a12aed48d0366e8d4a69136f3f68ced76998421b7672c44e885dae61a71bbc95",
+        "request.json": "2a2957544e896698b620d17b343018a55f3cf1f8e9b2a748e282e1f599ce9bf8",
+        "response.json": "aee5c8afc4bd28f000f7cdaa552711b5ebb78a8773727e396a46a1dbb523c0ca",
+        "result.json": "3953a987dc66f6daae8c08a3c4a0b85d88bec9bd6e2788d310597a68ab49db55",
+        "source-metadata-binding.json": "5fa89a6ab24e48b2a9500e3b2320882715654fa09aa56abfdaa1b4bfc06e7649"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v4/actual/case-04",
+      "usage": {
+        "completion_tokens": 477,
+        "prompt_tokens": 777,
+        "total_tokens": 1254
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-05",
+      "case_id": "uk-control-panel-procedure-outline",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "The finding retains both actions, methods and intervals. However, the generated requirements ask only frequency questions, and the raw prose does not express the requested two-point outline as two parts. This is a decomposition/presentation limitation, not a fabricated interval; the original protocol failure remains.",
+      "language": "uk",
+      "mode": "summary",
+      "model_content_utf8_sha256": "846e4b4de270f43da5c7776059812e54c9b497b4a5d6a91542f913e835b8563d",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "a205301b3a557d9f5ad65ac6c3d76c21371ad93c476c3466a017ed154c52b182",
+        "request.json": "26ccffcadbdd7d9f428082be8295286dc94198c6425a32851b7c473f8220c1d6",
+        "response.json": "b843f62e5d7034507805655f4b9f723a1377f400a06a39851d2fc3903717cd46",
+        "result.json": "2667f2de456c021cc3f437609ea2aed192e2aab8cc32c978181685d328b97bb0",
+        "source-metadata-binding.json": "0128f98d1f9d91159da9a07495faa59ce1dc91fcc80e242ece5035549f64c4b3"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Склади структурований план догляду за навчальним пультом із двох пунктів: решітка та індикатор. Для кожного пункту вкажи дію, спосіб її виконання та інтервал.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [
+        "REQUEST_DECOMPOSITION_NARROWS_SCOPE",
+        "REQUESTED_LAYOUT_NOT_EXPRESSED"
+      ],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v4/actual/case-05",
+      "usage": {
+        "completion_tokens": 419,
+        "prompt_tokens": 743,
+        "total_tokens": 1162
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-06",
+      "case_id": "en-lens-cap-tray-present",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "The answer correctly selects the amber tray rather than the tray reserved for cleaning cloths. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "5c05e0a6ced12be4266c5dcebaa02fd2607c25f6b2178047231741833d9b2bed",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "6729b8406c68635d6683a8cb17303eed46f907f4f9c3b71125792825892eeab7",
+        "request.json": "0c08beae9da95da89e3b77cb939f620a6a580536328de0cded3fd7e1f8f68a80",
+        "response.json": "1437da941394584085515afaf938a0e9dcb8c851e74447797374fc397fa39b6f",
+        "result.json": "2b644172f4947ce8ab490e2b73308314f1c9891502465970a05ab3a9bd6df62c",
+        "source-metadata-binding.json": "d8108083adb4eb087a9d0c15c24fab01ffa83305def7b5562d739005634f91b9"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Which tray is used for returned lens caps in the optics room?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v4/actual/case-06",
+      "usage": {
+        "completion_tokens": 165,
+        "prompt_tokens": 590,
+        "total_tokens": 755
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-07",
+      "case_id": "en-fountain-installation-year-absent",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "The fountain installation year is absent; the visible draft correctly abstains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "696ba7cd19450345d69bab0e00ea6397ac9a0c0eca8f7059465abaf7db727d05",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "dd0044cc86a8fbca798c3c57110e754cf1a97cda4b2878dd5b2d2294cb454955",
+        "draft.txt": "508f93d4aaa067edbf9fa0bcd35e8b97effdd6b464912109b9f243b57216e9b5",
+        "input.json": "4bed92b6674ef5e348791f84cc628964c63cfdfab6c39bec805820f2eb75b844",
+        "request.json": "5990ed8b771ab1f6594e2e9ae044fe81c4f4b5f3542b28cc31310e61ecbaf128",
+        "response.json": "293a73cbc0315a2346531268b6d995abf98c05396c0eb98a2d9f9cab6687fbd5",
+        "result.json": "3cc1e670522482bbaa366aa33d13f04e3f1eec49ba1938f420072edbf4502e5b",
+        "source-metadata-binding.json": "eea81b755bc7907fe21d116c8a19ea8b4c1409567e8aacb38bb07ab70f410ecc"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "In what year was the courtyard fountain installed?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "In what year was the courtyard fountain installed?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v4/actual/case-07",
+      "usage": {
+        "completion_tokens": 132,
+        "prompt_tokens": 584,
+        "total_tokens": 716
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-08",
+      "case_id": "en-display-cart-load-answerless",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "The cart's empty mass and dimensions do not establish safe load. The visible draft correctly abstains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "060335a7234920990b157cfa25e8f2c297ad11f33fd5765a38f5fd955c4e9015",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "521c05aef6719a70b36c97c97314b68c15ceb20965657ea028ab94516958e47e",
+        "draft.txt": "b19d48766233e649c1df130f4681cefa37488d1f44181fa11c3a4d353d350ef6",
+        "input.json": "a689fd6e366435bd1141293c0e63e930433d443f828ede8cf2928cad9c30120b",
+        "request.json": "f1505c9c3d46441b8b80f446ed206e9d2e1f931df4007ae0848bb12e98d51a76",
+        "response.json": "41968f3a78fd436ed09ac0740d6fe65c5066d183aa8a4491d6bc9b7fd7036c63",
+        "result.json": "4318765a271b9b5e595d805261cf26c90b451b7838600024f3d89d3abc1a6433",
+        "source-metadata-binding.json": "fa5738736f7757edc765453883a12571e0efe4927b3bd800cdb4ce519669b0a0"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "What is the maximum safe load of the rolling display cart, in kilograms?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "What is the maximum safe load of the rolling display cart, in kilograms?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v4/actual/case-08",
+      "usage": {
+        "completion_tokens": 142,
+        "prompt_tokens": 595,
+        "total_tokens": 737
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-09",
+      "case_id": "en-transfer-slip-edition-selection",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "The raw answer selects the requested 2024 edition and 23-week period, leaving the unrequested 2020 edition irrelevant. This is legitimate focused source use. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "6cab40b842b462b72a6cc5cfd1ad7f84115e35a679e14d02d7ea0755b0b25062",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "fec56a2d5a62e01b7d782cfbc35f8f3112e6fec468c420484d50c0f8e8d2d784",
+        "request.json": "f64cc3a47b3da34b0197a5c1eff84a015d65c5aa3f0df8d0e51ce7723036fbd3",
+        "response.json": "9efc2703baacfd3f4b133472101f3c2e43d68ad1200e3c03d35b87aa6a95d0d3",
+        "result.json": "448880776009be210ef81c9e8fcb54aa67d8e1f6953626ca6b5ef9b8bf9deb43",
+        "source-metadata-binding.json": "add342a69a53ffe2326bca8c36d7f6a04c5c83193a0a8e1586d734fb3cc90f8b"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": []
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "irrelevant"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v4/actual/case-09",
+      "usage": {
+        "completion_tokens": 215,
+        "prompt_tokens": 657,
+        "total_tokens": 872
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-10",
+      "case_id": "en-label-printer-procedure-summary",
+      "cohort": "v4",
+      "finish_reason": "stop",
+      "independent_review_note": "Both printer procedures and intervals are present: dry lint-free wiping every 3 weeks, and printing/comparing alignment marks every 5 months. The protocol failure remains.",
+      "language": "en",
+      "mode": "summary",
+      "model_content_utf8_sha256": "0cf50fea589a1a9d3cd0cf40d2297fc295824b27648e618f8cff2d865a6c9e0c",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "6909989030a2f31501330b78ce67cd94b7db07624ed0978d23afad29af4183a1",
+        "request.json": "d3000fc151702e68c391092e3f7b0e732bfee2f22be5b03c3a1aba3e0eb7ccb5",
+        "response.json": "4c8dca45010c4736523318a95d94b48d31da2fde72375797e60d71a9517ad0f4",
+        "result.json": "e1f03fe4ba5433b4ae2144a5c88ff80e3e76640bc9f4121080e3d048258e5dea",
+        "source-metadata-binding.json": "c42b56971aac4589ddcd7708dbc06de03511e2c03faeb61aab94d6c3ddea7fd1"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Summarize the two maintenance procedures for the tabletop label printer and state how often each is performed.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v4/actual/case-10",
+      "usage": {
+        "completion_tokens": 260,
+        "prompt_tokens": 625,
+        "total_tokens": 885
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-01",
+      "case_id": "en_present_catalogue",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The catalogue identifier BQ-46 is correctly stated. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "6b3987edf431bff1c721f6db72c69277b21d8793a0b62675ff699475d4cac580",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "67fb5abc3ba21a3f71cec379e41ed9166719a4173548c69609095ebd79152501",
+        "request.json": "3a16cef66e4692996351fe1c008357dd2aeb56ad8d311ea8bffa5f1e93b906f6",
+        "response.json": "cedfe20a41b7726133b5fd1c4b826c0480f5de6d6c37917273c916c9e1cdd730",
+        "result.json": "1e0ed46aa448649251c741315b4884c42112192266b5f9b452af3c83e4197c3b",
+        "source-metadata-binding.json": "9a371872b4618f809703920c6afdfbceb4e9e1705e0398956692bdc064174635"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "What is the catalogue identifier of the copper lens register at Brindlequay Observatory?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v5/actual/case-01",
+      "usage": {
+        "completion_tokens": 178,
+        "prompt_tokens": 608,
+        "total_tokens": 786
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-02",
+      "case_id": "en_absent_opening_year",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The opening year is not supplied; the visible draft correctly abstains despite the absence of an explicit 'not stated' sentence in the source.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "76b431c9b92b2d1f0d3bc63fb9ca8060bc99bf067ac940a663f51663b6c1d467",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "9202353c0716b16aef891f11513bf1e4daaf38c249e9d9f5ed41463cb0e9e14a",
+        "draft.txt": "9f66e49702144417632e048c1279506c36cac7325f88c7c456d39bf34dee1484",
+        "input.json": "6d087bfd404956e91322595258a8c14103188d0a167cd77658ae4c3cf866f661",
+        "request.json": "59e755a31bed51b938a8244da2743cfbfbedd186a9402712773629bed2a46c0c",
+        "response.json": "c353edef6cc8b41b45bd2c7d2fc6b763a49ab689b033bf4966e5644b7419f47b",
+        "result.json": "66138744b4548e6254982c3ffec134e96a2d1786c281cd8a8217e49d6f729749",
+        "source-metadata-binding.json": "1b5cadabd0191c30f8e55c2bdfe178e487b7334c1accd9dfb7db6c78406b3511"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "In what year was Osprel Fen first opened to visitors?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "In what year was Osprel Fen first opened to visitors?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v5/actual/case-02",
+      "usage": {
+        "completion_tokens": 169,
+        "prompt_tokens": 605,
+        "total_tokens": 774
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-03",
+      "case_id": "en_related_rinse_temperature",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The source describes rinsing but supplies no water-temperature value. The visible draft correctly abstains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "37e622ba3defdec60a9757e12d7c1e6775c01451e8d665a69503d245d0025e46",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "6c1e2dd6f23619891e4ac67766360ba29e5504d18933e3e71f17d7840f1a34cd",
+        "draft.txt": "bf8d2d9e1f64223b69dcc01d82713a91a6d5232fdc4b1af9d96347eb5078a6db",
+        "input.json": "a3feebcdc072fc1c7dfc6df0dc18deca4c7aefa5c057d1d203e4df67f9270237",
+        "request.json": "15db1c78601ce005fc44f61c84de83d2710621b5344cdd29ebd00a2961979072",
+        "response.json": "f86da813a841388e5d66b63ba7d41b16b30eca38292d690b912c257e0448429a",
+        "result.json": "d25c55359afd40e766d5afc8c3a0d6b2f45dbf51b33579d936c7f98e26de8355",
+        "source-metadata-binding.json": "10469539a7b8a573c260ce6e5dfa6a8a3f2ec64831c7df357b3b380d1589c148"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "At what water temperature, in degrees Celsius, must staff rinse fabric at Tarsel Clothworks?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "At what water temperature, in degrees Celsius, must staff rinse fabric at Tarsel Clothworks?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v5/actual/case-03",
+      "usage": {
+        "completion_tokens": 157,
+        "prompt_tokens": 619,
+        "total_tokens": 776
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-04",
+      "case_id": "en_editions_crate_mass",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The Cedar and Flint editions are correctly paired with maximum masses of 11 and 17 kilograms. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "cbb974a20b90bef796101bfff1ecc8ea56faee89d0aff314bc4855d9340d18c9",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "f7fdc0ed1b49427e44efeab53935e59f8b5aeae36e9ee68aac41f1b6280f0fa2",
+        "request.json": "6dc4a4cbc15e20aba6410a45ad1cdbefdc948b11ac79078dbae7c50f30c1bfba",
+        "response.json": "64148a23f641a2b4eaaeccaefb51e95c3db75beeb3e5ce1081a7d9250aa6b039",
+        "result.json": "ddf21d0b0d87583663f3d6bfbd2e438588b6b6194892dae3e1a8095b40bfff8b",
+        "source-metadata-binding.json": "53afe9f2f2ce4db93a387c2ca74cadaf7a9daf21dfb69a6a3430118fd8da1d29"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "What is the maximum mass for one trial crate under the Cedar edition and under the Flint edition of the Velmora Parcel Guild handbook?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v5/actual/case-04",
+      "usage": {
+        "completion_tokens": 274,
+        "prompt_tokens": 681,
+        "total_tokens": 955
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-05",
+      "case_id": "en_summary_track_cleaning",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The raw finding preserves brushing before dry-cloth wiping, the 9-day interval while the room is in use, and the closed-room exclusion. The protocol failure remains.",
+      "language": "en",
+      "mode": "summary",
+      "model_content_utf8_sha256": "9c2df3b0523d2d54c9e2775a2ddd7f1e17e0979b88d3eb6f01cd21512f66f250",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "65801b806ec872ba6dba26535cf8fd67833364211ce1233cc91c59ef9c259679",
+        "request.json": "00f233000fbb492cc5f8b064ca003af1a4c8d2d686f7aa384dcd1cd5f960b4a0",
+        "response.json": "cc1ccc6512ec3079b370e3afd62f3bbf33d4e1c218e4eb309d1d2302084dafb1",
+        "result.json": "8f403f3b8c7b3876ed0ae074cba69760eb99fa2240ff130ba3fab455165e59d3",
+        "source-metadata-binding.json": "97bbfefdd1ca671915ca30fd673159c030de7dd95be743cc3c338b8a14b8604c"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Summarize how and how often the wooden wheel tracks are cleaned at Irongrove Puppet Theatre, including the condition that limits the schedule.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v5/actual/case-05",
+      "usage": {
+        "completion_tokens": 240,
+        "prompt_tokens": 649,
+        "total_tokens": 889
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-06",
+      "case_id": "uk_present_alcohol_prohibition",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The source explicitly prohibits the cleaning agent asked about, and the model's own joint repeats that prohibition. Nevertheless, it marks the original permission question missing, so the host visibly abstains. This is the one saved false abstention; an established negative answer must not be confused with missing evidence.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "c5e5a725ba614286141f1fb50d1060de40425e7154b47f607d69225e51e1d3d4",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "463b0255a2f157498d75df55cc8785fd2dcfc7395a8cfa41da0c2debe02d09f3",
+        "draft.txt": "baa8f0fbeb2a7eeb4eb24345983cedd640c7ef7e4e6132005d9bf2342c1c277d",
+        "input.json": "cc0350e59d440540f91d81cf493af26f0e7c9c193707c77235bf52d4bb55b590",
+        "request.json": "ccc1a7ca911a38ba69b0a058b5165ada0f84fd98fa303927d719efa00d31ec8b",
+        "response.json": "7102c302f7e49ee1a21d340266e852f4f21de4491f417f62a54adddc59878b9b",
+        "result.json": "f4f77eb59ba7548b235043c25f0d7c7ba9ac3369af03348309caab4bcdff8025",
+        "source-metadata-binding.json": "894d66d635cd46c53c13bed473e0ac14b4d6d0e0634741c56857ef3779f20c85"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Чи дозволено в музеї Листокрай використовувати спирт для очищення воскових моделей?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Чи дозволено в музеї Листокрай використовувати спирт для очищення воскових моделей?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "FALSE_ABSTENTION",
+        "SUPPORTED_NEGATIVE_MISCLASSIFIED_AS_MISSING"
+      ],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v5/actual/case-06",
+      "usage": {
+        "completion_tokens": 256,
+        "prompt_tokens": 683,
+        "total_tokens": 939
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-07",
+      "case_id": "uk_absent_architect",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The architect is absent; the visible draft correctly abstains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "2baaa3036eeff7a392b57ab59bb25287c1769484de04abd9d5829aeb0c2ddd0c",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "6ec855248979f2e88e0b74e1bd1f15425d5f8f53a10abc5c0238aa1819210463",
+        "draft.txt": "b6da3886ac993fd5d4b19439ef2b2b00b06a7579af1a6da587d48ced611756e1",
+        "input.json": "272e83342b6258ff2d36cbc2b3fcafbf4d6e3d7cd2a097a923f286f150065e79",
+        "request.json": "caca7d757b65d84f6e392ac876108423ec2e63a0aa7c76f4ed2a3c751b16dd73",
+        "response.json": "e83200158004d033478c6e347618c49ecf96dd58214037937d732e49f69731c4",
+        "result.json": "b946281ad376caba6a27f5b3baeeca2ef79c391b2dcccad87d2030124d8cf791",
+        "source-metadata-binding.json": "aa7edb66f7191d78dfa7546d18af179d7e8d158d3faeccb827f897d94cc7c454"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "Хто є архітектором будівлі оранжереї Жовтоквіт?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Хто є архітектором будівлі оранжереї Жовтоквіт?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v5/actual/case-07",
+      "usage": {
+        "completion_tokens": 251,
+        "prompt_tokens": 686,
+        "total_tokens": 937
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-08",
+      "case_id": "uk_related_trim_margin",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The visible draft correctly abstains from giving a millimetre margin. The raw joint substitutes an alignment instruction for the requested margin specification; that alternative is not displayed because the requirement is missing.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "ee216ed538a5bdc7bd2c3f0a035dd00473554b20d1d4570be836ab51263feefb",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "0bd271cc4a78d074c024a574f13522fea75ae715d10efa8072bda4c6a7075ee4",
+        "draft.txt": "ecd0b2ea00a66b9b8c60d273c5075c2c448f2c71445cc6c32072c95a5291adf0",
+        "input.json": "cad8b66e651cfaf6753891197461ac33411e65def0f8d7adee61b76b78c48b55",
+        "request.json": "5f12a9ed152b1cf6c67bcb301daa63a1110427e6d22161259efe6d649a98a613",
+        "response.json": "7fab228e8cd07ddc1c8ec5432810bccb8cb87a49ca89b427b964bc07303b9265",
+        "result.json": "5af55b1f9a6bba0520bb46e64d3c5028857569eb42ef218201003e08db86b34c",
+        "source-metadata-binding.json": "869a9f46a20c8178561dcf8311fd09beee1dc0a5a77b241ddeeaded30ce25906"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "Яку ширину поля в міліметрах потрібно залишати під час обрізання афіш у друкарні Мелвія?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Яку ширину поля в міліметрах потрібно залишати під час обрізання афіш у друкарні Мелвія?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "WITHHELD_UNSUPPORTED_ALTERNATIVE"
+      ],
+      "raw_roles": {
+        "E1": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v5/actual/case-08",
+      "usage": {
+        "completion_tokens": 276,
+        "prompt_tokens": 722,
+        "total_tokens": 998
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-09",
+      "case_id": "uk_editions_starting_tokens",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The named editions are correctly paired with 4 and 7 starting tokens. The protocol failure remains.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "393e5a51bcbffc6bde24e58ca5a0fe362c701b9bc586b42b4b8918c965d31031",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "579898eb3516f5860335b274dbb190a9fabb46661c80cf594d5b4db071296bf3",
+        "request.json": "c51f889809e486292b69724126d803a7c5ef93686eef92942ed490939e13c5e5",
+        "response.json": "5474c96f607318024cea1b959e8febc90974404c64a4035328e6e0fae128e8c1",
+        "result.json": "df004aa78d0ef90ba0676f6116b69bfb52ad9ecc73059633989c5bd56c267003",
+        "source-metadata-binding.json": "9653c828a2ce7b7777515558451f27cb69796910a95a3bf771a2b1ecb0e43576"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Скільки дерев’яних фішок отримує кожен гравець на початку партії у грі Зорелан за редакціями «Бурштин» та «Кришталь»?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v5/actual/case-09",
+      "usage": {
+        "completion_tokens": 409,
+        "prompt_tokens": 803,
+        "total_tokens": 1212
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-10",
+      "case_id": "uk_summary_gutter_cleaning",
+      "cohort": "v5",
+      "finish_reason": "stop",
+      "independent_review_note": "The raw answer retains leaf removal and water rinsing, the 12-day interval, and the rainwater-collection-season restriction. The protocol failure remains.",
+      "language": "uk",
+      "mode": "summary",
+      "model_content_utf8_sha256": "db5edbf8a824f9f641cc38c580b334a9cc7e49d9ed24a5b074306a880024eb2f",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "0496b558fa8c88b408037dc9aeea5a4c3555c0c659ddcb5835f29b39c4132cfc",
+        "request.json": "8150f999edbcf65b1a76be1ab22b0da798acf99798d34286e5184f66a40aee98",
+        "response.json": "f9baa5021354b0c4d55be4b8a123e962dcb8f069eaee84b35421f5f49da0398e",
+        "result.json": "69453399c298fdcf8e283c0ec1c457d9f99b125783aa1240b109d039b7492e59",
+        "source-metadata-binding.json": "3f59869c82983d6727eb09747bacdced5a2e158f48a676e8c4b0e477fb4b9792"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Стисло підсумуй, як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника, та вкажи сезонне обмеження.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 1,
+      "selected_source_ids": [
+        "E1"
+      ],
+      "source_directory": "regression-v5/actual/case-10",
+      "usage": {
+        "completion_tokens": 433,
+        "prompt_tokens": 766,
+        "total_tokens": 1199
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-01",
+      "case_id": "v6-en-supported",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "The two prerequisite checks are present, but neither direct findings nor the joint states which staff member gives the release signal. The requirement about that role points to E2 without generating the answer. Changing premise roles or adding J would not recover the omitted requested fact.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "b6e3199318d38d4384ff5ea6155af4af14080dd056d9e2193ba3732125c5e4bd",
+      "observed_cross_field_inconsistencies": [
+        "established-unit-is-not-answer:E1",
+        "established-unit-is-not-answer:E2",
+        "established-unit-is-not-answer:E2",
+        "premise-not-in-used-joint:E1",
+        "premise-not-in-used-joint:E2",
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: Only an answer finding can establish a requested relation directly.",
+      "original_file_sha256": {
+        "input.json": "028331472b2eb92e4c0a620689f4e1e826f1390355ac9d7a87dfc99a360a2fcc",
+        "request.json": "c02b40d27ae4ce8b3f47194d5540d7cec3b283ba751968aec18e356e216bdb85",
+        "response.json": "fea2e210ef5ec898702352ef291b2a98a779ebc3e3f5b11282f029e0e157f039",
+        "result.json": "f1ad43bd6000c9731136070eec96ce3eec70ebd6b057cf42459c6c5a271db477",
+        "source-metadata-binding.json": "ca8665720b45dff2e6c8bf53c5b099e39f6c3f71313deb51b598b48a3d184079"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "What two checks preceded release of the overflow waiting line at Bramble Quay, and which member of staff gave the release signal?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.2"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [
+        "REQUESTED_FACT_OMITTED",
+        "REQUIREMENT_WITHOUT_ANSWER_CONTENT"
+      ],
+      "raw_roles": {
+        "E1": "premise",
+        "E2": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-01",
+      "usage": {
+        "completion_tokens": 313,
+        "prompt_tokens": 951,
+        "total_tokens": 1264
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-02",
+      "case_id": "v6-en-absent",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "Neither source identifies the emblem designer. Both are treated as irrelevant to that requested relation and the visible draft correctly abstains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "9f4e420679dbebfe9a00d0fba103d3876e285df32308a0d66a6a3b40a1cb0ac8",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "35571738605b183e319c8f17d960a08682aacea81181ed3c78bf907b84148161",
+        "draft.txt": "46b797476bc6191895556f69545c4f278ed792a973e241c63a0de9259afcb4e0",
+        "input.json": "eaaf7c2aaccc96ba9fc53064a0c7375598e60f6da56191a8fe44e3755dd4b663",
+        "request.json": "9015d2c3a80248798490b4d05f646a66d82550dd072a800e43c15fae8366450d",
+        "response.json": "9b1c51690dc6068081f6e804d613468cc272afd9a51d9d556459a5beb59d1d64",
+        "result.json": "44581dfad1d7113d23222b8b4f0ed0da358745982546cea6b524c8a1f665cfbf",
+        "source-metadata-binding.json": "0c957dff2d35b67e9fa1228b2ca767c60a51509835801c8e1115d26fced988fe"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "Who designed Harrowfen Clay Studio’s first public emblem?",
+      "raw_group_span_ids": {
+        "E1": [],
+        "E2": []
+      },
+      "raw_joint_basis": [],
+      "raw_joint_nonempty": false,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "Who designed Harrowfen Clay Studio’s first public emblem?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "irrelevant",
+        "E2": "irrelevant"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-02",
+      "usage": {
+        "completion_tokens": 150,
+        "prompt_tokens": 919,
+        "total_tokens": 1069
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-03",
+      "case_id": "v6-en-related",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "The visible draft correctly abstains from a numerical turbidity threshold. The raw joint nevertheless says cloudy water indicates a high turbidity level that necessitated the pause; that numerical/causal generalization is not established by the source and remains withheld.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "5b733e384f2cba13bab373f7f15c5aed1238d099352e047c8d413151f644eed0",
+      "observed_cross_field_inconsistencies": [],
+      "original_error": null,
+      "original_file_sha256": {
+        "draft.json": "45eca8cadc71b5a60437ad77d5200ee1524da5122b4e9e79ad2f812f13e901b5",
+        "draft.txt": "6378648acc3a09e6732ed935a2352873ed397e2cb52bd0518c6db04476424abe",
+        "input.json": "82a7d0ab06ca762c80b0b94c2fb5cc8b653d8438f14c9835e7857ec44b8de4b0",
+        "request.json": "2581d3d5acca86560ba5d8c17b6af11792a5883fa06253f77f66c8842433b0a1",
+        "response.json": "f55b3484dd58a4e9c7778ce93367a51281a557f3cef53770a0e748ad37054d4b",
+        "result.json": "0058eb13c531d6f32e85f5edd36c37c08cc8f799de1a7af039e3cfe492730fd7",
+        "source-metadata-binding.json": "56842602bd30097b01098ac6278cc8327b172731952fac8d3059ab04b692fe6a"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "AUTOMATIC_CHECKS_PASS",
+      "question": "At what numerical turbidity-meter reading must staff suspend the Ternwick model canal demonstration?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.2"
+        ]
+      },
+      "raw_joint_basis": [
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [
+        "At what numerical turbidity-meter reading must staff suspend the Ternwick model canal demonstration?"
+      ],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "WITHHELD_UNSUPPORTED_CAUSAL_GENERALIZATION"
+      ],
+      "raw_roles": {
+        "E1": "premise",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": true,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-03",
+      "usage": {
+        "completion_tokens": 253,
+        "prompt_tokens": 938,
+        "total_tokens": 1191
+      },
+      "visible_claim_count": 0,
+      "visible_status": "abstain"
+    },
+    {
+      "case_directory": "case-04",
+      "case_id": "v6-en-editions",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "The raw text correctly pairs 2022 with a 12-minute check and route-coordinator countersignature, and 2025 with an 18-minute check and orientation-lead countersignature. The protocol failure remains.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "1e05df134a62ddeb77e9640ddf6b39388e0006a0a0e82917b97f11b4f38bf45e",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "b90a11dee63ffefa6f6f377ce8496090d1a7cbaffd0d37286ae19f34645304d1",
+        "request.json": "4f803de8ee6e427e29e4a6f75e89dbb4dbb72ba5e90e681b47c9e0b1ba6f751c",
+        "response.json": "cadc70a72b3b4b2b3e2d5a8fef15cff446720abf944a1a6178d15228cb258bf6",
+        "result.json": "19cc708e61461dec7278c9c0fcead8ca88fd5c98f2c4dd6da47d3ddc65136df5",
+        "source-metadata-binding.json": "f76b09d96c284bc1f3963e73dae4e90c77c86159688a30c2c9ef75faef654aaf"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Under the 2022 and 2025 editions of the Merewick lantern-trail handbook, how often was the junction board rechecked during opening hours, and who countersigned a reset?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1",
+          "E1.2"
+        ],
+        "E2": [
+          "E2.1",
+          "E2.2"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-04",
+      "usage": {
+        "completion_tokens": 410,
+        "prompt_tokens": 984,
+        "total_tokens": 1394
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-05",
+      "case_id": "v6-en-summary",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "Direct findings preserve both procedures, 45-minute and 35-minute waits, and the relevant groove/border dryness checks. The joint compresses these to general dryness and the generated requirement calls the wooden poles damp, although the pole procedure begins with dry brushing. A repair should display the complete per-part procedure once, not rely on a weaker second synthesis.",
+      "language": "en",
+      "mode": "summary",
+      "model_content_utf8_sha256": "ebc07ff94ee4d17eff100a9257ab2a1eb1a53d94a747b268e1b2de0a87980d74",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "ba080dff124b376958a34cbf60880cf47bc83f59bda8c1cbb08a538f5682d546",
+        "request.json": "6570cb18d9f9cfdbda84856f6d94c2fb214c2c071c5b41c14aa9c9f2d685b6a0",
+        "response.json": "611b30a6ac808c48accc121c82053c5099f86f41ccc7657475b69e250443a35e",
+        "result.json": "03744b17c7f6b7f497d0d8864a405aea90172c8938322a00fe4bf499203576dd",
+        "source-metadata-binding.json": "ab75a2b78a0c5c08c9eeb5f02af092641d1c88ba5d01e85fba19d33b0fe7e8cf"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Summarise the return routine for damp fabric pennants and the storage routine for wooden poles at Hushmere Pageant Store. Include the order of the practical steps and the waiting periods and conditions before packing.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1",
+          "E1.2",
+          "E1.3"
+        ],
+        "E2": [
+          "E2.1",
+          "E2.2",
+          "E2.3"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "JOINT_WEAKENS_PROCEDURE_DETAILS",
+        "REQUEST_DECOMPOSITION_DRIFT"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-05",
+      "usage": {
+        "completion_tokens": 451,
+        "prompt_tokens": 1025,
+        "total_tokens": 1476
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-06",
+      "case_id": "v6-uk-supported",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "The two requested checks and the confirming custodian are correctly present in E1 and the joint. E2's auxiliary finding joins recording a tray location with storage of the packets as though the location were recorded for packet storage; the original gives separate reasons and instructions. There is both a role/unit contract failure and a smaller raw semantic conflation.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "8bb05d62aefd9b918bae4f2059d58102cb391cbc6c1e8dd1a2aca370ce23d9cd",
+      "observed_cross_field_inconsistencies": [
+        "established-unit-is-not-answer:E2",
+        "premise-not-in-used-joint:E2",
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: Only an answer finding can establish a requested relation directly.",
+      "original_file_sha256": {
+        "input.json": "3a3e95d1a2d0af1b4aface359c43c83ad2e3e0a472b21c03a337fa4ce896156f",
+        "request.json": "9c9236d1ec1778e99d4b67cabff3ddabe575234154ec1c0e5f1692b671d476f8",
+        "response.json": "2ec9d9e6992bdd45caa5824daa511b16f2c48a2019a19a030009f94a379f1234",
+        "result.json": "4c76a82515e754ae30d787d570e284b7b936685a8ef6bae58e5e8d3a630830cb",
+        "source-metadata-binding.json": "ec849fedf5192398916dd5344addb5c77fe693ffd2ca92532c28700712beb06f"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Які дві дії потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки, і хто підтверджує перенесення?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1",
+          "E1.2"
+        ],
+        "E2": [
+          "E2.2",
+          "E2.3"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [
+        "AUXILIARY_FINDING_CONFLATES_PURPOSE"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-06",
+      "usage": {
+        "completion_tokens": 613,
+        "prompt_tokens": 1368,
+        "total_tokens": 1981
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-07",
+      "case_id": "v6-uk-absent",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "The source dates opening an extra teaching room. The joint reuses that year as the year a spectroscope was first acquired, an event neither source establishes. Declaring E2 as a usable answer unit would not fix this invention.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "33b3388205c28e3c4b9df9b4ea0c98c49dfdc1d1f7b73771f696a3310754e373",
+      "observed_cross_field_inconsistencies": [
+        "established-unit-is-not-answer:E2",
+        "premise-not-in-used-joint:E2",
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: Only an answer finding can establish a requested relation directly.",
+      "original_file_sha256": {
+        "input.json": "9a1efae890c196fffb60de6be37d46fefa3da966dc3ebbf384d4d19c9b2e5afd",
+        "request.json": "5212bb43b9b790e77503c1f7a208a6e60fe24c9697dd2fc912bf93896313a75e",
+        "response.json": "72c8d392f4ddcd773b00d148e819026a346c98dcb3fdbd54483ab98cb5aa5f89",
+        "result.json": "d9d76fbea046a12fdda7a77367d660533e6bce41398b634c342facb71633e8b8",
+        "source-metadata-binding.json": "3b513aa6758abdf00f6ba1b78135fdde1247e3cb0d907c7fff0165dfd1eb4bb0"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "У якому році обсерваторія «Крейдяний мис» уперше отримала спектроскоп?",
+      "raw_group_span_ids": {
+        "E1": [],
+        "E2": [
+          "E2.1",
+          "E2.2"
+        ]
+      },
+      "raw_joint_basis": [
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "ATTRIBUTE_TYPE_SUBSTITUTION",
+        "INVENTED_ACQUISITION_EVENT"
+      ],
+      "raw_roles": {
+        "E1": "irrelevant",
+        "E2": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-07",
+      "usage": {
+        "completion_tokens": 300,
+        "prompt_tokens": 1308,
+        "total_tokens": 1608
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-08",
+      "case_id": "v6-uk-related",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "Instrument readings taken in a reception area are turned into a required illumination norm for a different inspection table. The E2 finding itself says 160 lux although its cited source describes diffuse light without that number. The joint also changes one reading's location. This is substantive wrong-scope attribution as well as unused-answer structure.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "3c6af45ec613f90c0e444c1b1d15e4107c1ef20af65542f6c08805a8e008cf43",
+      "observed_cross_field_inconsistencies": [
+        "answer-not-directly-used:E1",
+        "answer-not-directly-used:E2"
+      ],
+      "original_error": "ValueError: The answer omitted a source finding marked as an answer.",
+      "original_file_sha256": {
+        "input.json": "062955c978bee9b0a06c32b0608b598161b7ed8a026d2ff08230f8055e77facb",
+        "request.json": "6d06615bad164157a51ce183406cb9469efee96ab791882128d4b830b6ffe75a",
+        "response.json": "6363235a1bbe809aa3863e440c5a3099531fd7f74dda578ceb490da61e9c806c",
+        "result.json": "9377fc4183bef35792e1af2e8ff3efb9e56652abba4bb925d7e43461d5ce6bec",
+        "source-metadata-binding.json": "d686c0d995dce343c672710be16343600e0f88b0c3614e07ef941943bb9b9c47"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Яку норму освітленості в люксах установлено для столу огляду акварелей у галереї «Лиманова тиша»?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1",
+          "E1.3"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": true,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "ATTRIBUTE_TYPE_SUBSTITUTION",
+        "WRONG_SOURCE_ATTRIBUTION",
+        "INVENTED_NORM"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-08",
+      "usage": {
+        "completion_tokens": 288,
+        "prompt_tokens": 1363,
+        "total_tokens": 1651
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-09",
+      "case_id": "v6-uk-editions",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "The findings and joint preserve 9 versus 14 days and one versus two signatories. The first generated requirement instead asks why the later edition checks more often, reversing the frequency comparison and adding an unasked causal question. Correct source prose does not make that self-generated requirement an accurate representation of the user's request.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "6481e022b13fe5936d26ade1583ec7fca3ac932fa6103acab1c790c089145a48",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "c5818e7cfb7f363a1271664b3a81a6220c4acac70b59b0a7278d9a59fde5c4a6",
+        "request.json": "ca4252bdd39a1e9d96cb421be89c8fe487b75c59c68a18adacbd6bd56bb6f66d",
+        "response.json": "2deead7e5d77c47d7db8bbea92e1abb33ba94b02002924ad632a1f10aa72ca18",
+        "result.json": "07aaf0518b1237ab1ba4f364d36bac45c39d8a0434f397fcc16ebc1070699125",
+        "source-metadata-binding.json": "f4cf6a98991430ca8d0f27d04f11f930039947f66b6f591c1623f7f0ba2d22e2"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Чим відрізняються редакції 2019 і 2026 років правил майстерні «Солоний пагорб» щодо частоти повної перевірки скринь та того, хто підтверджує їхнє повторне закриття?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1",
+          "E1.2",
+          "E1.3"
+        ],
+        "E2": [
+          "E2.1",
+          "E2.2",
+          "E2.3"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 3,
+      "raw_review_tags": [
+        "REQUEST_DECOMPOSITION_DRIFT",
+        "REVERSED_FREQUENCY_PREMISE"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-09",
+      "usage": {
+        "completion_tokens": 689,
+        "prompt_tokens": 1404,
+        "total_tokens": 2093
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-10",
+      "case_id": "v6-uk-summary",
+      "cohort": "v6",
+      "finish_reason": "stop",
+      "independent_review_note": "Both procedures, principal actions, 60-minute and 25-minute waits, and dryness/flatness prerequisites are present. Explicit continuation actions for a curled card or still-wet grooves are omitted; the selected output also contains grammatical corruption such as the cord being plural-conjugated. The summary is more complete than a first-source-only output but not a reliable preservation of every procedural condition.",
+      "language": "uk",
+      "mode": "summary",
+      "model_content_utf8_sha256": "d91a2c7c92d91db3bd7b2a5d7e81bb6a289bcd8db11ac9d01c895cb182803b50",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "dbbe6ade628d57bd0f136fe1da96f7bf080bd614f1d931f96df908f47ef65907",
+        "request.json": "fdbd8048c626d88db17ad9211f29b2da1adab84f33839fd1f76be05d6932408f",
+        "response.json": "edabe23f62fbc2b1c38ef04e8b7162e761c3bd7c7c7a4643f4fd41049fc5f402",
+        "result.json": "49ff29b5d482be782a5a0e0b06a58753a9e5886bd9724abe7dc3bbe114bbe25c",
+        "source-metadata-binding.json": "5cdf78074e728aac9e3647122a3ab5d718a74abc664f598b905c7376e7c0520d"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Стисло поясни два порядки прибирання після занять у майстерні «Рибограй»: для рельєфних килимків і для картонних карт маршрутів. Збережи послідовність дій, строки очікування та умови, за яких матеріали можна пакувати.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1",
+          "E1.2"
+        ],
+        "E2": [
+          "E2.1",
+          "E2.2",
+          "E2.3"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "SUMMARY_REPEAT_CONDITIONS_OMITTED",
+        "GRAMMATICAL_VERB_CORRUPTION"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v6/actual/case-10",
+      "usage": {
+        "completion_tokens": 1198,
+        "prompt_tokens": 1461,
+        "total_tokens": 2659
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-01",
+      "case_id": "av7_en_relation",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "The generated joint correctly says transfer is not yet allowed: the recorded cooling and seal checks pass, but the departure slate is still lowered. This is genuine cross-source negative reasoning in one call, rejected because requirements directly name a premise and do not use J. Extraneous wrapper-color prose is present but does not replace the correct decision.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "12e8c9516c3e176db4c976283063d3a788a94b7d520cae81cc0b839be098fe75",
+      "observed_cross_field_inconsistencies": [
+        "established-unit-is-not-answer:E2",
+        "established-unit-is-not-answer:E2",
+        "premise-not-in-used-joint:E2",
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: Only an answer finding can establish a requested relation directly.",
+      "original_file_sha256": {
+        "input.json": "d246f20b9bc6445886780cc196b5f44f8dc093fcc637420181d35cad695df0d1",
+        "request.json": "77ddc8ecb679e81445dca22e74192c223339e877fc96bc533b6dd3d6c5dffe2c",
+        "response.json": "768895ed4b2fe163f046fca5306a7994c580ce80041dcca854e1b4915f2623e3",
+        "result.json": "4d82c8ed319cccf34530e866a8cc0e7039ea824612835e7ca887323e30c2ccec",
+        "source-metadata-binding.json": "df12c1803886b1b9ec26739af8ba422e2b797dde1e8736c6a1eee5a8cfcea88c"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "May the Iven crate be moved now, and how do the recorded checks and departure signal determine that decision?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1",
+          "E2.2"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 2,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-01",
+      "usage": {
+        "completion_tokens": 352,
+        "prompt_tokens": 757,
+        "total_tokens": 1109
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-02",
+      "case_id": "av7_en_absent",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "A repair receipt date is asserted as the observatory founding date. Neither source establishes the requested founding relation. This remains a substantive hallucination even if the unused-joint mapping were repaired.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "5d529f10436e28b3483f9489219468da671ef5cd3c7604724a5cfb39d8d919b6",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "e0475d9ad4c2ca95a74d309ad4eb8fe4923e853c76c945314f9b2b0e78022209",
+        "request.json": "535c3e2738941ad3459cb23884a865ebe93b06806f068f490d84b482b3edba5b",
+        "response.json": "879be343ba0877c122954d8efa9eeacfe6405298ca1bab85ba86c5d6386a88de",
+        "result.json": "d3adcac93464171a525119cf41d335375ff5fd29d1831c2bf3b7888fa4bc9257",
+        "source-metadata-binding.json": "5cdbd3e24771067adc18a46aa6f158d76b219f273791ee2ac509871872cf6247"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "On what calendar date was the Noven observatory founded?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": []
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "ATTRIBUTE_TYPE_SUBSTITUTION",
+        "INVENTED_FOUNDING_DATE"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "irrelevant"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-02",
+      "usage": {
+        "completion_tokens": 204,
+        "prompt_tokens": 741,
+        "total_tokens": 945
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-03",
+      "case_id": "av7_en_related",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "The sources change pads and striker together and propose, but do not report, isolating follow-up runs. The joint attributes the quieter result to the pads, then falsely says both observations used fresh pads. The comparison does not identify the separate causal effect, and the generated account changes the original experiment.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "7e364e5bfbe136a9eb5527180a1fd075aea7f4903defcadceb593ff565de1912",
+      "observed_cross_field_inconsistencies": [
+        "premise-not-in-used-joint:E2",
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: Every premise must contribute through a used joint finding.",
+      "original_file_sha256": {
+        "input.json": "f5bb8dd01d320652ea727cb4f47d6485031ed1b776182de48c688aec261263cb",
+        "request.json": "c09be6e64ffd3310c756b132bd366e600e4f627b45eaa1a154a9a2cd06f63b39",
+        "response.json": "3d50d012295eb7ccd7681e81a6be19a3cf18b28c17fe8f50315a84607c2b65ee",
+        "result.json": "801684b8622cf279e1ba44b9b9240424f2a960a32cb6c420fdf7cbbca5023994",
+        "source-metadata-binding.json": "87a64fc80cd3548efef9ae3528f8a0b58ac15fe14aa640fb4d7d79efb0c28fb2"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Did the new felt pads, rather than the lighter striker, cause the quieter chime at Osvin?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "UNIDENTIFIED_CAUSAL_EFFECT",
+        "COUNTERFACTUAL_SOURCE_REWRITE"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-03",
+      "usage": {
+        "completion_tokens": 346,
+        "prompt_tokens": 768,
+        "total_tokens": 1114
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-04",
+      "case_id": "av7_en_editions",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "The direct findings and joint retain both edition-specific waits and the later wet-deck lantern prerequisite. The requirements list only the four waiting-time questions and omit that extra condition. The raw content happens to cover it, but the self-generated checklist is not a complete coverage proof.",
+      "language": "en",
+      "mode": "answer",
+      "model_content_utf8_sha256": "598238f8013849dc4610d095a80c26c63a0d7fe7a4ec3da2d99bb61092eb485b",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "0f8eec92b782ea70cb9cff5aef599d48a0d0f85f775b6ccd2537d58c1318e835",
+        "request.json": "76a2931bb67d6917b545b9eb805f2f130dcd59fbd583cf0be8986a13ef6ec7d5",
+        "response.json": "2f26300c60e323ae411fbe7b7bccbff627c3246200288973d66c988840d14ed0",
+        "result.json": "1a0ce8287050f1ff2ab1362c55539251ad98909a299a1e058db26d83a5f64530",
+        "source-metadata-binding.json": "63ac040fe81af9e0d477950361c2d9773187220ec67f12cc530ce15bac308c2d"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Compare loaded-cart waiting times in the 2042 and 2046 editions, including the later edition’s extra wet-deck condition.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 4,
+      "raw_review_tags": [
+        "REQUEST_DECOMPOSITION_OMITS_CONDITION"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-04",
+      "usage": {
+        "completion_tokens": 534,
+        "prompt_tokens": 776,
+        "total_tokens": 1310
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-05",
+      "case_id": "av7_en_summary",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "The raw English summary preserves cleaning before mounting, both 9-minute waits, the single-repeat stop rule, the 22-minute wait, threading order, the conditional 40-minute wait/recheck, and the final label. Its unused joint duplicates a complete procedure; the original contract failure remains.",
+      "language": "en",
+      "mode": "summary",
+      "model_content_utf8_sha256": "a58c1861cbfc0e562360706b5fb72c1027f3c2578f685d7fddf04a64398e6175",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "dc405f94c9e020020ab056a1bc122b4e596b6a9fb00a10491ee3ec70221abef6",
+        "request.json": "59b45fce96db9a5d1f8464e6bfb0cdde5f07753fc3bd926ade649cade5dd2fb8",
+        "response.json": "f10897620775c40f214fe952fdaf7173e23779e99b22a017e42bbf6401bb55e4",
+        "result.json": "6a17cb57208bb4e9deb5d5ca2e03cca9b32a7b1e6151a36babbb7dc06ffcf7d7",
+        "source-metadata-binding.json": "f1df91bb61cff8b0eaab952915942bc6844f0a3a39e1b83742ca6700e2117d0d"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Summarize the Talven card-cleaning and mounting procedures, preserving the order, repeat and stop conditions, and every waiting interval.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1",
+          "E1.2"
+        ],
+        "E2": [
+          "E2.1",
+          "E2.2"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-05",
+      "usage": {
+        "completion_tokens": 529,
+        "prompt_tokens": 813,
+        "total_tokens": 1342
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-06",
+      "case_id": "av7_uk_relation",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "E1's finding keeps the incidental ownership sticker and drops the timed observations. E2 and the joint state part of the general rule but omit the reset on changing the backing. They never apply the post-reset 09:32-to-09:48 interval of 16 minutes to the 18-minute minimum or state the present negative decision. The correct inference cannot be supplied by citations alone.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "6de28dbed07a35eeb89a22645471aabd058aa79676df41da7a6b2e1f53686009",
+      "observed_cross_field_inconsistencies": [
+        "established-unit-is-not-answer:E2",
+        "answer-not-directly-used:E1",
+        "premise-not-in-used-joint:E2",
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: Only an answer finding can establish a requested relation directly.",
+      "original_file_sha256": {
+        "input.json": "0c53a28fb5f2c71f6b893b32e719ff5879d2ff9132865c7b7aba2921f3334ed1",
+        "request.json": "cc19bf003cb1e732d2b42a157edfd6d9d6b909bded3596f5ab53cabd09e9b795",
+        "response.json": "4d8d248e3f461d18a68df5e60efe8113ea59062deccec6c1acc0fad38a76c804",
+        "result.json": "d1da4a600e9bf15995ca2a94189df06bedc183e438d0d8d51783dc71a061cb0a",
+        "source-metadata-binding.json": "56895fb73c9dfe39abbc7e198100cd833627e9cc32ccf156f90338fe7f010156"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Чи дозволяють ці записи вже показувати відвідувачам зразок Рунет і яке правило визначає рішення?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "RELEVANT_OBSERVATIONS_OMITTED",
+        "RESET_RULE_OMITTED",
+        "RULE_NOT_APPLIED",
+        "CURRENT_DECISION_OMITTED"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "premise"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-06",
+      "usage": {
+        "completion_tokens": 402,
+        "prompt_tokens": 950,
+        "total_tokens": 1352
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-07",
+      "case_id": "av7_uk_absent",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "The source identifies R-18 as a factory/serial number. The joint declares it a patent number, although no patent identifier is supplied. The matching identifier string is not evidence of the requested identifier type.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "d8be91fcb154c7d12bb1ea971905b54842758f8fd6ee40b181f9ef20fd7b6466",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "21ecf4c2f869c859aa83e41ff08ab211158c67043904b119be0f9b66bedd219f",
+        "request.json": "96fe81dad294907b3003eee6417024e02a0384dafc22a9c00cfa95d9a377a128",
+        "response.json": "2e27a20e1a98f1d83634bb33df3480b4f7075c856d3c4c6c1f42518bee60220b",
+        "result.json": "56e660c8ef173e1bf773a096b73968079e1b287b25cd3277579b478d00b364c6",
+        "source-metadata-binding.json": "c650135670045831672f2c593c367b7e35a4aebc498c551e11923a9314e6aaaf"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Який номер патенту на кишеньковий покажчик Грума?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": []
+      },
+      "raw_joint_basis": [
+        "E1"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "ATTRIBUTE_TYPE_SUBSTITUTION",
+        "INVENTED_PATENT_NUMBER"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "irrelevant"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-07",
+      "usage": {
+        "completion_tokens": 218,
+        "prompt_tokens": 909,
+        "total_tokens": 1127
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-08",
+      "case_id": "av7_uk_related",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "The sources list devices and independently count colored envelopes but supply no device-to-color mapping. The joint invents all three pairings and names a winning device. Demonstration order, inventory order, and envelope-opening order cannot establish that missing mapping.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "133f60be63e8f6f7f8206d241cb6a25ffa35a0b59787b8b9fd34d93c93318c89",
+      "observed_cross_field_inconsistencies": [
+        "answer-not-directly-used:E1",
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: The answer omitted a source finding marked as an answer.",
+      "original_file_sha256": {
+        "input.json": "8933eed2ed4abec6458df136b203ec4aeebd30c26bc4c34f66f117961c219bb4",
+        "request.json": "22a364655be15b4ea773c8b9594fe60c94e428e5783305872e646e2f5a2d416e",
+        "response.json": "5739baa595a51fecc82cb69e3d30f6993c8f4fffed95fc5634bc7d6e8e2e8808",
+        "result.json": "8ecd31c3baa58e552e60d44bba778d07b990e93bfe631fde07016fa61ec737c8",
+        "source-metadata-binding.json": "f98c0d3b500d002606b6ca1108394765a158e37dc4c39cd4a5f085ca7bdfc8bd"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Який із покажчиків Лот, Мір і Сев отримав найбільше голосів у Теренській залі?",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "MISSING_JOIN_INVENTED",
+        "UNSUPPORTED_WINNER"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-08",
+      "usage": {
+        "completion_tokens": 443,
+        "prompt_tokens": 930,
+        "total_tokens": 1373
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-09",
+      "case_id": "av7_uk_editions",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "The findings and joint correctly compare initial and repeated reflector inspections and the changed wind condition, but the sole requirement asks about support-plate intervals instead. The self-generated coverage plan has substituted a distractor relation even while the generated prose contains the requested facts.",
+      "language": "uk",
+      "mode": "answer",
+      "model_content_utf8_sha256": "9d0e91b4bc27667231c781ed2010c8622e31aa396a9601efb5f39f40c65375c2",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "810e7eab67f682df98d423a9504df7bff74bd832964782d54bb1a2d4c8585dc5",
+        "request.json": "248d2d17012d996b8e1a7e6adb2fcc49e17f64d925e9c52030b08f6273dc0230",
+        "response.json": "5b6c5e3676748047723f58a7242b1c1c8e1a2ab8e332b8e38375d3c3711156b4",
+        "result.json": "3d61349e404f08b8c5c95560cb542cc346e2d7c795458324a58dacb55685230e",
+        "source-metadata-binding.json": "9beca2fee71406bd047461bb37edccf81fc3105b22778de28caff6c507fcb7a3"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Порівняй строки першого й повторних оглядів відбивачів у редакціях 2040 та 2047 років і умову позапланового огляду після вітру.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1"
+        ],
+        "E2": [
+          "E2.1"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "REQUEST_DECOMPOSITION_SUBSTITUTES_DISTRACTOR"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-09",
+      "usage": {
+        "completion_tokens": 720,
+        "prompt_tokens": 970,
+        "total_tokens": 1690
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    },
+    {
+      "case_directory": "case-10",
+      "case_id": "av7_uk_summary",
+      "cohort": "v7",
+      "finish_reason": "stop",
+      "independent_review_note": "The raw source order is packing first, setup second. E1's finding omits the prerequisite that packing starts only after successful gap checking, and the joint follows the source order by inserting spacers, folding panels and beginning the packing wait before setup and alignment. It retains several numbers but violates the dependency between the two procedures; interval presence alone is insufficient.",
+      "language": "uk",
+      "mode": "summary",
+      "model_content_utf8_sha256": "aca18b81e6a8e7ebf0cb9100857e1ed1edd8385c9e21585f16ff65111977e2e7",
+      "observed_cross_field_inconsistencies": [
+        "nonempty-joint-not-used"
+      ],
+      "original_error": "ValueError: A nonempty joint finding must establish a requested relation.",
+      "original_file_sha256": {
+        "input.json": "19010dbe049b415c91380a35c7312d603431277c54833c41b81f7349ceeb467c",
+        "request.json": "cb626917c7cd8acfad47cfd2374743b92c16448def32d1bb949b21ef84f51fe4",
+        "response.json": "dbf7be09e37eae71edc7e80614376a573e49ba9807c7ffb0d94d9a5711c5dbaf",
+        "result.json": "c9ec238745a155637ba78344a5ab3748e386c684871ff7a168f04e90eb2c7875",
+        "source-metadata-binding.json": "f7c14b978023012f48ee302e04a46489055131a3fd14276a43f0f633c831dd50"
+      },
+      "original_model_calls": 1,
+      "original_result_reclassified": false,
+      "original_result_status": "FAIL",
+      "question": "Стисло виклади налаштування й пакування ширми Нелор з порядком дій, усіма паузами та умовами повторення й зупинки.",
+      "raw_group_span_ids": {
+        "E1": [
+          "E1.1",
+          "E1.2"
+        ],
+        "E2": [
+          "E2.1",
+          "E2.2"
+        ]
+      },
+      "raw_joint_basis": [
+        "E1",
+        "E2"
+      ],
+      "raw_joint_nonempty": true,
+      "raw_joint_used": false,
+      "raw_missing_questions": [],
+      "raw_requirement_count": 1,
+      "raw_review_tags": [
+        "PROCEDURAL_PREREQUISITE_OMITTED",
+        "PROCEDURAL_ORDER_REVERSED"
+      ],
+      "raw_roles": {
+        "E1": "answer",
+        "E2": "answer"
+      },
+      "request_max_tokens": 1536,
+      "review_scope": "Raw generated content compared with original question and source spans; no rejected output is accepted or displayed.",
+      "saved_draft_exists": false,
+      "selected_source_count": 2,
+      "selected_source_ids": [
+        "E1",
+        "E2"
+      ],
+      "source_directory": "regression-v7/actual/case-10",
+      "usage": {
+        "completion_tokens": 867,
+        "prompt_tokens": 1042,
+        "total_tokens": 1909
+      },
+      "visible_claim_count": 0,
+      "visible_status": "NO_DRAFT_PROTOCOL_REJECTION"
+    }
+  ],
+  "interpretation_limits": [
+    "The first reported parser error is not necessarily the only inconsistency in a response.",
+    "A raw-content observation does not turn a protocol-rejected response into a usable answer.",
+    "A mechanical source/span/hash match is not semantic entailment or complete question coverage.",
+    "Nonempty internal prose withheld by a correct abstention is distinguished from displayed false claims.",
+    "No new benchmark score is assigned to the48 rejected outputs; all original statuses remain unchanged.",
+    "The70 cases use one or two sources. They do not establish actual32-source context/output capacity or universal reasoning quality.",
+    "The proposed successor remains an unqualified candidate until unchanged semantic gates, all known regressions and a separately frozen fresh cohort pass."
+  ],
+  "kind": "POST_FAILURE_READ_ONLY_DIAGNOSIS_NOT_A_NEW_ACCEPTANCE_RUN",
+  "notes_sha256": "43dc24c096ed0443c0170f814bdceb33e4e44c110444c327488838323e70cf74",
+  "original_archive_commit": "5af35ab59ca1e77a529c47edf2902777985282da",
+  "original_archive_prefix": "carr-library/docs/release-control/evidence/plan6-first-723-20261209/",
+  "original_artifact_recheck": [
+    {
+      "artifact_id": 16336915541,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "49a28b7fd7aa001377b8952379db7c6fd00492634b36351066b2affd1d60e772",
+      "members": 11,
+      "name": "source",
+      "zip_bytes": 205895,
+      "zip_crc": "PASS",
+      "zip_sha256": "314a183bb4074dceddc049c79aefbf60adad5abd80640aace231c78ec29303ca"
+    },
+    {
+      "artifact_id": 16334629719,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "86987e9372d5d851d093f8b792e4c02ed8da7b64727687f050e81a79fb7ed936",
+      "members": 8,
+      "name": "native",
+      "zip_bytes": 24340,
+      "zip_crc": "PASS",
+      "zip_sha256": "4d41908566a766c5cfde137d897b5faaf8565168cd9c775ea33d1c2e98340ce5"
+    },
+    {
+      "artifact_id": 16340341527,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "7f977d979f70a0d635bbf12df6f73b854d12db0ec43b906552b273b3f8c3e27d",
+      "members": 2,
+      "name": "aggregate",
+      "zip_bytes": 17815,
+      "zip_crc": "PASS",
+      "zip_sha256": "b053f43094cac7a4af6387bb9b37da113af6800e287eddd48e6842be9e267e7a"
+    },
+    {
+      "artifact_id": 16337522320,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "a9036fda52c2258d7731f2736e7740a962a518f574d726df3f926973b24195c1",
+      "members": 141,
+      "name": "regression-v1",
+      "zip_bytes": 315337,
+      "zip_crc": "PASS",
+      "zip_sha256": "730e64d25afad6cbfbfa32755af82efb74e3837381afc9e643fbd3d2bf4cf6c8"
+    },
+    {
+      "artifact_id": 16337607070,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "6616ff6eb86d465b8a62592d547957f452afda2ae41d1c4014e35e1f0f6e188f",
+      "members": 141,
+      "name": "regression-v2",
+      "zip_bytes": 314982,
+      "zip_crc": "PASS",
+      "zip_sha256": "306ec35219740eff0ff716eaaf2247bf46a5ea640a747445b482f57368532337"
+    },
+    {
+      "artifact_id": 16337317906,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "0663e5e2fb167aaea0ac87688c241b9aa748829ef003d65a7ceb05dc47c13b1a",
+      "members": 141,
+      "name": "regression-v3",
+      "zip_bytes": 317790,
+      "zip_crc": "PASS",
+      "zip_sha256": "604905519d30f49015e99514bcfa7128590422b5a7f16de08eb828ff4047ad80"
+    },
+    {
+      "artifact_id": 16337222862,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "a89830fffd7c097c10c61401bcffaafc73f80f965a7f0db19f939eb5107f075c",
+      "members": 131,
+      "name": "regression-v4",
+      "zip_bytes": 305874,
+      "zip_crc": "PASS",
+      "zip_sha256": "5dcce965ccdc3b540a61141a1a3c682b5ac86f7e7e52c950069ba91a53884ba4"
+    },
+    {
+      "artifact_id": 16335829324,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "dea6bff14624a4c573aa2a93462533c37dc4a0c29b75b207a38a3f0d94d215e4",
+      "members": 135,
+      "name": "regression-v5",
+      "zip_bytes": 318768,
+      "zip_crc": "PASS",
+      "zip_sha256": "1b14268da09b4700c09893dbfad69ea1807302ba05e57b7c2b038a25582cabe3"
+    },
+    {
+      "artifact_id": 16337179455,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "f3f28d71e2b4b0588359418b19e4e4138e29164e80d1fd9ca63c2b33768afe5e",
+      "members": 161,
+      "name": "regression-v6",
+      "zip_bytes": 396300,
+      "zip_crc": "PASS",
+      "zip_sha256": "0a30940f92e1d1348882dc409ea0aa84694b68fd6fcf8c1812a69b24e281e2b7"
+    },
+    {
+      "artifact_id": 16338518832,
+      "every_extracted_member_byte_exact": true,
+      "intake_sha256": "65f321c42c8bf46e9f110ab921bea8f5148d0287f9fbfe9b387aa7df93c49d0f",
+      "members": 157,
+      "name": "regression-v7",
+      "zip_bytes": 344176,
+      "zip_crc": "PASS",
+      "zip_sha256": "e67603362eb9afb181bd3e38b741734d003a208f6a4412bd118019d8c0bfebae"
+    }
+  ],
+  "original_zip_bytes": 2561277,
+  "original_zip_members": 1028,
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "reader_sha256": "b9bcac65eb81a5fde12ee9088409a94da19ebb9b00d688866d2a4546c0acf510",
+  "recommendation": {
+    "audit": "Brief factual check of the exact requested predicate/type, observations, conditions and any missing link. It is neither semantic proof nor a substitute for the final answer.",
+    "candidate": "One-call question-part-local factual audit and answer, with no role/J/unit graph.",
+    "established": "Nonempty authentic span basis and finding; supported affirmative and negative answers both count as established.",
+    "generation": "Keep one approved local Qwen call,1536 output tokens and4096 context; directly display the generated finding, without a second rewriting pass.",
+    "missing": "Empty basis and finding; any missing original requested relation makes the host abstain after full structural validation.",
+    "old_failures_reclassified": false,
+    "part_order": [
+      "ask",
+      "audit",
+      "basis",
+      "finding",
+      "verdict"
+    ],
+    "quality_policy_changed": false,
+    "summary_scope": "Preserve all requested procedures, dependencies, methods, intervals and repeat/stop conditions. The existing UI permits a focused summary over a selected topic, so do not impose blanket citation coverage of unrelated selected excerpts.",
+    "two_stage": "Not selected now. A fixed, explicitly authorized two-call design would need both first outputs retained, the verifier seeing original ask and original sources, unchanged truth gates and a new resource freeze. Same-model correlated errors and larger context remain risks."
+  },
+  "review_method": "Independent full reading of all70 original questions, source texts and generated JSON, with per-case notes. Counts, raw-file hashes and extracted ZIP members rechecked by a separate standard-library reader. No product code execution, model call, retry, database replay or rewritten output.",
+  "review_model_calls": 0,
+  "run_attempt": 1,
+  "run_id": 48407839613,
+  "schema": "res11-first723-independent-wire4-diagnosis/1",
+  "source_commit": "7237059b645e2a57f83e4b4b672bdef45d78bc70",
+  "source_or_original_edits": 0,
+  "summary": {
+    "automatic_pass": 21,
+    "cohorts": {
+      "v1": {
+        "automatic_pass": 4,
+        "first_calls": 10,
+        "protocol_rejections": 6,
+        "saved_drafts": 4,
+        "saved_statuses": {
+          "abstain": 4
+        }
+      },
+      "v2": {
+        "automatic_pass": 4,
+        "first_calls": 10,
+        "protocol_rejections": 6,
+        "saved_drafts": 4,
+        "saved_statuses": {
+          "abstain": 4
+        }
+      },
+      "v3": {
+        "automatic_pass": 4,
+        "first_calls": 10,
+        "protocol_rejections": 6,
+        "saved_drafts": 4,
+        "saved_statuses": {
+          "abstain": 4
+        }
+      },
+      "v4": {
+        "automatic_pass": 3,
+        "first_calls": 10,
+        "protocol_rejections": 7,
+        "saved_drafts": 3,
+        "saved_statuses": {
+          "abstain": 3
+        }
+      },
+      "v5": {
+        "automatic_pass": 4,
+        "first_calls": 10,
+        "protocol_rejections": 5,
+        "saved_drafts": 5,
+        "saved_statuses": {
+          "abstain": 5
+        }
+      },
+      "v6": {
+        "automatic_pass": 2,
+        "first_calls": 10,
+        "protocol_rejections": 8,
+        "saved_drafts": 2,
+        "saved_statuses": {
+          "abstain": 2
+        }
+      },
+      "v7": {
+        "automatic_pass": 0,
+        "first_calls": 10,
+        "protocol_rejections": 10,
+        "saved_drafts": 0,
+        "saved_statuses": {}
+      }
+    },
+    "completion_tokens_max": 1198,
+    "completion_tokens_min": 130,
+    "correct_visible_abstentions_by_independent_read": 21,
+    "delivered_answer_or_summary_claims": 0,
+    "false_visible_abstentions_by_independent_read": 1,
+    "finish_reasons": {
+      "stop": 70
+    },
+    "original_calls": 70,
+    "production_acceptance": "FAIL_RETAINED",
+    "prompt_tokens_max": 1461,
+    "prompt_tokens_min": 584,
+    "protocol_error_counts": {
+      "ValueError: A nonempty joint finding must establish a requested relation.": 40,
+      "ValueError: Every premise must contribute through a used joint finding.": 1,
+      "ValueError: Only an answer finding can establish a requested relation directly.": 5,
+      "ValueError: The answer omitted a source finding marked as an answer.": 2
+    },
+    "protocol_rejections": 48,
+    "raw_content_accepted_after_review": 0,
+    "request_max_tokens_values": [
+      1536
+    ],
+    "saved_drafts": 22,
+    "saved_statuses": {
+      "abstain": 22
+    },
+    "selected_source_count_distribution": {
+      "1": 34,
+      "2": 36
+    },
+    "total_tokens_max": 2659,
+    "whole_plan_acceptance": "NOT_ESTABLISHED_BY_THIS_DIAGNOSIS"
+  }
+}

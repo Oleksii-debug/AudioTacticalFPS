@@ -1,0 +1,126 @@
+{
+  "schema": "res11-first-p4-root-intake/1",
+  "source_commit": "9f0bdb81fe39be00d40fde9d22b8bd9d82fdd645",
+  "workflow_run_id": 48414761705,
+  "workflow_attempt": 1,
+  "original_execution": "FAIL",
+  "classification": "EXPOSED_REGRESSION",
+  "fresh_cohorts": 0,
+  "production_activation": false,
+  "d12_b_acceptance": "NOT_DECIDED",
+  "whole_plan_acceptance": "NOT_DECIDED",
+  "intake_model_calls": 0,
+  "original_artifact_count": 3,
+  "original_artifact_bytes": 423205,
+  "original_zip_member_count": 75,
+  "original_artifacts": [
+    {
+      "artifact_id": 16341102210,
+      "artifact_name": "res11-p4-model-evaluation-9f0bdb81fe39be00d40fde9d22b8bd9d82fdd645",
+      "bytes": 294749,
+      "sha256": "893db5f54dc7f89248c408129f2159cabcd5fab6681ca032a3a9cfb9efd7d11d",
+      "git_blob": "d28e5324a85f95a516070e4be9fe3a50bd4158c8",
+      "crc": "PASS"
+    },
+    {
+      "artifact_id": 16338828222,
+      "artifact_name": "res11-p4-source-windows-2022-9f0bdb81fe39be00d40fde9d22b8bd9d82fdd645",
+      "bytes": 63774,
+      "sha256": "c41b037e78413fb9739f9a1dfefc27b3fa7930627572b467588b31f20da7af7e",
+      "git_blob": "174055fc149684e463f3badf06d60c9fc9997323",
+      "crc": "PASS"
+    },
+    {
+      "artifact_id": 16338468551,
+      "artifact_name": "res11-p4-source-ubuntu-24.04-9f0bdb81fe39be00d40fde9d22b8bd9d82fdd645",
+      "bytes": 64682,
+      "sha256": "291973079506b464490db6d6eb25984fa393593003f48167e1997a2ffd6d4687",
+      "git_blob": "1398ccd009c3bcc236c84f1932e0d68fa20b74ed",
+      "crc": "PASS"
+    }
+  ],
+  "original_qualifier_sha256": "e0522ae95c8e3e7b7c5df0d8f1c2c38882fe54a203afa19ee47bcbf17c262ac3",
+  "original_metric_failures": [
+    {
+      "actual": 0.5,
+      "maximum": 0.1,
+      "metric": "negative_false_positive_rate",
+      "scope": "exposed-v3/topic/overall"
+    },
+    {
+      "actual": 0.4166666666666667,
+      "maximum": 0.1,
+      "metric": "negative_false_positive_rate",
+      "scope": "exposed-v3/selected/overall"
+    },
+    {
+      "actual": 2781.2204000001657,
+      "maximum": 2000,
+      "metric": "p95_search_milliseconds",
+      "scope": "exposed-v3/topic"
+    },
+    {
+      "actual": 0.5,
+      "maximum": 0.1,
+      "metric": "negative_false_positive_rate",
+      "scope": "exposed-v4/topic/overall"
+    },
+    {
+      "actual": 0.75,
+      "maximum": 0.1,
+      "metric": "negative_false_positive_rate",
+      "scope": "exposed-v4/selected/overall"
+    }
+  ],
+  "all_primary_reports": 19,
+  "quality_scopes": 13,
+  "source_gates": {
+    "source-ubuntu": {
+      "suites": 35,
+      "passed": 1852,
+      "failed": 0,
+      "skipped": 0,
+      "original_log_sha256": "b60f9e9516598848f1ccf127a53ee0ad8dc611a79666847528098d47c9db88a4"
+    },
+    "source-windows": {
+      "suites": 35,
+      "passed": 1852,
+      "failed": 0,
+      "skipped": 0,
+      "original_log_sha256": "dc180c1afa6b506c4002afdb354270dcfbec55c81e2f0976648c3d793e7083c6"
+    }
+  },
+  "ordinary384": {
+    "status": "MATCH",
+    "counts": {
+      "admitted_negative": 52,
+      "negative": 348,
+      "negative_false_positive_rate": 0.14942528735632185,
+      "positive": 36,
+      "retained_positive": 36
+    },
+    "p3_comparison": {
+      "changed_ordinals": [
+        272
+      ],
+      "new_admitted": 88,
+      "new_rejected": 296,
+      "old_admitted": 89,
+      "old_rejected": 295
+    }
+  },
+  "independent_review": {
+    "status": "MATCH",
+    "check_count": 5483,
+    "mismatch_count": 0,
+    "case_mode_rows_recomputed": 1104,
+    "original_qualifier_status": "FAIL",
+    "report_sha256": "022577066a7503e630dfeeca8b8d52d0c6c670804d792b4279354716c5b76394"
+  },
+  "claim_limits": [
+    "Arithmetic and provenance MATCH preserve the original quality FAIL.",
+    "Source gates and ordinary development replay do not establish retrieval quality.",
+    "No model, provider, campaign or original query was rerun during this intake.",
+    "No existing plan or receiver control state is changed by this evidence addition."
+  ]
+}
