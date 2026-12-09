@@ -155,6 +155,7 @@ def test_real_source_change_at_each_geometry_or_final_callback_refuses_the_edit(
     real_info, real_replace = clips.audio.wav_info, editor._replace
     real_open, streams = jobs._open_payload_file, []
     def opened(path):
+        # _open_payload_file returns a live stream; verified_reader owns closing it.
         stream = real_open(path)
         streams.append(stream)
         return stream
@@ -236,6 +237,7 @@ def test_final_callback_preserves_original_control_exception_and_closes_real_rea
              'keyboard-interrupt': KeyboardInterrupt('Original stop'),
              'system-exit': SystemExit(17)}[kind]
     def opened(path):
+        # _open_payload_file returns a live stream; verified_reader owns closing it.
         stream = original_open(path)
         streams.append(stream)
         return stream

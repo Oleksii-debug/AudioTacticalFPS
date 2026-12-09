@@ -88,3 +88,55 @@ def test_capture_publication_late_cancel_preserves_original(tmp_path, monkeypatc
     assert stopped and marker.exists() and output.exists()
     assert service.get(IDENTITY) == value
     assert value['audio']['frames'] == 257
+
+
+@pytest.mark.parametrize('rate', RATES)
+@pytest.mark.parametrize('version', VERSIONS)
+@pytest.mark.parametrize('channels', CHANNELS)
+@pytest.mark.parametrize('route', ['reopen', 'before-publication', 'after-publication'])
+def test_final_pcm_hash_cancel_settles_public_route(tmp_path, monkeypatch, version, rate, channels, route):
+    """A pending Cancel at the final content check must respect commit ownership."""
+    from threading import Event
+    from carr_library.audio.capture_types import AudioCancelled
+    from tests.audio.test_res04_recording_reopen import fixture
+
+    if route == 'reopen':
+        service, marker, output, receipt = fixture(tmp_path, version, rate, channels)
+        before = (marker.read_bytes(), output.read_bytes())
+        target = output
+    else:
+        service, capture, marker, output = prepared_capture(tmp_path, monkeypatch, version, rate, channels)
+        target = output if route == 'after-publication' else tmp_path / 'capture-stage' / 'capture.wav'
+
+    event = Event()
+    calls = []
+    actual_hash = recording.sha256_file
+
+    def signal_at_settlement(path, **kwargs):
+        # The initial digest is cancellable; the second content comparison
+        # deliberately does not invoke an external callback mid-settlement.
+        if path == target and 'expected_change_time' in kwargs:
+            calls.append(path)
+            event.set()
+        return actual_hash(path, **kwargs)
+
+    monkeypatch.setattr(recording, 'sha256_file', signal_at_settlement)
+    if route == 'reopen':
+        with pytest.raises(AudioCancelled):
+            service.get(IDENTITY, cancelled=event.is_set)
+        assert (marker.read_bytes(), output.read_bytes()) == before
+    elif route == 'before-publication':
+        with pytest.raises(AudioCancelled):
+            capture(cancelled=event.is_set)
+        assert not marker.exists() and not output.exists()
+        assert target.exists(), 'Internal capture leaves cleanup to its reservation owner'
+    else:
+        value = capture(cancelled=event.is_set)
+        assert marker.exists() and output.exists()
+        assert value['audio']['frames'] == 257
+        # Reopening below uses the unchanged production method and a fresh
+        # cancellation authority, not the signal associated with the capture.
+        assert calls == [target] and event.is_set()
+        monkeypatch.setattr(recording, 'sha256_file', actual_hash)
+        assert service.get(IDENTITY) == value
+    assert calls == [target] and event.is_set()
