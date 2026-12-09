@@ -141,13 +141,16 @@ class SemanticAdmissionProfile:
 
 CATALOG_ADMISSION_PROFILE = SemanticAdmissionProfile(
     'catalog', .25, DEFAULT_QUERY_SIMILARITY, DEFAULT_CONCEPT_COVERAGE)
-# Frozen DEVELOPMENT selection on all384 explicit query/edition scopes. This
-# candidate retains36/36 positives but admits46/348 negatives (13.2184%); it
-# still requires ordinary-product replay and the unchanged independent gate.
+# Represent the already-frozen cfd7 P3 selected-source behavior through this
+# immutable API. At its fixed hit floor .25, query .25 is exactly P3's existing
+# no-eligible-hit fastpath; it is not a separately fitted query threshold.
+# This equivalence does not extend to old P3 diagnostic hit-floor overrides.
+# The original fe0/ac72 development choice retains36/36 positives and admits
+# 53/348 negatives. Ordinary replay and independent qualification are required.
 SELECTED_EDITION_ADMISSION_PROFILE = SemanticAdmissionProfile(
-    'selected_edition', .25, .30, .20,
-    'd74e682403cfe630c10a360d360fa38c370133b8d399d270fbbcc76fcfd5b4b4',
-    'e11657b3a8894048c213932421a6cc688dfdb3c7d698fedcd2c4d1161068feb1')
+    'selected_edition', .25, .25, .21,
+    'ac72d67b4532d0af289e13c8d4df74f7ba04c1fef27f27bf381382bf979aae6b',
+    'fe0cda91ed4770dca10691ac2839adabb6c2fcb32cd50a0470ba8ab068a0eda2')
 
 
 def admission_policy_catalog():
