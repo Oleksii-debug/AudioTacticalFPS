@@ -203,7 +203,7 @@ jobs:
         "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
         "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
         "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
-    - id: native-isolation
+    - id: native_isolation
       name: Enforce process-scoped native outbound isolation for actual evaluation
       timeout-minutes: 3
       run: |
@@ -247,7 +247,7 @@ jobs:
         & $env:CARR_SOURCE_PYTHON -B scripts/plan6_p4_development.py select --features res11-p4-results/features.json --expected-source $env:EXPECTED_SOURCE --output res11-p4-results/selection.json | Tee-Object res11-p4-results/selection-summary.json
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
     - name: Verify native outbound rules remained active through actual evaluation
-      if: always() && steps.native-isolation.outcome != 'skipped'
+      if: always() && steps.native_isolation.outcome != 'skipped'
       timeout-minutes: 3
       run: |
         $ErrorActionPreference = 'Stop'
