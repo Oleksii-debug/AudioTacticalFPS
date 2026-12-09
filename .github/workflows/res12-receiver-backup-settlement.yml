@@ -1,0 +1,113 @@
+name: RES-12 receiver backup settlement qualification
+on:
+  push:
+    branches: [resonance/res12-receiver-backup-settlement-20261209]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graph:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      RES12_TESTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit the exact source and install dependencies only
+        id: admission
+        run: |
+          set -euo pipefail
+          mkdir -p res12-source-results
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git rev-parse HEAD > res12-source-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > res12-source-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > res12-source-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+            python -m pip install --only-binary=:all: reportlab==4.4.9
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PY
+          fi
+          python - <<'PY'
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sqlite3
+          import sys
+          from pathlib import Path
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires uninstalled application source.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('res12-source-results/runtime.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
+              'scope': 'source backup and restore final publication settlement',
+              'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
+              'model_inference': 'NOT_RUN', 'physical_power_cut': 'NOT_RUN'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res12-source-results/dependencies.json
+      - name: Require immutable donor blobs and complete backup settlement regressions
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/library_backup.py)" = "7b675df516bf32bb464d833a041f89149764a02a"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/pending_backup.py)" = "40d6657a6d95ed1b02e89c858ccb9f98838f23b6"
+          test "$(git rev-parse HEAD:carr-library/src/carr_library/audio/backup.py)" = "b3323e48af2f8f4eb79b03fb740562c9734f0ece"
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_combined_final_settlement.py)" = "297c6a30dfb7e76a1dba0298e7315562bc4f2eb0"
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_pending_digest_settlement.py)" = "cd0fc8b5c78b606675a1815cdf79dfb398821533"
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_library_digest_settlement.py)" = "d301da3bb47ebe9f30cdb514b37432167301ece3"
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_pending_final_native_stamps.py)" = "851d6e21684b1456c0866103c9f038af79db1628"
+          test "$(git rev-parse HEAD:carr-library/tests/storage/test_res12_library_final_native_stamps.py)" = "9d825e6dd7449da4bbeb23f5034eb75ba2e32046"
+          test "$(git rev-parse HEAD:carr-library/tests/audio/test_res12_restore_tree_integrity.py)" = "0fcbb6dc8dd750283c2c30623158c0e0704b9918"
+          python -m pip install --only-binary=:all: zstandard==0.25.0
+          python -m pip check
+          python -B scripts/ci_check.py --jobs 2 tests/storage/test_res12_combined_final_settlement.py tests/storage/test_res12_pending_digest_settlement.py tests/storage/test_res12_library_digest_settlement.py tests/storage/test_res12_pending_final_native_stamps.py tests/storage/test_res12_library_final_native_stamps.py tests/audio/test_res12_restore_tree_integrity.py tests/storage/test_pending_backup.py tests/storage/test_library_backup.py tests/storage/test_res12_final_payload_admission.py tests/audio/test_audio_backup.py tests/audio/test_res12_snapshot_native_stamp.py 2>&1 | tee res12-source-results/backup-settlement.txt
+          test "$(git rev-parse HEAD)" = "$RES12_TESTED_SHA"
+          git diff --exit-code -- src tests scripts
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: res12-backup-settlement-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res12-source-results/
+          if-no-files-found: error
+          retention-days: 30

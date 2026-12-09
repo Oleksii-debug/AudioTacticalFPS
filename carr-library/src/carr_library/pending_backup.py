@@ -128,9 +128,11 @@ def _read(path, maximum, *, cancelled=lambda: False):
         _check(cancelled)
         if _stamp(os.fstat(stream.fileno())) != _stamp(before):
             raise ValueError('Pending import file changed during read.')
+        # Keep the final Stop probe inside the verified read lease. A
+        # non-cancelling callback can still replace or rewrite this record.
+        _check(cancelled)
     if len(raw) != before.st_size or _stamp(regular(path)) != _stamp(before):
         raise ValueError('Pending import file changed during read.')
-    _check(cancelled)
     return raw
 
 
@@ -195,7 +197,8 @@ def _verify_written(path, expected, cancelled):
     actual = _entry(path, path.name, cancelled)
     if (actual['size_bytes'], actual['sha256']) != (expected['size_bytes'], expected['sha256']):
         raise ValueError('Written pending import checksum mismatch.')
-    _check(cancelled)
+    # _entry already checked Stop inside its verified read lease. Do not
+    # dispatch another callback after accepting the actual stage digest.
 
 
 def _entry(path, name, cancelled):
@@ -215,9 +218,11 @@ def _entry(path, name, cancelled):
             if size > before.st_size:
                 raise ValueError('Pending import file grew during hashing.')
             hashed.update(block)
+        # Settle the final callback before the shared reader checks identity
+        # and native change time; never return a digest after a later probe.
+        _check(cancelled)
     if _stamp(regular(path)) != _stamp(before) or size != before.st_size:
         raise ValueError('Pending import file changed during hashing.')
-    _check(cancelled)
     return {'filename': name, 'size_bytes': size, 'sha256': hashed.hexdigest()}
 
 
@@ -600,28 +605,43 @@ def _checkpoint(checkpoint, job, ordinal, kind):
 
 
 def pending_roots(root, *, cancelled=lambda: False):
+    root = Path(root)
+    names = ('imports.sqlite', 'import-requests', 'import-batches')
     roots = []
-    for name in ('imports.sqlite', 'import-requests', 'import-batches'):
+    for name in names:
         _check(cancelled)
-        if optional_present(Path(root) / name):
+        if optional_present(root / name):
             roots.append(name)
+    # Stop can dispatch an import operation after an earlier root was checked.
+    _check(cancelled)
+    if tuple(name for name in names if optional_present(root / name)) != tuple(roots):
+        raise ValueError('Pending import roots changed during discovery; retry.')
     return tuple(roots)
 
 
 def _inventory(root, *, cancelled=lambda: False):
+    """Settle the bounded inventory after all caller Stop callbacks."""
+    found = _scan_inventory(root, cancelled=cancelled)
+    # The last probe can dispatch a writer after discovery. Reuse the same
+    # bounded scanner without dispatching callbacks in the settlement pass.
+    if _scan_inventory(root, cancelled=lambda: False) != found:
+        raise ValueError('Pending import inventory changed during discovery; retry.')
+    return found
+
+
+def _scan_inventory(root, *, cancelled):
     """Bound and cancel discovery, including names skipped as transient."""
     found = {}
     scanned = 0
 
-    def entries(directory):
+    def entries(directory, children):
         nonlocal scanned
-        with os.scandir(directory) as children:
-            for child in children:
-                _check(cancelled)
-                scanned += 1
-                if scanned > MAX_SCAN_ENTRIES:
-                    raise ValueError('Too many pending import directory entries.')
-                yield directory / child.name
+        for child in children:
+            _check(cancelled)
+            scanned += 1
+            if scanned > MAX_SCAN_ENTRIES:
+                raise ValueError('Too many pending import directory entries.')
+            yield directory / child.name
 
     for name in ('import-requests', 'import-batches'):
         _check(cancelled)
@@ -630,27 +650,29 @@ def _inventory(root, *, cancelled=lambda: False):
             continue
         local_path(directory, exists=True)
         regular(directory, directory=True)
-        for path in entries(directory):
-            if path.name == 'reviews' and name == 'import-requests':
-                regular(path, directory=True)
-                for review in entries(path):
-                    info = regular(review)
-                    if re.fullmatch('[0-9a-f]{32}\\.tmp', review.name):
-                        continue
-                    if not re.fullmatch('[0-9a-f]{32}\\.json', review.name):
-                        raise ValueError('Unrecognized pending review journal file.')
-                    found[review.relative_to(root).as_posix()] = _stamp(info)
-                    if len(found) > MAX_FILES:
-                        raise ValueError('Too many pending import sidecars.')
-                continue
-            info = regular(path)
-            if re.fullmatch('[0-9a-f]{32}(?:-[0-9a-f]{32})?\\.tmp|[0-9a-f]{32}\\.lock', path.name):
-                continue
-            if not re.fullmatch('[0-9a-f]{32}\\.json', path.name):
-                raise ValueError('Unrecognized pending import journal file.')
-            found[path.relative_to(root).as_posix()] = _stamp(info)
-            if len(found) > MAX_FILES:
-                raise ValueError('Too many pending import sidecars.')
+        with _close_stage_resource(os.scandir(directory), label='Pending live inventory') as children:
+            for path in entries(directory, children):
+                if path.name == 'reviews' and name == 'import-requests':
+                    regular(path, directory=True)
+                    with _close_stage_resource(os.scandir(path), label='Pending live inventory') as reviews:
+                        for review in entries(path, reviews):
+                            info = regular(review)
+                            if re.fullmatch('[0-9a-f]{32}\\.tmp', review.name):
+                                continue
+                            if not re.fullmatch('[0-9a-f]{32}\\.json', review.name):
+                                raise ValueError('Unrecognized pending review journal file.')
+                            found[review.relative_to(root).as_posix()] = _stamp(info)
+                            if len(found) > MAX_FILES:
+                                raise ValueError('Too many pending import sidecars.')
+                    continue
+                info = regular(path)
+                if re.fullmatch('[0-9a-f]{32}(?:-[0-9a-f]{32})?\\.tmp|[0-9a-f]{32}\\.lock', path.name):
+                    continue
+                if not re.fullmatch('[0-9a-f]{32}\\.json', path.name):
+                    raise ValueError('Unrecognized pending import journal file.')
+                found[path.relative_to(root).as_posix()] = _stamp(info)
+                if len(found) > MAX_FILES:
+                    raise ValueError('Too many pending import sidecars.')
     _check(cancelled)
     return found
 
@@ -1142,6 +1164,17 @@ def validate_pending(metadata, *, cancelled=lambda: False):
     _check(cancelled)
 
 
+def _component_file_stamp(path, before=None):
+    """Bind the whole verified inventory to native write freshness on Windows."""
+    before = regular(path) if before is None else before
+    native = None
+    if os.name == 'nt':
+        from .native_file_metadata import stream_change_time
+        with verified_reader(path, expected_identity=file_identity(before)) as stream:
+            native = stream_change_time(stream)
+    return _stamp(before), native
+
+
 def _component_inventory(source, *, cancelled=lambda: False, restored_paths=None):
     names, pending, count = {}, [source], 0
     if restored_paths is not None:
@@ -1158,7 +1191,7 @@ def _component_inventory(source, *, cancelled=lambda: False, restored_paths=None
             present.add(name)
             count += 1
             if name == 'imports.sqlite':
-                names[name] = _stamp(regular(path))
+                names[name] = _component_file_stamp(path)
             else:
                 regular(path, directory=True)
                 pending.append(path)
@@ -1167,7 +1200,7 @@ def _component_inventory(source, *, cancelled=lambda: False, restored_paths=None
     while pending:
         _check(cancelled)
         directory = pending.pop()
-        with os.scandir(directory) as children:
+        with _close_stage_resource(os.scandir(directory), label='Pending component inventory') as children:
             for entry in children:
                 _check(cancelled)
                 count += 1
@@ -1184,22 +1217,67 @@ def _component_inventory(source, *, cancelled=lambda: False, restored_paths=None
                     info = regular(path)
                     if not _component_name(relative):
                         raise ValueError('Unexpected file in pending import backup.')
-                    names[relative] = _stamp(info)
+                    names[relative] = _component_file_stamp(path, info)
     _check(cancelled)
     return names
 
 
-def verify_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
-    """Check exact final pending bytes before the enclosing commit marker."""
+@contextmanager
+def _pending_journal_lease(root, inventory):
+    """Keep the Windows journal immutable across final member admission.
+
+    NTFS change timestamps can coincide for rapid writes. The existing
+    verified_reader denies write/delete sharing while retaining one handle.
+    Hold only the journal (not thousands of archived originals); other
+    members retain their existing content and native timestamp checks.
+    """
+    if os.name == 'nt' and 'imports.sqlite' in inventory:
+        path = root / 'imports.sqlite'
+        with verified_reader(path, expected_identity=file_identity(regular(path))):
+            yield
+    else:
+        yield
+
+
+def _needs_final_pending_digest():
+    """Windows file timestamps alone cannot establish final content identity."""
+    return os.name == 'nt'
+
+
+@contextmanager
+def _admitted_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
+    """Retain the journal lease and settled inventory through an outer commit."""
     actual = _component_inventory(root, cancelled=cancelled, restored_paths=restored_paths)
     if set(actual) != {item['filename'] for item in records}:
         raise ValueError('Published pending import inventory mismatch.')
-    for item in records:
+    with _pending_journal_lease(root, actual):
+        for item in records:
+            _check(cancelled)
+            if _entry(root / item['filename'], item['filename'], cancelled) != item:
+                raise ValueError('Published pending import digest mismatch.')
+        # A Stop callback can dispatch a writer. Settle the inventory only after
+        # the last such callback, without invoking it between individual members.
+        def settle():
+            # NTFS change times can coincide even for different bytes. The
+            # journal remains protected by its native lease; other members
+            # need a final content check after the last external callback.
+            # Stream one file at a time: do not retain thousands of handles.
+            if _needs_final_pending_digest():
+                for item in records:
+                    name = item['filename']
+                    if name != 'imports.sqlite' and _entry(root / name, name, lambda: False) != item:
+                        raise ValueError('Published pending import changed during verification.')
+            if _component_inventory(root, restored_paths=restored_paths) != actual:
+                raise ValueError('Published pending import changed during verification.')
+
         _check(cancelled)
-        if _entry(root / item['filename'], item['filename'], cancelled) != item:
-            raise ValueError('Published pending import digest mismatch.')
-    if _component_inventory(root, cancelled=cancelled, restored_paths=restored_paths) != actual:
-        raise ValueError('Published pending import changed during verification.')
+        yield settle
+
+
+def verify_published_pending(root, records, *, restored_paths=None, cancelled=lambda: False):
+    """Check exact final pending bytes before the enclosing commit marker."""
+    with _admitted_published_pending(root, records, restored_paths=restored_paths, cancelled=cancelled) as settle:
+        settle()
 
 
 def _validated_contents(source, catalog_path, metadata, *, journal_path, cancelled):
@@ -1283,22 +1361,23 @@ def verify_pending(source, stage, metadata, *, cancelled=lambda: False):
     before = _component_inventory(source, cancelled=cancelled)
     if set(before) != {entry['filename'] for entry in metadata['files']}:
         raise ValueError('Pending import backup has missing or unlisted files.')
-    verified = stage / '.pending-import-verify'
-    verified.mkdir(mode=0o700)
-    import shutil
-    with _close_stage_resource(verified, label='Pending verification stage', close=shutil.rmtree):
-        for entry in metadata['files']:
+    with _pending_journal_lease(source, before):
+        verified = stage / '.pending-import-verify'
+        verified.mkdir(mode=0o700)
+        import shutil
+        with _close_stage_resource(verified, label='Pending verification stage', close=shutil.rmtree):
+            for entry in metadata['files']:
+                _check(cancelled)
+                name = entry['filename']
+                if name == 'imports.sqlite':
+                    _copy(source / name, verified / name, entry, cancelled)
+                elif _entry(source / name, name, cancelled) != entry:
+                    raise ValueError('Pending import backup checksum mismatch.')
+            _validated_contents(source, stage / 'library.sqlite', metadata,
+                                journal_path=verified / 'imports.sqlite', cancelled=cancelled)
             _check(cancelled)
-            name = entry['filename']
-            if name == 'imports.sqlite':
-                _copy(source / name, verified / name, entry, cancelled)
-            elif _entry(source / name, name, cancelled) != entry:
-                raise ValueError('Pending import backup checksum mismatch.')
-        _validated_contents(source, stage / 'library.sqlite', metadata,
-                            journal_path=verified / 'imports.sqlite', cancelled=cancelled)
-        if _component_inventory(source, cancelled=cancelled) != before:
-            raise ValueError('Pending import backup changed during verification.')
-
+            if _component_inventory(source) != before:
+                raise ValueError('Pending import backup changed during verification.')
 
 def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: False,
                     include_publication_files=False):
@@ -1318,16 +1397,18 @@ def restore_pending(source, stage, new_root, metadata, *, cancelled=lambda: Fals
     before = _component_inventory(source, cancelled=cancelled)
     if set(before) != {entry['filename'] for entry in metadata['files']}:
         raise ValueError('Pending import backup has missing or unlisted files.')
-    verified = stage / '.pending-import-restore'
-    _check(cancelled)
-    verified.mkdir(mode=0o700)
-    for entry in metadata['files']:
-        _copy(source / entry['filename'], verified / entry['filename'], entry, cancelled)
-    requests, batches, assets, bindings = _validated_contents(
-        verified, stage / 'library.sqlite', metadata,
-        journal_path=verified / 'imports.sqlite', cancelled=cancelled)
-    if _component_inventory(source, cancelled=cancelled) != before:
-        raise ValueError('Pending import backup changed during restore.')
+    with _pending_journal_lease(source, before):
+        verified = stage / '.pending-import-restore'
+        _check(cancelled)
+        verified.mkdir(mode=0o700)
+        for entry in metadata['files']:
+            _copy(source / entry['filename'], verified / entry['filename'], entry, cancelled)
+        requests, batches, assets, bindings = _validated_contents(
+            verified, stage / 'library.sqlite', metadata,
+            journal_path=verified / 'imports.sqlite', cancelled=cancelled)
+        _check(cancelled)
+        if _component_inventory(source) != before:
+            raise ValueError('Pending import backup changed during restore.')
 
     publication_files = []
     for request_id, request in requests.items():
