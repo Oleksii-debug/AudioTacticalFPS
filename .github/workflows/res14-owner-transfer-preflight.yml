@@ -94,6 +94,34 @@ jobs:
                              stdout=output, check=True)
           print('PASS: exact setup tools installed with hashes in a separate environment; no application assembly.')
           PYCODE
+      - name: Verify the pinned MinGit archive without executing it
+        if: runner.os == 'Windows'
+        run: |
+          python - <<'PYCODE'
+          import hashlib
+          import importlib.util
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          spec = importlib.util.spec_from_file_location('res14_source_setup_archive_probe', 'packaging/source_setup.py')
+          module = importlib.util.module_from_spec(spec)
+          sys.modules[spec.name] = module
+          spec.loader.exec_module(module)
+          work = Path(os.environ['RUNNER_TEMP']) / 'res14-source-setup-mingit'
+          work.mkdir(exist_ok=False)
+          archive = work / 'mingit.zip'
+          module._download(module.MINGIT, archive)
+          module._extract_git(archive, work / 'git')
+          result = {'status': 'PASS', 'bytes': archive.stat().st_size,
+                    'sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
+                    'files': sum(p.is_file() for p in (work / 'git').rglob('*')),
+                    'git_entrypoint': (work / 'git/cmd/git.exe').is_file(),
+                    'git_execution': 'NOT_RUN', 'application_assembly': 'NOT_RUN'}
+          Path('res14-transfer-preflight-results/mingit-archive.json').write_text(
+              json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result, sort_keys=True))
+          PYCODE
       - name: Required source admission regression
         run: |
           set -euo pipefail
