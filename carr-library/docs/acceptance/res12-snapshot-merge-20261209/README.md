@@ -88,3 +88,14 @@ WASAPI. Its actual outcome remains pending until primary receipts are reviewed.
 The native directory observer verifies the settled address and the preview's
 actual input paths before treating sent keystrokes as successful selection.
 Physical keyboard, human listening and application build/install are NOT_RUN.
+
+
+Initial native run `48329107166` on `9935ccdd28736683f7e19eb50abe4b42e993c7db`
+failed both locales before publication. Real folder/checksum entry and verified
+preview succeeded. The probe selected the full 1841/1844-character conflict JSON;
+NVDA correctly announced the number of characters selected, and the expected
+note text was absent. [Exact failure receipts](native-initial-failure.json) retain
+both outcomes. The ordinary comparison now places exact changed editable values
+and the unchanged quotation in readable text; the probe uses the existing native
+NVDA read-all gesture and unchanged control/focus guards. No deadline or data
+criterion was weakened. The full native successor remains pending.

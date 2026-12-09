@@ -1,5 +1,6 @@
 """Real merge service behind native action orchestration; no native/NVDA claim."""
 from pathlib import Path
+import json
 import sys
 from threading import Event
 from types import SimpleNamespace
@@ -55,6 +56,35 @@ def execute(frame):
     value = operation()
     done(value)
     return value
+
+def test_conflict_review_reads_exact_changed_note_before_frozen_payload(prepared):
+    frame, *_ = prepared
+    ui.show_snapshot_merge(frame)
+    _, operation, _ = frame.queued.pop(0)
+    plan = operation()
+    row = next(item for item in plan.conflicts if item.kind == 'research_evidence')
+    text = ui.conflict_details(row)
+    assert 'Note: First note' in text and 'Note: Explicitly chosen second note' in text
+    assert 'Unchanged quotation:\nRailway' in text
+    assert '"payload"' not in text and '"checksum"' not in text
+    assert json.loads(row.first)['payload'] == json.loads(row.second)['payload']
+    assert len(text) < 400
+
+def test_truncated_conflict_preview_retains_its_explicit_digest_marker():
+    from carr_library.snapshot_merge import Conflict
+    row = Conflict('evidence:id', 'research_evidence', ('id',),
+                   '{"note":"bounded…\n… SHA256: retained-first',
+                   '{"note":"bounded…\n… SHA256: retained-second')
+    text = ui.conflict_details(row)
+    assert row.first in text and row.second in text
+
+def test_frozen_conflict_keeps_full_identity_comparison_and_refusal():
+    from carr_library.snapshot_merge import Conflict
+    row = Conflict('revision:id', 'revision', ('id',),
+                   '{"raw":"first immutable"}', '{"raw":"second immutable"}', True)
+    text = ui.conflict_details(row)
+    assert text.startswith('Incompatible immutable identity — merge refused')
+    assert row.first in text and row.second in text
 
 def test_action_previews_then_requires_review_and_creates_reopenable_library(prepared):
     frame, destination, topic, evidence = prepared

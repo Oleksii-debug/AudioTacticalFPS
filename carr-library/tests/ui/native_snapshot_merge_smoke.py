@@ -274,8 +274,13 @@ def child(args):
             require(FIRST_NOTE in details.GetValue() and SECOND_NOTE in details.GetValue(), 'The real note conflict is not readable.')
             yield from tab_to(details)
             mark = len(support.read_events(args.events))
-            yield from chord(wx.WXK_CONTROL, ord('A'))
-            yield from speech(mark, [FIRST_NOTE, SECOND_NOTE], 'both exact conflicting note values')
+            reader = probe.NativeReadAll(wx, simulator, native.user.GetForegroundWindow,
+                report['keyboard_events'], details, FIRST_NOTE)
+            try:
+                yield from wait(reader, 'ordinary native NVDA read-all of the unchanged comparison')
+                yield from speech(mark, [FIRST_NOTE, SECOND_NOTE], 'both exact conflicting note values')
+            finally:
+                reader.close()
         for index in range(rows.GetCount()):
             yield from tab_to(rows)
             yield from chord(wx.WXK_HOME)

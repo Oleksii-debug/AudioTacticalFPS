@@ -29,6 +29,22 @@ _UK = {
     'Snapshot merge summary': 'Підсумок об’єднання знімків',
     'Snapshot merge conflicts': 'Конфлікти об’єднання знімків',
     'Conflict details': 'Подробиці конфлікту',
+    'Unchanged quotation': 'Незмінна цитата',
+    'Note': 'Нотатка',
+    'Title': 'Назва',
+    'Name': 'Назва',
+    'Description': 'Опис',
+    'Authors': 'Автори',
+    'Language': 'Мова',
+    'Edition': 'Видання',
+    'Volume': 'Том',
+    'Active revision': 'Активна редакція',
+    'Parent topic': 'Батьківська тема',
+    'Position': 'Позиція',
+    'Archived': 'В архіві',
+    'Query': 'Запит',
+    'Search field': 'Поле пошуку',
+    'Result limit': 'Ліміт результатів',
     'Explicit choice for the selected conflict': 'Явний вибір для вибраного конфлікту',
     'Unresolved — choose a value': 'Не вирішено — виберіть значення',
     'Keep the first snapshot value': 'Залишити значення першого знімка',
@@ -93,6 +109,50 @@ def summary(plan, tr=lambda value, **kw: value.format(**kw)):
     return '\n'.join(lines)
 
 
+def conflict_details(row, tr=lambda value, **kw: value.format(**kw)):
+    """Present the differing editable values before unchanged identity data.
+
+    A frozen quotation payload can be much longer than its changed note. It
+    remains part of the authenticated plan, while the review presents the exact
+    note values and original quotation as readable text. Bounded/truncated or
+    non-record summaries retain their explicit original representation.
+    """
+    first, second, context = row.first, row.second, ''
+    if not row.immutable:
+        try:
+            a, b = json.loads(first), json.loads(second)
+        except (ValueError, TypeError):
+            pass
+        else:
+            if isinstance(a, dict) and isinstance(b, dict) and a.keys() == b.keys():
+                names = {'note': 'Note', 'title': 'Title', 'name': 'Name',
+                    'description': 'Description', 'authors': 'Authors',
+                    'language': 'Language', 'edition': 'Edition', 'volume': 'Volume',
+                    'revision': 'Active revision', 'parent': 'Parent topic',
+                    'position': 'Position', 'archived': 'Archived', 'query': 'Query',
+                    'field': 'Search field', 'result_limit': 'Result limit'}
+                changed = [key for key in a if a[key] != b[key]]
+
+                def values(record):
+                    return '\n'.join(tr(names.get(key, key)) + ': ' +
+                        (record[key] if isinstance(record[key], str) else json.dumps(record[key], ensure_ascii=False))
+                        for key in changed)
+
+                if changed:
+                    first, second = values(a), values(b)
+                if row.kind == 'research_evidence' and a.get('payload') == b.get('payload'):
+                    try:
+                        payload = json.loads(a['payload'])
+                        quotes = [anchor['quote'] for anchor in payload['anchors']]
+                        if quotes and all(isinstance(quote, str) for quote in quotes):
+                            context = tr('Unchanged quotation') + ':\n' + '\n'.join(quotes) + '\n\n'
+                    except (ValueError, KeyError, TypeError):
+                        pass
+    return ((tr('Incompatible immutable identity — merge refused') + '\n\n' if row.immutable else '')
+            + tr('First snapshot') + ':\n' + first + '\n\n'
+            + tr('Second snapshot') + ':\n' + second + '\n\n' + context).rstrip()
+
+
 def _review(frame, plan):
     import wx
     tr = translator(frame)
@@ -132,8 +192,7 @@ def _review(frame, plan):
                 decision.Enable(False)
                 return
             row = plan.conflicts[index]
-            details.SetValue((tr('Incompatible immutable identity — merge refused') + '\n\n' if row.immutable else '')
-                + tr('First snapshot') + ':\n' + row.first + '\n\n' + tr('Second snapshot') + ':\n' + row.second)
+            details.SetValue(conflict_details(row, tr))
             decision.Enable(not row.immutable)
             decision.SetSelection({None: 0, 'first': 1, 'second': 2}[choices.get(row.identity)])
 
