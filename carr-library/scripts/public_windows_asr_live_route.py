@@ -157,15 +157,58 @@ def target(args):
 
 
 
-BOUNDARY_CASES = ('en-clean', 'uk-noisy')
+BOUNDARY_CASES = ('en-clean', 'uk-noisy', 'uk-en', 'en-uk')
 BOUNDARY_TOLERANCE = 0.020000001
 
 
+def _runtime_transcript(row):
+    return ' '.join(s['text'].strip() for s in row['segments']).strip()
+
+
+def _runtime_raw_boundary_ok(row, duration):
+    """Fail closed on raw geometry; independent host scorer checks every observation."""
+    segments, word_rows = row['segments'], row['word_rows']
+    if not isinstance(segments, list) or not isinstance(word_rows, list) or len(segments) != len(word_rows):
+        raise ValueError('Malformed raw boundary inventory.')
+    aligned = row['word_timestamps']
+    previous = previous_word = 0.
+    words_seen = 0
+    limit = duration + BOUNDARY_TOLERANCE
+    for segment, words in zip(segments, word_rows, strict=True):
+        start, end = segment['start'], segment['end']
+        if not (stress.finite_number(start) and stress.finite_number(end) and isinstance(segment['text'], str)):
+            raise ValueError('Malformed segment.')
+        if not previous <= start <= end <= limit:
+            return False
+        previous = start
+        if not aligned:
+            if words not in (None, []):
+                raise ValueError('Unexpected baseline words.')
+            continue
+        if words is None:
+            words = []
+        if not isinstance(words, list):
+            raise ValueError('Malformed words.')
+        for word in words:
+            ws, we, prob = word['start'], word['end'], word['probability']
+            if not (stress.finite_number(ws) and stress.finite_number(we) and stress.finite_number(prob)
+                    and 0 <= prob <= 1 and isinstance(word['word'], str)):
+                raise ValueError('Malformed word.')
+            if not (previous_word <= ws <= we <= limit and ws >= start - BOUNDARY_TOLERANCE
+                    and we <= end + BOUNDARY_TOLERANCE):
+                return False
+            previous_word = ws
+            words_seen += 1
+        if ''.join(word['word'] for word in words).strip() != segment['text'].strip():
+            return False
+    return not aligned or not _runtime_transcript(row) or words_seen > 0
+
+
 def boundary_target(args):
-    """Measure raw engine timestamps; never clip, pad, or change the score tolerance."""
+    """Execute a conditional timing recovery, never return an invalid candidate."""
     output = args.evidence_dir / 'holdout'
     report = {'status': 'RUNNING', 'source_commit': args.source_commit,
-              'observations': [], 'scope': 'raw timestamp recovery via word alignment'}
+              'observations': [], 'routes': [], 'scope': 'actual conditional timing recovery via word alignment'}
     try:
         if sys.platform != 'win32' or sys.version_info[:3] != (3, 11, 18):
             raise ValueError('Use the pinned Windows CPython 3.11.18 interpreter.')
@@ -197,7 +240,9 @@ def boundary_target(args):
                 case = {'frames': stress.inspect_pcm(path), 'sha256': base.sha(path),
                         'reference': reference, 'transform': transform}
                 cases[name] = case
-                order = (False, True) if (pair + ci) % 2 == 0 else (True, False)
+                order = (False, True)
+                attempted = []
+                decision = 'rejected'
                 for aligned in order:
                     started = time.monotonic()
                     # Diagnostic collector: preserve finite raw timestamps even
@@ -221,14 +266,28 @@ def boundary_target(args):
                               'detected_language': info.language,
                               'language_probability': info.language_probability,
                               'inference_completed': True, 'decoder_calls': 1}
-                    report['observations'].append({'pair': pair, 'case': name,
+                    row = {'pair': pair, 'case': name,
                         'audio_sha256': case['sha256'], 'word_timestamps': aligned,
                         'order': list(order), 'word_rows': captured,
-                        'elapsed_seconds': time.monotonic()-started, **result})
+                        'elapsed_seconds': time.monotonic()-started, **result}
+                    attempted.append(row)
+                    report['observations'].append(row)
+                    valid = _runtime_raw_boundary_ok(row, case['frames'] / stress.RATE)
+                    if not aligned and valid:
+                        decision = 'baseline'
+                        break
+                    if aligned and valid and any(captured) and (
+                            _runtime_transcript(row) == _runtime_transcript(attempted[0])
+                            and row['detected_language'] == attempted[0]['detected_language']):
+                        decision = 'aligned'
+                report['routes'].append({'pair': pair, 'case': name, 'decision': decision,
+                    'decoder_calls': len(attempted),
+                    'selected_word_timestamps': None if decision == 'rejected' else decision == 'aligned'})
             base.write_json(directory / 'cases.json', cases)
             base.write_json(output / 'inference.json', report)
-        if len(report['observations']) != 12:
-            raise ValueError('Incomplete boundary matrix.')
+        expected = 3 * len(BOUNDARY_CASES)
+        if len(report['routes']) != expected or not expected <= len(report['observations']) <= 2 * expected:
+            raise ValueError('Incomplete boundary recovery matrix.')
         base.require_bundled_native_modules(report, Path(sys.executable).parent, phase='holdout_inference')
         report['status'] = 'PASS'
     except BaseException as e:
@@ -241,7 +300,8 @@ def boundary_target(args):
 def boundary_score(output, sources, report, head):
     quality = stress.load('holdout_host_quality', ROOT / 'src/carr_library/transcription_quality.py')
     rows = report['observations']
-    if len(rows) != 12:
+    expected_count = 3 * len(BOUNDARY_CASES)
+    if not expected_count <= len(rows) <= 2 * expected_count:
         raise ValueError('Incomplete boundary observations.')
     seen, scores = set(), []
     for row in rows:
@@ -255,9 +315,9 @@ def boundary_score(output, sources, report, head):
         directory = output / f'pair-{pair}'
         case = json.loads((directory / 'cases.json').read_text(encoding='utf-8'))[name]
         stress.bound_stress_pcm(directory / (name + '.wav'), case)
-        expected = sources['en' if name == 'en-clean' else 'uk'][pair]['reference']
-        ci = BOUNDARY_CASES.index(name)
-        expected_order = [False, True] if (pair + ci) % 2 == 0 else [True, False]
+        u, e = sources['uk'][pair]['reference'], sources['en'][pair]['reference']
+        expected = {'en-clean': e, 'uk-noisy': u, 'uk-en': u+' '+e, 'en-uk': e+' '+u}[name]
+        expected_order = [False, True]
         duration = case['frames'] / stress.RATE
         if (row['audio_sha256'] != case['sha256'] or case['reference'] != expected
                 or row['order'] != expected_order or row['inference_completed'] is not True
@@ -319,27 +379,41 @@ def boundary_score(output, sources, report, head):
                 and (not aligned or not transcript or word_count > 0)) else 'FAIL',
             'word_errors': w['word_errors'], 'reference_words': w['reference_words'],
             'character_errors': c['character_errors'], 'reference_characters': c['reference_characters'],
-            'elapsed_seconds': row['elapsed_seconds'], 'transcript': transcript})
+            'elapsed_seconds': row['elapsed_seconds'], 'transcript': transcript,
+            'detected_language': row['detected_language']})
     paired = []
+    routes = report['routes']
+    if len(routes) != expected_count:
+        raise ValueError('Incomplete route inventory.')
     for pair in range(3):
         for name in BOUNDARY_CASES:
-            b, a = (next(s for s in scores if s['pair'] == pair and s['case'] == name
-                         and s['word_timestamps'] is mode) for mode in (False, True))
-            # The proposed recovery does not consult the reference or WER.
-            # Only a failed raw boundary may be retried; exact transcript and
-            # actual word/segment geometry must be preserved or the retry is rejected.
-            accept = (b['raw_boundary'] == 'FAIL' and a['raw_boundary'] == 'PASS'
-                      and a['transcript'] == b['transcript'] and a['aligned_words'] > 0)
-            paired.append({'pair': pair, 'case': name, 'accept_timing_only_retry': accept,
-                           'same_transcript': a['transcript'] == b['transcript'],
+            matching = [s for s in scores if s['pair'] == pair and s['case'] == name]
+            b = next(s for s in matching if not s['word_timestamps'])
+            a = next((s for s in matching if s['word_timestamps']), None)
+            if (a is None) != (b['raw_boundary'] == 'PASS'):
+                raise ValueError('Retry does not match independent raw-boundary result.')
+            if matching[0] is not b:
+                raise ValueError('Retry executed before baseline.')
+            accept = (a is not None and a['raw_boundary'] == 'PASS'
+                      and a['transcript'] == b['transcript'] and a['aligned_words'] > 0
+                      and a['detected_language'] == b['detected_language'])
+            decision = 'baseline' if a is None else 'aligned' if accept else 'rejected'
+            expected_route = {'pair': pair, 'case': name, 'decision': decision,
+                'decoder_calls': len(matching),
+                'selected_word_timestamps': None if decision == 'rejected' else decision == 'aligned'}
+            found = [r for r in routes if r['pair'] == pair and r['case'] == name]
+            if found != [expected_route]:
+                raise ValueError('Actual runtime selection differs from independent result.')
+            paired.append({**expected_route, 'accept_timing_only_retry': accept,
+                           'same_transcript': None if a is None else a['transcript'] == b['transcript'],
                            'baseline': {k:v for k,v in b.items() if k != 'transcript'},
-                           'aligned': {k:v for k,v in a.items() if k != 'transcript'}})
+                           'aligned': None if a is None else {k:v for k,v in a.items() if k != 'transcript'}})
     summary = {'status': 'EXECUTION_PASS', 'source_commit': head,
         'model_revision': base.MODEL_REVISION, 'quality_acceptance': 'NOT_CLAIMED',
         'native_egress': 'NOT_RUN', 'supplied_worker_execution': 'NOT_RUN',
         'boundary_tolerance_seconds': BOUNDARY_TOLERANCE, 'pairs': paired,
         'scope': 'actual raw segment/word timestamps; no clipping or threshold change; '
-                 'source-boundary geometry only, not human-aligned cue accuracy; timing-only retry is a counterfactual decision'}
+                 'actual conditional retry; independently reconstructed selection and call count; source-boundary geometry only, not human-aligned cue accuracy'}
     base.write_json(output / 'summary.json', summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
