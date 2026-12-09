@@ -199,8 +199,23 @@ def test_pcm_master_changed_between_meters_is_rejected(receipt, monkeypatch):
         _change_master(path)
         return _fake_loudness(path)
     monkeypatch.setattr(production.audio, 'measure_loudness', replace_signal)
-    with pytest.raises(RuntimeError, match='changed'):
-        production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: False)
+    # Windows holds a read-only sharing lease throughout both meters. The
+    # attempted write itself must fail there; POSIX detects changed identity.
+    # Neither route may return a measurement receipt for modified bytes.
+    import errno
+    import sys
+    if sys.platform == 'win32':
+        original = master.read_bytes()
+        with pytest.raises(PermissionError) as denied:
+            production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: False)
+        assert denied.value.errno == errno.EACCES
+        assert master.read_bytes() == original
+        # The failure must release the lease, not merely leave a locked file.
+        _change_master(master)
+        assert master.read_bytes() != original
+    else:
+        with pytest.raises(RuntimeError, match='changed'):
+            production._measure_master_snapshot(master, ffmpeg=None, cancelled=lambda: False)
 
 
 def test_pcm_master_changed_after_meters_is_rejected(receipt, monkeypatch):
