@@ -1,0 +1,190 @@
+{
+  "acceptance_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "acquisition": {
+    "bundle_bytes": 135706519,
+    "external_hard_timeout_seconds": 330,
+    "hard_bound": "The frozen Windows workflow must supervise the acquisition process with a hard timeout and retain the original INCOMPLETE receipt/partial files and separate supervisor outcome on termination.",
+    "helper_cooperative_deadline_seconds": 300,
+    "model_loads_or_calls": 0,
+    "overwrite": false,
+    "resource_policy": "Only the exact six publisher files and revision in the sealed registry; verify all bytes before any inference import/load.",
+    "retries": false
+  },
+  "architecture": "Replace P4 atomic AND context admission with one full query/exact-window joint logit; preserve original lexical OR, whole-query gates, first4 anchors, source authorization and final ordering.",
+  "candidate": {
+    "development_only": true,
+    "maximum_pair_tokens_including_specials": 512,
+    "maximum_pairs_per_admission": 4,
+    "model_manifest_sha256": "7f6b158a51e1e7de0087ecd6f929c8376aeaf6bb4d1025517e93f0016f2bd6b9",
+    "native_batch": 1,
+    "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+    "padding": "NONE; native batch is exactly one pair",
+    "pair_order": [
+      "complete original query",
+      "one complete exact source window"
+    ],
+    "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED",
+    "runtime_versions": {
+      "numpy": "2.3.5",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3"
+    },
+    "schema": "carr-p5-joint-pair-scorer/1",
+    "score": "publisher single LABEL_0 raw ranking logit; identity activation",
+    "template": "<s> query </s></s> window </s>",
+    "truncation": "FORBIDDEN; reject an over-budget complete pair before inference"
+  },
+  "collection": {
+    "catalog_query_floor": 0.435,
+    "deadline_seconds_including_load_validation_cleanup": 1200.0,
+    "external_hard_timeout_seconds": 1230,
+    "ineligible_pairs": "Also retain their first diagnostic raw joint scores; they never enter selected-scope admission or the eligible document maximum.",
+    "maximum_eligible_anchors_in_future_runtime": 4,
+    "model_initializations": 1,
+    "native_batch": 1,
+    "native_isolation": "Required external existing Windows native before/after/cleanup proofs; Python blocking alone is not OS isolation.",
+    "order": "Original query-major/source-minor order, one original source window per scope.",
+    "padding": false,
+    "pair_limit_with_specials": 512,
+    "planned_native_pairs": 384,
+    "pre_inference_validation": "All384 complete pair encodings are validated before the first score; runtime revalidates every pair before its native call.",
+    "python_socket_policy": "BLOCKED",
+    "score_every_original_pair": true,
+    "selected_query_and_hit_floor": 0.25,
+    "timing": "Retain first full scorer-call milliseconds and full collection/load time; these are DEVELOPMENT observations, not product p95 qualification.",
+    "truncation": false
+  },
+  "counts": {
+    "negative": 348,
+    "original_negative": 192,
+    "positive": 36,
+    "positive_per_language": 12,
+    "queries": 24,
+    "scopes": 384,
+    "sources": 16,
+    "wrong_edition": 156
+  },
+  "empirical_risks": [
+    "Publisher mMARCO training-language list does not explicitly include UK or SK; transfer remains unqualified.",
+    "Listwise ranking logits are not answerability probabilities; one conservative global cutoff may be infeasible.",
+    "At most4 serial CPU pairs must later pass unchanged complete ordinary-search p95<=2000ms; development timings do not establish that gate."
+  ],
+  "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+  "forbidden": [
+    "No exposed v1-v4 input or label calibration.",
+    "No fresh-v5 authoring or execution.",
+    "No default activation, package installation, Torch, remote code or automatic download.",
+    "No model/grid retry or selective denominator."
+  ],
+  "metadata_checkpoint_commit": "7ed5b2e64809269228be4882c4344f4511bf0bd9",
+  "next": [
+    "Independent immutable source/resource review, then one finite old384 collection.",
+    "Independent arithmetic over original first outputs.",
+    "Freeze tau and explicit P5 runtime/profile; ordinary384 and all old/exposed regressions.",
+    "Only after unchanged prerequisites pass, independently freeze fresh qualification.",
+    "Production activation remains a separate required accepted product step."
+  ],
+  "old_feature_source": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+  "old_features_sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb",
+  "old_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+  "old_selection_sha256": "d163b4fc8aa04e00375fdb487d12e6ade78240c89d056a2bcb2d6245d2c8cdce",
+  "production_activation": false,
+  "publisher_manifest": {
+    "files": [
+      {
+        "bytes": 118620016,
+        "local": "model_quint8_avx2.onnx",
+        "maximum_bytes": 118620016,
+        "path": "onnx/model_quint8_avx2.onnx",
+        "sha256": "6c2513767fb63d008a4377bef7a7a3555433d9436342bb53e35a3a72ffc52d4b"
+      },
+      {
+        "bytes": 17082660,
+        "local": "tokenizer.json",
+        "maximum_bytes": 17082660,
+        "path": "tokenizer.json",
+        "sha256": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"
+      },
+      {
+        "bytes": 2278,
+        "local": "README.md",
+        "maximum_bytes": 2278,
+        "path": "README.md",
+        "sha256": "474736a65d6393a060119a8dc304563af67af4d8d86ccfee4a05dd0df107fc11"
+      },
+      {
+        "bytes": 891,
+        "local": "config.json",
+        "maximum_bytes": 891,
+        "path": "config.json",
+        "sha256": "cc2cfe51aa3fd759d21d21acf5dfd6994aa67a3c9210636d22e143699d336c77"
+      },
+      {
+        "bytes": 435,
+        "local": "tokenizer_config.json",
+        "maximum_bytes": 435,
+        "path": "tokenizer_config.json",
+        "sha256": "e7fbfbfa6347b4e414c1cee50d142e2c2f9a895dad68b068ae83a8b564c3837e"
+      },
+      {
+        "bytes": 239,
+        "local": "special_tokens_map.json",
+        "maximum_bytes": 239,
+        "path": "special_tokens_map.json",
+        "sha256": "378eb3bf733eb16e65792d7e3fda5b8a4631387ca04d2015199c4d4f22ae554d"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_evidence": "README.md metadata at this exact publisher revision",
+    "metadata_provenance": {
+      "artifact_id": 16344427400,
+      "attempt": 1,
+      "model_calls": 0,
+      "original_receipt_sha256": "60ab6b6f6822f66b700b97b86237a2a161f56490e035685fc25cbfdee9f688e8",
+      "original_zip_sha256": "a297af43cb309129271b507c9bdedbbe388ea70514d2f791e867b4ca9e9dc7e3",
+      "run_id": 48427243047,
+      "source_commit": "828eff918989aa5da39e1dd38f8639e7bf8732f0",
+      "weights_acquired": false
+    },
+    "repo": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+    "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+    "schema": "carr-p5-publisher-model-manifest/1"
+  },
+  "quality_acceptance": "NOT_ASSESSED",
+  "schema": "plan6-p5-joint-development-protocol/1",
+  "selection": {
+    "failure": "Retain NO_FEASIBLE_CANDIDATE or first error; never search another threshold, alter labels, retry model calls or promote this experiment.",
+    "fitting": false,
+    "grid": false,
+    "history": {
+      "p3": {
+        "admitted": 89,
+        "negative": 53,
+        "rejected": 295
+      },
+      "p4": {
+        "admitted": 88,
+        "negative": 52,
+        "rejected": 296
+      }
+    },
+    "negative_labels_choose_tau": false,
+    "original_negative_bound": 53,
+    "projection": "strict lexical OR (whole cosine >= .25 AND eligible maximum joint logit >= tau)",
+    "report": "All384 raw scores/anchor identities, every predicted bit, per-language/subgroup counts, cutoff witnesses and every difference from immutable P3 and P4.",
+    "required_positive": 36,
+    "required_positive_each_language": 12,
+    "rule": "One shared inclusive tau = minimum raw logit over all36 fixed positive pairs; the highest cutoff retaining every positive at the scalar gate, including any lexical positive."
+  },
+  "source_base": "9f0bdb81fe39be00d40fde9d22b8bd9d82fdd645",
+  "status": "FROZEN_BEFORE_FIRST_P5_MODEL_INFERENCE",
+  "untouched": [
+    "P3 default and profiles",
+    "P4 .335 historical implementation and originals",
+    "all old/exposed labels and first failures",
+    "original quality and 2000ms p95 gates"
+  ],
+  "window_authority": "The hash-pinned first P4 collector validated ordinary source_windows == ((0,len(original)),) for all16 sources before producing these exact old features. Every P5 record binds that same complete source window; no whole-document replacement or new segmentation."
+}
