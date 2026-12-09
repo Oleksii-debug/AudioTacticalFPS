@@ -676,6 +676,8 @@ class NativePortableSync:
         self._window_alive, self._notified = True, False
         self.window.SetMinSize((660, 650))
         layout = wx.BoxSizer(wx.VERTICAL)
+        layout.Add(wx.StaticText(self.window, label=tr('Complete data-folder backup scope')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         scope = wx.TextCtrl(self.window, value=tr('Data folder: {root}\n{scope}', root=frame.library.root, scope=tr(SCOPE)),
                             style=wx.TE_MULTILINE | wx.TE_READONLY)
         scope.SetName(tr('Complete data-folder backup scope'))
@@ -708,10 +710,12 @@ class NativePortableSync:
         self.cancel_button = self._button(buttons, tr('Cancel operation'), lambda event: self.controller.cancel())
         self.close_button = self._button(buttons, tr('Close'), self._close, wx.ID_CLOSE)
         layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
-        layout.Add(wx.StaticText(self.window, label=tr('Verified preview or transfer receipt')), 0, wx.LEFT | wx.RIGHT, 8)
+        layout.Add(wx.StaticText(self.window, label=tr('Verified snapshot preview and transfer receipt')), 0, wx.LEFT | wx.RIGHT, 8)
         self.preview = wx.TextCtrl(self.window, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.preview.SetName(tr('Verified snapshot preview and transfer receipt'))
         layout.Add(self.preview, 2, wx.EXPAND | wx.ALL, 8)
+        layout.Add(wx.StaticText(self.window, label=tr('Portable snapshot operation status')),
+                   0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.status = wx.TextCtrl(self.window, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 58))
         self.status.SetName(tr('Portable snapshot operation status'))
         layout.Add(self.status, 0, wx.EXPAND | wx.ALL, 8)
@@ -843,12 +847,21 @@ class NativePortableSync:
     def set_busy(self, busy):
         if not self._window_alive:
             return
-        for control in (self.folder, self.browse, self.history, self.label, self.encrypt, self.token,
-                        self.destination, self.parent_button, self.refresh_button, self.publish_button,
-                        self.verify_button):
-            control.Enable(not busy)
-        self.restore_button.Enable(not busy and self.controller.inspection is not None)
-        self.cancel_button.Enable(busy)
+        states = [(control, not busy) for control in (
+            self.folder, self.browse, self.history, self.label, self.encrypt, self.token,
+            self.destination, self.parent_button, self.refresh_button, self.publish_button,
+            self.verify_button)]
+        states.extend(((self.restore_button, not busy and self.controller.inspection is not None),
+                       (self.cancel_button, busy)))
+        losing_focus = any(not enabled and control.HasFocus() for control, enabled in states)
+        for control, enabled in states:
+            if enabled:
+                control.Enable(True)
+        if losing_focus:
+            self.status.SetFocus()
+        for control, enabled in states:
+            if not enabled:
+                control.Enable(False)
 
     def show_history(self, rows):
         if self._window_alive:
@@ -857,7 +870,10 @@ class NativePortableSync:
     def show_preview(self, text, *, verified):
         if self._window_alive:
             self.preview.ChangeValue(text)
-            self.restore_button.Enable(verified and not self.controller.running)
+            enabled = verified and not self.controller.running
+            if not enabled and self.restore_button.HasFocus():
+                self.status.SetFocus()
+            self.restore_button.Enable(enabled)
 
     def report(self, text, *, focus=False):
         if self._window_alive:
