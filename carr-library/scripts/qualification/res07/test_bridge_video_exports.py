@@ -115,3 +115,68 @@ def test_synthetic_worker_completion_is_not_video_decode_evidence(media_job):
     files, hashes = _exports(_published(job), 0)
     with pytest.raises(ValueError, match='FFmpeg audio decode|frame count'):
         verify_exports(video, files, hashes, ffprobe=ffprobe, ffmpeg=ffmpeg)
+
+
+# The following qualification uses the actual product converter and supervisor.
+# The ASR process remains an explicitly synthetic protocol peer.
+from tests.test_transcription_service import prepared_environment, real_protocol_child
+
+
+def test_product_selected_video_stream_retained_through_asr_and_editor(
+        prepared_environment, real_protocol_child, tmp_path):
+    from carr_library.audio.media_conversion import MediaConversionService
+    from carr_library.audio.media_types import ConversionAllowance, ConversionPreset, MediaChoice
+    from carr_library.transcription_subtitles import from_verified
+
+    app, manifest, _, settings = prepared_environment('timed_json', settings=dict(
+        output_txt=True, output_srt=True, output_vtt=True, output_json=True))
+    ffmpeg = shutil.which('ffmpeg')
+    assert ffmpeg and shutil.which('ffprobe'), 'Qualification requires local FFmpeg and FFprobe'
+    video = tmp_path / 'two-streams.mov'
+    subprocess.run([ffmpeg, '-nostdin', '-v', 'error', '-y',
+                    '-f', 'lavfi', '-i', 'color=black:s=32x32:r=25:d=4',
+                    '-f', 'lavfi', '-i', 'sine=frequency=440:sample_rate=16000:duration=4',
+                    '-f', 'lavfi', '-i', 'sine=frequency=880:sample_rate=16000:duration=4',
+                    '-map', '0:v:0', '-map', '1:a:0', '-map', '2:a:0',
+                    '-c:v', 'mpeg4', '-c:a', 'pcm_s16le', str(video)],
+                   check=True, timeout=30)
+    converter = MediaConversionService(app.library_root, ffmpeg=Path(ffmpeg))
+    (inspection,) = converter.inspect([video])
+    assert len(inspection.streams) == 2
+    first, selected = inspection.streams
+    def decoded(stream):
+        return subprocess.check_output([ffmpeg, '-nostdin', '-v', 'error',
+            '-i', str(video), '-map', f'0:{stream.index}', '-vn', '-sn', '-dn',
+            '-c:a', 'pcm_s16le', '-ar', '16000', '-ac', '1', '-f', 's16le', '-'],
+            timeout=30)
+    expected = decoded(selected)
+    assert len(expected) == 128000 and expected != decoded(first)
+    conversion = converter.prepare([MediaChoice(inspection, selected.index,
+        ConversionPreset(format='wav', sample_rate=16000, channels=1))],
+        allowance=ConversionAllowance(disk_bytes=32 * 1024**2))
+    converter.run(conversion)
+    batch = app.review_media_batch(conversion)
+    (track,) = batch.tracks
+    receipt = track.receipt()
+    assert receipt['stream_index'] == selected.index
+    assert receipt['source']['sha256'] == sha256(video.read_bytes()).hexdigest()
+    with wave.open(str(track.path), 'rb') as audio:
+        assert audio.getnframes() == 64000
+        assert audio.readframes(audio.getnframes()) == expected
+    identity = app.prepare_media_batch(batch, manifest, settings)
+    definition = app.definition(identity)
+    (input_row,) = definition['inputs']
+    retained = app._job(identity) / input_row['path']
+    assert retained.read_bytes() == track.path.read_bytes()
+    assert input_row['sha256'] == receipt['output']['sha256']
+    shutil.rmtree(converter._job(conversion))
+    video.unlink()
+    result = app.run(identity, manifest, timeout=30)
+    assert result['output_count'] == 4
+    assert {row['format'] for row in result['outputs']} == {'txt', 'srt', 'vtt', 'json'}
+    json_output = next(row for row in result['outputs'] if row['format'] == 'json')
+    project = from_verified(app, identity, json_output['path'])
+    assert project['source']['input_sha256'] == input_row['sha256']
+    assert project['duration_ms'] == 4000
+    assert len(project['cues']) == 2
+    assert app.completed(identity)['outputs'] == result['outputs']
