@@ -6,6 +6,11 @@ From the checkout's carr-library directory:
 Windows: set PYTHONPATH=src in the shell or use the installed application.
 The fixture input is immutable bytes and has schema carr-retrieval-gold/1, documents [{id,text}], queries
 [{language,text,relevant:[document IDs]}]. Empty relevant means a negative query.
+Schema carr-retrieval-gold/2 adds an explicit work and edition label to every
+document: {id,text,work,edition}. Equal work identifiers share a real catalog
+work; edition IDs and source bytes remain independent. Work is also the title
+in this synthetic fixture. Equal edition labels and explicit null (unknown)
+labels are allowed; neither defines the edition identity.
 Use short, lawful, single-line documents and gold labels fixed before model use.
 Exact query text must be unique across all languages; language tags are grouped
 case-insensitively. Use actual search concepts, not punctuation-only queries.
@@ -54,24 +59,32 @@ def valid_text(value, maximum):
             value == value.strip() and all(c.isprintable() for c in value))
 
 
-def load_gold(raw):
+def load_gold(raw, *, with_works=False):
     if type(raw) is not bytes:
         raise ValueError('Fixture must be immutable bytes.')
     if not 0 < len(raw) <= 1024 * 1024:
         raise ValueError('Fixture must fit in 1 MiB.')
     data = json.loads(raw, object_pairs_hook=unique_object)
     if (type(data) is not dict or set(data) != {'schema', 'documents', 'queries'}
-            or data['schema'] != 'carr-retrieval-gold/1'
+            or data['schema'] not in ('carr-retrieval-gold/1', 'carr-retrieval-gold/2')
             or type(data['documents']) is not list or not 2 <= len(data['documents']) <= 100
             or type(data['queries']) is not list or not 1 <= len(data['queries']) <= 100):
         raise ValueError('Invalid bounded gold fixture schema.')
-    docs = {}
+    grouped = data['schema'] == 'carr-retrieval-gold/2'
+    fields = {'id', 'text', 'work', 'edition'} if grouped else {'id', 'text'}
+    docs, works = {}, {}
     for item in data['documents']:
-        if (type(item) is not dict or set(item) != {'id', 'text'}
+        if (type(item) is not dict or set(item) != fields
                 or type(item['id']) is not str or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', item['id'])
                 or item['id'] in docs or not valid_text(item['text'], 1000)
                 or item['text'] in docs.values()):
             raise ValueError('Invalid or duplicate gold document.')
+        if grouped:
+            if (type(item['work']) is not str
+                    or not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', item['work'])
+                    or (item['edition'] is not None and not valid_text(item['edition'], 128))):
+                raise ValueError('Invalid gold work identity or edition label.')
+            works[item['id']] = (item['work'], item['edition'])
         docs[item['id']] = item['text']
     queries = []
     seen_text = set()
@@ -90,7 +103,7 @@ def load_gold(raw):
         queries.append((item['language'].lower(), item['text'], set(item['relevant'])))
     if not any(q[2] for q in queries) or not any(not q[2] for q in queries):
         raise ValueError('Include positive and negative queries.')
-    return docs, queries
+    return (docs, queries, works) if with_works else (docs, queries)
 
 
 def _validate_k(k):
@@ -129,7 +142,7 @@ def aggregate(rows):
             'p50_ms': statistics.median(times), 'p95_ms': times[math.ceil(.95 * len(times)) - 1]}
 
 
-def verify_hit_sources(app, workspace, docs, by_edition, hits):
+def verify_hit_sources(app, workspace, docs, by_edition, hits, *, works=None):
     # Gold documents are single, unpaginated UTF-8 originals, not just strings
     # that happen to contain the returned quote. Reopen the exact reference and
     # independently bind its source, offsets, display locator and citation.
@@ -142,6 +155,7 @@ def verify_hit_sources(app, workspace, docs, by_edition, hits):
                 or type(hit.quote) is not str or not hit.quote or hit.quote not in docs[identity]):
             raise RuntimeError('Returned result failed original-source verification.')
         raw = docs[identity]
+        title, edition_label = (works or {}).get(identity, (identity, None))
         try:
             expected = Identity(workspace, hit.edition_id,
                                 sha256(raw.encode('utf-8')).hexdigest(), hit.revision)
@@ -153,8 +167,8 @@ def verify_hit_sources(app, workspace, docs, by_edition, hits):
             anchor = page.anchor
             resolve(anchor, expected, locator, raw)
             if (page.raw_text != raw or anchor.quote != hit.quote
-                    or anchor.metadata != Metadata(None, identity) or hit.title != identity
-                    or hit.author != 'Unknown author' or hit.edition != ''
+                    or anchor.metadata != Metadata(None, title, edition=edition_label) or hit.title != title
+                    or hit.author != 'Unknown author' or hit.edition != (edition_label or '')
                     or hit.page != locator.display()
                     or page.citation != format_citation(anchor) or hit.citation != page.citation):
                 raise ValueError('Reopened gold source or citation differs.')
@@ -173,10 +187,13 @@ def source_summary(rows):
             'cases_with_hits': sum(r['source_verified_hits'] > 0 for r in rows)}
 
 
-def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None):
+def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None, minimum_prominence=None,
+             diagnostic_numeric_evidence=False):
     _validate_k(k)
     if type(thematic_only) is not bool or thematic_only != (model_dir is None):
         raise ValueError('Choose exactly one evaluation mode: local model or thematic only.')
+    if type(diagnostic_numeric_evidence) is not bool or (diagnostic_numeric_evidence and thematic_only):
+        raise ValueError('Diagnostic numeric evidence requires a local model.')
     if minimum_similarity is not None and (thematic_only
             or type(minimum_similarity) not in (int, float)
             or not 0 <= minimum_similarity <= 1):
@@ -186,8 +203,14 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         validate_prominence(minimum_prominence)
         if thematic_only:
             raise ValueError('Diagnostic prominence requires a model.')
-    docs, queries = load_gold(raw)
+    docs, queries, works = load_gold(raw, with_works=True)
     document_ordinals = {identity: i for i, identity in enumerate(docs, 1)}
+    work_ordinals = {}
+    document_work_ordinals = []
+    for identity in docs:
+        title = works.get(identity, (identity, None))[0]
+        work_ordinals.setdefault(title, len(work_ordinals) + 1)
+        document_work_ordinals.append(work_ordinals[title])
     from carr_library.search import thematic
     # Reuse the production concept parser; a punctuation-only or otherwise
     # empty query is not an inference case and must not enter gold metrics.
@@ -201,8 +224,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         from carr_library import semantic, semantic_cache
         from carr_library.search import semantic_windows
         cases['semantic'] = []
-        from carr_library.search import semantic_prominence
-        modules.extend((semantic, semantic_cache, semantic_windows, semantic_prominence))
+        from carr_library.search import semantic_prominence, semantic_numeric
+        modules.extend((semantic, semantic_cache, semantic_windows, semantic_prominence, semantic_numeric))
     # Actual production app; no synthetic ranker or alternate BM25.
     # An explicit thematic-only run never imports or constructs a model here.
     blocked = AssertionError('Network is forbidden during evaluation.')
@@ -218,6 +241,8 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                       else semantic.OfflineSemanticRanker(model_dir, minimum_similarity=minimum_similarity))
             if minimum_prominence is not None:
                 ranker.minimum_prominence = minimum_prominence
+            if diagnostic_numeric_evidence:
+                ranker.diagnostic_numeric_cutoff = k
             load_ms = (perf_counter() - started) * 1000
         app = application.LibraryApp(Path(tmp) / 'library', semantic_ranker=ranker)
         workspace = app.create_workspace('Retrieval evaluation')
@@ -228,13 +253,21 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             # Domain-separated fixture IDs are stable without leaking relevance labels
             # or imposing order by the fixture's title/edition numbering. Only the
             # disposable evaluation workspace uses these explicit catalog IDs.
-            work_id = sha256(('res11-gold-work\0' + identity).encode('utf-8')).hexdigest()[:32]
+            title, edition_label = works.get(identity, (identity, None))
+            work_namespace = 'res11-gold-group\0' if works else 'res11-gold-work\0'
+            work_id = sha256((work_namespace + title).encode('utf-8')).hexdigest()[:32]
             edition_id = sha256(('res11-gold-edition\0' + identity).encode('utf-8')).hexdigest()[:32]
-            imported = app.add_text(workspace, identity, original,
+            imported = app.add_text(workspace, title, original, edition=edition_label,
                                     work_id=work_id, edition_id=edition_id)
             edition = imported['edition']
             if edition != edition_id:
                 raise RuntimeError('Gold import did not preserve explicit edition identity.')
+            if works:
+                with app.read(workspace) as db:
+                    stored = db.execute('SELECT work,edition FROM catalog_edition '
+                                        'WHERE workspace=? AND id=?', (workspace, edition)).fetchone()
+                if stored is None or tuple(stored) != (work_id, edition_label):
+                    raise RuntimeError('Gold import did not preserve explicit work and edition metadata.')
             if edition in by_edition:
                 raise ValueError('Gold documents collapsed into the same edition.')
             if (type(imported.get('id')) is not str or not imported['id'].strip()
@@ -256,7 +289,7 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                     raise RuntimeError('Requested retrieval mode did not complete as declared.')
                 if any(hit.revision != revisions.get(hit.edition_id) for hit in hits):
                     raise RuntimeError('Returned result failed original-source verification: wrong imported revision.')
-                ranked = verify_hit_sources(app, workspace, docs, by_edition, hits)
+                ranked = verify_hit_sources(app, workspace, docs, by_edition, hits, works=works)
                 row = {'ordinal': index + 1, 'language': language,
                        'milliseconds': elapsed, 'source_verified_hits': len(ranked),
                        'returned_document_ordinals': [document_ordinals[key] for key in ranked],
@@ -288,12 +321,17 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                               for m in modules},
             'versions': versions,
             'k': k, 'documents': len(docs), 'model_load_ms': load_ms,
+            'fixture_schema': 'carr-retrieval-gold/2' if works else 'carr-retrieval-gold/1',
+            'fixture_work_count': len(work_ordinals),
+            'document_work_ordinals': document_work_ordinals,
             'host_profile': {'os': platform.system(), 'machine': platform.machine(),
                              'logical_cpus': os.cpu_count()},
             'runtime_profile': {'requested_provider': None if thematic_only else 'CPUExecutionProvider',
                                 'gpu_qualification': 'NOT_RUN', 'threads': None if thematic_only else 2,
                                 'minimum_similarity': None if ranker is None else ranker.minimum_similarity,
                                 'diagnostic_threshold_override': minimum_similarity is not None,
+                                'diagnostic_numeric_evidence': diagnostic_numeric_evidence,
+                                'diagnostic_numeric_cutoff': k if diagnostic_numeric_evidence else None,
                                 'minimum_prominence': None if ranker is None else getattr(ranker, 'minimum_prominence', None)},
             'source_checks': 'NOT_RUN' if thematic_only else source_status,
             'executed_source_checks': source_status, 'source_evidence': source_evidence,
@@ -319,7 +357,11 @@ def main():
                         help='Diagnostic model threshold only; never changes the application default')
     parser.add_argument('--minimum-prominence', type=float,
                         help='Diagnostic query prominence only (0 to 2); never changes the application default')
+    parser.add_argument('--diagnostic-numeric-evidence', action='store_true',
+                        help='Opt-in same-work promotion inside the first k editions; no change to default')
     args = parser.parse_args()
+    if args.diagnostic_numeric_evidence and args.thematic_only:
+        parser.error('--diagnostic-numeric-evidence requires --model-dir')
     if args.minimum_similarity is not None and (args.thematic_only
             or not math.isfinite(args.minimum_similarity) or not 0 <= args.minimum_similarity <= 1):
         parser.error('--minimum-similarity requires --model-dir and a finite number from 0 to 1')
@@ -330,7 +372,8 @@ def main():
     with args.fixture.open('rb') as stream:
         raw = stream.read(1024 * 1024 + 1)
     print(json.dumps(evaluate(raw, args.model_dir, args.k, thematic_only=args.thematic_only,
-                              minimum_similarity=args.minimum_similarity, **diagnostic),
+                              minimum_similarity=args.minimum_similarity,
+                              diagnostic_numeric_evidence=args.diagnostic_numeric_evidence, **diagnostic),
                      ensure_ascii=False, allow_nan=False))
 
 

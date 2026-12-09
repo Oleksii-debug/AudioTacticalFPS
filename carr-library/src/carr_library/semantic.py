@@ -386,6 +386,13 @@ def search_snapshot(db, workspace, allowed, query, ranker, *, limit=100,
         if latched and getattr(exc, 'sqlite_errorcode', None) == sqlite3.SQLITE_INTERRUPT:
             raise TimeoutError('Semantic search cancelled or timed out.') from exc
         raise
+    # Diagnostic only, after fusion, source deduplication and diversification.
+    # The prefix membership and exact source records remain unchanged. Do not
+    # apply this to a lexical-only result or a model capacity fallback.
+    numeric_cutoff = getattr(ranker, 'diagnostic_numeric_cutoff', None)
+    if numeric_cutoff is not None and hits and hits[0]['reason'].startswith('hybrid'):
+        from .search.semantic_numeric import prefer_numeric_evidence
+        hits = prefer_numeric_evidence(query, hits, cutoff=numeric_cutoff, check=check)
     for hit in hits:
         page_id, asset, printed, verified = metadata[hit['parent_passage_id']]
         hit.update(workspace_id=workspace, page_id=page_id, asset_sha256=asset,
