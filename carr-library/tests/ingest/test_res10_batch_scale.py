@@ -11,7 +11,7 @@ from zipfile import ZipFile
 import pytest
 from carr_library.ingest import batches
 from carr_library.ingest.writer_guard import exclusive_writer, WriterBusy
-from test_res10_batch_state import store, saved
+from test_res10_batch_state import store, publish_fixture_rows
 
 
 def test_plain_plan_admission_uses_existing_writer_guard(store, monkeypatch):
@@ -70,11 +70,7 @@ def test_large_mixed_queue_external_completion_pause_and_reopen(store, monkeypat
     store._store(two, paused=True)
     request_records = {}
     for record in (one, two):
-        for row in record['rows'][:300]:
-            request_records[row['request_id']] = dict(state='complete', workspace=record['workspace'],
-                source=row['source'], metadata=batches._copy(store._metadata(row, record)),
-                config=record['config'], expected_manifest=row['manifest'],
-                result=dict(state='complete', edition=row['edition_id']))
+        request_records.update(publish_fixture_rows(store, record, record['rows'][:300]))
     def load(root, request_id):
         try:
             return request_records[request_id]
@@ -100,6 +96,10 @@ def test_large_mixed_queue_external_completion_pause_and_reopen(store, monkeypat
     assert store.list('two')[0]['batch_id'] == two['batch_id']
     with pytest.raises(ValueError, match='another library'):
         store.get('one', two['batch_id'])
+    with store.app.read('one') as db:
+        assert db.execute('SELECT count(*) FROM sealed').fetchone()[0] == 600
+        assert db.execute('SELECT count(*) FROM import_publication').fetchone()[0] == 600
+        assert db.execute('SELECT count(*) FROM catalog_membership').fetchone()[0] == 600
     assert all(sha256(Path(r['source']).read_bytes()).hexdigest() == r['manifest']['sha256'] for r in rows)
     print('MIXED_QUEUE', dict(files=len(rows), format_counts=Counter(Path(r['file']).suffix for r in rows),
         queue_rows=2400, workspaces=2, externally_completed=600, queued=1800,

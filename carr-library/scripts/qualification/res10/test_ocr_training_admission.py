@@ -28,7 +28,13 @@ def raster(x=1, blank=False):
 
 
 def record(text, png, vertical=0):
-    return b'\x01' + field(b'') + u32(0) + field(png) + field(b'') + field(text.encode('utf-8')) + u32(0) + u32(0) + bytes([vertical])
+    # Native text2image samples carry one TBOX per label; a label may be a
+    # multi-code-point grapheme, tested separately in the corpus contract.
+    labels = [c.encode('utf-8') for c in text]
+    boxes = struct.pack('<hhhh', 0, 0, 8, 8) * len(labels)
+    return (b'\x01' + field(b'') + u32(0) + field(png) + field(b'')
+            + field(text.encode('utf-8')) + u32(len(labels)) + boxes
+            + u32(len(labels)) + b''.join(field(s) for s in labels) + bytes([vertical]))
 
 
 class AdmissionTests(unittest.TestCase):
@@ -83,20 +89,25 @@ class AdmissionTests(unittest.TestCase):
 
     def test_pretrainer_guard_preserves_contract(self):
         p = self.sample('a', [('а', raster())])
-        donor = (['box'], [p], [{'sample': p.name, 'lines': 1, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}])
-        self.assertEqual(guarded_prepare(lambda: donor), donor)
+        donor = (['box'], [p], [{'sample': p.name, 'font': 'Serif', 'size': 10,
+                                'lines': 1, 'sha256': hashlib.sha256(p.read_bytes()).hexdigest()}])
+        self.assertEqual(guarded_prepare(lambda *a: donor, 'ukr', ['а'], ['Serif'],
+                                        None, None, self.root, font_sizes=(10,)), donor)
         self.assertTrue((self.root/'serialized-admission.json').is_file())
 
     def test_pretrainer_guard_rejects_conflict_and_keeps_receipt(self):
         p = self.sample('a', [('п’ять', raster()), ('пʼять', raster())])
         with self.assertRaisesRegex(ValueError, 'conflicting exact native'):
-            guarded_prepare(lambda: ([], [p], []))
+            guarded_prepare(lambda *a: ([], [p], []), 'ukr', ['п’ять', 'пʼять'],
+                            ['Serif'], None, None, self.root, font_sizes=(10,))
         self.assertIn('FAIL', (self.root/'serialized-admission.json').read_text(encoding='utf-8'))
 
     def test_pretrainer_guard_rejects_mismatched_receipt(self):
         p = self.sample('a', [('а', raster())])
         with self.assertRaisesRegex(ValueError, 'receipts do not match'):
-            guarded_prepare(lambda: ([], [p], [{'sample': p.name, 'lines': 1, 'sha256': 'wrong'}]))
+            guarded_prepare(lambda *a: ([], [p], [{'sample': p.name, 'font': 'Serif',
+                                                  'size': 10, 'lines': 1, 'sha256': 'wrong'}]),
+                            'ukr', ['а'], ['Serif'], None, None, self.root, font_sizes=(10,))
 
     @patch('ocr_training_admission.subprocess.check_output', return_value='20-7e 400-45f 490-491 2019')
     def test_font_coverage_exact_missing_modifier_apostrophe(self, run):

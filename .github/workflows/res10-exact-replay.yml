@@ -1,13 +1,13 @@
 name: RES-10 retain complete diagnostic trainer state and replay OCR evidence
 on:
   push:
-    branches: [res10/retained-training-state-3dd2cb9, resonance/res10-native-admission-20261209]
+    branches: [res10/retained-training-state-3dd2cb9, resonance/res10-native-admission-20261209, resonance/res10-qualification-convergence-20261209-closeout]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   pilot:
-    if: github.ref_name != 'resonance/res10-native-admission-20261209'
+    if: github.ref_name != 'resonance/res10-native-admission-20261209' && github.ref_name != 'resonance/res10-qualification-convergence-20261209-closeout'
     runs-on: ubuntu-24.04
     timeout-minutes: 110
     strategy:
@@ -100,7 +100,7 @@ jobs:
       - name: Exact pixel binding regression
         run: |
           cd carr-library/scripts/qualification/res10
-          python -B -m unittest -v test_ocr_pixel_replay.py test_ocr_checkpoint_archive.py test_ocr_raster_contrast.py test_ocr_training_admission.py
+          python -B -m unittest -v test_ocr_pixel_replay.py test_ocr_checkpoint_archive.py test_ocr_raster_contrast.py test_ocr_training_admission.py test_ocr_training_admission_contract.py
       - name: Reproduce pinned contextual training
         env:
           OCR_LANG: ${{ matrix.lang }}
@@ -253,7 +253,7 @@ jobs:
           retention-days: 30
 
   admission:
-    if: github.ref_name == 'resonance/res10-native-admission-20261209'
+    if: github.ref_name == 'resonance/res10-native-admission-20261209' || github.ref_name == 'resonance/res10-qualification-convergence-20261209-closeout'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
@@ -346,7 +346,7 @@ jobs:
       - name: Exact pixel binding regression
         run: |
           cd carr-library/scripts/qualification/res10
-          python -B -m unittest -v test_ocr_pixel_replay.py test_ocr_checkpoint_archive.py test_ocr_raster_contrast.py test_ocr_training_admission.py
+          python -B -m unittest -v test_ocr_pixel_replay.py test_ocr_checkpoint_archive.py test_ocr_raster_contrast.py test_ocr_training_admission.py test_ocr_training_admission_contract.py
       - name: Qualify exact pinned contextual preparation without training
         env:
           OCR_LANG: ${{ matrix.lang }}
@@ -373,6 +373,8 @@ jobs:
           r = json.loads((p/'report.json').read_text())
           expected = {'ukr': 3920, 'slk': 3724}[os.environ['OCR_LANG']]
           assert a['verdict'] == 'PASS' and a['donor_receipts_match'] is True
+          assert a['corpus_coverage_match'] is True
+          assert all(g['matches_expected'] is True for g in a['corpus_coverage']['groups'])
           assert a['records'] == expected == r['serialized_training_lines']
           assert a['unique_rasters'] > 0 and not a['conflicting_rasters']
           assert r['preparation'] == 'PASS' and r['execution'] == 'NOT_RUN'

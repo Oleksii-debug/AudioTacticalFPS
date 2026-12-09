@@ -26,10 +26,10 @@ def image_identity(image):
         raise ValueError('expected a single monochrome image')
     if image.width * image.height > 8_000_000:
         raise ValueError('synthetic raster exceeds pixel budget')
-    pixels = image.convert('L')
-    if pixels.getextrema()[0] == pixels.getextrema()[1]:
-        raise ValueError('blank or uniform raster')
-    payload = struct.pack('>II', *pixels.size) + pixels.tobytes()
+    with image.convert('L') as pixels:
+        if pixels.getextrema()[0] == pixels.getextrema()[1]:
+            raise ValueError('blank or uniform raster')
+        payload = struct.pack('>II', *pixels.size) + pixels.tobytes()
     return hashlib.sha256(payload).hexdigest()
 
 

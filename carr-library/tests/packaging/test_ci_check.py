@@ -111,6 +111,22 @@ def test_offline():
         self.assertEqual(result.returncode, 1)
         self.assertIn('failed=1', result.stdout)
 
+    def test_abrupt_exit_keeps_return_code_when_junit_was_not_created(self):
+        result = self.run_fixture('import os\ndef test_exit(): os._exit(23)\n',
+                                  'test_sample.py')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('FileNotFoundError', result.stdout)
+        self.assertIn('pytest_exit=23', result.stdout)
+        self.assertNotIn('PASS: test_sample.py:', result.stdout)
+
+    def test_exit_zero_without_junit_is_failed_with_its_actual_return_code(self):
+        result = self.run_fixture('import os\ndef test_exit(): os._exit(0)\n',
+                                  'test_sample.py')
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn('FileNotFoundError', result.stdout)
+        self.assertIn('pytest_exit=0', result.stdout)
+        self.assertNotIn('PASS: test_sample.py:', result.stdout)
+
     def test_empty_not_green(self):
         result = self.run_fixture('# no tests\n', 'test_sample.py')
         self.assertEqual(result.returncode, 1)
