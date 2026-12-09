@@ -80,7 +80,7 @@ def handlers(values):
     window = next(node for node in module.body if isinstance(node, ast.FunctionDef) and node.name == 'show_recording')
     names = {'current', 'operation_cancelled', 'later', 'cancel_content_request', 'controls', 'release_holds', 'release_completed', 'release_when_stopped', 'poll_cleanup', 'display_record', 'show_records', 'run', 'refresh',
              'start', 'close', 'stop_recording', 'cancel_recording', 'refresh_outputs',
-             'capture_notice', 'pause_recording', 'resume_recording'}
+             'capture_notice', 'pause_recording', 'resume_recording', 'preview', 'use'}
     definitions = [node for node in window.body if isinstance(node, ast.FunctionDef) and node.name in names]
     assert {node.name for node in definitions} == names
     result = ', '.join(repr(name) + ': ' + name for name in sorted(names)) + ", 'detach': detach"
@@ -114,12 +114,12 @@ def view():
         cleanup_owner=None, cleanup_future=None, cleanup_retry=None, hold_guard=threading.RLock(), frame=frame,
         outputs=(), recording_state='idle', monitor_enabled=Control(False), monitor_output=Control(selection=-1),
         paused=threading.Event(),
-        selected_result=None, controllers=(progress, parent), progress=progress, player=Mock(),
+        selected_result=None, on_selected=None, controllers=(progress, parent), progress=progress, player=Mock(),
         executor=executor, service=service, cancelled=threading.Event(), stopped=threading.Event(),
         microphone=Control(selection=-1), title=Control('My recording'), minutes=Control(2),
         sample_rate=Control('24000'), channels=Control(selection=0), saved=Control(selection=-1),
         buttons=buttons, details=Control(), status=Control(), dialog=Mock(),
-        wx=SimpleNamespace(NOT_FOUND=-1, ID_CANCEL=2, CallAfter=lambda callback: callback(),
+        wx=SimpleNamespace(NOT_FOUND=-1, ID_CANCEL=2, ID_OK=1, CallAfter=lambda callback: callback(),
                            CallLater=lambda delay, callback: deferred.append(callback)))
     return SimpleNamespace(handlers=handlers(values), values=values, progress=progress, parent=parent,
         deferred=deferred, captures=captures, executor=executor, service=service, result=result)
@@ -323,6 +323,116 @@ def test_cancelled_pending_playback_cannot_open_during_recording(view):
     bound = handlers(values)
     bound.refresh()
     request.close.assert_called_once()
+
+
+def pending_preview(view):
+    second = {**view.result, 'id': 'second', 'title': 'Second recording',
+              'path': '/private/second.wav'}
+    rows = (view.result, second)
+    view.handlers.show_records(rows, view.result['id'])
+    view.service.get = Mock(side_effect=lambda identity, **options:
+                            next(row for row in rows if row['id'] == identity))
+    requests = []
+
+    def media_action(action, *, alive, failed):
+        request = SimpleNamespace(action=action, alive=alive, failed=failed, close=Mock())
+        requests.append(request)
+        return request
+
+    view.progress.media_action = media_action
+    view.handlers.preview()
+    view.executor.finish()
+    assert len(requests) == 1
+    view.values['player'].play.assert_not_called()
+    return rows, requests[0]
+
+
+def test_unchanged_verified_selection_starts_only_after_media_handoff(view):
+    _, request = pending_preview(view)
+    assert request.alive()
+    request.action()
+    view.service.get.assert_called_once()
+    assert view.service.get.call_args.args == ('retained',)
+    view.values['player'].play.assert_called_once_with('/private/retained.wav')
+
+
+@pytest.mark.parametrize('selection', [1, -1])
+def test_changed_or_cleared_recording_choice_retires_queued_preview(view, selection):
+    _, request = pending_preview(view)
+    view.values['saved'].SetSelection(selection)
+    view.handlers.display_record(object())
+    assert not request.alive()
+    request.close.assert_called_once()
+    # Native quiet-state access may re-enter after the original alive check.
+    request.action()
+    view.values['player'].play.assert_not_called()
+    view.values['player'].stop.assert_not_called()
+
+
+def test_returning_to_the_same_recording_does_not_revive_queued_preview(view):
+    _, request = pending_preview(view)
+    for selected in (1, 0):
+        view.values['saved'].SetSelection(selected)
+        view.handlers.display_record(object())
+    assert not request.alive()
+    request.action()
+    request.close.assert_called_once()
+    view.values['player'].play.assert_not_called()
+
+
+def test_replacing_saved_inventory_retires_preview_even_with_same_id_and_index(view):
+    rows, request = pending_preview(view)
+    replacement = ({**rows[0]}, rows[1])
+    view.handlers.show_records(replacement, rows[0]['id'])
+    assert view.values['saved'].GetSelection() == 0
+    assert not request.alive()
+    request.action()
+    request.close.assert_called_once()
+    view.values['player'].play.assert_not_called()
+
+
+def test_use_selected_recording_retires_pending_preview_before_verification(view):
+    _, request = pending_preview(view)
+    view.handlers.use()
+    assert not request.alive()
+    request.action()
+    request.close.assert_called_once()
+    view.values['player'].play.assert_not_called()
+    view.executor.finish()
+    view.values['dialog'].EndModal.assert_called_once_with(1)
+
+
+def test_preview_verifies_original_record_id_if_inventory_changes_before_worker(view):
+    rows, request = pending_preview(view)
+    view.handlers.preview()
+    view.handlers.show_records((rows[1], rows[0]), rows[1]['id'])
+    view.executor.finish()
+    assert [call.args[0] for call in view.service.get.call_args_list] == ['retained', 'retained']
+    request.action()
+    view.values['player'].play.assert_not_called()
+
+
+def test_handoff_action_rechecks_selection_even_without_a_choice_event(view):
+    _, request = pending_preview(view)
+    assert request.alive()
+    view.values['saved'].SetSelection(1)
+    request.action()
+    view.values['player'].play.assert_not_called()
+
+
+def test_native_selection_read_cannot_revive_a_request_closed_during_that_read(view):
+    _, request = pending_preview(view)
+    original = view.values['saved'].GetSelection
+
+    def close_during_read():
+        value = original()
+        view.handlers.close()
+        return value
+
+    view.values['saved'].GetSelection = close_during_read
+    assert not request.alive()
+    request.action()
+    view.values['player'].play.assert_not_called()
 
 
 def test_native_installer_uses_shared_semantic_registry_and_is_idempotent(monkeypatch):
