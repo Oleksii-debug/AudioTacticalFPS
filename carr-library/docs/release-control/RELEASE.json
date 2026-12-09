@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-09T02:20:50Z",
+  "updated_utc": "2026-12-09T02:29:31Z",
   "candidate_sha": null,
   "candidate_ref": null,
   "candidate_evidence_urls": [],
@@ -41,21 +41,28 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/7a32ed8ca2bf6379d35312e4234aaee046320165",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203784256/job/147962447883",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b31682cbe9e36220152dc5bb1e89eb09100d5053",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48212685821"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48212685821",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3531",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d71542542fc3c748d938af4b5ce182ceb9958f9b",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48213430944",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48213430944/job/147995174154",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48212685821/job/147992607878"
       ]
     }
   },
   "release_status": "IN_PROGRESS",
   "release_evidence_urls": [],
-  "next_action": "Accept exact #3515 run 48212685821, merge only after source qualification and receiver dependency check. Reconcile remaining source deltas and elect compatible candidate for the two missing E2E/native proofs; coordinate #3307/#2204 without early owner install. Do not repeat accepted Plan 7.",
+  "next_action": "Accept exact #3515 run 48212685821 and #3531 run 48213430944, merge into receiver only after source qualification and dependency check. Reconcile remaining source deltas and elect compatible candidate for both E2E/native proofs; coordinate #3307/#2204 without early owner install. Do not repeat accepted Plan 7.",
   "receiver_reconciliation": {
     "receiver_sha": "7a32ed8ca2bf6379d35312e4234aaee046320165",
     "status": "IN_PROGRESS",
     "pending_prs": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3515"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3515",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3531"
     ],
     "pending_runs": [
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48212685821"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48212685821",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48213430944"
     ],
     "evidence_urls": [
       "https://github.com/Oleksii-debug/AudioTacticalFPS/compare/e08610388fb938f6b40b7490032a8a46d1850eb5...1c0bc5b61292e42eb531051dd7382857a00f00c7",
@@ -77,8 +84,13 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48203784256/job/147962447883",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48204762908",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/b31682cbe9e36220152dc5bb1e89eb09100d5053",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48212685821"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48212685821",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3531",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d71542542fc3c748d938af4b5ce182ceb9958f9b",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48213430944",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48213430944/job/147995174154",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48212685821/job/147992607878"
     ],
-    "blocker": "#3508 merged, both OS 3840 PASS; exact ten PR blobs retained. #3515 previous 23/25 strict modules, 772 PASS each OS but two required modules absent; six exact donor runtime/test blobs restore missing metadata/parser/labels and tests, expanded 26-suite gate running at b31682cbe9e36220152dc5bb1e89eb09100d5053. Shared candidate and both E2E routes not yet qualified. Product branch push triggers owner installation before D17-B authorization."
+    "blocker": "#3508 merged, both OS 3840 PASS; exact ten PR blobs retained. #3515 previous 23/25 strict modules, 772 PASS each OS but two required modules absent; six exact donor runtime/test blobs restore missing metadata/parser/labels and tests, expanded 26-suite gate running at b31682cbe9e36220152dc5bb1e89eb09100d5053. Shared candidate and both E2E routes not yet qualified. Product branch push triggers owner installation before D17-B authorization. #3515 Linux 26/26, 1036 PASS; Windows pending. #3531 restores accepted exact citation-envelope preflight, Linux 6/6, 204 PASS (30 new preflight cases), Windows pending."
   }
 }
