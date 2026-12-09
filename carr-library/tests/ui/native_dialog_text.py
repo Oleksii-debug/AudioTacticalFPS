@@ -70,7 +70,9 @@ def _observe_names(request, automation, get_owner):
         units += len(name.encode('utf-16-le', errors='surrogatepass')) // 2
         if units > MAX_TEXT_UNITS:
             raise AssertionError('Accessible dialog text exceeded its bound')
-        rows.append(dict(pid=pid, hwnd=int(element.CurrentNativeWindowHandle),
+        native_handle = element.CurrentNativeWindowHandle
+        # Virtual UIA elements have a NULL UIA_HWND; ctypes represents it as None.
+        rows.append(dict(pid=pid, hwnd=0 if native_handle is None else int(native_handle),
                          type=int(element.CurrentControlType), name=name,
                          enabled=bool(element.CurrentIsEnabled), offscreen=bool(element.CurrentIsOffscreen)))
     # Retain no names if the native dialog or its owning window changed mid-read.
@@ -108,8 +110,14 @@ def _client(payload):
         return 0
     except Exception as exc:
         identity = {key: request.get(key) for key in ('pid', 'hwnd', 'owner')} if type(request) is dict else {}
+        trace = exc.__traceback__
+        while trace.tb_next is not None:
+            trace = trace.tb_next
+        location = dict(file=Path(trace.tb_frame.f_code.co_filename).name,
+                        line=trace.tb_lineno, function=trace.tb_frame.f_code.co_name)
         print(json.dumps(dict(status='UIA_TEXT_FAILURE', **identity, stage=stage,
-                              hresult=getattr(exc, 'hresult', None), error=type(exc).__name__)), flush=True)
+                              hresult=getattr(exc, 'hresult', None), error=type(exc).__name__,
+                              location=location)), flush=True)
         return 1
 
 

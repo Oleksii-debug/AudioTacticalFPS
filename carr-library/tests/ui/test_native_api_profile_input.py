@@ -332,6 +332,15 @@ def test_native_uia_client_preserves_observed_names_and_checks_identity_after_re
     assert get_owner.call_count == 2
 
 
+def test_native_uia_virtual_element_retains_the_real_null_pointer_as_zero_handle():
+    request, expected, automation, get_owner, _, _, element = native_text_client_fixture()
+    # UIA_HWND is a native pointer; ctypes returns None for a virtual control.
+    element.CurrentNativeWindowHandle = ctypes.c_void_p().value
+    assert element.CurrentNativeWindowHandle is None
+    observed = native_dialog_text._observe_names(request, automation, get_owner)
+    assert observed == expected and observed['elements'][0]['hwnd'] == 0
+
+
 @pytest.mark.parametrize('changed', ['foreign_element', 'changed_dialog', 'changed_owner', 'owner_cycle'])
 def test_native_uia_client_refuses_foreign_or_replaced_identity_without_returning_names(changed):
     request, _, automation, get_owner, dialog, elements, element = native_text_client_fixture()
