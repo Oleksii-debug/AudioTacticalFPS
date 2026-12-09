@@ -39,6 +39,27 @@ def _restore_child(source, destination, digest, boundary):
     os._exit(74)
 
 
+def assert_restore_crash(backup, digest, tmp_path, boundary):
+    interrupted = tmp_path / 'interrupted-root'
+    process = get_context('spawn').Process(target=_restore_child,
+        args=(str(backup), str(interrupted), digest, boundary))
+    process.start()
+    try:
+        process.join(120)
+        assert not process.is_alive(), 'Restore did not reach actual publication boundary'
+        assert process.exitcode == 73
+    finally:
+        if process.is_alive():
+            process.kill()
+            process.join(10)
+        process.close()
+    assert (interrupted / library_backup.INCOMPLETE).is_file()
+    with pytest.raises(ValueError, match='restore is incomplete'):
+        LibraryApp(interrupted)
+    library_backup.verify_backup(backup, digest)
+    assert not (tmp_path / 'new-library').exists()
+
+
 @pytest.mark.parametrize('boundary,route', [('claim', 'direct'), ('database', 'protected')])
 def test_complete_graph_actual_ocr_render_and_crash(combined, tmp_path, monkeypatch,
                                                     boundary, route):
@@ -83,24 +104,7 @@ def test_complete_graph_actual_ocr_render_and_crash(combined, tmp_path, monkeypa
     assert len(hashes) >= 5
 
     def crash(backup, digest):
-        interrupted = tmp_path / 'interrupted-root'
-        process = get_context('spawn').Process(target=_restore_child,
-            args=(str(backup), str(interrupted), digest, boundary))
-        process.start()
-        try:
-            process.join(120)
-            assert not process.is_alive(), 'Restore did not reach actual publication boundary'
-            assert process.exitcode == 73
-        finally:
-            if process.is_alive():
-                process.kill()
-                process.join(10)
-            process.close()
-        assert (interrupted / library_backup.INCOMPLETE).is_file()
-        with pytest.raises(ValueError, match='restore is incomplete'):
-            LibraryApp(interrupted)
-        library_backup.verify_backup(backup, digest)
-        assert not (tmp_path / 'new-library').exists()
+        assert_restore_crash(backup, digest, tmp_path, boundary)
 
     _check_complete_graph(combined, tmp_path, route, before_restore=crash)
     # The existing graph check verifies the complete typed snapshot, archived

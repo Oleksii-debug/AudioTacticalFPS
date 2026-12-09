@@ -184,13 +184,16 @@ def create_actual_translation(app, workspace, info, route, tmp_path):
 
 
 @pytest.mark.parametrize('route', ['direct', 'protected'])
-def test_hymt_piper_ocr_same_library_restore(combined, tmp_path, monkeypatch, route, local_bridge):
+def test_hymt_piper_ocr_same_library_restore(combined, tmp_path, monkeypatch, route, local_bridge,
+                                          *, before_restore=None, capture=None):
     original = load_module('res12_public_piper_graph', Path(__file__).with_name('qualify_public_piper_graph.py'))
     app, _, page, *_ = combined
     identity, unfinished, complete, partial, hashes, calls, before, source, target = create_actual_translation(
         app, page.location.workspace, local_bridge, route, tmp_path)
     # Keep every existing Piper/OCR/typed graph check, including source detach.
-    original.test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatch, route)
+    receipts = []
+    original.test_public_piper_and_ocr_in_complete_library(combined, tmp_path, monkeypatch, route,
+        before_restore=before_restore, capture=receipts.append if capture is not None else None)
     assert not app.root.exists()
     restored_root = tmp_path / 'new-library'
     assert not (restored_root / 'api-connections.json').exists()
@@ -209,15 +212,33 @@ def test_hymt_piper_ocr_same_library_restore(combined, tmp_path, monkeypatch, ro
     assert restored.gateway.ledger.report(unfinished) == []
     out = tmp_path / 'actual-translation-after'
     assert restored.export(identity, out)['status'] == 'complete'
-    assert {p.name: digest(p.read_bytes()) for p in out.iterdir()} == hashes
+    restored_hashes = {p.name: digest(p.read_bytes()) for p in out.iterdir()}
+    provenance = 'translation-provenance.json'
+    assert {name: pin for name, pin in restored_hashes.items() if name != provenance} == {
+        name: pin for name, pin in hashes.items() if name != provenance}
+    original_report = json.loads((tmp_path / 'actual-translation-before' / provenance).read_bytes())
+    restored_report = json.loads((out / provenance).read_bytes())
+    assert original_report.pop('decoded_receipt_evidence') == [
+        'literal' if row['operation_id'] is None else 'ledger-bound' for row in complete['receipts']]
+    assert restored_report.pop('decoded_receipt_evidence') == [
+        'literal' if row['operation_id'] is None else 'checkpoint-only' for row in complete['receipts']]
+    assert restored_report == original_report
     assert len(calls) == before
     assert not (restored_root / 'api-connections.json').exists()
     print('HYMT_PIPER_OCR_GRAPH: ' + json.dumps({
         'route': route, 'direction': source + '-' + target, 'actual_translation_calls': before,
         'restored_translation_calls': 0, 'completed_and_partial_receipts': 'PASS',
-        'moved_permission_refused': 'PASS', 'exact_translation_export': hashes,
+        'moved_permission_refused': 'PASS', 'exact_translation_export': restored_hashes,
         'model_sha256': WEIGHTS, 'asr_model': 'NOT_RUN', 'language_quality': 'NOT_RUN',
     }, ensure_ascii=False), flush=True)
+    if capture is not None:
+        capture(dict(audio_ocr=receipts[0], translation=dict(
+            complete=identity, partial=unfinished, complete_receipt=complete,
+            partial_receipt=partial, exports=restored_hashes, original_exports=hashes,
+            provenance_transition='ledger-bound to checkpoint-only; derivative bytes unchanged',
+            actual_translation_calls=before,
+            restored_translation_calls=0, source_language=source, target_language=target,
+            model_sha256=WEIGHTS)))
 
 
 if __name__ == '__main__':

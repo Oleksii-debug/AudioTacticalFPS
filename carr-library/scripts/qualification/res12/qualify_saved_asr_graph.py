@@ -1,9 +1,10 @@
 """Opt-in restoration of previously executed ASR jobs in the complete graph.
 
-The caller supplies an independently pinned, owner-private evidence archive.
+The caller supplies an independently pinned evidence archive.
 No runtime, weights, credentials or original absolute input paths are opened.
 This verifies saved actual results; it never claims fresh model inference.
-The archive and all generated data must remain in the same private audience.
+Private archives and generated data must remain in their private audience.
+The reviewed public fixture contains only generated speech and unchanged data.
 """
 from hashlib import sha256
 import json
@@ -31,6 +32,7 @@ from tests.storage.test_res12_full_graph_crash_replay import (
 MAX_ARCHIVE_BYTES = 64 * 1024**2
 MAX_EXPANDED_BYTES = 256 * 1024**2
 REPORT = 'evidence/private-product-qualification.json'
+PUBLIC_REPORT = 'evidence/saved-product-qualification.json'
 RECEIPT_FIELDS = ('protocol', 'run_id', 'completion_sha256', 'job_config_sha256',
                   'runtime_manifest_sha256', 'model_sha256', 'input_count',
                   'output_count', 'output_settings', 'outputs')
@@ -73,6 +75,55 @@ def _archive_members(archive):
     return names
 
 
+def _producer_report(archive, names):
+    def document(name):
+        if name not in names or names[name].file_size > 1024**2:
+            raise ValueError('The pinned producer qualification report is absent or unbounded.')
+        return _json(archive.read(names[name]))
+    reports = [name for name in (PUBLIC_REPORT, REPORT) if name in names]
+    if reports:
+        if len(reports) != 1:
+            raise ValueError('The archive has ambiguous producer qualification reports.')
+        return document(reports[0])
+    # The existing product smoke matrix is another durable producer format.
+    # Verify its own recorded report hashes; never manufacture new job receipts.
+    qualification = document('qualification.json')
+    matrix = document('matrix/matrix.json')
+    if (qualification.get('status') != 'PASS' or qualification.get('exit') != 0
+            or any(qualification.get(key) is not True for key in (
+                'source_unchanged', 'installed_unchanged', 'runtime_unchanged', 'fixtures_unchanged'))
+            or qualification.get('matrix') != matrix
+            or matrix.get('schema') != 'res07-product-smoke-matrix/1'
+            or matrix.get('status') != 'PASS'
+            or matrix.get('mode_order') != ['en', 'uk', 'auto', 'multilingual']
+            or set(matrix.get('cases', {})) != set(matrix['mode_order'])):
+        raise ValueError('The archived product smoke matrix is not a verified execution.')
+    results = []
+    for mode in matrix['mode_order']:
+        reference = matrix['cases'][mode]
+        name = 'matrix/' + mode + '/report.json'
+        row = document(name)
+        if (reference.get('report') != mode + '/report.json'
+                or sha256(archive.read(names[name])).hexdigest() != reference.get('report_sha256')
+                or reference.get('status') != 'PASS' or row.get('status') != 'PASS'
+                or row.get('schema') != 'res07-product-smoke/1' or row.get('mode') != mode
+                or row.get('runtime_manifest_sha256') != matrix['runtime_manifest_sha256']
+                or row.get('expected_runtime_manifest_sha256') != matrix['runtime_manifest_sha256']
+                or row.get('fixture_manifest_sha256') != matrix['fixture_manifest_sha256']
+                or row.get('export_completion_sha256') != row.get('completion_sha256')
+                or reference.get('exported_files') != row.get('exported_files')
+                or not isinstance(row.get('inputs'), list) or not row['inputs']):
+            raise ValueError('An archived matrix case differs from its producer receipt.')
+        results.append(dict(row, language=mode, inputs=len(row['inputs']),
+                            definition_sha256=row['job_definition_sha256'],
+                            archive_prefix='matrix/' + mode + '/library/'))
+    return dict(schema='resonance-private-asr-product-qualification/1', status='PASS',
+                source_commit=qualification.get('source_commit'),
+                runtime_manifest_sha256=matrix['runtime_manifest_sha256'],
+                actual_inferences=sum(row['inputs'] for row in results),
+                exported_files=sum(row['exported_files'] for row in results), results=results)
+
+
 def receive_saved_jobs(archive_path, expected_sha256, library):
     """Copy only the pinned archive's managed ASR data without changing bytes."""
     archive_path, library = Path(archive_path), Path(library)
@@ -84,10 +135,9 @@ def receive_saved_jobs(archive_path, expected_sha256, library):
         raise ValueError('Evidence archive differs from its independently reviewed identity.')
     with ZipFile(archive_path) as archive:
         names = _archive_members(archive)
-        if REPORT not in names or names[REPORT].file_size > 1024**2:
-            raise ValueError('The pinned producer qualification report is absent or unbounded.')
-        report = _json(archive.read(names[REPORT]))
-        if (report.get('schema') != 'resonance-private-asr-product-qualification/1'
+        report = _producer_report(archive, names)
+        if (report.get('schema') not in ('resonance-private-asr-product-qualification/1',
+                                         'resonance-saved-asr-product-qualification/1')
                 or report.get('status') != 'PASS'
                 or not re.fullmatch('[0-9a-f]{40}', report.get('source_commit', ''))
                 or not re.fullmatch('[0-9a-f]{64}', report.get('runtime_manifest_sha256', ''))):
@@ -99,12 +149,12 @@ def receive_saved_jobs(archive_path, expected_sha256, library):
         for row in results:
             identity, language = row.get('job_id', ''), row.get('language', '')
             if (not re.fullmatch('[0-9a-f]{32}', identity) or identity in seen
-                    or language not in ('en', 'uk', 'auto') or row.get('status') != 'PASS'):
+                    or language not in ('en', 'uk', 'auto', 'multilingual') or row.get('status') != 'PASS'):
                 raise ValueError('The archived managed execution identity is invalid.')
             seen.add(identity)
             suffix = '/transcription-jobs/' + identity + '/job.json'
             definitions = [name for name in names
-                           if name.startswith('evidence/product-' + language + '/')
+                           if name.startswith(row.get('archive_prefix', 'evidence/product-' + language + '/'))
                            and name.endswith(suffix)]
             if len(definitions) != 1:
                 raise ValueError('The archived execution has no unique retained definition.')
@@ -140,6 +190,10 @@ def receive_saved_jobs(archive_path, expected_sha256, library):
                 or summary['historical'] is not True
                 or summary['runtime_current_verified'] is not False):
             raise ValueError('The received job differs from the original actual execution.')
+        if any(key in row and summary[key] != row[key] for key in ('run_id', 'model_sha256')):
+            raise ValueError('The received execution identity differs from its producer.')
+        if 'published_outputs' in row and summary['outputs'] != row['published_outputs']:
+            raise ValueError('The received output inventory differs from its producer.')
         receipts[identity] = {key: summary[key] for key in RECEIPT_FIELDS}
     if (sum(row['input_count'] for row in receipts.values()) != report.get('actual_inferences')
             or sum(row['output_count'] for row in receipts.values()) != report.get('exported_files')):
@@ -153,13 +207,15 @@ def receive_saved_jobs(archive_path, expected_sha256, library):
                 archive_sha256=expected_sha256)
 
 
-def verify_received_jobs(root, expected, export_root):
+def verify_received_jobs(root, expected, export_root, *, permitted_profile_ids=()):
     """Use ordinary retained completion, reading and export services only."""
     root, export_root = Path(root), Path(export_root)
     if {name: digest(root / name) for name in expected['hashes']} != expected['hashes']:
         raise ValueError('The restored ASR graph did not preserve its original bytes.')
     store = EngineProfileStore(root)
-    if store.snapshot().profiles or store.path.exists():
+    if (tuple(sorted(profile.id for profile in store.snapshot().profiles))
+            != tuple(sorted(permitted_profile_ids))
+            or store.path.exists() != bool(permitted_profile_ids)):
         raise ValueError('A restoration unexpectedly activated a model/runtime profile.')
     service = TranscriptionService(root)
     export_root.mkdir()
@@ -175,13 +231,18 @@ def verify_received_jobs(root, expected, export_root):
                 or result['historical'] is not True
                 or result['runtime_current_verified'] is not False):
             raise ValueError('The restored ASR export was not exact historical data.')
+        opened_formats = set()
         for row in receipt['outputs']:
             path = destination / 'files' / row['path']
             if digest(path) != row['sha256'] or path.stat().st_size != row['bytes']:
                 raise ValueError('The restored ASR export bytes differ from actual accepted output.')
-            reading = service.reading_copy(identity, row['path'])
-            if not reading:
-                raise ValueError('The ordinary reading-copy route did not open a saved transcript.')
+            if row['format'] not in opened_formats:
+                reading = service.reading_copy(identity, row['path'])
+                if not reading:
+                    raise ValueError('The ordinary reading-copy route did not open a saved transcript.')
+                opened_formats.add(row['format'])
+        if opened_formats != {'txt', 'srt', 'vtt', 'json'}:
+            raise ValueError('The original execution did not retain all four reading formats.')
         exports[identity] = {p.relative_to(destination).as_posix(): digest(p)
                              for p in destination.rglob('*') if p.is_file()}
     if {name: digest(root / name) for name in expected['hashes']} != expected['hashes']:
