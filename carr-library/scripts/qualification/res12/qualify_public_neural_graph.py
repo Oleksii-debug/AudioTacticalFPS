@@ -47,6 +47,35 @@ def digest(raw):
     return sha256(raw).hexdigest()
 
 
+def verify_restored_export(before, after, hashes, historical_hashes):
+    """Require the captured originals and the exact precomputed restored bytes."""
+    assert {path.name: sha(path) for path in before.iterdir()} == hashes
+    assert {path.name: sha(path) for path in after.iterdir()} == historical_hashes
+
+
+def asr_storage_evidence(definition, accepted, restored, before_outputs, after_outputs):
+    """Retain exact public storage identities without absolute runner paths."""
+    fields = ('protocol', 'run_id', 'completion_sha256', 'job_config_sha256',
+              'runtime_manifest_sha256', 'model_sha256', 'input_count',
+              'output_count', 'output_settings')
+
+    def inventory(rows):
+        return [dict(format=kind, source_indexes=list(indexes), path=name,
+                     bytes=size, sha256=checksum)
+                for (kind, indexes), (name, size, checksum) in sorted(rows.items())]
+
+    return dict(job_id=definition['id'],
+        definition_sha256=digest(canonical(definition).encode('utf-8')),
+        retained_inputs=[dict(index=index, path=row['path'], bytes=row['bytes'], sha256=row['sha256'])
+                         for index, row in enumerate(definition['inputs'])],
+        completion_before={key: accepted[key] for key in fields},
+        completion_after={key: restored[key] for key in fields},
+        outputs_before=inventory(before_outputs), outputs_after=inventory(after_outputs),
+        before_runtime_current_verified=accepted['runtime_current_verified'],
+        after_runtime_current_verified=restored['runtime_current_verified'],
+        restored_historical=restored['historical'], private_supplied_worker='NOT_RUN')
+
+
 class NoVault:
     def get(self, *args):
         pytest.fail('A public local graph must not read credentials')
@@ -219,6 +248,12 @@ def actual_translation(app, workspace, info, route, tmp_path):
     assert set(hashes) == payloads | {marker}
     provenance = json.loads((out / marker).read_bytes())
     assert provenance['files'] == {name: hashes[name] for name in payloads}
+    assert any(row['operation_id'] is not None for row in complete['receipts'])
+    assert all(row['operation_id'] is None or 'decoded_sha256' in row for row in complete['receipts'])
+    assert provenance['chunks'] == [{key: value for key, value in row.items() if key != 'text'}
+                                    for row in complete['receipts']]
+    assert provenance['job_id'] == complete['id']
+    assert provenance['source_sha256'] == complete['source_sha256']
     assert provenance['decoded_receipt_evidence'] == [
         'literal' if row['operation_id'] is None else 'ledger-bound'
         for row in complete['receipts']]
@@ -305,7 +340,9 @@ def test_real_public_neural_complete_graph(combined, tmp_path, monkeypatch, rout
         assert restored.gateway.ledger.report(identity) == restored.gateway.ledger.report(unfinished) == []
         out = tmp_path / 'actual-translation-after'
         assert restored.export(identity, out)['status'] == 'complete'
-        assert {p.name: sha(p) for p in out.iterdir()} == historical_hashes and len(calls) == before
+        verify_restored_export(tmp_path / 'actual-translation-before', out, hashes, historical_hashes)
+        assert len(calls) == before
+        assert restored.jobs.load(identity) == complete and restored.jobs.load(unfinished) == partial
         transcript = TranscriptionService(restored_root)
         assert transcript.definition(retained['job']) == retained['definition']
         after = transcript.completed(retained['job'])
@@ -313,7 +350,10 @@ def test_real_public_neural_complete_graph(combined, tmp_path, monkeypatch, rout
         for key in ('run_id', 'completion_sha256', 'job_config_sha256', 'runtime_manifest_sha256',
                     'model_sha256', 'input_count', 'output_count', 'output_settings', 'outputs'):
             assert after[key] == retained['accepted'][key]
-        assert output_inventory(after) == retained['inventory']
+        restored_inventory = output_inventory(after)
+        assert restored_inventory == retained['inventory']
+        asr_storage = asr_storage_evidence(retained['definition'], retained['accepted'], after,
+                                          retained['inventory'], restored_inventory)
         for (kind, _), (name, _, _) in retained['inventory'].items():
             if kind == 'txt':
                 raw = (Path(after['results_root']) / name).read_bytes().decode('utf-8-sig')
@@ -321,6 +361,7 @@ def test_real_public_neural_complete_graph(combined, tmp_path, monkeypatch, rout
     assert sha(manifest) == manifest_identity
     print('PUBLIC_NEURAL_COMPLETE_GRAPH: ' + json.dumps({
         'route': route, 'actual_asr_inputs': 2, 'actual_asr_exports': 8,
+        'asr_storage': asr_storage,
         'asr_manifest_sha256': manifest_identity, 'asr_model_sha256': model_identity,
         'actual_translation_calls': before, 'translation_direction': source + '-' + target_language,
         'qwen_server_sha256': local_qwen['server_sha256'],
