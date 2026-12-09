@@ -500,7 +500,12 @@ def show_recording(frame, *, on_selected=None):
             nonlocal content_request
             if operation_cancelled() or generation != current_generation:
                 raise AudioCancelled('Saved recording playback cancelled before use.')
-            content_request = progress.media_action(lambda: player.play(value['path']),
+            def play():
+                # The native quiet-state query can dispatch Cancel or Close
+                # before the shared media request calls this action.
+                if not operation_cancelled() and generation == current_generation:
+                    player.play(value['path'])
+            content_request = progress.media_action(play,
                 alive=lambda: not operation_cancelled() and generation == current_generation,
                 failed=lambda exc: status.SetValue(tr(str(exc))) if current() else None)
         run(lambda: service.get(records[index]['id'], cancelled=operation_cancelled), complete, tr('Verifying saved recording'))

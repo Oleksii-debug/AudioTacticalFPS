@@ -281,6 +281,32 @@ def test_cancel_after_committed_capture_keeps_verified_recording_visible(view):
     assert view.progress.events[-1] == 'completed'
 
 
+@pytest.mark.parametrize('interrupt', ['cancel_recording', 'close'])
+def test_saved_preview_rechecks_cancellation_after_native_audio_readiness(view, interrupt):
+    from carr_library.ui.operation_progress import _MediaRequest
+
+    class Notifications:
+        @property
+        def quiescent(self):
+            # A native status query may dispatch a pending user event before
+            # the real media handoff invokes its action.
+            getattr(view.handlers, interrupt)()
+            return True
+
+    presenter = SimpleNamespace(closed=False, library=view.values['library'],
+        scope_current=True, clock=time.monotonic, _requests=set(), _holds=set(),
+        _recording_holds=set(), _environment=lambda: None,
+        notifications=Notifications(), wx=view.values['wx'])
+    view.progress.media_action = lambda action, **kwargs: _MediaRequest(
+        presenter, action, timeout=5, **kwargs)
+    view.handlers.show_records((view.result,), view.result['id'])
+    view.handlers.preview()
+    view.executor.finish()
+    view.values['player'].play.assert_not_called()
+    assert not presenter._requests and not presenter._holds
+    assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+
+
 class PendingOwner:
     def __init__(self):
         self.quiescent_event = threading.Event()
