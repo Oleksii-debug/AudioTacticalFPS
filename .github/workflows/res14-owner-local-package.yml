@@ -2,7 +2,12 @@ name: RES-14 current first-party bootstrap prerequisite
 
 on:
   push:
-    branches: ['resonance/res14-owner-local-current-8780-20261209', 'resonance/res14-owner-local-current-8780-20261210-final', 'resonance/owner-core-recovery-88047-20261210', 'resonance/finish-product-7742-20261210']
+    branches:
+      - resonance/res14-owner-local-current-8780-20261209
+      - resonance/res14-owner-local-current-8780-20261210-final
+      - resonance/owner-core-recovery-88047-20261210
+      - resonance/finish-product-7742-20261210
+      - resfinish/windows-package-*
     paths:
       - carr-library/**
       - .github/workflows/res14-owner-local-package.yml
@@ -326,6 +331,36 @@ jobs:
             $suites = @('tests/audio/test_res08_aac_mov_timescale.py', 'tests/audio/test_res08_aac_cache_upgrade.py', 'tests/audio/test_res08_aac_timescale.py', 'tests/audio/test_res04_mp3_gapless.py', 'tests/audio/test_res04_mp3_boundary.py', 'tests/audio/test_res04_strict_completion_stop.py', 'tests/assistant/test_res09_archive_pair_content.py', 'tests/assistant/test_res09_archive_pair_freshness.py', 'tests/assistant/test_res09_quality_literal_slices.py', 'tests/audio/test_res01_direct_stage_authority.py', 'tests/audio/test_res04_book_provenance_inventory.py', 'tests/audio/test_res04_output_inventory.py', 'tests/audio/test_res04_recording_publication.py', 'tests/audio/test_res04_short_fixed_effects.py', 'tests/audio/test_res04_stem_publication_authority.py', 'tests/audio/test_engines.py', 'tests/audio/test_production.py', 'tests/audio/test_span_voices.py')
             & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @suites 2>&1 | Tee-Object (Join-Path $evidence 'installed-audio-export-contracts.txt')
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            # Run the composed reader, selected-voice, dialogue and retained-ASR behavior from
+            # the installed candidate, with the same complete wheel/source
+            # identity checks and actual FFmpeg used above. These fixtures do
+            # not claim human listening or model quality acceptance.
+            $composedSuites = @(
+              'tests/ui/test_audio_studio.py',
+              'tests/audio/test_res03_source_dialogue_suggestions.py',
+              'tests/audio/test_res03_dialogue_document_context.py',
+              'tests/audio/test_res03_dialogue_explicit_prose.py',
+              'tests/audio/test_res03_utf8_plan_admission.py',
+              'tests/operations/test_res06_production_deadline.py',
+              'tests/reader/test_res02_long_language_route.py',
+              'tests/reader/test_utterance_boundaries.py',
+              'tests/reader/test_live_speech.py',
+              'tests/reader/test_res02_language_ranking.py',
+              'tests/ui/test_transcription_reprepare.py',
+              'tests/ui/test_transcription_dialog.py',
+              'tests/ui/test_transcription_dialog_language.py',
+              'tests/test_transcription_service.py',
+              'tests/test_transcription_cli.py',
+              'tests/test_transcription_cli_reprepare_flags.py',
+              'tests/ui/test_legacy_transcription_recovery.py',
+              'tests/ui/test_transcription_setup.py'
+            )
+            & $installed -I -B -X utf8 scripts/ci_check.py --installed --jobs 2 @composedSuites 2>&1 | Tee-Object (Join-Path $evidence 'installed-reader-dialogue-contracts.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            foreach ($language in @('en', 'uk')) {
+              & $installed -I -B -X utf8 tests/ui/native_selected_voice_studio_smoke.py --bundle $bundle --source-commit $env:GITHUB_SHA --language $language --report (Join-Path $evidence ('native-selected-voice-' + $language + '.json')) 2>&1 | Tee-Object (Join-Path $evidence ('native-selected-voice-' + $language + '.txt'))
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
           } finally {
             if (Test-Path -LiteralPath (Join-Path $result 'result.json')) { Copy-Item -LiteralPath (Join-Path $result 'result.json') -Destination (Join-Path $evidence 'installed-piper-result.json') }
             if (Test-Path -LiteralPath (Join-Path $result 'failure.txt')) { Copy-Item -LiteralPath (Join-Path $result 'failure.txt') -Destination (Join-Path $evidence 'installed-piper-failure.txt') }

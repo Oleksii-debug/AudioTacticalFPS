@@ -34,6 +34,8 @@ class Control:
         self.enabled = bool(value)
     def SetInsertionPoint(self, value):
         pass
+    def SetFocus(self):
+        self.focused = True
 
 
 class Frame:
@@ -249,6 +251,7 @@ def view_fixture(tmp_path):
     view.wx = SimpleNamespace(CallAfter=lambda callback, *args: queue.append((callback, args)))
     view.sources, view.manifest_path, view.current_job = (), '', None
     view.media_batch = None
+    view.retained_job_id = None
     view.runtime_profile = None
     view.definition = view.summary = None
     view.rows, view.pause_requested = (), False
@@ -257,7 +260,7 @@ def view_fixture(tmp_path):
     for name in ('title', 'manifest', 'runtime_identity', 'source_list', 'jobs_list', 'outputs', 'status'):
         setattr(view, name, Control('Synthetic job' if name == 'title' else ''))
     view.buttons = {name: Control() for name in ('files', 'folder', 'media_batch', 'remove', 'manifest', 'profiles', 'engine_settings', 'new',
-        'refresh', 'load', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading',
+        'refresh', 'load', 'reprepare', 'historical', 'prepare', 'start', 'pause', 'resume', 'stop', 'verify', 'reading',
         'export', 'compare', 'subtitles', 'subtitle_open', 'close')}
     view.session = ui.TranscriptionSession(frame, dispatch=view.wx.CallAfter,
         changed=view.controls, report=view.report, close=Mock(), request_stop=view._request_stop)

@@ -385,13 +385,14 @@ class StudioController:
         if self.span_voices is not None:
             raise ValueError('Remove selected-span voice overrides before changing the reading text or mode.')
 
-    def assign_span_voice(self, start, end, voice, *, language=None):
+    def assign_span_voice(self, start, end, voice, *, language=None, rate=None, pitch=None, volume=None):
         from ..audio.span_voices import SpanVoices
         if self.input_kind != 'narration' or is_book_part(self.source_reference) or self.parser is not None:
             raise ValueError('Selected-span voices require an independent literal narration.')
         previous = self.span_voices
         record = previous if previous is not None else SpanVoices.empty(self.draft)
-        updated = record.assign(self.draft, start, end, voice, language=language)
+        updated = record.assign(self.draft, start, end, voice, language=language,
+                                rate=rate, pitch=pitch, volume=volume)
         value = updated if updated.selections else None
         if value == previous:
             return False
@@ -1081,6 +1082,7 @@ class AudioStudioDialog:
                      lambda event: import_canonical_project(self, event))
         self._button(script_page, script_buttons, 'Role and master effect chains', self.add_effect)
         self._button(script_page, script_buttons, 'Voice for selected text...', self.choose_span_voice)
+        self._button(script_page, script_buttons, 'Speech settings for selected text...', self.edit_span_speech)
         self._button(script_page, script_buttons, 'Manage selected-text voices...', self.manage_span_voices)
         self._button(script_page, script_buttons, 'Script and keyboard help', self.help)
         script_layout.Add(script_buttons, 0, wx.ALL, 5)
@@ -1801,22 +1803,28 @@ class AudioStudioDialog:
             # reader is currently reading. Persistence still runs; failures
             # and unsaved standalone-output guidance must still be reported.
             status = getattr(self, 'status', None)
+            previous_error = getattr(self, '_recovery_status_error', None)
             reading_status = status is not None and status.HasFocus()
+            current = status.GetValue() if reading_status else None
+            preserve_status = bool(current and current != previous_error)
             if self.controller.project_path is None:
                 if self.controller.output_dir is not None:
                     self._message(_studio_text(self, 'Use Save As to keep the draft for the selected standalone output folder.'))
                     return
                 self.controller.save_in_library()
                 self._refresh_text()
-                if not reading_status:
+                self._recovery_status_error = None
+                if not preserve_status:
                     self._message(_studio_text(self, 'New audio project saved in the library, including its current draft.'))
                 return
             self.controller.save_recovery()
-            if not reading_status:
+            self._recovery_status_error = None
+            if not preserve_status:
                 self._message(_studio_text(self, 'Recovery draft saved. Ctrl+S commits the project.'))
         except Exception as exc:
-            self._message(_studio_text(self, 'Recovery draft was not saved: {error}',
-                                       error=_studio_text(self, str(exc))))
+            self._recovery_status_error = _studio_text(self, 'Recovery draft was not saved: {error}',
+                                                       error=_studio_text(self, str(exc)))
+            self._message(self._recovery_status_error)
 
     def import_text(self, event=None):
         if self.busy or not self._unsaved():
@@ -2024,6 +2032,7 @@ class AudioStudioDialog:
     def choose_span_voice(self, event=None):
         from .live_reading import selected_source_offsets
         from .research_actions import NativeDialogs
+        from .span_speech import require_speech_controls, voice_snapshot
         try:
             self._capture()
             controller, draft = self.controller, self.controller.draft
@@ -2042,6 +2051,7 @@ class AudioStudioDialog:
             binding = (controller.project_id, controller.input_kind, controller.span_voices,
                        controller.voice, controller.language,
                        getattr(self, '_save_edit_generation', 0))
+            capabilities = voice_snapshot(self.voice_rows)
 
             def current():
                 current_rows = tuple((item['id'], item['name'], tuple(item.get('languages') or ()))
@@ -2049,6 +2059,8 @@ class AudioStudioDialog:
                 if (self.closed or self.close_pending or self.busy or self.controller is not controller
                         or controller.draft is not draft or controller.script != source
                         or self._script_dirty or rows != current_rows
+                        or capabilities != voice_snapshot(self.voice_rows)
+                        or selected_source_offsets(self.script, source) != (start, end)
                         or binding != (controller.project_id, controller.input_kind, controller.span_voices,
                                        controller.voice, controller.language,
                                        getattr(self, '_save_edit_generation', 0))):
@@ -2073,11 +2085,22 @@ class AudioStudioDialog:
                 return
             current()
             language = None if language_index == 0 else languages[language_index - 1]
-            controller.assign_span_voice(start, end, rows[index][0], language=language)
+            selected_voice = rows[index][0]
+            revised = record.assign(draft, start, end, selected_voice, language=language)
+            selected_span = next(item for item in revised.selections
+                                 if (item.start, item.end) == (start, end))
+            metadata = next(item for item in self.voice_rows if item['id'] == selected_voice)
+            require_speech_controls(selected_span, metadata.get('controls') or (),
+                                    tr=lambda message, **values: _studio_text(self, message, **values))
+            controller.assign_span_voice(start, end, selected_voice, language=language)
             self._changed()
             self._message(_studio_text(self, 'Selected-text voice and language assigned. Save the project to retain them.'), focus=True)
         except Exception as exc:
             self._error(exc)
+
+    def edit_span_speech(self, event=None):
+        from .span_speech import show_span_speech
+        show_span_speech(self)
 
     def manage_span_voices(self, event=None):
         from .research_actions import NativeDialogs
@@ -2095,7 +2118,11 @@ class AudioStudioDialog:
             for item in record.selections:
                 language = (item.language if item.language is not None else
                             _studio_text(self, 'Project language ({code})', code=controller.language))
-                rows.append(f'{item.start}–{item.end}: {draft.text[item.start:item.end][:80]} — {item.voice} — {language}')
+                settings = ''
+                if item.has_speech_settings:
+                    settings = ' — ' + _studio_text(self, 'Rate {rate}; pitch {pitch}; volume {volume}%',
+                        rate=item.rate, pitch=item.pitch, volume=format(item.volume * 100, '.12g'))
+                rows.append(f'{item.start}–{item.end}: {draft.text[item.start:item.end][:80]} — {item.voice} — {language}{settings}')
             binding = (controller.project_id, record, getattr(self, '_save_edit_generation', 0))
             index = NativeDialogs().choose(self.dialog, _studio_text(self, 'Manage selected-text voices'),
                       _studio_text(self, 'Choose which saved voice assignment to remove.'), rows)
