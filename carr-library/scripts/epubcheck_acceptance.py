@@ -29,16 +29,22 @@ def digest(path):
 
 
 class SyntheticTones:
+    def __init__(self, seconds=0.2):
+        if seconds not in (0.2, 18):
+            raise ValueError('Unsupported diagnostic duration')
+        self.seconds = seconds
+
     def cache_identity(self, voice, **kwargs):
-        return {'fixture': 'publication-conformance-tones-v1', 'voice': voice}
+        return {'fixture': 'publication-conformance-tones-v1' if self.seconds == 0.2 else 'publication-conformance-tones-18s-v1', 'voice': voice}
 
     def synthesize(self, text, output, **kwargs):
         if kwargs.get('cancelled', lambda: False)():
             raise InterruptedError('Synthetic acceptance cancelled.')
+        frames = round(24000 * self.seconds)
         with wave.open(str(output), 'wb') as stream:
-            stream.setparams((1, 2, 24000, 4800, 'NONE', 'not compressed'))
+            stream.setparams((1, 2, 24000, frames, 'NONE', 'not compressed'))
             stream.writeframes(b''.join(struct.pack('<h', int(3000 * math.sin(
-                2 * math.pi * 440 * index / 24000))) for index in range(4800)))
+                2 * math.pi * 440 * index / 24000))) for index in range(frames)))
         return output
 
 
@@ -84,7 +90,7 @@ def _application(*, require_installed=False, bundle_root=None):
     return binary, {module.__name__: digest(module.__file__) for module in modules}, proof
 
 
-def acceptance_cases(root, book_format, *, ffmpeg):
+def acceptance_cases(root, book_format, *, ffmpeg, tone_seconds=0.2):
     """Actual current renders and exports, shared by both independent checkers."""
     from carr_library.audio import publishing
     from carr_library.audio.daisy import inspect_daisy
@@ -92,7 +98,7 @@ def acceptance_cases(root, book_format, *, ffmpeg):
     from carr_library.audio.production import parse_script, render_project
     library = root / 'library'
     library.mkdir()
-    engine = SyntheticTones()
+    engine = SyntheticTones(tone_seconds)
     script = ('[output sample_rate=24000 stems=false]\r\n# Архів & letters\r\n'
               'Narrator: Exact <source> & preserved words.\r\n[pause 0.2]\r\n'
               'Reader: Другий рядок «цитати».\r\n# Closing\r\nNarrator: The final line.\r\n')
@@ -105,7 +111,7 @@ def acceptance_cases(root, book_format, *, ffmpeg):
             engine.synthesize('', selected)
             editor = ClipEditor('', project)
             edited = editor.apply({'action': 'add', 'scene_id': 'scene-000001', 'source': selected,
-                                   'values': {'track': 'music', 'start': .1, 'duration': .2}})
+                                   'values': {'track': 'music', 'start': .1, 'duration': tone_seconds}})
             selected.unlink()
             plan = parse_script('[output sample_rate=24000 stems=false]\n' + edited['script'])
         else:
