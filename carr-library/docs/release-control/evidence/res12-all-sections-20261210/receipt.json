@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "owner": "RES-12 / D15",
+  "updated_utc": "2026-12-10T07:48:01.018Z",
+  "status": "IN_PROGRESS",
+  "requested_scope": "Complete all 18 directions / 8 original plans, receiving each proven section sequentially.",
+  "candidate_sha": "ab78079fc1c843f7889e6b1feed9cf1ab83791ae",
+  "release_candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+  "new_done_ceu_ids": [],
+  "new_done_plan_ids": [],
+  "accepted_sections": [
+    {
+      "id": "D02-explicit-mixed-clause-continuation",
+      "status": "DONE",
+      "pr": 3839,
+      "tested_sha": "65824166f248f21041c2ae5d246342d95517730b",
+      "cleanup_sha": "8693840e1b068acbaa16b524a9def0f570af73fe",
+      "integrated_sha": "ab78079fc1c843f7889e6b1feed9cf1ab83791ae",
+      "run": 48497837365,
+      "jobs": [
+        148984431000,
+        148984431340
+      ],
+      "source_parent_cases_per_os": 353,
+      "failed": 0,
+      "skipped": 0,
+      "baseline": {
+        "sha": "0e7dcb255dfbc1ce60077f197780858107df28a4",
+        "new_route_cases": 12,
+        "observed_failure_cases": 12
+      },
+      "postimages": {
+        "carr-library/src/carr_library/reader/live_speech.py": "83863cbecbfcd75290c995ab26c56357f2cf3791",
+        "carr-library/tests/reader/test_res02_long_language_route.py": "c5f6c73501660446028ac4ba7b669f0841088bda"
+      },
+      "compatibility": "Compared qualified base0e7dcb to receiver59d92dd: nine commits, five span-voice/Studio paths. Reader language routing and production dependencies unchanged. Cleanup deletes only diagnostic workflow. Both integrated source/test postimages equal tested blobs.",
+      "verified_scope": "Explicit confidently classified EN/UK clause transitions after artificial reading caps, retained language on unchanged logical text, exact source spans, independent confidence and existing bounds.",
+      "excluded_claims": [
+        "Real voice acoustic quality",
+        "Physical keyboard/NVDA",
+        "Whole D02-C or Plan4"
+      ],
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3839#issuecomment-7579070458",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48497837365"
+      ]
+    }
+  ],
+  "pending_pr": [
+    3837
+  ],
+  "pending_run": null,
+  "blocker": "Whole release still depends on compatible original-plan/model quality, rights, physical/native evidence and D17-B; no fabricated promotion.",
+  "next_action": "Receive ready3837 source proof; qualify missing ordinary dialogue and selected-span voice controls in existing Windows EN/UK development harness. Delegated workers cover D01-D18 independently without duplicate model campaigns."
+}
