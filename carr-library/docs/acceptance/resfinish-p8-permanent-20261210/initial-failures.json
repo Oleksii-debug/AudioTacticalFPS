@@ -1,0 +1,38 @@
+{
+  "schema": "resfinish-p8-preparation-initial-failures/1",
+  "first_partial_source_download": {
+    "status": "FAIL",
+    "error": "ENOSPC in shared /tmp",
+    "bytes": 989855744,
+    "expected_bytes": 1219344796,
+    "partial_discarded": true,
+    "model_calls": 0
+  },
+  "second_partial_source_download": {
+    "status": "FAIL",
+    "phase": "exploratory_immutable_source_download",
+    "error": "free-space reserve fell below128MiB during concurrent external work",
+    "partial_bytes": 355467264,
+    "expected_bytes": 1219344796,
+    "model_calls": 0
+  },
+  "first_streaming_generation": {
+    "status": "INTERRUPTED_NO_RESULT",
+    "reason": "Executor key changed; /tmp lost. No source/output integrity completion claimed."
+  },
+  "initial_test_run": {
+    "status": "FAIL",
+    "passed": 47,
+    "failed": 1,
+    "failed_test": "test_real_plan_is_inert_and_binds_the_original_resource",
+    "reason": "Recipe copy was attempted with repeated carr-library/ prefix from already nested working directory; support file absent. Original FileNotFoundError retained as assembly failure. Recipe installed at fixed support path; no test assertion changed."
+  },
+  "successor": {
+    "status": "PASS",
+    "passed": 48,
+    "failed": 0,
+    "skipped": 0,
+    "model_calls": 0
+  },
+  "script_executed_sha256": "d0e2e9de19e758d265716eff3feb34c6292a95f296f8fd7fc05d3bdee9eb6956"
+}

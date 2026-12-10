@@ -1,0 +1,34 @@
+{
+  "schema": "resfinish-p8-independent-source-review-corrections/1",
+  "reviewed_predecessor": "7888f5f60395a3e82ccbddf72a0f59146265e48b",
+  "findings": [
+    {
+      "issue": "Cleanup can fail after no-replace publication; the prior CLI could then report published:false.",
+      "origin": "Independent source review, not an observed native download failure.",
+      "correction": "Record commit immediately. Return PREPARED with a bounded cleanup warning after publication; preserve the primary failure before publication and add a cleanup note.",
+      "new_regressions": 2
+    },
+    {
+      "issue": "HTTPResponse.read(size) can accumulate repeated receives before checking the overall deadline.",
+      "origin": "Independent source review, not an observed native timeout.",
+      "correction": "Use read1(size) and check deadline/cancellation after each partial receive.",
+      "new_regressions": 2
+    }
+  ],
+  "verification": {
+    "complete_module": "52 PASS / 0 FAIL / 0 ERROR / 0 SKIP",
+    "junit": "review-source-tests.xml",
+    "log": "review-source-tests.log"
+  },
+  "preserved_receipts": [
+    "source-tests.xml",
+    "source-tests.log",
+    "cleanup-source-tests.xml",
+    "cleanup-source-tests.log",
+    "initial-failures.json"
+  ],
+  "model_calls": 0,
+  "recipe_changed": false,
+  "model_identity_changed": false,
+  "native_permanent_preparation": "NOT_RUN"
+}

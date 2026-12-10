@@ -1,0 +1,79 @@
+{
+  "schema": "resfinish-p8-first-development-independent-review/1",
+  "source_commit": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+  "run_id": 48492342637,
+  "job_id": 148966946288,
+  "artifact_id": 16375309140,
+  "original_zip": {
+    "bytes": 218528,
+    "sha256": "00ceccdc0eca079043ea9b76669eba84dab5c888615a88187661fcff0123cdd0",
+    "members": 36,
+    "crc": "PASS"
+  },
+  "offline_review": {
+    "complete_frozen_validate_features": "PASS_384_ROWS",
+    "selector_fields_compared": 38,
+    "all_fields_equal": true,
+    "features_sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b"
+  },
+  "selection": {
+    "status": "CANDIDATE_REQUIRES_ACTUAL_REPLAY",
+    "cutoff": -7.29570460319519,
+    "cutoff_hex": "-0x1.d2ecd30000000p+2",
+    "interval": {
+      "high": -7.295455455780029,
+      "high_hex": "-0x1.d2e8be0000000p+2",
+      "low": -7.295953750610352,
+      "low_hex": "-0x1.d2f0e80000000p+2",
+      "midpoint": -7.29570460319519,
+      "midpoint_hex": "-0x1.d2ecd30000000p+2",
+      "strict_interior": true
+    },
+    "counts": {
+      "en": {
+        "admitted_negative": 9,
+        "negative": 116,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "overall": {
+        "admitted_negative": 39,
+        "negative": 348,
+        "positive": 36,
+        "retained_positive": 36
+      },
+      "sk": {
+        "admitted_negative": 15,
+        "negative": 116,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "uk": {
+        "admitted_negative": 15,
+        "negative": 116,
+        "positive": 12,
+        "retained_positive": 12
+      }
+    },
+    "negative_by_subgroup": {
+      "original-negative": 22,
+      "wrong-edition": 17
+    },
+    "exact_mask_equality": true,
+    "production_activation": false,
+    "production_readiness": "NOT_READY_FOR_PRODUCTION",
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "first_execution": {
+    "complete_prevalidated_pairs": 384,
+    "scorer_calls_started": 384,
+    "model_initializations_attempted": 1,
+    "model_instances": 1,
+    "runtime_released": true,
+    "model_after_verified": true,
+    "elapsed_seconds": 239.70299999999997,
+    "timing_scope": "DEVELOPMENT_NOT_PRODUCT_LATENCY",
+    "native_egress": "NOT_MEASURED"
+  },
+  "limits": "Development receipt only. No ordinary parity, fresh independent cohort, production activation or quality acceptance. Original P7FAIL retained. Original artifact restored after executor restart by the identical checksum; no repeat model inference."
+}

@@ -1,0 +1,147 @@
+name: RES finish exact permanent P8 resource preparation
+
+on:
+  push:
+    branches: ['work/material-p8-permanent-20261210']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resfinish-p8-permanent-resource-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  exact-resource:
+    if: ${{ github.run_attempt == 1 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: src
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - name: Preserve exact checkout bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /carr-library/src/
+            /carr-library/pyproject.toml
+            /carr-library/packaging/prepare_p8_resource.py
+            /carr-library/packaging/p8-resource/
+            /carr-library/tests/conftest.py
+            /carr-library/tests/packaging/test_p8_resource_preparation.py
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record source identity and install only the declared test runner
+        run: |
+          set -euo pipefail
+          mkdir p8-permanent-results
+          git rev-parse HEAD | tee p8-permanent-results/source.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD --
+          python -B -m pip install --disable-pip-version-check --no-cache-dir 'pytest==9.0.2'
+          python -B -m pip list --format=json > p8-permanent-results/dependencies.json
+          python - <<'PY'
+          from hashlib import sha256
+          import json, pathlib, subprocess
+          import carr_library
+          root = pathlib.Path.cwd().parent
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / 'carr-library/src')
+          paths = subprocess.check_output(['git', 'ls-files', '-z', 'src',
+              'packaging/prepare_p8_resource.py', 'packaging/p8-resource',
+              'tests/conftest.py', 'tests/packaging/test_p8_resource_preparation.py']).split(b'\0')
+          inventory = {p.decode(): sha256(pathlib.Path(p.decode()).read_bytes()).hexdigest()
+                       for p in paths if p}
+          pathlib.Path('p8-permanent-results/source-inventory.json').write_text(
+              json.dumps(inventory, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Complete all finite preparation and refusal contracts
+        run: |
+          set -euo pipefail
+          python -B -m pytest -q tests/packaging/test_p8_resource_preparation.py \
+            --junitxml=p8-permanent-results/contracts.xml \
+            2>&1 | tee p8-permanent-results/contracts.log
+          python - <<'PY'
+          from xml.etree import ElementTree as ET
+          root = ET.parse('p8-permanent-results/contracts.xml').getroot()
+          suites = list(root.iter('testsuite'))
+          assert sum(int(row.attrib['tests']) for row in suites) == 52
+          assert all(int(row.attrib.get(key, 0)) == 0 for row in suites
+                     for key in ('failures', 'errors', 'skipped'))
+          PY
+      - name: Prepare the ordinary resource directly from its immutable publisher
+        timeout-minutes: 31
+        run: |
+          set -euo pipefail
+          python -B packaging/prepare_p8_resource.py > p8-permanent-results/plan.json
+          python -B packaging/prepare_p8_resource.py --download --accept-license \
+            --output "$RUNNER_TEMP/p8-permanent-$GITHUB_RUN_ID" \
+            > p8-permanent-results/preparation.json
+      - name: Independently reopen and verify every published asset without inference
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          from hashlib import sha256
+          import json, os, pathlib, platform, sys
+          from carr_library import semantic_p8, semantic_p8_registry
+          result = json.loads(pathlib.Path('p8-permanent-results/preparation.json').read_bytes())
+          assert result['status'] == 'PREPARED' and result['model_calls'] == 0
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / ('p8-permanent-' + os.environ['GITHUB_RUN_ID'])
+          manifest = json.loads((root / 'p8-runtime.json').read_bytes())
+          assert manifest == result['manifest']
+          assert manifest['model_identity'] == semantic_p8_registry.manifest_identity()
+          assert manifest['production_activation'] is False
+          assert manifest['quality_acceptance'] == 'NOT_ASSESSED'
+          assert semantic_p8.verify_bundle(root / 'resource') == (root / 'resource').absolute()
+          names = {path.relative_to(root).as_posix() for path in root.rglob('*') if path.is_file()}
+          assert names == set(manifest['files']) | {'p8-runtime.json'}
+          verified = {}
+          for name, row in manifest['files'].items():
+              path = root / name
+              digest, count = sha256(), 0
+              with path.open('rb') as stream:
+                  for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                      digest.update(chunk)
+                      count += len(chunk)
+              assert count == row['bytes'] and digest.hexdigest() == row['sha256']
+              verified[name] = dict(bytes=count, sha256=digest.hexdigest())
+          assert not any(name.split('.')[0] in ('onnx', 'onnxruntime', 'torch', 'tokenizers', 'numpy')
+                         for name in sys.modules)
+          inventory = json.loads(pathlib.Path('p8-permanent-results/source-inventory.json').read_bytes())
+          assert all(sha256(pathlib.Path(name).read_bytes()).hexdigest() == digest
+                     for name, digest in inventory.items())
+          receipt = dict(status='EXACT_RESOURCE_REOPEN_VERIFIED', source=os.environ['GITHUB_SHA'],
+              platform=platform.platform(), python=sys.version, files=verified,
+              model_identity=semantic_p8_registry.manifest_identity(),
+              model_imports=0, model_calls=0, production_activation=False,
+              quality_acceptance='NOT_ASSESSED', source_inventory_unchanged=True)
+          pathlib.Path('p8-permanent-results/reopen.json').write_text(
+              json.dumps(receipt, sort_keys=True, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(receipt))
+          PY
+          git diff --exit-code HEAD --
+      - name: Preserve the first preparation and any failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: p8-permanent-resource-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/p8-permanent-results/
+          if-no-files-found: error
+          retention-days: 14

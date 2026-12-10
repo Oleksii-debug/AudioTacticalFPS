@@ -1,0 +1,132 @@
+import base64,hashlib,io,json,time,urllib.request
+from pathlib import Path
+ROOT=Path('/workspace/scratch/2c8cf5e5d6e1/p8-resources')
+PACKAGE=Path('/workspace/scratch/2c8cf5e5d6e1/resonance-material/carr-library')
+idx=json.loads((PACKAGE/'docs/release-control/evidence/plan6-first-p8-qwen3-preparation-20261209/preparation-receipt-index.json').read_bytes())
+raw=b''
+for row in idx['parts']:
+ b=(PACKAGE/row['path']).read_bytes();assert len(b)==row['encoded_bytes'];assert hashlib.sha256(b).hexdigest()==row['encoded_sha256']; p=base64.b64decode(b.rstrip(b'\n'),validate=True);assert len(p)==row['bytes'];assert hashlib.sha256(p).hexdigest()==row['sha256'];raw+=p
+assert len(raw)==idx['original_receipt']['bytes'];assert hashlib.sha256(raw).hexdigest()==idx['original_receipt']['sha256']
+receipt=json.loads(raw);tail=receipt['transformation']['tail']; old_graph=receipt['original_graph']; new_graph=receipt['transformation']['derived_graph']
+def varint(number):
+ out=bytearray()
+ while number>127:out.append((number&127)|128);number>>=7
+ out.append(number);return bytes(out)
+def length_field(num,payload):return varint((num<<3)|2)+varint(len(payload))+payload
+def integer_field(num,value):return varint(num<<3)+varint(value)
+def text_field(num,s):return length_field(num,s.encode())
+def node_proto(row):
+ raw=b''.join(text_field(1,x) for x in row['inputs'])+b''.join(text_field(2,x) for x in row['outputs'])+text_field(3,row['name'])+text_field(4,row['op'])
+ if row['op']=='Gather':raw+=length_field(5,text_field(1,'axis')+integer_field(3,1)+integer_field(20,2))
+ if row['domain']:raw+=text_field(7,row['domain'])
+ assert len(raw)==row['protobuf_bytes'] and hashlib.sha256(raw).hexdigest()==row['protobuf_sha256'],row
+ return raw
+class Stream:
+ def __init__(self,response):self.response=response;self.offset=0;self.digest=hashlib.sha256();self.started=time.monotonic()
+ def read(self,n):
+  assert 0<=n<=1024*1024; assert time.monotonic()-self.started<420
+  b=self.response.read(n);assert len(b)==n,(n,len(b));self.offset+=len(b);self.digest.update(b);return b
+ def varint(self):
+  raw=b'';number=0
+  for i in range(10):
+   b=self.read(1);raw+=b;number|=(b[0]&127)<<(7*i)
+   if b[0]<128:return number,raw
+  raise ValueError('varint')
+ def header(self):
+  begin=self.offset;key,h=self.varint();n,w=key>>3,key&7;assert n
+  if w==2:length,raw=self.varint();return begin,n,w,length,h+raw
+  if w==0:_,raw=self.varint();return begin,n,w,0,h+raw
+  if w in (1,5):return begin,n,w,8 if w==1 else 4,h
+  raise ValueError(w)
+ops=[];target=hashlib.sha256();target_bytes=0
+def append_copy(offset,length):
+ if not length:return
+ if ops and ops[-1][0]=='copy' and ops[-1][1]+ops[-1][2]==offset:ops[-1][2]+=length
+ else:ops.append(['copy',offset,length])
+def emit(raw):
+ global target_bytes
+ target.update(raw);target_bytes+=len(raw)
+def literal(raw):
+ emit(raw)
+ if ops and ops[-1][0]=='literal':ops[-1][1]+=raw
+ else:ops.append(['literal',raw])
+def consume(s,length,keep,extra=None):
+ while length:
+  b=s.read(min(1024*1024,length));length-=len(b)
+  if keep:emit(b)
+  if extra:extra.update(b)
+def small_fields(raw):
+ f=io.BytesIO(raw)
+ def rv():
+  out=0
+  for i in range(10):
+   b=f.read(1);assert b;out|=(b[0]&127)<<(i*7)
+   if b[0]<128:return out
+  raise ValueError('varint')
+ while f.tell()<len(raw):
+  k=rv();n,w=k>>3,k&7
+  if w==2:ln=rv();yield n,f.read(ln)
+  elif w==0:rv()
+  else:raise ValueError(w)
+source_url='https://huggingface.co/onnx-community/Qwen3-Reranker-0.6B-ONNX/resolve/1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6/onnx/model_quantized.onnx'
+request=urllib.request.Request(source_url,headers={'Accept-Encoding':'identity'})
+with urllib.request.urlopen(request,timeout=30) as response:
+ assert response.status==200
+ s=Stream(response);node_count=0;init_count=0;out_count=0;kept_init=0;removed=[];removed_values=[]
+ changed=set(tail['modified_original_node_indices']); removed_names=set(tail['removed_initializer_names'])
+ changed_values={v for i in [x['index'] for x in tail['original_nodes']] if old_graph['nodes'][i]['op']!='DynamicQuantizeLinear' for v in old_graph['nodes'][i]['outputs']}
+ while s.offset<receipt['source_graph_before']['bytes']:
+  start,n,w,length,h=s.header()
+  if n!=7:
+   emit(h);consume(s,length,True);append_copy(start,s.offset-start);continue
+  assert w==2
+  end=s.offset+length;new_length=length-(receipt['source_graph_before']['bytes']-receipt['derived_graph']['bytes'])
+  assert len(varint(length))==len(varint(new_length));literal(varint((7<<3)|2)+varint(new_length))
+  while s.offset<end:
+   start,n,w,length,h=s.header();assert w==2
+   if n==1:
+    assert length<65536;raw=s.read(length);old=old_graph['nodes'][node_count]
+    assert hashlib.sha256(raw).hexdigest()==old['protobuf_sha256'];new_index=tail['original_to_derived_node_indices'][str(node_count)]
+    if node_count in changed:
+     if old['op']=='MatMulInteger':literal(length_field(1,node_proto(new_graph['nodes'][new_index-1])))
+     literal(length_field(1,node_proto(new_graph['nodes'][new_index])))
+    else:emit(h+raw);append_copy(start,s.offset-start)
+    node_count+=1
+    if node_count==len(old_graph['nodes']):literal(length_field(1,node_proto(new_graph['nodes'][-1])))
+   elif n==5:
+    init_end=s.offset+length;prefix=b'';digest=hashlib.sha256();name=None
+    while s.offset<init_end and name is None:
+     _,sub_n,sub_w,sub_len,sub_h=s.header();assert sub_len<65536
+     b=sub_h+s.read(sub_len);prefix+=b;digest.update(b);assert len(prefix)<65536
+     if sub_n==8:name=b[len(sub_h):].decode()
+    assert name;old=old_graph['initializers'][init_count];assert name==old['name'];keep=name not in removed_names
+    if keep:emit(h+prefix);kept_init+=1
+    else:removed.append(name)
+    consume(s,init_end-s.offset,keep,digest)
+    assert digest.hexdigest()==old['protobuf_sha256']
+    if keep:append_copy(start,s.offset-start)
+    init_count+=1
+    if init_count==len(old_graph['initializers']):
+     for row in tail['new_small_initializers']:
+      b=base64.b64decode(row['protobuf_base64'],validate=True);assert hashlib.sha256(b).hexdigest()==row['protobuf_sha256'];literal(length_field(5,b))
+   elif n==12:
+    assert length<65536;raw=s.read(length);assert hashlib.sha256(raw).hexdigest()==old_graph['outputs'][out_count]['protobuf_sha256'];out_count+=1
+    if out_count==1:
+     shape=length_field(1,integer_field(1,1))+length_field(1,integer_field(1,2));tensor=integer_field(1,1)+length_field(2,shape)
+     b=text_field(1,'__res11_p8_no_yes__logits')+length_field(2,length_field(1,tensor));assert hashlib.sha256(b).hexdigest()==new_graph['outputs'][0]['protobuf_sha256'];literal(length_field(12,b))
+   elif n==13:
+    assert length<65536;raw=s.read(length);name=next(v.decode() for k,v in small_fields(raw) if k==1)
+    if name in changed_values:removed_values.append(name)
+    else:emit(h+raw);append_copy(start,s.offset-start)
+   else:emit(h);consume(s,length,True);append_copy(start,s.offset-start)
+  assert s.offset==end
+ assert response.read(1)==b''
+ assert s.offset==receipt['source_graph_before']['bytes'] and s.digest.hexdigest()==receipt['source_graph_before']['sha256']
+ assert node_count==len(old_graph['nodes']);assert init_count==len(old_graph['initializers']);assert set(removed)==removed_names;assert out_count==len(old_graph['outputs'])
+ print('source',s.offset,s.digest.hexdigest(),flush=True)
+ print('derived',target_bytes,target.hexdigest(),flush=True)
+ assert target_bytes==receipt['derived_graph']['bytes'];assert target.hexdigest()==receipt['derived_graph']['sha256']
+ result={'schema':'resonance-p8-source-materialization/1','original_preparation_receipt_sha256':idx['original_receipt']['sha256'],'source':receipt['source_graph_before'],'output':{k:receipt['derived_graph'][k] for k in ('bytes','sha256')},'operations':[{'copy':{'offset':x[1],'bytes':x[2]}} if x[0]=='copy' else {'literal_base64':base64.b64encode(x[1]).decode()} for x in ops],'method':'Exact byte materialization of the original structurally verified derived graph; no new model transform, parser or inference at setup.'}
+ (ROOT/'source-materialization.json').write_text(json.dumps(result,indent=2,sort_keys=True)+'\n')
+ proof={'status':'EXACT_SOURCE_AND_DERIVED_STREAM_HASH','source':result['source'],'output':result['output'],'operations':len(ops),'literal_bytes':sum(len(x[1]) for x in ops if x[0]=='literal'),'node_hashes_checked':node_count,'initializer_hashes_checked':init_count,'unchanged_initializers':kept_init,'original_outputs_checked':out_count,'removed_values':removed_values,'elapsed_seconds':time.monotonic()-s.started,'model_calls':0,'resource_bodies_retained':False}
+ (ROOT/'streamed-reproduction.json').write_text(json.dumps(proof,indent=2)+'\n');print(json.dumps(proof),flush=True)

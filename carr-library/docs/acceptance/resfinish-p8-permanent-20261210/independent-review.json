@@ -1,0 +1,106 @@
+{
+  "findings": [
+    {
+      "id": "P8-PUBLISH-CLEANUP",
+      "independent_review": "The final code has no post-commit cancellation check and emits no external exception text in cleanup_warning. Both pre-commit primary-failure and post-commit published-success cases are present in the full 52-case receipt.",
+      "predecessor_issue": "TemporaryDirectory cleanup after atomic publication could turn a complete bundle into CLI FAIL/published:false.",
+      "source_correction": "Preconstruct result, record successful no-replace publication, explicitly clean the owned staging directory, retain PREPARED with a bounded cleanup warning after commit, and preserve the original failure before commit.",
+      "status": "RESOLVED"
+    },
+    {
+      "id": "P8-PARTIAL-READ-CHECKS",
+      "independent_review": "Both local verified_reader branches return buffered readers with read1; HTTPResponse exposes read1. Two partial-receive cases independently cover deadline and cancellation after the second received byte.",
+      "predecessor_issue": "HTTPResponse.read(size) could accumulate repeated receives before the next overall deadline/cancellation check.",
+      "source_correction": "HTTP and buffered local source streams use read1(size), then check cancellation/deadline before writing or requesting another portion.",
+      "status": "RESOLVED"
+    }
+  ],
+  "limits": [
+    "Acceptance is limited to this helper source and independently reviewed existing receipts.",
+    "Actual Windows/Linux permanent-source preparation and reopen are not yet established by this source review.",
+    "Installed launcher, bundle support inventory and installation lease integration were outside reviewed commit and remain separate work.",
+    "No installed application, ordinary retrieval parity, fresh independent cohort, semantic or language quality, default activation, physical keyboard/NVDA, signed package or whole-direction completion is claimed.",
+    "The prior P8 384-row development receipt and original P7 quality failure are unchanged; reviewer launched no model calls."
+  ],
+  "method": "Independent read-only source/delta review and offline parsing/hash verification of retained receipts. Reviewer did not execute tests, download model resources, run inference, or execute the workflow.",
+  "original_reviewed_commit": "7888f5f60395a3e82ccbddf72a0f59146265e48b",
+  "retained_source_receipts": {
+    "cleanup-source-tests": {
+      "distinct_cases": 50,
+      "errors": 0,
+      "failures": 0,
+      "log_sha256": "4b8f3c6b89384d93ef90ab563b025546549955e3e0a020309dbfef8334b267f7",
+      "skipped": 0,
+      "tests": 50,
+      "xml_sha256": "fa71f4b345135e936edfa8078c8d31c1f70e8812ac1630215b7a4bdef2f65cc9"
+    },
+    "review-source-tests": {
+      "distinct_cases": 52,
+      "errors": 0,
+      "failures": 0,
+      "log_sha256": "440543f02bb15a57494e6fcb3e1c9913fa22ce530406290dbd782bcbb927849a",
+      "skipped": 0,
+      "tests": 52,
+      "xml_sha256": "fdcf0f5bafe56e846db7e2642593d9df89b1c152137bf767f69b9b5b0e01a517"
+    },
+    "source-tests": {
+      "distinct_cases": 48,
+      "errors": 0,
+      "failures": 0,
+      "log_sha256": "891113785fdeb6bb603f947dbac6621ffa748503afe918c2e7b2a3294452136f",
+      "skipped": 0,
+      "tests": 48,
+      "xml_sha256": "5f876b3a70ca4f788492fab5bc6ef5510361bc9024048251a9ee544b5eadd07e"
+    }
+  },
+  "reviewed_at": "2026-12-10T08:15:47.105183+00:00",
+  "reviewed_contracts": [
+    "Recipe and registry identities are sealed; all source bytes, including omitted ranges, are hashed; output bytes are hashed independently.",
+    "The 11 operations produce the unchanged 1064033018-byte output; 2932 literal bytes and the retained generator hash agree with the original stream reproduction receipt.",
+    "Explicit download or exact offline source directory and explicit license acceptance are required; default invocation is an inert plan.",
+    "Destination is new and external; existing destinations, no-replace publication races, changed or linked source files, truncated or extended streams, and failed integrity are refused.",
+    "Publication uses the existing atomic no-replace primitive only after complete resource, metadata, recipe, license and manifest writes; initial source files remain unchanged.",
+    "Transport uses fixed immutable publisher URLs and bounded admitted HTTPS redirects; no account credential, Actions artifact, model engine or inference is used.",
+    "Workflow has complete Windows and Linux source tests, an explicit actual publisher preparation, independent reopen/hash validation of every published file, frozen source inventory and a no-inference-import check."
+  ],
+  "reviewed_source_commit": "bdf62f4b97aa1b448c6ad3e38169b7de4a4c57a5",
+  "reviewer": "platform_sections",
+  "reviewer_model_calls": 0,
+  "reviewer_native_runs": 0,
+  "reviewer_test_runs": 0,
+  "schema": "resfinish-p8-permanent-independent-review/1",
+  "source_files": {
+    "count": 18,
+    "live_files_equal_reviewed_commit": true,
+    "sha256": {
+      ".github/workflows/resfinish-p8-permanent-resource.yml": "17c051b654198691eaf14decb19f8de9783b684856ccafe63e7477efc483f006",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/cleanup-source-tests.log": "4b8f3c6b89384d93ef90ab563b025546549955e3e0a020309dbfef8334b267f7",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/cleanup-source-tests.xml": "fa71f4b345135e936edfa8078c8d31c1f70e8812ac1630215b7a4bdef2f65cc9",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/executed-generator.py.txt": "d0e2e9de19e758d265716eff3feb34c6292a95f296f8fd7fc05d3bdee9eb6956",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/first-development-review.json": "7dc297da81d50a7c67b97a62658977f00ad52ebe2b3c240872224abb46fe8a31",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/initial-failures.json": "8d904ae6803642c6a16446e6c2166ea91699916e66a60607d5092c8eec10fbbb",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/review-corrections.json": "03f6fd87032dd5313f6215bdfc43a647729c0e513c07b86cb3bf7d0cdd9f21c5",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/review-source-tests.log": "440543f02bb15a57494e6fcb3e1c9913fa22ce530406290dbd782bcbb927849a",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/review-source-tests.xml": "fdcf0f5bafe56e846db7e2642593d9df89b1c152137bf767f69b9b5b0e01a517",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/source-tests.log": "891113785fdeb6bb603f947dbac6621ffa748503afe918c2e7b2a3294452136f",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/source-tests.xml": "5f876b3a70ca4f788492fab5bc6ef5510361bc9024048251a9ee544b5eadd07e",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/streamed-generation.log": "022602b2bc7e2eb677f471c034771ebde3671252a253e89e15682fac605c26fa",
+      "carr-library/docs/acceptance/resfinish-p8-permanent-20261210/streamed-reproduction.json": "f174226a3730e62bcb25fb6b30be15bbc8df614c7155239e6acbbcd6c176824c",
+      "carr-library/packaging/P8_RESOURCE.md": "3f4640ee0620d904194b6b3311fcf769653912159d817d75a20acec45ebb864f",
+      "carr-library/packaging/p8-resource/LICENSE.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "carr-library/packaging/p8-resource/source-materialization.json": "d615189c3f239268391e6c7ee04caabb5c9f5ad38c8b24427ee4ed68cdd98a57",
+      "carr-library/packaging/prepare_p8_resource.py": "94bc48316e0ca58ef3eafb8eb69fc7150dce0d3aa18681c8d29d68861e26ca05",
+      "carr-library/tests/packaging/test_p8_resource_preparation.py": "54421da5df5dfd378992caf64892c7e0db164761a0a475cf08622deca620f49d"
+    }
+  },
+  "status": "PASS_SOURCE_SCOPE",
+  "unchanged": {
+    "accepted_common_candidate_election": true,
+    "historical_failures": true,
+    "model_identity": true,
+    "recipe_bytes": true,
+    "scorer_or_cutoff": true
+  },
+  "unchanged_p8_parent": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+  "workflow_execution": "NOT_RUN_BY_REVIEWER; no native preparation acceptance inferred from unexecuted YAML."
+}
