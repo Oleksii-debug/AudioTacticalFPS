@@ -1,0 +1,140 @@
+{
+  "schema": "res11-plan6-active-implementation-checkpoint/1",
+  "status": "IN_PROGRESS",
+  "purpose": "Preserve current concrete implementation and original results while Plan6 completion continues.",
+  "original_scope_unchanged": true,
+  "plan_done": false,
+  "product_release": false,
+  "original_wire7": {
+    "source": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+    "run": 48450198367,
+    "attempt": 1,
+    "verdict": "FAIL",
+    "requests": 70,
+    "responses": 70,
+    "saved_reopened_drafts": 69,
+    "protocol_failures": 1,
+    "automatic_passes": 49,
+    "independent_semantic_verdict": "NOT_ASSESSED",
+    "complete_original_archive": "c91e3f6edf99888d003b06899b5bce51936311b0",
+    "root_intake_sha256": "6518d50b2c11ad7b6225cd3a3a17a9b36ea809e3d7a408ee901d215f7e808d9f",
+    "replaced_outputs": false
+  },
+  "qwen3_resource_candidate": {
+    "commit": "6306c0c4c623851c77384517ec185875508e3ff9",
+    "tree": "f9d100fdf469226063d2443817b2a1e75d18140b",
+    "branch": "res11/plan6-qwen3-resource-regression-20261209",
+    "published": true,
+    "run": 48457470428,
+    "attempt": 1,
+    "manifest": {
+      "blob": "17008204a199dd79794dc6e7c9da07f2fd33e1e8",
+      "sha256": "0d10c930580d9e58729b85d755437c8c202a6530058d0d09c6146d1ddf1fa2ec"
+    },
+    "independent_source_review": {
+      "blob": "4559acf2dd2007435989ffdf1512605d94030d37",
+      "sha256": "f7f06c56411855812b0b3a8cfc62db2dca104df2b3f669bc8d754ba300fd9a21",
+      "status": "PASS_REQUIRES_CI"
+    },
+    "first_source_native_receipt": {
+      "blob": "9e329789c24abb907a3c70111552a660917d4eb7",
+      "sha256": "b1589d5de09efa10d454b8cc1322ef075a0a341ee22ee7ef07593ca59d8e365c",
+      "source_passes": 1017,
+      "source_failures": 0,
+      "source_skips": 0,
+      "native_registered_synthetic_languages": [
+        "en",
+        "uk"
+      ],
+      "native_checks_each": 113,
+      "dynamic_menu_tests": 224,
+      "model_quality_credit": false,
+      "nvda_by_this_probe": "NOT_RUN"
+    },
+    "first_inference": "IN_PROGRESS; no candidate quality verdict recorded at this checkpoint.",
+    "resource_only": true,
+    "product_service_prompt_parser_schema_fixtures_and_policy_unchanged": true
+  },
+  "p6_originals": {
+    "development_source": "95f4bad3972b6ada189cb73362de92863960ada5",
+    "ordinary_source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "ordinary_run": 48448285043,
+    "ordinary_replay": "FAIL",
+    "qualifier": "INVALID",
+    "complete_original_archive": "ea2dcc5091a8f6e8f3a443bbfd399e25ba758334",
+    "replaced_outputs": false
+  },
+  "p6_native_diagnostic": {
+    "source": "5ade22c30fba500984320e1b0f0efedcff45cb59",
+    "run": 48455234191,
+    "attempt": 1,
+    "job": 148841448582,
+    "scope": "DIAGNOSTIC_ONLY",
+    "execution": "COMPLETE",
+    "native_pair_calls": 4,
+    "ordinary_searches": 2,
+    "elapsed_seconds": 9.109,
+    "receipt": {
+      "blob": "3b649e462f500b92871d98f5135bbb44c231fb8a",
+      "sha256": "6058ffbe05c8f9a14e1675a2159effea8dae97b7c9dac7d29bd03290ac4dfac8",
+      "bytes": 199042
+    },
+    "same_current_native_inputs_and_logits_direct_to_ordinary": true,
+    "observations": [
+      {
+        "direct_diagnostic_logit": -2.674276113510132,
+        "first_development_admitted": true,
+        "first_development_cosine": 0.44791081832943785,
+        "first_development_logit": -2.643500566482544,
+        "first_ordinary_admitted": false,
+        "first_results_replaced": false,
+        "native_tensor_bytes_equal_direct_to_ordinary": {
+          "attention_mask": true,
+          "input_ids": true,
+          "token_type_ids": true
+        },
+        "ordinal": 155,
+        "ordinary_diagnostic_admitted": false,
+        "ordinary_diagnostic_logit": -2.674276113510132,
+        "quality_assessed": false,
+        "scope": "DIAGNOSTIC_ONLY"
+      },
+      {
+        "direct_diagnostic_logit": -2.45115327835083,
+        "first_development_admitted": false,
+        "first_development_cosine": 0.3791879514238785,
+        "first_development_logit": -3.0360913276672363,
+        "first_ordinary_admitted": true,
+        "first_results_replaced": false,
+        "native_tensor_bytes_equal_direct_to_ordinary": {
+          "attention_mask": true,
+          "input_ids": true,
+          "token_type_ids": true
+        },
+        "ordinal": 267,
+        "ordinary_diagnostic_admitted": true,
+        "ordinary_diagnostic_logit": -2.45115327835083,
+        "quality_assessed": false,
+        "scope": "DIAGNOSTIC_ONLY"
+      }
+    ],
+    "host_feature_bits": "UNAVAILABLE",
+    "native_kernel_dispatch": "UNAVAILABLE",
+    "cross_cpu_root_cause": "NOT_PROVEN",
+    "quality_assessed": false
+  },
+  "remaining_work": [
+    "Qualify corrected retrieval against the unchanged exposed gates and independently authored untouched cases.",
+    "Qualify research answer meaning, then its ordinary fixed-resource route, under the unchanged policy.",
+    "Compose the shared final candidate and assess compatibility of the already accepted Plan6 components."
+  ],
+  "boundary": {
+    "main_changed": false,
+    "canonical_candidate_changed": false,
+    "builds": 0,
+    "installs": 0,
+    "releases": 0,
+    "acceptance_limits_weakened": false
+  },
+  "control_parent": "84ffd46f0642105105f3bb94419fe9a0f7187c4d"
+}
