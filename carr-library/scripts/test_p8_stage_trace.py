@@ -9,7 +9,11 @@ class StageTrace(unittest.TestCase):
         query, source = 'private-query', 'private-window'
         key = ('workspace', 'edition', 'revision', 'window')
         hit = dict(edition_id='edition', revision_id='revision', passage_id='window')
-        hits, calls = [hit], []
+        # Match the actual public SearchResult attribute contract, separate
+        # from the internal thematic dictionary contract.
+        public_hit = SimpleNamespace(edition_id='edition', revision='revision',
+                                     quote=source, verified=True, ref='random-ref')
+        hits, calls = (public_hit,), []
         result = dict(input_ids_sha256='a'*64, pair_tokens=4, no_logit_f32_hex='00000000',
                       yes_logit_f32_hex='0000803f', score=1.0)
         def cosine(*args):
@@ -20,7 +24,7 @@ class StageTrace(unittest.TestCase):
             calls.append('admit')
             return bool(scorer.score_pairs([(q, by_key[key])])[0]['score'] >= cutoff) if admit_pair else False
         def lexical(*args, **options):
-            calls.append('lexical'); return []
+            calls.append('lexical'); return [hit]
         semantic = SimpleNamespace(cosine_scores=cosine)
         joint = SimpleNamespace(admit_same_anchor=admit)
         thematic = SimpleNamespace(search=lexical)
@@ -35,7 +39,7 @@ class StageTrace(unittest.TestCase):
         ranker = SimpleNamespace(rank=rank, pair_scorer=scorer)
         def search(workspace, q, **options):
             thematic.search(workspace, (), q)
-            return hits if ranker.rank(q, ((key, source),), selected_edition_id=options['edition_id']) else []
+            return hits if ranker.rank(q, ((key, source),), selected_edition_id=options['edition_id']) else ()
         app = SimpleNamespace(semantic_ranker=ranker, search=search)
         run = lambda: trace_search(app, 'workspace', 'edition', query, timeout=1,
                                    semantic=semantic, joint=joint, thematic=thematic)
@@ -58,8 +62,13 @@ class StageTrace(unittest.TestCase):
         if admit_pair:
             self.assertIs(actual, hits)
             self.assertEqual(trace['pair_calls'][0]['results'], [result])
+            self.assertEqual(trace['final'], [dict(edition_id='edition', revision_id='revision',
+                                                 quote_sha256=digest(source), verified=True)])
+            self.assertNotIn('random-ref', json.dumps(trace))
         else:
-            self.assertEqual(actual, [])
+            self.assertEqual(actual, ())
+            self.assertEqual(trace['final'], [])
+        self.assertEqual(trace['lexical_calls'][0]['hits'], [hit])
 
     def test_exact_calls_and_unmodified_result(self):
         self.run_pipeline()
