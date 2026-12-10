@@ -1,0 +1,252 @@
+FFFFFFFF                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[True-False-en] _
+
+manager = <carr_library.ui.keyboard_settings.KeyboardManager object at 0x7fc9e7953290>
+language = 'en', modal = True, shown = False
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('modal,shown', [(True, False), (False, True), (False, False)])
+    def test_dismissed_keyboard_save_keeps_real_file_and_live_bindings(manager, language, modal, shown):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        dialog = dialog_double(manager)
+        dialog.draft['library.import'] = 'Ctrl+J'
+        dialog.contexts = ['main']
+        dialog.context = SimpleNamespace(GetSelection=lambda: 0)
+        dialog.rows = []
+        dialog.wx = SimpleNamespace(ID_OK=1)
+        ended = []
+        dialog.dialog = SimpleNamespace(EndModal=ended.append,
+                                        IsModal=lambda: modal, IsShown=lambda: shown)
+        dialog.save()
+>       assert snapshot(manager) == before
+E       AssertionError: assert ({'library.im...rary.import')) == ({'library.im...rary.import'))
+E         
+E         At index 0 diff: {'library.import': 'Ctrl+J'} != {'library.import': 'Ctrl+K'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:384: AssertionError
+_ test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[True-False-uk] _
+
+manager = <carr_library.ui.keyboard_settings.KeyboardManager object at 0x7fc9e7953890>
+language = 'uk', modal = True, shown = False
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('modal,shown', [(True, False), (False, True), (False, False)])
+    def test_dismissed_keyboard_save_keeps_real_file_and_live_bindings(manager, language, modal, shown):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        dialog = dialog_double(manager)
+        dialog.draft['library.import'] = 'Ctrl+J'
+        dialog.contexts = ['main']
+        dialog.context = SimpleNamespace(GetSelection=lambda: 0)
+        dialog.rows = []
+        dialog.wx = SimpleNamespace(ID_OK=1)
+        ended = []
+        dialog.dialog = SimpleNamespace(EndModal=ended.append,
+                                        IsModal=lambda: modal, IsShown=lambda: shown)
+        dialog.save()
+>       assert snapshot(manager) == before
+E       AssertionError: assert ({'library.im...rary.import')) == ({'library.im...rary.import'))
+E         
+E         At index 0 diff: {'library.import': 'Ctrl+J'} != {'library.import': 'Ctrl+K'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:384: AssertionError
+_ test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[False-True-en] _
+
+manager = <carr_library.ui.keyboard_settings.KeyboardManager object at 0x7fc9e79024e0>
+language = 'en', modal = False, shown = True
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('modal,shown', [(True, False), (False, True), (False, False)])
+    def test_dismissed_keyboard_save_keeps_real_file_and_live_bindings(manager, language, modal, shown):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        dialog = dialog_double(manager)
+        dialog.draft['library.import'] = 'Ctrl+J'
+        dialog.contexts = ['main']
+        dialog.context = SimpleNamespace(GetSelection=lambda: 0)
+        dialog.rows = []
+        dialog.wx = SimpleNamespace(ID_OK=1)
+        ended = []
+        dialog.dialog = SimpleNamespace(EndModal=ended.append,
+                                        IsModal=lambda: modal, IsShown=lambda: shown)
+        dialog.save()
+>       assert snapshot(manager) == before
+E       AssertionError: assert ({'library.im...rary.import')) == ({'library.im...rary.import'))
+E         
+E         At index 0 diff: {'library.import': 'Ctrl+J'} != {'library.import': 'Ctrl+K'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:384: AssertionError
+_ test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[False-True-uk] _
+
+manager = <carr_library.ui.keyboard_settings.KeyboardManager object at 0x7fc9e7903650>
+language = 'uk', modal = False, shown = True
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('modal,shown', [(True, False), (False, True), (False, False)])
+    def test_dismissed_keyboard_save_keeps_real_file_and_live_bindings(manager, language, modal, shown):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        dialog = dialog_double(manager)
+        dialog.draft['library.import'] = 'Ctrl+J'
+        dialog.contexts = ['main']
+        dialog.context = SimpleNamespace(GetSelection=lambda: 0)
+        dialog.rows = []
+        dialog.wx = SimpleNamespace(ID_OK=1)
+        ended = []
+        dialog.dialog = SimpleNamespace(EndModal=ended.append,
+                                        IsModal=lambda: modal, IsShown=lambda: shown)
+        dialog.save()
+>       assert snapshot(manager) == before
+E       AssertionError: assert ({'library.im...rary.import')) == ({'library.im...rary.import'))
+E         
+E         At index 0 diff: {'library.import': 'Ctrl+J'} != {'library.import': 'Ctrl+K'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:384: AssertionError
+_ test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[False-False-en] _
+
+manager = <carr_library.ui.keyboard_settings.KeyboardManager object at 0x7fc9e78e90a0>
+language = 'en', modal = False, shown = False
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('modal,shown', [(True, False), (False, True), (False, False)])
+    def test_dismissed_keyboard_save_keeps_real_file_and_live_bindings(manager, language, modal, shown):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        dialog = dialog_double(manager)
+        dialog.draft['library.import'] = 'Ctrl+J'
+        dialog.contexts = ['main']
+        dialog.context = SimpleNamespace(GetSelection=lambda: 0)
+        dialog.rows = []
+        dialog.wx = SimpleNamespace(ID_OK=1)
+        ended = []
+        dialog.dialog = SimpleNamespace(EndModal=ended.append,
+                                        IsModal=lambda: modal, IsShown=lambda: shown)
+        dialog.save()
+>       assert snapshot(manager) == before
+E       AssertionError: assert ({'library.im...rary.import')) == ({'library.im...rary.import'))
+E         
+E         At index 0 diff: {'library.import': 'Ctrl+J'} != {'library.import': 'Ctrl+K'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:384: AssertionError
+_ test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[False-False-uk] _
+
+manager = <carr_library.ui.keyboard_settings.KeyboardManager object at 0x7fc9e78e9ac0>
+language = 'uk', modal = False, shown = False
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('modal,shown', [(True, False), (False, True), (False, False)])
+    def test_dismissed_keyboard_save_keeps_real_file_and_live_bindings(manager, language, modal, shown):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        dialog = dialog_double(manager)
+        dialog.draft['library.import'] = 'Ctrl+J'
+        dialog.contexts = ['main']
+        dialog.context = SimpleNamespace(GetSelection=lambda: 0)
+        dialog.rows = []
+        dialog.wx = SimpleNamespace(ID_OK=1)
+        ended = []
+        dialog.dialog = SimpleNamespace(EndModal=ended.append,
+                                        IsModal=lambda: modal, IsShown=lambda: shown)
+        dialog.save()
+>       assert snapshot(manager) == before
+E       AssertionError: assert ({'library.im...rary.import')) == ({'library.im...rary.import'))
+E         
+E         At index 0 diff: {'library.import': 'Ctrl+J'} != {'library.import': 'Ctrl+K'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:384: AssertionError
+_______ test_import_return_after_parent_cancel_keeps_existing_draft[en] ________
+
+manager = <carr_library.ui.keyboard_settings.KeyboardManager object at 0x7fc9e78ea630>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-49/test_import_return_after_paren0')
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_import_return_after_parent_cancel_keeps_existing_draft(manager, tmp_path, language):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'selected-keymap.json'
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+        original = dialog.wx.FileDialog
+    
+        class ParentCanceled(original):
+            def ShowModal(self):
+                dialog.dialog.IsShown = lambda: False
+                return super().ShowModal()
+    
+        dialog.wx.FileDialog = ParentCanceled
+        dialog.import_map()
+>       assert dialog.draft == draft
+E       AssertionError: assert {'library.import': 'Ctrl+J'} == {'library.imp...Ctrl+Shift+J'}
+E         
+E         Differing items:
+E         {'library.import': 'Ctrl+J'} != {'library.import': 'Ctrl+K'}
+E         Right contains 1 more item:
+E         {'reader.next': 'Ctrl+Shift+J'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:408: AssertionError
+_______ test_import_return_after_parent_cancel_keeps_existing_draft[uk] ________
+
+manager = <carr_library.ui.keyboard_settings.KeyboardManager object at 0x7fc9e78e8e60>
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-49/test_import_return_after_paren1')
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_import_return_after_parent_cancel_keeps_existing_draft(manager, tmp_path, language):
+        manager.frame.ui_language = language
+        manager.apply_overrides({'library.import': 'Ctrl+K'})
+        before = snapshot(manager)
+        path = tmp_path / 'selected-keymap.json'
+        KeymapStore(path).save({'library.import': 'Ctrl+J'}, manager.registry)
+        dialog = dialog_double(manager)
+        dialog.draft['reader.next'] = 'Ctrl+Shift+J'
+        draft = dict(dialog.draft)
+        dialog.wx = file_dialog_wx(path)
+        original = dialog.wx.FileDialog
+    
+        class ParentCanceled(original):
+            def ShowModal(self):
+                dialog.dialog.IsShown = lambda: False
+                return super().ShowModal()
+    
+        dialog.wx.FileDialog = ParentCanceled
+        dialog.import_map()
+>       assert dialog.draft == draft
+E       AssertionError: assert {'library.import': 'Ctrl+J'} == {'library.imp...Ctrl+Shift+J'}
+E         
+E         Differing items:
+E         {'library.import': 'Ctrl+J'} != {'library.import': 'Ctrl+K'}
+E         Right contains 1 more item:
+E         {'reader.next': 'Ctrl+Shift+J'}
+E         Use -v to get more diff
+
+tests/ui/test_keyboard_manager.py:408: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_keyboard_manager.py::test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[True-False-en]
+FAILED tests/ui/test_keyboard_manager.py::test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[True-False-uk]
+FAILED tests/ui/test_keyboard_manager.py::test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[False-True-en]
+FAILED tests/ui/test_keyboard_manager.py::test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[False-True-uk]
+FAILED tests/ui/test_keyboard_manager.py::test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[False-False-en]
+FAILED tests/ui/test_keyboard_manager.py::test_dismissed_keyboard_save_keeps_real_file_and_live_bindings[False-False-uk]
+FAILED tests/ui/test_keyboard_manager.py::test_import_return_after_parent_cancel_keeps_existing_draft[en]
+FAILED tests/ui/test_keyboard_manager.py::test_import_return_after_parent_cancel_keeps_existing_draft[uk]
+8 failed, 57 deselected in 0.55s

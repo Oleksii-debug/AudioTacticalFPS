@@ -69,8 +69,8 @@ class SavedEvidenceStore:
             raise ValueError('unattested metadata')
         resolve_span((anchor,), self.load_page)
 
-    def _reference_membership(self, topic, evidence, reference):
-        """Notes never authorize references; exact scoped immutable snapshots do."""
+    def _reference_membership(self, topic, evidence, reference, *, check=lambda: None):
+        """Authenticate the entire selected snapshot, including its own sources."""
         if reference.topic != topic or reference.evidence == evidence:
             return False
         # Visibility is the caller's authority, as for get_saved itself. An
@@ -78,16 +78,68 @@ class SavedEvidenceStore:
         if not self.db.execute('SELECT 1 FROM research_topic WHERE workspace=? AND id=?',
                                (self.workspace, reference.topic)).fetchone():
             return False
-        row = self.db.execute('SELECT ' + _READ_COLUMNS + ' FROM research_evidence '
-            'WHERE workspace=? AND topic=? AND id=?',
-            (self.workspace, reference.topic, reference.evidence)).fetchone()
-        if row is None:
-            return False
-        payload, checksum, _ = _checked_fields(*row)
-        if checksum != reference.checksum:
-            return False
-        primary, _ = decode_evidence_snapshot(payload, checksum)
-        return all(anchor in primary for anchor in reference.anchors)
+
+        def guarded(reader):
+            def read(*args):
+                check()
+                result = reader(*args)
+                check()
+                return result
+            return read
+
+        def key(ref):
+            return ref.topic, ref.evidence, ref.checksum
+
+        verified, active = {}, set()
+
+        def admitted(parent, ref):
+            primary = verified.get(key(ref))
+            return (ref.topic == topic and ref.evidence != parent
+                    and primary is not None
+                    and all(anchor in primary for anchor in ref.anchors))
+
+        # A saved answer can itself be selected as an original quotation.
+        # Its primary anchor alone cannot authorize a broken secondary source.
+        # Walk dependencies before their parent, without recursive calls or
+        # repeated expansion of a shared dependency in this verification.
+        pending = [(evidence, reference, None)]
+        load_page, attest_metadata = guarded(self.load_page), guarded(self.attest_metadata)
+        while pending:
+            check()
+            parent, ref, snapshot = pending.pop()
+            if ref.topic != topic or ref.evidence == parent:
+                return False
+            identity = key(ref)
+            if snapshot is not None:
+                payload, checksum, primary = snapshot
+                restore_anchors(self.workspace, payload, checksum, load_page, attest_metadata,
+                    attest_reference=lambda child: admitted(ref.evidence, child))
+                verified[identity] = primary
+                active.remove(identity)
+                continue
+            if identity in verified:
+                if not admitted(parent, ref):
+                    return False
+                continue
+            if identity in active:
+                return False
+            row = self.db.execute('SELECT ' + _READ_COLUMNS + ' FROM research_evidence '
+                'WHERE workspace=? AND topic=? AND id=?',
+                (self.workspace, ref.topic, ref.evidence)).fetchone()
+            check()
+            if row is None:
+                return False
+            payload, checksum, _ = _checked_fields(*row)
+            if checksum != ref.checksum:
+                return False
+            primary, references = decode_evidence_snapshot(payload, checksum)
+            if not all(anchor in primary for anchor in ref.anchors):
+                return False
+            active.add(identity)
+            pending.append((parent, ref, (payload, checksum, primary)))
+            pending.extend((ref.evidence, child, None) for child in reversed(references))
+        check()
+        return True
 
     def save(self, topic, evidence, anchor, note='', *, references=()):
         """Save an Anchor or an ordered contiguous span using the versioned codec."""
@@ -148,7 +200,8 @@ class SavedEvidenceStore:
         payload, checksum, note = _checked_fields(*row)
         anchors = restore_anchors(self.workspace, payload, checksum, guarded(self.load_page),
                                   guarded(self.attest_metadata),
-                                  attest_reference=guarded(lambda ref: self._reference_membership(topic, evidence, ref)))
+                                  attest_reference=guarded(lambda ref:
+                                      self._reference_membership(topic, evidence, ref, check=check)))
         check()
         return SavedEvidence(topic, evidence, anchors[0], _note(note),
                              anchors if len(anchors) > 1 else (), checksum)
@@ -197,7 +250,7 @@ class SavedEvidenceStore:
                 payload, checksum, note = _checked_fields(payload, checksum, note)
                 anchors = restore_anchors(self.workspace, payload, checksum, load_page,
                                           attest_metadata, attest_reference=lambda ref:
-                                          self._reference_membership(topic, evidence, ref))
+                                          self._reference_membership(topic, evidence, ref, check=check))
                 check()
                 yield SavedEvidence(topic, _id(evidence), anchors[0], _note(note),
                                     anchors if len(anchors) > 1 else (), checksum)

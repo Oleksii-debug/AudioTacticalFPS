@@ -170,3 +170,50 @@ def test_mixed_terminator_crossing_cap_keeps_next_language_independent(tmp_path,
     finally:
         session.close()
     assert len(ranked) == 1
+
+
+@pytest.mark.parametrize('first_language', ['en', 'uk'])
+@pytest.mark.parametrize('placement', ['inside_continuation', 'consumed_separator', 'short_tail'])
+@pytest.mark.parametrize('maximum', [None, 400])
+def test_long_mixed_clause_after_cap(tmp_path, monkeypatch, first_language, placement, maximum):
+    # Both sides must independently satisfy the same existing classifier
+    # threshold; a size-limited fragment is never a language decision itself.
+    phrases = {'en': 'The original source remains available ',
+               'uk': 'Український текст залишається незмінним '}
+    second = {'en': 'The following English clause needs its own selected voice.',
+              'uk': 'Наступна українська частина потребує власного вибраного голосу.'}
+    phrase = phrases[first_language]
+    next_language = 'uk' if first_language == 'en' else 'en'
+    gap = ' '
+    if placement == 'inside_continuation':
+        body = phrase * 40
+    elif placement == 'consumed_separator':
+        body = phrase * (1190 // len(phrase))
+        gap = ' ' * 100
+    else:
+        body = (phrase * (1203 // len(phrase) + 1))[:1203]
+    first = body.rstrip() + ';'
+    source = first + gap + second[next_language]
+    assert len(source) > 1200
+    session, engine, ranked = configured_session(tmp_path, monkeypatch, source, maximum=maximum)
+    observed, previous = [], 0
+    try:
+        while (result := session.render_next()) is not None:
+            span = result.selection
+            expected = first_language if span.start < len(first) else next_language
+            assert result.language == expected
+            if span.start < len(first):
+                assert span.end <= len(first)
+            else:
+                assert span.start >= len(first) + len(gap)
+            assert engine.calls[-1][0] == source[span.start:span.end]
+            assert engine.calls[-1][1]['language'] == expected
+            assert not source[previous:span.start].strip()
+            observed.append(source[span.start:span.end])
+            previous = span.end
+            session.release(completed=True)
+        assert session.cursor == len(source)
+        assert ''.join(''.join(observed).split()) == ''.join(source.split())
+    finally:
+        session.close()
+    assert all(len(value) <= 1200 for value in ranked)
