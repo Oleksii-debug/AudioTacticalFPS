@@ -101,23 +101,30 @@ def parse_devices(raw):
         raise ValueError('Microphone discovery exceeded its diagnostic allowance.')
     found, selected, section, context = {}, None, None, None
     for line in raw.decode('utf-8', errors='strict').splitlines():
-        # Only the DirectShow listing can authorize a microphone identity.
-        owner = re.fullmatch(r'\[dshow @ ([^\]\r\n]+)\]\s*(.*)', line)
+        # Our sole -f dshow -list_devices input exits during open. Pinned
+        # FFmpeg 9.1 x64 still labels that context in#0, before /dshow is set.
+        owner = re.fullmatch(r'\[(dshow @ [^\]\r\n]+|in#0 @ [0-9a-fA-F]{16})\]\s*(.*)', line)
         if owner is None:
+            if context and context.startswith('in#0 '):
+                selected = None
             continue
         if owner[1] != context:
             context, selected, section = owner[1], None, None
         line = owner[2]
-        if line.startswith(('DirectShow audio devices', 'DirectShow video devices')):
+        modern = context.startswith('in#0 ')
+        if not modern and line.startswith(('DirectShow audio devices', 'DirectShow video devices')):
             section = 'audio' if line.startswith('DirectShow audio') else 'video'
             selected = None
             continue
-        match = re.search(r'"([^"\r\n]+)"\s*\((audio|video)\)\s*$', line)
+        # The generic input owner requires adjacent, complete typed rows.
+        # Only legacy dshow listings may infer media type from a section.
+        match_row = re.fullmatch if modern else re.search
+        match = match_row(r'"([^"\r\n]+)"\s*\((audio|video)\)\s*$', line)
         legacy = re.fullmatch(r'"([^"\r\n]+)"\s*', line)
         if match is not None:
             selected = match[1] if match[2] == 'audio' else None
         elif 'Alternative name' in line:
-            alternative = re.search(r'Alternative name\s+"([^"\r\n]+)"\s*$', line)
+            alternative = match_row(r'Alternative name\s+"([^"\r\n]+)"\s*$', line)
             if selected is not None:
                 if alternative is None:
                     raise ValueError('The microphone inventory has an invalid alternative identity.')
@@ -128,6 +135,8 @@ def parse_devices(raw):
                 found[device.id] = device
                 if len(found) > 128:
                     raise ValueError('The microphone inventory exceeds its device allowance.')
+            selected = None
+        elif modern:
             selected = None
         elif legacy is not None:
             selected = legacy[1] if section == 'audio' else None
