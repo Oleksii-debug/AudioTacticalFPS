@@ -3,10 +3,10 @@ name: RES-14 first-party owner bootstrap
 on:
   push:
     branches:
-      - resonance/res14-owner-local-current-8780-20261209
+      - resonance/res14-owner-local-current-*
       - res14/helper-unicode-20261209-a617
       - resonance/finish-477ea96-20261210
-      - resonance/res14-owner-bootstrap-qualified-current-8780-*
+      - resonance/res14-owner-bootstrap-qualified-current-*
   workflow_dispatch:
     inputs:
       application_sha:
@@ -40,7 +40,7 @@ env:
 
 jobs:
   source:
-    if: ${{ github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-') }}
+    if: ${{ github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-') }}
     name: ${{ matrix.os }} / bootstrap source
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -207,13 +207,19 @@ jobs:
 
   owner-install:
     name: Actual owner CMD / separately qualified application
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-')
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-')
     runs-on: windows-2022
     timeout-minutes: 165
     defaults:
       run:
         shell: pwsh
     steps:
+      - name: Require explicit application qualification before setup work
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:APPLICATION_SHA -cnotmatch '^[0-9a-f]{40}$' -or $env:QUALIFICATION_RUN -notmatch '^[1-9][0-9]*$') {
+            throw 'Select the exact application SHA and its successful owner-local qualification run before building this installer.'
+          }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
@@ -466,7 +472,7 @@ jobs:
           GH_READ_TOKEN: ${{ github.token }}
         run: |
           $ErrorActionPreference = 'Stop'
-          if ($env:APPLICATION_SHA -cnotmatch '^[0-9a-f]{40}$' -or $env:QUALIFICATION_RUN -notmatch '^[0-9]+$') { throw 'Exact application SHA and numeric qualification run are required.' }
+          if ($env:APPLICATION_SHA -cnotmatch '^[0-9a-f]{40}$' -or $env:QUALIFICATION_RUN -notmatch '^[1-9][0-9]*$') { throw 'Exact application SHA and numeric qualification run are required.' }
           $headers = @{ Authorization = 'Bearer ' + $env:GH_READ_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
           $api = 'https://api.github.com/repos/' + $env:GITHUB_REPOSITORY + '/actions/runs/' + $env:QUALIFICATION_RUN
           $wait = [Diagnostics.Stopwatch]::StartNew()

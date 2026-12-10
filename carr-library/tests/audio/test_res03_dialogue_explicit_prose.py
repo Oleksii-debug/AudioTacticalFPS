@@ -1,11 +1,14 @@
 """Independent explicit-quotation and separated-label review regressions."""
 import unittest
+import runpy
 from dataclasses import replace
 from carr_library.audio.dialogue_suggestions import suggest, approved_script
 from carr_library.ui.audio_studio import StudioController
 from tempfile import TemporaryDirectory
 from pathlib import Path
-from test_res03_dialogue_document_context import CORPUS
+
+CORPUS = runpy.run_path(str(Path(__file__).with_name(
+    'test_res03_dialogue_document_context.py')))['CORPUS']
 
 
 class ExplicitProseTests(unittest.TestCase):
