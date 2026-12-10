@@ -79,15 +79,15 @@ def source_picker(tmp_path, monkeypatch):
 def test_real_picker_builds_localized_controls_and_accessible_names(source_picker, language):
     view, app, workspace, widgets = source_picker(language)
     if language == 'uk':
-        assert view.dialog.title == 'Виберіть документи й розділи для перекладу'
+        assert view.dialog.title == 'Вибір документів і розділів для перекладу'
         assert view.dialog.name == 'Вибір джерел перекладу'
-        assert view.filter.name == 'Фільтр за точним текстом назви; порожнє поле показує всі доступні книги'
-        assert view.kind.items == ['Документ повністю', 'Діапазон позицій у джерелі включно', 'Один розділ EPUB']
-        assert view.selected.name == 'Упорядковані джерела перекладу; не більше 32'
+        assert view.filter.name == 'Дослівний фільтр назв; порожнє поле показує всі доступні книги'
+        assert view.kind.items == ['Увесь документ', 'Діапазон позицій джерела включно', 'Один розділ EPUB']
+        assert view.selected.name == 'Джерела перекладу в заданому порядку; до 32'
         assert [button.name for button in view.buttons.values()] == [
-            'Шукати за назвою', 'Попередні книги', 'Наступні книги',
-            'Додати вибраний документ або діапазон', 'Вилучити вибраний діапазон',
-            'Перемістити вище', 'Перемістити нижче', 'Підготувати вибрані джерела', 'Скасувати вибір']
+            'Шукати за назвами', 'Попередні книги', 'Наступні книги',
+            'Додати вибраний документ або діапазон', 'Видалити вибраний діапазон',
+            'Перемістити вибране вгору', 'Перемістити вибране вниз', 'Підготувати точні джерела', 'Скасувати вибір']
         assert view.markdown.name == 'Профіль структури Markdown'
         assert view.status.value == 'Виберіть книги й додайте їх у потрібному порядку.'
     else:
@@ -112,7 +112,7 @@ def test_localized_selection_keeps_exact_source_title_kind_range_and_capture(sou
     assert title in view.books.items[0]
     assert view.rows[0].edition_id == book['edition']
     assert view.status.value == (
-        'Видань на цій сторінці: 1. Кінець поточного переліку за назвою.' if language == 'uk' else
+        'Видань на цій сторінці: 1. Кінець поточного переліку назв.' if language == 'uk' else
         '1 editions on this page. End of the current title selection.')
     view.kind.SetSelection(1)
     view.first.ChangeValue('2')
@@ -121,14 +121,14 @@ def test_localized_selection_keeps_exact_source_title_kind_range_and_capture(sou
     assert view.selections[0]['title'] == title
     assert view.selections[0]['kind'] == 'range'
     assert view.selections[0]['first'] == 2 and view.selections[0]['last'] == 3
-    assert view.selected.items == [f'1. {title} — ' + ('діапазон' if language == 'uk' else 'range') + ' — 2..3']
+    assert view.selected.items == [f'1. {title} — ' + ('Діапазон позицій джерела включно' if language == 'uk' else 'Inclusive source-location range') + ' — 2..3']
     view.capture()
     assert view.dialog.modal_result == view.wx.ID_OK
     item, = view.result['documents']
     assert item['title'] == title and item['kind'] == 'range'
     assert source_text(view.result) == 'Second.\n\nThird.'
     assert view.frame.jobs == (
-        ['Завантаження джерел для перекладу', 'Підготовка точних упорядкованих джерел перекладу']
+        ['Завантаження джерел перекладу', 'Підготовка точних джерел перекладу в заданому порядку']
         if language == 'uk' else
         ['Loading translation source choices', 'Capturing exact ordered translation sources'])
 
@@ -155,7 +155,7 @@ def test_owned_feedback_is_localized_and_external_error_payload_stays_literal(so
     view.frame.active = ('another-workspace', None)
     view.capture()
     assert view.status.value == (
-        'Бібліотека джерел змінилася. Відкрийте вибір документів знову.' if language == 'uk' else
+        'Бібліотека джерел змінилася. Відкрийте вибір документів ще раз.' if language == 'uk' else
         'The source library changed. Open document selection again.')
     assert not view.result and not view.frame.jobs
     view.frame.active = (workspace, None)

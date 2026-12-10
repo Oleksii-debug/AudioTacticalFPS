@@ -3,7 +3,7 @@ from threading import Event
 
 from ..assistant.translation_structure import capture_library
 from .studio_dialog_language import accessible_caption, dialog_translator
-from .translation_sources_labels import UK
+from .translation_labels import UK
 
 
 class TranslationSourcesDialog:
@@ -13,8 +13,7 @@ class TranslationSourcesDialog:
                 or getattr(frame, 'busy', False) or getattr(frame, '_closing', False)):
             raise ValueError(t('Open a library and finish the current operation before selecting translation sources.'))
         import wx
-        self.wx, self.frame = wx, frame
-        self.t = t
+        self.wx, self.frame, self.t = wx, frame, t
         self.library, self.scope = frame.library, frame.active
         self.workspace = self.scope[0]
         self.cancel = Event()
@@ -37,8 +36,8 @@ class TranslationSourcesDialog:
         self.filter = field('Literal title filter; blank shows all available books', value='')
         self.books = field('Available retained editions; 50 per page', wx.ListBox, proportion=1,
                            choices=[], style=wx.LB_SINGLE)
-        self.kind = field('Selection type', wx.Choice,
-                          choices=[t(value) for value in ('Whole document', 'Inclusive source-location range', 'One actual EPUB chapter')])
+        self.kind = field('Selection type', wx.Choice, choices=[t('Whole document'),
+            t('Inclusive source-location range'), t('One actual EPUB chapter')])
         self.kind.SetSelection(0)
         self.first = field('First reading-order source location or EPUB chapter ordinal', value='1')
         self.last = field('Last reading-order source location; required for a range', value='')
@@ -168,8 +167,9 @@ class TranslationSourcesDialog:
                                      for row in self.rows])
                 if self.rows:
                     self.books.SetSelection(0)
-                self.say(self.t('{count} editions on this page. ', count=len(self.rows))
-                         + self.t('More books are available.' if self.has_next else 'End of the current title selection.'))
+                self.say(self.t('{count} editions on this page. {continuation}', count=len(self.rows),
+                    continuation=self.t('More books are available.' if self.has_next
+                                        else 'End of the current title selection.')))
             self.work('Loading translation source choices', read, loaded)
         except Exception as exc:
             self.say(exc)
@@ -183,7 +183,9 @@ class TranslationSourcesDialog:
             self.load(self.rows[-1].edition_id, self.history + [self.after], paging=True)
 
     def refresh_selected(self, index=None):
-        self.selected.SetItems([f"{i + 1}. {row['title']} — {self.t(row['kind'])} — "
+        kinds = {'document': 'Whole document', 'range': 'Inclusive source-location range',
+                 'chapter': 'One actual EPUB chapter'}
+        self.selected.SetItems([f"{i + 1}. {row['title']} — {self.t(kinds[row['kind']])} — "
             + str(row['first']) + '..' + (self.t('end') if row['last'] is None else str(row['last']))
             for i, row in enumerate(self.selections)])
         if index is not None and 0 <= index < len(self.selections):

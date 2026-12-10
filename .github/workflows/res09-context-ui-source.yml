@@ -7,8 +7,6 @@ on:
       - 'carr-library/src/carr_library/ui/translation_dialog.py'
       - 'carr-library/src/carr_library/ui/translation_labels.py'
       - 'carr-library/src/carr_library/ui/translation_sources.py'
-      - 'carr-library/src/carr_library/ui/translation_sources_labels.py'
-      - 'carr-library/src/carr_library/ui/studio_dialog_language.py'
       - 'carr-library/tests/ui/test*translation*.py'
       - 'carr-library/tests/ui/test_res09_dialog_admission.py'
       - 'carr-library/tests/ui/test_res09_source_admission.py'
@@ -60,4 +58,4 @@ jobs:
           PYTHONUTF8: '1'
           PYTHONPATH: src
         run: |
-          python scripts/ci_check.py --jobs 1 tests/ui/test_res09_dialog_admission.py tests/ui/test_res15_translation_lifecycle.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_dialog.py tests/ui/test_res09_source_admission.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_sources_locale.py
+          python scripts/ci_check.py --jobs 1 tests/ui/test_res09_dialog_admission.py tests/ui/test_res15_translation_lifecycle.py tests/ui/test_translation_advanced.py tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_translation_dialog.py tests/ui/test_res09_source_admission.py tests/ui/test_api_connections.py tests/ui/test_api_connections_locale.py tests/ui/test_translation_source_locale.py tests/ui/test_translation_sources_locale.py

@@ -1,0 +1,875 @@
+RUN: required suite: tests/ui/test_reader_appearance.py
+RUN: required suite: tests/ui/test_res13_appearance_export_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-qrns899k/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d16-readonly/carr-library
+configfile: pyproject.toml
+collecting ... collected 32 items
+
+tests/ui/test_res13_appearance_export_locale.py::test_appearance_names_and_focus[en-Reader appearance-Selected font-Appearance status] PASSED [  3%]
+tests/ui/test_res13_appearance_export_locale.py::test_appearance_names_and_focus[uk-\u0412\u0438\u0433\u043b\u044f\u0434 \u0447\u0438\u0442\u0430\u043b\u043a\u0438-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0448\u0440\u0438\u0444\u0442-\u0421\u0442\u0430\u043d \u043d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u043d\u043d\u044f \u0432\u0438\u0433\u043b\u044f\u0434\u0443] PASSED [  6%]
+tests/ui/test_res13_appearance_export_locale.py::test_appearance_mnemonics_are_unique_and_not_spoken[en] PASSED [  9%]
+tests/ui/test_res13_appearance_export_locale.py::test_appearance_mnemonics_are_unique_and_not_spoken[uk] PASSED [ 12%]
+tests/ui/test_res13_appearance_export_locale.py::test_appearance_status_and_summaries_preserve_raw_values[en-Local {font} \u2014 \u0428\u0440\u0438\u0444\u0442, 13.5 points, italic, weight 700-System defaults previewed.-Reader appearance saved.] PASSED [ 15%]
+tests/ui/test_res13_appearance_export_locale.py::test_appearance_status_and_summaries_preserve_raw_values[uk-Local {font} \u2014 \u0428\u0440\u0438\u0444\u0442, 13.5 \u043f\u0442, \u043a\u0443\u0440\u0441\u0438\u0432, \u043d\u0430\u0441\u0438\u0447\u0435\u043d\u0456\u0441\u0442\u044c 700-\u041f\u043e\u043a\u0430\u0437\u0430\u043d\u043e \u0441\u0438\u0441\u0442\u0435\u043c\u043d\u0456 \u043f\u0430\u0440\u0430\u043c\u0435\u0442\u0440\u0438.-\u0412\u0438\u0433\u043b\u044f\u0434 \u0447\u0438\u0442\u0430\u043b\u043a\u0438 \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e.] PASSED [ 18%]
+tests/ui/test_res13_appearance_export_locale.py::test_appearance_save_errors_keep_raw_diagnostics[en] PASSED [ 21%]
+tests/ui/test_res13_appearance_export_locale.py::test_appearance_save_errors_keep_raw_diagnostics[uk] PASSED [ 25%]
+tests/ui/test_res13_appearance_export_locale.py::test_preview_respects_contrast_without_overwriting_candidate[True-en] PASSED [ 28%]
+tests/ui/test_res13_appearance_export_locale.py::test_preview_respects_contrast_without_overwriting_candidate[True-uk] PASSED [ 31%]
+tests/ui/test_res13_appearance_export_locale.py::test_preview_respects_contrast_without_overwriting_candidate[None-en] PASSED [ 34%]
+tests/ui/test_res13_appearance_export_locale.py::test_preview_respects_contrast_without_overwriting_candidate[None-uk] PASSED [ 37%]
+tests/ui/test_res13_appearance_export_locale.py::test_preview_respects_contrast_without_overwriting_candidate[False-en] PASSED [ 40%]
+tests/ui/test_res13_appearance_export_locale.py::test_preview_respects_contrast_without_overwriting_candidate[False-uk] PASSED [ 43%]
+tests/ui/test_res13_appearance_export_locale.py::test_multi_control_style_uses_one_contrast_snapshot[True] PASSED [ 46%]
+tests/ui/test_res13_appearance_export_locale.py::test_multi_control_style_uses_one_contrast_snapshot[None] PASSED [ 50%]
+tests/ui/test_res13_appearance_export_locale.py::test_multi_control_style_uses_one_contrast_snapshot[False] PASSED [ 53%]
+tests/ui/test_res13_appearance_export_locale.py::test_export_confirmation_preserves_identity_and_defaults_to_no[10-True-en] PASSED [ 56%]
+tests/ui/test_res13_appearance_export_locale.py::test_export_confirmation_preserves_identity_and_defaults_to_no[10-True-uk] PASSED [ 59%]
+tests/ui/test_res13_appearance_export_locale.py::test_export_confirmation_preserves_identity_and_defaults_to_no[11-False-en] PASSED [ 62%]
+tests/ui/test_res13_appearance_export_locale.py::test_export_confirmation_preserves_identity_and_defaults_to_no[11-False-uk] PASSED [ 65%]
+tests/ui/test_res13_appearance_export_locale.py::test_export_confirmation_preserves_identity_and_defaults_to_no[12-False-en] PASSED [ 68%]
+tests/ui/test_res13_appearance_export_locale.py::test_export_confirmation_preserves_identity_and_defaults_to_no[12-False-uk] PASSED [ 71%]
+tests/ui/test_res13_appearance_export_locale.py::test_export_question_failure_still_destroys_native_peer PASSED [ 75%]
+tests/ui/test_res13_appearance_export_locale.py::test_actual_style_preserves_source_and_reports_missing_font[True-en] PASSED [ 78%]
+tests/ui/test_res13_appearance_export_locale.py::test_actual_style_preserves_source_and_reports_missing_font[True-uk] PASSED [ 81%]
+tests/ui/test_res13_appearance_export_locale.py::test_actual_style_preserves_source_and_reports_missing_font[None-en] PASSED [ 84%]
+tests/ui/test_res13_appearance_export_locale.py::test_actual_style_preserves_source_and_reports_missing_font[None-uk] PASSED [ 87%]
+tests/ui/test_res13_appearance_export_locale.py::test_actual_style_preserves_source_and_reports_missing_font[False-en] PASSED [ 90%]
+tests/ui/test_res13_appearance_export_locale.py::test_actual_style_preserves_source_and_reports_missing_font[False-uk] PASSED [ 93%]
+tests/ui/test_res13_appearance_export_locale.py::test_saved_warning_does_not_query_destroyed_owner_again[en] PASSED [ 96%]
+tests/ui/test_res13_appearance_export_locale.py::test_saved_warning_does_not_query_destroyed_owner_again[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-qrns899k/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res13_appearance_export_locale.py::test_appearance_names_and_focus[uk-\u0412\u0438\u0433\u043b\u044f\u0434 \u0447\u0438\u0442\u0430\u043b\u043a\u0438-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0448\u0440\u0438\u0444\u0442-\u0421\u0442\u0430\u043d \u043d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u043d\u043d\u044f \u0432\u0438\u0433\u043b\u044f\u0434\u0443]
+0.00s setup    tests/ui/test_res13_appearance_export_locale.py::test_appearance_names_and_focus[en-Reader appearance-Selected font-Appearance status]
+0.00s setup    tests/ui/test_res13_appearance_export_locale.py::test_export_confirmation_preserves_identity_and_defaults_to_no[12-False-en]
+0.00s call     tests/ui/test_res13_appearance_export_locale.py::test_actual_style_preserves_source_and_reports_missing_font[True-en]
+0.00s call     tests/ui/test_res13_appearance_export_locale.py::test_appearance_names_and_focus[uk-\u0412\u0438\u0433\u043b\u044f\u0434 \u0447\u0438\u0442\u0430\u043b\u043a\u0438-\u0412\u0438\u0431\u0440\u0430\u043d\u0438\u0439 \u0448\u0440\u0438\u0444\u0442-\u0421\u0442\u0430\u043d \u043d\u0430\u043b\u0430\u0448\u0442\u0443\u0432\u0430\u043d\u043d\u044f \u0432\u0438\u0433\u043b\u044f\u0434\u0443]
+============================== 32 passed in 0.28s ==============================
+PASS: tests/ui/test_res13_appearance_export_locale.py: junit_passed=32, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+RUN: required suite: tests/ui/test_res13_spelling_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-m_roi9fr/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d16-readonly/carr-library
+configfile: pyproject.toml
+collecting ... collected 56 items
+
+tests/ui/test_reader_appearance.py::test_preview_explicit_save_reset_and_reopen_preserve_source_and_selection PASSED [  1%]
+tests/ui/test_reader_appearance.py::test_cancelled_native_choice_changes_neither_preview_nor_saved_state[font] PASSED [  3%]
+tests/ui/test_reader_appearance.py::test_cancelled_native_choice_changes_neither_preview_nor_saved_state[foreground] PASSED [  5%]
+tests/ui/test_reader_appearance.py::test_cancelled_native_choice_changes_neither_preview_nor_saved_state[background] PASSED [  7%]
+tests/ui/test_reader_appearance.py::test_system_contrast_overrides_but_does_not_erase_saved_colours[True] PASSED [  8%]
+tests/ui/test_reader_appearance.py::test_system_contrast_overrides_but_does_not_erase_saved_colours[None] PASSED [ 10%]
+tests/ui/test_reader_appearance.py::test_default_font_zoom_tracks_system_changes_without_cumulative_scaling PASSED [ 12%]
+tests/ui/test_reader_appearance.py::test_missing_saved_font_keeps_choice_but_uses_current_system_font PASSED [ 14%]
+tests/ui/test_reader_appearance.py::test_other_window_save_is_rejected_without_changing_current_view PASSED [ 16%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-font] PASSED [ 17%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-foreground] PASSED [ 19%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[True-background] PASSED [ 21%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[False-font] PASSED [ 23%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[False-foreground] PASSED [ 25%]
+tests/ui/test_reader_appearance.py::test_native_owner_destruction_during_picker_never_reads_deleted_peer[False-background] PASSED [ 26%]
+tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[font] PASSED [ 28%]
+tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[foreground] PASSED [ 30%]
+tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[background] PASSED [ 32%]
+tests/ui/test_reader_appearance.py::test_cached_owner_id_ignores_child_events_and_late_bound_handlers PASSED [ 33%]
+tests/ui/test_reader_appearance.py::test_published_preferences_keep_truthful_status_after_actual_sync_failure PASSED [ 35%]
+tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_save] PASSED [ 37%]
+tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_reset] PASSED [ 39%]
+tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_system_font] PASSED [ 41%]
+tests/ui/test_reader_appearance.py::test_stale_library_actions_are_explained_without_storage_or_view_change[on_system_colours] PASSED [ 42%]
+tests/ui/test_reader_appearance.py::test_root_replacement_rejects_save_even_when_caller_guard_is_unchanged PASSED [ 44%]
+tests/ui/test_reader_appearance.py::test_partial_appearance_construction_destroys_its_created_native_window PASSED [ 46%]
+tests/ui/test_reader_appearance.py::test_default_load_does_not_read_font_files_or_mutate_native_text PASSED [ 48%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[normal-1-0] PASSED [ 50%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[escape-1-0] PASSED [ 51%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[load-error-1-1] PASSED [ 53%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[create-error-1-1] PASSED [ 55%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[modal-error-1-1] PASSED [ 57%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[stale-before-0-1] PASSED [ 58%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[stale-modal-0-1] PASSED [ 60%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[stale-modal-error-0-1] PASSED [ 62%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[stale-dispose-0-1] PASSED [ 64%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[root-replaced-0-1] PASSED [ 66%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[root-missing-0-1] PASSED [ 67%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[additional-peer-destroyed-0-1] PASSED [ 69%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[native-focus-error-0-1] PASSED [ 71%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[closed-0-0] PASSED [ 73%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[window-destroyed-0-0] PASSED [ 75%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[text-destroyed-0-0] PASSED [ 76%]
+tests/ui/test_reader_appearance.py::test_appearance_modal_focus_current_owner[already-active-0-0] PASSED [ 78%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[save-font] PASSED [ 80%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[save-foreground] PASSED [ 82%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[save-background] PASSED [ 83%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[reset-font] PASSED [ 85%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[reset-foreground] PASSED [ 87%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[reset-background] PASSED [ 89%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[nested-picker-font] PASSED [ 91%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[nested-picker-foreground] PASSED [ 92%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[nested-picker-background] PASSED [ 94%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_picker_exception_releases_command_guard[font] PASSED [ 96%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_picker_exception_releases_command_guard[foreground] PASSED [ 98%]
+tests/ui/test_reader_appearance.py::test_res13_appearance_picker_exception_releases_command_guard[background] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-m_roi9fr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/ui/test_reader_appearance.py::test_preview_explicit_save_reset_and_reopen_preserve_source_and_selection
+0.01s call     tests/ui/test_reader_appearance.py::test_picker_return_cannot_retarget_another_library[background]
+0.01s call     tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[nested-picker-font]
+0.01s call     tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[reset-background]
+0.01s call     tests/ui/test_reader_appearance.py::test_res13_appearance_nested_picker_blocks_unreviewed_commands[nested-picker-foreground]
+============================== 56 passed in 0.53s ==============================
+PASS: tests/ui/test_reader_appearance.py: junit_passed=56, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.86
+RUN: required suite: tests/spelling/test_component.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-ejx214sj/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d16-readonly/carr-library
+configfile: pyproject.toml
+collecting ... collected 6 items
+
+tests/ui/test_res13_spelling_locale.py::test_fixed_control_labels_and_mnemonics[en] PASSED [ 16%]
+tests/ui/test_res13_spelling_locale.py::test_fixed_control_labels_and_mnemonics[uk] PASSED [ 33%]
+tests/ui/test_res13_spelling_locale.py::test_templates_keep_named_parameters_and_user_values PASSED [ 50%]
+tests/ui/test_res13_spelling_locale.py::test_fixed_translated_messages_are_wired_to_dialog PASSED [ 66%]
+tests/ui/test_res13_spelling_locale.py::test_shared_operation_caption_keeps_canonical_job_identity[en-Review spelling] PASSED [ 83%]
+tests/ui/test_res13_spelling_locale.py::test_shared_operation_caption_keeps_canonical_job_identity[uk-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u043f\u0440\u0430\u0432\u043e\u043f\u0438\u0441\u0443] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ejx214sj/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_res13_spelling_locale.py::test_fixed_translated_messages_are_wired_to_dialog
+0.00s call     tests/ui/test_res13_spelling_locale.py::test_shared_operation_caption_keeps_canonical_job_identity[en-Review spelling]
+0.00s call     tests/ui/test_res13_spelling_locale.py::test_shared_operation_caption_keeps_canonical_job_identity[uk-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u043f\u0440\u0430\u0432\u043e\u043f\u0438\u0441\u0443]
+0.00s setup    tests/ui/test_res13_spelling_locale.py::test_fixed_control_labels_and_mnemonics[en]
+0.00s setup    tests/ui/test_res13_spelling_locale.py::test_shared_operation_caption_keeps_canonical_job_identity[en-Review spelling]
+============================== 6 passed in 0.23s ===============================
+PASS: tests/ui/test_res13_spelling_locale.py: junit_passed=6, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.00
+RUN: required suite: tests/spelling/test_handlers.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-b9iau2lc/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d16-readonly/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/spelling/test_component.py::test_installed_backend_preserves_all_upstream_python_and_has_no_dictionary_payload FAILED [  7%]
+tests/spelling/test_component.py::test_repack_refuses_unreviewed_input_without_creating_an_output PASSED [ 15%]
+tests/spelling/test_component.py::test_source_lock_and_runtime_manifest_pin_the_same_derived_component FAILED [ 23%]
+tests/spelling/test_component.py::test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs ERROR [ 30%]
+tests/spelling/test_component.py::test_source_runtime_profile_inventory_matches_lock[windows] FAILED [ 38%]
+tests/spelling/test_component.py::test_source_runtime_profile_inventory_matches_lock[windows-semantic] FAILED [ 46%]
+tests/spelling/test_component.py::test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows] ERROR [ 53%]
+tests/spelling/test_component.py::test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic] ERROR [ 61%]
+tests/spelling/test_component.py::test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[declaration] ERROR [ 69%]
+tests/spelling/test_component.py::test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[install-lock] ERROR [ 76%]
+tests/spelling/test_component.py::test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[version] ERROR [ 84%]
+tests/spelling/test_component.py::test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[wheel] ERROR [ 92%]
+tests/spelling/test_component.py::test_optional_builder_refuses_wrong_input_before_creating_output FAILED [100%]
+
+==================================== ERRORS ====================================
+_ ERROR at setup of test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs _
+
+    @pytest.fixture
+    def prepared_code_wheel():
+        import os
+        selected = os.environ.get('CARR_SPELLCHECK_WHEEL')
+        if not selected:
+>           pytest.fail('Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.')
+E           Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+
+tests/spelling/test_component.py:74: Failed
+_ ERROR at setup of test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows] _
+
+    @pytest.fixture
+    def prepared_code_wheel():
+        import os
+        selected = os.environ.get('CARR_SPELLCHECK_WHEEL')
+        if not selected:
+>           pytest.fail('Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.')
+E           Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+
+tests/spelling/test_component.py:74: Failed
+_ ERROR at setup of test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic] _
+
+    @pytest.fixture
+    def prepared_code_wheel():
+        import os
+        selected = os.environ.get('CARR_SPELLCHECK_WHEEL')
+        if not selected:
+>           pytest.fail('Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.')
+E           Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+
+tests/spelling/test_component.py:74: Failed
+_ ERROR at setup of test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[declaration] _
+
+    @pytest.fixture
+    def prepared_code_wheel():
+        import os
+        selected = os.environ.get('CARR_SPELLCHECK_WHEEL')
+        if not selected:
+>           pytest.fail('Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.')
+E           Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+
+tests/spelling/test_component.py:74: Failed
+_ ERROR at setup of test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[install-lock] _
+
+    @pytest.fixture
+    def prepared_code_wheel():
+        import os
+        selected = os.environ.get('CARR_SPELLCHECK_WHEEL')
+        if not selected:
+>           pytest.fail('Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.')
+E           Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+
+tests/spelling/test_component.py:74: Failed
+_ ERROR at setup of test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[version] _
+
+    @pytest.fixture
+    def prepared_code_wheel():
+        import os
+        selected = os.environ.get('CARR_SPELLCHECK_WHEEL')
+        if not selected:
+>           pytest.fail('Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.')
+E           Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+
+tests/spelling/test_component.py:74: Failed
+_ ERROR at setup of test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[wheel] _
+
+    @pytest.fixture
+    def prepared_code_wheel():
+        import os
+        selected = os.environ.get('CARR_SPELLCHECK_WHEEL')
+        if not selected:
+>           pytest.fail('Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.')
+E           Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+
+tests/spelling/test_component.py:74: Failed
+=================================== FAILURES ===================================
+_ test_installed_backend_preserves_all_upstream_python_and_has_no_dictionary_payload _
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'spylls'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+>           return next(cls.discover(name=name))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           StopIteration
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:397: StopIteration
+
+During handling of the above exception, another exception occurred:
+
+cancelled = <function test_installed_backend_preserves_all_upstream_python_and_has_no_dictionary_payload.<locals>.<lambda> at 0x7f4be4e33a60>
+
+    def _backend(cancelled):
+        try:
+>           distribution = importlib.metadata.distribution('spylls')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+src/carr_library/reader/spellcheck.py:133: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:862: in distribution
+    return Distribution.from_name(distribution_name)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cls = <class 'importlib.metadata.Distribution'>, name = 'spylls'
+
+    @classmethod
+    def from_name(cls, name: str):
+        """Return the Distribution for the given package name.
+    
+        :param name: The name of the distribution package to search for.
+        :return: The Distribution instance (or subclass thereof) for the named
+            package, if found.
+        :raises PackageNotFoundError: When the named package's distribution
+            metadata cannot be found.
+        :raises ValueError: When an invalid value is supplied for name.
+        """
+        if not name:
+            raise ValueError("A distribution name is required.")
+        try:
+            return next(cls.discover(name=name))
+        except StopIteration:
+>           raise PackageNotFoundError(name)
+E           importlib.metadata.PackageNotFoundError: No package metadata was found for spylls
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/metadata/__init__.py:399: PackageNotFoundError
+
+The above exception was the direct cause of the following exception:
+
+    def test_installed_backend_preserves_all_upstream_python_and_has_no_dictionary_payload():
+>       backend = spellcheck._backend(lambda: False)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/spelling/test_component.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cancelled = <function test_installed_backend_preserves_all_upstream_python_and_has_no_dictionary_payload.<locals>.<lambda> at 0x7f4be4e33a60>
+
+    def _backend(cancelled):
+        try:
+            distribution = importlib.metadata.distribution('spylls')
+        except importlib.metadata.PackageNotFoundError as exc:
+>           raise ValueError('Install the reviewed optional spelling component before choosing a dictionary.') from exc
+E           ValueError: Install the reviewed optional spelling component before choosing a dictionary.
+
+src/carr_library/reader/spellcheck.py:135: ValueError
+_____ test_source_lock_and_runtime_manifest_pin_the_same_derived_component _____
+
+    def test_source_lock_and_runtime_manifest_pin_the_same_derived_component():
+        root = Path(__file__).parents[2]
+        helper = runpy.run_path(str(root / 'scripts' / 'repack_spellcheck.py'))
+        manifest = json.loads(Path(spellcheck.__file__).with_name('spellcheck_backend.json').read_text())
+        assert manifest['provenance']['upstream_sha256'] == helper['UPSTREAM_SHA256']
+        assert manifest['provenance']['upstream_size'] == helper['UPSTREAM_SIZE']
+        assert manifest['wheel'] == helper['OUTPUT_NAME']
+>       active = [line for line in (root / 'packaging' / 'spellcheck.lock').read_text().splitlines()
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                  if line.strip() and not line.startswith('#')]
+
+tests/spelling/test_component.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1027: in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = PosixPath('/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/spellcheck.lock')
+mode = 'r', buffering = -1, encoding = 'locale', errors = None, newline = None
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/spellcheck.lock'
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py:1013: FileNotFoundError
+_________ test_source_runtime_profile_inventory_matches_lock[windows] __________
+
+prefix = 'windows', count = 18
+
+    @pytest.mark.parametrize('prefix,count', RUNTIME_PROFILES, ids=RUNTIME_PROFILE_IDS)
+    def test_source_runtime_profile_inventory_matches_lock(prefix, count):
+        """Check exact base source inventory without requiring the optional wheel."""
+>       builder, _, _ = packaging_modules()
+                        ^^^^^^^^^^^^^^^^^^^
+
+tests/spelling/test_component.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/spelling/test_component.py:83: in packaging_modules
+    fixture = runpy.run_path(str(Path(__file__).parents[1] / 'packaging/test_windows_bundle.py'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen runpy>:287: in run_path
+    ???
+<frozen runpy>:98: in _run_module_code
+    ???
+<frozen runpy>:88: in _run_code
+    ???
+tests/packaging/test_windows_bundle.py:28: in <module>
+    builder = module("build_windows_bundle")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/packaging/test_windows_bundle.py:24: in module
+    spec.loader.exec_module(loaded)
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7f4be4e77ef0>
+path = '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/build_windows_bundle.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/build_windows_bundle.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_____ test_source_runtime_profile_inventory_matches_lock[windows-semantic] _____
+
+prefix = 'windows-semantic', count = 55
+
+    @pytest.mark.parametrize('prefix,count', RUNTIME_PROFILES, ids=RUNTIME_PROFILE_IDS)
+    def test_source_runtime_profile_inventory_matches_lock(prefix, count):
+        """Check exact base source inventory without requiring the optional wheel."""
+>       builder, _, _ = packaging_modules()
+                        ^^^^^^^^^^^^^^^^^^^
+
+tests/spelling/test_component.py:134: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/spelling/test_component.py:83: in packaging_modules
+    fixture = runpy.run_path(str(Path(__file__).parents[1] / 'packaging/test_windows_bundle.py'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen runpy>:287: in run_path
+    ???
+<frozen runpy>:98: in _run_module_code
+    ???
+<frozen runpy>:88: in _run_code
+    ???
+tests/packaging/test_windows_bundle.py:28: in <module>
+    builder = module("build_windows_bundle")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/packaging/test_windows_bundle.py:24: in module
+    spec.loader.exec_module(loaded)
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7f4be4e74440>
+path = '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/build_windows_bundle.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/build_windows_bundle.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+_______ test_optional_builder_refuses_wrong_input_before_creating_output _______
+
+tmp_path = PosixPath('/tmp/carr-ci-b9iau2lc/pytest/test_optional_builder_refuses_0')
+
+    def test_optional_builder_refuses_wrong_input_before_creating_output(tmp_path):
+>       builder, _, _ = packaging_modules()
+                        ^^^^^^^^^^^^^^^^^^^
+
+tests/spelling/test_component.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/spelling/test_component.py:83: in packaging_modules
+    fixture = runpy.run_path(str(Path(__file__).parents[1] / 'packaging/test_windows_bundle.py'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<frozen runpy>:287: in run_path
+    ???
+<frozen runpy>:98: in _run_module_code
+    ???
+<frozen runpy>:88: in _run_code
+    ???
+tests/packaging/test_windows_bundle.py:28: in <module>
+    builder = module("build_windows_bundle")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/packaging/test_windows_bundle.py:24: in module
+    spec.loader.exec_module(loaded)
+<frozen importlib._bootstrap_external>:995: in exec_module
+    ???
+<frozen importlib._bootstrap_external>:1132: in get_code
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <_frozen_importlib_external.SourceFileLoader object at 0x7f4be4e77980>
+path = '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/build_windows_bundle.py'
+
+>   ???
+E   FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/build_windows_bundle.py'
+
+<frozen importlib._bootstrap_external>:1190: FileNotFoundError
+------------- generated xml file: /tmp/carr-ci-b9iau2lc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/spelling/test_component.py::test_source_runtime_profile_inventory_matches_lock[windows]
+0.01s call     tests/spelling/test_component.py::test_optional_builder_refuses_wrong_input_before_creating_output
+0.01s call     tests/spelling/test_component.py::test_source_runtime_profile_inventory_matches_lock[windows-semantic]
+0.00s call     tests/spelling/test_component.py::test_repack_refuses_unreviewed_input_without_creating_an_output
+0.00s setup    tests/spelling/test_component.py::test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[wheel]
+=========================== short test summary info ============================
+FAILED tests/spelling/test_component.py::test_installed_backend_preserves_all_upstream_python_and_has_no_dictionary_payload - ValueError: Install the reviewed optional spelling component before choosing a dictionary.
+FAILED tests/spelling/test_component.py::test_source_lock_and_runtime_manifest_pin_the_same_derived_component - FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/spellcheck.lock'
+FAILED tests/spelling/test_component.py::test_source_runtime_profile_inventory_matches_lock[windows] - FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/build_windows_bundle.py'
+FAILED tests/spelling/test_component.py::test_source_runtime_profile_inventory_matches_lock[windows-semantic] - FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/build_windows_bundle.py'
+FAILED tests/spelling/test_component.py::test_optional_builder_refuses_wrong_input_before_creating_output - FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/87801628b601/d16-readonly/carr-library/packaging/build_windows_bundle.py'
+ERROR tests/spelling/test_component.py::test_optional_preseal_builder_seals_exact_component_and_preserves_base_inputs - Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+ERROR tests/spelling/test_component.py::test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows] - Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+ERROR tests/spelling/test_component.py::test_original_profile_pins_and_sbom_are_unchanged_when_optional_component_is_extended[windows-semantic] - Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+ERROR tests/spelling/test_component.py::test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[declaration] - Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+ERROR tests/spelling/test_component.py::test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[install-lock] - Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+ERROR tests/spelling/test_component.py::test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[version] - Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+ERROR tests/spelling/test_component.py::test_installer_rejects_self_consistent_but_unannounced_or_wrong_spelling_contract[wheel] - Failed: Set CARR_SPELLCHECK_WHEEL to the explicitly prepared exact code-only wheel.
+==================== 5 failed, 1 passed, 7 errors in 0.75s =====================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/spelling/test_component.py: junit_passed=1, failed=12, skipped=0, pytest_exit=1, elapsed_seconds=1.05
+RUN: required suite: tests/spelling/test_session.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-zg3tpvtr/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d16-readonly/carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/spelling/test_handlers.py::test_actual_review_preview_apply_undo_and_optional_recovery_warning FAILED [  5%]
+tests/spelling/test_handlers.py::test_late_review_does_not_offer_stale_suggestions[text] PASSED [ 11%]
+tests/spelling/test_handlers.py::test_late_review_does_not_offer_stale_suggestions[selection] PASSED [ 17%]
+tests/spelling/test_handlers.py::test_late_review_does_not_offer_stale_suggestions[dictionary_choice] PASSED [ 23%]
+tests/spelling/test_handlers.py::test_late_review_does_not_offer_stale_suggestions[authorization] PASSED [ 29%]
+tests/spelling/test_handlers.py::test_dictionary_mutation_before_apply_rejects_without_reading_change FAILED [ 35%]
+tests/spelling/test_handlers.py::test_source_guard_is_rechecked_after_async_apply_verification FAILED [ 41%]
+tests/spelling/test_handlers.py::test_cancel_and_worker_admission_rejection_do_not_edit_text FAILED [ 47%]
+tests/spelling/test_handlers.py::test_real_worker_after_owner_deletion_never_touches_controls_or_applies[pending-direct] PASSED [ 52%]
+tests/spelling/test_handlers.py::test_real_worker_after_owner_deletion_never_touches_controls_or_applies[pending-parent] PASSED [ 58%]
+tests/spelling/test_handlers.py::test_real_worker_after_owner_deletion_never_touches_controls_or_applies[queued-direct] PASSED [ 64%]
+tests/spelling/test_handlers.py::test_real_worker_after_owner_deletion_never_touches_controls_or_applies[queued-parent] PASSED [ 70%]
+tests/spelling/test_handlers.py::test_dictionary_picker_parent_deletion_is_checked_before_native_result[direct] PASSED [ 76%]
+tests/spelling/test_handlers.py::test_dictionary_picker_parent_deletion_is_checked_before_native_result[parent] PASSED [ 82%]
+tests/spelling/test_handlers.py::test_selected_scope_remains_exact_and_stale_undo_is_rejected FAILED [ 88%]
+tests/spelling/test_handlers.py::test_close_request_waits_for_the_existing_executor_settlement PASSED [ 94%]
+tests/spelling/test_handlers.py::test_partial_native_construction_is_disposed_on_source_guard_failure PASSED [100%]
+
+=================================== FAILURES ===================================
+_____ test_actual_review_preview_apply_undo_and_optional_recovery_warning ______
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_actual_review_preview_app0'))
+
+    def test_actual_review_preview_apply_undo_and_optional_recovery_warning(view):
+>       reviewed(view)
+
+tests/spelling/test_handlers.py:97: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_actual_review_preview_app0'))
+
+    def reviewed(view):
+        view.dialog.on_review(); view.worker.drain()
+>       assert view.dialog.review is not None, view.dialog.status.value
+E       AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+E       assert None is not None
+E        +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd527a5e20>.review
+E        +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd527a5e20> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd527a5e20>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd523f4e60>, selection=(0, 0), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd526ce330>, cancel=<threading.Event at 0x7fcd523f69c0: unset>, capture=<function view.<locals>.capture at 0x7fcd523ecea0>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_actual_review_preview_app0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_actual_review_preview_app0')).dialog
+
+tests/spelling/test_handlers.py:81: AssertionError
+_____ test_dictionary_mutation_before_apply_rejects_without_reading_change _____
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_dictionary_mutation_befor0'))
+
+    def test_dictionary_mutation_before_apply_rejects_without_reading_change(view):
+>       reviewed(view)
+
+tests/spelling/test_handlers.py:122: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_dictionary_mutation_befor0'))
+
+    def reviewed(view):
+        view.dialog.on_review(); view.worker.drain()
+>       assert view.dialog.review is not None, view.dialog.status.value
+E       AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+E       assert None is not None
+E        +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd52424230>.review
+E        +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd52424230> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd52424230>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd52425610>, selection=(0, 0), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd524251f0>, cancel=<threading.Event at 0x7fcd52424290: unset>, capture=<function view.<locals>.capture at 0x7fcd52422340>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_dictionary_mutation_befor0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_dictionary_mutation_befor0')).dialog
+
+tests/spelling/test_handlers.py:81: AssertionError
+________ test_source_guard_is_rechecked_after_async_apply_verification _________
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_source_guard_is_rechecked0'))
+
+    def test_source_guard_is_rechecked_after_async_apply_verification(view):
+>       reviewed(view)
+
+tests/spelling/test_handlers.py:131: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_source_guard_is_rechecked0'))
+
+    def reviewed(view):
+        view.dialog.on_review(); view.worker.drain()
+>       assert view.dialog.review is not None, view.dialog.status.value
+E       AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+E       assert None is not None
+E        +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd523c3b00>.review
+E        +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd523c3b00> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd523c3b00>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd52425d90>, selection=(0, 0), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd52425dc0>, cancel=<threading.Event at 0x7fcd52425e80: unset>, capture=<function view.<locals>.capture at 0x7fcd523efa60>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_source_guard_is_rechecked0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_source_guard_is_rechecked0')).dialog
+
+tests/spelling/test_handlers.py:81: AssertionError
+_________ test_cancel_and_worker_admission_rejection_do_not_edit_text __________
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_cancel_and_worker_admissi0'))
+
+    def test_cancel_and_worker_admission_rejection_do_not_edit_text(view):
+        view.worker.reject = True
+        view.dialog.on_review()
+        assert not view.dialog.busy and 'current reader operation' in view.dialog.status.value
+        view.worker.reject = False; view.worker.gate.clear()
+        view.dialog.on_review(); view.dialog.on_cancel()
+        view.worker.gate.set(); view.worker.drain()
+        assert view.dialog.review is None and not view.state.applied
+>       reviewed(view)
+
+tests/spelling/test_handlers.py:146: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_cancel_and_worker_admissi0'))
+
+    def reviewed(view):
+        view.dialog.on_review(); view.worker.drain()
+>       assert view.dialog.review is not None, view.dialog.status.value
+E       AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+E       assert None is not None
+E        +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd5245c9e0>.review
+E        +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd5245c9e0> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd5245c9e0>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd523f6bd0>, selection=(0, 0), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd523f6c00>, cancel=<threading.Event at 0x7fcd523f6c90: unset>, capture=<function view.<locals>.capture at 0x7fcd52469ee0>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_cancel_and_worker_admissi0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_cancel_and_worker_admissi0')).dialog
+
+tests/spelling/test_handlers.py:81: AssertionError
+_________ test_selected_scope_remains_exact_and_stale_undo_is_rejected _________
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_selected_scope_remains_ex0'))
+
+    def test_selected_scope_remains_exact_and_stale_undo_is_rejected(view):
+        view.state.document = reading(view.root, 'wurld outside; wurld')
+        view.state.selection = (15, 20)
+        view.dialog.initial = view.capture(); view.dialog.scope.SetSelection(1)
+>       reviewed(view)
+
+tests/spelling/test_handlers.py:184: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+view = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fc...ass 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_selected_scope_remains_ex0'))
+
+    def reviewed(view):
+        view.dialog.on_review(); view.worker.drain()
+>       assert view.dialog.review is not None, view.dialog.status.value
+E       AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+E       assert None is not None
+E        +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd51191670>.review
+E        +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd51191670> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd51191670>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd51191e20>, selection=(15, 20), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd51191040>, cancel=<threading.Event at 0x7fcd51190fe0: unset>, capture=<function view.<locals>.capture at 0x7fcd511c2d40>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_selected_scope_remains_ex0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_selected_scope_remains_ex0')).dialog
+
+tests/spelling/test_handlers.py:81: AssertionError
+------------- generated xml file: /tmp/carr-ci-zg3tpvtr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.03s call     tests/spelling/test_handlers.py::test_partial_native_construction_is_disposed_on_source_guard_failure
+0.01s call     tests/spelling/test_handlers.py::test_late_review_does_not_offer_stale_suggestions[authorization]
+0.01s setup    tests/spelling/test_handlers.py::test_actual_review_preview_apply_undo_and_optional_recovery_warning
+0.00s call     tests/spelling/test_handlers.py::test_real_worker_after_owner_deletion_never_touches_controls_or_applies[queued-parent]
+0.00s setup    tests/spelling/test_handlers.py::test_real_worker_after_owner_deletion_never_touches_controls_or_applies[pending-direct]
+=========================== short test summary info ============================
+FAILED tests/spelling/test_handlers.py::test_actual_review_preview_apply_undo_and_optional_recovery_warning - AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+assert None is not None
+ +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd527a5e20>.review
+ +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd527a5e20> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd527a5e20>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd523f4e60>, selection=(0, 0), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd526ce330>, cancel=<threading.Event at 0x7fcd523f69c0: unset>, capture=<function view.<locals>.capture at 0x7fcd523ecea0>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_actual_review_preview_app0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_actual_review_preview_app0')).dialog
+FAILED tests/spelling/test_handlers.py::test_dictionary_mutation_before_apply_rejects_without_reading_change - AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+assert None is not None
+ +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd52424230>.review
+ +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd52424230> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd52424230>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd52425610>, selection=(0, 0), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd524251f0>, cancel=<threading.Event at 0x7fcd52424290: unset>, capture=<function view.<locals>.capture at 0x7fcd52422340>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_dictionary_mutation_befor0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_dictionary_mutation_befor0')).dialog
+FAILED tests/spelling/test_handlers.py::test_source_guard_is_rechecked_after_async_apply_verification - AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+assert None is not None
+ +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd523c3b00>.review
+ +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd523c3b00> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd523c3b00>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd52425d90>, selection=(0, 0), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd52425dc0>, cancel=<threading.Event at 0x7fcd52425e80: unset>, capture=<function view.<locals>.capture at 0x7fcd523efa60>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_source_guard_is_rechecked0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_source_guard_is_rechecked0')).dialog
+FAILED tests/spelling/test_handlers.py::test_cancel_and_worker_admission_rejection_do_not_edit_text - AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+assert None is not None
+ +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd5245c9e0>.review
+ +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd5245c9e0> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd5245c9e0>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd523f6bd0>, selection=(0, 0), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd523f6c00>, cancel=<threading.Event at 0x7fcd523f6c90: unset>, capture=<function view.<locals>.capture at 0x7fcd52469ee0>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_cancel_and_worker_admissi0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_cancel_and_worker_admissi0')).dialog
+FAILED tests/spelling/test_handlers.py::test_selected_scope_remains_exact_and_stale_undo_is_rejected - AssertionError: Install the reviewed optional spelling component before choosing a dictionary.
+assert None is not None
+ +  where None = <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd51191670>.review
+ +    where <carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd51191670> = namespace(dialog=<carr_library.ui.spellcheck_dialog.create_spellcheck_dialog.<locals>.SpellcheckDialog object at 0x7fcd51191670>, state=namespace(document=<carr_library.ui.narration_editor.NarrationController object at 0x7fcd51191e20>, selection=(15, 20), authorized=True, closed=False, applied=0, undone=0, warning=''), worker=<tests.spelling._fixtures.ReaderWorker object at 0x7fcd51191040>, cancel=<threading.Event at 0x7fcd51190fe0: unset>, capture=<function view.<locals>.capture at 0x7fcd511c2d40>, selected=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_selected_scope_remains_ex0/chosen.aff'), wx=namespace(DEFAULT_DIALOG_STYLE=1, RESIZE_BORDER=2, VSCROLL=3, VERTICAL=4, HORIZONTAL=5, ALL=6, EXPAND=7, TE_READONLY=8, TE_MULTILINE=9, EVT_BUTTON=10, EVT_CLOSE=11, EVT_TEXT=12, EVT_CHOICE=13, ID_CANCEL=14, ID_OK=15, EVT_WINDOW_DESTROY=16, FD_OPEN=17, FD_FILE_MUST_EXIST=18, Dialog=<class 'tests.spelling.test_handlers.Widget'>, ScrolledWindow=<class 'tests.spelling.test_handlers.Widget'>, StaticText=<class 'tests.spelling.test_handlers.Widget'>, TextCtrl=<class 'tests.spelling.test_handlers.Widget'>, Choice=<class 'tests.spelling.test_handlers.Widget'>, Button=<class 'tests.spelling.test_handlers.Widget'>, BoxSizer=<class 'tests.spelling._fixtures.Sizer'>), root=PosixPath('/tmp/carr-ci-zg3tpvtr/pytest/test_selected_scope_remains_ex0')).dialog
+========================= 5 failed, 12 passed in 0.38s =========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/spelling/test_handlers.py: junit_passed=12, failed=5, skipped=0, pytest_exit=1, elapsed_seconds=0.76
+RUN: required suite: tests/spelling/test_reader_hook.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-i3jadkv2/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d16-readonly/carr-library
+configfile: pyproject.toml
+collecting ... collected 1 item
+
+tests/spelling/test_session.py::test_modal_close_waits_for_actual_retained_native_cleanup PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-i3jadkv2/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.32s call     tests/spelling/test_session.py::test_modal_close_waits_for_actual_retained_native_cleanup
+0.00s setup    tests/spelling/test_session.py::test_modal_close_waits_for_actual_retained_native_cleanup
+0.00s teardown tests/spelling/test_session.py::test_modal_close_waits_for_actual_retained_native_cleanup
+============================== 1 passed in 0.49s ===============================
+PASS: tests/spelling/test_session.py: junit_passed=1, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/87801628b601/source-venv/bin/python
+cachedir: /tmp/carr-ci-70vt0a8p/pytest-cache
+rootdir: /workspace/scratch/87801628b601/d16-readonly/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/spelling/test_reader_hook.py::test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store[crlf-control] FAILED [ 11%]
+tests/spelling/test_reader_hook.py::test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store[lf-control] FAILED [ 22%]
+tests/spelling/test_reader_hook.py::test_hook_retains_changed_copy_when_recovery_storage_fails FAILED [ 33%]
+tests/spelling/test_reader_hook.py::test_hook_cannot_open_for_an_unavailable_reading_source[busy] PASSED [ 44%]
+tests/spelling/test_reader_hook.py::test_hook_cannot_open_for_an_unavailable_reading_source[closed] PASSED [ 55%]
+tests/spelling/test_reader_hook.py::test_hook_cannot_open_for_an_unavailable_reading_source[wrong-root] PASSED [ 66%]
+tests/spelling/test_reader_hook.py::test_hook_cannot_open_for_an_unavailable_reading_source[source-revoked] PASSED [ 77%]
+tests/spelling/test_reader_hook.py::test_hook_revalidates_after_preview_and_does_not_reset_unrelated_revision FAILED [ 88%]
+tests/spelling/test_reader_hook.py::test_nested_reader_finds_only_existing_executor_with_exact_library_root PASSED [100%]
+
+=================================== FAILURES ===================================
+_ test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store[crlf-control] _
+
+reader = namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_actual_hook_applies_one_s0/library'), selected=PosixPath('...on test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store.<locals>.launch at 0x7fa30575fc40>)
+
+    @pytest.mark.parametrize('reader', [False, True], indirect=True, ids=['crlf-control', 'lf-control'])
+    def test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store(reader):
+        original = encode_project(reader.controller.project)
+        accepted = []
+        def launch(parent, **callbacks):
+            assert parent is reader.dialog and callbacks['frame'] is reader.frame
+            snapshot = callbacks['capture']()
+            assert snapshot.text == reader.source and snapshot.selection == reader.bounds
+            start, end = snapshot.selection
+            review = review_spelling(snapshot.text[start:end], reader.selected, library_root=reader.root)
+            proposal = spelling.preview_spelling(snapshot, review, (start, end), 0, 'world')
+            applied, warning = callbacks['apply'](proposal)
+            assert 'Recovery draft' in warning
+            assert reader.controller.pending_text == reader.source[:start] + 'world' + reader.source[end:]
+            assert reader.controller.project.original_text == reader.source
+            assert len(reader.controller.project.revisions) == 2
+            assert selected_source_offsets(reader.editor, reader.controller.pending_text) == (start, start + 5)
+            saved, _ = reader.store.load(reader.controller.project.id, draft=True)
+            assert saved.current_text == reader.controller.pending_text
+            callbacks['undo'](applied)
+            assert reader.controller.pending_text == reader.source
+            assert reader.controller.project.original_text == reader.source
+            accepted.append(True)
+        reader.factory = launch
+        editor_hook(reader)()
+>       assert accepted == [True] and not reader.messages
+E       assert ([] == [True]
+E         
+E         Right contains one more item: True
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     True,
+E         - ])
+
+tests/spelling/test_reader_hook.py:111: AssertionError
+_ test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store[lf-control] _
+
+reader = namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_actual_hook_applies_one_s1/library'), selected=PosixPath('...on test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store.<locals>.launch at 0x7fa30557e700>)
+
+    @pytest.mark.parametrize('reader', [False, True], indirect=True, ids=['crlf-control', 'lf-control'])
+    def test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store(reader):
+        original = encode_project(reader.controller.project)
+        accepted = []
+        def launch(parent, **callbacks):
+            assert parent is reader.dialog and callbacks['frame'] is reader.frame
+            snapshot = callbacks['capture']()
+            assert snapshot.text == reader.source and snapshot.selection == reader.bounds
+            start, end = snapshot.selection
+            review = review_spelling(snapshot.text[start:end], reader.selected, library_root=reader.root)
+            proposal = spelling.preview_spelling(snapshot, review, (start, end), 0, 'world')
+            applied, warning = callbacks['apply'](proposal)
+            assert 'Recovery draft' in warning
+            assert reader.controller.pending_text == reader.source[:start] + 'world' + reader.source[end:]
+            assert reader.controller.project.original_text == reader.source
+            assert len(reader.controller.project.revisions) == 2
+            assert selected_source_offsets(reader.editor, reader.controller.pending_text) == (start, start + 5)
+            saved, _ = reader.store.load(reader.controller.project.id, draft=True)
+            assert saved.current_text == reader.controller.pending_text
+            callbacks['undo'](applied)
+            assert reader.controller.pending_text == reader.source
+            assert reader.controller.project.original_text == reader.source
+            accepted.append(True)
+        reader.factory = launch
+        editor_hook(reader)()
+>       assert accepted == [True] and not reader.messages
+E       assert ([] == [True]
+E         
+E         Right contains one more item: True
+E         
+E         Full diff:
+E         + []
+E         - [
+E         -     True,
+E         - ])
+
+tests/spelling/test_reader_hook.py:111: AssertionError
+__________ test_hook_retains_changed_copy_when_recovery_storage_fails __________
+
+reader = namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_retains_changed_copy0/library'), selected=PosixPath('...ry.'], factory=<function test_hook_retains_changed_copy_when_recovery_storage_fails.<locals>.launch at 0x7fa30557eca0>)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fa3059ac8f0>
+
+    def test_hook_retains_changed_copy_when_recovery_storage_fails(reader, monkeypatch):
+        def launch(parent, **callbacks):
+            snapshot = callbacks['capture']()
+            start, end = snapshot.selection
+            review = review_spelling(snapshot.text[start:end], reader.selected, library_root=reader.root)
+            proposal = spelling.preview_spelling(snapshot, review, (start, end), 0, 'world')
+            monkeypatch.setattr(reader.store, 'save',
+                lambda *a, **k: (_ for _ in ()).throw(OSError('synthetic disk full')))
+            applied, warning = callbacks['apply'](proposal)
+            assert applied.text == reader.controller.pending_text
+            assert 'remains in this open reading copy' in warning and 'disk full' in warning
+            assert reader.controller.project.original_text == reader.source
+        reader.factory = launch
+        editor_hook(reader)()
+>       assert not reader.messages and reader.controller.pending_text != reader.source
+E       AssertionError: assert (not ['Install the reviewed optional spelling component before choosing a dictionary.'])
+E        +  where ['Install the reviewed optional spelling component before choosing a dictionary.'] = namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_retains_changed_copy0/library'), selected=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_retains_changed_copy0/chosen.aff'), source='\U0001f600 retained\r\nhello wurld world', bounds=(18, 23), store=<carr_library.reader.narration.NarrationStore object at 0x7fa3059aca40>, controller=<carr_library.ui.narration_editor.NarrationController object at 0x7fa3059acc20>, editor=<tests.spelling.test_reader_hook.NativeText object at 0x7fa3059ac8c0>, dialog=namespace(GetParent=<function reader.<locals>.<lambda> at 0x7fa30557ee80>), frame=namespace(library=namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_retains_changed_copy0/library')), run_job=<function reader.<locals>.<lambda> at 0x7fa30557ede0>), preview=namespace(busy=False), flags={'closed': False, 'text_dirty': False}, timer=namespace(Stop=<function reader.<locals>.<lambda> at 0x7fa30557ed40>, StartOnce=<function reader.<locals>.<lambda> at 0x7fa30557f1a0>), stops=[True], starts=[1200], messages=['Install the reviewed optional spelling component before choosing a dictionary.'], factory=<function test_hook_retains_changed_copy_when_recovery_storage_fails.<locals>.launch at 0x7fa30557eca0>).messages
+
+tests/spelling/test_reader_hook.py:130: AssertionError
+__ test_hook_revalidates_after_preview_and_does_not_reset_unrelated_revision ___
+
+reader = namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_revalidates_after_pr0/library'), selected=PosixPath('...<function test_hook_revalidates_after_preview_and_does_not_reset_unrelated_revision.<locals>.launch at 0x7fa3057b0360>)
+
+    def test_hook_revalidates_after_preview_and_does_not_reset_unrelated_revision(reader):
+        def launch(parent, **callbacks):
+            snapshot = callbacks['capture']()
+            start, end = snapshot.selection
+            review = review_spelling(snapshot.text[start:end], reader.selected, library_root=reader.root)
+            proposal = spelling.preview_spelling(snapshot, review, (start, end), 0, 'world')
+            reader.controller.apply('Independent accepted revision', label='Other explicit edit')
+            reader.editor.ChangeValue(reader.controller.pending_text)
+            with pytest.raises(ValueError, match='changed'):
+                callbacks['apply'](proposal)
+        reader.factory = launch
+        editor_hook(reader)()
+>       assert not reader.messages
+E       AssertionError: assert not ['Install the reviewed optional spelling component before choosing a dictionary.']
+E        +  where ['Install the reviewed optional spelling component before choosing a dictionary.'] = namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_revalidates_after_pr0/library'), selected=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_revalidates_after_pr0/chosen.aff'), source='\U0001f600 retained\r\nhello wurld world', bounds=(18, 23), store=<carr_library.reader.narration.NarrationStore object at 0x7fa3059f1970>, controller=<carr_library.ui.narration_editor.NarrationController object at 0x7fa3059f0200>, editor=<tests.spelling.test_reader_hook.NativeText object at 0x7fa3059f3470>, dialog=namespace(GetParent=<function reader.<locals>.<lambda> at 0x7fa3057b05e0>), frame=namespace(library=namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_revalidates_after_pr0/library')), run_job=<function reader.<locals>.<lambda> at 0x7fa3057b04a0>), preview=namespace(busy=False), flags={'closed': False, 'text_dirty': False}, timer=namespace(Stop=<function reader.<locals>.<lambda> at 0x7fa3057b0400>, StartOnce=<function reader.<locals>.<lambda> at 0x7fa3057b0040>), stops=[True], starts=[1200], messages=['Install the reviewed optional spelling component before choosing a dictionary.'], factory=<function test_hook_revalidates_after_preview_and_does_not_reset_unrelated_revision.<locals>.launch at 0x7fa3057b0360>).messages
+
+tests/spelling/test_reader_hook.py:162: AssertionError
+------------- generated xml file: /tmp/carr-ci-70vt0a8p/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.02s call     tests/spelling/test_reader_hook.py::test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store[lf-control]
+0.01s call     tests/spelling/test_reader_hook.py::test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store[crlf-control]
+0.01s call     tests/spelling/test_reader_hook.py::test_hook_revalidates_after_preview_and_does_not_reset_unrelated_revision
+0.01s call     tests/spelling/test_reader_hook.py::test_hook_cannot_open_for_an_unavailable_reading_source[busy]
+0.01s call     tests/spelling/test_reader_hook.py::test_hook_cannot_open_for_an_unavailable_reading_source[source-revoked]
+=========================== short test summary info ============================
+FAILED tests/spelling/test_reader_hook.py::test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store[crlf-control] - assert ([] == [True]
+  
+  Right contains one more item: True
+  
+  Full diff:
+  + []
+  - [
+  -     True,
+  - ])
+FAILED tests/spelling/test_reader_hook.py::test_actual_hook_applies_one_selected_correction_and_undo_through_existing_store[lf-control] - assert ([] == [True]
+  
+  Right contains one more item: True
+  
+  Full diff:
+  + []
+  - [
+  -     True,
+  - ])
+FAILED tests/spelling/test_reader_hook.py::test_hook_retains_changed_copy_when_recovery_storage_fails - AssertionError: assert (not ['Install the reviewed optional spelling component before choosing a dictionary.'])
+ +  where ['Install the reviewed optional spelling component before choosing a dictionary.'] = namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_retains_changed_copy0/library'), selected=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_retains_changed_copy0/chosen.aff'), source='\U0001f600 retained\r\nhello wurld world', bounds=(18, 23), store=<carr_library.reader.narration.NarrationStore object at 0x7fa3059aca40>, controller=<carr_library.ui.narration_editor.NarrationController object at 0x7fa3059acc20>, editor=<tests.spelling.test_reader_hook.NativeText object at 0x7fa3059ac8c0>, dialog=namespace(GetParent=<function reader.<locals>.<lambda> at 0x7fa30557ee80>), frame=namespace(library=namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_retains_changed_copy0/library')), run_job=<function reader.<locals>.<lambda> at 0x7fa30557ede0>), preview=namespace(busy=False), flags={'closed': False, 'text_dirty': False}, timer=namespace(Stop=<function reader.<locals>.<lambda> at 0x7fa30557ed40>, StartOnce=<function reader.<locals>.<lambda> at 0x7fa30557f1a0>), stops=[True], starts=[1200], messages=['Install the reviewed optional spelling component before choosing a dictionary.'], factory=<function test_hook_retains_changed_copy_when_recovery_storage_fails.<locals>.launch at 0x7fa30557eca0>).messages
+FAILED tests/spelling/test_reader_hook.py::test_hook_revalidates_after_preview_and_does_not_reset_unrelated_revision - AssertionError: assert not ['Install the reviewed optional spelling component before choosing a dictionary.']
+ +  where ['Install the reviewed optional spelling component before choosing a dictionary.'] = namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_revalidates_after_pr0/library'), selected=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_revalidates_after_pr0/chosen.aff'), source='\U0001f600 retained\r\nhello wurld world', bounds=(18, 23), store=<carr_library.reader.narration.NarrationStore object at 0x7fa3059f1970>, controller=<carr_library.ui.narration_editor.NarrationController object at 0x7fa3059f0200>, editor=<tests.spelling.test_reader_hook.NativeText object at 0x7fa3059f3470>, dialog=namespace(GetParent=<function reader.<locals>.<lambda> at 0x7fa3057b05e0>), frame=namespace(library=namespace(root=PosixPath('/tmp/carr-ci-70vt0a8p/pytest/test_hook_revalidates_after_pr0/library')), run_job=<function reader.<locals>.<lambda> at 0x7fa3057b04a0>), preview=namespace(busy=False), flags={'closed': False, 'text_dirty': False}, timer=namespace(Stop=<function reader.<locals>.<lambda> at 0x7fa3057b0400>, StartOnce=<function reader.<locals>.<lambda> at 0x7fa3057b0040>), stops=[True], starts=[1200], messages=['Install the reviewed optional spelling component before choosing a dictionary.'], factory=<function test_hook_revalidates_after_preview_and_does_not_reset_unrelated_revision.<locals>.launch at 0x7fa3057b0360>).messages
+========================= 4 failed, 5 passed in 0.42s ==========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/spelling/test_reader_hook.py: junit_passed=5, failed=4, skipped=0, pytest_exit=1, elapsed_seconds=0.80
+Required suites complete: 7; passed=4; failed=3

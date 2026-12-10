@@ -18,11 +18,11 @@ def picker():
     namespace = {'Event': Event}
     exec(compile(ast.Module(body=[cls], type_ignores=[]), str(path), 'exec'), namespace)
     view = namespace['TranslationSourcesDialog']()
+    view.t = lambda message, **values: message.format(**values) if values else message
     view.library = Mock()
     view.scope = ('workspace', None)
     view.workspace = 'workspace'
     view.frame = SimpleNamespace(library=view.library, active=view.scope, cancel_event=Event())
-    view.t = lambda message, **values: message.format(**values) if values else message
     view.cancel = Event()
     view.alive, view.busy = True, False
     view.enable, view.say = Mock(), Mock()
