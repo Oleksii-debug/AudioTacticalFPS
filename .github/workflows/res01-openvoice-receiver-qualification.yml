@@ -11,7 +11,7 @@ permissions:
   contents: read
 jobs:
   source:
-    if: github.head_ref == 'resonance/res01-receiver-openvoice-bc7d1b3' || github.head_ref == 'resonance/res01-receiver-openvoice-entry-fence-bff3bd0' || github.head_ref == 'resonance/res01-receiver-private-output-authority-20261209'
+    if: github.head_ref == 'resonance/res01-receiver-openvoice-bc7d1b3' || github.head_ref == 'resonance/res01-receiver-openvoice-entry-fence-bff3bd0' || github.head_ref == 'resonance/res01-receiver-private-output-authority-20261209' || github.head_ref == 'resonance/res01-openvoice-final-profile-authority-20261210'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
@@ -55,6 +55,17 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q -rs tests/audio/test_openvoice_direct_semantics.py tests/audio/test_res01_direct_stage_authority.py tests/audio/test_openvoice_npz_dispatch.py tests/audio/test_openvoice_reference_signal.py tests/audio/test_openvoice_pcm_output.py tests/audio/test_kx47_voice_profile.py tests/audio/test_res01_voice_final_admission.py tests/audio/test_res01_openvoice_runtime_admission.py tests/audio/test_openvoice_cancel.py tests/audio/test_kx47_input_cancellation.py tests/audio/test_res01_named_publication.py tests/audio/test_res01_named_manifest_authority.py tests/audio/test_openvoice_admission_boundaries.py tests/audio/test_res01_copy_enrollment.py tests/audio/test_res01_named_openvoice_output_authority.py tests/audio/test_res01_portable_receipt.py --junitxml=res01-source-results/source.xml 2>&1 | tee res01-source-results/source.txt
+      - name: Require all final saved-profile cases without failure or skip
+        if: github.head_ref == 'resonance/res01-openvoice-final-profile-authority-20261210'
+        run: |
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          cases = list(ET.parse('res01-source-results/source.xml').iter('testcase'))
+          selected = [c for c in cases if c.get('name', '').startswith('test_named_voice_revalidates_saved_profile_bytes_at_final_boundary[')]
+          if len(selected) != 12 or len({c.get('name') for c in selected}) != 12 or any(c.find(t) is not None for c in selected for t in ('failure', 'error', 'skipped')):
+              raise SystemExit('Missing or unsuccessful exact final-profile authority cases')
+          print('Final profile authority: 12/12 PASS')
+          PY
       - name: Preserve source-only evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
