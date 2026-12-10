@@ -1,0 +1,68 @@
+name: RES-06 whole production time policy native source qualification
+on:
+  push:
+    branches:
+      - 'res06/deadline-native-policy-20261210'
+permissions:
+  contents: read
+jobs:
+  native-policy:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      EXPECTED_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Exact source and pinned dependencies
+        run: |
+          New-Item -ItemType Directory -Force deadline-native-results | Out-Null
+          $tested = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $tested -ne $env:EXPECTED_SHA) { throw 'Unexpected source revision.' }
+          $tested | Set-Content deadline-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content deadline-native-results/source-tree.txt
+          "PYTHONPATH=$((Join-Path $PWD 'src'));$PWD" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real native dialog and separate process reopen for EN and UK
+        timeout-minutes: 7
+        run: |
+          $failures = 0
+          foreach ($locale in @('en','uk')) {
+            $root = Join-Path $env:RUNNER_TEMP ("deadline-policy-" + $locale + "-" + [guid]::NewGuid().ToString())
+            foreach ($phase in @('save','reopen')) {
+              python -B scripts/windows_res06_deadline_policy_smoke.py --root $root --language $locale --phase $phase 2>&1 | Tee-Object "deadline-native-results/$locale-$phase.txt"
+              if ($LASTEXITCODE -ne 0) { $failures += 1; break }
+            }
+          }
+          git diff --exit-code HEAD -- src scripts tests packaging
+          if ($LASTEXITCODE -ne 0) { throw 'Qualification changed tracked inputs.' }
+          if ($failures -ne 0) { throw "$failures native probes failed." }
+      - name: Retain primary native receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: deadline-native-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/deadline-native-results/
+          if-no-files-found: warn
+          retention-days: 7
