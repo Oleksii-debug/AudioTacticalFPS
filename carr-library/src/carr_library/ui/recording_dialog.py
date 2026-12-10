@@ -4,7 +4,8 @@ import threading
 import time
 
 from ..audio.capture_types import AudioCancelled, AudioCleanupPending
-from ..audio.recording import RecordingOptions, RecordingService, RecordingState, unverified_recording_files
+from ..audio.recording import (DirectShowStartError, RecordingOptions, RecordingService,
+                               RecordingState, unverified_recording_files)
 from ..audio.player import WavePlayer
 from ..audio.windows_recording import MicrophoneOpenError
 from .operation_progress import operation_progress_for
@@ -301,6 +302,11 @@ def show_recording(frame, *, on_selected=None):
                         # Only the owned guidance goes to progress speech. Keep
                         # the original Windows code and text in the dialog.
                         diagnostic = notice + ' ' + str(exc)
+                    elif isinstance(exc, DirectShowStartError):
+                        notice = tr('FFmpeg stopped before recording started.\n'
+                                    'Check that the microphone is connected and that desktop apps can use it.\n'
+                                    'Choose Refresh microphones, then select the device again.')
+                        diagnostic = notice + '\n' + str(exc)
                     if token is not None:
                         observe('fail', notice, token=token)
                     status.SetValue(diagnostic)

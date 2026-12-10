@@ -22,7 +22,7 @@ import wave
 from uuid import uuid4
 
 from .capture_types import AudioBudget, AudioCancelled, AudioCleanupPending, AudioError, AudioUnavailable, integer
-from .capture_process import publish_file, run_process
+from .capture_process import AudioWorkerExit, publish_file, run_process
 from ..operations._state import atomic_json, local_path, regular
 from .jobs import read_json, sha256_file, file_identity, regular_file, RenderCancelled, verified_reader
 from ..operations import ResourceBroker, ResourceRequest
@@ -37,6 +37,10 @@ _SEGMENT = re.compile(r'segment-(?:00[0-9]|0[1-9][0-9]|1[01][0-9]|12[0-7])\.wav\
 MAX_RECORDING_SEGMENTS = 128
 MAX_PAUSED_SECONDS = 3600
 _FRAME_NOTICE = 'Retained PCM frames only; paused wall time is omitted. Review joins before use.'
+
+
+class DirectShowStartError(AudioWorkerExit):
+    """The first DirectShow worker exited before any recording was observed."""
 
 
 def is_recording_stage_name(name):
@@ -892,10 +896,24 @@ class RecordingService:
                         max_frames=remaining, timeout=budget.timeout, stopped=finish_segment,
                         cancelled=cancelled, progress=measured)
                 else:
-                    run_process(self._command(device, segment_path, options, budget,
-                        remaining / options.sample_rate, streaming=monitor is not None),
-                        budget=budget, cancelled=cancelled, stop_requested=finish_segment,
-                        watch=(staged.parent,), progress=measured, cwd=staged.parent, owned_tree=True)
+                    try:
+                        run_process(self._command(device, segment_path, options, budget,
+                            remaining / options.sample_rate, streaming=monitor is not None),
+                            budget=budget, cancelled=cancelled, stop_requested=finish_segment,
+                            watch=(staged.parent,), progress=measured, cwd=staged.parent, owned_tree=True)
+                    except AudioWorkerExit as exc:
+                        # A worker can write PCM before the first progress report.
+                        # Keep an ambiguous, resumed or stopped failure unchanged.
+                        if (attempts == 1 and live_state == 'opening' and not exc.stopped
+                                and not stop_requested() and not pause_requested() and not cancelled()):
+                            try:
+                                empty = (not optional_present(segment_path)
+                                         or regular(segment_path).st_size == 0)
+                            except (OSError, ValueError):
+                                empty = False
+                            if empty:
+                                raise DirectShowStartError(exc.returncode) from exc
+                        raise
                 if tap is not None:
                     tap.poll(cancelled=cancelled)
             except AudioCleanupPending as exc:

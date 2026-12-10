@@ -11,7 +11,7 @@ import pytest
 
 from carr_library.audio.capture_types import AudioCancelled, AudioCleanupPending, AudioUnavailable
 from carr_library.audio import windows_recording
-from carr_library.audio.recording import RecordingOptions, RecordingState
+from carr_library.audio.recording import DirectShowStartError, RecordingOptions, RecordingState
 from carr_library.audio.playback_devices import PlaybackDevice
 from carr_library.ui.recording_labels import RECORDING_UK
 from carr_library.ui.studio_dialog_language import dialog_translator
@@ -89,6 +89,7 @@ def handlers(values):
     factory.body[0].body[:0] = definitions + ast.parse('def detach():\n    nonlocal alive\n    alive = False\n').body
     namespace = {'RecordingOptions': RecordingOptions, 'RecordingState': RecordingState, 'AudioCancelled': AudioCancelled, 'AudioCleanupPending': AudioCleanupPending, 'time': time, 'threading': threading,
                  'MicrophoneOpenError': windows_recording.MicrophoneOpenError,
+                 'DirectShowStartError': DirectShowStartError,
                  'tr': dialog_translator(values['frame'], RECORDING_UK)}
     exec(compile(ast.fix_missing_locations(factory), str(source), 'exec'), namespace)
     return SimpleNamespace(**namespace['build'](**values))
@@ -766,6 +767,53 @@ def test_open_error_has_line_navigable_recovery_and_preserves_selected_take(view
     assert view.service.capture.call_count == 1 and not view.executor.pending
     view.values['dialog'].EndModal.assert_not_called()
     view.values['player'].play.assert_not_called()
+
+
+@pytest.mark.parametrize('language, start, access, refresh', [
+    ('en', 'before recording started', 'desktop apps', 'Refresh microphones'),
+    ('uk', 'до початку запису', 'класичні програми', 'Оновити список мікрофонів'),
+])
+def test_directshow_first_open_recovery_is_navigable_without_automatic_retry(
+        view, language, start, access, refresh):
+    view.values['frame'].ui_language = language
+    view.handlers = handlers(view.values)
+    view.handlers.show_records((view.result,), view.result['id'])
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.progress.fail = Mock()
+    view.service.capture = Mock(side_effect=DirectShowStartError(4294967274))
+    view.handlers.start()
+    view.executor.finish()
+    view.progress.fail.assert_called_once()
+    notice = view.progress.fail.call_args.args[0]
+    lines = view.values['status'].GetValue().splitlines()
+    assert len(lines) == 4 and lines[:3] == notice.splitlines()
+    assert start in lines[0] and access in lines[1] and refresh in lines[2]
+    assert lines[3] == 'Local audio worker failed (exit 4294967274).'
+    assert '4294967274' not in notice and 'selected-device' not in notice
+    assert view.values['saved'].GetSelection() == 0 and len(view.values['saved'].items) == 1
+    assert view.values['microphone'].GetSelection() == 0 and view.service.devices.call_count == 1
+    assert view.values['buttons']['refresh'].enabled and view.values['buttons']['start'].enabled
+    assert not view.values['busy'] and not view.values['holds']
+    assert all(hold.closed for owner in (view.progress, view.parent) for hold in owner.holds)
+    assert view.service.capture.call_count == 1 and not view.executor.pending
+    view.values['dialog'].EndModal.assert_not_called()
+    view.values['player'].play.assert_not_called()
+
+
+def test_directshow_late_worker_error_with_same_code_keeps_ordinary_status(view):
+    from carr_library.audio.capture_process import AudioWorkerExit
+
+    view.values['frame'].ui_language = 'uk'
+    view.handlers = handlers(view.values)
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.progress.fail = Mock()
+    view.service.capture = Mock(side_effect=AudioWorkerExit(4294967274))
+    view.handlers.start()
+    view.executor.finish()
+    assert view.progress.fail.call_args.args[0] == 'Помилка операції запису'
+    assert view.values['status'].GetValue() == 'Local audio worker failed (exit 4294967274).'
 
 
 def test_monitor_inventory_failure_does_not_offer_microphone_access_steps(view):
