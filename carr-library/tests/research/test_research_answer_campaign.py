@@ -935,7 +935,8 @@ def test_recorded_wire_has_only_compact_selected_span_references_and_bound_outpu
     assert type(wire['max_tokens']) is int and wire['max_tokens'] == 1536
     data = json.loads(wire['messages'][1]['content'])
     assert set(data) == {'mode', 'language', 'question', 'sources'}
-    assert set(data['sources'][0]) == {'id', 'spans'}
+    assert set(data['sources'][0]) == {'id', 'labels', 'spans'}
+    assert data['sources'][0]['labels'] == dict(title='Finite contract', edition=None)
     source_span = data['sources'][0]['spans'][0]
     assert source_span['text'] == 'A synthetic excerpt.'
     branches = wire['response_format']['schema']['anyOf']
