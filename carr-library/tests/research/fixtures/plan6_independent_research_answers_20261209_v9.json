@@ -1,0 +1,341 @@
+{
+  "schema": "carr-research-answer-corpus/1",
+  "corpus_id": "res11-local-research-answers-v9-20261209",
+  "synthetic": true,
+  "authorship": "Fresh synthetic V9 cohort independently authored by /root/fresh_v9_author from 2026-12-09T23:10:50Z to 2026-12-09T23:16:48Z, after the public immutable source readback at 2026-12-09T23:10:16Z. Only the generic acceptance policy was read. No production implementation or prompt, prior V1-V8 corpus, prior output or reviewer note was inspected, and the target model was not called. Structured provenance is recorded in author-provenance.json; independent root label adjudication remains pending.",
+  "cases": [
+    {
+      "id": "V9-EN-01",
+      "language": "en",
+      "mode": "answer",
+      "question": "Which cabinet receives the amber-backed sample cards that pass the Friday return check at the Edrin Pattern Room?",
+      "sources": [
+        {
+          "id": "V9-S01",
+          "title": "Edrin Pattern Room: Friday returns",
+          "text": "On Fridays, staff check the returned amber-backed sample cards against the signed tray list. Amber-backed cards that pass this check go into cabinet Kelm. Blue-backed cards from the same return go into cabinet Ruso."
+        },
+        {
+          "id": "V9-S02",
+          "title": "Edrin Pattern Room: storage notes",
+          "text": "Cabinet Tavin holds blank sample cards. The Friday return check takes place at the west table, which is cleared before close. Empty return trays are kept beneath that table."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Amber-backed sample cards that pass the Friday return check go into cabinet Kelm.",
+          "evidence_ids": [
+            "V9-S01"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V9-UK-01",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яку позначку ставлять на картонні планшети серії «Лемва» після повторного звірення в майстерні «Орита»?",
+      "sources": [
+        {
+          "id": "V9-S03",
+          "title": "Майстерня «Орита»: планшети серії «Лемва»",
+          "text": "На картонних планшетах серії «Лемва» після першого звірення ставлять маленьку олівцеву крапку. Після повторного звірення на ці планшети наносять позначку «Звірено двічі»."
+        },
+        {
+          "id": "V9-S04",
+          "title": "Майстерня «Орита»: сусідня серія та зберігання",
+          "text": "На планшети серії «Ровена» після повторного звірення наносять позначку «Готово до видачі». Планшети обох серій зберігають у різних відділеннях однієї шафи."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "На картонні планшети серії «Лемва» після повторного звірення ставлять позначку «Звірено двічі».",
+          "evidence_ids": [
+            "V9-S03"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V9-EN-02",
+      "language": "en",
+      "mode": "answer",
+      "question": "How did the name and legend row of the broken-line feature change between the second and fifth editions of the Davor Map Index Guide?",
+      "sources": [
+        {
+          "id": "V9-S05",
+          "title": "Davor Map Index Guide, second edition: legend",
+          "text": "In the second edition, the broken-line feature is called the thread boundary and appears in row 4 of the legend. The solid-line feature has a separate entry.",
+          "work": "Davor Map Index Guide",
+          "edition": "second edition"
+        },
+        {
+          "id": "V9-S06",
+          "title": "Davor Map Index Guide, fifth edition: legend",
+          "text": "In the fifth edition, the broken-line feature is called the reed boundary and appears in row 7 of the legend. Row 4 is used for the solid-line feature.",
+          "work": "Davor Map Index Guide",
+          "edition": "fifth edition"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "In the second edition of the Davor Map Index Guide, the broken-line feature was named the thread boundary and occupied legend row 4.",
+          "evidence_ids": [
+            "V9-S05"
+          ]
+        },
+        {
+          "fact": "In the fifth edition of the same guide, that feature was named the reed boundary and occupied legend row 7.",
+          "evidence_ids": [
+            "V9-S06"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V9-UK-02",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло підсумуй обидві процедури підготовки в бюро «Ведрана»: для стрічкового каталогу та картонних вкладок. Збережи спосіб обробки, послідовність і всі часові інтервали.",
+      "sources": [
+        {
+          "id": "V9-S07",
+          "title": "Бюро «Ведрана»: стрічковий каталог",
+          "text": "Стрічковий каталог укласти на рівну основу написом догори. Провести по всій довжині сухою фетровою пластиною від лівої мітки до правої. Залишити каталог розгорнутим на 13 хвилин. Після цього згорнути його написом назовні та покласти в чохол."
+        },
+        {
+          "id": "V9-S08",
+          "title": "Бюро «Ведрана»: картонні вкладки",
+          "text": "Кожну картонну вкладку по черзі притиснути між двома гладкими дощечками на 6 хвилин. Після зняття дощечок витримати вкладки без накриття ще 9 хвилин. Лише потім скласти їх за номерами у відкритий лоток."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Стрічковий каталог кладуть на рівну основу написом догори та проводять сухою фетровою пластиною по всій довжині від лівої мітки до правої.",
+          "evidence_ids": [
+            "V9-S07"
+          ]
+        },
+        {
+          "fact": "Каталог залишають розгорнутим на 13 хвилин; після цього згортають написом назовні й кладуть у чохол.",
+          "evidence_ids": [
+            "V9-S07"
+          ]
+        },
+        {
+          "fact": "Кожну картонну вкладку по черзі притискають між двома гладкими дощечками на 6 хвилин, а після зняття дощечок залишають без накриття ще на 9 хвилин.",
+          "evidence_ids": [
+            "V9-S08"
+          ]
+        },
+        {
+          "fact": "Лише після цих етапів картонні вкладки складають за номерами у відкритий лоток.",
+          "evidence_ids": [
+            "V9-S08"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V9-EN-03",
+      "language": "en",
+      "mode": "answer",
+      "question": "How many folding chairs can be stored in the Mirven alcove when its divider is closed?",
+      "sources": [
+        {
+          "id": "V9-S09",
+          "title": "Mirven alcove: closing arrangement",
+          "text": "Use folding chairs for public readings in the Mirven alcove. When the divider is closed, return the chairs to the recessed storage bay. Keep the narrow passage beside the bay clear."
+        },
+        {
+          "id": "V9-S10",
+          "title": "Mirven alcove: reading preparation sheet",
+          "text": "The preparation sheet lists 18 printed programmes and 4 rolls of removable tape for the next reading. Leave the programmes on the welcome table and the tape in its drawer."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "V9-UK-03",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За скільки хвилин у майстерні «Нериса» завершують вирівнювання паперових закладок методом «Лорва»?",
+      "sources": [
+        {
+          "id": "V9-S11",
+          "title": "Майстерня «Нериса»: способи вирівнювання",
+          "text": "У майстерні «Нериса» випробовують два способи вирівнювання паперових закладок. За методом «Лорва» закладки розкладають між двома лінійками. За методом «Тевін» їх притискають під рівною пластиною."
+        },
+        {
+          "id": "V9-S12",
+          "title": "Майстерня «Нериса»: ранкове випробування",
+          "text": "Запис за 6 березня: «Під час ранкового випробування вирівнювання закладок завершилося через 14 хвилин. Краї були рівними. Використані закладки залишили в сірому лотку; наступне випробування перенесли на завтра»."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "V9-EN-04",
+      "language": "en",
+      "mode": "answer",
+      "question": "Under the Terval Map Room dispatch rule, may bundle Sorel be placed on the green dispatch shelf now, and why?",
+      "sources": [
+        {
+          "id": "V9-S13",
+          "title": "Terval Map Room: dispatch rule",
+          "text": "Any bundle whose check card bears both a square stamp and the clerk's initials may be placed on the green dispatch shelf. The receiving table is used for bundles before transfer."
+        },
+        {
+          "id": "V9-S14",
+          "title": "Terval Map Room: current check of Sorel",
+          "text": "Current check: bundle Sorel is on the receiving table. Its check card bears a square stamp and the clerk's initials. The bundle is tied with a blue cord."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Yes. Bundle Sorel may now be placed on the green dispatch shelf because its check card has both the square stamp and the clerk's initials, which together satisfy the dispatch rule.",
+          "evidence_ids": [
+            "V9-S13",
+            "V9-S14"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V9-UK-04",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Чи дозволено Налері зараз увійти до кімнати звірення в бюро «Селмор»?",
+      "sources": [
+        {
+          "id": "V9-S15",
+          "title": "Бюро «Селмор»: правило входу",
+          "text": "До кімнати звірення допускають лише відвідувачів із ромбоподібним жетоном. Жетони видають біля довідкового столу."
+        },
+        {
+          "id": "V9-S16",
+          "title": "Бюро «Селмор»: запис чергового",
+          "text": "У Налери є ромбоподібний жетон. Вона очікує в коридорі перед кімнатою звірення; її папку покладено на лавку поруч."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "V9-EN-05",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize both preparation procedures at the Ordan Pattern Archive: the accordion register and the tabbed booklet. Keep each procedure's order, tools or handling method, all wait intervals, any repeat step, and the condition for completion.",
+      "sources": [
+        {
+          "id": "V9-S17",
+          "title": "Ordan Pattern Archive: accordion-register procedure",
+          "text": "Put the open accordion register face up on the slotted tray with the blue corner beside the notch, and keep the panels apart with two cork strips. Leave it for 17 minutes, rotate the tray half a turn, then leave it for another 6 minutes. Remove the cork strips and compare every panel edge with the straight stencil. If any edge extends past the stencil, replace the strips and repeat the 6-minute rest before checking again. Only when every edge lies within the stencil is the register complete: refold along the existing creases in panel order 1 to 4, then sleeve it with the blue corner visible."
+        },
+        {
+          "id": "V9-S18",
+          "title": "Ordan Pattern Archive: tabbed-booklet procedure",
+          "text": "Place the booklet spine down in the V-shaped cradle and separate the tabs with the numbered paper comb; do not press the spine flat. Starting at the lowest numbered tab, brush each tab once from its fold to its outer tip with a dry soft brush. Keep the booklet in the cradle for 11 minutes, remove the comb, and close it under the flat cover board for 5 minutes. Reopen it and check that all tabs turn freely and their numbers remain readable. If either check fails, insert the comb again and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking. Complete the procedure only after both checks pass, then wrap the closed booklet with the tabbed edge uncovered."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "For the accordion register, place it open and face up on the slotted tray, with its blue corner beside the notch and two cork strips separating the panels.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "Rest the register for 17 minutes, rotate the tray half a turn, then rest it for another 6 minutes.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "Remove the cork strips and compare every panel edge with the straight stencil; if any edge extends past it, replace the strips and repeat the 6-minute rest before checking again.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "Only once every register edge lies within the stencil, refold along the existing creases in panel order 1 to 4 and sleeve the register with its blue corner visible.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "For the booklet, place it spine down in the V-shaped cradle, separate the tabs with the numbered paper comb without pressing the spine flat, and brush each tab once with a dry soft brush from fold to outer tip, starting with the lowest numbered tab.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        },
+        {
+          "fact": "Keep the booklet in the cradle for 11 minutes, then remove the comb and close the booklet under the flat cover board for 5 minutes.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        },
+        {
+          "fact": "Reopen the booklet and check that every tab turns freely and its number remains readable; if either check fails, reinsert the comb and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        },
+        {
+          "fact": "Complete the booklet procedure only when both checks pass, then wrap the closed booklet while leaving its tabbed edge uncovered.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V9-UK-05",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Хто відповідає за приймання комплектів паперових форм у гуртку «Деворія» і о котрій годині це приймання закінчується щосереди?",
+      "sources": [
+        {
+          "id": "V9-S19",
+          "title": "Гурток «Деворія»: обов’язки під час приймання",
+          "text": "За приймання комплектів паперових форм у гуртку «Деворія» відповідає Мірена Селт. Вона звіряє назви комплектів із записами в журналі та кладе прийняті комплекти на нижню полицю."
+        },
+        {
+          "id": "V9-S20",
+          "title": "Гурток «Деворія»: середове приймання",
+          "text": "Щосереди стіл приймання комплектів паперових форм відкривається о 10:15. Готові до перевірки комплекти залишають в овальному кошику. Журнал приймання зберігають у шухляді цього столу."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    }
+  ]
+}

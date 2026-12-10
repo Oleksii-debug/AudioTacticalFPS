@@ -1,4 +1,4 @@
-"""Frozen seven exposed prerequisites for the reasoned-verdict research successor.
+"""Frozen nine exposed prerequisites for the reasoned-verdict research successor.
 
 The existing qualifier owns every product operation and model attempt. This
 module only binds inputs, invokes one unchanged ten-case run, and audits first
@@ -19,8 +19,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 COHORTS = ('regression-v1', 'regression-v2', 'regression-v3', 'regression-v4',
-           'regression-v5', 'regression-v6', 'regression-v7')
-ROLES = ('REGRESSION',) * 7
+           'regression-v5', 'regression-v6', 'regression-v7', 'regression-v8', 'regression-v9')
+ROLES = ('REGRESSION',) * 9
 QUALIFICATION_SCOPE = 'EXPOSED_REGRESSION_PREREQUISITE_ONLY'
 KNOWN_CORPORA = {
     'regression-v1': 'f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb',
@@ -30,6 +30,8 @@ KNOWN_CORPORA = {
     'regression-v5': 'bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497',
     'regression-v6': '9d9f184530b52c25e9a021caae4931b92070917440dffb306efa3d65132bdefc',
     'regression-v7': '99a365f8f379d297115d98fb6e28c981fec0498a0e3fad7badecb69174d8d35f',
+    'regression-v8': 'ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d',
+    'regression-v9': '8903fe34bbf9bc3271da76ed5d7cd5dda86ae144900eaa8f2439175e5e8519ac',
 }
 FIRST70_REVIEW = dict(path='docs/evidence/res11-local-research-answers-20261209/v8/prior-first70-independent-acceptance.json',
     sha256='1c7773127f502bc7a0d41ce7d3a88e516558034637f6c8fa36a1e60647aee51e')
@@ -76,6 +78,9 @@ PRIOR_WIRE7 = dict(source_commit='983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6',
 QWEN3_INTAKE = {"path": "docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/root-intake.json", "sha256": "b616b4f14646a3bed166f23db9d8b55cfa93f052013b78d7b3e91646c6e76e58"}
 QWEN3_REVIEW = {"path": "docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/semantic-review-summary.json", "sha256": "91453eba59b29b85aa605f86aaec6eb776acfa801c2ca9f421218d149369e9fb"}
 PRIOR_QWEN3 = {"source_commit": "6306c0c4c623851c77384517ec185875508e3ff9", "run_id": 48457470428, "run_attempt": 1, "status": "FAIL", "requests": 70, "responses": 70, "automatic_passes": 64, "independent_accepted": 61, "meaning_failures": 8, "saved_drafts": 69, "protocol_rejections": 1, "backup_restores": 7, "archive_commit": "e135aec288f2da611245e23caf6c9614f92a443a", "independent_review_sha256": "91453eba59b29b85aa605f86aaec6eb776acfa801c2ca9f421218d149369e9fb", "outputs_replaced": False}
+NINE_CAPTURE = {"path": "docs/evidence/res11-local-research-answers-20261209/v13/prior-nine-cohort-capture.json", "sha256": "553045981b5dbc71e121aeb4578a9d265aba3f22998a489a062ab424e1ea9f0d"}
+PRIOR_NINE = {"source_commit": "bd277d25982bb1f6baf7d83052ab16211fc20368", "run_id": 48432969555, "run_attempt": 1, "status": "FAIL", "requests": 90, "responses": 90, "automatic_passes": 51, "validated_drafts": 57, "backup_restores": 9, "original_aggregate_artifact_id": 16352660753, "original_aggregate_artifact_sha256": "21e19c2b93c4afcb8f8a96c9754b5f19415576a076894c50ad35cadc7bbc5e53", "original_manifest_sha256": "a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345", "outputs_replaced": False}
+SOURCE_LABEL_CHANGE = {"source_pr": 3770, "source_commit": "ee3c83dbea134f81682584512688187ebeee8bf3", "fields": ["title", "edition"], "combined_source_and_label_bytes": 24000, "max_sources": 32, "private_notes_or_locators_disclosed": False, "ordinary_consent_discloses_labels": True, "frozen_catalog_metadata_binding": True}
 PROTOCOL_CHANGE = {"previous_draft_schema": "carr-research-draft/6", "draft_schema": "carr-research-draft/7", "audit_fields": ["reasoning", "verdict"], "reasoning_max_chars": 800, "verdicts": ["answer", "abstain"], "whole_response_validation_before_verdict": True, "stored_draft_schema": "carr-research-draft/1", "provider_model_runtime_unchanged": True, "strict_text_validation_unchanged": True, "findings_and_source_bounds_unchanged": True}
 RESOURCE_CHANGE = dict(previous_claims=33, claims=33, max_sources=32,
     max_output_tokens=1536, parsed_output_bytes=24000,
@@ -169,20 +174,20 @@ def load_campaign(root, path, digest):
     require(campaign['schema'] == 'carr-whole-request-research-regressions/1', 'Unknown campaign schema.')
     cohorts = campaign['cohorts']
     require(tuple(c['id'] for c in cohorts) == COHORTS and tuple(c['role'] for c in cohorts) == ROLES,
-            'Require exactly seven exposed regressions; no untouched claim is allowed.')
-    require(len({c['sha256'] for c in cohorts}) == 7 and all(c['case_count'] == 10 for c in cohorts),
+            'Require exactly nine exposed regressions; no untouched claim is allowed.')
+    require(len({c['sha256'] for c in cohorts}) == 9 and all(c['case_count'] == 10 for c in cohorts),
             'Every ten-case cohort needs a distinct frozen identity.')
     schedule = campaign['schedule']
-    require(schedule['kind'] == 'fixed_seven_regression_matrix'
+    require(schedule['kind'] == 'fixed_nine_regression_matrix'
         and schedule['fail_fast'] is False and schedule['automatic_retry'] is False
         and schedule['max_parallel'] == 7 and schedule['cases_per_cohort'] == 10
-        and schedule['maximum_first_dispatches'] == 70
-        and schedule['maximum_restore_receipts'] == 7
+        and schedule['maximum_first_dispatches'] == 90
+        and schedule['maximum_restore_receipts'] == 9
         and schedule['qualifier_seconds_per_cohort'] == 3600
         and schedule['process_wrapper_seconds_per_cohort'] == 3630
         and schedule['kill_grace_seconds'] == 30
         and schedule['inference_step_minutes'] == 65 and schedule['job_minutes'] == 90
-        and schedule['maximum_sum_of_qualifier_seconds'] == 25200,
+        and schedule['maximum_sum_of_qualifier_seconds'] == 32400,
         'The declared finite cohort partition changed.')
     require(campaign['preserved_product_bounds'] == dict(local_llm_total_seconds=600,
         io_seconds=30, parsed_output_bytes=24000, claims=33),
@@ -255,6 +260,13 @@ def load_campaign(root, path, digest):
                 'The complete first Qwen3 original failure and independent review must remain bound.')
     require(campaign['prior_qwen3_first70'] == PRIOR_QWEN3,
             'The original Qwen3 first70 failure may not be replaced or relabelled.')
+    require(any(item['path'] == NINE_CAPTURE['path'] and item['sha256'] == NINE_CAPTURE['sha256']
+                for item in preserved),
+            'The original completed nine-cohort failure and exposure must remain bound.')
+    require(campaign['prior_nine_cohorts'] == PRIOR_NINE,
+            'The original nine-cohort first failure may not be replaced or relabelled.')
+    require(campaign['source_label_change'] == SOURCE_LABEL_CHANGE,
+            'Authenticated title and edition labels need the exact reviewed request and consent scope.')
     require(campaign['protocol_change'] == PROTOCOL_CHANGE,
             'The reasoned-verdict wire change must retain its fixed scope and bounds.')
     for item in preserved:
@@ -461,6 +473,12 @@ def retained_research_request(raw_input, frozen, model):
             'The selected input does not match the frozen case.')
     originals = {row['id']: row for row in frozen['sources']}
     require(len(originals) == len(frozen['sources']), 'Repeated frozen source identity.')
+    # The retained input and request may be internally consistent yet attach a
+    # different title or edition to the same original bytes. Bind the only
+    # model-disclosed metadata fields to the frozen catalog import mapping.
+    from scripts.qualify_local_research_answers import source_metadata_bindings
+    labels = {row['source_id']: (row['catalog_title'], row['catalog_edition'])
+              for row in source_metadata_bindings(frozen)}
     require(type(saved['sources']) is list and 1 <= len(saved['sources']) <= local_answers.MAX_SOURCES,
             'The selected input has an invalid source count.')
     sources, editions = [], set()
@@ -477,6 +495,8 @@ def retained_research_request(raw_input, frozen, model):
         require(identity.workspace == saved['workspace'] and identity.edition_id in originals,
                 'A selected input source belongs to a different edition or workspace.')
         original = originals[identity.edition_id]
+        require((anchor.metadata.title, anchor.metadata.edition) == labels[identity.edition_id],
+                'A selected source title or edition differs from its frozen catalog binding.')
         require(identity.asset_sha256 == sha256(original['text'].encode('utf-8')).hexdigest()
                 and anchor.quote and anchor.quote in original['text'],
                 'A selected excerpt differs from its frozen source.')
@@ -652,7 +672,7 @@ def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, so
         qualification_scope=QUALIFICATION_SCOPE, fresh_cases=0, production_acceptance=False,
         source_commit=source, campaign_sha256=digest, source_components=campaign['source_components'],
         policy_sha256=campaign['policy']['sha256'], prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
-        status='FAIL', maximum_model_calls=70, maximum_restore_receipts=7, cohorts=[], errors=[], automatic_retry=False,
+        status='FAIL', maximum_model_calls=90, maximum_restore_receipts=9, cohorts=[], errors=[], automatic_retry=False,
         first_failed_attempt_replaced=False, independent_claim_review='PENDING', model_inference_by_aggregator=False,
         job_results={'source-contracts': source_job_result, 'actual-qwen': matrix_job_result})
     for name, result in report['job_results'].items():
@@ -690,9 +710,9 @@ def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, so
     report['automatic_passes'] = sum(r.get('automatic_passes', 0) for r in report['cohorts'])
     report['case_records'] = sum(len(r.get('wire_audit', [])) for r in report['cohorts'])
     report['actual_restore_receipts'] = sum(r.get('backup_restore') == 'PASS_WITHOUT_MODEL_CALL' for r in report['cohorts'])
-    if (not report['errors'] and len(report['cohorts']) == 7
+    if (not report['errors'] and len(report['cohorts']) == 9
             and report['model_calls'] == report['observed_request_artifacts'] == report['retained_response_envelopes']
-            == report['automatic_passes'] == report['case_records'] == 70 and report['actual_restore_receipts'] == 7):
+            == report['automatic_passes'] == report['case_records'] == 90 and report['actual_restore_receipts'] == 9):
         report['status'] = PENDING
     return report
 

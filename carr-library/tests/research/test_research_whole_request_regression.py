@@ -22,7 +22,7 @@ def put(path, value):
 
 @pytest.fixture
 def frozen(tmp_path):
-    """Use the seven immutable exposed original corpora; all execution is inert."""
+    """Use the nine immutable exposed original corpora; all execution is inert."""
     root = tmp_path / 'inert-product'
     root.mkdir()
     def copy_file(name, raw=None):
@@ -49,7 +49,7 @@ def frozen(tmp_path):
             files[name] = dict(sha256=binding['sha256'])
         components[kind] = dict(commit=SOURCE, tree='c'*40, files=files)
     spec = dict(schema='carr-whole-request-research-regressions/1',
-        campaign_id='INERT_SEVEN_EXPOSED_REGRESSION_CONTRACT',
+        campaign_id='INERT_NINE_EXPOSED_REGRESSION_CONTRACT',
         qualification_scope=campaign.QUALIFICATION_SCOPE, fresh_cases=0,
         production_acceptance=False, resource_change=dict(campaign.RESOURCE_CHANGE),
         policy=policy, source_components=components, cohorts=cohorts,
@@ -60,21 +60,23 @@ def frozen(tmp_path):
             (campaign.FIRST70_REVIEW, campaign.WIRE5_REVIEW, campaign.WIRE5_INTAKE,
              campaign.WIRE6_REVIEW, campaign.WIRE6_INTAKE,
              campaign.WIRE7_INTAKE, campaign.WIRE4_INTAKE, campaign.WIRE4_REVIEW,
-             campaign.QWEN3_INTAKE, campaign.QWEN3_REVIEW)],
+             campaign.QWEN3_INTAKE, campaign.QWEN3_REVIEW, campaign.NINE_CAPTURE)],
         prior_wire4_first70=dict(campaign.PRIOR_WIRE4),
         prior_wire5_first70=dict(campaign.PRIOR_WIRE5),
         prior_wire6_first70=dict(campaign.PRIOR_WIRE6),
         prior_wire7_first70=dict(campaign.PRIOR_WIRE7),
         prior_qwen3_first70=dict(campaign.PRIOR_QWEN3),
+        prior_nine_cohorts=dict(campaign.PRIOR_NINE),
+        source_label_change=deepcopy(campaign.SOURCE_LABEL_CHANGE),
         protocol_change=deepcopy(campaign.PROTOCOL_CHANGE),
         research_wire=dict(campaign.RESEARCH_WIRE),
         preserved_product_bounds=dict(local_llm_total_seconds=600,io_seconds=30,
             parsed_output_bytes=24000,claims=33),
-        schedule=dict(kind='fixed_seven_regression_matrix',fail_fast=False,automatic_retry=False,
-            max_parallel=7,cases_per_cohort=10,maximum_first_dispatches=70,
-            maximum_restore_receipts=7,qualifier_seconds_per_cohort=3600,
+        schedule=dict(kind='fixed_nine_regression_matrix',fail_fast=False,automatic_retry=False,
+            max_parallel=7,cases_per_cohort=10,maximum_first_dispatches=90,
+            maximum_restore_receipts=9,qualifier_seconds_per_cohort=3600,
             process_wrapper_seconds_per_cohort=3630,kill_grace_seconds=30,
-            inference_step_minutes=65,job_minutes=90,maximum_sum_of_qualifier_seconds=25200),
+            inference_step_minutes=65,job_minutes=90,maximum_sum_of_qualifier_seconds=32400),
         model=deepcopy(campaign.MODEL_IDENTITY),
         prior_first70=dict(source_commit='0aabd47d669eb08b510648dc3fe7056c9815f007',
             run_id=48391975356,status='FAIL',independent_accepted=51,automatic_passes=58,
@@ -90,12 +92,12 @@ def load(frozen):
     return campaign.load_campaign(frozen.root,frozen.manifest,
         sha256(frozen.manifest.read_bytes()).hexdigest())
 
-def test_all_seven_exact_original_labels_remain_exposed(frozen):
+def test_all_nine_exact_original_labels_remain_exposed(frozen):
     spec,fixtures,raw=load(frozen)
     assert tuple(fixtures)==campaign.COHORTS
     assert all(c['role']=='REGRESSION' for c in spec['cohorts'])
     assert {c['id']:c['sha256'] for c in spec['cohorts']}==campaign.KNOWN_CORPORA
-    assert sum(len(v) for v in fixtures.values())==70
+    assert sum(len(v) for v in fixtures.values())==90
     assert spec['schedule']['max_parallel']==7
     assert campaign.artifact_name(SOURCE, 'regression-v1') == 'res11-reasoned-cohort-' + SOURCE + '-regression-v1'
     assert spec['fresh_cases']==0 and spec['production_acceptance'] is False
@@ -158,6 +160,13 @@ def test_all_seven_exact_original_labels_remain_exposed(frozen):
         [item for item in s['preserved_evidence'] if item['path'] != campaign.QWEN3_INTAKE['path']]),
     lambda s:s['preserved_evidence'].__setitem__(slice(None),
         [item for item in s['preserved_evidence'] if item['path'] != campaign.QWEN3_REVIEW['path']]),
+    lambda s:s['prior_nine_cohorts'].update(status='PASS'),
+    lambda s:s['prior_nine_cohorts'].update(outputs_replaced=True),
+    lambda s:s['prior_nine_cohorts'].update(automatic_passes=90),
+    lambda s:s['source_label_change'].update(combined_source_and_label_bytes=24001),
+    lambda s:s['source_label_change'].update(frozen_catalog_metadata_binding=False),
+    lambda s:s['preserved_evidence'].__setitem__(slice(None),
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.NINE_CAPTURE['path']]),
     lambda s:s['protocol_change'].update(reasoning_max_chars=801),
     lambda s:s['protocol_change'].update(whole_response_validation_before_verdict=False),
     lambda s:s['protocol_change'].update(strict_text_validation_unchanged=False),
@@ -206,7 +215,7 @@ def test_first_directory_cannot_be_reused_and_errors_are_not_retried(frozen,tmp_
     assert len(called)==1 and called[0].timeout==3600
     assert called[0].fixture_sha256==campaign.KNOWN_CORPORA[identity]
 
-def test_request_reconstruction_uses_current_wire6_without_a_model():
+def test_request_reconstruction_uses_current_labeled_wire7_without_a_model():
     text='An inert source records a reversible classroom routine.'
     original=dict(id='inert-edition',title='Inert contract',text=text)
     frozen=dict(id='inert-case',language='en',mode='summary',
@@ -221,6 +230,10 @@ def test_request_reconstruction_uses_current_wire6_without_a_model():
     assert wire['max_tokens']==1536 and wire['stream'] is False
     assert wire['response_format']['schema']==local_answers.research_schema(selected)
     assert set(wire)=={'model','stream','messages','response_format','max_tokens'}
+    disclosed=json.loads(wire['messages'][1]['content'])['sources'][0]
+    assert set(disclosed)=={'id','labels','spans'}
+    assert disclosed['labels']=={'title':original['title'],'edition':None}
+    assert disclosed['spans'][0]['text']==text
     assert len(fingerprint)==64 and campaign.RESEARCH_WIRE['draft_schema']==local_answers.SCHEMA
     damaged=json.loads(raw);damaged['sources'][0]['anchor']['quote']='changed original'
     with pytest.raises(ValueError):
@@ -231,7 +244,7 @@ def test_empty_aggregate_preserves_incomplete_failure_and_no_product_acceptance(
     report=campaign.aggregate(spec,fixtures,DIGEST,SOURCE,tmp_path/'missing-artifacts',
         tmp_path/'missing-source-proof',source_job_result='failure',matrix_job_result='skipped')
     assert report['status']=='FAIL' and report['model_calls']==0
-    assert len(report['cohorts'])==7 and report['model_inference_by_aggregator'] is False
+    assert len(report['cohorts'])==9 and report['model_inference_by_aggregator'] is False
     assert report['production_acceptance'] is False and report['fresh_cases']==0
     assert report['errors'] and all(c['status']=='MISSING_ARTIFACT' for c in report['cohorts'])
 
@@ -272,3 +285,90 @@ def test_one_file_runtime_audit_rejects_partial_or_relabelled_model_receipts(tmp
         (tmp_path/'model-after.txt').write_text('runtime.zip: OK\n', encoding='utf-8')
     with pytest.raises(ValueError, match='model input|Model inputs'):
         campaign.audit_runtime(tmp_path, spec)
+
+
+@pytest.mark.parametrize('shared_work', [False, True])
+@pytest.mark.parametrize('mutation', [None, 'title', 'edition', 'swap-labels', 'drop-edition'])
+def test_retained_input_binds_titles_and_editions_to_frozen_catalog(shared_work, mutation):
+    # The original bytes intentionally coincide, so asset digests and excerpt
+    # membership cannot distinguish the two edition-specific labels.
+    raw = 'A synthetic excerpt with identical bytes in both editions.'
+    case = dict(question='What is recorded?', language='en', mode='answer', sources=[
+        dict(id='first', work='work-a', title='Original A', edition='First', text=raw),
+        dict(id='second', work='work-a' if shared_work else 'work-b',
+             title='Original B', edition='Second', text=raw)])
+    if shared_work:
+        expected = [('Synthetic qualification work: work-a',
+                     '{"edition":"First","source_title":"Original A"}'),
+                    ('Synthetic qualification work: work-a',
+                     '{"edition":"Second","source_title":"Original B"}')]
+    else:
+        expected = [('Original A', 'First'), ('Original B', 'Second')]
+    sources = []
+    for index, (original, (title, edition)) in enumerate(zip(case['sources'], expected), 1):
+        anchor = make_anchor(Identity('synthetic-workspace', original['id'],
+            sha256(raw.encode()).hexdigest(), 'synthetic-revision'),
+            Locator('logical_segment', 1), raw, 0, len(raw),
+            Metadata(None, title, edition=edition), text_verified=True)
+        sources.append(local_answers.ResearchSource('E' + str(index), 'synthetic-evidence',
+            sha256(b'synthetic-evidence').hexdigest(), anchor))
+    selected = local_answers.ResearchInput('synthetic-workspace', 'synthetic-topic',
+        case['question'], case['mode'], case['language'], tuple(sources))
+    saved = asdict(selected)
+    metadata = saved['sources'][0]['anchor']['metadata']
+    if mutation == 'title':
+        metadata['title'] = 'Unrelated title'
+    elif mutation == 'edition':
+        metadata['edition'] = 'Unrelated edition'
+    elif mutation == 'swap-labels':
+        other = saved['sources'][1]['anchor']['metadata']
+        metadata['title'], metadata['edition'] = other['title'], other['edition']
+    elif mutation == 'drop-edition':
+        metadata['edition'] = None
+    if mutation is None:
+        wire, _ = campaign.retained_research_request(
+            json.dumps(saved, ensure_ascii=False).encode(), case, 'synthetic-model-no-inference')
+        disclosed = json.loads(wire['messages'][1]['content'])['sources']
+        assert all(set(row) == {'id', 'labels', 'spans'}
+                   and set(row['labels']) == {'title', 'edition'} for row in disclosed)
+        assert [(row['labels']['title'], row['labels']['edition']) for row in disclosed] == expected
+    else:
+        with pytest.raises(ValueError, match='title or edition differs from its frozen catalog binding'):
+            campaign.retained_research_request(
+                json.dumps(saved, ensure_ascii=False).encode(), case, 'synthetic-model-no-inference')
+
+@pytest.mark.parametrize('mutation', [None, 'last-missing-response', 'last-missing-restore',
+                                    'last-automatic-failure', 'last-failed', 'missing-last-artifact'])
+def test_aggregate_requires_every_first_case_and_restore_in_all_nine_cohorts(frozen, tmp_path, monkeypatch, mutation):
+    spec, fixtures, _ = load(frozen)
+    artifacts = tmp_path / 'inert-nine-cohorts'
+    artifacts.mkdir()
+    for index, cohort in enumerate(spec['cohorts']):
+        if index == 8 and mutation == 'missing-last-artifact':
+            continue
+        receipt = dict(cohort_id=cohort['id'], role=cohort['role'], status=campaign.PENDING,
+            execution_outcome='success', model_calls=10, observed_request_artifacts=10,
+            retained_response_envelopes=10, automatic_passes=10,
+            wire_audit=[dict(case_number=number) for number in range(1, 11)],
+            backup_restore='PASS_WITHOUT_MODEL_CALL')
+        if index == 8:
+            if mutation == 'last-missing-response':
+                receipt['retained_response_envelopes'] = 9
+            elif mutation == 'last-missing-restore':
+                receipt['backup_restore'] = 'FAIL'
+            elif mutation == 'last-automatic-failure':
+                receipt['automatic_passes'] = 9
+            elif mutation == 'last-failed':
+                receipt['status'] = 'FAIL'
+        put(artifacts / campaign.artifact_name(SOURCE, cohort['id']) / 'cohort-report.json', receipt)
+    # Isolate aggregation; production audits remain mandatory in the real workflow.
+    monkeypatch.setattr(campaign, 'validate_source_proof', lambda *args: None)
+    monkeypatch.setattr(campaign, 'audit_cohort',
+        lambda spec, fixtures, digest, source, cohort, path, **kwargs:
+            campaign.read_json(path / 'cohort-report.json'))
+    report = campaign.aggregate(spec, fixtures, DIGEST, SOURCE, artifacts,
+        tmp_path / 'inert-source-proof', source_job_result='success', matrix_job_result='success')
+    assert report['status'] == (campaign.PENDING if mutation is None else 'FAIL')
+    assert len(report['cohorts']) == 9
+    assert report['maximum_model_calls'] == 90 and report['maximum_restore_receipts'] == 9
+    assert report['production_acceptance'] is False and report['model_inference_by_aggregator'] is False
