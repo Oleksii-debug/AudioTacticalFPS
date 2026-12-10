@@ -240,6 +240,25 @@ def app_child(args, report):
     native.GetForegroundWindow.restype = wintypes.HWND
     native.GetWindowThreadProcessId.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
     native.GetWindowThreadProcessId.restype = wintypes.DWORD
+    native.GetMenu.argtypes = [wintypes.HWND]
+    native.GetMenu.restype = wintypes.HANDLE
+    native.GetMenuItemCount.argtypes = [wintypes.HANDLE]
+    native.GetMenuItemCount.restype = ctypes.c_int
+    native.GetMenuStringW.argtypes = [wintypes.HANDLE, wintypes.UINT,
+                                      wintypes.LPWSTR, ctypes.c_int, wintypes.UINT]
+    native.GetMenuStringW.restype = ctypes.c_int
+    native.GetMenuState.argtypes = [wintypes.HANDLE, wintypes.UINT, wintypes.UINT]
+    native.GetMenuState.restype = wintypes.UINT
+
+    class GuiThreadInfo(ctypes.Structure):
+        _fields_ = [('cbSize', wintypes.DWORD), ('flags', wintypes.DWORD),
+                    ('hwndActive', wintypes.HWND), ('hwndFocus', wintypes.HWND),
+                    ('hwndCapture', wintypes.HWND), ('hwndMenuOwner', wintypes.HWND),
+                    ('hwndMoveSize', wintypes.HWND), ('hwndCaret', wintypes.HWND),
+                    ('rcCaret', wintypes.RECT)]
+
+    native.GetGUIThreadInfo.argtypes = [wintypes.DWORD, ctypes.POINTER(GuiThreadInfo)]
+    native.GetGUIThreadInfo.restype = wintypes.BOOL
 
     def tick():
         import wx
@@ -457,6 +476,31 @@ def app_child(args, report):
                 require(len(menus) == 1 and menus[0][1] == transcription['menu'],
                         'Tools must own the expected unique localized Alt+T mnemonic.')
                 menu = menus[0][0]
+                # Check the real Win32 menu bar, not just its wx wrappers.
+                # A dynamically attached or disabled menu can look correct
+                # in wx while the actual keyboard target is unavailable.
+                handle = native.GetMenu(state['hwnd'])
+                count = native.GetMenuItemCount(handle) if handle else -1
+                require(0 < count <= 64 and count == frame.menu_bar.GetMenuCount(),
+                        'The native and wx menu bar inventories differ.')
+                native_labels = []
+                for index in range(count):
+                    label = ctypes.create_unicode_buffer(512)
+                    length = native.GetMenuStringW(handle, index, label, len(label), 0x400)
+                    require(0 < length < len(label) - 1, 'Cannot read a complete native top menu label.')
+                    native_labels.append(label.value)
+                record = report['transcription']
+                record['native_top_menu_labels'] = native_labels
+                targets_at = [index for index, label in enumerate(native_labels)
+                              if re.search(r'(?<!&)&[Tt](?!&)', label)]
+                require(len(targets_at) == 1
+                        and native_labels[targets_at[0]] == transcription['menu'],
+                        'The real Win32 Tools mnemonic is missing or ambiguous.')
+                menu_state = native.GetMenuState(handle, targets_at[0], 0x400)
+                record['native_tools_menu_state'] = menu_state
+                require(menu_state != 0xffffffff and not menu_state & 0x3
+                        and frame.menu_bar.IsEnabledTop(targets_at[0]),
+                        'The real native Tools menu is disabled.')
                 items = [item for item in menu.GetMenuItems() if not item.IsSeparator()]
                 commands = tuple(item.GetId() for item in items)
                 targets = [item for item in items if item.GetItemLabel().split('\t', 1)[0] == transcription['item']]
@@ -520,9 +564,36 @@ def app_child(args, report):
                 require(native.GetForegroundWindow() == state['hwnd'],
                         'The desktop must own foreground before the Tools accelerator.')
                 record['pre_menu_foreground'] = int(native.GetForegroundWindow())
+                # The direct combined Alt+T input timed out twice on the
+                # previous exact candidates. Use the ordinary Windows F10
+                # menubar activation, then the actual localized mnemonic.
+                # Do not claim that the earlier Alt+T failure is repaired.
+                record['keyboard_menu_route'] = 'F10,T'
+                advance('transcription_menubar_active')
+                wx.CallLater(100, tick)
+                key(wx.WXK_F10)
+                return
+            elif phase == 'transcription_menubar_active':
+                require(not dialogs(), 'F10 unexpectedly opened a dialog.')
+                info = GuiThreadInfo()
+                info.cbSize = ctypes.sizeof(info)
+                thread_id = native.GetWindowThreadProcessId(state['hwnd'], None)
+                require(thread_id and native.GetGUIThreadInfo(thread_id, ctypes.byref(info)),
+                        'Cannot observe the actual native menu activation.')
+                record = report['transcription']
+                record['menubar_activation'] = dict(flags=int(info.flags),
+                    hwnd_menu_owner=int(info.hwndMenuOwner or 0))
+                # GUI_INMENUMODE; reject the system menu and any unrelated
+                # popup. Wait only within the original 25-second stage limit.
+                if not info.flags & 0x4:
+                    return wx.CallLater(100, tick)
+                require(not info.flags & 0x8 and info.hwndMenuOwner == state['hwnd'],
+                        'F10 did not activate the owned application menu bar.')
+                require(not record['observed_menu_open_commands'],
+                        'F10 opened an unexpected dropdown before mnemonic selection.')
                 advance('transcription_menu_open')
                 wx.CallLater(100, tick)
-                key(ord('T'), wx.MOD_ALT)
+                key(ord('T'))
                 return
             elif phase == 'transcription_menu_open' and report['transcription']['menu_opened']:
                 require(not dialogs(), 'Tools unexpectedly opened a dialog.')
