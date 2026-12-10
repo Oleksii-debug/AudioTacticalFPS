@@ -486,7 +486,7 @@ def compact_head(onnx, model, deadline, *, vocabulary_size=VOCABULARY_SIZE,
             and matmul.input[0] == quantizer.output[0]
             and matmul.input[2] == quantizer.output[2],
             "The original whole-hidden DynamicQuantizeLinear must directly supply A and its zero-point.")
-    require(quantizer.output[1] in scale.input and scale.input.count(quantizer.output[1]) == 1,
+    require(quantizer.output[1] in scale.input and list(scale.input).count(quantizer.output[1]) == 1,
             "The original activation scale must directly multiply the original weight scale.")
     weight_scale_name = scale.input[1 - list(scale.input).index(quantizer.output[1])]
     weight_name, weight_zero_name = matmul.input[1], matmul.input[3]
