@@ -1,0 +1,86 @@
+{
+  "schema": "res11-p5-original-log-reader-controls/1",
+  "runtime": "functions V8 JavaScript",
+  "environment_filesystem": "UNAVAILABLE",
+  "model_calls": 0,
+  "passed": 17,
+  "failed": 0,
+  "tests": [
+    {
+      "name": "duplicate JSON object keys rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "nonfinite JSON exponent rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "invalid leading-zero integer rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "trailing JSON content rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "nested duplicate keys rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "bool and count are distinct",
+      "status": "PASS"
+    },
+    {
+      "name": "a negative returned hit remains false positive",
+      "status": "PASS"
+    },
+    {
+      "name": "empty positive remains missed",
+      "status": "PASS"
+    },
+    {
+      "name": "displayed work cutoff cannot promote a sixth raw row",
+      "status": "PASS"
+    },
+    {
+      "name": "historical unique-edition arithmetic stays separately visible",
+      "status": "PASS"
+    },
+    {
+      "name": "p95 is unchanged nearest-rank ceil",
+      "status": "PASS"
+    },
+    {
+      "name": "changed original decoded log rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "changed frozen fixture rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "different original attempt rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong execution head rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "wrong original artifact digest rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "failed original model step cannot be credited as successful",
+      "status": "PASS"
+    }
+  ],
+  "first_preparation_failure": {
+    "stage": "input extraction",
+    "error": "Object key",
+    "cause": "Exact original job log also contains a standalone opening brace for a multiline non-evaluation stdout object. The first draft tried to parse every brace-starting line as complete JSON.",
+    "model_calls": 0,
+    "source_or_original_changes": false
+  },
+  "command_line_wrapper": "NOT_EXECUTED_IN_NATIVE_NODE; pure core and all tests executed in V8"
+}
