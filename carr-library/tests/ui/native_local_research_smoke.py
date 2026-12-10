@@ -293,7 +293,7 @@ def main():
                 output = dict(schema=local_answers.SCHEMA, status='answer',
                     assessment=dict(checks=[dict(requirement='Тривалість спостереження' if uk else 'Observation duration',
                         evidence=[dict(source_id='E1', span_ids=['E1.1'])],
-                        sufficient=True)], missing=None),
+                        sufficient=True)], missing_index=None),
                     claims=[dict(text=claim, covers=[1])], reason='')
                 return json.dumps(dict(model=selected.model, choices=[dict(index=0, finish_reason='stop',
                     message=dict(role='assistant', content=json.dumps(output, ensure_ascii=False)))]),
