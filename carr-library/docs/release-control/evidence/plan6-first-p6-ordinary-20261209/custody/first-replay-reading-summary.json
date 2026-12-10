@@ -1,0 +1,238 @@
+{
+  "schema": "res11-p6-ordinary-first-replay-reading/1",
+  "original_source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+  "original_run": 48448285043,
+  "attempt": 1,
+  "original_replay": {
+    "path": "selected-product-replay.json",
+    "blob": "9077e081a68fc0a5c16f80452d866c9ad3174112",
+    "bytes": 463216,
+    "sha256": "855c9498947c49c17eb87183b482d898eb1af0397d38a28561c4e6388f964d8e",
+    "crc32": "b82e728c"
+  },
+  "original_summary": {
+    "path": "selected-product-replay-summary.json",
+    "blob": "99b5f94b7b031701a938bb8c0fa1cfa18d5dc872",
+    "bytes": 2123,
+    "sha256": "6b3ccabe51fd2386a8da52132b32c830d68b3d3f25df1562d6e61c6bd59efd91",
+    "crc32": "78a86959"
+  },
+  "original_process": {
+    "source_commit": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "phase": "ordinary-replay",
+    "attempts": 1,
+    "status": "FAIL",
+    "process_id": 5632,
+    "exited": true,
+    "completed_before_deadline": true,
+    "stop_confirmed": true,
+    "exit_code": 2,
+    "elapsed_seconds": 46.5014685,
+    "hard_timeout_seconds": 1230,
+    "retry": false,
+    "ordinary_search_slots": 384,
+    "native_model_resources": 2
+  },
+  "preserved_status": "FAIL",
+  "independent_recount": {
+    "scopes": 384,
+    "complete": 384,
+    "positive": 36,
+    "retained_positive": 35,
+    "negative": 348,
+    "admitted_negative": 40,
+    "admitted": 75,
+    "rejected": 309,
+    "mismatches": [
+      155,
+      267
+    ],
+    "source_files_before": 532,
+    "source_files_after": 532,
+    "source_maps_equal": true
+  },
+  "original_mismatch_rows": [
+    {
+      "admitted": false,
+      "document_id": "rail-en",
+      "document_ordinal": 11,
+      "edition_id": "cd2fcd67415238298ad337e557c2aed4",
+      "language": "uk",
+      "old_p3_predicted_admission": true,
+      "old_p4_predicted_admission": true,
+      "old_p5_predicted_admission": true,
+      "ordinal": 155,
+      "positive": true,
+      "predicted_admission": true,
+      "query_ordinal": 10,
+      "query_sha256": "806c299248250a0f0895aaf7ec901e219a4a260e4e56ac7474b52d4d4b12f397",
+      "returned_document_ids": [],
+      "revision_id": "d9e6f4eca02236fd3f5f2314c0e4c73d78736ea02d51d564a63a5a7298ec29dc",
+      "scoped_relevant": [
+        "rail-en"
+      ],
+      "search_milliseconds": 44.93889999997691,
+      "selected_profile_identity": "a6cceea5baf97255c47dce8158f2f15df9e2e8d03f227eb11a5b80af27bfd6f6",
+      "source_sha256": "01d329d98084b08bcb5e86afc0722a8e66d30f3418d229ed39b56a3b2fdc0e8f",
+      "source_verified_hits": 0,
+      "status": "COMPLETE",
+      "subgroup": "positive"
+    },
+    {
+      "admitted": true,
+      "document_id": "rail-en",
+      "document_ordinal": 11,
+      "edition_id": "cd2fcd67415238298ad337e557c2aed4",
+      "language": "en",
+      "old_p3_predicted_admission": false,
+      "old_p4_predicted_admission": false,
+      "old_p5_predicted_admission": false,
+      "ordinal": 267,
+      "positive": false,
+      "predicted_admission": false,
+      "query_ordinal": 17,
+      "query_sha256": "cffb4f636a41a6188fb8be0e898f95be1f5c0d3c93bfdc8c18c13815aabfa793",
+      "returned_document_ids": [
+        "rail-en"
+      ],
+      "revision_id": "d9e6f4eca02236fd3f5f2314c0e4c73d78736ea02d51d564a63a5a7298ec29dc",
+      "scoped_relevant": [],
+      "search_milliseconds": 49.23060000004398,
+      "selected_profile_identity": "a6cceea5baf97255c47dce8158f2f15df9e2e8d03f227eb11a5b80af27bfd6f6",
+      "source_sha256": "01d329d98084b08bcb5e86afc0722a8e66d30f3418d229ed39b56a3b2fdc0e8f",
+      "source_verified_hits": 1,
+      "status": "COMPLETE",
+      "subgroup": "original-negative"
+    }
+  ],
+  "original_decision": {
+    "complete_scopes": 384,
+    "counts": {
+      "en": {
+        "admitted_negative": 16,
+        "negative": 116,
+        "negative_false_positive_rate": 0.13793103448275862,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "overall": {
+        "admitted_negative": 40,
+        "negative": 348,
+        "negative_false_positive_rate": 0.11494252873563218,
+        "positive": 36,
+        "retained_positive": 35
+      },
+      "sk": {
+        "admitted_negative": 8,
+        "negative": 116,
+        "negative_false_positive_rate": 0.06896551724137931,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "uk": {
+        "admitted_negative": 16,
+        "negative": 116,
+        "negative_false_positive_rate": 0.13793103448275862,
+        "positive": 12,
+        "retained_positive": 11
+      }
+    },
+    "fully_evaluated_queries": 24,
+    "negative_subgroups": {
+      "original-negative": {
+        "admitted_negative": 25,
+        "negative": 192
+      },
+      "wrong-edition": {
+        "admitted_negative": 15,
+        "negative": 156
+      }
+    },
+    "prediction_mismatches": [
+      155,
+      267
+    ],
+    "query_negative_subgroups": {
+      "en": {
+        "original-negative": {
+          "false_positive_rate": 0.75,
+          "queries": 4,
+          "queries_with_any_admission": 3
+        },
+        "wrong-edition": {
+          "false_positive_rate": 1,
+          "queries": 4,
+          "queries_with_any_admission": 4
+        }
+      },
+      "overall": {
+        "original-negative": {
+          "false_positive_rate": 0.6666666666666666,
+          "queries": 12,
+          "queries_with_any_admission": 8
+        },
+        "wrong-edition": {
+          "false_positive_rate": 0.6666666666666666,
+          "queries": 12,
+          "queries_with_any_admission": 8
+        }
+      },
+      "sk": {
+        "original-negative": {
+          "false_positive_rate": 0.5,
+          "queries": 4,
+          "queries_with_any_admission": 2
+        },
+        "wrong-edition": {
+          "false_positive_rate": 0.5,
+          "queries": 4,
+          "queries_with_any_admission": 2
+        }
+      },
+      "uk": {
+        "original-negative": {
+          "false_positive_rate": 0.75,
+          "queries": 4,
+          "queries_with_any_admission": 3
+        },
+        "wrong-edition": {
+          "false_positive_rate": 0.5,
+          "queries": 4,
+          "queries_with_any_admission": 2
+        }
+      }
+    }
+  },
+  "source_before_after_identical": true,
+  "source_inventory_location": "Complete original source_sha256 and source_after_sha256 maps are inside firstff4a/selected-product-replay.json.",
+  "original_qualifier": {
+    "d12_b_acceptance": "NOT_DECIDED",
+    "error": {
+      "message": "[Errno 2] No such file or directory: 'res11-model-results\\\\retrieval-concept-calibration.json'",
+      "type": "FileNotFoundError"
+    },
+    "expected_source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "fresh_cohorts": 0,
+    "mode": "assess",
+    "production_activation": false,
+    "protocol_sha256": "0f906f2bd2163baed6312bc6e354a7cbb87f8856e842933f04ede5a20b462f78",
+    "qualifier_model_calls": 0,
+    "schema": "res11-p6-regression-qualification/1",
+    "scope": "REGRESSION_ONLY",
+    "status": "INVALID",
+    "whole_plan_acceptance": "NOT_DECIDED"
+  },
+  "observed_pair_logits": "NOT_RECORDED",
+  "interpretation": "All 384 ordinary scopes completed. Two original Boolean decisions differ from frozen development predictions. Ordinary replay remains FAIL. The later calibration/legacy/exposed evaluations were skipped; the unchanged qualifier is INVALID because the calibration report is absent. No timeout, incomplete run, threshold adjustment or numeric cause is inferred.",
+  "model_calls_by_reader": 0,
+  "evaluation_calls_by_reader": 0,
+  "new_or_relaxed_quality_gates": false,
+  "plan6_acceptance": "NOT_DECIDED",
+  "original_process_member": {
+    "path": "selected-replay-process.json",
+    "blob": "3041417f2043f7b6edc4a35b4dc13b25763f30ff",
+    "bytes": 416,
+    "sha256": "927d913ff4293020131d39100d7b98726872f93074c0e9d041535a92f475f011",
+    "crc32": "d4cd5d5c"
+  }
+}
