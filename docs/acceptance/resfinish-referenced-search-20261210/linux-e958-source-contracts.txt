@@ -1,0 +1,918 @@
+RUN: required suite: tests/research/test_notebook_search.py
+RUN: required suite: tests/ui/test_notebook_search_actions.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-mgo1hxx5/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 29 items
+
+tests/ui/test_notebook_search_actions.py::test_search_runs_in_worker_and_reports_honest_count_and_truncation PASSED [  3%]
+tests/ui/test_notebook_search_actions.py::test_empty_query_requires_exact_tag_and_tag_only_is_explicit PASSED [  6%]
+tests/ui/test_notebook_search_actions.py::test_duplicate_evidence_ids_in_different_topics_are_distinct_results PASSED [ 10%]
+tests/ui/test_notebook_search_actions.py::test_multi_page_quotes_citations_and_research_note_remain_separate PASSED [ 13%]
+tests/ui/test_notebook_search_actions.py::test_secondary_source_is_individually_visible_and_copied_after_fresh_verification[en] PASSED [ 17%]
+tests/ui/test_notebook_search_actions.py::test_secondary_source_is_individually_visible_and_copied_after_fresh_verification[uk] PASSED [ 20%]
+tests/ui/test_notebook_search_actions.py::test_reference_selection_opens_the_same_saved_note_and_primary_span PASSED [ 24%]
+tests/ui/test_notebook_search_actions.py::test_changed_secondary_reference_prevents_clipboard_publication PASSED [ 27%]
+tests/ui/test_notebook_search_actions.py::test_copy_freshly_verifies_composite_identity_and_never_copies_note PASSED [ 31%]
+tests/ui/test_notebook_search_actions.py::test_stale_verification_or_selection_clears_untrusted_details[source] PASSED [ 34%]
+tests/ui/test_notebook_search_actions.py::test_stale_verification_or_selection_clears_untrusted_details[note] PASSED [ 37%]
+tests/ui/test_notebook_search_actions.py::test_stale_verification_or_selection_clears_untrusted_details[selection] PASSED [ 41%]
+tests/ui/test_notebook_search_actions.py::test_archive_is_explicit_read_only_and_copy_reauthorizes_it PASSED [ 44%]
+tests/ui/test_notebook_search_actions.py::test_cancelled_worker_has_no_late_results_and_keeps_modal_close_available PASSED [ 48%]
+tests/ui/test_notebook_search_actions.py::test_close_does_not_wait_for_worker_or_queue_late_controls PASSED [ 51%]
+tests/ui/test_notebook_search_actions.py::test_scope_change_before_delivery_clears_results PASSED [ 55%]
+tests/ui/test_notebook_search_actions.py::test_open_uses_fresh_record_and_remembers_selected_source_part PASSED [ 58%]
+tests/ui/test_notebook_search_actions.py::test_refused_scope_switch_never_overwrites_draft_even_in_same_topic PASSED [ 62%]
+tests/ui/test_notebook_search_actions.py::test_open_targets_exact_evidence_and_page_after_async_refresh PASSED [ 65%]
+tests/ui/test_notebook_search_actions.py::test_late_navigation_callback_cannot_clear_or_focus_a_new_evidence_selection PASSED [ 68%]
+tests/ui/test_notebook_search_actions.py::test_uk_result_counts_and_source_are_separate PASSED [ 72%]
+tests/ui/test_notebook_search_actions.py::test_uk_empty_query_and_worker_diagnostic PASSED [ 75%]
+tests/ui/test_notebook_search_actions.py::test_uk_cancel_and_busy_states PASSED [ 79%]
+tests/ui/test_notebook_search_actions.py::test_uk_archived_open_stays_read_only PASSED [ 82%]
+tests/ui/test_notebook_search_actions.py::test_uk_copy_keeps_canonical_payload_and_reports_persistence[True] PASSED [ 86%]
+tests/ui/test_notebook_search_actions.py::test_uk_copy_keeps_canonical_payload_and_reports_persistence[False] PASSED [ 89%]
+tests/ui/test_notebook_search_actions.py::test_notebook_template_parameters_match PASSED [ 93%]
+tests/ui/test_notebook_search_actions.py::test_notebook_native_button_name_retains_visible_mnemonic_suffix[en-Search saved research-Close] PASSED [ 96%]
+tests/ui/test_notebook_search_actions.py::test_notebook_native_button_name_retains_visible_mnemonic_suffix[uk-\u0428\u0443\u043a\u0430\u0442\u0438 \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0456 \u0434\u043e\u0441\u043b\u0456\u0434\u0436\u0435\u043d\u043d\u044f (S)-\u0417\u0430\u043a\u0440\u0438\u0442\u0438 (C)] PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-mgo1hxx5/junit.xml --
+============================= slowest 5 durations ==============================
+0.02s setup    tests/ui/test_notebook_search_actions.py::test_duplicate_evidence_ids_in_different_topics_are_distinct_results
+0.01s setup    tests/ui/test_notebook_search_actions.py::test_notebook_native_button_name_retains_visible_mnemonic_suffix[uk-\u0428\u0443\u043a\u0430\u0442\u0438 \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0456 \u0434\u043e\u0441\u043b\u0456\u0434\u0436\u0435\u043d\u043d\u044f (S)-\u0417\u0430\u043a\u0440\u0438\u0442\u0438 (C)]
+0.01s setup    tests/ui/test_notebook_search_actions.py::test_search_runs_in_worker_and_reports_honest_count_and_truncation
+0.01s setup    tests/ui/test_notebook_search_actions.py::test_archive_is_explicit_read_only_and_copy_reauthorizes_it
+0.01s setup    tests/ui/test_notebook_search_actions.py::test_uk_empty_query_and_worker_diagnostic
+============================== 29 passed in 0.36s ==============================
+PASS: tests/ui/test_notebook_search_actions.py: junit_passed=29, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.60
+RUN: required suite: tests/reader/test_saved_evidence.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-9tc6adg6/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 54 items
+
+tests/research/test_notebook_search.py::test_nfc_case_phrase_matches_preserve_exact_quote_and_separate_note PASSED [  1%]
+tests/research/test_notebook_search.py::test_phrase_never_crosses_anchor_or_quote_note_boundaries PASSED [  3%]
+tests/research/test_notebook_search.py::test_secondary_original_quote_finds_only_the_tagged_answer_without_joining_sources PASSED [  5%]
+tests/research/test_notebook_search.py::test_referenced_snapshot_get_list_and_search_preserve_all_sources_without_rewriting PASSED [  7%]
+tests/research/test_notebook_search.py::test_secondary_reference_drift_refuses_even_primary_match_before_partial_result PASSED [  9%]
+tests/research/test_notebook_search.py::test_cancellation_during_secondary_reference_never_returns_a_primary_match PASSED [ 11%]
+tests/research/test_notebook_search.py::test_identical_quotation_text_from_distinct_editions_keeps_both_source_identities PASSED [ 12%]
+tests/research/test_notebook_search.py::test_foreign_secondary_source_is_rejected_at_notebook_row_boundary PASSED [ 14%]
+tests/research/test_notebook_search.py::test_fts_operators_are_literal_phrase_text["railway" OR secret] PASSED [ 16%]
+tests/research/test_notebook_search.py::test_fts_operators_are_literal_phrase_text[rail*] PASSED [ 18%]
+tests/research/test_notebook_search.py::test_fts_operators_are_literal_phrase_text[note:word] PASSED [ 20%]
+tests/research/test_notebook_search.py::test_fts_operators_are_literal_phrase_text["] PASSED [ 22%]
+tests/research/test_notebook_search.py::test_fts_operators_are_literal_phrase_text[---] PASSED [ 24%]
+tests/research/test_notebook_search.py::test_exact_tag_filters_before_verification_and_empty_tag_scope_is_honest PASSED [ 25%]
+tests/research/test_notebook_search.py::test_exact_totals_aggregate_pages_and_fields_and_limit_is_deterministic PASSED [ 27%]
+tests/research/test_notebook_search.py::test_eligible_nonmatching_corruption_fails_before_partial_results PASSED [ 29%]
+tests/research/test_notebook_search.py::test_archived_ancestor_visibility_and_fresh_getter_authorization PASSED [ 31%]
+tests/research/test_notebook_search.py::test_global_preflight_bounds_include_all_topics_before_any_source_read PASSED [ 33%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options0] PASSED [ 35%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options1] PASSED [ 37%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options2] PASSED [ 38%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options3] PASSED [ 40%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options4] PASSED [ 42%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options5] PASSED [ 44%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options6] PASSED [ 46%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options7] PASSED [ 48%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options8] PASSED [ 50%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options9] PASSED [ 51%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options10] PASSED [ 53%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options11] PASSED [ 55%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options12] PASSED [ 57%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options13] PASSED [ 59%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options14] PASSED [ 61%]
+tests/research/test_notebook_search.py::test_invalid_options_are_rejected[options15] PASSED [ 62%]
+tests/research/test_notebook_search.py::test_invalid_or_unfiltered_empty_queries_are_rejected[] PASSED [ 64%]
+tests/research/test_notebook_search.py::test_invalid_or_unfiltered_empty_queries_are_rejected[ \t\n] PASSED [ 66%]
+tests/research/test_notebook_search.py::test_invalid_or_unfiltered_empty_queries_are_rejected[x\x00y] PASSED [ 68%]
+tests/research/test_notebook_search.py::test_invalid_or_unfiltered_empty_queries_are_rejected[\ud800] PASSED [ 70%]
+tests/research/test_notebook_search.py::test_invalid_or_unfiltered_empty_queries_are_rejected[qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq] PASSED [ 72%]
+tests/research/test_notebook_search.py::test_invalid_or_unfiltered_empty_queries_are_rejected[None] PASSED [ 74%]
+tests/research/test_notebook_search.py::test_cancellation_during_a_span_is_latched_and_never_returns_partial PASSED [ 75%]
+tests/research/test_notebook_search.py::test_deadline_includes_metadata_and_final_result_materialization PASSED [ 77%]
+tests/research/test_notebook_search.py::test_fresh_getter_rechecks_exact_row_and_never_loads_a_whole_topic PASSED [ 79%]
+tests/research/test_notebook_search.py::test_many_records_from_one_source_are_verified_once_each PASSED [ 81%]
+tests/research/test_notebook_search.py::test_fresh_getter_bounds_untrusted_note_before_source_load PASSED [ 83%]
+tests/research/test_notebook_search.py::test_scope_and_consistent_transaction_are_required PASSED [ 85%]
+tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[RuntimeError-callback] PASSED [ 87%]
+tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[RuntimeError-truth_value] PASSED [ 88%]
+tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[KeyboardInterrupt-callback] PASSED [ 90%]
+tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[KeyboardInterrupt-truth_value] PASSED [ 92%]
+tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[SystemExit-callback] PASSED [ 94%]
+tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[SystemExit-truth_value] PASSED [ 96%]
+tests/research/test_notebook_search.py::test_sqlite_progress_cancellation_stays_a_timeout_and_closes_index PASSED [ 98%]
+tests/research/test_notebook_search.py::test_sqlite_external_interrupt_stays_a_timeout_and_closes_index PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-9tc6adg6/junit.xml --
+============================= slowest 5 durations ==============================
+0.02s setup    tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[KeyboardInterrupt-truth_value]
+0.01s call     tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[KeyboardInterrupt-callback]
+0.01s call     tests/research/test_notebook_search.py::test_secondary_original_quote_finds_only_the_tagged_answer_without_joining_sources
+0.01s call     tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[SystemExit-truth_value]
+0.01s call     tests/research/test_notebook_search.py::test_sqlite_progress_preserves_original_callback_failure[SystemExit-callback]
+============================== 54 passed in 0.47s ==============================
+PASS: tests/research/test_notebook_search.py: junit_passed=54, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.69
+RUN: required suite: tests/reader/test_saved_reference_graph.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-o0d5bp8b/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/reader/test_saved_evidence.py::EvidenceTests::test_archive_read_only PASSED [ 11%]
+tests/reader/test_saved_evidence.py::EvidenceTests::test_corruption PASSED [ 22%]
+tests/reader/test_saved_evidence.py::EvidenceTests::test_cross_scope PASSED [ 33%]
+tests/reader/test_saved_evidence.py::EvidenceTests::test_duplicate_and_replace PASSED [ 44%]
+tests/reader/test_saved_evidence.py::EvidenceTests::test_immutable PASSED [ 55%]
+tests/reader/test_saved_evidence.py::EvidenceTests::test_reopen_export PASSED [ 66%]
+tests/reader/test_saved_evidence.py::EvidenceTests::test_revoked_attestation PASSED [ 77%]
+tests/reader/test_saved_evidence.py::EvidenceTests::test_rollback PASSED [ 88%]
+tests/reader/test_saved_evidence.py::EvidenceTests::test_wrong_metadata_and_quote PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-o0d5bp8b/junit.xml --
+============================= slowest 5 durations ==============================
+0.00s call     tests/reader/test_saved_evidence.py::EvidenceTests::test_archive_read_only
+0.00s call     tests/reader/test_saved_evidence.py::EvidenceTests::test_reopen_export
+0.00s call     tests/reader/test_saved_evidence.py::EvidenceTests::test_duplicate_and_replace
+0.00s call     tests/reader/test_saved_evidence.py::EvidenceTests::test_corruption
+0.00s call     tests/reader/test_saved_evidence.py::EvidenceTests::test_cross_scope
+============================== 9 passed in 0.08s ===============================
+PASS: tests/reader/test_saved_evidence.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.26
+RUN: required suite: tests/reader/test_span_snapshot.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-_8oxdanh/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_bounded_iterator PASSED [ 10%]
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_drift_on_second_page PASSED [ 20%]
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_exact_pages_and_labels PASSED [ 30%]
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_invalid_spans 
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_invalid_spans PASSED [ 40%]
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_missing_historical_revision PASSED [ 50%]
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_payload_corruption_and_unknown_version PASSED [ 60%]
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_scope_rejected_before_load PASSED [ 70%]
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_single_page_compatible_context PASSED [ 80%]
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_sqlite_reopen_note_separation PASSED [ 90%]
+tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_unattested_metadata PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-_8oxdanh/junit.xml --
+============================= slowest 5 durations ==============================
+0.00s call     tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_sqlite_reopen_note_separation
+0.00s call     tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_invalid_spans
+0.00s setup    tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_bounded_iterator
+0.00s call     tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_drift_on_second_page
+0.00s call     tests/reader/test_span_snapshot.py::SpanSnapshotTests::test_exact_pages_and_labels
+==================== 10 passed, 4 subtests passed in 0.08s =====================
+PASS: tests/reader/test_span_snapshot.py: junit_passed=10, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.34
+RUN: required suite: tests/reader/test_saved_span_compatibility.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-dapfmk80/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_bad_payloads_are_rejected_before_source_access 
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_bad_payloads_are_rejected_before_source_access PASSED [ 11%]
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_displayed_checksum_and_immutable_storage PASSED [ 22%]
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_export_preserves_id_and_separate_page_quotes PASSED [ 33%]
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_last_page_revocation_blocks_first_page_copy PASSED [ 44%]
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_legacy_copy_binds_original_checksum_without_rewrite PASSED [ 55%]
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_metadata_revocation_blocks_both_encodings 
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_metadata_revocation_blocks_both_encodings PASSED [ 66%]
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_mixed_rows_reopen_and_preserve_all_source_slices PASSED [ 77%]
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_scope_and_archived_topic_deny_copy 
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_scope_and_archived_topic_deny_copy PASSED [ 88%]
+tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_search_matches_second_page_without_joining_source_boundary PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-dapfmk80/junit.xml --
+============================= slowest 5 durations ==============================
+0.01s call     tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_bad_payloads_are_rejected_before_source_access
+0.01s call     tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_export_preserves_id_and_separate_page_quotes
+0.01s call     tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_search_matches_second_page_without_joining_source_boundary
+0.00s call     tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_scope_and_archived_topic_deny_copy
+0.00s call     tests/reader/test_saved_span_compatibility.py::SavedSpanCompatibilityTests::test_last_page_revocation_blocks_first_page_copy
+==================== 9 passed, 10 subtests passed in 0.11s =====================
+PASS: tests/reader/test_saved_span_compatibility.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.31
+RUN: required suite: tests/research/test_saved_evidence_read_bounds.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-w6mmx0ie/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 8 items
+
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_ascii_payload] PASSED [ 12%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_utf8_payload] PASSED [ 25%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_note] PASSED [ 37%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[nul_checksum] PASSED [ 50%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[blob_payload] PASSED [ 62%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[blob_checksum] PASSED [ 75%]
+tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[blob_note] PASSED [ 87%]
+tests/research/test_saved_evidence_read_bounds.py::test_scoped_valid_projection_and_unknown_record PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-w6mmx0ie/junit.xml --
+============================= slowest 5 durations ==============================
+0.00s call     tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_ascii_payload]
+0.00s call     tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_utf8_payload]
+0.00s call     tests/research/test_saved_evidence_read_bounds.py::test_scoped_valid_projection_and_unknown_record
+0.00s setup    tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_ascii_payload]
+0.00s call     tests/research/test_saved_evidence_read_bounds.py::test_both_read_paths_reject_invalid_rows_before_restoration[oversized_note]
+============================== 8 passed in 0.14s ===============================
+PASS: tests/research/test_saved_evidence_read_bounds.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40
+RUN: required suite: tests/research/test_res11_notebook_scope.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-hn5y5i5m/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 22 items
+
+tests/research/test_res11_notebook_scope.py::test_fresh_getter_rejects_mismatched_store_response[topic] PASSED [  4%]
+tests/research/test_res11_notebook_scope.py::test_fresh_getter_rejects_mismatched_store_response[id] PASSED [  9%]
+tests/research/test_res11_notebook_scope.py::test_fresh_getter_rejects_mismatched_store_response[workspace] PASSED [ 13%]
+tests/research/test_res11_notebook_scope.py::test_fresh_getter_rejects_mismatched_store_response[span] PASSED [ 18%]
+tests/research/test_res11_notebook_scope.py::test_fresh_getter_rejects_mismatched_store_response[object] PASSED [ 22%]
+tests/research/test_res11_notebook_scope.py::test_invalid_unicode_rejected_before_sqlite[\ud800-_id] PASSED [ 27%]
+tests/research/test_res11_notebook_scope.py::test_invalid_unicode_rejected_before_sqlite[\ud800-_name] PASSED [ 31%]
+tests/research/test_res11_notebook_scope.py::test_invalid_unicode_rejected_before_sqlite[text\udfff-_id] PASSED [ 36%]
+tests/research/test_res11_notebook_scope.py::test_invalid_unicode_rejected_before_sqlite[text\udfff-_name] PASSED [ 40%]
+tests/research/test_res11_notebook_scope.py::test_invalid_unicode_rejected_before_sqlite[\ud83d\ude00-_id] PASSED [ 45%]
+tests/research/test_res11_notebook_scope.py::test_invalid_unicode_rejected_before_sqlite[\ud83d\ude00-_name] PASSED [ 50%]
+tests/research/test_res11_notebook_scope.py::test_topic_creation_rejects_surrogate_without_mutation PASSED [ 54%]
+tests/research/test_res11_notebook_scope.py::test_topic_search_rejects_surrogate_before_sqlite[\ud800] PASSED [ 59%]
+tests/research/test_res11_notebook_scope.py::test_topic_search_rejects_surrogate_before_sqlite[x\udfff] PASSED [ 63%]
+tests/research/test_res11_notebook_scope.py::test_empty_topic_search_honors_cancellation_after_ready PASSED [ 68%]
+tests/research/test_res11_notebook_scope.py::test_multilingual_token_search_preserves_source_and_scope[railway-expected0] PASSED [ 72%]
+tests/research/test_res11_notebook_scope.py::test_multilingual_token_search_preserves_source_and_scope[\u0457\u0436\u0430\u043a-expected1] PASSED [ 77%]
+tests/research/test_res11_notebook_scope.py::test_multilingual_token_search_preserves_source_and_scope[cit\xe1cia-expected2] PASSED [ 81%]
+tests/research/test_res11_notebook_scope.py::test_multilingual_token_search_preserves_source_and_scope[railway archives-expected3] PASSED [ 86%]
+tests/research/test_res11_notebook_scope.py::test_multilingual_token_search_preserves_source_and_scope[rail*-expected4] PASSED [ 90%]
+tests/research/test_res11_notebook_scope.py::test_multilingual_token_search_preserves_source_and_scope[secret-expected5] PASSED [ 95%]
+tests/research/test_res11_notebook_scope.py::test_fresh_and_notebook_search_agree_and_reject_drift PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-hn5y5i5m/junit.xml --
+============================= slowest 5 durations ==============================
+0.00s call     tests/research/test_res11_notebook_scope.py::test_fresh_and_notebook_search_agree_and_reject_drift
+0.00s setup    tests/research/test_res11_notebook_scope.py::test_fresh_getter_rejects_mismatched_store_response[topic]
+0.00s call     tests/research/test_res11_notebook_scope.py::test_multilingual_token_search_preserves_source_and_scope[railway-expected0]
+0.00s call     tests/research/test_res11_notebook_scope.py::test_topic_creation_rejects_surrogate_without_mutation
+0.00s setup    tests/research/test_res11_notebook_scope.py::test_multilingual_token_search_preserves_source_and_scope[secret-expected5]
+============================== 22 passed in 0.10s ==============================
+PASS: tests/research/test_res11_notebook_scope.py: junit_passed=22, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.36
+RUN: required suite: tests/research/test_res11_notebook_read_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-nzupm3v8/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 248 items
+
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[fresh-char-over] PASSED [  0%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[fresh-cyrillic-over] PASSED [  0%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[fresh-utf8-over] PASSED [  1%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[fresh-megabyte-text] PASSED [  1%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[fresh-megabyte-blob] PASSED [  2%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[fresh-blob] PASSED [  2%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[fresh-integer] PASSED [  2%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[fresh-real] PASSED [  3%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[fresh-nul] PASSED [  3%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[search-char-over] PASSED [  4%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[search-cyrillic-over] PASSED [  4%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[search-utf8-over] PASSED [  4%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[search-megabyte-text] PASSED [  5%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[search-megabyte-blob] PASSED [  5%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[search-blob] PASSED [  6%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[search-integer] PASSED [  6%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[search-real] PASSED [  6%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[search-nul] PASSED [  7%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[visible-char-over] PASSED [  7%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[visible-cyrillic-over] PASSED [  8%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[visible-utf8-over] PASSED [  8%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[visible-megabyte-text] PASSED [  8%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[visible-megabyte-blob] PASSED [  9%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[visible-blob] PASSED [  9%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[visible-integer] PASSED [ 10%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[visible-real] PASSED [ 10%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[visible-nul] PASSED [ 10%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-only-char-over] PASSED [ 11%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-only-cyrillic-over] PASSED [ 11%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-only-utf8-over] PASSED [ 12%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-only-megabyte-text] PASSED [ 12%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-only-megabyte-blob] PASSED [ 12%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-only-blob] PASSED [ 13%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-only-integer] PASSED [ 13%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-only-real] PASSED [ 14%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-only-nul] PASSED [ 14%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-phrase-char-over] PASSED [ 14%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-phrase-cyrillic-over] PASSED [ 15%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-phrase-utf8-over] PASSED [ 15%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-phrase-megabyte-text] PASSED [ 16%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-phrase-megabyte-blob] PASSED [ 16%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-phrase-blob] PASSED [ 16%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-phrase-integer] PASSED [ 17%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-phrase-real] PASSED [ 17%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[tag-phrase-nul] PASSED [ 18%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-all-char-over] PASSED [ 18%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-all-cyrillic-over] PASSED [ 18%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-all-utf8-over] PASSED [ 19%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-all-megabyte-text] PASSED [ 19%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-all-megabyte-blob] PASSED [ 20%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-all-blob] PASSED [ 20%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-all-integer] PASSED [ 20%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-all-real] PASSED [ 21%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-all-nul] PASSED [ 21%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-visible-char-over] PASSED [ 22%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-visible-cyrillic-over] PASSED [ 22%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-visible-utf8-over] PASSED [ 22%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-visible-megabyte-text] PASSED [ 23%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-visible-megabyte-blob] PASSED [ 23%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-visible-blob] PASSED [ 24%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-visible-integer] PASSED [ 24%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-visible-real] PASSED [ 25%]
+tests/research/test_res11_notebook_read_admission.py::test_topic_name_rejected_before_transfer[list-visible-nul] PASSED [ 25%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[fresh-char-over] PASSED [ 25%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[fresh-cyrillic-over] PASSED [ 26%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[fresh-utf8-over] PASSED [ 26%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[fresh-megabyte-text] PASSED [ 27%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[fresh-megabyte-blob] PASSED [ 27%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[fresh-blob] PASSED [ 27%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[fresh-integer] PASSED [ 28%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[fresh-real] PASSED [ 28%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[fresh-nul] PASSED [ 29%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[search-char-over] PASSED [ 29%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[search-cyrillic-over] PASSED [ 29%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[search-utf8-over] PASSED [ 30%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[search-megabyte-text] PASSED [ 30%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[search-megabyte-blob] PASSED [ 31%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[search-blob] PASSED [ 31%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[search-integer] PASSED [ 31%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[search-real] PASSED [ 32%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[search-nul] PASSED [ 32%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-only-char-over] PASSED [ 33%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-only-cyrillic-over] PASSED [ 33%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-only-utf8-over] PASSED [ 33%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-only-megabyte-text] PASSED [ 34%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-only-megabyte-blob] PASSED [ 34%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-only-blob] PASSED [ 35%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-only-integer] PASSED [ 35%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-only-real] PASSED [ 35%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-only-nul] PASSED [ 36%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-phrase-char-over] PASSED [ 36%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-phrase-cyrillic-over] PASSED [ 37%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-phrase-utf8-over] PASSED [ 37%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-phrase-megabyte-text] PASSED [ 37%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-phrase-megabyte-blob] PASSED [ 38%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-phrase-blob] PASSED [ 38%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-phrase-integer] PASSED [ 39%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-phrase-real] PASSED [ 39%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[tag-phrase-nul] PASSED [ 39%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-char-over] PASSED [ 40%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-cyrillic-over] PASSED [ 40%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-utf8-over] PASSED [ 41%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-megabyte-text] PASSED [ 41%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-megabyte-blob] PASSED [ 41%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-blob] PASSED [ 42%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-integer] PASSED [ 42%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-real] PASSED [ 43%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-nul] PASSED [ 43%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[fresh-char-over] PASSED [ 43%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[fresh-cyrillic-over] PASSED [ 44%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[fresh-utf8-over] PASSED [ 44%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[fresh-megabyte-text] PASSED [ 45%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[fresh-megabyte-blob] PASSED [ 45%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[fresh-blob] PASSED [ 45%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[fresh-integer] PASSED [ 46%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[fresh-real] PASSED [ 46%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[fresh-nul] PASSED [ 47%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[search-char-over] PASSED [ 47%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[search-cyrillic-over] PASSED [ 47%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[search-utf8-over] PASSED [ 48%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[search-megabyte-text] PASSED [ 48%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[search-megabyte-blob] PASSED [ 49%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[search-blob] PASSED [ 49%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[search-integer] PASSED [ 50%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[search-real] PASSED [ 50%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[search-nul] PASSED [ 50%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[visible-char-over] PASSED [ 51%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[visible-cyrillic-over] PASSED [ 51%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[visible-utf8-over] PASSED [ 52%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[visible-megabyte-text] PASSED [ 52%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[visible-megabyte-blob] PASSED [ 52%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[visible-blob] PASSED [ 53%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[visible-integer] PASSED [ 53%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[visible-real] PASSED [ 54%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[visible-nul] PASSED [ 54%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-only-char-over] PASSED [ 54%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-only-cyrillic-over] PASSED [ 55%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-only-utf8-over] PASSED [ 55%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-only-megabyte-text] PASSED [ 56%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-only-megabyte-blob] PASSED [ 56%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-only-blob] PASSED [ 56%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-only-integer] PASSED [ 57%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-only-real] PASSED [ 57%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-only-nul] PASSED [ 58%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-phrase-char-over] PASSED [ 58%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-phrase-cyrillic-over] PASSED [ 58%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-phrase-utf8-over] PASSED [ 59%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-phrase-megabyte-text] PASSED [ 59%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-phrase-megabyte-blob] PASSED [ 60%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-phrase-blob] PASSED [ 60%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-phrase-integer] PASSED [ 60%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-phrase-real] PASSED [ 61%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_name_rejected_before_transfer[tag-phrase-nul] PASSED [ 61%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[id-char-over] PASSED [ 62%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[id-cyrillic-over] PASSED [ 62%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[id-utf8-over] PASSED [ 62%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[id-megabyte-text] PASSED [ 63%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[id-megabyte-blob] PASSED [ 63%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[id-blob] PASSED [ 64%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[id-integer] PASSED [ 64%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[id-real] PASSED [ 64%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[id-nul] PASSED [ 65%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-char-over] PASSED [ 65%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-cyrillic-over] PASSED [ 66%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-utf8-over] PASSED [ 66%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-megabyte-text] PASSED [ 66%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-megabyte-blob] PASSED [ 67%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-blob] PASSED [ 67%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-integer] PASSED [ 68%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-real] PASSED [ 68%]
+tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-nul] PASSED [ 68%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[fresh-megabyte-text] PASSED [ 69%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[fresh-megabyte-blob] PASSED [ 69%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[fresh-real] PASSED [ 70%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[fresh-negative] PASSED [ 70%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[fresh-integer-over] PASSED [ 70%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[search-megabyte-text] PASSED [ 71%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[search-megabyte-blob] PASSED [ 71%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[search-real] PASSED [ 72%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[search-negative] PASSED [ 72%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[search-integer-over] PASSED [ 72%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-all-megabyte-text] PASSED [ 73%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-all-megabyte-blob] PASSED [ 73%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-all-real] PASSED [ 74%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-all-negative] PASSED [ 74%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-all-integer-over] PASSED [ 75%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-visible-megabyte-text] PASSED [ 75%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-visible-megabyte-blob] PASSED [ 75%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-visible-real] PASSED [ 76%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-visible-negative] PASSED [ 76%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-visible-integer-over] PASSED [ 77%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[fresh-megabyte-text] PASSED [ 77%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[fresh-megabyte-blob] PASSED [ 77%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[fresh-real] PASSED [ 78%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[fresh-negative] PASSED [ 78%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[fresh-integer-over] PASSED [ 79%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[search-megabyte-text] PASSED [ 79%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[search-megabyte-blob] PASSED [ 79%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[search-real] PASSED [ 80%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[search-negative] PASSED [ 80%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[search-integer-over] PASSED [ 81%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[list-all-megabyte-text] PASSED [ 81%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[list-all-megabyte-blob] PASSED [ 81%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[list-all-real] PASSED [ 82%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[list-all-negative] PASSED [ 82%]
+tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_archive_rejected_before_transfer[list-all-integer-over] PASSED [ 83%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[False-fresh] PASSED [ 83%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[False-search] PASSED [ 83%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[False-visible] PASSED [ 84%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[False-tag-only] PASSED [ 84%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[False-tag-phrase] PASSED [ 85%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[True-fresh] PASSED [ 85%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[True-search] PASSED [ 85%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[True-visible] PASSED [ 86%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[True-tag-only] PASSED [ 86%]
+tests/research/test_res11_notebook_read_admission.py::test_dangling_or_foreign_tag_not_silently_omitted[True-tag-phrase] PASSED [ 87%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[ascii-fresh] PASSED [ 87%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[ascii-search] PASSED [ 87%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[ascii-visible] PASSED [ 88%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[ascii-tag-only] PASSED [ 88%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[ascii-tag-phrase] PASSED [ 89%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[cyrillic-fresh] PASSED [ 89%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[cyrillic-search] PASSED [ 89%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[cyrillic-visible] PASSED [ 90%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[cyrillic-tag-only] PASSED [ 90%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[cyrillic-tag-phrase] PASSED [ 91%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[emoji-fresh] PASSED [ 91%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[emoji-search] PASSED [ 91%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[emoji-visible] PASSED [ 92%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[emoji-tag-only] PASSED [ 92%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_name_and_tags_preserve_content[emoji-tag-phrase] PASSED [ 93%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_ids_and_order[ascii] PASSED [ 93%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_ids_and_order[cyrillic] PASSED [ 93%]
+tests/research/test_res11_notebook_read_admission.py::test_valid_multibyte_ids_and_order[emoji] PASSED [ 94%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[100-fresh] PASSED [ 94%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[100-search] PASSED [ 95%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[100-visible] PASSED [ 95%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[100-tag-only] PASSED [ 95%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[100-tag-phrase] PASSED [ 96%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[101-fresh] PASSED [ 96%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[101-search] PASSED [ 97%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[101-visible] PASSED [ 97%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[101-tag-only] PASSED [ 97%]
+tests/research/test_res11_notebook_read_admission.py::test_tag_count_boundary[101-tag-phrase] PASSED [ 98%]
+tests/research/test_res11_notebook_read_admission.py::test_over_budget_preflight_does_not_scan_unbounded_rows PASSED [ 98%]
+tests/research/test_res11_notebook_read_admission.py::test_exact_counts_fields_and_archived_scope PASSED [ 99%]
+tests/research/test_res11_notebook_read_admission.py::test_cancelled_ready_stops_before_query PASSED [ 99%]
+tests/research/test_res11_notebook_read_admission.py::test_index_open_failure_closes_source_cursor PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-nzupm3v8/junit.xml --
+============================= slowest 5 durations ==============================
+0.03s call     tests/research/test_res11_notebook_read_admission.py::test_over_budget_preflight_does_not_scan_unbounded_rows
+0.01s call     tests/research/test_res11_notebook_read_admission.py::test_invalid_topic_position_rejected_before_transfer[list-visible-megabyte-text]
+0.01s call     tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-megabyte-blob]
+0.01s call     tests/research/test_res11_notebook_read_admission.py::test_search_identity_rejected_before_store_read[topic-megabyte-text]
+0.00s call     tests/research/test_res11_notebook_read_admission.py::test_invalid_nonnull_parent_never_becomes_root[list-all-megabyte-blob]
+============================= 248 passed in 0.70s ==============================
+PASS: tests/research/test_res11_notebook_read_admission.py: junit_passed=248, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.94
+RUN: required suite: tests/research/test_res11_notebook_signals.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-78at3lak/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/research/test_res11_notebook_signals.py::test_sql_failure_never_polls_cancellation_after_failure[True] PASSED [  4%]
+tests/research/test_res11_notebook_signals.py::test_sql_failure_never_polls_cancellation_after_failure[later1] PASSED [  9%]
+tests/research/test_res11_notebook_signals.py::test_sql_failure_never_polls_cancellation_after_failure[later2] PASSED [ 14%]
+tests/research/test_res11_notebook_signals.py::test_cleanup_preserves_primary_failure[OperationalError-True-False] PASSED [ 19%]
+tests/research/test_res11_notebook_signals.py::test_cleanup_preserves_primary_failure[OperationalError-False-True] PASSED [ 23%]
+tests/research/test_res11_notebook_signals.py::test_cleanup_preserves_primary_failure[OperationalError-True-True] PASSED [ 28%]
+tests/research/test_res11_notebook_signals.py::test_cleanup_preserves_primary_failure[KeyboardInterrupt-True-False] PASSED [ 33%]
+tests/research/test_res11_notebook_signals.py::test_cleanup_preserves_primary_failure[KeyboardInterrupt-False-True] PASSED [ 38%]
+tests/research/test_res11_notebook_signals.py::test_cleanup_preserves_primary_failure[KeyboardInterrupt-True-True] PASSED [ 42%]
+tests/research/test_res11_notebook_signals.py::test_cleanup_failure_on_success_still_closes_both[True-False] PASSED [ 47%]
+tests/research/test_res11_notebook_signals.py::test_cleanup_failure_on_success_still_closes_both[False-True] PASSED [ 52%]
+tests/research/test_res11_notebook_signals.py::test_cleanup_failure_on_success_still_closes_both[True-True] PASSED [ 57%]
+tests/research/test_res11_notebook_signals.py::test_connect_failure_preserves_first_failure_and_closes_source[OSError] PASSED [ 61%]
+tests/research/test_res11_notebook_signals.py::test_connect_failure_preserves_first_failure_and_closes_source[MemoryError] PASSED [ 66%]
+tests/research/test_res11_notebook_signals.py::test_connect_failure_preserves_first_failure_and_closes_source[KeyboardInterrupt] PASSED [ 71%]
+tests/research/test_res11_notebook_signals.py::test_native_callback_failure_is_preserved_even_if_cleanup_fails[RuntimeError] PASSED [ 76%]
+tests/research/test_res11_notebook_signals.py::test_native_callback_failure_is_preserved_even_if_cleanup_fails[KeyboardInterrupt] PASSED [ 80%]
+tests/research/test_res11_notebook_signals.py::test_native_callback_failure_is_preserved_even_if_cleanup_fails[OperationalError] PASSED [ 85%]
+tests/research/test_res11_notebook_signals.py::test_existing_interrupt_timeout_contract[False] PASSED [ 90%]
+tests/research/test_res11_notebook_signals.py::test_existing_interrupt_timeout_contract[True] PASSED [ 95%]
+tests/research/test_res11_notebook_signals.py::test_empty_selected_scope_remains_empty PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-78at3lak/junit.xml --
+============================= slowest 5 durations ==============================
+0.00s call     tests/research/test_res11_notebook_signals.py::test_cleanup_failure_on_success_still_closes_both[False-True]
+0.00s call     tests/research/test_res11_notebook_signals.py::test_sql_failure_never_polls_cancellation_after_failure[True]
+0.00s call     tests/research/test_res11_notebook_signals.py::test_cleanup_failure_on_success_still_closes_both[True-False]
+0.00s call     tests/research/test_res11_notebook_signals.py::test_cleanup_failure_on_success_still_closes_both[True-True]
+0.00s call     tests/research/test_res11_notebook_signals.py::test_empty_selected_scope_remains_empty
+============================== 21 passed in 0.10s ==============================
+PASS: tests/research/test_res11_notebook_signals.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.31
+RUN: required suite: tests/e2e/test_notebook_research_workflow.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-bi2d9zff/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/reader/test_saved_reference_graph.py::test_transitive_original_revalidated_on_reopen[missing] PASSED [  9%]
+tests/reader/test_saved_reference_graph.py::test_transitive_original_revalidated_on_reopen[changed] PASSED [ 18%]
+tests/reader/test_saved_reference_graph.py::test_transitive_original_revalidated_on_reopen[revoked] PASSED [ 27%]
+tests/reader/test_saved_reference_graph.py::test_topic_iterator_never_yields_invalid_derived_answer[missing] PASSED [ 36%]
+tests/reader/test_saved_reference_graph.py::test_topic_iterator_never_yields_invalid_derived_answer[changed] PASSED [ 45%]
+tests/reader/test_saved_reference_graph.py::test_topic_iterator_never_yields_invalid_derived_answer[revoked] PASSED [ 54%]
+tests/reader/test_saved_reference_graph.py::test_stale_reference_cannot_save_another_derived_answer PASSED [ 63%]
+tests/reader/test_saved_reference_graph.py::test_note_edits_and_archive_preserve_valid_original_graph PASSED [ 72%]
+tests/reader/test_saved_reference_graph.py::test_long_valid_reference_chain_keeps_the_original_authority PASSED [ 81%]
+tests/reader/test_saved_reference_graph.py::test_cancellation_after_transitive_source_read_stops_loading[get] PASSED [ 90%]
+tests/reader/test_saved_reference_graph.py::test_cancellation_after_transitive_source_read_stops_loading[iterate] PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-bi2d9zff/junit.xml --
+============================= slowest 5 durations ==============================
+2.49s call     tests/reader/test_saved_reference_graph.py::test_long_valid_reference_chain_keeps_the_original_authority
+0.01s setup    tests/reader/test_saved_reference_graph.py::test_cancellation_after_transitive_source_read_stops_loading[iterate]
+0.01s setup    tests/reader/test_saved_reference_graph.py::test_transitive_original_revalidated_on_reopen[missing]
+0.00s call     tests/reader/test_saved_reference_graph.py::test_note_edits_and_archive_preserve_valid_original_graph
+0.00s setup    tests/reader/test_saved_reference_graph.py::test_topic_iterator_never_yields_invalid_derived_answer[missing]
+============================== 11 passed in 2.65s ==============================
+PASS: tests/reader/test_saved_reference_graph.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.87
+RUN: required suite: tests/research/test_res11_export_preflight.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-xg7xubef/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 78 items
+
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[id-nul] PASSED [  1%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[id-surrogate] PASSED [  2%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[note-surrogate] PASSED [  3%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[identity] PASSED [  5%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[locator] PASSED [  6%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[offset-bool] PASSED [  7%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[offset-float] PASSED [  8%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[raw-length] PASSED [ 10%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[mixed-revision] PASSED [ 11%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[gap] PASSED [ 12%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[mixed-metadata] PASSED [ 14%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[digest] PASSED [ 15%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[digest-type] PASSED [ 16%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[quote-type] PASSED [ 17%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[quote-length] PASSED [ 19%]
+tests/research/test_res11_export_preflight.py::test_late_corruption_does_not_open_any_source[quote-surrogate] PASSED [ 20%]
+tests/research/test_res11_export_preflight.py::test_bad_topic_rejected_before_source_io[bad\x00id] PASSED [ 21%]
+tests/research/test_res11_export_preflight.py::test_bad_topic_rejected_before_source_io[bad\ud800] PASSED [ 23%]
+tests/research/test_res11_export_preflight.py::test_unsupported_format_rejected_before_iteration_or_source_io[unknown] PASSED [ 24%]
+tests/research/test_res11_export_preflight.py::test_unsupported_format_rejected_before_iteration_or_source_io[None] PASSED [ 25%]
+tests/research/test_res11_export_preflight.py::test_unsupported_format_rejected_before_iteration_or_source_io[format2] PASSED [ 26%]
+tests/research/test_res11_export_preflight.py::test_loader_must_be_callable_even_for_empty_dossier PASSED [ 28%]
+tests/research/test_res11_export_preflight.py::test_valid_two_slice_export_preserves_original_and_unknown_labels[text] PASSED [ 29%]
+tests/research/test_res11_export_preflight.py::test_valid_two_slice_export_preserves_original_and_unknown_labels[markdown] PASSED [ 30%]
+tests/research/test_res11_export_preflight.py::test_valid_two_slice_export_preserves_original_and_unknown_labels[csv] PASSED [ 32%]
+tests/research/test_res11_export_preflight.py::test_valid_two_slice_export_preserves_original_and_unknown_labels[bibtex] PASSED [ 33%]
+tests/research/test_res11_export_preflight.py::test_well_formed_but_stale_digest_still_requires_authoritative_read PASSED [ 34%]
+tests/research/test_res11_export_preflight.py::test_fingerprint_primary_survives_close_failure[RuntimeError] PASSED [ 35%]
+tests/research/test_res11_export_preflight.py::test_fingerprint_primary_survives_close_failure[TimeoutError] PASSED [ 37%]
+tests/research/test_res11_export_preflight.py::test_fingerprint_primary_survives_close_failure[KeyboardInterrupt] PASSED [ 38%]
+tests/research/test_res11_export_preflight.py::test_fingerprint_primary_survives_close_failure[SystemExit] PASSED [ 39%]
+tests/research/test_res11_export_preflight.py::test_fingerprint_standalone_close_failure_is_visible PASSED [ 41%]
+tests/research/test_res11_export_preflight.py::test_windows_primary_survives_close_failure[false-RuntimeError] PASSED [ 42%]
+tests/research/test_res11_export_preflight.py::test_windows_primary_survives_close_failure[false-TimeoutError] PASSED [ 43%]
+tests/research/test_res11_export_preflight.py::test_windows_primary_survives_close_failure[false-KeyboardInterrupt] PASSED [ 44%]
+tests/research/test_res11_export_preflight.py::test_windows_primary_survives_close_failure[false-SystemExit] PASSED [ 46%]
+tests/research/test_res11_export_preflight.py::test_windows_primary_survives_close_failure[raise-RuntimeError] PASSED [ 47%]
+tests/research/test_res11_export_preflight.py::test_windows_primary_survives_close_failure[raise-TimeoutError] PASSED [ 48%]
+tests/research/test_res11_export_preflight.py::test_windows_primary_survives_close_failure[raise-KeyboardInterrupt] PASSED [ 50%]
+tests/research/test_res11_export_preflight.py::test_windows_primary_survives_close_failure[raise-SystemExit] PASSED [ 51%]
+tests/research/test_res11_export_preflight.py::test_windows_metadata_rejection_survives_close_failure[1024-1-regular file] PASSED [ 52%]
+tests/research/test_res11_export_preflight.py::test_windows_metadata_rejection_survives_close_failure[16-1-regular file] PASSED [ 53%]
+tests/research/test_res11_export_preflight.py::test_windows_metadata_rejection_survives_close_failure[0-0-usable Windows change time] PASSED [ 55%]
+tests/research/test_res11_export_preflight.py::test_windows_success_path_closes_once_and_reports_failure[0] PASSED [ 56%]
+tests/research/test_res11_export_preflight.py::test_windows_success_path_closes_once_and_reports_failure[1] PASSED [ 57%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[fsync-OSError] PASSED [ 58%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[fsync-RuntimeError] PASSED [ 60%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[fsync-TimeoutError] PASSED [ 61%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[fsync-KeyboardInterrupt] PASSED [ 62%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[fsync-SystemExit] PASSED [ 64%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[publish-OSError] PASSED [ 65%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[publish-RuntimeError] PASSED [ 66%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[publish-TimeoutError] PASSED [ 67%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[publish-KeyboardInterrupt] PASSED [ 69%]
+tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[publish-SystemExit] PASSED [ 70%]
+tests/research/test_res11_export_preflight.py::test_stage_close_preserves_primary[write] PASSED [ 71%]
+tests/research/test_res11_export_preflight.py::test_stage_close_preserves_primary[flush] PASSED [ 73%]
+tests/research/test_res11_export_preflight.py::test_stage_close_preserves_primary[fsync] PASSED [ 74%]
+tests/research/test_res11_export_preflight.py::test_stage_close_preserves_primary[close] PASSED [ 75%]
+tests/research/test_res11_export_preflight.py::test_stage_cancel_with_unlink_failure PASSED [ 76%]
+tests/research/test_res11_export_preflight.py::test_stage_success_exact_unicode_and_no_temporary[False] PASSED [ 78%]
+tests/research/test_res11_export_preflight.py::test_stage_success_exact_unicode_and_no_temporary[True] PASSED [ 79%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[False-/.-capture] PASSED [ 80%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[False-/.-text] PASSED [ 82%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[False-/.-binary] PASSED [ 83%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[False-\\.-capture] PASSED [ 84%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[False-\\.-text] PASSED [ 85%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[False-\\.-binary] PASSED [ 87%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[True-/.-capture] PASSED [ 88%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[True-/.-text] PASSED [ 89%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[True-/.-binary] PASSED [ 91%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[True-\\.-capture] PASSED [ 92%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[True-\\.-text] PASSED [ 93%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_never_selects_preceding_export_file[True-\\.-binary] PASSED [ 94%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_cannot_reuse_valid_destination_approval[False-False] PASSED [ 96%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_cannot_reuse_valid_destination_approval[False-True] PASSED [ 97%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_cannot_reuse_valid_destination_approval[True-False] PASSED [ 98%]
+tests/research/test_res11_export_preflight.py::test_terminal_dot_cannot_reuse_valid_destination_approval[True-True] PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-xg7xubef/junit.xml --
+============================= slowest 5 durations ==============================
+0.00s call     tests/research/test_res11_export_preflight.py::test_stage_cancel_with_unlink_failure
+0.00s call     tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[fsync-OSError]
+0.00s call     tests/research/test_res11_export_preflight.py::test_stage_unlink_preserves_primary[fsync-RuntimeError]
+0.00s call     tests/research/test_res11_export_preflight.py::test_terminal_dot_cannot_reuse_valid_destination_approval[True-False]
+0.00s call     tests/research/test_res11_export_preflight.py::test_terminal_dot_cannot_reuse_valid_destination_approval[False-True]
+============================== 78 passed in 0.25s ==============================
+PASS: tests/research/test_res11_export_preflight.py: junit_passed=78, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+RUN: required suite: tests/research/test_res11_dossier_admission.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-1xixj_mn/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 85 items
+
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-0-text] PASSED [  1%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-0-markdown] PASSED [  2%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-0-csv] PASSED [  3%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-0-ris] PASSED [  4%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-0-bibtex] PASSED [  5%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-0-docx] PASSED [  7%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-0-html] PASSED [  8%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[title-None-text] PASSED [  9%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[title-None-markdown] PASSED [ 10%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[title-None-csv] PASSED [ 11%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[title-None-ris] PASSED [ 12%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[title-None-bibtex] PASSED [ 14%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[title-None-docx] PASSED [ 15%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[title-None-html] PASSED [ 16%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[author-False-text] PASSED [ 17%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[author-False-markdown] PASSED [ 18%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[author-False-csv] PASSED [ 20%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[author-False-ris] PASSED [ 21%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[author-False-bibtex] PASSED [ 22%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[author-False-docx] PASSED [ 23%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[author-False-html] PASSED [ 24%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[edition-12-text] PASSED [ 25%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[edition-12-markdown] PASSED [ 27%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[edition-12-csv] PASSED [ 28%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[edition-12-ris] PASSED [ 29%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[edition-12-bibtex] PASSED [ 30%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[edition-12-docx] PASSED [ 31%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[edition-12-html] PASSED [ 32%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[volume-value4-text] PASSED [ 34%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[volume-value4-markdown] PASSED [ 35%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[volume-value4-csv] PASSED [ 36%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[volume-value4-ris] PASSED [ 37%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[volume-value4-bibtex] PASSED [ 38%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[volume-value4-docx] PASSED [ 40%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[volume-value4-html] PASSED [ 41%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-\ud800-text] PASSED [ 42%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-\ud800-markdown] PASSED [ 43%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-\ud800-csv] PASSED [ 44%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-\ud800-ris] PASSED [ 45%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-\ud800-bibtex] PASSED [ 47%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-\ud800-docx] PASSED [ 48%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_rejects_malformed_text[note-\ud800-html] PASSED [ 49%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_requires_record_type[text] PASSED [ 50%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_requires_record_type[markdown] PASSED [ 51%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_requires_record_type[csv] PASSED [ 52%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_requires_record_type[ris] PASSED [ 54%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_requires_record_type[bibtex] PASSED [ 55%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_requires_record_type[docx] PASSED [ 56%]
+tests/research/test_res11_dossier_admission.py::test_shared_admission_requires_record_type[html] PASSED [ 57%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[author-0-text] PASSED [ 58%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[author-0-markdown] PASSED [ 60%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[author-0-csv] PASSED [ 61%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[author-0-ris] PASSED [ 62%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[author-0-bibtex] PASSED [ 63%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[author-0-docx] PASSED [ 64%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[author-0-html] PASSED [ 65%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[edition-False-text] PASSED [ 67%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[edition-False-markdown] PASSED [ 68%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[edition-False-csv] PASSED [ 69%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[edition-False-ris] PASSED [ 70%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[edition-False-bibtex] PASSED [ 71%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[edition-False-docx] PASSED [ 72%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[edition-False-html] PASSED [ 74%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[volume-value2-text] PASSED [ 75%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[volume-value2-markdown] PASSED [ 76%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[volume-value2-csv] PASSED [ 77%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[volume-value2-ris] PASSED [ 78%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[volume-value2-bibtex] PASSED [ 80%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[volume-value2-docx] PASSED [ 81%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[volume-value2-html] PASSED [ 82%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[title-None-text] PASSED [ 83%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[title-None-markdown] PASSED [ 84%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[title-None-csv] PASSED [ 85%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[title-None-ris] PASSED [ 87%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[title-None-bibtex] PASSED [ 88%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[title-None-docx] PASSED [ 89%]
+tests/research/test_res11_dossier_admission.py::test_saved_export_rejects_invalid_metadata_before_loading[title-None-html] PASSED [ 90%]
+tests/research/test_res11_dossier_admission.py::test_document_locator_uses_reversible_encoding[iv\ufffe-docx] PASSED [ 91%]
+tests/research/test_res11_dossier_admission.py::test_document_locator_uses_reversible_encoding[iv\ufffe-html] PASSED [ 92%]
+tests/research/test_res11_dossier_admission.py::test_document_locator_uses_reversible_encoding[x\uffff-docx] PASSED [ 94%]
+tests/research/test_res11_dossier_admission.py::test_document_locator_uses_reversible_encoding[x\uffff-html] PASSED [ 95%]
+tests/research/test_res11_dossier_admission.py::test_document_locator_uses_reversible_encoding[2\u200d-docx] PASSED [ 96%]
+tests/research/test_res11_dossier_admission.py::test_document_locator_uses_reversible_encoding[2\u200d-html] PASSED [ 97%]
+tests/research/test_res11_dossier_admission.py::test_real_document_roundtrip_historical_evidence[docx] PASSED [ 98%]
+tests/research/test_res11_dossier_admission.py::test_real_document_roundtrip_historical_evidence[html] PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-1xixj_mn/junit.xml --
+============================= slowest 5 durations ==============================
+0.15s call     tests/research/test_res11_dossier_admission.py::test_real_document_roundtrip_historical_evidence[docx]
+0.11s call     tests/research/test_res11_dossier_admission.py::test_document_locator_uses_reversible_encoding[iv\ufffe-docx]
+0.07s call     tests/research/test_res11_dossier_admission.py::test_document_locator_uses_reversible_encoding[2\u200d-docx]
+0.05s call     tests/research/test_res11_dossier_admission.py::test_document_locator_uses_reversible_encoding[x\uffff-docx]
+0.01s call     tests/research/test_res11_dossier_admission.py::test_real_document_roundtrip_historical_evidence[html]
+============================== 85 passed in 0.61s ==============================
+PASS: tests/research/test_res11_dossier_admission.py: junit_passed=85, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.01
+RUN: required suite: tests/research/test_res11_export_roundtrip.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-1pz96oo8/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 64 items
+
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[text] PASSED [  1%]
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[markdown] PASSED [  3%]
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[csv] PASSED [  4%]
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[ris] PASSED [  6%]
+tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[bibtex] PASSED [  7%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[text] PASSED [  9%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[markdown] PASSED [ 10%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[csv] PASSED [ 12%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[ris] PASSED [ 14%]
+tests/research/test_res11_export_roundtrip.py::test_export_rejects_stale_revision_and_cross_scope[bibtex] PASSED [ 15%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-None-unknown] PASSED [ 17%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv--unknown] PASSED [ 18%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- \t-unknown] PASSED [ 20%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-\xa0-unknown] PASSED [ 21%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-2-2] PASSED [ 23%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- 2 - 2 ] PASSED [ 25%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-None-unknown] PASSED [ 26%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown--unknown] PASSED [ 28%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- \t-unknown] PASSED [ 29%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-\xa0-unknown] PASSED [ 31%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-2-2] PASSED [ 32%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- 2 - 2 ] PASSED [ 34%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-None-unknown] PASSED [ 35%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)--unknown] PASSED [ 37%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- \t-unknown] PASSED [ 39%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-\xa0-unknown] PASSED [ 40%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-2-2] PASSED [ 42%]
+tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- 2 - 2 ] PASSED [ 43%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-None-unknown] PASSED [ 45%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv--unknown] PASSED [ 46%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- \t-unknown] PASSED [ 48%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-\xa0-unknown] PASSED [ 50%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv-2-2] PASSED [ 51%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- 2 - 2 ] PASSED [ 53%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-None-unknown] PASSED [ 54%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown--unknown] PASSED [ 56%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- \t-unknown] PASSED [ 57%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-\xa0-unknown] PASSED [ 59%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-2-2] PASSED [ 60%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown- 2 - 2 ] PASSED [ 62%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-None-unknown] PASSED [ 64%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)--unknown] PASSED [ 65%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- \t-unknown] PASSED [ 67%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-\xa0-unknown] PASSED [ 68%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)-2-2] PASSED [ 70%]
+tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator2-Segment 1 (unpaginated)-Segment 1 (unpaginated)- 2 - 2 ] PASSED [ 71%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-None] PASSED [ 73%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-] PASSED [ 75%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris- ] PASSED [ 76%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-\xa0] PASSED [ 78%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-\u2003] PASSED [ 79%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris-2] PASSED [ 81%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[ris- 2 ] PASSED [ 82%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-None] PASSED [ 84%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-] PASSED [ 85%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex- ] PASSED [ 87%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-\xa0] PASSED [ 89%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-\u2003] PASSED [ 90%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex-2] PASSED [ 92%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_explicit_edition_uncertainty[bibtex- 2 ] PASSED [ 93%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_unknown_edition_does_not_bypass_control_validation[ris-\t-unsafe multiline RIS metadata] PASSED [ 95%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_unknown_edition_does_not_bypass_control_validation[ris-\n-unsafe multiline RIS metadata] PASSED [ 96%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_unknown_edition_does_not_bypass_control_validation[bibtex-\x85-unsafe control character] PASSED [ 98%]
+tests/research/test_res11_export_roundtrip.py::test_interchange_unknown_edition_does_not_bypass_control_validation[bibtex-\x1c-unsafe control character] PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-1pz96oo8/junit.xml --
+============================= slowest 5 durations ==============================
+0.00s call     tests/research/test_res11_export_roundtrip.py::test_exported_citation_states_unknown_edition[locator0-p. iv (PDF page 1)-PDF page 1; printed page iv- 2 - 2 ]
+0.00s setup    tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-\xa0-unknown]
+0.00s call     tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[ris]
+0.00s setup    tests/research/test_res11_export_roundtrip.py::test_copied_citation_states_unknown_edition[locator1-PDF page 2 (printed page unverified)-PDF page 2; printed page unknown-None-unknown]
+0.00s call     tests/research/test_res11_export_roundtrip.py::test_export_reopen_retains_locator_and_separates_notes[text]
+============================== 64 passed in 0.23s ==============================
+PASS: tests/research/test_res11_export_roundtrip.py: junit_passed=64, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.50
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-ceed-test-env/bin/python
+cachedir: /dev/shm/research-ceed-tests/carr-ci-hwecor_r/pytest-cache
+rootdir: /tmp/research-ceed-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 13 items
+
+tests/e2e/test_notebook_research_workflow.py::test_notebook_search_fresh_navigation_and_backup_restore PASSED [  7%]
+tests/e2e/test_notebook_research_workflow.py::test_secondary_original_search_and_independent_citations_survive_reopen_and_backup PASSED [ 15%]
+tests/e2e/test_notebook_research_workflow.py::test_archived_topic_restore_reopens_original_quotes_notes_tags_and_searches PASSED [ 23%]
+tests/e2e/test_notebook_research_workflow.py::test_phrase_fields_and_exact_tag_only_search_stay_in_one_library PASSED [ 30%]
+tests/e2e/test_notebook_research_workflow.py::test_equal_evidence_ids_in_different_topics_remain_distinct PASSED [ 38%]
+tests/e2e/test_notebook_research_workflow.py::test_archived_parent_hides_descendants_until_explicitly_included PASSED [ 46%]
+tests/e2e/test_notebook_research_workflow.py::test_fresh_navigation_reloads_note_tags_path_and_archive_authorization PASSED [ 53%]
+tests/e2e/test_notebook_research_workflow.py::test_current_metadata_edits_preserve_historical_notebook_citations PASSED [ 61%]
+tests/e2e/test_notebook_research_workflow.py::test_cancellation_and_finite_deadlines_apply_to_search_and_fresh_navigation PASSED [ 69%]
+tests/e2e/test_notebook_research_workflow.py::test_source_corruption_fails_instead_of_returning_a_partial_notebook PASSED [ 76%]
+tests/e2e/test_notebook_research_workflow.py::test_revoked_pdf_review_blocks_full_and_fresh_notebook_results PASSED [ 84%]
+tests/e2e/test_notebook_research_workflow.py::test_saved_span_never_creates_a_phrase_across_source_pages PASSED [ 92%]
+tests/e2e/test_notebook_research_workflow.py::test_archived_library_is_not_enabled_by_the_archived_topic_option PASSED [100%]
+
+- generated xml file: /dev/shm/research-ceed-tests/carr-ci-hwecor_r/junit.xml --
+============================= slowest 5 durations ==============================
+4.57s call     tests/e2e/test_notebook_research_workflow.py::test_saved_span_never_creates_a_phrase_across_source_pages
+1.94s call     tests/e2e/test_notebook_research_workflow.py::test_revoked_pdf_review_blocks_full_and_fresh_notebook_results
+0.23s call     tests/e2e/test_notebook_research_workflow.py::test_secondary_original_search_and_independent_citations_survive_reopen_and_backup
+0.20s call     tests/e2e/test_notebook_research_workflow.py::test_notebook_search_fresh_navigation_and_backup_restore
+0.18s setup    tests/e2e/test_notebook_research_workflow.py::test_current_metadata_edits_preserve_historical_notebook_citations
+============================== 13 passed in 9.20s ==============================
+PASS: tests/e2e/test_notebook_research_workflow.py: junit_passed=13, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.58
+Required suites complete: 14; passed=14; failed=0
