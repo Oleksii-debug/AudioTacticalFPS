@@ -6,7 +6,7 @@ same scene cue, chunk checkpoint, cancellation, MIDI/provenance publication and
 project cache contracts. A missing installation raises a clear error. There is
 no model, SoundFont or runtime download and no provider fallback.
 
-## Current receiver acceptance boundary — 2026-12-09
+## Receiver acceptance snapshot — 2026-12-09
 
 The historical qualification sections below are preserved with their own dates
 and exact revisions; their earlier NOT_RUN statements are not current status.
@@ -31,10 +31,48 @@ and exact revisions; their earlier NOT_RUN statements are not current status.
   SoundFont, model components, dependencies and generated output must be
   reviewed separately. No automatic download, paid provider or release
   permission is implied.
-- D05-A is scoped DONE; D05-B and D05-C remain open. Persistent multi-hour
-  inference, professional listening, physical keyboard/NVDA, final exact
+- D05-A is scoped DONE. D05-B is independently accepted for the exact
+  three-scene real-execution scope (see the 2026-12-10 update below); D05-C
+  remains BLOCKED. Professional listening, physical keyboard/NVDA, exact
   distribution clearance and common-candidate acceptance remain unaccepted.
   No final build or installation is authorized by this guide.
+
+## Current real-execution acceptance update — 2026-12-10
+
+The current release-control record accepts D05-A and D05-B, not all of
+Direction 5 or Plan 3. The following results belong to distinct exact scopes.
+
+- **Real extended neural composition, D05-B DONE:** [PR #3777](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3777),
+  exact source `a0fd44c2b729c9ca0d0bd5d48b9187bc5001438f`,
+  [run 48422305948 / job 148726560729](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48422305948/job/148726560729).
+  Actual local ACE-Step Turbo produced three distinct 40-second scenes,
+  12 original 10-second windows and nine within-scene continuation links.
+  Stop/reopen at two and six accepted windows, then completion and completed
+  reopen, required 2/4/6/0 new model calls respectively. Accepted prefixes
+  remained unchanged. The resulting 120-second master is 48 kHz stereo
+  PCM16, -25.68 LUFS and -11.03 dBTP; measured controller elapsed time
+  3593.42 s and child peak RSS 14741016 KiB. Nine scene joins and eleven
+  master boundaries were measured. The independently reviewed original
+  19-member evidence ZIP matches SHA-256
+  `fa724e76a1a64b232759d54b2ba7ab644746092371adad540f04023c5fcf90c8`.
+  [Independent acceptance and scope limits](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/res05-multiscene-20261209/terminal/root-acceptance.json).
+- **Representative-generated long streaming, separately accepted:**
+  [PR #3774](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3774),
+  tested `6ffac2c91b431bc40232cf30e14f093275a915f0`,
+  received `16da88b6d28ac3f0311169585aa1249402ca6b4f`. An actual generated
+  20-second source was repeated into 1/3/10-hour streaming outputs; the
+  five-hour partial Stop cleanup and separate-process regeneration from
+  durable cache were verified. This is **not** 1/3/10 hours of original
+  neural composition. Full-length original neural hours remain unverified.
+- **Rights:** the tested ACE-Step installation is a reviewed test-only
+  profile. Model-card claims and weight identity do not establish final
+  redistribution or generated-output clearance. MusicGen's noncommercial
+  weight terms and the independent SoundFont/runtime obligations still apply.
+  No automatic downloads, paid/cloud generation or rights-profile expansion.
+- **Remaining:** independent listening and musical suitability, physical
+  keyboard/NVDA/device acceptance, exact rights and material-dependency
+  compatibility on the elected common candidate. No new model execution,
+  installed-product acceptance or final package is asserted by this update.
 
 ## Current acceptance boundary (2026-12-07)
 
