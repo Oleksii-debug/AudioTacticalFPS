@@ -116,7 +116,6 @@ jobs:
             tests/assistant/test_res06_local_step_schema.py \
             tests/assistant/test_res06_guided_editable.py \
             tests/assistant/test_res06_prompt_studio_contract.py \
-            tests/assistant/test_res06_music_profile_admission.py \
             tests/assistant/test_res06_typed_scene_handoff.py \
             tests/assistant/test_res06_direct_operation_receipt.py \
             2>&1 | tee res06-source-results/offline.txt
@@ -125,6 +124,7 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/ci_check.py --allow-loopback \
+            tests/assistant/test_res06_music_profile_admission.py \
             tests/assistant/test_res06_durable_review_handoff.py \
             2>&1 | tee res06-source-results/loopback.txt
       - name: Retain source receipts including failures
