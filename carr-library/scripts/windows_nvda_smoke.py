@@ -253,8 +253,58 @@ def app_child(args, report):
     native.GetMenuState.restype = wintypes.UINT
     native.GetSubMenu.argtypes = [wintypes.HANDLE, ctypes.c_int]
     native.GetSubMenu.restype = wintypes.HANDLE
-    native.keybd_event.argtypes = [wintypes.BYTE, wintypes.BYTE, wintypes.DWORD, ctypes.c_size_t]
-    native.keybd_event.restype = None
+    native.MapVirtualKeyW.argtypes = [wintypes.UINT, wintypes.UINT]
+    native.MapVirtualKeyW.restype = wintypes.UINT
+    native.GetAsyncKeyState.argtypes = [ctypes.c_int]
+    native.GetAsyncKeyState.restype = ctypes.c_short
+
+    # INPUT must have the full Win32 union, including the larger mouse
+    # member, even when only keyboard events are sent (x86/x64 ABI).
+    class MouseInput(ctypes.Structure):
+        _fields_ = [('dx', wintypes.LONG), ('dy', wintypes.LONG),
+                    ('mouseData', wintypes.DWORD), ('dwFlags', wintypes.DWORD),
+                    ('time', wintypes.DWORD), ('dwExtraInfo', ctypes.c_size_t)]
+
+    class KeyboardInput(ctypes.Structure):
+        _fields_ = [('wVk', wintypes.WORD), ('wScan', wintypes.WORD),
+                    ('dwFlags', wintypes.DWORD), ('time', wintypes.DWORD),
+                    ('dwExtraInfo', ctypes.c_size_t)]
+
+    class HardwareInput(ctypes.Structure):
+        _fields_ = [('uMsg', wintypes.DWORD), ('wParamL', wintypes.WORD),
+                    ('wParamH', wintypes.WORD)]
+
+    class InputUnion(ctypes.Union):
+        _fields_ = [('mi', MouseInput), ('ki', KeyboardInput), ('hi', HardwareInput)]
+
+    class NativeInput(ctypes.Structure):
+        _fields_ = [('type', wintypes.DWORD), ('value', InputUnion)]
+
+    native.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(NativeInput), ctypes.c_int]
+    native.SendInput.restype = wintypes.UINT
+
+    def pressed_modifiers():
+        return [vk for vk in (0x10, 0x11, 0x12, 0x5b, 0x5c)
+                if native.GetAsyncKeyState(vk) & 0x8000]
+
+    def send_keys(sequence):
+        # Queue complete chords in one call: do not leave Alt held by a
+        # synchronous GUI-thread simulator entering a modal menu loop.
+        # Use real scan codes, including E0 for cursor keys, not scan=0.
+        require(ctypes.sizeof(NativeInput) == (40 if ctypes.sizeof(ctypes.c_void_p) == 8 else 28),
+                'Unexpected Win32 INPUT ABI.')
+        inputs = (NativeInput * len(sequence))()
+        for index, (vk, release) in enumerate(sequence):
+            scan = native.MapVirtualKeyW(vk, 4)
+            require(scan & 0xff and scan >> 8 in (0, 0xe0),
+                    'Cannot map the requested native keyboard scan code.')
+            flags = 0x8 | (0x1 if scan >> 8 == 0xe0 else 0) | (0x2 if release else 0)
+            inputs[index].type = 1
+            inputs[index].value.ki = KeyboardInput(0, scan & 0xff, flags, 0, 0)
+        ctypes.set_last_error(0)
+        sent = native.SendInput(len(inputs), inputs, ctypes.sizeof(NativeInput))
+        require(sent == len(inputs),
+                f'Incomplete native SendInput: {sent}/{len(inputs)}, error={ctypes.get_last_error()}.')
 
     class GuiThreadInfo(ctypes.Structure):
         _fields_ = [('cbSize', wintypes.DWORD), ('flags', wintypes.DWORD),
@@ -333,7 +383,7 @@ def app_child(args, report):
                         menu_opened=bool(record['menu_opened']),
                         menu_commands=list(record['observed_menu_open_commands']),
                         native_inventory_valid=valid, native_inventory=inventory,
-                        highlighted=highlighted)
+                        highlighted=highlighted, pressed_modifiers=pressed_modifiers())
 
         def owned_menu_mode(p):
             return (p['foreground'] == hwnd and p['foreground_pid'] == os.getpid()
@@ -353,8 +403,8 @@ def app_child(args, report):
         def native_key(code):
             require(not stop.is_set() and owned_popup(),
                     'Refusing popup keyboard input outside the owned native menu.')
-            native.keybd_event(code, 0, 0, 0)
-            native.keybd_event(code, 0, 0x2, 0)
+            require(not pressed_modifiers(), 'Refusing menu traversal with a held modifier.')
+            send_keys(((code, False), (code, True)))
             report['keyboard'].append(dict(key=code, modifiers=0))
             print('TRANSCRIPTION_POPUP_KEY ' + str(code), flush=True)
 
@@ -380,7 +430,7 @@ def app_child(args, report):
                     if len(diagnostics) < 32:
                         diagnostics.append(snapshot)
                         print('TRANSCRIPTION_POPUP_STATE ' + json.dumps(snapshot), flush=True)
-                if owned_popup(snapshot) and focus_rows:
+                if owned_popup(snapshot) and focus_rows and not snapshot['pressed_modifiers']:
                     break
                 sleep(.05)
             else:
@@ -395,8 +445,12 @@ def app_child(args, report):
                 return
             visited = set()
             previous = None
+            previous_snapshot = None
             while monotonic() < deadline and not stop.is_set():
                 snapshot = popup_snapshot()
+                if snapshot != previous_snapshot:
+                    previous_snapshot = snapshot
+                    print('TRANSCRIPTION_TRAVERSAL_STATE ' + json.dumps(snapshot), flush=True)
                 require(owned_popup(snapshot), 'Tools popup closed before the exact command was selected.')
                 highlighted = snapshot['highlighted']
                 if highlighted and highlighted[0] != previous:
@@ -417,8 +471,7 @@ def app_child(args, report):
             # Cleanup does not require the failed inventory predicate;
             # it only sends Escape to our verified menu owner, still FAIL.
             if not stop.is_set() and owned_menu_mode(popup_snapshot()):
-                native.keybd_event(0x1b, 0, 0, 0)
-                native.keybd_event(0x1b, 0, 0x2, 0)
+                send_keys(((0x1b, False), (0x1b, True)))
                 print('TRANSCRIPTION_POPUP_FAILURE_ESCAPE', flush=True)
 
     def tick():
@@ -752,7 +805,15 @@ def app_child(args, report):
                 state['transcription_driver'] = driver
                 driver.start()
                 wx.CallLater(100, tick)
-                key(ord('T'), wx.MOD_ALT)
+                # The actual foreground and native search focus were verified
+                # above. Queue Alt down/T down/T up/Alt up atomically; the
+                # continuation independently verifies the owned popup and NVDA.
+                owned_foreground()
+                require(native.GetForegroundWindow() == state['hwnd']
+                        and not pressed_modifiers(), 'Unsafe initial Tools chord state.')
+                send_keys(((0xa4, False), (ord('T'), False),
+                           (ord('T'), True), (0xa4, True)))
+                report['keyboard'].append(dict(key=ord('T'), modifiers=wx.MOD_ALT))
                 return
             elif phase == 'transcription_dialog':
                 require(not report['transcription'].get('menu_driver_error'),
