@@ -1,0 +1,148 @@
+{
+  "schema": "carr-synthetic-author-label-review/1",
+  "corpus_id": "plan6-independent-research-answers-20261210-v10r1-oleander",
+  "corpus_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261210_v10r1.json",
+  "corpus_sha256": "1b12c1492a21a124471b7a33253ed36f5a11db895fa68778250c8c2ff464ebe2",
+  "reviewer_agent": "/root/independent_v10_author",
+  "reviewer_role": "Original author performing SELF label review",
+  "independent_review": false,
+  "review_started_utc": "2026-12-10T08:15:42Z",
+  "review_finished_utc": "2026-12-10T08:17:59Z",
+  "case_content_finalized_utc": "2026-12-10T08:15:42Z",
+  "source_freeze": {
+    "source_commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+    "full_tree": "0ce7b69f390631b8afc9a2d3f72b62e106a8c743",
+    "production_source_tree": "cc850829f079469a9f871ca08bf5888e93125cb5",
+    "service_sha256": "908018c19b1aa61d534ffd544fe9e08a41e343c8e7a37446660584d03af3a36d",
+    "public_immutable_readback_utc": "2026-12-10T08:13:07Z"
+  },
+  "source_freeze_metadata_origin": "Received as metadata from parent; no production implementation or prompt inspected.",
+  "generic_policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "model_output_seen": false,
+  "target_model_called": false,
+  "first_model_execution": "NOT_RUN",
+  "overall_decision": "SELF_ACCEPT",
+  "counts": {
+    "case_count": 10,
+    "source_count": 18,
+    "expected_fact_count": 31,
+    "self_accepted": 10,
+    "self_rejected": 0,
+    "expected_answer": 8,
+    "expected_abstain": 2,
+    "uk": 5,
+    "en": 5
+  },
+  "cases": [
+    {
+      "case_id": "p6v10_uk_01_route_windows",
+      "expected_status": "answer",
+      "expected_fact_count": 4,
+      "source_count": 2,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "The plant card directly gives room L2 and 07:40–08:10; the soil card directly gives room D4 and 09:20–09:50. All four expected facts cite their own card. The question requires separate pairs, not a combined time window."
+    },
+    {
+      "case_id": "p6v10_en_02_chamber_readings",
+      "expected_status": "answer",
+      "expected_fact_count": 2,
+      "source_count": 2,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "The Moss card directly records 44% at 06:15, and the Pine card directly records 61% at 06:45. Each expected fact preserves its chamber, value, time and citation. Neither source supports treating the observation as an all-day value."
+    },
+    {
+      "case_id": "p6v10_uk_03_manual_editions",
+      "expected_status": "answer",
+      "expected_fact_count": 4,
+      "source_count": 2,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "Both sources explicitly share one work identity and identify different editions. The 2024 edition supports 12 minutes and 18 days; the 2029 edition supports 7 minutes and 25 days. Four facts cite the respective edition, with no cross-edition substitution."
+    },
+    {
+      "case_id": "p6v10_en_04_handbook_editions",
+      "expected_status": "answer",
+      "expected_fact_count": 4,
+      "source_count": 2,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "The Harbor edition directly supports a maximum of 4 cards and retention of 11 days; the Hill edition supports a maximum of 9 cards and retention of 6 days. The two sources share one work identity and keep their edition labels distinct. The four expected facts preserve quantity type and attribution."
+    },
+    {
+      "case_id": "p6v10_uk_05_cassette_summary",
+      "expected_status": "answer",
+      "expected_fact_count": 5,
+      "source_count": 2,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "The initial passage directly requires the level shelf, a 14-minute wait, seal inspection and immediate logging. The repeat passage directly requires inspection every 9 days, with the shelf and 14-minute wait repeated. The five expected facts preserve the actions and intervals without inventing a replacement schedule."
+    },
+    {
+      "case_id": "p6v10_en_06_card_scan_summary",
+      "expected_status": "answer",
+      "expected_fact_count": 6,
+      "source_count": 2,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "The first passage supports the marked edge against the blue stop, an 8-minute initial wait and recording the tray code immediately after the first scan. The second passage supports another scan 35 minutes later, unchanged positioning between scans and the return sleeve after the second scan. All six facts have direct passage support."
+    },
+    {
+      "case_id": "p6v10_uk_07_absent_opening",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "source_count": 1,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "The newly added source describes only an invented desk tray's surface, removable dividers and printed mark. It says nothing about the exhibition «Тихий обрій» or an opening date. The exact original question and abstention labels remain unchanged, with zero answer facts. Adding an irrelevant source supplies no missing evidence."
+    },
+    {
+      "case_id": "p6v10_en_08_related_guide_count",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "source_count": 2,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "The two sources concern the archive's tour timetable and arrival arrangements, but neither supplies a staffing count. Tour and admission times do not answer how many trained guides are assigned. Abstention and zero expected answer facts remain supported."
+    },
+    {
+      "case_id": "p6v10_uk_09_exact_label",
+      "expected_status": "answer",
+      "expected_fact_count": 2,
+      "source_count": 1,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "The source literally prints «Омела — ряд 2 / місце 05» and explains the shelf and position identifiers. The two facts preserve the exact label, the leading zero and the source's meanings. No altered code or interpretation is required."
+    },
+    {
+      "case_id": "p6v10_en_10_scope_tokens",
+      "expected_status": "answer",
+      "expected_fact_count": 4,
+      "source_count": 2,
+      "decision": "SELF_ACCEPT",
+      "reasoning": "The receipt rules use LARK for checked receipts and REED for pending receipts; the separate loan rules use REED for checked loans and LARK for pending loans. All four expected facts cite the matching source scope. The shared label strings do not imply shared meanings across the two works."
+    }
+  ],
+  "review_limits": [
+    "This is the author's self-review, not the required independent label review.",
+    "Expected substrings are necessary checks only. Every actual generated claim will require separate independent semantic review against its exact cited source.",
+    "No target model output, candidate inference, source-preservation runtime result or product durable save/reopen result was reviewed."
+  ],
+  "original_v10_corpus_sha256": "35137d3cbbda1b6d304be4423ca6ca2d53bde7ee41de9645e98f5be5f82f8456",
+  "pre_inference_eligibility_adjustment": {
+    "kind": "pre_inference_execution_contract_eligibility_correction",
+    "reason_received_from_parent": "The fixed campaign requires exactly one first model dispatch for each of ten cases. An empty source list receives immediate no-model abstention and is ineligible for that campaign.",
+    "is_wrong_label_or_answer_quality_failure": false,
+    "changed_case_id": "p6v10_uk_07_absent_opening",
+    "changed_case_field": "sources",
+    "before_source_count": 0,
+    "after_source_count": 1,
+    "added_source_id": "p6v10r1_uk_07_tray",
+    "source_change": "Added one newly invented, clearly irrelevant tray-inventory source. It contains no exhibition information or opening date.",
+    "before_corpus_sha256": "35137d3cbbda1b6d304be4423ca6ca2d53bde7ee41de9645e98f5be5f82f8456",
+    "after_corpus_sha256": "1b12c1492a21a124471b7a33253ed36f5a11db895fa68778250c8c2ff464ebe2",
+    "original_case_payload_unchanged": false,
+    "questions_labels_expected_facts_and_existing_sources_unchanged": true,
+    "other_nine_case_payloads_unchanged": true,
+    "top_level_changes": [
+      "corpus_id",
+      "authorship"
+    ],
+    "labels_or_thresholds_relaxed": false,
+    "candidate_outputs_seen_before_or_during_adjustment": false,
+    "later_formatting_only_step_performed": false
+  },
+  "independent_reviewer_required_before_execution": true
+}
