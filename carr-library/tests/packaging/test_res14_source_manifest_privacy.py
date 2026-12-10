@@ -10,16 +10,18 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def test_source_manifest_excludes_raw_history_but_retains_public_documentation():
     history_roots = ("docs/acceptance/", "docs/evidence/")
-    raw_suffixes = ("-job.txt", ".base64.txt")
+    raw_suffixes = ("-job.txt", ".base64.txt", ".json")
     excluded = {
         f"{root}{leaf}"
         for root in history_roots
-        for leaf in ("synthetic-job.txt", "nested/original.zip.base64.txt")
+        for leaf in ("synthetic-job.txt", "nested/original.zip.base64.txt", "nested/receipt.json")
     }
     retained = {
         "docs/RUNNING.md",
         "docs/synthetic-job.txt",
         "docs/synthetic-artifact.base64.txt",
+        "docs/synthetic-catalog.json",
+        "docs/catalogs/synthetic-runtime.json",
         "docs/acceptance/nested/review.txt",
         "docs/evidence/review.txt",
         "packaging/source_wheel.py",

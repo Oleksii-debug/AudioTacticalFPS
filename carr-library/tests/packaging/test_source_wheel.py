@@ -288,12 +288,16 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
             'docs/acceptance/synthetic-artifact.base64.txt',
             'docs/evidence/synthetic-job.txt',
             'docs/evidence/synthetic-artifact.base64.txt',
+            'docs/acceptance/synthetic-inventory.json',
+            'docs/evidence/synthetic-inventory.json',
         }
         retained_documents = {
             'docs/synthetic-job.txt',
             'docs/synthetic-artifact.base64.txt',
             'docs/acceptance/synthetic-review.txt',
             'docs/evidence/synthetic-review.txt',
+            'docs/synthetic-catalog.json',
+            'docs/catalogs/synthetic-runtime.json',
         }
         for name in excluded | retained_documents:
             destination = project / name
@@ -302,7 +306,7 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
         environment = dict(os.environ, PIP_NO_INDEX='1', PYTHONNOUSERSITE='1')
         with (project / 'build.log').open('wb+') as log:
             result = subprocess.run(
-                [sys.executable, '-I', '-c',
+                [sys.executable, '-I', '-B', '-c',
                  'from setuptools.build_meta import build_sdist; build_sdist("dist")'],
                 cwd=project, env=environment, stdout=log, stderr=subprocess.STDOUT,
                 timeout=90, check=False,
@@ -324,6 +328,8 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
                            for name in names)
             assert not any(name.startswith(history_roots)
                            and name.endswith(('-job.txt', '.base64.txt')) for name in names)
+            assert not any(name.startswith(history_roots) and name.endswith('.json')
+                           for name in names)
             assert retained_documents <= names
             for member in members:
                 name = member.name.partition('/')[2]
@@ -336,7 +342,7 @@ def test_actual_sdist_keeps_ci_helpers_and_runtime_without_private_payloads(tmp_
         # packages/data, even after egg-info has recorded the wider sdist tree.
         with (project / 'wheel-build.log').open('wb+') as log:
             result = subprocess.run(
-                [sys.executable, '-I', '-c',
+                [sys.executable, '-I', '-B', '-c',
                  'from setuptools.build_meta import build_wheel; build_wheel("wheels")'],
                 cwd=project, env=environment, stdout=log, stderr=subprocess.STDOUT,
                 timeout=90, check=False,
