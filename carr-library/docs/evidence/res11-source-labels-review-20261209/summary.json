@@ -1,0 +1,89 @@
+{
+  "schema": "carr-local-source-label-correction-evidence/1",
+  "state": "IMPLEMENTED_AND_LOCALLY_VERIFIED",
+  "base_commit": "0aabd47d669eb08b510648dc3fe7056c9815f007",
+  "donor_commit": "f69c1dbc3f64c2e298bcc323fc62a1d3fbe71fe7",
+  "branch": "res11/source-labels-04047fd86ac5",
+  "clean_worktree": true,
+  "source_files": [
+    {
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "sha256": "a1f95ba1c3440f0ca9df611ab0f5094d6d67fe6fe1aaf0bc75279edd2abf7d94"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_answers.py",
+      "sha256": "672c8b313d71927f07d3d497fddc2230b8992c9f0bf91c8a6a4063dd541cf277"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answer_qualification.py",
+      "sha256": "11f7e37b49c35dec9750835a3d1f8c8a642abcf139302c41197106f700d74e5b"
+    },
+    {
+      "path": "carr-library/tests/research/test_local_answers.py",
+      "sha256": "3a987b91eb0e4b2c656da0838137ea51ada52328b061a18114d52101c6540d4a"
+    }
+  ],
+  "tests": [
+    {
+      "name": "baseline-labels",
+      "purpose": "Regression tests against original implementation",
+      "tests": 14,
+      "failures": 14,
+      "errors": 0,
+      "skipped": 0,
+      "log_sha256": "164660386ed42c516c5683a770ff6e6258f490df8338d608369b002ef8ea5f42",
+      "junit_sha256": "fa1f62a4b63321d148ee949e9d11bd3a7c9072b1b30e2bacb883d24547183a17"
+    },
+    {
+      "name": "complete-module",
+      "purpose": "Full changed local-answer module after implementation",
+      "tests": 105,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log_sha256": "bb611d53445e4608d9d345d5ab11cbbbc0ae2bea780ad20408060103c76ace62",
+      "junit_sha256": "e49449b9b206780aa0c91157408cf01772a7a73965055d95efe63c0641e21b38"
+    },
+    {
+      "name": "qualification-before-contract",
+      "purpose": "Synthetic qualifier before correcting its old exclusion contract",
+      "tests": 5,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "log_sha256": "2f654a0b52dabbc1bc75b4977ceacb02d210d2d2a26edbe0e40649247601d732",
+      "junit_sha256": "f6ffc762b7cb1d5448f905a896f8f71d36552177a4418463c6861bbd8d489e9b"
+    },
+    {
+      "name": "relevant-modules",
+      "purpose": "Full relevant modules after source and audit correction",
+      "tests": 206,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "log_sha256": "7891c6485f98415e7ac7bdc2e9f61db93e4e48ddde7bf39835a5d174c0c6a22c",
+      "junit_sha256": "943ef2368ba0767898a34e415c57bb1987777ec95f0c21f2e5349ef4f65dfd18"
+    }
+  ],
+  "python": "3.12.16",
+  "pytest": "9.0.2",
+  "validation_environment": "/workspace/scratch/04047fd86ac5/source-labels-env",
+  "external_mutations": 0,
+  "real_model_inferences": 0,
+  "independent_holdout_accessed": false,
+  "frozen_fixture_files_changed": false,
+  "scope_notes": [
+    "Title and edition are the only added model-request metadata fields.",
+    "Combined source/label bytes remain within MAX_SOURCE_BYTES; MAX_SOURCES is unchanged.",
+    "Labels are included in the existing immutable LocalResearchRequest consent fingerprint.",
+    "The ordinary EN/UK preview discloses exact permitted labels before consent.",
+    "Qualification metadata-binding/2 records the allowlist and zero preparation model calls; historical /1 is untouched.",
+    "Existing prompt strings, response schema, assessment semantics, model and quality thresholds are unchanged.",
+    "Synthetic transports and UI doubles do not establish native accessibility or model quality acceptance.",
+    "Broader Plan 6 acceptance remains open pending separately owned implementation and real qualification."
+  ]
+}

@@ -1,0 +1,58 @@
+.........F.............................................................. [ 32%]
+........................................................................ [ 65%]
+...............................................................F........ [ 98%]
+...                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_grouped_schema_stays_within_provider_budget_at_maximum_selected_sources _
+
+research = namespace(app=<carr_library.application.LibraryApp object at 0x7f9bcc11dca0>, workspace='a752b14bdbc54878baf2a5c01da94... 'covers': [1]}], 'reason': ''}, after=None, gateway=<carr_library.providers.ProviderGateway object at 0x7f9bcc064710>)
+
+    def test_grouped_schema_stays_within_provider_budget_at_maximum_selected_sources(research):
+        from carr_library.providers import MAX_LOCAL_RESEARCH_SCHEMA
+        from carr_library.research.local_answers import MAX_SOURCES, MAX_SOURCE_BYTES
+        original = research.selected.sources[0]
+        raw = 'x' * (MAX_SOURCE_BYTES // MAX_SOURCES)
+        selected = replace(research.selected, sources=tuple(replace(original, key=f'E{n}',
+            anchor=replace(original.anchor, quote=raw, end=original.anchor.start + len(raw)))
+            for n in range(1, MAX_SOURCES + 1)))
+        # Constructing the actual typed request applies the existing provider's
+        # byte budget and reference prohibition; neither is relaxed for the schema.
+>       request = research_request(selected)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/research/test_local_answers.py:189: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+selected = ResearchInput(workspace='a752b14bdbc54878baf2a5c01da94b5f', topic='c96f05bbe4f043b9a1e3de627399f2ac', question='How lo...xxxxxxxxxxxx', metadata=Metadata(author='Synthetic author', title='Original edition', volume=None, edition='First')))))
+
+    def research_request(selected):
+        if not isinstance(selected, ResearchInput):
+            raise TypeError('Prepare an authenticated research input first.')
+        if (len(selected.sources) > MAX_SOURCES or
+                sum(_research_source_bytes(row.anchor) for row in selected.sources) > MAX_SOURCE_BYTES):
+>           raise ValueError('Choose a smaller research topic: the local draft evidence budget is exceeded.')
+E           ValueError: Choose a smaller research topic: the local draft evidence budget is exceeded.
+
+src/carr_library/research/local_answers.py:401: ValueError
+__________ test_resume_menu_executes_existing_request_in_real_worker ___________
+
+frame = <test_research_actions.Frame object at 0x7f9bcb48ed80>
+tmp_path = PosixPath('/tmp/resonance-label-compose-tests-60e93dd8/test_resume_menu_executes_exis0')
+
+    def test_resume_menu_executes_existing_request_in_real_worker(frame, tmp_path):
+        result = pending_docx(frame, tmp_path)
+        before = len(frame.library.browse(frame.active[0]))
+        ResearchActions(frame, Dialogs(0)).resume_import()
+        requests = frame.library.import_requests(frame.active[0])
+        assert len(requests) == 1 and requests[0]['request_id'] == result['request_id']
+>       assert requests[0]['state'] == 'complete'
+E       AssertionError: assert 'pending' == 'complete'
+E         
+E         - complete
+E         + pending
+
+tests/ui/test_research_actions.py:420: AssertionError
+=========================== short test summary info ============================
+FAILED tests/research/test_local_answers.py::test_grouped_schema_stays_within_provider_budget_at_maximum_selected_sources
+FAILED tests/ui/test_research_actions.py::test_resume_menu_executes_existing_request_in_real_worker
+2 failed, 217 passed in 73.00s (0:01:13)
