@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="6" skipped="0" tests="18" time="0.630" timestamp="2026-12-10T08:10:55.389493+00:00" hostname="406030158929"><testcase classname="tests.ui.test_studio_autosave_status" name="test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation[True-library-en]" time="0.168"><failure message="AssertionError: assert 'New audio pr...urrent draft.' == 'Selected-tex...to retain it.'&#10;  &#10;  - Selected-text voice assigned. Save the project to retain it.&#10;  + New audio project saved in the library, including its current draft.">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-89/test_autosave_persists_actual_0')
+locale = 'en', kind = 'library', focused = True
+
+    @pytest.mark.parametrize('locale', ['en', 'uk'])
+    @pytest.mark.parametrize('kind', ['library', 'recovery'])
+    @pytest.mark.parametrize('focused', [True, False])
+    def test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation(
+            tmp_path, locale, kind, focused):
+        view, base, confirmation, queue_events = make_studio(tmp_path, locale, kind)
+        view.status.focused = focused
+        before = view.controller.draft.to_dict()
+        spans = view.controller.span_voices.to_dict()
+        view.autosave()
+    
+        path = view.controller.project_path
+        assert path is not None and path.is_file(), 'Autosave must still persist the project.'
+        reopened = StudioController(private_root=view.controller.private_root).open(path)
+        if kind == 'recovery':
+            assert path.read_bytes() == base, 'Background recovery must not commit the saved project.'
+            assert path.with_name(path.name + '.recovery.json').is_file()
+            reopened.recover()
+            assert view.controller.dirty and view.editing_dirty
+            success = 'Recovery draft saved. Ctrl+S commits the project.'
+            assert queue_events == ['autosave']
+        else:
+            assert not view.controller.dirty and not view.editing_dirty
+            success = 'New audio project saved in the library, including its current draft.'
+            assert queue_events == ['autosave', 'bind']
+        assert reopened.draft.to_dict() == before
+        assert reopened.span_voices.to_dict() == spans
+        assert (reopened.voice, reopened.language) == ('test:default', 'en')
+&gt;       assert view.status.GetValue() == (confirmation if focused else studio_text(locale, success))
+E       AssertionError: assert 'New audio pr...urrent draft.' == 'Selected-tex...to retain it.'
+E         
+E         - Selected-text voice assigned. Save the project to retain it.
+E         + New audio project saved in the library, including its current draft.
+
+tests/ui/test_studio_autosave_status.py:106: AssertionError</failure></testcase><testcase classname="tests.ui.test_studio_autosave_status" name="test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation[True-library-uk]" time="0.006"><failure message="AssertionError: assert 'Новий аудіоп...ою чернеткою.' == 'Голос виділе... призначення.'&#10;  &#10;  - Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.&#10;  + Новий аудіопроєкт збережено в бібліотеці разом із поточною чернеткою.">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-89/test_autosave_persists_actual_1')
+locale = 'uk', kind = 'library', focused = True
+
+    @pytest.mark.parametrize('locale', ['en', 'uk'])
+    @pytest.mark.parametrize('kind', ['library', 'recovery'])
+    @pytest.mark.parametrize('focused', [True, False])
+    def test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation(
+            tmp_path, locale, kind, focused):
+        view, base, confirmation, queue_events = make_studio(tmp_path, locale, kind)
+        view.status.focused = focused
+        before = view.controller.draft.to_dict()
+        spans = view.controller.span_voices.to_dict()
+        view.autosave()
+    
+        path = view.controller.project_path
+        assert path is not None and path.is_file(), 'Autosave must still persist the project.'
+        reopened = StudioController(private_root=view.controller.private_root).open(path)
+        if kind == 'recovery':
+            assert path.read_bytes() == base, 'Background recovery must not commit the saved project.'
+            assert path.with_name(path.name + '.recovery.json').is_file()
+            reopened.recover()
+            assert view.controller.dirty and view.editing_dirty
+            success = 'Recovery draft saved. Ctrl+S commits the project.'
+            assert queue_events == ['autosave']
+        else:
+            assert not view.controller.dirty and not view.editing_dirty
+            success = 'New audio project saved in the library, including its current draft.'
+            assert queue_events == ['autosave', 'bind']
+        assert reopened.draft.to_dict() == before
+        assert reopened.span_voices.to_dict() == spans
+        assert (reopened.voice, reopened.language) == ('test:default', 'en')
+&gt;       assert view.status.GetValue() == (confirmation if focused else studio_text(locale, success))
+E       AssertionError: assert 'Новий аудіоп...ою чернеткою.' == 'Голос виділе... призначення.'
+E         
+E         - Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.
+E         + Новий аудіопроєкт збережено в бібліотеці разом із поточною чернеткою.
+
+tests/ui/test_studio_autosave_status.py:106: AssertionError</failure></testcase><testcase classname="tests.ui.test_studio_autosave_status" name="test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation[True-recovery-en]" time="0.007"><failure message="AssertionError: assert 'Recovery dra... the project.' == 'Selected-tex...to retain it.'&#10;  &#10;  - Selected-text voice assigned. Save the project to retain it.&#10;  + Recovery draft saved. Ctrl+S commits the project.">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-89/test_autosave_persists_actual_2')
+locale = 'en', kind = 'recovery', focused = True
+
+    @pytest.mark.parametrize('locale', ['en', 'uk'])
+    @pytest.mark.parametrize('kind', ['library', 'recovery'])
+    @pytest.mark.parametrize('focused', [True, False])
+    def test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation(
+            tmp_path, locale, kind, focused):
+        view, base, confirmation, queue_events = make_studio(tmp_path, locale, kind)
+        view.status.focused = focused
+        before = view.controller.draft.to_dict()
+        spans = view.controller.span_voices.to_dict()
+        view.autosave()
+    
+        path = view.controller.project_path
+        assert path is not None and path.is_file(), 'Autosave must still persist the project.'
+        reopened = StudioController(private_root=view.controller.private_root).open(path)
+        if kind == 'recovery':
+            assert path.read_bytes() == base, 'Background recovery must not commit the saved project.'
+            assert path.with_name(path.name + '.recovery.json').is_file()
+            reopened.recover()
+            assert view.controller.dirty and view.editing_dirty
+            success = 'Recovery draft saved. Ctrl+S commits the project.'
+            assert queue_events == ['autosave']
+        else:
+            assert not view.controller.dirty and not view.editing_dirty
+            success = 'New audio project saved in the library, including its current draft.'
+            assert queue_events == ['autosave', 'bind']
+        assert reopened.draft.to_dict() == before
+        assert reopened.span_voices.to_dict() == spans
+        assert (reopened.voice, reopened.language) == ('test:default', 'en')
+&gt;       assert view.status.GetValue() == (confirmation if focused else studio_text(locale, success))
+E       AssertionError: assert 'Recovery dra... the project.' == 'Selected-tex...to retain it.'
+E         
+E         - Selected-text voice assigned. Save the project to retain it.
+E         + Recovery draft saved. Ctrl+S commits the project.
+
+tests/ui/test_studio_autosave_status.py:106: AssertionError</failure></testcase><testcase classname="tests.ui.test_studio_autosave_status" name="test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation[True-recovery-uk]" time="0.007"><failure message="AssertionError: assert 'Чернетку від...рігає проєкт.' == 'Голос виділе... призначення.'&#10;  &#10;  - Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.&#10;  + Чернетку відновлення збережено. Ctrl+S зберігає проєкт.">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-89/test_autosave_persists_actual_3')
+locale = 'uk', kind = 'recovery', focused = True
+
+    @pytest.mark.parametrize('locale', ['en', 'uk'])
+    @pytest.mark.parametrize('kind', ['library', 'recovery'])
+    @pytest.mark.parametrize('focused', [True, False])
+    def test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation(
+            tmp_path, locale, kind, focused):
+        view, base, confirmation, queue_events = make_studio(tmp_path, locale, kind)
+        view.status.focused = focused
+        before = view.controller.draft.to_dict()
+        spans = view.controller.span_voices.to_dict()
+        view.autosave()
+    
+        path = view.controller.project_path
+        assert path is not None and path.is_file(), 'Autosave must still persist the project.'
+        reopened = StudioController(private_root=view.controller.private_root).open(path)
+        if kind == 'recovery':
+            assert path.read_bytes() == base, 'Background recovery must not commit the saved project.'
+            assert path.with_name(path.name + '.recovery.json').is_file()
+            reopened.recover()
+            assert view.controller.dirty and view.editing_dirty
+            success = 'Recovery draft saved. Ctrl+S commits the project.'
+            assert queue_events == ['autosave']
+        else:
+            assert not view.controller.dirty and not view.editing_dirty
+            success = 'New audio project saved in the library, including its current draft.'
+            assert queue_events == ['autosave', 'bind']
+        assert reopened.draft.to_dict() == before
+        assert reopened.span_voices.to_dict() == spans
+        assert (reopened.voice, reopened.language) == ('test:default', 'en')
+&gt;       assert view.status.GetValue() == (confirmation if focused else studio_text(locale, success))
+E       AssertionError: assert 'Чернетку від...рігає проєкт.' == 'Голос виділе... призначення.'
+E         
+E         - Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.
+E         + Чернетку відновлення збережено. Ctrl+S зберігає проєкт.
+
+tests/ui/test_studio_autosave_status.py:106: AssertionError</failure></testcase><testcase classname="tests.ui.test_studio_autosave_status" name="test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation[False-library-en]" time="0.006" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation[False-library-uk]" time="0.005" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation[False-recovery-en]" time="0.007" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_autosave_persists_actual_selected_voice_without_replacing_focused_confirmation[False-recovery-uk]" time="0.007" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_repeated_recovery_retains_focused_status_then_reports_success_after_focus_leaves[en]" time="0.006"><failure message="AssertionError: assert 'Recovery dra... the project.' == 'Selected-tex...to retain it.'&#10;  &#10;  - Selected-text voice assigned. Save the project to retain it.&#10;  + Recovery draft saved. Ctrl+S commits the project.">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-89/test_repeated_recovery_retains0')
+locale = 'en'
+
+    @pytest.mark.parametrize('locale', ['en', 'uk'])
+    def test_repeated_recovery_retains_focused_status_then_reports_success_after_focus_leaves(tmp_path, locale):
+        view, base, confirmation, queue_events = make_studio(tmp_path, locale, 'recovery')
+        for _ in range(2):
+            view.autosave()
+&gt;           assert view.status.GetValue() == confirmation
+E           AssertionError: assert 'Recovery dra... the project.' == 'Selected-tex...to retain it.'
+E             
+E             - Selected-text voice assigned. Save the project to retain it.
+E             + Recovery draft saved. Ctrl+S commits the project.
+
+tests/ui/test_studio_autosave_status.py:117: AssertionError</failure></testcase><testcase classname="tests.ui.test_studio_autosave_status" name="test_repeated_recovery_retains_focused_status_then_reports_success_after_focus_leaves[uk]" time="0.006"><failure message="AssertionError: assert 'Чернетку від...рігає проєкт.' == 'Голос виділе... призначення.'&#10;  &#10;  - Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.&#10;  + Чернетку відновлення збережено. Ctrl+S зберігає проєкт.">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-89/test_repeated_recovery_retains1')
+locale = 'uk'
+
+    @pytest.mark.parametrize('locale', ['en', 'uk'])
+    def test_repeated_recovery_retains_focused_status_then_reports_success_after_focus_leaves(tmp_path, locale):
+        view, base, confirmation, queue_events = make_studio(tmp_path, locale, 'recovery')
+        for _ in range(2):
+            view.autosave()
+&gt;           assert view.status.GetValue() == confirmation
+E           AssertionError: assert 'Чернетку від...рігає проєкт.' == 'Голос виділе... призначення.'
+E             
+E             - Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.
+E             + Чернетку відновлення збережено. Ctrl+S зберігає проєкт.
+
+tests/ui/test_studio_autosave_status.py:117: AssertionError</failure></testcase><testcase classname="tests.ui.test_studio_autosave_status" name="test_real_autosave_failure_replaces_focused_status_without_replacing_conflicting_bytes[library-en]" time="0.003" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_real_autosave_failure_replaces_focused_status_without_replacing_conflicting_bytes[library-uk]" time="0.003" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_real_autosave_failure_replaces_focused_status_without_replacing_conflicting_bytes[recovery-en]" time="0.004" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_real_autosave_failure_replaces_focused_status_without_replacing_conflicting_bytes[recovery-uk]" time="0.004" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_standalone_save_as_warning_remains_visible_with_or_without_status_focus[True-en]" time="0.001" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_standalone_save_as_warning_remains_visible_with_or_without_status_focus[True-uk]" time="0.002" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_standalone_save_as_warning_remains_visible_with_or_without_status_focus[False-en]" time="0.002" /><testcase classname="tests.ui.test_studio_autosave_status" name="test_standalone_save_as_warning_remains_visible_with_or_without_status_focus[False-uk]" time="0.002" /></testsuite></testsuites>

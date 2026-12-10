@@ -1800,10 +1800,14 @@ class AudioStudioDialog:
                     return
                 self.controller.save_in_library()
                 self._refresh_text()
-                self._message(_studio_text(self, 'New audio project saved in the library, including its current draft.'))
+                # Keep the focused confirmation available to read. Persistence
+                # still completes; actionable warnings and failures stay visible.
+                if not self.status.HasFocus():
+                    self._message(_studio_text(self, 'New audio project saved in the library, including its current draft.'))
                 return
             self.controller.save_recovery()
-            self._message(_studio_text(self, 'Recovery draft saved. Ctrl+S commits the project.'))
+            if not self.status.HasFocus():
+                self._message(_studio_text(self, 'Recovery draft saved. Ctrl+S commits the project.'))
         except Exception as exc:
             self._message(_studio_text(self, 'Recovery draft was not saved: {error}',
                                        error=_studio_text(self, str(exc))))

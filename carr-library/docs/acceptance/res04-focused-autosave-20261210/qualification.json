@@ -1,0 +1,170 @@
+{
+  "status": "SOURCE_FIX_VERIFIED_NATIVE_PENDING",
+  "parent_sha": "d69b282dd1be2d18eea4307e28b15b382bac2e45",
+  "original_baseline_parent_sha": "bf527c4b2223d6e4fb6a3e636162cb31d5e595be",
+  "source_preimage_blob": "ababb91e072b4204cdf8a5d35ff7d73157b67da2",
+  "source_outside_autosave_byte_identical": true,
+  "timer_milliseconds_unchanged": 5000,
+  "production_change": "Two focus predicates after successful save_in_library/save_recovery. Errors and actionable standalone Save As warning remain unconditional.",
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "sha256": "f980aa7794ec259f2f87222fa843c75b26af9f528c7a1472c55890eb0becdb92",
+      "git_blob": "328c8d5b1098c1d15f73f5a45876f62ccc7a0929"
+    },
+    {
+      "path": "carr-library/tests/ui/test_studio_autosave_status.py",
+      "sha256": "b67aafee2798152a9d5601e8d94817bf10b86ac2292c1f7f4be90f85a3d5eee1",
+      "git_blob": "5c6f419f97c1d0b2d35e5c9b3b2c66e44ed3e321"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res13_studio_remaining_locale.py",
+      "sha256": "bd3d28be4f821cc7318ec5ce6c545238f5d6c7c61277a16fde06e77d4c12d576",
+      "git_blob": "9b5df7fca62a1bc835659267092692c3c981976d"
+    },
+    {
+      "path": "carr-library/tests/ui/test_studio_voice_discovery_editing.py",
+      "sha256": "2455c90c72978d90b51d431471accdea9e41a14e8cb030efb91aafc7635df84a",
+      "git_blob": "494ca232e59e21cedba288b778efe18fb122e25b"
+    }
+  ],
+  "regressions": {
+    "baseline_pass": 12,
+    "baseline_fail": 6,
+    "fixed_pass": 18,
+    "fixed_fail": 0,
+    "skipped": 0
+  },
+  "prior_complete_gate": {
+    "parent_sha": "bf527c4b2223d6e4fb6a3e636162cb31d5e595be",
+    "modules": 12,
+    "passed": 315,
+    "subtests_passed": 10,
+    "failure_error_skip": 0,
+    "junit": "parent-bf527c4-full-source.xml"
+  },
+  "final_complete_gate": {
+    "modules": [
+      "tests/ui/test_studio_autosave_status.py",
+      "tests/ui/test_audio_studio.py",
+      "tests/ui/test_studio_voice_discovery_editing.py",
+      "tests/ui/test_res13_studio_remaining_locale.py",
+      "tests/ui/test_res13_studio_action_locale.py",
+      "tests/ui/test_save_all_current_drafts.py",
+      "tests/ui/test_save_all_receipt_delivery.py",
+      "tests/ui/test_save_all.py",
+      "tests/ui/test_res04_managed_controller_roundtrip.py",
+      "tests/ui/test_res04_external_save_boundary.py",
+      "tests/ui/test_res04_controller_save_admission.py",
+      "tests/audio/test_span_voices.py",
+      "tests/audio/test_span_voice_languages.py"
+    ],
+    "passed": 329,
+    "subtests_passed": 29,
+    "failure_error_skip": 0,
+    "junit_testcases_including_subtests": 358,
+    "junit": "full-source.xml"
+  },
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "pytest": "9.0.2",
+    "PYTHONPATH": "src:."
+  },
+  "command_from_carr_library": "PYTHONPATH=src:. python -m pytest -q tests/ui/test_studio_autosave_status.py tests/ui/test_audio_studio.py tests/ui/test_studio_voice_discovery_editing.py tests/ui/test_res13_studio_remaining_locale.py tests/ui/test_res13_studio_action_locale.py tests/ui/test_save_all_current_drafts.py tests/ui/test_save_all_receipt_delivery.py tests/ui/test_save_all.py tests/ui/test_res04_managed_controller_roundtrip.py tests/ui/test_res04_external_save_boundary.py tests/ui/test_res04_controller_save_admission.py tests/audio/test_span_voices.py tests/audio/test_span_voice_languages.py --junitxml=docs/acceptance/res04-focused-autosave-20261210/full-source.xml",
+  "independent_review": "Root and platform_completion reviewed the bounded production diff and actual filesystem regressions; no blocker identified. Platform did not duplicate the tests.",
+  "initial_environment_failure": "Preserved initial-collection-full-source.xml/log: sparse checkout omitted bootstrap. Hydrated unchanged bootstrap and used PYTHONPATH=src:. before the complete successful gate. No production workaround.",
+  "native_incident": {
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079",
+    "source_sha": "a4391c701c182f54ae72801f5188d9e955b16264",
+    "status": "HISTORICAL_UK_FOCUSED_CONFIRMATION_FAIL_RETAINED",
+    "reviewed_by": "root"
+  },
+  "limits": [
+    "Native Windows UIA/MSAA/NVDA/Piper acceptance for this fix NOT_RUN here; existing #3856 successor is owned by root.",
+    "No whole direction or plan promotion.",
+    "No timer delay, timer disabling, persistence change or native assertion relaxation."
+  ],
+  "junit_records": [
+    {
+      "file": "baseline.xml",
+      "sha256": "0177ef865e1f03603400db03dcd745559162951e33eb60c2c83a2c52a911ac6b",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "6",
+          "skipped": "0",
+          "tests": "18",
+          "time": "0.630",
+          "timestamp": "2026-12-10T08:10:55.389493+00:00",
+          "hostname": "406030158929"
+        }
+      ]
+    },
+    {
+      "file": "regressions.xml",
+      "sha256": "f4a157556ac9f5b11dfaa3ee7730d316af5b3674ca2471e2a0c8a2e24538f864",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "18",
+          "time": "0.287",
+          "timestamp": "2026-12-10T08:11:10.014674+00:00",
+          "hostname": "406030158929"
+        }
+      ]
+    },
+    {
+      "file": "full-source.xml",
+      "sha256": "2659c0e79c467f12ce34815f3839e49890cf88d3d374f8630f7baf43df0e2754",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "358",
+          "time": "5.633",
+          "timestamp": "2026-12-10T08:14:57.794831+00:00",
+          "hostname": "406030158929"
+        }
+      ]
+    },
+    {
+      "file": "parent-bf527c4-full-source.xml",
+      "sha256": "bb9a46f2361284e529c08f503d4a9610f8fdb5c0ffe38e8356cffabf6bcc3059",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "325",
+          "time": "3.397",
+          "timestamp": "2026-12-10T08:12:25.443174+00:00",
+          "hostname": "406030158929"
+        }
+      ]
+    },
+    {
+      "file": "initial-collection-full-source.xml",
+      "sha256": "1d10b5b6ca581e9245e4b95c9a2faaa7fbb7ba9beeaf7dd3782bcf8e75033c13",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "1",
+          "failures": "0",
+          "skipped": "0",
+          "tests": "1",
+          "time": "1.456",
+          "timestamp": "2026-12-10T08:11:58.875382+00:00",
+          "hostname": "406030158929"
+        }
+      ]
+    }
+  ]
+}

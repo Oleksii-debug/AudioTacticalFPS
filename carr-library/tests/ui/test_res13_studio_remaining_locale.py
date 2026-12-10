@@ -16,6 +16,7 @@ def harness(locale):
     events = []
     studio = NS(parent=NS(ui_language=locale), dialog=object(),
                 cancelled=Event(), busy=False, closed=False, editing_dirty=True,
+                status=NS(HasFocus=lambda: False),
                 _capture=lambda: events.append(("capture",)),
                 _refresh_text=lambda: events.append(("refresh",)),
                 _message=lambda value, **kw: events.append(("message", value)),

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="1.456" timestamp="2026-12-10T08:11:58.875382+00:00" hostname="406030158929"><testcase classname="" name="tests.ui.test_save_all_current_drafts" time="0.000"><error message="collection failure">ImportError while importing test module '/workspace/scratch/412d60ddc6ad/data-completion-autosave/carr-library/tests/ui/test_save_all_current_drafts.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/ui/test_save_all_current_drafts.py:7: in &lt;module&gt;
+    from carr_library.application import LibraryApp
+src/carr_library/application.py:28: in &lt;module&gt;
+    from .ingest.pipeline import Ingest, canonical
+src/carr_library/ingest/pipeline.py:19: in &lt;module&gt;
+    from bootstrap.vendor.cairn_extractors.hasher import hash_file
+E   ModuleNotFoundError: No module named 'bootstrap'</error></testcase></testsuite></testsuites>
