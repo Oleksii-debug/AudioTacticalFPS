@@ -395,6 +395,7 @@ class MusicCue:
     engine: str = 'procedural'
     model_manifest: str | None = None
     direction: MusicDirection | None = None
+    description: str = ''
 
     def __post_init__(self):
         if self.direction is not None and not isinstance(self.direction, MusicDirection):
@@ -409,6 +410,11 @@ class MusicCue:
         number(self.gain, 0, 0.8, 'Music gain')
         if self.engine not in ('procedural', 'musicgen', 'fluidsynth', 'ace-step'):
             raise ValueError('Choose procedural, or an explicitly reviewed MusicGen, ACE-Step or FluidSynth installation.')
+        text(self.description, 'Music description', 8000, empty=True)
+        if self.description and self.description.splitlines() != [self.description]:
+            raise ValueError('A music description must fit on one script line.')
+        if self.description and self.engine not in ('musicgen', 'ace-step'):
+            raise ValueError('Choose a local neural music engine to use a text description.')
         if self.model_manifest is not None:
             text(self.model_manifest, 'Model manifest', 1024)
             path = PurePosixPath(self.model_manifest)
@@ -423,6 +429,8 @@ class MusicCue:
         value = asdict(self)
         if self.direction is None:
             value.pop('direction')
+        if not self.description:
+            value.pop('description')
         return value
 
 
@@ -532,6 +540,8 @@ class ProductionPlan:
             raise ValueError('Scene identities must be unique.')
         if self.schema_version != 4 and any(scene.music and scene.music.direction for scene in self.scenes):
             raise ValueError('Music directions require production project version four.')
+        if self.schema_version != 4 and any(scene.music and scene.music.description for scene in self.scenes):
+            raise ValueError('Music descriptions require production project version four.')
         if self.render_schema_version == 1 and any(scene.clips or scene.minimum_duration for scene in self.scenes):
             raise ValueError('Clip editing requires production project version two.')
         if self.render_schema_version < 3 and any(isinstance(event, Line)
@@ -688,7 +698,7 @@ class ProductionPlan:
             music = item.get('music')
             if music is not None:
                 names = ('mood', 'tempo', 'gain', 'seed', 'engine', 'model_manifest')
-                _strict(music, (*names, 'direction') if version == 4 else names, 'music cue')
+                _strict(music, (*names, 'direction', 'description') if version == 4 else names, 'music cue')
                 options = dict(music)
                 if 'direction' in options:
                     options['direction'] = MusicDirection.from_dict(options['direction'])

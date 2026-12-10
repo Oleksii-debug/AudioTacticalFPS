@@ -1128,6 +1128,9 @@ class AudioStudioDialog:
         self._draft_controls.append(self._button(production_page, production_buttons, 'Preview plan', self.preview))
         self._button(production_page, production_buttons, 'Edit chapter clips', self.edit_clips)
         self._button(production_page, production_buttons, 'Edit scene markers...', self.edit_markers)
+        from .scene_music import show_scene_music_description
+        self._button(production_page, production_buttons, 'Scene music description at script cursor...',
+                     lambda event: show_scene_music_description(self))
         from .dialogue_take import (export_rendered_line, play_rendered_line,
                                     show_dialogue_take, show_line_delivery, show_line_language,
                                     show_role_stem_layout, show_role_voice)
