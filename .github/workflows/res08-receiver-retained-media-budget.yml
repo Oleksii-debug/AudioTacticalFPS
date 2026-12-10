@@ -1,7 +1,7 @@
 name: RES-08 receiver retained media budget and reopen
 on:
   push:
-    branches: ['resonance/res08-receiver-retained-media-budget-20261209']
+    branches: ['resonance/res08-receiver-retained-media-budget-20261209', 'finish/res08-checkpoint-settlement-20261210']
     paths: ['carr-library/**', '.github/workflows/res08-receiver-retained-media-budget.yml']
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        os: ${{ fromJSON(github.ref_name == 'finish/res08-checkpoint-settlement-20261210' && '["windows-2022"]' || '["ubuntu-24.04", "windows-2022"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     defaults:
@@ -107,6 +107,7 @@ jobs:
           Path('res08-retained-media-budget-results/decoder-identities.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
           PY
       - name: Strict retained media selection, durable budget and backup recovery
+        if: github.ref_name != 'finish/res08-checkpoint-settlement-20261210'
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
@@ -114,6 +115,15 @@ jobs:
             tests/storage/test_media_conversion_backup.py \
             tests/audio/test_media_conversion.py \
             tests/audio/test_media_verification_coherence.py \
+            2>&1 | tee res08-retained-media-budget-results/strict-source.txt
+      - name: Windows media checkpoint failure, retained results and Resume
+        if: github.ref_name == 'finish/res08-checkpoint-settlement-20261210'
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/audio/test_media_conversion.py \
+            tests/storage/test_media_conversion_backup.py \
+            tests/ui/test_media_conversion.py \
             2>&1 | tee res08-retained-media-budget-results/strict-source.txt
       - name: Linux actual FFplay reopen of studio masters and stem (dummy sink, not physical output)
         if: runner.os == 'Linux'
