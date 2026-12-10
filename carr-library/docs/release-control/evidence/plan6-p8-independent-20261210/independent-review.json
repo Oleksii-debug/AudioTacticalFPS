@@ -1,0 +1,124 @@
+{
+  "schema": "res11-p8-independent-first-development-review/1",
+  "status": "DONE_DEVELOPMENT_ARITHMETIC_ONLY",
+  "source_commit": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+  "run_id": 48492342637,
+  "job_id": 148966946288,
+  "original_artifacts": [
+    {
+      "role": "development",
+      "id": 16375309140,
+      "bytes": 218528,
+      "sha256": "00ceccdc0eca079043ea9b76669eba84dab5c888615a88187661fcff0123cdd0",
+      "members": 36
+    },
+    {
+      "role": "ubuntu",
+      "id": 16375526873,
+      "bytes": 48193,
+      "sha256": "64680b7326bb154f43854fe1f970005af733b4528cd00b99165e6177814dec9f",
+      "members": 5
+    },
+    {
+      "role": "windows",
+      "id": 16374239535,
+      "bytes": 47730,
+      "sha256": "d2e86eb731fb612e78389832c508ecea535e2734a12c83624ce0f55dc36d94e8",
+      "members": 5
+    }
+  ],
+  "zip_crc": "PASS_ALL_46_MEMBERS",
+  "features_sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b",
+  "selection_sha256": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57",
+  "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+  "original_fixture_identities_and_labels_checked": 384,
+  "raw_float32_logit_pairs_verified": 384,
+  "exact_raw_and_product_mask_equality": true,
+  "cutoff": -7.29570460319519,
+  "cutoff_hex": "-0x1.d2ecd30000000p+2",
+  "interval": {
+    "low": -7.295953750610352,
+    "high": -7.295455455780029,
+    "low_hex": "-0x1.d2f0e80000000p+2",
+    "high_hex": "-0x1.d2e8be0000000p+2"
+  },
+  "counts": {
+    "overall": {
+      "positive": 36,
+      "retained_positive": 36,
+      "negative": 348,
+      "admitted_negative": 39
+    },
+    "uk": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 15
+    },
+    "en": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 9
+    },
+    "sk": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 15
+    }
+  },
+  "admitted": 75,
+  "rejected": 309,
+  "source_before_after_exact": true,
+  "source_files": 594,
+  "model_instances": 1,
+  "original_model_calls": 384,
+  "model_replays_by_reviewer": 0,
+  "source_gates": {
+    "ubuntu": {
+      "suites": 20,
+      "passed": 809,
+      "failed": 0,
+      "skipped": 0,
+      "artifact_id": 16375526873,
+      "artifact_sha256": "64680b7326bb154f43854fe1f970005af733b4528cd00b99165e6177814dec9f",
+      "tested_commit_exact": true,
+      "source_inventory_exact": true
+    },
+    "windows": {
+      "suites": 20,
+      "passed": 809,
+      "failed": 0,
+      "skipped": 0,
+      "artifact_id": 16374239535,
+      "artifact_sha256": "d2e86eb731fb612e78389832c508ecea535e2734a12c83624ce0f55dc36d94e8",
+      "tested_commit_exact": true,
+      "source_inventory_exact": true
+    }
+  },
+  "feasible_under_unchanged_development_rule": true,
+  "native_isolation_receipts": "BEFORE_AFTER_PASS_OWNED_CLEANUP_PASS_QUIESCENT",
+  "attempted_network_activity": "NOT_MEASURED",
+  "quality_acceptance": "NOT_ASSESSED",
+  "production_activation": false,
+  "next": [
+    "Freeze the P8 ordinary runtime and perform its first exact384 parity replay plus all21 primary reports/15 quality scopes on all5 exposed groups.",
+    "After unchanged prerequisites pass, independently freeze fresh qualification.",
+    "Complete authenticated permanent resource distribution and accepted ordinary-product activation."
+  ],
+  "limits": [
+    "The 36 positive and 348 negative pairs are the original development set; no fresh quality claim.",
+    "All384 hashes, labels and Unicode source slices match the exact immutable original fixture. No tokenizer/model replay was performed.",
+    "No product latency acceptance is inferred from development elapsed times.",
+    "No runtime source, model weights, threshold, frozen labels or quality policy altered."
+  ],
+  "timing_development_only": {
+    "full_seconds": 239.70299999999997,
+    "load_seconds": 3.4220000000000255,
+    "min_pair_ms": 380.3710999999339,
+    "median_pair_ms": 587.7762500000472,
+    "p95_pair_ms_nearest_rank": 792.935400000033,
+    "max_pair_ms": 989.3114000000196
+  }
+}
