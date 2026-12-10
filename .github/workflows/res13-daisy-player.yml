@@ -1,0 +1,69 @@
+name: RES-13 independent DAISY player
+on:
+  push:
+    branches: ['verification/res13-daisy-player-3c5d277']
+    paths: ['.github/workflows/res13-daisy-player.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  daisy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: b0fd8228e43dec286733e644a082fc9115893312
+          path: donor
+          sparse-checkout: carr-library/scripts
+          persist-credentials: false
+      - name: Recover only exact prior synthetic publication fixtures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C donor rev-parse HEAD)" = b0fd8228e43dec286733e644a082fc9115893312
+          mkdir -p "$RUNNER_TEMP/res13-daisy-fixtures"
+          curl --fail --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' 'https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16089379411/zip' -o "$RUNNER_TEMP/res13-prior.zip"
+          printf '%s  %s\n' f8559eb3d602b2bcd8d2a6c048cfebc38189c7e6996c73dd2cc1a395288fdefa "$RUNNER_TEMP/res13-prior.zip" | sha256sum --check
+          python3 -B - <<'PY'
+          import os, zipfile
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])/'res13-daisy-fixtures'
+          with zipfile.ZipFile(root.parent/'res13-prior.zip') as archive:
+              for name in ('manifest.json','epub-narrated-from-wav.epub','daisy-2.02-narrated-from-wav.zip'):
+                  with (root/name).open('xb') as f:
+                      f.write(archive.read(name))
+          PY
+      - name: Install only independent test reader from Ubuntu signed repository
+        run: |
+          set -euo pipefail
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get install -y --no-install-recommends daisy-player=13.0-4build2 pulseaudio pulseaudio-utils python3-pexpect dbus-x11 ffmpeg
+          dpkg-query -W daisy-player pulseaudio pulseaudio-utils python3-pexpect | tee "$RUNNER_TEMP/res13-daisy-fixtures/runtime-versions.txt"
+          sha256sum /usr/bin/daisy-player | tee "$RUNNER_TEMP/res13-daisy-fixtures/reader-sha256.txt"
+      - name: Generate previously qualified same-audio control using exact donor
+        run: |
+          set -euo pipefail
+          python3 -B donor/carr-library/scripts/res13_reader_control.py "$RUNNER_TEMP/res13-daisy-fixtures"
+      - name: Independent DAISY playback, actual PCM and before/after controls
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          PYTHONUNBUFFERED: '1'
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$PWD/donor/carr-library/scripts"
+          dbus-run-session -- /usr/bin/python3 -B carr-library/scripts/res13_daisy_player_probe.py "$RUNNER_TEMP/res13-daisy-fixtures"
+      - name: Preserve success and failure evidence separately
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-independent-daisy-${{ github.sha }}
+          path: ${{ runner.temp }}/res13-daisy-fixtures/
+          if-no-files-found: error
+          retention-days: 7
