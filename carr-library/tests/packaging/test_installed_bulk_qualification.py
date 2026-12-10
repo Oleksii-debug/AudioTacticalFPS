@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -57,6 +58,18 @@ def make_result(directory, worker, rows):
 
 
 class SelectionAndResults(unittest.TestCase):
+    def test_installed_python_pin_matches_declared_package_files(self):
+        config = tomllib.loads((M.ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
+        setuptools = config['tool']['setuptools']
+        files = set()
+        for package in setuptools['packages']:
+            root, *parts = package.split('.')
+            directory = M.ROOT.joinpath(setuptools['package-dir'][root], *parts)
+            self.assertTrue(directory.is_dir(), package)
+            # The source archive also ships probes outside the declared packages.
+            files.update(directory.glob('*.py'))
+        self.assertEqual(M.EXPECTED_PYTHON_FILES, len(files))
+
     def test_partition_keeps_every_occurrence_and_both_real_duplicates(self):
         original = [*M.BASE_SELECTORS, *M.CONTENTS_SUITES]
         plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
