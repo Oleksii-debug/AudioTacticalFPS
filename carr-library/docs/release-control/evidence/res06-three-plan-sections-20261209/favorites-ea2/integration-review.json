@@ -1,0 +1,218 @@
+{
+  "schema_version": 1,
+  "feature": "Original V3-12 saved legal music/SFX favorites and ordinary Studio reuse",
+  "status": "DONE_SCOPED_COMPONENT",
+  "pr": 3787,
+  "tested_sha": "ea2f389cb2f5f4acbd9e1f51832f5e5e84eaed5f",
+  "tested_tree": "b89fa393383181c35da2a265444a7b443ba76f86",
+  "authored_equivalent": "583b929782594ec028e8cbedeb87309b03087a56",
+  "receiver_before_merge": "5cf88c7eac0135085769085709c8dd95baa3c903",
+  "merge_sha": "9648c7643b46e2f6f2562d20eeb4d4bc0307dde8",
+  "receiving_delta_review": "Two receiver commits after5da change46docs/evidence paths only; all material code/test/script inputs unchanged; zero feature overlaps. Full7270-entry tree read without truncation.",
+  "postmerge_readback": {
+    "performed": true,
+    "exact_paths": 37,
+    "mismatches": [],
+    "postimages": [
+      {
+        "path": ".github/workflows/res05-receiver-music-source.yml",
+        "blob_sha": "8a8cbd63706e55ed67a6ab606bf74f0127f30f35"
+      },
+      {
+        "path": ".github/workflows/res06-nvda-director-source.yml",
+        "blob_sha": "1b2315f576562bdca1a279a12443adec5ce4992b"
+      },
+      {
+        "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+        "blob_sha": "b0185dcaeb8503500bdedb78fa8bee2c2aa2a623"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/ci-correction/README_UK.md",
+        "blob_sha": "93de80f7cb9b5755279691426486f688634d984e"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/ci-correction/corrected-native-contracts.xml",
+        "blob_sha": "2f2086319a6da00cf240f9d3cf7b98c59b2f261d"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/ci-correction/correction-review.json",
+        "blob_sha": "6e4cc84b32d98e6bb589b30fd6dd60a08f0531f8"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/ci-correction/initial-failures-text.zip",
+        "blob_sha": "62aaca7df4eca9ee199d08daa5a8e4eeedd89c74"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/ci-correction/initial-primary.json",
+        "blob_sha": "ab9478cd25e1ee1512bea0a76db354ee1c29a0b3"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/ci-correction/selection-red-proof.txt",
+        "blob_sha": "fafdaa90de482cb9ee394d6568bf93f4fe4cc60a"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/composed-contracts.xml",
+        "blob_sha": "1c2cd0b7604306c74d027dd02513a6913a944eed"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/composition-review.json",
+        "blob_sha": "1a0198c3c11d89cfe5ab43fe8b886a7becd7041c"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/current-receiver/composition.json",
+        "blob_sha": "1564a47906600605c59ef4c8ecfc30e5a6261004"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/current-receiver/source.txt",
+        "blob_sha": "943f84f65cd8411b8e5e3eb7b15ced1e130008e1"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/current-receiver/source.xml",
+        "blob_sha": "88cd8559c1608a1f892d4ff368ef9b245b99c929"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/independent-native-review.json",
+        "blob_sha": "14ff55cbdb13497bc09a81c00eb43f6d73a760fc"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/independent-source-review.json",
+        "blob_sha": "01383d9eef9ca34bd6b308521eedb5e385de59af"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/local-contracts.xml",
+        "blob_sha": "9d6fb3ac03d20aebc34de58934304d12ec91a172"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/local-required-suites.txt",
+        "blob_sha": "e3d50a7f52850122c5bb1655ef62df4b3b90bfc4"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/native-extension-contracts.xml",
+        "blob_sha": "5223096db39fa581f08646ee16639cf6e7548d19"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/native-extension-review.json",
+        "blob_sha": "331fb62df68df118cfd379ed7d53fac02658911d"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/publication-pr-overlaps.json",
+        "blob_sha": "b9d45dbd387525143c9eee1a057190543929f38c"
+      },
+      {
+        "path": "carr-library/docs/acceptance/res05-asset-favorites-20261209/source-review.json",
+        "blob_sha": "b0cb9099f4cd5bccbefc55d1756f1285263e5df8"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/asset_favorites.py",
+        "blob_sha": "9fc7116064b22215dfa3ad6d6150e3e39d9b256e"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/backup.py",
+        "blob_sha": "be1441c0ca914a92e5f68ff5da247716c95dcf8d"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/clips.py",
+        "blob_sha": "b9ea5aabc12558a813863638acc928dafef96235"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/managed.py",
+        "blob_sha": "17e5bf8e2f14d890def5a45acff24ec2a20e5e98"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/studio_document.py",
+        "blob_sha": "dba6a7de50a7a42c1e4880f84017071136c4e1a4"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_clips.py",
+        "blob_sha": "3975ede4f33fb315ccb16a521a365c9a4eaa33c6"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_studio.py",
+        "blob_sha": "db80d0273a92e7e20ca4cfc8a6d5d5838229edda"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/clip_labels.py",
+        "blob_sha": "defb380e5a4501e8ec5220bf4624977b14823ad2"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_labels.py",
+        "blob_sha": "2c04b6cf388626ba84eca04aabfcca396c4672e5"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_clip_scope.py",
+        "blob_sha": "b71c576b3e0e5eebabc8a691fc895bff11081fc6"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res05_asset_favorites.py",
+        "blob_sha": "f8b2382b996db071fc78cc0337a44b079ac2e51a"
+      },
+      {
+        "path": "carr-library/tests/ui/native_nvda_research_smoke.py",
+        "blob_sha": "6f3434d7e9347b48334e66c4d86a846d2c71f233"
+      },
+      {
+        "path": "carr-library/tests/ui/test_nvda_owned_research.py",
+        "blob_sha": "687d2b2fd28f1e69c4f4618d339224e5e58904fd"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res05_favorite_picker.py",
+        "blob_sha": "e7f744d83b31e19a4b34dda82f2ed41740e17c17"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res13_marker_publication.py",
+        "blob_sha": "a39953073c8e5f0742d050464abcd35d9ccdf7b4"
+      }
+    ]
+  },
+  "primary_review_sha256": "bb9926ed7b59d49f016fcdd77c0d753cd26d1aebc5f92d4b8f6b1317e5d08c38",
+  "source": {
+    "run": 48431521207,
+    "cases_per_os": 514,
+    "modules_per_os": 11,
+    "failures": 0,
+    "skips": 0
+  },
+  "native": {
+    "run": 48431521230,
+    "languages": [
+      "en",
+      "uk"
+    ],
+    "actual_synth_assertions_per_locale": 27,
+    "favorite_speech_assertions": 8,
+    "original_artifacts_per_locale": 7,
+    "product_module_hashes_verified": 323,
+    "contract_cases_per_locale": 509,
+    "check_events_per_locale": 588,
+    "normal_owned_nvda_exit_code": 0,
+    "forced_termination": false,
+    "counts_are_not_unique_test_totals": true
+  },
+  "additional_existing_provider_gate": {
+    "run": 48431521211,
+    "source_windows": "PASS",
+    "source_linux": "PASS",
+    "native_en": "PASS",
+    "native_uk": "PASS"
+  },
+  "scope_limits": [
+    "Automated native keyboard and NVDA synthesizer-input qualification on uninstalled source.",
+    "Product UI EN and UK are tested; NVDA UI remains English and its selected voice is en or uk respectively.",
+    "514 source cases are counted independently per OS; 509 native contract cases independently per locale. Operational check counts vary with focus traversal; repeated executions are not unique-product-test totals.",
+    "Favorites native fixture covers same-project save/use/remove/reopen. Cross-project reuse, rights/recipe retention and backups are covered by source suites.",
+    "Physical keyboard, physical listening, installed application, application build, production synthesis and model inference remain NOT_RUN.",
+    "No whole Plan 3 closure or merge/control update is asserted."
+  ],
+  "diagnostics_note": "Successful explicit gates and normal owned exit do not make logs warning-free. All observed Windows exception diagnostics, NVDA DEBUGWARNING entries and loopback discontinuities remain intact; audio speaker/process identity remains NOT_ESTABLISHED.",
+  "whole_plan_promoted": false,
+  "whole_criterion_promoted": false,
+  "retained_initial_failure_head": "05dc2340cd921ce8fea6dc0936f262f2d1131bd0",
+  "previous_qualified_head": "220a3e8d5467832c6686bc1697914eedb3322d9f",
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3787",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48431521207",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48431521230",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/9648c7643b46e2f6f2562d20eeb4d4bc0307dde8"
+  ],
+  "updated_utc": "2026-12-09T23:44:22.820424+00:00"
+}
