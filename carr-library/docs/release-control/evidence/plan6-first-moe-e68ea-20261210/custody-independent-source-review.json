@@ -1,0 +1,217 @@
+{
+  "schema": "res11-moe-original-custody-independent-source-review/1",
+  "verdict": "APPROVE_SCOPED_SOURCE_ADAPTATION",
+  "scope": "Finite transport source only; actual terminal manifest remains to be sealed and checked by its unchanged validators.",
+  "reviewer": "/root/wire6_auditor_finish",
+  "baseline_commit": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+  "baseline_tree": "43ddcf35e76f3d863292263b5b4ae5b0fe2c46ad",
+  "original": {
+    "source": "e68ea3e1e909eba6a05a8ab0be795bd353012e93",
+    "run": 48479765022,
+    "attempt": 1,
+    "roles": 12
+  },
+  "postimages": [
+    {
+      "kind": "collector",
+      "old_blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+      "new_blob": "1d6d52efef3e9ca5758850f22584cea56e3ea5d7",
+      "bytes": 41806,
+      "sha256": "2218e86d8224eb6e365a99070db4a3b0c131545b172188e2192fdce7f94826c4",
+      "independent_forward_reconstruction": "BYTE_EXACT"
+    },
+    {
+      "kind": "receiver",
+      "old_blob": "37ebe0d1c26e94e380deb25574c5ffa26eb891a9",
+      "new_blob": "ac1401a0bad320e557f8e88a123aa914b60f7143",
+      "bytes": 21040,
+      "sha256": "b826e9be9b36f6b0a99376374647d179daa02f900c0aed7c8133aabf4280d165",
+      "independent_forward_reconstruction": "BYTE_EXACT"
+    },
+    {
+      "kind": "tests",
+      "old_blob": "85fa1ef82c97591a47c239b462e172878cc9f579",
+      "new_blob": "09a6b209c49424c495568bf5cba2e0c8fbf3dd91",
+      "bytes": 15223,
+      "sha256": "96d6389336772b000a47cce0c9b61fabff08e4eb541fe615be444ea4787d9c5c",
+      "independent_forward_reconstruction": "BYTE_EXACT"
+    },
+    {
+      "kind": "workflow",
+      "old_blob": "51fbd355710ea1c79efc90c0478a197042e7d745",
+      "new_blob": "35046e7312a40323fb2aa2e4b81670665e83c886",
+      "bytes": 3306,
+      "sha256": "36071723d72665d5d56ea1eb56eeba19c9c519ee3a30b71066b060c4ad6d9faa",
+      "independent_forward_reconstruction": "BYTE_EXACT"
+    }
+  ],
+  "ordered_substitutions": [
+    {
+      "from": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+      "to": "e68ea3e1e909eba6a05a8ab0be795bd353012e93"
+    },
+    {
+      "from": "48469461751",
+      "to": "48479765022"
+    },
+    {
+      "from": "res11/plan6-reasoned-research-sourcefix-20261209",
+      "to": "res11/plan6-moe-research-regression-20261209"
+    },
+    {
+      "from": ".github/workflows/res11-reasoned-research-regression.yml",
+      "to": ".github/workflows/res11-moe-research-regression.yml"
+    },
+    {
+      "from": "reasoned_answers",
+      "to": "moe_answers"
+    },
+    {
+      "from": "REASONED_ANSWERS",
+      "to": "MOE_ANSWERS"
+    },
+    {
+      "from": "ReasonedAnswers",
+      "to": "MoeAnswers"
+    },
+    {
+      "from": "reasoned-answers",
+      "to": "moe-answers"
+    },
+    {
+      "from": "res11-reasoned-",
+      "to": "res11-moe-"
+    },
+    {
+      "from": "plan6-first-reasoned-sourcefix-0ffaf-20261209",
+      "to": "plan6-first-moe-e68ea-20261210"
+    }
+  ],
+  "substitution_counts": [
+    {
+      "kind": "collector",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        10,
+        0,
+        6,
+        4,
+        0
+      ]
+    },
+    {
+      "kind": "receiver",
+      "counts": [
+        1,
+        1,
+        1,
+        1,
+        7,
+        41,
+        9,
+        4,
+        4,
+        0
+      ]
+    },
+    {
+      "kind": "tests",
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        5,
+        28,
+        8,
+        4,
+        0,
+        0
+      ]
+    },
+    {
+      "kind": "workflow",
+      "counts": [
+        0,
+        0,
+        0,
+        0,
+        7,
+        1,
+        0,
+        10,
+        0,
+        2
+      ]
+    }
+  ],
+  "mechanics": {
+    "complete_original_zip_retained": true,
+    "all_members_validated_before_selected_stream_emission": true,
+    "zip_maximum_bytes": 4194304,
+    "member_maximum_bytes": 8388608,
+    "total_uncompressed_maximum_bytes": 33554432,
+    "maximum_members": 4096,
+    "manifest_maximum_bytes": 131072,
+    "stdout_maximum_bytes": 6291456,
+    "stream_chunk_characters": 16384,
+    "cooperative_seconds": 240,
+    "hard_seconds": 250,
+    "kill_grace_seconds": 10,
+    "redirect_maximum": 3,
+    "token_only_on_initial_api_request": true,
+    "credential_forwarding_after_redirect": false,
+    "path_crc_duplicate_size_and_complete_stream_guards": "UNCHANGED",
+    "per_line_bom_handling": "UNCHANGED",
+    "first_output_exclusive_creation": "UNCHANGED",
+    "automatic_retry": false,
+    "model_or_evaluator_imports_or_calls": false
+  },
+  "workflow": {
+    "first_attempt_only": true,
+    "permissions": {
+      "contents": "read",
+      "actions": "read"
+    },
+    "roles": [
+      "source",
+      "native",
+      "regression-v1",
+      "regression-v2",
+      "regression-v3",
+      "regression-v4",
+      "regression-v5",
+      "regression-v6",
+      "regression-v7",
+      "regression-v8",
+      "regression-v9",
+      "aggregate"
+    ],
+    "maximum_parallel_jobs": 4,
+    "job_minutes": 10,
+    "collection_step_minutes": 5,
+    "original_python_and_node_controls_before_any_zip": true,
+    "always_upload_first_failures": true,
+    "action_pins": "UNCHANGED"
+  },
+  "controls": {
+    "source_and_test_semantics": "Exact approved namespace/source/run transformation only.",
+    "inherited_javascript_controls": 43,
+    "execution_by_reviewer": "NOT_RUN",
+    "root_reported_result": "43 PASS, attributed to root; not independently rerun.",
+    "additional_controls_or_new_gate_added_by_reviewer": false
+  },
+  "findings": [],
+  "limitations": [
+    "The final run/jobs/artifacts manifest is not part of this review and must not be invented before all original jobs are terminal.",
+    "No original ZIP was acquired or decoded during this source review; no original response semantics or quality result is inferred.",
+    "This approves the bounded source adaptation, not product qualification or Plan6 completion."
+  ],
+  "model_calls_by_reviewer": 0,
+  "source_edits_by_reviewer": 0,
+  "branch_publication_by_reviewer": false
+}
