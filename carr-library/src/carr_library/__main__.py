@@ -240,7 +240,10 @@ def main(argv=None):
             restore_backup(args.restore, args.data_dir, expected_manifest_sha256=args.manifest_sha256)
             print('Backup restored. Open the new data directory to continue.')
             return 0
-        location_notice = ''
+        # Retain both desktop captions until the saved/one-launch language is
+        # known. Headless results keep their existing English diagnostics and
+        # must not read or change the desktop language preference.
+        startup_notices = []
         if args.data_dir is None:
             from platformdirs import user_data_path
             from .preferences import selected_directory
@@ -250,21 +253,26 @@ def main(argv=None):
                 if selected is not None and not (selected / 'library.sqlite').is_file():
                     if any(operations):
                         raise ValueError('The saved library folder is unavailable.')
-                    location_notice = 'The last library folder is unavailable. Use Library, Open existing library folder to locate it.'
+                    startup_notices.append((
+                        'The last library folder is unavailable. Use Library, Open existing library folder to locate it.',
+                        'Папка останньої бібліотеки недоступна. Щоб знайти її, виберіть «Бібліотека», '
+                        'потім «Відкрити папку наявної бібліотеки».'))
                     selected = None
                 args.data_dir = selected or default
             except (OSError, ValueError) as exc:
                 if any(operations):
                     raise ValueError('Could not open the saved library location: '
                                      + str(exc) + ' Use --data-dir to choose the intended library.') from exc
-                location_notice = f'Could not read the last library location: {exc}. Use Library, Open existing library folder.'
+                startup_notices.append((
+                    f'Could not read the last library location: {exc}. Use Library, Open existing library folder.',
+                    f'Не вдалося прочитати розташування останньої бібліотеки: {exc}. '
+                    'Виберіть «Бібліотека», потім «Відкрити папку наявної бібліотеки».'))
                 args.data_dir = default
         if args.backup and not (args.data_dir / 'library.sqlite').is_file():
             raise ValueError('The backup source library is unavailable. '
                              'Use --data-dir to choose an existing library.')
         from .application import LibraryApp
         ranker = None
-        model_notice = ''
         if args.model_dir or args.model_manifest:
             if not args.model_dir or not args.model_manifest:
                 parser.error('Supply both --model-dir and --model-manifest')
@@ -272,9 +280,12 @@ def main(argv=None):
                 from .semantic import OfflineSemanticRanker
                 ranker = OfflineSemanticRanker(args.model_dir, args.model_manifest)
             except (ImportError, ValueError, RuntimeError, OSError) as exc:
-                model_notice = f'Local semantic model unavailable: {exc}. Literal and thematic keyword search remain available.'
+                startup_notices.append((
+                    f'Local semantic model unavailable: {exc}. Literal and thematic keyword search remain available.',
+                    f'Локальна семантична модель недоступна: {exc}. '
+                    'Точний і тематичний пошук за ключовими словами залишаються доступними.'))
         app = LibraryApp(args.data_dir, semantic_ranker=ranker)
-        app.semantic_notice = ' '.join(filter(None, (location_notice, model_notice)))
+        app.semantic_notice = ' '.join(notice[0] for notice in startup_notices)
         if args.lookup_doi is not None or args.lookup_isbn is not None:
             from .acquisition.cli import run
             return run(app, args)
@@ -334,7 +345,9 @@ def main(argv=None):
                 language = 'en'
                 notice = ('Could not read the interface language: ' + str(exc)
                           + '. Choose Options, Interface language to save a new choice.')
-                app.semantic_notice = ' '.join(filter(None, (app.semantic_notice, notice)))
+                startup_notices.append((notice, notice))
+        app.semantic_notice = ' '.join(notice[1 if language == 'uk' else 0]
+                                      for notice in startup_notices)
         desktop = wx.App(False)
         frame = DesktopFrame(app, remember_data_dir=remember_directory,
                              ui_language=language, remember_ui_language=remember_interface_language)

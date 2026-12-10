@@ -274,3 +274,69 @@ def test_non_desktop_entrypoint_does_not_read_interface_preferences(tmp_path, mo
     monkeypatch.setattr(preferences, 'selected_interface_language', unexpected_read)
     assert __main__.main(['--list-libraries', '--data-dir', str(tmp_path / 'library')]) == 0
     assert json.loads(capsys.readouterr().out) == []
+
+
+@pytest.mark.parametrize('saved,override,language', [
+    ('uk', None, 'uk'), ('en', 'uk', 'uk'), ('uk', 'en', 'en'),
+])
+@pytest.mark.parametrize('problem', ['missing', 'damaged', 'unreadable'])
+def test_desktop_library_recovery_notice_uses_launch_language_without_rewriting_settings(
+        tmp_path, monkeypatch, saved, override, language, problem):
+    import platformdirs
+    from carr_library import preferences
+    settings = tmp_path / 'settings.json'
+    monkeypatch.setattr(preferences, 'preference_file', lambda: settings)
+    selected = LibraryApp(tmp_path / 'Selected library')
+    preferences.remember_directory(selected.root)
+    preferences.remember_interface_language(saved)
+    if problem == 'missing':
+        selected.root.rename(tmp_path / 'Disconnected library')
+    elif problem == 'damaged':
+        settings.write_bytes(b'{damaged-library-location')
+    else:
+        def unavailable():
+            raise OSError('Synthetic read failure — дані збережено')
+        monkeypatch.setattr(preferences, 'selected_directory', unavailable)
+    settings_before = settings.read_bytes()
+    language_before = preferences.interface_preference_file().read_bytes()
+    fallback = tmp_path / 'Fallback library'
+    monkeypatch.setattr(platformdirs, 'user_data_path', lambda *args, **kwargs: fallback)
+    arguments = [] if override is None else ['--ui-language', override]
+
+    seen = _run_desktop_entrypoint(monkeypatch, arguments)
+
+    assert seen['options']['ui_language'] == language
+    assert seen['library'].root == fallback
+    if language == 'uk':
+        assert '«Бібліотека»' in seen['notice']
+        assert '«Відкрити папку наявної бібліотеки»' in seen['notice']
+        assert 'The last library' not in seen['notice']
+        assert 'Could not read the last' not in seen['notice']
+    else:
+        assert 'Library, Open existing library folder' in seen['notice']
+    if problem == 'unreadable':
+        assert 'Synthetic read failure — дані збережено' in seen['notice']
+    assert settings.read_bytes() == settings_before
+    assert preferences.interface_preference_file().read_bytes() == language_before
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_invalid_local_model_notice_is_localized_and_literal_search_remains_available(
+        tmp_path, monkeypatch, language):
+    manifest = tmp_path / 'Invalid model manifest.json'
+    manifest.write_text('{"unapproved": true}', encoding='utf-8')
+    seen = _run_desktop_entrypoint(monkeypatch, [
+        '--data-dir', str(tmp_path / 'Library'), '--ui-language', language,
+        '--model-dir', str(tmp_path / 'Absent model'), '--model-manifest', str(manifest),
+    ])
+    expected = ('Локальна семантична модель недоступна:' if language == 'uk'
+                else 'Local semantic model unavailable:')
+    assert expected in seen['notice']
+    assert 'not the approved MiniLM revision' in seen['notice']
+    app = seen['library']
+    workspace = app.create_workspace('Retained literal search')
+    imported = app.add_text(workspace, 'Original', 'Exact source remains searchable.')
+    assert imported['state'] == 'complete'
+    hit, = app.search(workspace, 'source remains')
+    assert hit.quote == 'source remains' and hit.verified
+    assert not (tmp_path / 'Absent model').exists()

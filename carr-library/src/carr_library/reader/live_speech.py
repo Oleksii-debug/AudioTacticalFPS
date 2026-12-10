@@ -257,6 +257,46 @@ def _continue_utterance_boundary(text, pending, end, stop):
     return None, (position, cjk, closing)
 
 
+
+def _continued_clause_boundary(text, selected, floor, language):
+    """Confirm an explicit mixed-clause boundary across an artificial cap.
+
+    Never infer a new language just because a capped fragment has another
+    script. Reuse the same two-language classifier and confidence threshold,
+    with at most one bounded overlapping window of the current logical
+    utterance. An already consumed boundary is usable only if the gap to the
+    new source slice is whitespace.
+    """
+    if language not in ('en', 'uk') or selected.start <= floor:
+        return None
+    start, end = selected.start, selected.end
+    local = mixed_language_prefix(text[start:end])
+    if local is not None and local[1] == language:
+        return start + local[0]
+    left = max(floor, start - MAX_UTTERANCE_CHARACTERS // 2)
+    if left == start:
+        return None
+    # The retained route may never borrow classifier context across a line
+    # break. The overlap also stays inside the exact selected source range.
+    preceding = text[left:start]
+    line_end = 0
+    for match in re.finditer(_LINE_BREAK_PATTERN, preceding):
+        line_end = match.end()
+    left += line_end
+    if left >= start:
+        return None
+    right = min(end, left + MAX_UTTERANCE_CHARACTERS)
+    mixed = mixed_language_prefix(text[left:right])
+    if mixed is None or mixed[1] != language:
+        return None
+    boundary = left + mixed[0]
+    if boundary >= start:
+        return boundary
+    if not text[boundary:start].strip():
+        return start
+    return None
+
+
 @dataclass(frozen=True)
 class SpeechSettings:
     voice: str
@@ -469,7 +509,7 @@ class SpeechSession:
                 logical_end, pending = _continue_utterance_boundary(
                     self.text, routed[2], self.selection.end,
                     self.cursor + MAX_UTTERANCE_CHARACTERS + 1)
-                routed = (logical_end, routed[1], pending)
+                routed = (logical_end, routed[1], pending, routed[3])
             boundary = self.selection.end if routed is None or routed[0] is None else routed[0]
             bounds = _utterance_bounds(self.text, self.cursor, boundary)
             self._check()
@@ -490,6 +530,21 @@ class SpeechSession:
             if utterance_end is not None:
                 pending = None
             settings = self.settings if routed is None else routed[1]
+            if (self.language_voices and routed is not None and routed[0] is None
+                    and routed[2] is None and language_base(self.settings.language) in ('en', 'uk')):
+                clause_end = _continued_clause_boundary(
+                    self.text, selected, routed[3], language_base(settings.language))
+                if clause_end == selected.start:
+                    # The prior bounded PCM already ended at the confirmed
+                    # separator. Admit the new clause through the ordinary
+                    # independent route selection, not the old retained voice.
+                    routed = None
+                    settings = self.settings
+                elif clause_end is not None:
+                    selected = SpeechSelection(selected.start, clause_end)
+                    value = self.text[selected.start:selected.end]
+                    utterance_end = clause_end
+                    pending = None
             if self.language_voices and routed is None:
                 mixed = (mixed_language_prefix(value)
                          if language_base(settings.language) in ('en', 'uk') else None)
@@ -558,7 +613,10 @@ class SpeechSession:
                 self.current = RenderedUtterance(selected, path, digest, info.frames, info.rate,
                                                  text_hash(value), payload_identity, settings.language)
                 if self.language_voices:
-                    self._routed_utterance = (utterance_end, settings, pending)
+                    # Retain the logical route origin for bounded overlap and
+                    # avoid reclassifying the first unacknowledged PCM.
+                    self._routed_utterance = (utterance_end, settings, pending,
+                                              selected.start if routed is None else routed[3])
                 return self.current
             except BaseException:
                 # This worker never opened a device; all processor children have

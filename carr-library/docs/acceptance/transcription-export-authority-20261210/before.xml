@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="1.852" timestamp="2026-12-10T07:48:54.852902+00:00" hostname="406030158929"><testcase classname="tests.ui.test_transcription_dialog" name="test_export_drops_review_replaced_in_native_choice[name]" time="1.199"><failure message="AssertionError: assert not True&#10; +  where True = exists()&#10; +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-41/test_export_drops_review_repla0/export-parent/Reviewed export').exists&#10; +      where PosixPath('/tmp/pytest-of-agent/pytest-41/test_export_drops_review_repla0/export-parent/Reviewed export') = namespace(view=&lt;carr_library.ui.transcription_dialog.TranscriptionDialog object at 0x7f8e26e324e0&gt;, finish=&lt;function v...nt/Reviewed export'), parent=PosixPath('/tmp/pytest-of-agent/pytest-41/test_export_drops_review_repla0/export-parent')).destination">export_view = namespace(view=&lt;carr_library.ui.transcription_dialog.TranscriptionDialog object at 0x7f8e26e324e0&gt;, finish=&lt;function v...nt/Reviewed export'), parent=PosixPath('/tmp/pytest-of-agent/pytest-41/test_export_drops_review_repla0/export-parent'))
+phase = 'name'
+
+    @pytest.mark.parametrize('phase', [
+        'formats-create', 'formats-select', 'formats', 'formats-read', 'formats-destroy',
+        'folder-create', 'folder', 'folder-read', 'folder-destroy', 'name'])
+    def test_export_drops_review_replaced_in_native_choice(export_view, phase):
+        h = export_view
+        h.hooks[phase] = h.view.new
+        h.view.export()
+        if h.view.frame.pending is not None:
+            h.finish()
+        assert h.view.current_job is None
+&gt;       assert not h.destination.exists()
+E       AssertionError: assert not True
+E        +  where True = exists()
+E        +    where exists = PosixPath('/tmp/pytest-of-agent/pytest-41/test_export_drops_review_repla0/export-parent/Reviewed export').exists
+E        +      where PosixPath('/tmp/pytest-of-agent/pytest-41/test_export_drops_review_repla0/export-parent/Reviewed export') = namespace(view=&lt;carr_library.ui.transcription_dialog.TranscriptionDialog object at 0x7f8e26e324e0&gt;, finish=&lt;function v...nt/Reviewed export'), parent=PosixPath('/tmp/pytest-of-agent/pytest-41/test_export_drops_review_repla0/export-parent')).destination
+
+tests/ui/test_transcription_dialog.py:799: AssertionError</failure></testcase></testsuite></testsuites>

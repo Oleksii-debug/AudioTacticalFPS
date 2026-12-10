@@ -110,6 +110,8 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/ci_check.py --jobs 2 \
+            tests/audio/test_res03_dialogue_document_context.py \
+            tests/audio/test_res03_dialogue_explicit_prose.py \
             tests/audio/test_res03_source_dialogue_suggestions.py \
             tests/ui/test_audio_studio.py \
             tests/audio/test_production.py \

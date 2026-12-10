@@ -144,6 +144,21 @@ def test_ris_keys_cannot_collide_with_a_real_evidence_identifier(sources):
     assert 'Citing evidence ID: "' + row.evidence_id + '"' in result
 
 
+@pytest.mark.parametrize('format', ('ris', 'bibtex'))
+def test_primary_bibliography_provenance_without_a_primary_membership(sources, format):
+    row, load, _, _ = sources
+    row = replace(row, references=row.references[1:])
+    result = export_saved('library', 'topic', (row,), load, format=format)
+    primary = result.split('TY  - GEN' if format == 'ris' else '@misc{')[1]
+    assert 'Primary source 1 of 2' in primary
+    assert 'Citing evidence ID: "' + row.evidence_id + '"' in primary
+    assert 'Edition ID: "' + row.anchor.identity.edition_id + '"' in primary
+    assert 'Revision ID: "' + row.anchor.identity.revision + '"' in primary
+    assert row.anchor.identity.asset_sha256 in primary
+    assert 'original-primary' not in result
+    assert row.note not in result and row.anchor.quote not in result
+
+
 def test_equal_quotations_from_different_editions_remain_separate(sources):
     row, load, pages, _ = sources
     identity = replace(row.anchor.identity, edition_id='different-edition', revision='different-revision')

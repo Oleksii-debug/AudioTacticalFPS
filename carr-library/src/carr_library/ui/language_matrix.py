@@ -23,6 +23,14 @@ CAPABILITY_LABELS = {
     "date_rules": "Date rules", "model_availability": "Model availability",
     "voice_availability": "Voice availability",
 }
+IDENTITY_LABELS = {
+    "language": "Language", "named-standard": "Named language standard",
+    "language-with-variants": "Language with variants",
+    "language-with-national-variants": "Language with national variants",
+    "group-standard-unresolved": "Language group; exact standard needs review",
+}
+RESULT_LABELS = {"passed": "Reported pass", "failed": "Reported failure"}
+
 STATUS_LABELS = {
     "untested": "Untested", "unsupported": "No confirmed local support",
     "candidate": "Declared candidate", "partial": "Partial candidate",
@@ -123,22 +131,22 @@ class LanguageMatrixController:
         tr = tr or dialog_translator(None, MATRIX_UK)
         entry = self.catalog.get(qualification.language.id)
         regions = {row.id: row.label_uk for row in self.catalog.regions}
-        lines = [f"{entry.order}. {entry.label_uk}", tr("Selection identity: ") + entry.scope,
+        lines = [f"{entry.order}. {entry.label_uk}", tr("Selection identity: ") + tr(IDENTITY_LABELS[entry.scope]),
                  tr("Canonical locale: not supplied by the source"), tr("Canonical voice ID: not supplied by the source"), "",
                  tr("Regions and countries")]
         for association in entry.associations:
             lines.append(regions[association.region_id] + ": " + ", ".join(association.countries))
         if entry.identity_notes:
-            lines.extend(("", tr("Identity review notes"), *entry.identity_notes))
+            lines.extend(("", tr("Identity review notes"), *(tr(note) for note in entry.identity_notes)))
         lines.extend(("", tr("Capability evidence: {count} categories", count=len(qualification.capabilities))))
         for capability in qualification.capabilities:
             lines.extend(("", tr(CAPABILITY_LABELS.get(capability.name, capability.name.replace("_", " "))) + ": "
-                          + tr(STATUS_LABELS[capability.status]), capability.detail))
+                          + tr(STATUS_LABELS[capability.status]), tr(capability.detail)))
             if capability.observations and capability.declaration_status is not None:
                 lines.extend((tr("Declaration: ") + tr(STATUS_LABELS[capability.declaration_status]),
-                              capability.declaration_detail))
+                              tr(capability.declaration_detail)))
             for report in capability.observations:
-                lines.extend((f"{report.locale} · {report.engine} · {report.result}. {report.detail}",
+                lines.extend((f"{report.locale} · {report.engine} · {tr(RESULT_LABELS[report.result])}. {report.detail}",
                               tr("Runtime ") + report.runtime_identity, tr("Source ") + report.source_commit,
                               tr("Evidence SHA-256 ") + report.proof_sha256))
         lines.extend(("", tr("Canonical source"), self.catalog.source.url))

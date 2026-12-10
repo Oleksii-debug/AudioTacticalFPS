@@ -304,7 +304,7 @@ def _bibliography_locator(slices, *, provenance=False):
     if not slices[0].edition.strip():
         locator += '; edition unknown'
     first = slices[0]
-    if first.source_references or provenance:
+    if first.source_references or first.source_count > 1 or provenance:
         locator += '; ' + _source_label(first.source_index, first.source_count)
         locator += '; Citing evidence ID: ' + _encoded(first.evidence_id)
         for label, value in (('Edition ID', first.edition_id), ('Revision ID', first.revision_id),
