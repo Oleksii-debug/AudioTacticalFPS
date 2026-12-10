@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-10T08:29:42Z",
+  "updated_utc": "2026-12-10T08:35:23.109Z",
   "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -669,7 +669,7 @@
   "original_plan_requirements": {
     "2": {
       "status": "IN_PROGRESS",
-      "updated_utc": "2026-12-10T08:17:11Z",
+      "updated_utc": "2026-12-10T08:35:23.109Z",
       "source_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
@@ -876,6 +876,38 @@
             "carr-library/tests/audio/test_span_voice_languages.py": "8f0a64dc27a81a1cee6240e0af22942b2f19f520"
           },
           "limits": "Source component DONE only. Existing #3844 language-native successor a3bb25d0d9893ff217d3b824cda612fb31980b42 is pending; preserve all original native FAILs. No native PASS, physical keyboard/manual NVDA, acoustic or held-out language quality, whole original bullet/Plan2, common-candidate election or final package is inferred."
+        },
+        {
+          "id": "plan2-per-book-effect-presets-3872",
+          "status": "DONE",
+          "candidate_sha": "0ed88599af7df10078f46d11581a2cfea5f733b0",
+          "received_sha": "1370e3e8c396c2d48e4b82526a93f4d50ba3a996",
+          "verified_scope": "The ordinary book batch workspace now offers No effects plus the existing three named built-in presets, an inert EN/UK exact numeric preview, and captures each book's independent Role.effects. Changing the next selection leaves earlier captured books unchanged; saved book batches retain exact effects and source identity, require fresh output permissions after reopen, and expose captured numeric settings in review. Stale or missing preset selection refuses capture. Root read exact Windows/Linux primary logs: ten complete book/translation modules160 parent PASS per OS, zero FAIL/SKIP; the book subset is70 cases in four full modules, including11 new presets cases and real capture/prepare/reopen behavior. Seven PR source/test postimages were independently read back unchanged in received1370e3e8. This is scoped implementation/source acceptance; model audio, native chosen-preset keyboard/NVDA, independent listening and whole Plan2 remain separate.",
+          "postimages": [
+            {
+              "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+              "sha": "b3980233d704efdd748a1ee73b46782bae259d72"
+            },
+            {
+              "path": "carr-library/tests/ui/test_res03_book_presets.py",
+              "sha": "7e1c7052f9abb961c5858f03ee749c6cfff32858"
+            }
+          ],
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3872",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501798700",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501798700/job/148997632124",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501798700/job/148997631537",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1370e3e8c396c2d48e4b82526a93f4d50ba3a996"
+          ],
+          "common_candidate_carry": "Current receiver book_audio/book_batch dependencies changed since tested donor; the requested owner package qualification repeats all ten full suites on its exact composed application commit before build. Native/manual and original D04 acceptance remain unchanged.",
+          "whole_criterion_promoted": false,
+          "whole_plan_promoted": false,
+          "updated_utc": "2026-12-10T08:26:34.280Z",
+          "executed_source": "0ed88599af7df10078f46d11581a2cfea5f733b0",
+          "integrated_receiver": "1370e3e8c396c2d48e4b82526a93f4d50ba3a996",
+          "scope": "V3-04 per-book named effect presets, independent captured numeric settings and exact saved/reopened book batches.",
+          "limits": "Current receiver book_audio/book_batch dependencies changed since tested donor; the requested owner package qualification repeats all ten full suites on its exact composed application commit before build. Native/manual and original D04 acceptance remain unchanged."
         }
       ],
       "pending_component_scopes": [
@@ -1020,7 +1052,7 @@
     },
     "3": {
       "status": "IN_PROGRESS",
-      "updated_utc": "2026-12-10T08:10:42Z",
+      "updated_utc": "2026-12-10T08:35:23.109Z",
       "source_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
@@ -1300,6 +1332,41 @@
           "original_component_record": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f086c9a8f8fa617a0eec5698c888e532df9c2503/carr-library/docs/release-control/state/D05.json",
           "primary_acceptance_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f086c9a8f8fa617a0eec5698c888e532df9c2503/carr-library/docs/release-control/evidence/res05-multiscene-20261209/terminal/root-acceptance.json",
           "limits": "This is reconciliation of already recorded exact component evidence, not a new execution or whole-plan/common-candidate/installed release acceptance. Exact120s/12-window inference is not neural hours; subsequent final-publication compatibility, independent listening, physical/rights and common-candidate scopes remain separate."
+        },
+        {
+          "id": "pr3890-whole-book-batch-deadline-integrated",
+          "status": "DONE",
+          "scope": "Whole BookAudioService.run and BookBatchService.run elapsed allowance across preflight, parts/books, retained validation and export, with accepted output reuse on resume.",
+          "source_commit": "82f49e41f56d8552f79b8ba368718ae9f6b90bf5",
+          "integrated_commit": "7e8da1e360973b81312b8c1b31d3c963bbaede9c",
+          "original_donor": "ae98c6eaf3777fc76cb1d5753341603661d2c3cb",
+          "pr": 3890,
+          "verification": {
+            "platform": "Linux source and actual FFmpeg/ToneEngine",
+            "complete_modules": 10,
+            "unique_passed": 250,
+            "failed": 0,
+            "skipped": 0,
+            "actual_seconds": {
+              "book": 6.100467500999912,
+              "batch": 6.100476169000103
+            },
+            "configured_seconds": 6,
+            "retained_outputs": 1,
+            "baseline_failures_preserved": 2,
+            "initial_fixture_failure_preserved": true
+          },
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3890",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/82f49e41f56d8552f79b8ba368718ae9f6b90bf5/carr-library/docs/acceptance/res06-book-deadline-20261210"
+          ],
+          "installed_native_current": "NOT_RUN",
+          "human_acoustic": "NOT_RUN",
+          "whole_criterion_promoted": false,
+          "whole_plan_promoted": false,
+          "executed_source": "82f49e41f56d8552f79b8ba368718ae9f6b90bf5",
+          "integrated_receiver": "7e8da1e360973b81312b8c1b31d3c963bbaede9c",
+          "limits": "Source/actual FFmpeg-ToneEngine only; existing independent audio-quality, native/NVDA, selected-GPU and whole-plan requirements remain."
         }
       ],
       "favorite_component_evidence": {
@@ -1625,13 +1692,26 @@
           "whole_criterion_promoted": false,
           "model_activation": false,
           "native_or_installed_application_reexecuted": false
+        },
+        {
+          "id": "plan6-wire6-v10-independent-preparation-20261210",
+          "status": "DONE",
+          "scope": "V3-08 wire6: independently authored untouched V10, separate label/obligation review, frozen protocol binding and local full source validation.",
+          "executed_source": "98e9d1888185394f123a711acbbe5ef69b9b5998",
+          "source_freeze": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+          "source_tree": "cc850829f079469a9f871ca08bf5888e93125cb5",
+          "manifest_sha256": "216c4ca5270ec2a6cdeadecefb793e0a4c559aad2f64a04cc6fc1517816e6d70",
+          "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48505051106",
+          "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/98e9d1888185394f123a711acbbe5ef69b9b5998/carr-library/docs/evidence/res11-local-research-answers-20261209/v10",
+          "limits": "Local23 full suites815PASS; after acceptance-prose-only correction152 campaign-modulePASS, no failures/skips. Actual published source/native gates queued before fixed100 Qwen2.5 7B first calls/10 model-free restores. All9 old cohorts, model/policy/bounds/first failures retained. Separate prospective30B/ordinary4B and P8 results are unchanged. No model quality, whole D12/Plan6, installed or common-candidate acceptance."
         }
       ],
       "remaining": [
         "D12-B remains open. Original P7 source8812860/run48468655819 FAIL remains fully archived6c5e713dcf567663058710e290bcd0b77c02aaaf. P8 sourcef4e0052574ac093ae83183fc533265a815c8dcd2/run48492342637 completed the first384-pair development PASS; complete3ZIP/46member originals6edcb8b41c38b4e50c5557cfd2c5c9fbf171eb13 and root arithmetic e3b9c28ed993e1e3ed9ad0618c139e97b3f1d03d confirm all384 scores/strict interval/masks and36/36positive coverage. This development outcome does not qualify ordinary quality. First ordinarysource2e855b2d8e508af237b3d2542f870d8b8510292a/run48499847329 is terminalFAIL: both63-suite OS source jobsPASS, all384 replay/21reports/15quality scopes completed; replay parityFAIL and final12 failures. Preserve all original reports and first3ZIPs before diagnosis; no unchanged model rerun, exposed-score cutoff selection, epsilon, default activation or freshV6 acceptance.",
         "V3-08 answer quality remains open. Prior4B85automatic/78independentPASS and30B79automatic/76independentPASS remain FAIL with complete original archives5d6f49208e4d99748da9fd164654cd12a6fbe3d1 and66784d23df91a03451298dadf8a65e753c28da23. FirstV15 sourceccd236b46335faa05647689a0dedecb7b6124e36/run48492143013 is now completely preserved71bf791b5ab0b83d728f69b97068b089f75d99bd:12exactZIPs/1462members/858selectedstreams, all90requests/responses/save-reopens and9restores. All90finishedstop, no truncation;86automatic but83independentPASS/7meaningFAIL. Independent reviewsdacf41fccddf5913f455e94a582e2a18a5588af4 and313cb64f50f88fa1217825a4c1c011ae54a433ce preserve proved-negative/necessary-condition and omitted-step/success-state defects. V16 prompt-only service2cdf4ff7a2ba4c572751d5ae60173f6e1fd59941 and bounded campaign0cb786034fa624454d971dae29782d866092b9b1 are frozen for independent review and required first execution; ordinary4B/schema7/one-call/source authority/policy/bounds unchanged. All9cohorts remain exposed; freshV10 remains pending.",
         "Actual native Windows research route is accepted in the bounded scope below:22cc52c857de60a6ffe542d3eca80b6d3e693cf1/run48494028950 SUCCESS, complete originals ea9e57e0256dc75cb0868fa3252bab4dfbcdf739. Prior firewall-reader failure2e56/48487454010 and checkout failure8315/48492692065 remain preserved; exact one-byte reader fix and shorter evidence alias resolved them. Ordinary UI/setupd20d5a7 and synthetic builderb6f3523 retain their passed scopes. Permanent explicit P8 Windows resource preparation remains open: initial329f51301edc32bcd9f1be19de7bf88117d7379a/run48500609583 passed57focused controls but failed13 existing local-setup loopback fixtures before actual resource preparation. First failure logs/APIs preserveda4872572dbafef2bd9cfe2ff957392741343a214; firstZIP custody9cc4bb8e6919774b6729965e5cb6fd6339bf14e2/run48502734488 is queued. Narrow workflow-only --allow-loopback correction for the existing local_setup suite is publishedac1a086a4ed70e0773713b3846c4d766b6e9c229/run48502381597 queued; all other suites/guards/resources/bounds remain exact. No actual graph derivation or P8 default activation claimed yet.",
-        "Finish existing#3702 compatible commoncandidate for originalV3-07/V3-08 andD11/D12/D13 after remaining qualified retrieval, answer and permanent-resource outcomes. Independent mapping5cbbb9adc0a64e6e201986e0c361a66bdc35941f retains accepted99citation-dependencies/27production-postimages/mixed520/capacity24/acquisition15 scopes; no historical rerun is required. Preserve newer accepted bibliography-export work and all Plan7/otherplan changes; use fresh dependency mapping and minimal postimages, not old whole candidate trees. Expiring ActionsZIPs remain development transport. Keep original quality policies and first failures, with no additional humanNVDA/physicalkeyboard/WordCOM/twoPC/installer gate."
+        "Finish existing#3702 compatible commoncandidate for originalV3-07/V3-08 andD11/D12/D13 after remaining qualified retrieval, answer and permanent-resource outcomes. Independent mapping5cbbb9adc0a64e6e201986e0c361a66bdc35941f retains accepted99citation-dependencies/27production-postimages/mixed520/capacity24/acquisition15 scopes; no historical rerun is required. Preserve newer accepted bibliography-export work and all Plan7/otherplan changes; use fresh dependency mapping and minimal postimages, not old whole candidate trees. Expiring ActionsZIPs remain development transport. Keep original quality policies and first failures, with no additional humanNVDA/physicalkeyboard/WordCOM/twoPC/installer gate.",
+        "Receive the separately frozen wire/6 successor98e9d188/run48505051106 after both exact source and bilingual native prerequisites:100 first Qwen2.5 7B requests across nine retained regression cohorts and independently authored V10,10 model-free restores, then independent all-claim semantic review against frozen obligations. V10 authorship/label/protocol preparation is DONE; its model quality is not accepted. Do not mix this campaign with the separate exposed-only4B/30B results or qualify another prompt/model with the same fresh-case claim."
       ],
       "active_scope_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3640",
@@ -1641,7 +1721,7 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3691",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3702"
       ],
-      "updated_utc": "2026-12-10T08:29:42Z",
+      "updated_utc": "2026-12-10T08:35:23.109Z",
       "remaining_history": [
         {
           "updated_utc": "2026-12-09T16:07:00Z",
