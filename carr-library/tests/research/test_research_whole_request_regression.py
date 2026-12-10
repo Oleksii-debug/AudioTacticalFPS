@@ -62,7 +62,9 @@ def frozen(tmp_path):
              campaign.WIRE7_INTAKE, campaign.WIRE4_INTAKE, campaign.WIRE4_REVIEW,
              campaign.QWEN3_INTAKE, campaign.QWEN3_REVIEW, campaign.NINE_CAPTURE,
              campaign.REASONED_INTAKE, *campaign.REASONED_REVIEWS,
-             campaign.MOE_INTAKE, campaign.MOE_REVIEW)],
+             campaign.MOE_INTAKE, campaign.MOE_REVIEW,
+             campaign.V15_INTAKE, campaign.V15_INDEX, *campaign.V15_REVIEWS,
+             campaign.V15_MECHANICAL, campaign.V15_MANIFEST)],
         prior_wire4_first70=dict(campaign.PRIOR_WIRE4),
         prior_wire5_first70=dict(campaign.PRIOR_WIRE5),
         prior_wire6_first70=dict(campaign.PRIOR_WIRE6),
@@ -71,6 +73,7 @@ def frozen(tmp_path):
         prior_nine_cohorts=dict(campaign.PRIOR_NINE),
         prior_reasoned_first90=deepcopy(campaign.PRIOR_REASONED),
         prior_moe_first90=deepcopy(campaign.PRIOR_MOE),
+        prior_v15_first90=deepcopy(campaign.PRIOR_V15),
         source_label_change=deepcopy(campaign.SOURCE_LABEL_CHANGE),
         protocol_change=deepcopy(campaign.PROTOCOL_CHANGE),
         research_wire=dict(campaign.RESEARCH_WIRE),
@@ -107,6 +110,26 @@ def test_all_nine_exact_original_labels_remain_exposed(frozen):
     assert spec['fresh_cases']==0 and spec['production_acceptance'] is False
 
 @pytest.mark.parametrize('mutate',[
+    lambda s:s['prior_v15_first90'].update(status='PASS'),
+    lambda s:s['prior_v15_first90'].update(outputs_replaced=True),
+    lambda s:s['prior_v15_first90'].update(independent_accepted=86),
+    lambda s:s['prior_v15_first90'].update(meaning_failures=0),
+    lambda s:s['prior_v15_first90'].update(run_attempt=2),
+    lambda s:s['prior_v15_first90'].update(archive_commit='0'*40),
+    lambda s:s['prior_v15_first90'].update(original_intake_sha256='0'*64),
+    lambda s:s['prior_v15_first90'].update(archive_index_sha256='0'*64),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_INTAKE['path']]),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_INDEX['path']]),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_REVIEWS[0]['path']]),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_REVIEWS[1]['path']]),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_MECHANICAL['path']]),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.V15_MANIFEST['path']]),
     lambda s:s['prior_reasoned_first90'].update(status='PASS'),
     lambda s:s['prior_reasoned_first90'].update(outputs_replaced=True),
     lambda s:s['prior_reasoned_first90'].update(independent_accepted=85),

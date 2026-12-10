@@ -1,4 +1,4 @@
-"""Frozen nine exposed prerequisites for the ordinary4B proof-prompt successor.
+"""Frozen nine exposed prerequisites for the ordinary4B compact-audit successor.
 
 The existing qualifier owns every product operation and model attempt. This
 module only binds inputs, invokes one unchanged ten-case run, and audits first
@@ -86,6 +86,12 @@ PRIOR_REASONED = {"source_commit":"0ffaf1c895e7e71aeb9b3b23def407e016275fd7","ru
 MOE_INTAKE = {"path":"docs/release-control/evidence/plan6-first-moe-e68ea-20261210/complete-original-intake.json","sha256":"37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08"}
 MOE_REVIEW = {"path":"docs/release-control/evidence/plan6-first-moe-e68ea-20261210/independent-first90-review.json","sha256":"733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97"}
 PRIOR_MOE = {"source_commit":"e68ea3e1e909eba6a05a8ab0be795bd353012e93","run_id":48479765022,"run_attempt":1,"status":"FAIL","model":"qwen3-30b-a3b-instruct-2507-iq3_xxs","requests":90,"responses":90,"automatic_passes":79,"independent_accepted":76,"meaning_failures":14,"backup_restores":9,"archive_commit":"66784d23df91a03451298dadf8a65e753c28da23","original_intake_sha256":"37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08","independent_review_sha256":"733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97","outputs_replaced":False}
+V15_INTAKE = {"path": "docs/evidence/proof-48492143013/intake.json", "sha256": "a7d459e1dbba2f013b57e51701b78b584722732831ba81c8d1645902e91d98c2"}
+V15_INDEX = {"path": "docs/evidence/proof-48492143013/archive-index.json", "sha256": "5702654771936ccf6274845dbe4db49f3461d713cc6c422fd9aa632d539539d4"}
+V15_REVIEWS = [{"path": "docs/evidence/proof-48492143013/independent-v1-v5.json", "sha256": "200a343fb0192a9b4904a7399085ca4a91bb1a7c2252947cb4ca2e6c68a070f3"}, {"path": "docs/evidence/proof-48492143013/independent-v6-v9.json", "sha256": "f7c40895307b92b7f25c0b0d3d3deb409a1a86e2d50774f31c49552aa923634d"}]
+V15_MECHANICAL = {"path": "docs/evidence/proof-48492143013/root-mechanical.json", "sha256": "708621b46181a55992135350ee0a99df094db4a3a2c814b574b30d36c0ae8e0b"}
+V15_MANIFEST = {"path": "docs/evidence/res11-local-research-answers-20261209/v15/proof-regression-prerequisites.json", "sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d"}
+PRIOR_V15 = {"source_commit": "ccd236b46335faa05647689a0dedecb7b6124e36", "run_id": 48492143013, "run_attempt": 1, "status": "FAIL", "model": "qwen3-4b-instruct-2507-q8_0", "requests": 90, "responses": 90, "automatic_passes": 86, "independent_accepted": 83, "meaning_failures": 7, "saved_drafts": 90, "protocol_rejections": 0, "backup_restores": 9, "archive_commit": "71bf791b5ab0b83d728f69b97068b089f75d99bd", "original_intake_sha256": "a7d459e1dbba2f013b57e51701b78b584722732831ba81c8d1645902e91d98c2", "archive_index_sha256": "5702654771936ccf6274845dbe4db49f3461d713cc6c422fd9aa632d539539d4", "independent_review_sha256": ["200a343fb0192a9b4904a7399085ca4a91bb1a7c2252947cb4ca2e6c68a070f3", "f7c40895307b92b7f25c0b0d3d3deb409a1a86e2d50774f31c49552aa923634d"], "mechanical_review_sha256": "708621b46181a55992135350ee0a99df094db4a3a2c814b574b30d36c0ae8e0b", "original_manifest_sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d", "outputs_replaced": False}
 SOURCE_LABEL_CHANGE = {"source_pr": 3770, "source_commit": "ee3c83dbea134f81682584512688187ebeee8bf3", "fields": ["title", "edition"], "combined_source_and_label_bytes": 24000, "max_sources": 32, "private_notes_or_locators_disclosed": False, "ordinary_consent_discloses_labels": True, "frozen_catalog_metadata_binding": True}
 PROTOCOL_CHANGE = {"previous_draft_schema": "carr-research-draft/6", "draft_schema": "carr-research-draft/7", "audit_fields": ["reasoning", "verdict"], "reasoning_max_chars": 800, "verdicts": ["answer", "abstain"], "whole_response_validation_before_verdict": True, "stored_draft_schema": "carr-research-draft/1", "provider_model_runtime_unchanged": True, "strict_text_validation_unchanged": True, "findings_and_source_bounds_unchanged": True}
 RESOURCE_CHANGE = dict(previous_claims=33, claims=33, max_sources=32,
@@ -123,7 +129,8 @@ INVENTORY_PATHS = ('src', 'bootstrap', 'scripts', 'tests/research', 'tests/reade
     '../.github/workflows/res11-qwen3-research-regression.yml',
     '../.github/workflows/res11-reasoned-research-regression.yml',
     '../.github/workflows/res11-moe-research-regression.yml',
-    '../.github/workflows/res11-proof-research-regression.yml')
+    '../.github/workflows/res11-proof-research-regression.yml',
+    '../.github/workflows/res11-decision-research-regression.yml')
 
 
 def require(condition, message):
@@ -285,6 +292,12 @@ def load_campaign(root, path, digest):
                 'The complete first30B originals and final independent review must remain bound.')
     require(campaign['prior_moe_first90'] == PRIOR_MOE,
             'The original first30B failure may not be replaced or relabelled.')
+    for required in (V15_INTAKE, V15_INDEX, *V15_REVIEWS, V15_MECHANICAL, V15_MANIFEST):
+        require(any(item['path'] == required['path'] and item['sha256'] == required['sha256']
+                    for item in preserved),
+                'The complete original V15 first90 failure, index and independent reviews must remain bound.')
+    require(campaign['prior_v15_first90'] == PRIOR_V15,
+            'The original V15 first90 failure may not be replaced or relabelled.')
     require(campaign['source_label_change'] == SOURCE_LABEL_CHANGE,
             'Authenticated title and edition labels need the exact reviewed request and consent scope.')
     require(campaign['protocol_change'] == PROTOCOL_CHANGE,
