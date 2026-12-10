@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-10T08:16:43Z",
+  "updated_utc": "2026-12-10T08:17:11Z",
   "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -663,7 +663,7 @@
   "original_plan_requirements": {
     "2": {
       "status": "IN_PROGRESS",
-      "updated_utc": "2026-12-10T08:16:43Z",
+      "updated_utc": "2026-12-10T08:17:11Z",
       "source_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
@@ -699,7 +699,7 @@
             {
               "position_in_original": 3,
               "text": "Multivoice script timeline: narrator/characters/roles, voice assignment to book/chapter/paragraph/sentence/word/selected span, persistent speaker map and per-span override, rate/pitch/timbre/style/emotion (when engine supports), pause, emphasis, pronunciations and language. Detect dialogue/speaker turns locally as suggestions; user can approve/correct; distinguish faithful narration from authored/adapted dialogue/podcast. Voice preview per role, preview selected range/whole scene, regenerate only affected chunks, listen before committing. Support manually authored dialogue and AI-drafted scenes explicitly separate from original quotations; no invented source attribution. Multiple tracks for narrator, characters, microphone, background music and licensed effects; adjust gain, timing, crossfade, fades, ducking, placement, silence, export stems and final mix. Microphone recording with explicit device and permission, pause/resume, retakes and monitoring. Voice cloning only optional with documented voice rights/consent and separate model license; no automatic impersonation.",
-              "implementation_and_acceptance": "SCOPED_COMPONENTS_ACCEPTED: #3821 independently persisted exact-source word/selected-span voice overrides, save/reopen, immutable source binding and unaffected-chunk reuse are implemented and source-qualified; #3837 bounded explicit attributed literary quotations and corroborated separated speaker labels preserve narrator text/order and explicit review/approval. Complete source suites and exact integrated postimages are accepted. Actual selected-word native UI and real local voice/cache qualification remain with existing #3844/#3849/#3856; their recorded failures are retained and no native PASS is inferred. Independent original-text dialogue quality, broader recording/monitoring, physical/manual/listening and common-candidate obligations remain open.",
+              "implementation_and_acceptance": "SCOPED_COMPONENTS_ACCEPTED: #3821 independently persisted exact-source word/selected-span voice overrides, save/reopen, immutable source binding and unaffected-chunk reuse are implemented and source-qualified; #3837 bounded explicit attributed literary quotations and corroborated separated speaker labels preserve narrator text/order and explicit review/approval. Complete source suites and exact integrated postimages are accepted. Actual selected-word native UI and real local voice/cache qualification remain with existing #3844/#3849/#3856; their recorded failures are retained and no native PASS is inferred. Independent original-text dialogue quality, broader recording/monitoring, physical/manual/listening and common-candidate obligations remain open. Additional #3854 explicit per-span language source component is DONE at73ee5d9a after522 required cases per OS; original native successor and all broader obligations remain open.",
               "whole_requirement_promoted_to_done": false
             },
             {
@@ -844,6 +844,32 @@
           "updated_utc": "2026-12-10T08:16:43Z",
           "whole_criterion_promoted": false,
           "scope": "Selected text voice assignments preserve explicit language independently of inherited role language through save, recovery and backup. Independent complete source review; exact run48500297098 Windows148992667606 and Linux148992668399 each522 cases across9 full modules PASS,0FAIL/SKIP (54 subtests separate). Strict v1 compatibility, v2 language identity, both chooser stale-state checks, genuine FFmpeg authored-PCM selective rendering/cache and all five permanent postimages verified. Changed native language chooser remains owned by #3844; actual neural language quality, physical/manual/listening and original Plan2 are not accepted by this source component."
+        },
+        {
+          "id": "pr3854-selected-span-language-source-20261210",
+          "status": "DONE",
+          "scope": "V3-04 bullet 3: explicit saved language for a selected original-text voice span; inherited version1 compatibility, exact-source binding, independent role/cache identity, save/reopen and guarded native-dialog source logic.",
+          "executed_source": "1a8d6be5b12018a4b8c291c1d387afe10e529fdd",
+          "cleanup_source": "07e2408b62670125e4c960d4138d62e426834225",
+          "integrated_receiver": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
+          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3854",
+          "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500297098",
+          "source_jobs": [
+            "148992667606",
+            "148992668399"
+          ],
+          "collected_source_cases_per_os": 522,
+          "complete_modules_per_os": 9,
+          "primary_evidence": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/73ee5d9afdf0ede0a9edee54b412f4e98b298ac5/carr-library/docs/acceptance/res04-selected-span-language-20261210",
+          "independent_review": "Root independently read both primary job logs and the three production patches, verified all five material source/test/guide postimages at the merge, and checked exact preimages against the receiver. Cleanup only removes the temporary selector workflow and records evidence; tested material files are unchanged.",
+          "qualified_postimages": {
+            "carr-library/docs/AUDIO_STUDIO_V3.md": "a595f3d0802129621c336ced7714f0f78cd10a31",
+            "carr-library/src/carr_library/audio/span_voices.py": "4aa28942607710e59e8f6018d5b5c2523765c25a",
+            "carr-library/src/carr_library/ui/audio_studio.py": "ababb91e072b4204cdf8a5d35ff7d73157b67da2",
+            "carr-library/src/carr_library/ui/studio_labels.py": "e8e74116af37ad2bfa491a7f0ebeba2b30d92ec2",
+            "carr-library/tests/audio/test_span_voice_languages.py": "8f0a64dc27a81a1cee6240e0af22942b2f19f520"
+          },
+          "limits": "Source component DONE only. Existing #3844 language-native successor a3bb25d0d9893ff217d3b824cda612fb31980b42 is pending; preserve all original native FAILs. No native PASS, physical keyboard/manual NVDA, acoustic or held-out language quality, whole original bullet/Plan2, common-candidate election or final package is inferred."
         }
       ],
       "pending_component_scopes": [
@@ -925,7 +951,10 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3849",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48499915439",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3856",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3854",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500297098",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/73ee5d9afdf0ede0a9edee54b412f4e98b298ac5/carr-library/docs/acceptance/res04-selected-span-language-20261210"
       ],
       "component_acceptance_history": [
         {
