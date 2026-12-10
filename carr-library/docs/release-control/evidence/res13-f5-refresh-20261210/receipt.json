@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "component": "pr3895-f5-search-collections-localized-recovery",
+  "status": "DONE",
+  "scope": "F5 collection-refresh failure uses the existing desktop EN/UK lifecycle translator; the underlying error text remains literal.",
+  "source": {
+    "base": "bc897030b049ea331c00ca4b6a6633a30fd99408",
+    "published_commit": "85dc355e61b887a18f7b32af5f35087afefd7658",
+    "tested_local_commit": "2ad9b1da6870ca637896ea76631afa647b28d897",
+    "identical_whole_tree": "d81484496731e98debc6ad4ba00c1e74b328a529",
+    "merge_commit": "f0793c082d871af9478d7a5c8dd3900863f5c9fb",
+    "all_three_merge_postimages_independently_read_back": true,
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "git_blob": "1b5eff30e9afdee6cf8128d6c292f9e06d742252",
+        "sha256": "edf6eaab7534bc80e3f79dbd1f0552aa85b80a47fded30ff7ce05ac92597101d"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+        "git_blob": "de066872f3e1fb8caa44ef24a17f997f1cc041da",
+        "sha256": "3c529bbf320fc9b35b1510be30523e7e9a76737f883259020b2955131a8e98e6"
+      },
+      {
+        "path": "carr-library/tests/ui/test_desktop_handlers.py",
+        "git_blob": "46bd25bea3cb6efb19323a76d164ba0a7b51c0d8",
+        "sha256": "2fcd9ec74feaa9b1f7ebdb42fba61a9df5684d7367f47cb8ed794c47219d3497"
+      }
+    ]
+  },
+  "qualification": {
+    "platform": "Linux source; actual handler/class through existing headless adapters",
+    "complete_modules": [
+      {
+        "path": "tests/ui/test_desktop_handlers.py",
+        "passed": 107
+      },
+      {
+        "path": "tests/ui/test_res13_desktop_status_locale.py",
+        "passed": 23
+      }
+    ],
+    "passed": 130,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 6.476,
+    "command": "PYTHONPATH=/workspace/scratch/3a6f438b1432/d1318-deps:/workspace/scratch/3a6f438b1432/d0106-deps:src:scripts PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest tests/ui/test_desktop_handlers.py tests/ui/test_res13_desktop_status_locale.py -q --tb=short --junitxml=/workspace/scratch/3a6f438b1432/f5-refresh-after.xml",
+    "junit": {
+      "file": "after.xml",
+      "sha256": "1e7d0c112708c3ec1ff6e8a0f20d605cc7fa3f6800b5301242e92107aa5eead5"
+    },
+    "regression_before": {
+      "passed": 2,
+      "failed": 1,
+      "cause": "Ukrainian mode received English caption",
+      "junit": "before.xml",
+      "sha256": "205e5fad7e8fc3f9388e7b549b6f01f1dde03e01dcc967e5de4c811f5b5a037f"
+    },
+    "first_full_attempt": {
+      "passed": 129,
+      "failed": 1,
+      "cause": "Local dependency target lacked declared defusedxml==0.7.1; installed that exact dependency in a separate target, then reran unchanged modules.",
+      "junit": "dependency-fail.xml",
+      "sha256": "4c0a4a40a9bd490fe1d6bd59950a4b4227ca6254db6e3c105b42cdaaf22e6b7a"
+    },
+    "diff_check": "PASS"
+  },
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3895",
+  "limits": {
+    "native_new_controls": "NOT_RUN",
+    "human_nvda": "NOT_RUN",
+    "physical_keyboard_audio": "NOT_RUN",
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false
+  }
+}

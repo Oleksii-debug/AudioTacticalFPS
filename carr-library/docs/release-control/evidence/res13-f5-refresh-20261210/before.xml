@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="0.504" timestamp="2026-12-10T08:22:03.697691+00:00" hostname="406030158929"><testcase classname="tests.ui.test_desktop_handlers" name="test_refresh_scopes_reports_localized_collection_failure[en-Search collections unavailable]" time="0.033" /><testcase classname="tests.ui.test_desktop_handlers" name="test_refresh_scopes_reports_localized_collection_failure[uk-\u041f\u043e\u0448\u0443\u043a\u043e\u0432\u0456 \u043a\u043e\u043b\u0435\u043a\u0446\u0456\u0457 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0456]" time="0.029"><failure message="AssertionError: expected call not found.&#10;Expected: mock('Пошукові колекції недоступні: Каталог &amp; {source}.sqlite')&#10;  Actual: mock('Search collections unavailable: Каталог &amp; {source}.sqlite')">tests/ui/test_desktop_handlers.py:443: in test_refresh_scopes_reports_localized_collection_failure
+    f.report.assert_called_once_with(f'{prefix}: {error}')
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:961: in assert_called_once_with
+    return self.assert_called_with(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/unittest/mock.py:949: in assert_called_with
+    raise AssertionError(_error_message()) from cause
+E   AssertionError: expected call not found.
+E   Expected: mock('Пошукові колекції недоступні: Каталог &amp; {source}.sqlite')
+E     Actual: mock('Search collections unavailable: Каталог &amp; {source}.sqlite')</failure></testcase><testcase classname="tests.ui.test_desktop_handlers" name="test_refresh_scopes_reports_localized_collection_failure[None-Search collections unavailable]" time="0.035" /></testsuite></testsuites>
