@@ -80,6 +80,21 @@ def _attributed_quote(line):
     return spoken, before, after
 
 
+def _dash_attribution(spoken):
+    # A single terminal reporting clause is narration, not the actor's line.
+    # Preserve the existing generic dialogue proposal for ambiguous dashes.
+    separators = tuple(re.finditer(r'\s+[—–]\s+', spoken))
+    if len(separators) != 1:
+        return spoken, ''
+    boundary = separators[0].start()
+    if boundary and spoken[boundary - 1] == ',':
+        boundary -= 1
+    dialogue, report = spoken[:boundary].rstrip(), spoken[boundary:].strip()
+    if dialogue and _REPORT_AFTER.fullmatch(report):
+        return dialogue, report
+    return spoken, ''
+
+
 def _separated_role(value):
     # This additional corroboration is only for distinct, sentence-like
     # speaker labels in close proximity. Structural metadata stays excluded.
@@ -156,7 +171,11 @@ def suggest(source):
         dash = _DASH.fullmatch(line)
         before = after = ''
         if dash:
-            value = None if list_context else ('Dialogue', dash.group(2).strip())
+            if list_context:
+                value = None
+            else:
+                spoken, after = _dash_attribution(dash.group(2).strip())
+                value = ('Dialogue', spoken)
         else:
             list_context = _list_intro(line)
         if not dash and value:
