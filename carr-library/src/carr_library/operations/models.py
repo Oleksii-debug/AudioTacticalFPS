@@ -66,6 +66,7 @@ class ResourceLimits:
     gpu_devices: tuple = ()
     max_leases: int = 64
     thermal: ThermalPolicy | None = None
+    production_seconds: int = 0
 
     def __post_init__(self):
         _count(self.cpu_slots, 'CPU slots', minimum=1, maximum=65536)
@@ -73,6 +74,7 @@ class ResourceLimits:
         _count(self.disk_bytes, 'Declared disk capacity')
         _count(self.min_free_disk_bytes, 'Free disk reserve')
         _count(self.max_leases, 'Active reservation limit', minimum=1, maximum=4096)
+        _count(self.production_seconds, 'Whole audio production time limit', maximum=86400)
         if self.thermal is not None and type(self.thermal) is not ThermalPolicy:
             raise ValueError('Use a typed thermal policy or leave thermal monitoring disabled.')
         if not isinstance(self.gpu_devices, (tuple, list)) or len(self.gpu_devices) > 64:
@@ -97,12 +99,14 @@ class ResourceLimits:
         # Preserve the exact old portable policy representation when disabled.
         if self.thermal is not None:
             result['thermal'] = self.thermal.to_dict()
+        if self.production_seconds:
+            result['production_seconds'] = self.production_seconds
         return result
 
     @classmethod
     def from_dict(cls, value):
         required = set(cls().to_dict())
-        if not isinstance(value, dict) or set(value) not in (required, required | {'thermal'}):
+        if not isinstance(value, dict) or not required <= set(value) <= required | {'thermal', 'production_seconds'}:
             raise ValueError('Unsupported resource limit fields.')
         fields = dict(value)
         if 'thermal' in fields:
