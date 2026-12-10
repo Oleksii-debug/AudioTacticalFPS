@@ -218,6 +218,12 @@ def _native_dialog_type():
             self._alive = True
             self.pending = False
             layout = wx.BoxSizer(wx.VERTICAL)
+            # These fields grow after selection, evidence import or refresh.
+            # Standard Windows EDIT exposes only a bounded accessibility value;
+            # select RichEdit at construction so later full reports stay readable.
+            evidence_style = wx.TE_READONLY | wx.TE_MULTILINE
+            if wx.Platform == '__WXMSW__':
+                evidence_style |= wx.TE_RICH2
             self.summary = labelled(self, layout, tr("Selection, upstream report and local evidence"), wx.TextCtrl,
                 value=controller.summary(tr), style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 85))
             self.tabs = wx.Notebook(self)
@@ -249,7 +255,7 @@ def _native_dialog_type():
             left, right = wx.BoxSizer(wx.VERTICAL), wx.BoxSizer(wx.VERTICAL)
             self.languages = labelled(catalog_page, left, tr("Languages in canonical order"), wx.ListBox, 1)
             self.details = labelled(catalog_page, right, tr("Selected language and all capability evidence"),
-                                    wx.TextCtrl, 1, style=wx.TE_READONLY | wx.TE_MULTILINE)
+                                    wx.TextCtrl, 1, style=evidence_style)
             columns.Add(left, 1, wx.EXPAND)
             columns.Add(right, 2, wx.EXPAND)
             catalog_layout.Add(columns, 1, wx.EXPAND)
@@ -258,7 +264,7 @@ def _native_dialog_type():
             self.tabs.AddPage(inventory_page, tr("Installed voice inventory"))
             inventory_layout = wx.BoxSizer(wx.VERTICAL)
             self.inventory = labelled(inventory_page, inventory_layout, tr("Separately enumerated local voices and adapter notices"),
-                wx.TextCtrl, 1, value=controller.inventory_text(tr), style=wx.TE_READONLY | wx.TE_MULTILINE)
+                wx.TextCtrl, 1, value=controller.inventory_text(tr), style=evidence_style)
             inventory_page.SetSizer(inventory_layout)
             layout.Add(self.tabs, 1, wx.EXPAND | wx.ALL, 6)
             self.status = labelled(self, layout, tr("View status"), wx.TextCtrl, style=wx.TE_READONLY)

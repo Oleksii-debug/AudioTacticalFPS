@@ -95,7 +95,7 @@ def exported(tmp_path):
 
 def verify(folder, job, parts):
     probe.verify_export(folder, job)
-    probe.verify_export_details(folder, job, parts, section_parts, html_profile='legacy')
+    probe.verify_export_details(folder, job, parts, section_parts)
 
 
 def test_exact_all_exports(exported):
@@ -177,4 +177,3 @@ def test_rehashed_html_language_change_is_rejected(exported, before, after):
     write_json(folder / 'translation-provenance.json', report)
     with pytest.raises(RuntimeError, match='Current structured HTML'):
         verify(folder, job, parts)
-

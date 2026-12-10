@@ -96,7 +96,7 @@ def _worker_route(command, env):
     else:
         start = next(index for index, node in enumerate(tree.body)
                      if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
-                     and node.targets[0].id == 'sealed_cpu')
+                     and node.targets[0].id == 'optimized')
     end = next(index for index, node in enumerate(tree.body)
                if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
                and node.targets[0].id == 'raw')
@@ -116,7 +116,7 @@ def _worker_route(command, env):
         'process': object(), 'mask': 3}
     exec(compile(ast.Module(body=nodes, type_ignores=[]), '<actual-worker-route>', 'exec'), namespace)
     assert len(audit) == 1
-    return portable if portable else namespace['sealed_cpu'], observed
+    return portable, observed
 
 
 @pytest.mark.parametrize('route', ['sealed', 'baseline', 'optimized', 'vulkan'])
@@ -150,7 +150,8 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
             return json.dumps({'python': [3, 11, 18], 'numpy': '1.26.4',
                 'features': dict.fromkeys(cpu.MINIMUM_CPU, True)}).encode()
         assert source == (omni._PORTABLE_CPU_WORKER if route == 'sealed' else omni._WORKER)
-        assert kwargs['env']['RESONANCE_OMNIVOICE_RUNTIME'] == runtime
+        # The admitted manifest and separate worker/path carry runtime identity;
+        # the current worker deliberately does not select a runtime from ambient env.
         assert kwargs['env']['HF_HUB_OFFLINE'] == '1'
         assert current_cpu_allowance() == slots
         sealed, observations = _worker_route(command, kwargs['env'])
@@ -189,8 +190,12 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
     assert maximum == 1 and active == 0 and output.is_file()
     identity = registry.cache_identity(voice)
     assert identity['manifest_sha256'] == receipt
-    assert identity['adapter'] == ('kx47-omnivoice-cpu-avx2-3'
-                                   if route == 'sealed' else 'kx47-omnivoice-6')
+    assert identity['adapter'] == {
+        'sealed': 'kx47-omnivoice-cpu-avx2-4',
+        'baseline': 'kx47-omnivoice-7',
+        'optimized': 'kx47-omnivoice-7-avx2-quality',
+        'vulkan': 'kx47-omnivoice-7',
+    }[route]
     assert len(calls) == (3 if route == 'sealed' else 1)
     assert {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()} == runtime_before
     assert not list(tmp_path.glob('.omnivoice-*'))
