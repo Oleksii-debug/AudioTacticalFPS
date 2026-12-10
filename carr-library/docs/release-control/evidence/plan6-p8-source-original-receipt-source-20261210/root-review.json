@@ -1,0 +1,172 @@
+{
+  "schema": "RES11_PLAN6_P8_SOURCE_RECEIPT_ROOT_REVIEW_V1",
+  "status": "APPROVED_FINITE_ORIGINAL_RECEIPT_ONLY",
+  "donor": {
+    "commit": "436780ea179c7c3efd02096af9a3dc1eeb37085e",
+    "tree": "692b57ed4c3ef20ffbcb66a5c95b6cd436f24d93",
+    "parent": "006da158d060bdd2c97197aaec13c4bfdfd6e072",
+    "additional_parent": "240d57850cd99875beec916d025a6b870e251424"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/read_p8_source_original_receipts.py",
+      "blob_sha": "f70524f921d74f34c2b4da0aaca3952ff47e7049",
+      "bytes": 11223,
+      "sha256": "10d1bb18da092ad1b64fb3d8f610a21e36908925f2dd90db32bfdd17fa2364a0"
+    },
+    {
+      "path": ".github/workflows/res11-p8-source-original-receipts.yml",
+      "blob_sha": "e7bb77cf95df5b5d2e1a2044057b3b98b65e99b7",
+      "bytes": 1763,
+      "sha256": "398a9680d31353f22f520cb5a7880c80c02021d90eb1a57e760e86a3ff503b97"
+    }
+  ],
+  "source_freeze": {
+    "blob": "52fab5e6ca936085048fbdcfd55690185da7e0ac",
+    "bytes": 9744,
+    "sha256": "707f0774c46b4159d7d6f6d58dd662c356d846fbe5752bb3a3229f051b844606"
+  },
+  "original": {
+    "schema": "res11-fixed-p8-source-original-receipts/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48491285808,
+      "attempt": 1,
+      "source": "c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+      "branch": "res11/plan6-p8-joint-development-20261209",
+      "workflow_path": ".github/workflows/res11-p8-joint-development.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "id": 148962529046,
+        "name": "source (windows-2022)",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 148962529492,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148963394406,
+        "name": "windows-development",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "ubuntu-source",
+        "id": 16374283228,
+        "name": "res11-p8-development-source-ubuntu-24.04-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+        "bytes": 48135,
+        "sha256": "0e5a5998b5344f85e88e8efaab17c315b9a3c05ab9863242882992dfb17e924f",
+        "job_id": 148962529492,
+        "job_name": "source (ubuntu-24.04)",
+        "job_conclusion": "success",
+        "expected_files": 5
+      },
+      {
+        "role": "windows-source",
+        "id": 16373548891,
+        "name": "res11-p8-development-source-windows-2022-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+        "bytes": 48065,
+        "sha256": "a24e9bdac1e6ebc4e69846b4e269ce7ce2d58a5f55a1122e587a552676739a20",
+        "job_id": 148962529046,
+        "job_name": "source (windows-2022)",
+        "job_conclusion": "failure",
+        "expected_files": 5
+      }
+    ],
+    "frozen_metadata_source": "Exact archived terminal attempt1 APIs and both complete original job logs; one fixed GET per source artifact, at most two total. No source or model retry.",
+    "original_archive": {
+      "commit": "240d57850cd99875beec916d025a6b870e251424",
+      "tree": "2c51c5e3126db9c3e0005ff895529ef0fa7d497e",
+      "intake": {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/root-intake.json",
+        "blob_sha": "c67375e718812cbba4be7bd9b7453fdd7cd47a29",
+        "bytes": 13278,
+        "sha256": "a2e27ac038a28e40a3cd5a9b8f4ecf91dfca83718fa96fcbc3e6f64ebf4236b3"
+      }
+    },
+    "original_api_sha256": {
+      "run": "cade2ecfae6361a593dc7d399bd7a98d65859fe5e88c1346e315a09bd07e3516",
+      "jobs": "b2308afa34d6e73243fabb0b3db5708beca80ef8d8c12693cd2f013602e42d13",
+      "artifacts": "a043f826ced9f741e508f5c022be00ecb5050f3c58791706318a85229365da16",
+      "source-commit": "21dad66b399bf09a36c4404524d2d8da308529a283ff87f0bc48062eb3daabb8"
+    },
+    "original_full_job_logs": [
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-ubuntu-source.log",
+        "blob_sha": "fbcb9082aab311cf21b53fc68ffd92327ce9cb25",
+        "bytes": 245989,
+        "sha256": "8fba6bebae9517a62dcf741eb08120fdfdd54c6c8353da2fdb5db15247d965fe"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-windows-source.log",
+        "blob_sha": "c8a5888535822f368a6f493e7869794a6724d803",
+        "bytes": 240419,
+        "sha256": "ab53027d00d5cb0ebc4792bae11cb2687826a509ca8d3b7248d476d6d4489765"
+      }
+    ],
+    "original_product_result": "First source gate FAIL: Windows acquisition path fixture1failure, Ubuntu808pass, actual development skipped; zero model sessions, inference calls, threshold selection or quality scores. These original results remain unchanged."
+  },
+  "review": {
+    "entire_wrapper": "Read imports, fixed metadata, main through final exit and both emit blocks.",
+    "entire_workflow": "Read complete1763-byte workflow; exact fresh branch, pinned actions, firstattempt-only and finite execution bounds.",
+    "fixed_pins": "Both source artifacts exactly match root-received terminal API/log identities from first run48491285808.",
+    "unchanged_reader": {
+      "path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+      "blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+      "bytes": 41920,
+      "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d",
+      "parent_readback_exact": true,
+      "runtime_hash_required_before_runpy": true
+    },
+    "finite_loop": "Exactly2 hardcoded artifact IDs; no dynamic caller-supplied target or discovery; one shared deadline, cumulative member/uncompressed/stdout limits, inherited HTTPS/token/redirect/partial-byte preservation.",
+    "data_handling": "Every original ZIP member is validated by existing reader; member data is inspected in memory and never extracted to member-controlled paths. All5 expected source streams per artifact and original ZIP bytes are framed separately.",
+    "scope": "Transport only; no product code/model/cleanup/source test execution. This does not gate the already-running corrected P8 development.",
+    "tree_boundary": "Transport baseline006da source is never copied to product successor. Only original evidence will be composed additively on the current P8 source/archive.",
+    "execution": "NOT_RUN_BY_REVIEWER"
+  },
+  "bounds": {
+    "artifact_gets_maximum": 2,
+    "one_get_per_literal_artifact": true,
+    "retry": false,
+    "https_only": true,
+    "max_redirects": 3,
+    "token_only_initial_authenticated_api": true,
+    "compressed_artifacts": [
+      {
+        "id": 16374283228,
+        "bytes": 48135
+      },
+      {
+        "id": 16373548891,
+        "bytes": 48065
+      }
+    ],
+    "combined_compressed_bytes": 96200,
+    "per_member_bytes": 8388608,
+    "total_uncompressed_bytes": 33554432,
+    "total_members": 4096,
+    "total_stdout_bytes": 6291456,
+    "base64_chunk_chars": 16384,
+    "shared_cooperative_seconds": 240,
+    "external_hard_seconds": 250,
+    "kill_after_seconds": 10,
+    "workflow_step_minutes": 5,
+    "workflow_job_minutes": 7
+  },
+  "blockers": [],
+  "limitations": [
+    "First source outcomes remain WindowsFAIL,UbuntuSUCCESS,nativeSKIPPED.",
+    "A transport PASS proves receipt custody only; missing frames/members or corrupt identities cannot be invented or replaced.",
+    "No model/artifact retry, product activation, Plan6DONE or application build/install/release."
+  ]
+}

@@ -1,0 +1,219 @@
+{
+  "schema": "res11-first-p8-source-original-receipts-freeze/1",
+  "status": "SOURCE_ONLY_DONOR_PREPARED_READBACK_EXACT",
+  "donor": {
+    "commit": "436780ea179c7c3efd02096af9a3dc1eeb37085e",
+    "tree": "692b57ed4c3ef20ffbcb66a5c95b6cd436f24d93",
+    "parent": "006da158d060bdd2c97197aaec13c4bfdfd6e072",
+    "additional_parent": "240d57850cd99875beec916d025a6b870e251424"
+  },
+  "branch_for_root": "res11/plan6-p8-source-original-receipts-20261210",
+  "files": [
+    {
+      "path": "carr-library/scripts/read_p8_source_original_receipts.py",
+      "blob_sha": "f70524f921d74f34c2b4da0aaca3952ff47e7049",
+      "bytes": 11223,
+      "sha256": "10d1bb18da092ad1b64fb3d8f610a21e36908925f2dd90db32bfdd17fa2364a0"
+    },
+    {
+      "path": ".github/workflows/res11-p8-source-original-receipts.yml",
+      "blob_sha": "e7bb77cf95df5b5d2e1a2044057b3b98b65e99b7",
+      "bytes": 1763,
+      "sha256": "398a9680d31353f22f520cb5a7880c80c02021d90eb1a57e760e86a3ff503b97"
+    }
+  ],
+  "exact_scope": "Two additive transport-only files on the proven006da relay source. The P8 first-failure archive is an additional parent. No existing file changes; never copy this older transport product tree into the P8 product successor.",
+  "prior_proven_relay": {
+    "commit": "006da158d060bdd2c97197aaec13c4bfdfd6e072",
+    "run": 48489704702,
+    "job": 148957298421,
+    "conclusion": "success",
+    "wrapper_blob": "48df2271e0204de1d4d9ae1f7d15e31ff2ba3c98",
+    "workflow_blob": "4a0970bcde4ef8fd18227ff5805aa54b156c74c4",
+    "complete_original_zip_decoded": true
+  },
+  "unchanged_reader": {
+    "path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+    "blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+    "bytes": 41920,
+    "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d",
+    "parent_readback_exact": true,
+    "runtime_hash_required_before_runpy": true
+  },
+  "original": {
+    "schema": "res11-fixed-p8-source-original-receipts/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48491285808,
+      "attempt": 1,
+      "source": "c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+      "branch": "res11/plan6-p8-joint-development-20261209",
+      "workflow_path": ".github/workflows/res11-p8-joint-development.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "id": 148962529046,
+        "name": "source (windows-2022)",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 148962529492,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148963394406,
+        "name": "windows-development",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "ubuntu-source",
+        "id": 16374283228,
+        "name": "res11-p8-development-source-ubuntu-24.04-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+        "bytes": 48135,
+        "sha256": "0e5a5998b5344f85e88e8efaab17c315b9a3c05ab9863242882992dfb17e924f",
+        "job_id": 148962529492,
+        "job_name": "source (ubuntu-24.04)",
+        "job_conclusion": "success",
+        "expected_files": 5
+      },
+      {
+        "role": "windows-source",
+        "id": 16373548891,
+        "name": "res11-p8-development-source-windows-2022-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+        "bytes": 48065,
+        "sha256": "a24e9bdac1e6ebc4e69846b4e269ce7ce2d58a5f55a1122e587a552676739a20",
+        "job_id": 148962529046,
+        "job_name": "source (windows-2022)",
+        "job_conclusion": "failure",
+        "expected_files": 5
+      }
+    ],
+    "frozen_metadata_source": "Exact archived terminal attempt1 APIs and both complete original job logs; one fixed GET per source artifact, at most two total. No source or model retry.",
+    "original_archive": {
+      "commit": "240d57850cd99875beec916d025a6b870e251424",
+      "tree": "2c51c5e3126db9c3e0005ff895529ef0fa7d497e",
+      "intake": {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/root-intake.json",
+        "blob_sha": "c67375e718812cbba4be7bd9b7453fdd7cd47a29",
+        "bytes": 13278,
+        "sha256": "a2e27ac038a28e40a3cd5a9b8f4ecf91dfca83718fa96fcbc3e6f64ebf4236b3"
+      }
+    },
+    "original_api_sha256": {
+      "run": "cade2ecfae6361a593dc7d399bd7a98d65859fe5e88c1346e315a09bd07e3516",
+      "jobs": "b2308afa34d6e73243fabb0b3db5708beca80ef8d8c12693cd2f013602e42d13",
+      "artifacts": "a043f826ced9f741e508f5c022be00ecb5050f3c58791706318a85229365da16",
+      "source-commit": "21dad66b399bf09a36c4404524d2d8da308529a283ff87f0bc48062eb3daabb8"
+    },
+    "original_full_job_logs": [
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-ubuntu-source.log",
+        "blob_sha": "fbcb9082aab311cf21b53fc68ffd92327ce9cb25",
+        "bytes": 245989,
+        "sha256": "8fba6bebae9517a62dcf741eb08120fdfdd54c6c8353da2fdb5db15247d965fe"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-windows-source.log",
+        "blob_sha": "c8a5888535822f368a6f493e7869794a6724d803",
+        "bytes": 240419,
+        "sha256": "ab53027d00d5cb0ebc4792bae11cb2687826a509ca8d3b7248d476d6d4489765"
+      }
+    ],
+    "original_product_result": "First source gate FAIL: Windows acquisition path fixture1failure, Ubuntu808pass, actual development skipped; zero model sessions, inference calls, threshold selection or quality scores. These original results remain unchanged."
+  },
+  "original_archive_metadata_readbacks": {
+    "all_seven_archive_files_read_exact": true,
+    "run_and_artifact_source_equal": true,
+    "run_attempt_one_terminal_failure": true,
+    "both_artifacts_unexpired": true,
+    "exact_pinned_digest_and_size": true,
+    "source_log_upload_counts": {
+      "ubuntu": 5,
+      "windows": 5
+    }
+  },
+  "selected_existing_member_names": [
+    "dependencies.json",
+    "p8-preflight.json",
+    "source-tree.txt",
+    "strict-source.txt",
+    "tested-commit.txt"
+  ],
+  "expected_original_members": 10,
+  "delta_from_proven_wrapper": {
+    "imports_unchanged": true,
+    "execution_context_and_git_identity_checks_unchanged": true,
+    "main_tail_exception_and_exit_semantics_unchanged_except_namespace": true,
+    "fixed_metadata": "Replace native one-artifact FROZEN with the exact firstP8 run and two source artifact allowlist; no CLI or environment artifact selection.",
+    "finite_loop": "Move the proven fetch/length/SHA/preserve/inspect/select/frame/write block beneath a for loop over the two literal artifact records. Create only fixed ubuntu-source/windows-source output subdirectories. All original members stay in original ZIPs; selected five per artifact are framed as unmodified bytes, not extracted by member path.",
+    "cumulative_limits": "One shared240-second deadline for both artifacts. Add combined member4096/uncompressed32MiB/stdout6MiB checks; no budget increase. Frozen total compressed bytes96200.",
+    "namespacing": "Use P8_SOURCE_RECEIPT_V1 frames, res11-p8-source payload/summary schemas, role-prefixed stream_id and a role field. Both fixed original artifact IDs remain in every payload/chunk; source/run/attempt bindings retained.",
+    "output": "res11-p8-source-originals-48491285808; frozen metadata and each role/original.zip, receipt-summary.json; unchanged partial-byte retention for download failure.",
+    "workflow": "Same pinned checkout/setup-python/upload-artifact actions, firstattempt-only Ubuntu relay, actions/contents read, external250s+10s kill,5minstep,7minjob, no dependency install. New fixed branch/paths/token variable/artifact label."
+  },
+  "bounds": {
+    "artifact_gets_maximum": 2,
+    "one_get_per_literal_artifact": true,
+    "retry": false,
+    "https_only": true,
+    "max_redirects": 3,
+    "token_only_initial_authenticated_api": true,
+    "compressed_artifacts": [
+      {
+        "id": 16374283228,
+        "bytes": 48135
+      },
+      {
+        "id": 16373548891,
+        "bytes": 48065
+      }
+    ],
+    "combined_compressed_bytes": 96200,
+    "per_member_bytes": 8388608,
+    "total_uncompressed_bytes": 33554432,
+    "total_members": 4096,
+    "total_stdout_bytes": 6291456,
+    "base64_chunk_chars": 16384,
+    "shared_cooperative_seconds": 240,
+    "external_hard_seconds": 250,
+    "kill_after_seconds": 10,
+    "workflow_step_minutes": 5,
+    "workflow_job_minutes": 7
+  },
+  "expected_transport_results": {
+    "two_full_original_zip_streams": true,
+    "two_exact_summary_streams": true,
+    "ten_existing_member_streams": true,
+    "absent_selected_members_recorded_without_fabrication": true,
+    "fullzip_crc_all_members_required": true,
+    "first_original_model_calls": 0,
+    "source_and_quality_verdicts_not_recomputed": true
+  },
+  "verification": {
+    "two_additive_paths_only": true,
+    "both_new_blobs_exact_readback": true,
+    "reader_exact_parent_blob": true,
+    "full_frozen_original_apis_logs_read": true,
+    "execution": "NOT_RUN",
+    "artifact_downloads_by_author": 0
+  },
+  "actions": {
+    "branch_published": false,
+    "models_run": false,
+    "tests_or_source_gate_repeated": false,
+    "original_artifacts_fetched": false,
+    "cleanup_or_firewall_actions": false,
+    "application_build_or_install": false,
+    "new_acceptance_gate_added": false
+  },
+  "next_step": "Root review and publication of this finite transport donor. Decode the first relay originals, then archive exact ZIPs and all ten original members additively on the actual P8 failure archive, preserving both first source outcomes."
+}
