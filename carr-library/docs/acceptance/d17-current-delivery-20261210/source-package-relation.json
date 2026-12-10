@@ -1,0 +1,1304 @@
+{
+  "schema": 1,
+  "scope": "Exact existing Windows handoff identity and finite canonical packaging source carry",
+  "review_date_utc": "2026-12-10",
+  "decision": "ACCEPT_SCOPED_SOURCE_CARRY_AND_REUSABLE_FROZEN_HANDOFF_RELATION",
+  "source_identities": {
+    "ancestor": {
+      "commit": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+      "tree": "2e2701ee0b414f53eb88a808d7c5f4fd9f02d886",
+      "recursive_tree_truncated": false,
+      "recursive_entries": 5627,
+      "non_tree_entries": 5233
+    },
+    "canonical": {
+      "commit": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+      "tree": "72bb83a7a6d10404a10768bfda4fddb980b63fe0",
+      "recursive_tree_truncated": false,
+      "recursive_entries": 6612,
+      "non_tree_entries": 6140
+    },
+    "application": {
+      "commit": "2985a76d2a7495c550cc59941cdc5fc7d5539cd6",
+      "tree": "822e9fce0023fdd1226003e25c6e01a350c73cc9",
+      "recursive_tree_truncated": false,
+      "recursive_entries": 7025,
+      "non_tree_entries": 6550
+    },
+    "receiver": {
+      "commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+      "tree": "cc4bf5c102f90ef7dc9d7101b3ee788b0bf846b8",
+      "recursive_tree_truncated": false,
+      "recursive_entries": 7443,
+      "non_tree_entries": 6944
+    },
+    "building": {
+      "commit": "33d3f8d62dc22b079b6f6fa43b8267791d51d94e",
+      "tree": "a32b7563eede5ae4b0964d03848b36e651bc7b87",
+      "recursive_tree_truncated": false,
+      "recursive_entries": 7443,
+      "non_tree_entries": 6944
+    }
+  },
+  "method": {
+    "trees": "GitHub Git Trees API recursive=1; each response explicitly truncated=false; compare the complete union by path/type/mode/blob. Commit tree identities are independently read from Git Commits API.",
+    "canonical_changed_scope": "Ancestor-to-canonical modified/added/deleted entries restricted to carr-library/src and carr-library/packaging. Receiver-only additions are not misclassified as missing canonical changes.",
+    "inspection": "Read all six exact canonical/receiver packaging source pairs; review complete unified diffs; AST census counts top-level definitions and direct class methods without positional attributes. AST equality is not a substitute for runtime tests.",
+    "mutation": "Two new acceptance documents only. No product edits, release-control mutation, branch promotion, installer run or model run."
+  },
+  "package": {
+    "artifact_id": 16353060100,
+    "run_id": 48442037213,
+    "name": "Resonance_Windows_6610a824_app_2985a76d",
+    "bytes": 3539528,
+    "sha256": "47cd987e89b6f0aa8fa89fcbffb9baaeaf09a9d1bf66c81c9f002973c1239478",
+    "identity_source": "Live GitHub artifact API; this review did not locally download/re-hash the ZIP.",
+    "expired": false,
+    "expires_at": "2027-01-09T00:42:46Z",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48442037213/artifacts/16353060100",
+    "application_commit": "2985a76d2a7495c550cc59941cdc5fc7d5539cd6",
+    "controller_commit": "6610a824b7d027b2415f38c6898e272ac62e2383",
+    "layout": "12 original installer files directly at ZIP root",
+    "entrypoint": "SetupResonance.cmd",
+    "consent": "YES",
+    "stages": 9,
+    "initial_requirements": "Windows x64, internet, at least 4 GiB free disk; no manual Python/Git installation",
+    "installation_scope": "First-party source/wheel/locks/textual proofs handed off. Python, dependencies, OCR, native runtime, FFmpeg, three Ukrainian Piper voices and MiniLM acquired locally by pinned setup.",
+    "accepted_by_prior_evidence": "D17-A on exact 2985/6610 only",
+    "accepted_native_run": 48436051758,
+    "accepted_owner_run": 48436399145,
+    "unchanged_artifact": true
+  },
+  "frozen_to_receiver": {
+    "total_non_tree_path_differences": 521,
+    "runtime_path_differences": 57,
+    "bootstrap_and_lock_objects": [
+      {
+        "path": "carr-library/packaging/SetupResonance.cmd.in",
+        "application": {
+          "blob": "03a3c9132837d5bc64355b9edff3a78b18048a93",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "03a3c9132837d5bc64355b9edff3a78b18048a93",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/setup_owner.py",
+        "application": {
+          "blob": "0e15495b42027416667a5a8f6216f30c1f1c089b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "0e15495b42027416667a5a8f6216f30c1f1c089b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/build_owner_bootstrap.py",
+        "application": {
+          "blob": "e8410018cc2effea2f1dd364e7dfc02e68798634",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "e8410018cc2effea2f1dd364e7dfc02e68798634",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/owner-bootstrap-tools.json",
+        "application": {
+          "blob": "46f1dc9091570f7cae58fe22c205fb2666cc823d",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "46f1dc9091570f7cae58fe22c205fb2666cc823d",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/OWNER_SETUP.txt",
+        "application": {
+          "blob": "4d25d858bc86c6c653ca998ada80355c9fcd0f76",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "4d25d858bc86c6c653ca998ada80355c9fcd0f76",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/setup_local_install.py",
+        "application": {
+          "blob": "5eac289f5f477039bd42f07db388ce07e4cb88ba",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "5eac289f5f477039bd42f07db388ce07e4cb88ba",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/local-install-helper.lock.json",
+        "application": {
+          "blob": "dccc22eccf88b9fe3946c3d00424df39562af77f",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "dccc22eccf88b9fe3946c3d00424df39562af77f",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/install_windows.py",
+        "application": {
+          "blob": "ba06bbd43ef10300534a09e6d847236d5924d026",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "ba06bbd43ef10300534a09e6d847236d5924d026",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/source_wheel.py",
+        "application": {
+          "blob": "8e74ae23a7f299824dcee67c326580738be98651",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "8e74ae23a7f299824dcee67c326580738be98651",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/res10_core_delivery.py",
+        "application": {
+          "blob": "15acb334a7b8316faa8ebb0d30c79a49aca420e2",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "15acb334a7b8316faa8ebb0d30c79a49aca420e2",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/res10_private_package.py",
+        "application": {
+          "blob": "f84ef6214bd60b61ec1112080830851a1605175f",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "f84ef6214bd60b61ec1112080830851a1605175f",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/windows-cp311.lock",
+        "application": {
+          "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/windows-semantic-cp311.lock",
+        "application": {
+          "blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/windows-sbom.cdx.json",
+        "application": {
+          "blob": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      },
+      {
+        "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+        "application": {
+          "blob": "5ff64eb6788fc059cad5b2b23559f2582414423b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "5ff64eb6788fc059cad5b2b23559f2582414423b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "equal": true
+      }
+    ],
+    "packaging_delta": [
+      {
+        "path": "carr-library/packaging/Setup.cmd",
+        "application": {
+          "blob": "29b284598eebfa45444aa52204613c63f710ead5",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "377bf00cd15839cf424636bbad018e1f0a3a7094",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/packaging/assemble_owner_delivery.py",
+        "application": {
+          "blob": "04c4af4505bfd79c0fabd307e403ccaf543c137b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "065ce791f795a413d84460a4008ed92ac9639a33",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/packaging/create_delivery.py",
+        "application": {
+          "blob": "906926faf1201654d43b37029f7788ae2a8b7263",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "044bbc8a96c4e11b0d4b95604181dbd04a2431bc",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/packaging/create_deferred_delivery.py",
+        "application": null,
+        "receiver": {
+          "blob": "f989d1ed7b8faa34c26423f45ce132b010d3a3af",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/packaging/setup_deferred_install.py",
+        "application": null,
+        "receiver": {
+          "blob": "df1ee19a0c7c1b845746a3f5dc7024a6f177f3bc",
+          "mode": "100644",
+          "type": "blob"
+        }
+      }
+    ],
+    "runtime_delta": [
+      {
+        "path": "carr-library/src/carr_library/assistant/translation.py",
+        "application": {
+          "blob": "86c904772a4c2ef59cafcbe68943fb89c4607ac6",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "87228c6a5f7aa7df5fb42f2a04420e6f031b885d",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+        "application": {
+          "blob": "ac7089bd16e775805a429bf4ccad5cc0906ea769",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "a7372d2e16d164909207a8f3fd34ebf92a2973d4",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/assistant/translation_state.py",
+        "application": {
+          "blob": "3ff4698f63c411b0fdd48ea5f75e5ce94b66d62b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "0d69166dd9e9ee2e9c09fc9200971f02d00fea2a",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/asset_favorites.py",
+        "application": null,
+        "receiver": {
+          "blob": "9fc7116064b22215dfa3ad6d6150e3e39d9b256e",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/backup.py",
+        "application": {
+          "blob": "55b40113580bd3f4fd56c2f8eab387b836629b78",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "be1441c0ca914a92e5f68ff5da247716c95dcf8d",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/clips.py",
+        "application": {
+          "blob": "de0b722cf02b21dd61f684fef95032b61c760e53",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "b9ea5aabc12558a813863638acc928dafef96235",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "application": null,
+        "receiver": {
+          "blob": "4a5dbd73e4c55c369a8ba0ab601ef3dce4da8202",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/engines.py",
+        "application": {
+          "blob": "f7c41582004be4f484e560973596eac1e7927612",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "09adb7923084e4b453f36985c8bc6315fb02497c",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+        "application": {
+          "blob": "14f92c6984b8e8c980f9b29db0d009b09ba50e87",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/graphic_equalizer.py",
+        "application": null,
+        "receiver": {
+          "blob": "685f370c527f7a90a2720dfad818e85b20a67044",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+        "application": {
+          "blob": "2603a21140a857d52bab86b0432a239fd8b629b7",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "cfc3c35cdfb2d673a0b8a47d3a72a40aeab4b40d",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+        "application": {
+          "blob": "1ee4649f4e38cd0d6acce54cca741f08f24ee812",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "228f64322e211b1404daf544a4da68394b7dc9f7",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/managed.py",
+        "application": {
+          "blob": "737c922e9759bb19c192871d5c416683899e38f9",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "17e5bf8e2f14d890def5a45acff24ec2a20e5e98",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_conversion.py",
+        "application": {
+          "blob": "24fef52ded5799eb680d8f868641cfd0cddae9ac",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/media_metadata.py",
+        "application": null,
+        "receiver": {
+          "blob": "7727ea50c0b6d09cf63fa1a9747d0e10922ebf36",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/models.py",
+        "application": {
+          "blob": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "d936b47a5730a5db50528145d43ee81f0dfa48f6",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+        "application": {
+          "blob": "4c32933461285a0613a9cafee53ef41c5050114d",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "30bb23650a7a1b2ed04dddc97a27198586005acb",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/production.py",
+        "application": {
+          "blob": "0b4d0bb8fd85a6bfa5f374934cf58db84e85ebea",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "6725ed320f83d5c76538958106c5ec05e59ed25c",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/publishing.py",
+        "application": {
+          "blob": "cd7438a100525e94292289675c13cbcf31251c85",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "2d43834fb4ce406149a23e5935dfdb4d0f36fbdc",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/span_voices.py",
+        "application": null,
+        "receiver": {
+          "blob": "e44d7a7dc113e5ad9e1895ec00150b2174295763",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/studio_document.py",
+        "application": {
+          "blob": "792a5f7606d44e4550dd84d4be2aa6bacc9bbd4b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "9cbe8ab203bc79a7c58ad3b4c88a6d7f1130e746",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+        "application": {
+          "blob": "50e74ee3c855934d9ec7949e51ade89bf665533b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "4bc405060b82102d8ad3507526c671a9ace58980",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ingest/scan_pages.py",
+        "application": {
+          "blob": "3ee6a5765cf838a5e60574944739d968a5a99502",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "3b691e312af9a077b3655ba8ef799d3edced8eca",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/broker.py",
+        "application": {
+          "blob": "7c09eaf6f12cfb4de28faf696f90d0c6007e7db8",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "fe62eb05ef32dd0ecc0acdf1c1fb9776ea365b4d",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/models.py",
+        "application": {
+          "blob": "1ab16c8dbb2cfb244d04be288f5b78d8e48b6543",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "3eeab3f50f1b3cbdec4459f0295aee36de505807",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/operations/thermal.py",
+        "application": null,
+        "receiver": {
+          "blob": "f20a2177c17696a3d3ddc916490c15989440e78e",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/research/topic_tree.py",
+        "application": {
+          "blob": "fbebc227871512e9eae6a216eb8f320c6651b6db",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "244befb2676040226d2b84d9b2e48b3a3ccdc152",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_exports.py",
+        "application": {
+          "blob": "e5564eb073cd90a52e9ecc3d6c4c25c38b1d8ab2",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "ac1f647c63799e8be2e735345fd58c84974d6d50",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_service.py",
+        "application": {
+          "blob": "568d95df5c7626cc9489ddba46c2cdb30c354634",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "d99c6f3a88e644e1a404fe83115b931aa1741e4b",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_subtitles.py",
+        "application": {
+          "blob": "17609c21095ecb349ba4d3697a7b3b76c6ecf83b",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "aaa33549bc6890105b1ecfcd4a1001d04720ca15",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_clips.py",
+        "application": {
+          "blob": "eec4d98fa080c0c25fba0675e6b53c29715e3a63",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "3975ede4f33fb315ccb16a521a365c9a4eaa33c6",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_effects.py",
+        "application": {
+          "blob": "2634f3396622a80fd06ec159b48c925a9fa057fa",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "f6bda03470040e8bce75f82089834f40ce82b9a0",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_generation.py",
+        "application": {
+          "blob": "157727071a02fa60bcca2baab114f262555ded68",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "89ac6ba751e76911bd67cd90642ba7c19efe7037",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_studio.py",
+        "application": {
+          "blob": "d2796d10113787ad80a2bec6b7ff9243e9e8fd36",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "2870fda5b70eda9983149cb1471c58e78fe94d58",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/clip_labels.py",
+        "application": {
+          "blob": "74f652306f2248c962329302d458e68d8ac158eb",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "defb380e5a4501e8ec5220bf4624977b14823ad2",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/clipboard_reading.py",
+        "application": null,
+        "receiver": {
+          "blob": "13d69c0778ee5070ba2812b2bbdfd07a73c84937",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/desktop_app.py",
+        "application": {
+          "blob": "5e0ac5be64d3a22300ad95902fd1b49bc8e3c22c",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "137b507dcef690adfe943b1a1c4459362200145e",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/dialogue_take.py",
+        "application": {
+          "blob": "792cacb8192ba91f540fc067fe2469dfa03452ac",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "4727f5431a10edf8326d638c70b3d98f6d8efdff",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+        "application": {
+          "blob": "cbc369591be608cabf6cac157f5fb95392e439f9",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "afd25719a9bc0d55fa8f6fb6ba402f80bbde17d8",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+        "application": {
+          "blob": "2fa904c4d8b3b2526bd682822ced5ff816f18df9",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "dafd5317705048d6cce13531222074a0841a3d67",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/live_reading.py",
+        "application": {
+          "blob": "74cccaa06d2c49454c8eb8d02ca34800d92be441",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "b54f0969d36d3f26f4a0781923357e6bee4140f3",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/media_conversion.py",
+        "application": {
+          "blob": "ab2af6ddf26d14b9698e0994a70e0ecd146e0d8e",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/media_metadata.py",
+        "application": null,
+        "receiver": {
+          "blob": "6f03041e92652603d8b2f83b877b3eb476eed726",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/media_metadata_labels.py",
+        "application": null,
+        "receiver": {
+          "blob": "f470ddc939aaa814af66b2ac42355de9f006e1c8",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/menu_localization.py",
+        "application": {
+          "blob": "b239d0d6d36517098f1f274b88159e36af6884fd",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "fac89dbea81e249ee50bcb8cdffcbc1e78cb5c68",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/narration_editor.py",
+        "application": {
+          "blob": "1ddec6b6026e8a31d2cf5b6a1d8cb726bd187989",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "c7495a1e8e88278ca4aaf777e2d38cfe36ec92a0",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/operations_dialog.py",
+        "application": {
+          "blob": "b2eff15e015bb1aeebdd544d00214475fc8ba719",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "f36fad926972f896202d3dc35046e790429f53fc",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/operations_labels.py",
+        "application": {
+          "blob": "0b3ddd736fdc967fc8a7434b7a4e95dd22efb2c6",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "92dfd7d370eff5f378ba749bd1733aa06337eb1c",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/productivity.py",
+        "application": {
+          "blob": "2a5102e29ee07d6983661835e6a3cca0273fc31c",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "93df440fadfd617576999f3ff85520675272e9fb",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reader_background.py",
+        "application": null,
+        "receiver": {
+          "blob": "5ac8a753f7ce3ceadecd152e6ed6cbff04fc8096",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/reader_session_labels.py",
+        "application": null,
+        "receiver": {
+          "blob": "57df94a0760c0e069fee2bbd3ecac727272f523d",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/recording_dialog.py",
+        "application": {
+          "blob": "4069c08b01112fea28f0ad3a71963a4e771b0e5d",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "220430151f33c346bd901e4ef6227ffc79c87f1a",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_labels.py",
+        "application": {
+          "blob": "5130a9b7060f7133b7c7d24f48fb686430708a85",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "1a322f335273a65bde9f79707bd56ad98e3a44d2",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/topic_panel.py",
+        "application": {
+          "blob": "95739b846ee857685fdd6a2c5a261bd488a15498",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "adc1380987e5d29e36a0d6675c9822e021903f58",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+        "application": {
+          "blob": "7f2ae647c6287c2bb053cc954e24123de64ca78e",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "cb6a1004d762c4b9d8e2a3bec612b8b9170c316a",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+        "application": {
+          "blob": "c002f738c1d23726abbd2f7a0c7d4e75374de8aa",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "711a12de235fdd83466ddb8780b99318b024737c",
+          "mode": "100644",
+          "type": "blob"
+        }
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+        "application": {
+          "blob": "dbd00a0b1f1b46a40687a7c6eb94c56b44c36b25",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "b010719605f1a28ac11896f0f5ba0630af96f7f4",
+          "mode": "100644",
+          "type": "blob"
+        }
+      }
+    ],
+    "conclusion": "The existing handoff remains the same accepted exact application. Unchanged bootstrap code is reusable for packaging a separately qualified new application; the old recipe/wheel/native receipts must not be relabeled as current runtime execution."
+  },
+  "current_native_candidate": {
+    "commit": "33d3f8d62dc22b079b6f6fa43b8267791d51d94e",
+    "parent": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "tree": "a32b7563eede5ae4b0964d03848b36e651bc7b87",
+    "non_tree_difference_from_receiver": [
+      {
+        "path": ".github/workflows/res14-owner-local-package.yml",
+        "receiver": {
+          "blob": "0f6050c981765fdcba1bfa9bc3532e636c51adad",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "building": {
+          "blob": "576ee97101306f4394967c7f67298bd5d2797fab",
+          "mode": "100644",
+          "type": "blob"
+        }
+      }
+    ],
+    "product_source_equal_to_receiver": true,
+    "workflow": ".github/workflows/res14-owner-local-package.yml",
+    "run_id": 48498095821,
+    "job_id": 148985301447,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48498095821",
+    "observed_status": "IN_PROGRESS",
+    "observed_step": 5,
+    "observed_step_name": "Assemble the exact owner-local base through existing pinned builders",
+    "completed_source_preparation": true,
+    "native_installation": "NOT_YET_ESTABLISHED",
+    "source_identity_limit": "The candidate changes only one workflow trigger. Its eventual execution belongs to exact 33d3 source identity; byte-equal product paths can be carried to 59d92 with this explicit relation."
+  },
+  "canonical_to_receiver": {
+    "canonical_runtime_changed_from_ancestor": 196,
+    "exact_runtime_received": 93,
+    "independently_changed_runtime": 102,
+    "ancestor_equal_runtime": [
+      {
+        "path": "carr-library/src/carr_library/ui/engine_settings_labels.py",
+        "classification": "Previously classified nonempty-line ordering/blank-line difference; this review does not promote whole UI or runtime acceptance."
+      }
+    ],
+    "packaging_review": [
+      {
+        "path": "carr-library/packaging/assemble_owner_delivery.py",
+        "canonical_definition_count": 4,
+        "identical_ast_count": 2,
+        "changed_ast": [
+          "assemble",
+          "main"
+        ],
+        "removed_definitions": [],
+        "added_definitions": [
+          "_admit_base",
+          "_local_preflight",
+          "_require_transferable_planned_profile"
+        ],
+        "canonical": {
+          "blob": "97279bd382ad9afd90b805d39ddb55c1387ce067",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "065ce791f795a413d84460a4008ed92ac9639a33",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "classification": "Canonical extraction/build/manifest verification is retained. The receiver adds explicit local-only and deferred-dependency routes; validates clean exact source for owner-local mode; refuses the unresolved transfer profile before acquisition; keeps the independent final transfer gate. No canonical-only installer correction is missing in this diff."
+      },
+      {
+        "path": "carr-library/packaging/audit_wheel_license_evidence.py",
+        "canonical_definition_count": 18,
+        "identical_ast_count": 13,
+        "changed_ast": [
+          "_copy_wheel_snapshot",
+          "_license_members",
+          "_preflight_wheelhouse",
+          "_verify_selected_wheel",
+          "audit"
+        ],
+        "removed_definitions": [],
+        "added_definitions": [
+          "_bound_wheel_directory",
+          "_wheelhouse_entries"
+        ],
+        "canonical": {
+          "blob": "d94be57da0f7ffa249779f0392242bb5cc1d20e8",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "18174e2a0344e337e1679f279cfca67483b9e468",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "classification": "Canonical exact metadata, notice and embedded/upstream license identity decisions are retained. The receiver bounds wheel bytes, central-directory allocation, parsed member count, allowed audit codecs, directory enumeration and selected-file revalidation. Thirteen of eighteen canonical definitions are AST-identical. This is source preservation, not redistribution clearance."
+      },
+      {
+        "path": "carr-library/packaging/build_windows_bundle.py",
+        "canonical_definition_count": 23,
+        "identical_ast_count": 20,
+        "changed_ast": [
+          "build_bundle",
+          "reject_archive_aliases",
+          "wheel_metadata"
+        ],
+        "removed_definitions": [],
+        "added_definitions": [],
+        "canonical": {
+          "blob": "464a5f7ed32915a58fff7f1f1cb14b3a37aa8358",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "ec09aa7fe94525ef5b32b1ef0290ba794cac3619",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "classification": "Canonical source/lock/SBOM, staged inventory, notices, launcher and publish checks are retained. Changes optimize archive-ancestor checks, bound metadata reads and optional audit admission, and include both Hy-MT3 context-v1 helpers. Twenty of twenty-three canonical definitions are AST-identical."
+      },
+      {
+        "path": "carr-library/packaging/create_delivery.py",
+        "canonical_definition_count": 31,
+        "identical_ast_count": 30,
+        "changed_ast": [
+          "_require_transferable_runtime_inventory"
+        ],
+        "removed_definitions": [],
+        "added_definitions": [
+          "_require_transferable_wheel_projects"
+        ],
+        "canonical": {
+          "blob": "cfd02c96534771900a1b4c4f66ce060cd4fab738",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "044bbc8a96c4e11b0d4b95604181dbd04a2431bc",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "classification": "All canonical archive/manifest/readback/publication functions are AST-identical. The sole changed canonical definition adds exact filename/project/digest refusals for selected NumPy/PDFium wheel payloads. The same project gate is exposed for early assembly admission."
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/maintenance.py",
+        "canonical_definition_count": 31,
+        "identical_ast_count": 27,
+        "changed_ast": [
+          "_cli",
+          "_module",
+          "_process_api",
+          "main"
+        ],
+        "removed_definitions": [],
+        "added_definitions": [
+          "_PrivateSetupParser",
+          "_PrivateSetupParser.error"
+        ],
+        "canonical": {
+          "blob": "1080173e58f110f9bb2fd6746454341a79a4fc9f",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "b46b02a092c56e89385977b6e312bbcb9d5460b8",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "classification": "Canonical preflight, install, upgrade, restore, uninstall and data-owner functions are AST-identical. Added hooks consume the independent reviewed helper/process closure; the standalone route remains. CLI changes use fixed argument diagnostics and return 130 for interruption."
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/managed_update.py",
+        "canonical_definition_count": 11,
+        "identical_ast_count": 7,
+        "changed_ast": [
+          "_file",
+          "_host",
+          "_loaded_origins",
+          "main"
+        ],
+        "removed_definitions": [],
+        "added_definitions": [
+          "_ReviewedPackageFinder",
+          "_ReviewedPackageFinder.__init__",
+          "_ReviewedPackageFinder.find_spec",
+          "_ReviewedSourceLoader",
+          "_ReviewedSourceLoader.__init__",
+          "_ReviewedSourceLoader.get_code",
+          "_bootstrap_source_inventory",
+          "_load_reviewed_helper",
+          "_nested_loader",
+          "_read_file",
+          "_reviewed_package_imports",
+          "_reviewed_process_loader"
+        ],
+        "canonical": {
+          "blob": "1475d072c4cd80015929925652646489de6540ff",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "receiver": {
+          "blob": "d28816c3078c88388d6861456b075ec4c7ad53ac",
+          "mode": "100644",
+          "type": "blob"
+        },
+        "classification": "Canonical owner boundary/inventory checks are retained. The receiver verifies the adjacent installed bootstrap inventory, compiles admitted helper/package source bytes, forbids unreviewed fallback imports, verifies exact loaded source and package paths, cleans reviewed registration after execution and retains before/after host identity. Four canonical functions change; none is removed."
+      }
+    ],
+    "canonical_definition_count": 118,
+    "identical_ast_count": 99,
+    "changed_ast_count": 19,
+    "removed_definition_count": 0,
+    "conclusion": "No missing canonical-only correction is identified in these six complete packaging diffs. The receiver preserves the canonical installation/recovery primitives and adds already scoped controls. This does not resolve all 102 independently changed runtime paths or whole-candidate mandatory gates."
+  },
+  "finite_remaining_delivery_obligations": [
+    {
+      "id": "D17-B",
+      "state": "IN_PROGRESS",
+      "action": "Choose and review one compatible current product candidate, finish the mandatory original 18-direction/8-plan requirements and both end-to-end route/regression gates; preserve scoped previous evidence instead of re-running unchanged components."
+    },
+    {
+      "id": "CURRENT_OWNER_HANDOFF",
+      "state": "IN_PROGRESS",
+      "action": "Consume terminal 48498095821 primary evidence; if accepted, build the existing first-party owner bootstrap against that exact successful prerequisite and execute its ordinary owner/CMD gate. Keep any failures and exact archive identities."
+    },
+    {
+      "id": "D17-C",
+      "state": "BLOCKED",
+      "action": "After D17-B, qualify an exact signed final Windows artifact through clean install, offline startup, actual NVDA, update, rollback and user-data/hash preservation. A current signed artifact and that full final acceptance are not established."
+    }
+  ],
+  "limits": {
+    "new_tests_run": false,
+    "new_native_run": false,
+    "new_build": false,
+    "new_model_inference": false,
+    "source_only_review": true,
+    "canonical_merge": false,
+    "control_mutation": false,
+    "physical_keyboard_braille": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "audible_nvda": "NOT_ESTABLISHED",
+    "unicode_windows_account_known_folders": "NOT_ESTABLISHED",
+    "redistribution_rights": "NOT_ESTABLISHED; existing local-acquisition/transfer-refusal behavior retained",
+    "whole_D17_B": "NOT_ACCEPTED",
+    "whole_D17_C": "NOT_ACCEPTED",
+    "whole_product": "NOT_DONE"
+  },
+  "references": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3768",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/fb38656f58aefb21bebf1b6e91d2d3f72287f4e7/carr-library/docs/release-control/evidence/D17-2985-6610-final-acceptance-ceed-20261210.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/59c2d6f74e06cf0259ff23b5d18c2b2d05b944ef/carr-library/docs/release-control/state/D17.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/59c2d6f74e06cf0259ff23b5d18c2b2d05b944ef/carr-library/docs/release-control/GATES.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/59d92dd721e6c7c7152bad87e57087c3a350e45f/carr-library/packaging/OWNER_SETUP.txt",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204"
+  ]
+}
