@@ -605,7 +605,7 @@ def test_research_preset_uses_fixed_local_route_with_only_a_name_prompt(settings
         assert choice[0] == 'choice' and len(choice[3]) == 11
         expected = 'Local research (Qwen3)' if language == 'en' else 'Локальні дослідження (Qwen3)'
         assert choice[3][10] == expected
-        assert name[0] == 'text' and name[3] == expected and not name[4].get('style')
+        assert name[0] == 'text' and name[3] == expected and not (name[4].get('style', 0) & view.wx.TE_PASSWORD)
         assert not view.transport.calls and not view.questions and not view.frame.jobs
         assert view.controller.preferences.load().preferences.mode == 'LOCAL_ONLY'
     settings(language, inspect, choices=[10], answers=[NAME])

@@ -60,7 +60,15 @@ jobs:
           mkdir res11-research-model-source
           git rev-parse HEAD > res11-research-model-source/source-commit.txt
           git rev-parse HEAD:carr-library > res11-research-model-source/product-tree.txt
-          python -B - <<'PYINSTALL'
+          research_source_venv="$RUNNER_TEMP/res11-research-model-source-venv"
+          python -B -m venv "$research_source_venv"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            research_source_python="$research_source_venv/Scripts/python.exe"
+          else
+            research_source_python="$research_source_venv/bin/python"
+          fi
+          printf '%s\n' "CARR_ENTRYPOINT_SOURCE_PYTHON=$research_source_python" >> "$GITHUB_ENV"
+          "$research_source_python" -B - <<'PYINSTALL'
           import subprocess, sys, tomllib
           with open('pyproject.toml', 'rb') as stream:
               project = tomllib.load(stream)['project']
@@ -68,9 +76,9 @@ jobs:
               *project['dependencies'], *project['optional-dependencies']['sync'],
               'pytest==9.0.2', 'reportlab==4.4.9'])
           PYINSTALL
-          python -B -m pip check
-          python -B -m pip list --format=json > res11-research-model-source/dependencies.json
-          python -B - <<'PYIMPORT'
+          "$research_source_python" -B -m pip check
+          "$research_source_python" -B -m pip list --format=json > res11-research-model-source/dependencies.json
+          "$research_source_python" -B - <<'PYIMPORT'
           import carr_library, importlib.metadata, pathlib
           assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
           assert not list(importlib.metadata.distributions(name='universal-research-library'))
@@ -79,8 +87,12 @@ jobs:
         timeout-minutes: 10
         run: |
           set -euo pipefail
-          python -B scripts/ci_check.py --jobs 2 \
-            tests/packaging/test_local_research_model_setup.py \
+          source_status=0
+          if ! "$CARR_ENTRYPOINT_SOURCE_PYTHON" -B scripts/ci_check.py --jobs 1 --allow-loopback \
+            tests/packaging/test_local_research_model_setup.py 2>&1 | tee res11-research-model-source/source-tests.txt; then
+            source_status=1
+          fi
+          if ! "$CARR_ENTRYPOINT_SOURCE_PYTHON" -B scripts/ci_check.py --jobs 2 \
             tests/research/test_local_model_profile.py \
             tests/test_installed_setup.py \
             tests/ui/test_engine_settings.py \
@@ -88,11 +100,15 @@ jobs:
             tests/ui/test_api_connections_locale.py \
             tests/ui/test_local_research_model_route.py \
             tests/ui/test_res13_main_menu_caption_coverage.py \
-            tests/ui/test_res13_dynamic_menu_registration.py \
             tests/research/test_local_answers.py \
             tests/ui/test_research_actions.py \
-            tests/ui/test_desktop_handlers.py 2>&1 | tee res11-research-model-source/source-tests.txt
-          git diff --exit-code HEAD --
+            tests/ui/test_desktop_handlers.py 2>&1 | tee -a res11-research-model-source/source-tests.txt; then
+            source_status=1
+          fi
+          if ! git diff --exit-code HEAD --; then
+            source_status=1
+          fi
+          exit "$source_status"
       - name: Preserve source proof and any first failure
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9

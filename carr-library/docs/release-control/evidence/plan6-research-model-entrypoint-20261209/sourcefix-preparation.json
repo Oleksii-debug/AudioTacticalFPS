@@ -1,0 +1,117 @@
+{
+  "schema": "res11-ordinary-research-model-entrypoint-source-fix/1",
+  "status": "PREPARED_FOR_INDEPENDENT_REVIEW",
+  "parent_source": "ece95458a5b6acbb241ab837f2ce229347c1b09e",
+  "first_run": {
+    "id": 48470540193,
+    "attempt": 1,
+    "conclusion": "failure",
+    "windows_source": "DEPENDENCY_PIP_CHECK_FAILED_BEFORE_TESTS",
+    "linux_source": {
+      "suites": 12,
+      "passed": 9,
+      "failed": 3
+    },
+    "native_entrypoint": "SKIPPED",
+    "model_calls": 0
+  },
+  "original_failure_preservation": [
+    {
+      "key": "windows-log",
+      "bytes": 38179,
+      "sha256": "ce9ebf730bb48ceaf6a3eb73ecc6ff969f158444f6b0d032a0928545c57660e0",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/windows-source.log",
+      "blob": "d54a0e4fa9982e0def3ca235f53b6d91bec9f7f7"
+    },
+    {
+      "key": "linux-log",
+      "bytes": 241624,
+      "sha256": "97024312b90b0f7bb12f59dfd468cfba28007813e23f95430106ae0211bf4bfa",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/linux-source.log",
+      "blob": "88d10b1078c9fa5ddb7114ddd88d6d6869001d29"
+    },
+    {
+      "key": "run-api",
+      "bytes": 13605,
+      "sha256": "cab42f77d5709eec4178a0d705f05004fefbce80afe4ea3e0aae19482efb75a2",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/original-run.json",
+      "blob": "8d825975891c3528ba0419dc18c827531a518a4d"
+    },
+    {
+      "key": "jobs-api",
+      "bytes": 6892,
+      "sha256": "0a633310c33b6d28a4d7f69c041928f36b7aa9ac51b278f1bb9fda4b498fb048",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/original-jobs.json",
+      "blob": "100928f13eb5ffb73bd2ea27fc0f93244f192a22"
+    },
+    {
+      "key": "artifacts-api",
+      "bytes": 1651,
+      "sha256": "3a7f1418666b1caca4782c574fa64badaf93fdff36c45c8b94b3b042452ec59d",
+      "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/original-artifacts.json",
+      "blob": "780c713412f401cfe6ac33785a01dcdb67e3116d"
+    }
+  ],
+  "original_artifacts": {
+    "metadata_preserved": true,
+    "original_zip_downloaded": false,
+    "explanation": "The complete first original job logs and raw run/jobs/artifact metadata are preserved. No ZIP member equality or archive intake is claimed."
+  },
+  "source_changes": [
+    {
+      "path": ".github/workflows/res11-research-model-entrypoint.yml",
+      "prior_blob": "88b9b0f7a8757a2e30b6b7f0812647b97c481ab2",
+      "bytes": 9391,
+      "sha256": "9e38145c71d93bf585068d55fe7562fc74d979a076419769a877a3f49889f6a6",
+      "blob": "413fd1513352f3dc3fb2c3c63cf5a02c9a1260d4"
+    },
+    {
+      "path": "carr-library/tests/ui/test_api_connections_locale.py",
+      "prior_blob": "1c64a792666fffa88b629d417e12baa45fc7bc2a",
+      "bytes": 37386,
+      "sha256": "34350661bbbb5ceab26cbea11e2d530181a7cf8626bb382a806d84341a768207",
+      "blob": "9cd832c4dbf77eb2983b68436b0548640d32b47c"
+    }
+  ],
+  "fixes": [
+    {
+      "problem": "Hosted Windows preinstalled pipx dependencies conflict with the project environment.",
+      "change": "Create a clean per-job venv on both source OSes, install the same project dependencies and keep pip check; run all source suites with that interpreter."
+    },
+    {
+      "problem": "The new preset test rejected the ordinary OK/CANCEL dialog flags.",
+      "change": "Assert absence of the TE_PASSWORD bit only; product dialog unchanged."
+    },
+    {
+      "problem": "The controller synthetic local HTTP fixture was allowlisted but invoked without --allow-loopback.",
+      "change": "Invoke only that exact suite with --allow-loopback; ten other source suites remain offline; consume both outcomes."
+    },
+    {
+      "problem": "The source job repeated the wx-native registration suite without native wx.",
+      "change": "Remove its duplicate source invocation; the complete native Windows job still runs the same registration suite and both EN/UK native fixtures byte-for-byte."
+    }
+  ],
+  "explicitly_unchanged": [
+    "All product/UI/controller/profile/provider code",
+    "Controller test cases",
+    "ci_check.py and all network policy logic",
+    "Dependency requirements",
+    "Complete native-entrypoint job",
+    "Semantic quality thresholds and model request bounds"
+  ],
+  "independent_product_source_review": {
+    "blob": "ca85b2a20ee86da824e662f6caa6682d318dde67",
+    "sha256": "3bb71c47ef196221893af4451e619828bee968a45e34057bdffaba1227341d5a",
+    "status": "PRODUCTION_SOURCE_APPROVED_FIRST_CI_FAILED"
+  },
+  "next_source_ci": {
+    "status": "NOT_RUN",
+    "first_attempt_only": true,
+    "source_suites_per_os": 11,
+    "numeric_loopback_suites": 1,
+    "offline_suites": 10,
+    "native_job_retained": true
+  },
+  "production_model_calls": 0,
+  "acceptance_promoted": false
+}
