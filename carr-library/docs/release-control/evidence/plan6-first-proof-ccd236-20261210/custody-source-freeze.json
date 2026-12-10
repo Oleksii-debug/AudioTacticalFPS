@@ -1,0 +1,488 @@
+{
+  "schema": "RES11_PROOF_FIRST90_ORIGINAL_CUSTODY_SOURCE_FREEZE_V1",
+  "status": "SOURCE_REUSE_READY_FOR_INDEPENDENT_REVIEW",
+  "base": {
+    "commit": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "tree": "343fff7d4750fe41a83b3aa0f53d310c7812e0be"
+  },
+  "proven_original_custody": {
+    "commit": "80b5218e9e636e2edd3bd3af62c7dfae9671712e",
+    "run": 48486225162,
+    "original_full_archive": "66784d23df91a03451298dadf8a65e753c28da23",
+    "collector": "1d6d52efef3e9ca5758850f22584cea56e3ea5d7",
+    "receiver": "ac1401a0bad320e557f8e88a123aa914b60f7143",
+    "receiver_tests": "09a6b209c49424c495568bf5cba2e0c8fbf3dd91",
+    "workflow": "35046e7312a40323fb2aa2e4b81670665e83c886"
+  },
+  "files": [
+    {
+      "key": "collector",
+      "path": "carr-library/scripts/custody_proof_answers_originals.py",
+      "blob": "3aa8e81a1b6e9eb360795e1255f44182deb78180",
+      "bytes": 41864,
+      "sha256": "b1c097f6720637c7f38d3c5e05028dce4bfd107ac268a525fc8ace111ab18636"
+    },
+    {
+      "key": "receiver",
+      "path": "carr-library/scripts/read_proof_answers_custody_log.cjs",
+      "blob": "fc83d63ce3c72e04f1098b64b2ecf67dcb3fb82f",
+      "bytes": 21186,
+      "sha256": "26c6471273a9d6070fcfb03755ac1b4ab97bdd02e35ea5d2e5834c01ce94fe67"
+    },
+    {
+      "key": "tests",
+      "path": "carr-library/scripts/test_proof_answers_custody_receiver.cjs",
+      "blob": "deed251d3b31c2286c19b285afe7f22515d003a3",
+      "bytes": 15313,
+      "sha256": "05fd2b7fd2647d1083657172060eb9ef47111a39eda23ca70d757ffb2914edbf"
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/res11-proof-answers-original-custody.yml",
+      "blob": "821ad9883a5972a52c6a48f6a2713661a512162f",
+      "bytes": 3348,
+      "sha256": "5b100e4841b8d04860cc532397e0f8bf498dcb23b9244abe653b238d911e3bd2"
+    },
+    {
+      "key": "manifest",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/custody-manifest.json",
+      "blob": "6c1eb31d1aca2dcff2d6d78273aafbb9cb3e5448",
+      "bytes": 5333,
+      "sha256": "715b2285e0dced850cc86eb424dde5d6b8a5d0a9b2096a922cf7dea46a7ee990"
+    },
+    {
+      "key": "run",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/original-api/run.json",
+      "blob": "22d4c6edbd9804ebb407bbe05f10e43464c620ec",
+      "bytes": 13581,
+      "sha256": "01659826ef8ffdfcc51c0abab7741822ba42698dcc9dd8f0014b240f7dd5177f"
+    },
+    {
+      "key": "jobs",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/original-api/jobs.json",
+      "blob": "dbea1f0bcc6f68a3c178c7396855661620bd0654",
+      "bytes": 46952,
+      "sha256": "498a3ea34dce681c21a1c89bd8e51be2374fdf57d48f2477c79cf81bcf752bcc"
+    },
+    {
+      "key": "artifacts",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/original-api/artifacts.json",
+      "blob": "b8b2ab968e43c28ad1ae4ba75a890d3df7972074",
+      "bytes": 9685,
+      "sha256": "3712666eb83a134d3c6da5a2076e093161c061d6dc1205b4f7fd2c49058fd16d"
+    },
+    {
+      "key": "source",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/original-api/source-commit.json",
+      "blob": "36251fcb2c16af4e948ab00905fcf5460d7bccf2",
+      "bytes": 1214,
+      "sha256": "cd8f48f4f91d049413fe823d636be56f3eaa358bdb8ad64b4360d057a282ecc9"
+    }
+  ],
+  "original": {
+    "schema": "res11-fixed-campaign-artifact-custody/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48492143013,
+      "attempt": 1,
+      "source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+      "branch": "res11/plan6-proof-research-regression-20261210",
+      "event": "push",
+      "conclusion": "failure",
+      "workflow_path": ".github/workflows/res11-proof-research-regression.yml"
+    },
+    "jobs": [
+      {
+        "id": 148965371092,
+        "name": "source-contracts",
+        "conclusion": "success"
+      },
+      {
+        "id": 148965370720,
+        "name": "native-entrypoint",
+        "conclusion": "success"
+      },
+      {
+        "id": 148966094222,
+        "name": "actual-qwen (regression-v1)",
+        "conclusion": "success"
+      },
+      {
+        "id": 148966094199,
+        "name": "actual-qwen (regression-v2)",
+        "conclusion": "success"
+      },
+      {
+        "id": 148966094264,
+        "name": "actual-qwen (regression-v3)",
+        "conclusion": "success"
+      },
+      {
+        "id": 148966094279,
+        "name": "actual-qwen (regression-v4)",
+        "conclusion": "success"
+      },
+      {
+        "id": 148966094083,
+        "name": "actual-qwen (regression-v5)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 148966094082,
+        "name": "actual-qwen (regression-v6)",
+        "conclusion": "success"
+      },
+      {
+        "id": 148966094240,
+        "name": "actual-qwen (regression-v7)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 148966094287,
+        "name": "actual-qwen (regression-v8)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 148966094302,
+        "name": "actual-qwen (regression-v9)",
+        "conclusion": "failure"
+      },
+      {
+        "id": 148976339111,
+        "name": "aggregate-first-outputs",
+        "conclusion": "failure"
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "source",
+        "id": 16375710747,
+        "name": "res11-reasoned-source-ccd236b46335faa05647689a0dedecb7b6124e36",
+        "bytes": 233289,
+        "sha256": "748375084457ce728b81a23f6edb4a71ec10cdb37de63590e629dc213286b09f",
+        "job_id": 148965371092
+      },
+      {
+        "role": "native",
+        "id": 16374668658,
+        "name": "res11-reasoned-native-entrypoint-ccd236b46335faa05647689a0dedecb7b6124e36",
+        "bytes": 24553,
+        "sha256": "d55e8af5fc2f17ca1b1ae4add9e4b5da0e0710deccffb8727527f9f4ac531c25",
+        "job_id": 148965370720
+      },
+      {
+        "role": "regression-v1",
+        "id": 16375647198,
+        "name": "res11-reasoned-cohort-ccd236b46335faa05647689a0dedecb7b6124e36-regression-v1",
+        "bytes": 363352,
+        "sha256": "e0ec0fc6739956a80962fed4ac7ae26ccb43ecd67f7fb5b1f85085855a86e875",
+        "job_id": 148966094222
+      },
+      {
+        "role": "regression-v2",
+        "id": 16375502588,
+        "name": "res11-reasoned-cohort-ccd236b46335faa05647689a0dedecb7b6124e36-regression-v2",
+        "bytes": 362901,
+        "sha256": "8787256a009e6a7a1a9f69b6a676fdf953d0c4f3a709a3c845e65666b330ddd7",
+        "job_id": 148966094199
+      },
+      {
+        "role": "regression-v3",
+        "id": 16374853920,
+        "name": "res11-reasoned-cohort-ccd236b46335faa05647689a0dedecb7b6124e36-regression-v3",
+        "bytes": 369034,
+        "sha256": "bf50e63d2b4ee24fd2707081ccdb8590c094cbb1c6c36eafbcf27d8bc017bc59",
+        "job_id": 148966094264
+      },
+      {
+        "role": "regression-v4",
+        "id": 16376170937,
+        "name": "res11-reasoned-cohort-ccd236b46335faa05647689a0dedecb7b6124e36-regression-v4",
+        "bytes": 356143,
+        "sha256": "0bbb3cbde07287d298d494e0b599ca2bba77f28d76e0e8b7e12765c7017a1b11",
+        "job_id": 148966094279
+      },
+      {
+        "role": "regression-v5",
+        "id": 16376615073,
+        "name": "res11-reasoned-cohort-ccd236b46335faa05647689a0dedecb7b6124e36-regression-v5",
+        "bytes": 364137,
+        "sha256": "720164ae4280a1bd4c66d44955701e774a5dc28f83b234dbddfdf35003d18306",
+        "job_id": 148966094083
+      },
+      {
+        "role": "regression-v6",
+        "id": 16376550940,
+        "name": "res11-reasoned-cohort-ccd236b46335faa05647689a0dedecb7b6124e36-regression-v6",
+        "bytes": 474002,
+        "sha256": "48accf0c1779f446b3b66965e1df51d102ba2175ca88750edb050ae7b335a960",
+        "job_id": 148966094082
+      },
+      {
+        "role": "regression-v7",
+        "id": 16375503529,
+        "name": "res11-reasoned-cohort-ccd236b46335faa05647689a0dedecb7b6124e36-regression-v7",
+        "bytes": 420348,
+        "sha256": "ca9bfb2913f0fc17b64b4e90c62a0c2b047bedf7a8c530a9b8903ac91fff745e",
+        "job_id": 148966094240
+      },
+      {
+        "role": "regression-v8",
+        "id": 16377131803,
+        "name": "res11-reasoned-cohort-ccd236b46335faa05647689a0dedecb7b6124e36-regression-v8",
+        "bytes": 373142,
+        "sha256": "50c929b24593dbd31ac379a46d35c7e74db71826f4c40c2060ce4038439921c0",
+        "job_id": 148966094287
+      },
+      {
+        "role": "regression-v9",
+        "id": 16377191085,
+        "name": "res11-reasoned-cohort-ccd236b46335faa05647689a0dedecb7b6124e36-regression-v9",
+        "bytes": 398858,
+        "sha256": "b1a182049335aedcc4fbb53f677d4c9a93ca16468bd51c67619ed6250732952c",
+        "job_id": 148966094302
+      },
+      {
+        "role": "aggregate",
+        "id": 16377126891,
+        "name": "res11-reasoned-campaign-ccd236b46335faa05647689a0dedecb7b6124e36",
+        "bytes": 22947,
+        "sha256": "982b8d78498bd83011f0401cd3a411a22e31a7442575d511b1f3ee964d0ae004",
+        "job_id": 148976339111
+      }
+    ]
+  },
+  "literal_inverse_recipes": {
+    "collector": [
+      {
+        "before": "MOE_ANSWERS",
+        "after": "PROOF_ANSWERS",
+        "count": 10
+      },
+      {
+        "before": "moe_answers",
+        "after": "proof_answers",
+        "count": 1
+      },
+      {
+        "before": "moe-answers",
+        "after": "proof-answers",
+        "count": 6
+      },
+      {
+        "before": "e68ea3e1e909eba6a05a8ab0be795bd353012e93",
+        "after": "ccd236b46335faa05647689a0dedecb7b6124e36",
+        "count": 1
+      },
+      {
+        "before": "48479765022",
+        "after": "48492143013",
+        "count": 1
+      },
+      {
+        "before": "res11/plan6-moe-research-regression-20261209",
+        "after": "res11/plan6-proof-research-regression-20261210",
+        "count": 1
+      },
+      {
+        "before": ".github/workflows/res11-moe-research-regression.yml",
+        "after": ".github/workflows/res11-proof-research-regression.yml",
+        "count": 1
+      },
+      {
+        "before": "res11/plan6-proof-answers-original-custody-20261209",
+        "after": "res11/plan6-proof-answers-original-custody-20261210",
+        "count": 1
+      },
+      {
+        "before": "res11-moe-source-",
+        "after": "res11-reasoned-source-",
+        "count": 1
+      },
+      {
+        "before": "res11-moe-native-entrypoint-",
+        "after": "res11-reasoned-native-entrypoint-",
+        "count": 1
+      },
+      {
+        "before": "res11-moe-campaign-",
+        "after": "res11-reasoned-campaign-",
+        "count": 1
+      },
+      {
+        "before": "res11-moe-cohort-",
+        "after": "res11-reasoned-cohort-",
+        "count": 1
+      }
+    ],
+    "receiver": [
+      {
+        "before": "MOE_ANSWERS",
+        "after": "PROOF_ANSWERS",
+        "count": 41
+      },
+      {
+        "before": "MoeAnswers",
+        "after": "ProofAnswers",
+        "count": 9
+      },
+      {
+        "before": "moe_answers",
+        "after": "proof_answers",
+        "count": 7
+      },
+      {
+        "before": "moe-answers",
+        "after": "proof-answers",
+        "count": 4
+      },
+      {
+        "before": "e68ea3e1e909eba6a05a8ab0be795bd353012e93",
+        "after": "ccd236b46335faa05647689a0dedecb7b6124e36",
+        "count": 1
+      },
+      {
+        "before": "48479765022",
+        "after": "48492143013",
+        "count": 1
+      },
+      {
+        "before": "res11/plan6-moe-research-regression-20261209",
+        "after": "res11/plan6-proof-research-regression-20261210",
+        "count": 1
+      },
+      {
+        "before": ".github/workflows/res11-moe-research-regression.yml",
+        "after": ".github/workflows/res11-proof-research-regression.yml",
+        "count": 1
+      },
+      {
+        "before": "res11-moe-source-",
+        "after": "res11-reasoned-source-",
+        "count": 1
+      },
+      {
+        "before": "res11-moe-native-entrypoint-",
+        "after": "res11-reasoned-native-entrypoint-",
+        "count": 1
+      },
+      {
+        "before": "res11-moe-campaign-",
+        "after": "res11-reasoned-campaign-",
+        "count": 1
+      },
+      {
+        "before": "res11-moe-cohort-",
+        "after": "res11-reasoned-cohort-",
+        "count": 1
+      }
+    ],
+    "tests": [
+      {
+        "before": "MOE_ANSWERS",
+        "after": "PROOF_ANSWERS",
+        "count": 28
+      },
+      {
+        "before": "MoeAnswers",
+        "after": "ProofAnswers",
+        "count": 8
+      },
+      {
+        "before": "moe_answers",
+        "after": "proof_answers",
+        "count": 5
+      },
+      {
+        "before": "moe-answers",
+        "after": "proof-answers",
+        "count": 4
+      }
+    ],
+    "workflow": [
+      {
+        "before": "MOE_ANSWERS",
+        "after": "PROOF_ANSWERS",
+        "count": 1
+      },
+      {
+        "before": "moe_answers",
+        "after": "proof_answers",
+        "count": 7
+      },
+      {
+        "before": "moe-answers",
+        "after": "proof-answers",
+        "count": 10
+      },
+      {
+        "before": "res11/plan6-proof-answers-original-custody-20261209",
+        "after": "res11/plan6-proof-answers-original-custody-20261210",
+        "count": 1
+      },
+      {
+        "before": "plan6-first-moe-e68ea-20261210",
+        "after": "plan6-first-proof-ccd236-20261210",
+        "count": 2
+      }
+    ]
+  },
+  "verification": {
+    "all_four_inverse_transformations_exact": true,
+    "all_function_and_control_flow_bodies_unchanged_except_declared_identity_and_namespace_literals": true,
+    "actual_terminal_manifest_and_all12API_bindings_validated_by_updated_receiver": true,
+    "actual_manifest_contains_all12unique_role_artifact_job_bindings": true,
+    "receiver_controls": {
+      "runtime": "V8 code-mode; exact portable inherited control function",
+      "status": "PASS",
+      "passed": 43,
+      "blob": "779aef275cfa155ec0a41a15f5ce753c4ad252bd",
+      "sha256": "4dba9460fc6d3c7490130e58fafb90fab3cb4afdbcd4e8134b8a1db807e5f8b2"
+    },
+    "python_self_tests": "NOT_RUN_BY_ROOT; inherited workflow runs them before any original artifact read",
+    "branch_published": false,
+    "original_artifacts_fetched": false
+  },
+  "bounds": {
+    "roles": 12,
+    "artifact_gets_per_role": 1,
+    "total_artifact_gets": 12,
+    "total_original_zip_bytes": 3762706,
+    "max_parallel": 4,
+    "max_zip_bytes": 4194304,
+    "max_member_bytes": 8388608,
+    "max_uncompressed_bytes_per_zip": 33554432,
+    "max_members_per_zip": 4096,
+    "max_stdout_bytes_per_role": 6291456,
+    "cooperative_seconds": 240,
+    "hard_seconds": 250,
+    "kill_grace_seconds": 10,
+    "source_controls_step_minutes": 2,
+    "custody_step_minutes": 5,
+    "job_minutes": 10,
+    "automatic_retry": false
+  },
+  "unchanged_guards": [
+    "Fixed repository/source/run/attempt/branch/workflow and exact12 artifact identities.",
+    "Read-only HTTPS GET, exact initial API authority, stripped token on redirects, at most3 redirect hops.",
+    "Full original ZIP retention and every member CRC/size/hash validation without path extraction.",
+    "Same selected original request/response/draft/result/source/corpus/policy/restore receipts; full server logs remain in complete ZIPs.",
+    "Original terminal API metadata and provenance copied as received; no source/model/evaluator execution.",
+    "Strict receiver chunk ordering, decoded hashes, ZIP CRC/structure, complete selected-member and metadata bindings.",
+    "Bounded subprocess family termination and first partial/original failure preservation."
+  ],
+  "scope": {
+    "original_first90_campaign": "FAIL",
+    "semantic_review": "PENDING_FULL_ORIGINAL_RECEIPT",
+    "all_cohorts": "EXPOSED",
+    "new_model_calls": 0,
+    "source_tests_or_original_model_reruns": 0,
+    "no_product_or_quality_acceptance": true,
+    "no_plan6_done_claim": true
+  },
+  "publication": {
+    "branch": "res11/plan6-proof-answers-original-custody-20261210",
+    "workflow": ".github/workflows/res11-proof-answers-original-custody.yml",
+    "new_paths_only": true
+  }
+}
