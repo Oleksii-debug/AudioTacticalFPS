@@ -164,3 +164,41 @@ def test_audio_project_snapshot_restores_named_bookmarks_and_exact_recordings(pr
     restored = restore_project(snapshot, tmp_path / 'restored-project')
     state = module.inspect_queue(restored['project_dir'], controller.project_id)
     assert state == review.state and state.bookmarks[0].frame == 2400
+
+
+def test_complete_library_backup_preserves_named_audio_bookmark_authority(project, tmp_path):
+    from carr_library.application import open_existing_library
+    from carr_library.library_backup import create_backup, restore_backup, verify_backup
+
+    app, controller, store, paths = project
+    controls = PlaybackControls(.75, -1, .8, .2)
+    saved = store.checkpoint(store.append(paths), index=1, frame=6000,
+                             accuracy='completed_buffers', controls=controls)
+    saved = store.add_bookmark(saved, label='Повернення до першого запису', index=0, frame=2345)
+    saved = store.add_bookmark(saved, label='End of second recording', index=1, frame=8000)
+    queue_bytes = store.path.read_bytes()
+    source_bytes = tuple(path.read_bytes() for path in store.paths(saved))
+    paths[0].unlink()
+    paths[1].write_bytes(b'External source changed after retaining the exact recording.')
+
+    backup = tmp_path / 'bookmarked-library-backup'
+    digest = create_backup(app, backup)
+    verify_backup(backup, digest)
+    target = restore_backup(backup, tmp_path / 'restored-bookmarked-library', digest)
+    restored = open_existing_library(target)
+    other = module.PlaylistStore(restored.root, controller.project_id)
+    recovered = other.review()
+    assert recovered.state == saved.state
+    assert other.path.read_bytes() == queue_bytes == store.path.read_bytes()
+    assert tuple(path.read_bytes() for path in other.paths(recovered)) == source_bytes
+    assert all(path.is_relative_to(restored.root) for path in other.paths(recovered))
+    assert [other.bookmark_position(recovered, bookmark)
+            for bookmark in recovered.state.bookmarks] == [(0, 2345), (1, 8000)]
+    with pytest.raises(ValueError):
+        other.delete_bookmark(saved, saved.state.bookmarks[0])
+    assert other.path.read_bytes() == queue_bytes
+    # A second detached snapshot remains valid, without a historical device grant.
+    assert 'device' not in recovered.state.payload()
+    assert 'sleep' not in recovered.state.payload()
+    again = tmp_path / 'bookmarked-library-rebackup'
+    verify_backup(again, create_backup(restored, again))
