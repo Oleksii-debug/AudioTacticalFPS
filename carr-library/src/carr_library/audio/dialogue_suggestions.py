@@ -15,9 +15,10 @@ REVIEW_REASON = 'Approved local dialogue suggestions'
 _DASH = re.compile(r'^([—–])\s+(.+)$')
 _NON_SPEAKERS = frozenset(('note', 'notes', 'chapter', 'section', 'title', 'date',
     'time', 'warning', 'http', 'https', 'примітка', 'розділ', 'глава', 'дата',
-    'час', 'назва', 'увага',
-    # Common document/metadata fields, not proposed as character identities.
-    'author', 'publisher', 'edition', 'isbn', 'editor', 'year', 'abstract',
+    'час', 'назва', 'увага'))
+# Suppress distinct neighboring structural fields, not an isolated dramatic
+# character named Author, Editor, etc. Sentence-like values stay reviewable.
+_DOCUMENT_FIELDS = frozenset(('author', 'publisher', 'edition', 'isbn', 'editor', 'year', 'abstract',
     'introduction', 'methods', 'results', 'conclusion', 'conclusions',
     'contents', 'references', 'bibliography', 'appendix', 'summary',
     'автор', 'видавництво', 'видання', 'редактор', 'рік', 'анотація',
@@ -36,7 +37,8 @@ def _list_intro(line):
         return False
     # Match the entire heading's final lexical word, not substrings in prose.
     words = re.findall(r'[^\W\d_]+', line[:-1].casefold())
-    return bool(words and words[-1] in _LIST_WORDS)
+    return bool(words and len(words) <= 3 and (
+        words[-1] in _LIST_WORDS or words[0] in ('list', 'checklist', 'список', 'перелік')))
 
 
 @dataclass(frozen=True)
@@ -81,6 +83,16 @@ def _named(line):
 def suggest(source):
     lines = _lines(source)
     named = [_named(raw.strip()) for raw in lines]
+    # A sequence of different metadata/heading fields without sentence-final
+    # dialogue punctuation is structural context. A single field or repeated
+    # dramatic role remains a normal proposal candidate.
+    structural = set()
+    for index, (left, right) in enumerate(zip(named, named[1:])):
+        if (left and right and left[0].casefold() != right[0].casefold()
+                and all(v[0].casefold() in _DOCUMENT_FIELDS
+                        and not v[1].endswith(('.', '!', '?', '…')) for v in (left, right))):
+            structural.update((index, index + 1))
+    named = [None if index in structural else value for index, value in enumerate(named)]
     counts = {}
     for value in named:
         if value:
