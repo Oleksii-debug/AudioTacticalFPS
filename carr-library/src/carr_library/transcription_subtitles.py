@@ -261,6 +261,14 @@ def validate_project(value, *, cancelled=lambda: False):
     return value
 
 
+def timed_output_eligible(row):
+    """Receipt-only preflight; actual source, timing and text checks remain mandatory."""
+    return (row is not None and row.get('format') == 'json'
+            and type(row.get('source_indexes')) in (list, tuple)
+            and len(row['source_indexes']) == 1
+            and type(row.get('bytes')) is int and 0 <= row['bytes'] <= MAX_BYTES)
+
+
 def from_verified(service, identity, output_relative, *, expected_completion_sha256=None, cancelled=lambda: False):
     """Capture one verified per-recording JSON while holding the existing locks."""
     check_cancelled(cancelled)
@@ -281,6 +289,8 @@ def from_verified(service, identity, output_relative, *, expected_completion_sha
         chosen = next((row for row in summary['outputs'] if row['path'] == output_relative), None)
         if chosen is None or chosen['format'] != 'json' or len(chosen['source_indexes']) != 1:
             raise ValueError('Verify and select one per-recording JSON transcript first.')
+        if not timed_output_eligible(chosen):
+            raise ValueError('Choose a subtitle file of at most 16 MiB.')
         path = Path(summary['results_root']).joinpath(*relative_path(chosen['path']).parts)
         raw = _read(path, cancelled)
         if len(raw) != chosen['bytes'] or sha256(raw).hexdigest() != chosen['sha256']:
