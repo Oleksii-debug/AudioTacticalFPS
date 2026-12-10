@@ -18,7 +18,7 @@ def _scene_at_cursor(studio, tr):
     position = 0
     for index, line in enumerate(script.splitlines(keepends=True)):
         position += len(line)
-        if start < position or (start == position == len(script) and line.splitlines() == [line]):
+        if start < position or start == position == len(script):
             break
     else:
         raise ValueError(tr('Place the cursor on one line in the scene whose music you want to edit.'))

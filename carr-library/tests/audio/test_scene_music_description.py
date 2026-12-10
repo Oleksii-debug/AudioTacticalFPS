@@ -93,6 +93,17 @@ def test_description_rejects_invalid_typed_data_before_render(bad):
         MusicCue(engine='ace-step', model_manifest=REF, description=bad)
 
 
+@pytest.mark.parametrize('ending', ['\n', '\r\n', '\r', '\x85', '\u2028', '\u2029'])
+def test_typed_and_saved_description_reject_script_line_boundaries(ending):
+    description = 'First phrase' + ending + 'second phrase'
+    with pytest.raises(ValueError, match='one script line'):
+        MusicCue(engine='ace-step', model_manifest=REF, description=description)
+    value = parse_script(script_for('ace-step')).to_dict()
+    value['scenes'][0]['music']['description'] = description
+    with pytest.raises(ValueError, match='one script line'):
+        ProductionPlan.from_dict(value)
+
+
 @pytest.mark.parametrize('version', [1, 2, 3])
 def test_description_requires_versioned_music_contract(version):
     old = parse_script(f'[music engine=ace-step model_manifest={REF}]\n[pause .1]')

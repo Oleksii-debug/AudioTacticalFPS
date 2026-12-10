@@ -411,6 +411,8 @@ class MusicCue:
         if self.engine not in ('procedural', 'musicgen', 'fluidsynth', 'ace-step'):
             raise ValueError('Choose procedural, or an explicitly reviewed MusicGen, ACE-Step or FluidSynth installation.')
         text(self.description, 'Music description', 8000, empty=True)
+        if self.description and self.description.splitlines() != [self.description]:
+            raise ValueError('A music description must fit on one script line.')
         if self.description and self.engine not in ('musicgen', 'ace-step'):
             raise ValueError('Choose a local neural music engine to use a text description.')
         if self.model_manifest is not None:

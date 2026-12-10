@@ -142,6 +142,19 @@ def test_cursor_resolves_requested_scene_without_spoken_line_requirement(tmp_pat
     assert captured == source and scene.title == ('Arrival' if selection.startswith('first') else 'Departure')
 
 
+@pytest.mark.parametrize('ending', ['\n', '\r\n', '\r', '\x85', '\u2028', '\u2029'])
+@pytest.mark.parametrize('trailing_lines', [1, 3])
+def test_cursor_after_final_line_ending_still_selects_last_scene(
+        tmp_path, monkeypatch, ending, trailing_lines):
+    source = script(ending) + ending * trailing_lines
+    studio = studio_for(tmp_path, source)
+    position = len(source)
+    monkeypatch.setattr(scene_music, 'selected_source_offsets', lambda control, original: (position, position))
+    captured, scene = scene_music._scene_at_cursor(studio, lambda value: value)
+    assert captured == source and scene.title == 'Departure'
+    assert studio.controller.script == studio.controller.draft.source_text == source
+
+
 @pytest.mark.parametrize('bad', ['x' * 8001, 'two\nlines', 'broken\x00text', '\ud800'])
 def test_invalid_description_preserves_current_draft(tmp_path, monkeypatch, bad):
     source = script()
