@@ -255,8 +255,13 @@ jobs:
       - name: Preserve existing owned-process and model-acquisition contracts
         timeout-minutes: 8
         run: |
-          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/audio/test_owned_audio_processes.py tests/packaging/test_local_model_setup.py tests/packaging/test_model_bundle.py 2>&1 | Tee-Object res11-p8-windows-preparation-results/existing-contracts.txt
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/audio/test_owned_audio_processes.py 2>&1 | Tee-Object res11-p8-windows-preparation-results/existing-contracts.txt
+          $ownedCode = $LASTEXITCODE
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 --allow-loopback tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object -Append res11-p8-windows-preparation-results/existing-contracts.txt
+          $setupCode = $LASTEXITCODE
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/packaging/test_model_bundle.py 2>&1 | Tee-Object -Append res11-p8-windows-preparation-results/existing-contracts.txt
+          $bundleCode = $LASTEXITCODE
+          if ($ownedCode -ne 0 -or $setupCode -ne 0 -or $bundleCode -ne 0) { exit 1 }
       - name: Prove product dependency isolation and record the exact inert acquisition plan
         timeout-minutes: 2
         run: |
