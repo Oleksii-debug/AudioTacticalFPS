@@ -1,0 +1,122 @@
+{
+  "schema": "res11-p8-windows-original-zip-name-correction-freeze/1",
+  "status": "SOURCE_ONLY_READY_FOR_INDEPENDENT_REVIEW",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "parent_commit": "240d57850cd99875beec916d025a6b870e251424",
+  "parent_tree": "2c51c5e3126db9c3e0005ff895529ef0fa7d497e",
+  "candidate_commit": "f6b70c608f8767a180305d0fb9944a74044ee7dc",
+  "candidate_tree": "9958e342717c6786da4f949b86c77a7c25fb2aa5",
+  "original_failure": {
+    "source_commit": "c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+    "run_id": 48491285808,
+    "run_attempt": 1,
+    "windows_job_id": 148962529046,
+    "windows_status": "FAIL",
+    "windows_tests": {
+      "passed": 807,
+      "failed": 1,
+      "skipped": 0,
+      "suites": 20,
+      "passed_suites": 19
+    },
+    "ubuntu_status": "SUCCESS",
+    "ubuntu_tests": {
+      "passed": 808,
+      "failed": 0
+    },
+    "failed_test": "tests/search/test_plan6_p8_acquisition.py::test_unsafe_zip_paths_are_rejected_before_any_extraction[a\\\\b]",
+    "acquisition_suite": {
+      "passed": 61,
+      "failed": 1
+    },
+    "windows_development_status": "SKIPPED",
+    "model_calls": 0,
+    "model_acquisition_performed": false,
+    "full_windows_job_log": {
+      "bytes": 240419,
+      "sha256": "ab53027d00d5cb0ebc4792bae11cb2687826a509ca8d3b7248d476d6d4489765"
+    },
+    "archive_commit": "240d57850cd99875beec916d025a6b870e251424",
+    "root_intake_blob": "c67375e718812cbba4be7bd9b7453fdd7cd47a29",
+    "original_artifact_zip_bodies": "NOT_RECEIVED_BY_THIS_AUTHOR; root retained official metadata and digests",
+    "outputs_replaced": false
+  },
+  "diagnosis": {
+    "exact_interpreter": "CPython 3.11.9 Windows",
+    "primary_source": "https://github.com/python/cpython/blob/v3.11.9/Lib/zipfile.py",
+    "primary_source_text_sha256": "8c9811fa6cffdd8af880a4db66e046ba9dd2a97a95676a4a053736f6ab4a1a66",
+    "behavior": [
+      "ZipInfo.__init__ retains the incoming string in orig_filename, then truncates embedded NUL and replaces the host separator in filename.",
+      "On Windows, creating the inert ZIP entry from the string a\\\\b writes normalized a/b, so the old fixture did not present the intended unsafe spelling.",
+      "_RealGetContents also constructs ZipInfo from the decoded central-directory name; checking only filename could therefore hide noncanonical original member spelling.",
+      "ZipFile.open compares the local header against orig_filename. inspect_zip now validates that original spelling before any member extraction."
+    ]
+  },
+  "scope": {
+    "modified_paths": 2,
+    "added_paths": 0,
+    "acquisition": "Read info.orig_filename and require exact equality with info.filename before all unchanged path/type/size/duplicate/member checks.",
+    "fixture": "Construct a ZipInfo with exact supplied filename and orig_filename for string extras; preserve existing explicit ZipInfo objects.",
+    "focused_test": "Assert the decoded orig_filename equals the requested test input, retain all seven unsafe-name cases and add one embedded-NUL normalization case.",
+    "selection_protocol_fixture_policy_resource_and_budget_changes": false,
+    "changes_to_scorer_registry_collector_workflow": false,
+    "branch_publication": false
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/acquire_p8_development.py",
+      "prior_blob": "05e3077b9e2842d9fb30075fe854934b2ee44c63",
+      "prior_sha256": "2f891c20a4a82bd0bbc5c2eb44433f88c0d749bab816460798a64b96ac5f710e",
+      "blob": "cd761a7951733cd57e0327a810d698683eb95bab",
+      "bytes": 21738,
+      "sha256": "202e9a62a094812d8c18386d6ce458d438ef5330971bf723f7f0fe103eee91e3"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_acquisition.py",
+      "prior_blob": "c58f09d69f96a58c5a555110389163cc45f5c8fb",
+      "prior_sha256": "efc718ca2e1d3d15cea1f6c018893259eb8f5a2d83b6bcb94939b04926a7ac87",
+      "blob": "630e5c7dc3898e1137eec4b969cd2ce11bbebb27",
+      "bytes": 26774,
+      "sha256": "d075ef9d8c2e49ead37b02a955b97165d1f09c434f19856f752d7b3e96d3dcc8"
+    }
+  ],
+  "exact_ordered_replacement_recipe": {
+    "acquisition": [
+      [
+        "        name = info.filename\n",
+        "        name = info.orig_filename\n        require(name == info.filename, 'noncanonical_zip_path')\n"
+      ]
+    ],
+    "tests": [
+      [
+        "        if extra is not None:\n            archive.writestr(extra, b'inert-extra')\n",
+        "        if extra is not None:\n            if isinstance(extra, str):\n                info = zipfile.ZipInfo()\n                # Preserve the exact wire spelling on every host; ZipInfo's\n                # constructor otherwise normalizes backslashes on Windows.\n                info.filename = info.orig_filename = extra\n                extra = info\n            archive.writestr(extra, b'inert-extra')\n"
+      ],
+      [
+        "@pytest.mark.parametrize('name', ['../escape', '/absolute', 'a\\\\b', 'a//b', 'a/./b', 'a/../b', 'C:drive'])\n",
+        "@pytest.mark.parametrize('name', ['../escape', '/absolute', 'a\\\\b', 'a//b', 'a/./b', 'a/../b', 'C:drive', 'a\\x00b'])\n"
+      ],
+      [
+        "    with zipfile.ZipFile(stream) as archive, pytest.raises(acquire.AcquisitionError):\n        acquire.inspect_zip(archive, rows)\n\n\ndef test_zip_symlink_duplicate_missing_and_oversized_members_are_rejected():",
+        "    with zipfile.ZipFile(stream) as archive:\n        assert archive.infolist()[-1].orig_filename == name\n        with pytest.raises(acquire.AcquisitionError):\n            acquire.inspect_zip(archive, rows)\n\n\ndef test_zip_symlink_duplicate_missing_and_oversized_members_are_rejected():"
+      ]
+    ]
+  },
+  "verification": {
+    "inverse_recipes_restore_both_prior_files_byte_for_byte": true,
+    "remote_blob_readbacks_exact": true,
+    "remote_compare_exactly_two_modified_files": true,
+    "remote_commit_parent_and_tree_exact": true,
+    "original_26_test_functions_retained": true,
+    "expected_parameterized_acquisition_cases": 63,
+    "prior_parameterized_acquisition_cases": 62,
+    "python_or_native_execution": "NOT_RUN_BY_AUTHOR",
+    "mandatory_acceptance": "Independent review and both existing source CI gates must pass before any first P8 model acquisition or development."
+  },
+  "nonclaims": {
+    "fresh_semantic_qualification": false,
+    "ordinary_default_activation": false,
+    "model_parity": false,
+    "quality_pass": false
+  }
+}

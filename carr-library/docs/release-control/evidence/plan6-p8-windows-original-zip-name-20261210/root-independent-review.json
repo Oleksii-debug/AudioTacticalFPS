@@ -1,0 +1,59 @@
+{
+  "schema": "RES11_PLAN6_P8_ORIGINAL_ZIP_NAME_ROOT_INDEPENDENT_REVIEW_V1",
+  "reviewer": "root; independent of two-file author",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "candidate": {
+    "commit": "f6b70c608f8767a180305d0fb9944a74044ee7dc",
+    "tree": "9958e342717c6786da4f949b86c77a7c25fb2aa5",
+    "parent": "240d57850cd99875beec916d025a6b870e251424"
+  },
+  "author_freeze": {
+    "blob": "f8bbca53b0668b9e0321af7377d70e46a0cb1cd4",
+    "bytes": 6396,
+    "sha256": "8bb749ea75e4cc0b3e097e4a41b56f758cad8173278776641a71fdd7dde0ee34"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/acquire_p8_development.py",
+      "prior_blob": "05e3077b9e2842d9fb30075fe854934b2ee44c63",
+      "prior_sha256": "2f891c20a4a82bd0bbc5c2eb44433f88c0d749bab816460798a64b96ac5f710e",
+      "blob": "cd761a7951733cd57e0327a810d698683eb95bab",
+      "bytes": 21738,
+      "sha256": "202e9a62a094812d8c18386d6ce458d438ef5330971bf723f7f0fe103eee91e3"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_acquisition.py",
+      "prior_blob": "c58f09d69f96a58c5a555110389163cc45f5c8fb",
+      "prior_sha256": "efc718ca2e1d3d15cea1f6c018893259eb8f5a2d83b6bcb94939b04926a7ac87",
+      "blob": "630e5c7dc3898e1137eec4b969cd2ce11bbebb27",
+      "bytes": 26774,
+      "sha256": "d075ef9d8c2e49ead37b02a955b97165d1f09c434f19856f752d7b3e96d3dcc8"
+    }
+  ],
+  "independent_verification": {
+    "all_two_postimage_bytes_and_sha256": "EXACT",
+    "git_commit_tree_parent": "EXACT",
+    "git_compare": "EXACT_TWO_MODIFICATIONS",
+    "ordered_inverse": {
+      "acquisitionInverse": true,
+      "testsInverse": true
+    },
+    "scope": "Read the complete changed inspect_zip function, fixture construction and parametrized rejection case; all unrelated file bytes invert exactly to the first-run originals.",
+    "admission": "The original central-directory member name must equal its decoded canonical filename before the existing path/type/size/CRC/identity constraints. Normalization cannot silently convert an originally forbidden spelling into an admitted spelling.",
+    "fixture": "Exact supplied spelling is written to both ZipInfo name fields. The reader's orig_filename is asserted before the guard is tested. All7 previous negative names are retained, with1 embedded-NUL normalization case added; no case or expected rejection removed.",
+    "source_preflight": "Independently read preflight() and source_inventory(). They hash the corrected current acquirer and test and verify exact HEAD Git blob identity. No hardcoded acquirer/test SHA in the frozen protocol requires an update.",
+    "preserved": "Scorer, registry, development collection/selection, source protocol, workflow, all resource/metadata pins, quality policy, budgets and both required source gates remain exact.",
+    "first_failure": "Complete original logs and terminal metadata are committed in240d57850cd99875beec916d025a6b870e251424. Six original/support blob readbacks were exact. The artifact ZIP bodies are separately being received and are not claimed here.",
+    "test_execution": "NOT_RUN_BY_ROOT"
+  },
+  "next": {
+    "branch": "res11/plan6-p8-joint-development-20261209",
+    "expected_previous_source": "c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+    "mandatory_ci": "All existing20 source suites on Ubuntu and Windows; expected acquisition case count63. Native development requires bothsource jobs.",
+    "native_development": "First384-pair attempt only if both source gates pass; no previous native call occurred."
+  },
+  "limitations": [
+    "A stronger name guard and corrected fixture do not establish native ABI support or retrieval quality.",
+    "All first failures remain failures. No unchanged-source retry, model/threshold search, cutoff epsilon, default activation or Plan6DONE claim."
+  ]
+}
