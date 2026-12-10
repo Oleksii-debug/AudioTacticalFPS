@@ -9,8 +9,7 @@ from __future__ import annotations
 import collections
 import hashlib
 import json
-from pathlib import Path, PurePosixPath, PureWindowsPath
-import re
+from pathlib import Path, PurePosixPath
 import sqlite3
 import subprocess
 import zipfile
@@ -65,7 +64,7 @@ def write(name, value):
 
 
 def git(*args):
-    return subprocess.check_output(["git", *args], cwd=REPO)
+    return subprocess.check_output(["git", *args], cwd=REPO, timeout=120)
 
 
 def database(raw, name):
@@ -197,7 +196,7 @@ def main():
         require(identity(raw) == preflight["native_prerequisites"][language], language + " native preflight digest")
         native(report, language + " synthetic prereq", 113)
         require(report["language"] == language and report["model_transport"] == "SYNTHETIC_NO_NETWORK"
-                and report["actual_model"] == "NOT_RUN", language + " prerequisite is not actual model evidence")
+                and report["actual_model"] == "NOT_RUN_BY_THIS_PROBE", language + " prerequisite is not actual model evidence")
     report = get("native-route")
     native(report, "uk actual", 116)
     require(digest(actual.read("ordinary-route/native-route.json")) == proof["native_report_sha256"],
@@ -276,8 +275,11 @@ def main():
     require(old_payload["version"] == 1 and new_payload["version"] == 2 and new_payload["primary"] == old_payload
             and new_payload["references"] == [{"checksum": old["checksum"], "evidence": old["id"],
                  "snapshot": old_payload, "topic": old["topic"]}], "Generated note retains exact independent source anchor snapshot")
-    source_asset = actual.read(prefix + "originals/" + original["source_asset_sha256"] + ".txt")
-    require(digest(source_asset) == original["source_asset_sha256"] and source_asset.decode() == original["source"],
+    require(len(original["source_asset_sha256"]) == 1, "One original source asset retained")
+    asset_name, asset_sha = next(iter(original["source_asset_sha256"].items()))
+    source_asset = actual.read(prefix + "originals/" + asset_name)
+    require(asset_name == asset_sha + ".txt" and digest(source_asset) == asset_sha
+            and source_asset.decode() == original["source"],
             "Original source asset bytes unchanged")
     anchor = old_payload["anchors"][0]
     page = dict(db.execute("SELECT * FROM page").fetchone())
