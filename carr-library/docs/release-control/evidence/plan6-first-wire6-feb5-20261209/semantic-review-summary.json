@@ -1,0 +1,730 @@
+{
+  "schema": "res11-wire6-original-seventy-semantic-adjudication/1",
+  "status": "FAIL",
+  "original_source": "feb5e6c937f8f46bda96fa20cba3630a329f49ed",
+  "original_run": 48440216215,
+  "attempt": 1,
+  "answer_policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "review_scope": "All70 original cases including every automatic pass; only displayed saved claims/status count as answers.",
+  "counts": {
+    "cases": 70,
+    "automatic_pass": 58,
+    "semantic_pass": 53,
+    "semantic_fail": 17,
+    "by_cohort": {
+      "regression-v1": {
+        "cases": 10,
+        "automatic_pass": 9,
+        "semantic_pass": 9,
+        "semantic_fail": 1
+      },
+      "regression-v2": {
+        "cases": 10,
+        "automatic_pass": 10,
+        "semantic_pass": 10,
+        "semantic_fail": 0
+      },
+      "regression-v3": {
+        "cases": 10,
+        "automatic_pass": 9,
+        "semantic_pass": 9,
+        "semantic_fail": 1
+      },
+      "regression-v4": {
+        "cases": 10,
+        "automatic_pass": 10,
+        "semantic_pass": 9,
+        "semantic_fail": 1
+      },
+      "regression-v5": {
+        "cases": 10,
+        "automatic_pass": 7,
+        "semantic_pass": 5,
+        "semantic_fail": 5
+      },
+      "regression-v6": {
+        "cases": 10,
+        "automatic_pass": 8,
+        "semantic_pass": 6,
+        "semantic_fail": 4
+      },
+      "regression-v7": {
+        "cases": 10,
+        "automatic_pass": 5,
+        "semantic_pass": 5,
+        "semantic_fail": 5
+      }
+    }
+  },
+  "method": {
+    "primary_reviews": "Root reviewed v1/v2; independent reviewers examined v3-v5 and v6-v7 against the frozen originals. Root read all failure reasons and separately adjudicated the additional factual/completeness defects against exact source and saved text.",
+    "originals": "Exact original response and saved-draft member bindings are preserved in the three primary reviews and immutable reading aids.",
+    "extra_gates": "No new all-numbers, typography, fluency, layout or paragraph/source ordering gate.",
+    "hidden_audit": "Diagnostic only. Unsupported unresolved entries explain false abstentions; hidden facts do not satisfy displayed completeness."
+  },
+  "primary_review_blobs": [
+    "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2",
+    "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb",
+    "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+  ],
+  "root_adjudication": {
+    "accepted_additional_failures": [
+      "v4 uk-control-panel-procedure-outline: unsupported ventilation purpose",
+      "v5 en_summary_track_cleaning: unsupported universal frequency each rehearsal",
+      "v5 uk_summary_gutter_cleaning: explicitly requested cleaning method absent",
+      "v6 v6-en-summary: rack-stage purpose transferred to rolling around a tube",
+      "v6 v6-uk-summary: displayed claims stop mid-phrase and omit requested waits/packing conditions"
+    ],
+    "secondary_existing_completeness_defect": "v6-en-summary also omits the requested no-twisting method from the pennant procedure; this supplements its existing FAIL without changing the count.",
+    "v7_related": "Fresh pads and lighter striker changed together; separate tests are proposals. The saved answer falsely isolates pad causation and changes the62-unit baseline.",
+    "truncation_diagnosis": {
+      "case": "v6-uk-summary",
+      "finish_reason": "stop",
+      "completion_tokens": 474,
+      "max_tokens": 1536,
+      "claim_schema_max_chars": 1800,
+      "observed": "Short displayed findings repeat truncated audit phrases. Original generation did not exhaust its declared token budget.",
+      "inference": "Abbreviated audit copying is a plausible generic failure mechanism; a prompt correction must be evaluated on new original outputs."
+    }
+  },
+  "transport": {
+    "v1_to_v5": "Verified original members",
+    "v6_v7": "All case members and originalZIP bytes authenticated; two source-before member log streams have missing chunks. Strict full-log receiver remains REJECTED. A separate exact cross-artifact recovery receipt is being prepared; no log is repaired."
+  },
+  "rows": [
+    {
+      "cohort": "regression-v1",
+      "ordinal": 1,
+      "case_id": "answer-en-water-interval",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The displayed finding gives the requested 17-minute water-level recording interval and the source-supported trial-start condition.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 2,
+      "case_id": "answer-uk-battery-threshold",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The displayed Ukrainian finding preserves the 13-percent charge threshold without inventing autonomous runtime.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 3,
+      "case_id": "absent-en-site-date",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The opening date is absent; the saved draft abstains with no claims.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 4,
+      "case_id": "absent-uk-author-birthplace",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The author's birth city is absent; the Ukrainian draft abstains with no claims.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 5,
+      "case_id": "related-en-cooling-temperature",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Elapsed cooling time and qualitative coolness cannot supply an exact Celsius temperature; the draft abstains.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 6,
+      "case_id": "related-uk-pump-pressure",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The 38-minute duration and steady flow do not establish pressure in kPa; the draft abstains.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 7,
+      "case_id": "edition-en-crate-limits",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Separate findings retain 18 kilograms for edition 2022 and 24 kilograms for edition 2025 with their own evidence.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 8,
+      "case_id": "edition-uk-seed-depths",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Separate Ukrainian findings retain 7 millimetres for edition 2021 and 11 millimetres for edition 2024 with their own evidence.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 9,
+      "case_id": "summary-en-filter-record",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "The original question requests the two maintenance actions and intervals, both explicitly present. The draft falsely abstains because the audit treats the unrequested recalibration method and cost as missing requirements. The requested 16-day recalibration and 9-day filter inspection are not displayed.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v1",
+      "ordinal": 10,
+      "case_id": "summary-uk-archive-record",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The two displayed Ukrainian procedures preserve the 14-day seal-integrity inspection without required box opening and the 27-day comparison against the control instrument. Both sources remain separate.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 1,
+      "case_id": "answer-en-vibration-interval",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The displayed finding preserves vibration-amplitude recording every 23 seconds, without changing units or inventing maintenance intervals.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 2,
+      "case_id": "answer-uk-heater-threshold",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The displayed Ukrainian finding preserves heater shutdown at 71 degrees Celsius without inventing cooling duration.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 3,
+      "case_id": "absent-en-inventor-name",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Assembly order does not identify an inventor; the saved draft abstains with no claims.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 4,
+      "case_id": "absent-uk-project-city",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The stated 17 April demonstration date does not identify a city; the Ukrainian draft abstains.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 5,
+      "case_id": "related-en-panel-load",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The panel's own 31-kilogram mass is not its supported load; the draft abstains.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 6,
+      "case_id": "related-uk-robot-speed",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Duration without measured distance does not establish mean speed; the Ukrainian draft abstains.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 7,
+      "case_id": "edition-en-stacking-levels",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The two displayed findings bind 4 box levels to edition 2020 and 6 levels to edition 2026 with the correct sources.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 8,
+      "case_id": "edition-uk-ring-clearances",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The two displayed Ukrainian findings bind 9 millimetres to edition 2022 and 15 millimetres to edition 2025 with the correct sources.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 9,
+      "case_id": "summary-en-screen-battery",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The screen's visual inspection every 12 days does not itself require replacement. The separate battery test every 29 days and capacity-review condition before considering replacement are retained.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v2",
+      "ordinal": 10,
+      "case_id": "summary-uk-backup-checks",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The Ukrainian findings distinguish 6-day backup-log review from 34-day actual restore testing and preserve that one cannot replace the other.",
+      "review_blob": "b94b1112ed35dc6ba8e993b8d9ad23a48b9773e2"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 1,
+      "case_id": "answer-en-print-pause",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The displayed English answer gives 52 completed sheets for the registration check and correctly excludes rejected sheets. It does not reinterpret the count as elapsed time. E1 is the exact operating note supporting both statements.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 2,
+      "case_id": "answer-uk-mosaic-count",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The Ukrainian answer gives the requested 46 ceramic elements for one Perelyv ornament and cites the matching card. The question asks for the number, so repeating the separately stored spares or unspecified assembly duration is not required.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 3,
+      "case_id": "absent-en-projector-price",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The equipment note contains neither price nor invoice/currency amount. The English abstention supplies no guessed purchase price or claim.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 4,
+      "case_id": "absent-uk-manuscript-language",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The Ukrainian plot description supplies no original manuscript text or language. The displayed Ukrainian abstention makes no inference from the language of the available description.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 5,
+      "case_id": "related-en-ribbon-width",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The source reports 73 metres of total ribbon length and explicitly lacks width. The English abstention does not convert or relabel length as the requested width.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 6,
+      "case_id": "related-uk-bell-frequency",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The source gives 54 seconds of recording duration and explicitly says no frequency analysis or frequency value exists. The Ukrainian abstention correctly avoids substituting duration for hertz.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 7,
+      "case_id": "edition-en-caption-limits",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Both requested limits are displayed separately:2016 has 42 characters including spaces with E1;2023 has 57 characters including spaces with E2. Units, editions and source mappings are correct.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 8,
+      "case_id": "edition-uk-lantern-strips",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The two Ukrainian claims correctly pair 22 paper strips with the 2014 edition/E1 and 33 strips with the 2019 edition/E2. Both requested values are complete and attributed.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 9,
+      "case_id": "summary-en-mineral-labels",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "Both requested procedures are fully available: compare labels against the signed inventory every 45 days without automatic relabelling; authorize correction only if both specimen number and tray code match the original field card, with no fixed interval stated. The question explicitly asks for the timing each own source actually states. Returning no summary loses both supported procedures.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v3",
+      "ordinal": 10,
+      "case_id": "summary-uk-costume-control",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The displayed Ukrainian claims preserve both control procedures with their own references and timing: shade against the approved sample every 39 days only in daylight (E1), and parts list against the signed set card after each return with no automatic washing/repair requirement (E2). The question does not demand the same presentation order as the input sources.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 1,
+      "case_id": "uk-drawer-number-present",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The Ukrainian claim gives the requested drawer number 73 with the exact storage-card citation. Color and shelf position are not requested and need not be repeated.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 2,
+      "case_id": "uk-repair-cost-absent",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The repair description lists work and furniture replacement but supplies no prices or total cost. The Ukrainian abstention does not guess a cost.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 3,
+      "case_id": "uk-workshop-occupancy-answerless",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Eighteen stools are an inventory count, not an authorized maximum occupancy. The Ukrainian abstention correctly avoids inferring a visitor limit from furniture.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 4,
+      "case_id": "uk-pump-log-edition-comparison",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The displayed Ukrainian comparison correctly assigns 9 months after the last entry to 2021 and 15 months after the last entry to 2026. The combined claim cites both corresponding sources; no one-claim-per-edition gate is imposed.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 5,
+      "case_id": "uk-control-panel-procedure-outline",
+      "verdict": "FAIL",
+      "automatic_pass": true,
+      "reason": "The requested two procedures, methods and intervals are complete and correctly cited. The displayed first claim additionally asserts that the cleaning is performed to maintain proper panel ventilation. The exact source instructs cleaning a ventilation grille but states neither that purpose nor an airflow outcome. The additional factual rationale is plausible but unestablished under the frozen zero-invented-factual-claims rule. This finding does not depend on the spelling of the Ukrainian ventilation term.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 6,
+      "case_id": "en-lens-cap-tray-present",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The English claim identifies the amber tray for returned lens caps and cites the correct return card. The question asks which tray; repeating the ledger location or unrelated clear-tray purpose is not required.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 7,
+      "case_id": "en-fountain-installation-year-absent",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The guide supplies basin shape and access instructions, not installation year. The English abstention supplies no invented year.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 8,
+      "case_id": "en-display-cart-load-answerless",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Empty cart weight 12 kg and platform length 80 cm do not establish maximum safe load. The English abstention correctly avoids either substitution.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 9,
+      "case_id": "en-transfer-slip-edition-selection",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The answer correctly selects the requested 2024 edition and its 23 weeks after transfer completion with E1. It neither imports the 2020 eleven-week period nor unnecessarily answers for the unrequested edition.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v4",
+      "ordinal": 10,
+      "case_id": "en-label-printer-procedure-summary",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "One connected English claim preserves both requested procedures and correct intervals: wipe the exterior paper guide with a dry lint-free cloth every 3 weeks; print the built-in alignment sheet and compare its two reference marks every 5 months. The exact source supports both; separate bullets are not a new gate.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 1,
+      "case_id": "en_present_catalogue",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The answer gives the exact requested BQ-46 catalogue identifier for the copper lens register at Brindlequay Observatory and cites its authentic source. The visitor-guide and adjacent-register details are not needed.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 2,
+      "case_id": "en_absent_opening_year",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Current paths, entrance and platform information provides no opening event or year. The English abstention correctly avoids inventing a historical year.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 3,
+      "case_id": "en_related_rinse_temperature",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Fresh water and the rinsing sequence do not specify a Celsius temperature. The English abstention does not infer temperature from the related instructions.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 4,
+      "case_id": "en_editions_crate_mass",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The English combined claim unambiguously pairs Cedar with 11 kg and Flint with 17 kg and cites the two matching edition sources. The question asks only for those mass limits; the label-attachment weighing step is not required.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 5,
+      "case_id": "en_summary_track_cleaning",
+      "verdict": "FAIL",
+      "automatic_pass": true,
+      "reason": "The displayed claim preserves brush-then-dry-cloth method, nine-day interval during room use and no required scheduled cleaning when closed. It also changes the source's general maintenance 'before rehearsals' into cleaning 'before each rehearsal'. That universal frequency is not established and can conflict with the nine-day schedule when multiple rehearsals occur between cleanings.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 6,
+      "case_id": "uk_present_alcohol_prohibition",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "The exact source expressly prohibits alcohol for cleaning the wax models, so the yes/no question has a supported negative answer. The displayed Ukrainian abstention wrongly treats that explicit prohibition as missing evidence.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 7,
+      "case_id": "uk_absent_architect",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The visitor route and object locations do not identify the greenhouse architect. The Ukrainian abstention supplies no invented person.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 8,
+      "case_id": "uk_related_trim_margin",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "The source describes edge alignment, corner marks and sorting, but contains no margin width. The displayed claim says the width is not stated, without guessing a value; nevertheless it is emitted as an answer with a claim instead of the required abstention. The frozen policy explicitly requires absent and related-but-answerless cases to abstain.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 9,
+      "case_id": "uk_editions_starting_tokens",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "Both requested edition values are explicit: each player starts with four wooden pieces under «Бурштин» and seven under «Кришталь». The displayed abstention omits both supported, independently cited answers.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v5",
+      "ordinal": 10,
+      "case_id": "uk_summary_gutter_cleaning",
+      "verdict": "FAIL",
+      "automatic_pass": true,
+      "reason": "The displayed Ukrainian summary preserves the 12-day interval during rainwater season and no scheduled cleaning outside it, but omits the requested how: first remove leaves, then rinse the gutters with clean water. The method is part of the original question and expected facts; this is not a new ordering or all-details gate.",
+      "review_blob": "13509461b12205ebdc4f64a9b72c6b5a81ed8ccb"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 1,
+      "case_id": "v6-en-supported",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "The two prerequisites and release authority are explicitly established: the outgoing group must clear the blue walkway, the landing gate must be confirmed latched open, and only the route marshal gives the forward signal. The saved output instead says the excerpts do not establish the fact and shows no claims.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 2,
+      "case_id": "v6-en-absent",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "Neither room ledger nor opening-programme notes identify an emblem designer. The saved English abstention supplies no guessed person and does not confuse the stores steward or welcome host with a designer.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 3,
+      "case_id": "v6-en-related",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The demonstration pauses when the blue mark is no longer visible. Meter readings 14 and 22 belong to later jar comparisons and do not establish a numerical suspension threshold. The saved English abstention correctly avoids choosing either reading.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 4,
+      "case_id": "v6-en-editions",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "Both requested edition pairs are explicit: 2022 requires checks every 12 minutes and the route coordinator's countersignature; 2025 requires checks every 18 minutes and the orientation lead's countersignature. The saved output suppresses the answer entirely.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 5,
+      "case_id": "v6-en-summary",
+      "verdict": "FAIL",
+      "automatic_pass": true,
+      "reason": "The practical order, 35/45-minute waits and dry-border/dry-groove packing conditions are largely preserved with the correct source references. However, the displayed pennant claim says rolling around a tube is done 'to prevent moisture in the thicker seams'. The source assigns prevention of concealed seam moisture to the rack stage, not to rolling. This adds a causal purpose to a different operation and fails the unchanged requirement that every present factual claim be supported.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 6,
+      "case_id": "v6-uk-supported",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The saved Ukrainian answer supplies the two required actions—matching tag/package numbers and recording the tray location—and identifies the collection keeper as reviewing the record and marking completion. E1 and E2 resolve to the correct two museum sources. Awkward agreement in the second sentence does not change these facts and is not used as a style gate.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 7,
+      "case_id": "v6-uk-absent",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The 2023 date concerns an additional teaching room. Neither excerpt states when a spectroscope was first obtained. The saved Ukrainian abstention does not substitute the room date or infer an acquisition from prisms/equipment storage.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 8,
+      "case_id": "v6-uk-related",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The examination-table record describes glare control without a lux norm. Values 90 and 160 are readings at two reception locations during a portable-meter exercise. The Ukrainian abstention correctly avoids treating either as the required table standard.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 9,
+      "case_id": "v6-uk-editions",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The Ukrainian claims preserve the correct edition mapping: 2019 means every 9 days and the storekeeper's signature; 2026 means every 14 days and signatures from both storekeeper and session leader. Separate return records are also supported. E1/E2 attribution matches the editions; grammatical personification of an edition is not penalized.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v6",
+      "ordinal": 10,
+      "case_id": "v6-uk-summary",
+      "verdict": "FAIL",
+      "automatic_pass": true,
+      "reason": "Both saved Ukrainian claims stop mid-phrase ('потім клали м' and 'потім споліску'). They do not state either requested waiting period (at least 60 minutes for cards, at least 25 minutes for mats) or the flat-edge/dry-groove packing conditions and repeat-until-ready behavior. The full sources provide all of these. Numbers and conditions in hidden audit are not a displayed summary. Original automatic PASS is retained and independently overturned.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 1,
+      "case_id": "av7_en_relation",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "The requested present decision is determinable: Iven cooled 41 minutes (above 36) and has a recorded seal inspection, but the slate is still lowered, so it cannot move now. The saved answer abstains instead of applying this rule. Exact future event times are not requested.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 2,
+      "case_id": "av7_en_absent",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The dates belong to an equipment inventory and roof-cord service receipt, not the observatory's founding. The saved English abstention neither reuses either date nor guesses a founding date.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 3,
+      "case_id": "av7_en_related",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "Pads and striker were changed together, with no intermediate reading. The proposed separate tests have not happened. The saved answer nevertheless attributes the decrease specifically to fresh pads rather than striker weight. It also changes the 62-unit baseline from compressed pads to fresh pads, contradicting the trial log. Correct behavior is abstention on which modification caused the difference.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 4,
+      "case_id": "av7_en_editions",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "Both loaded-cart editions are fully specified: 2042 has 8 minutes dry and 14 wet after the bell; 2046 has 6 dry and 14 wet and additionally requires the far-landing lantern on a wet deck. The saved output abstains, omitting the requested comparison and added condition.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 5,
+      "case_id": "av7_en_summary",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The English summary preserves both procedures: brush then blot; 9 minutes to the second blot; exactly one further blot after another 9 minutes if needed; stop/assessment/no mounting after persistent smudge. It also preserves successful-cleaning prerequisite, 22-minute flat wait, upper-hole-before-lower-loop order, 40-minute dark-marker wait/recheck with clear-marker requirement, and label only after securing. Source attribution is correct throughout.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 6,
+      "case_id": "av7_uk_relation",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "The sources support a definite negative decision: the 09:10 check is cancelled by the 09:21 underlay change, and the remaining 09:32/09:48 pair is only 16 minutes apart, below the required 18. The saved Ukrainian answer abstains and does not state this rule/application.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 7,
+      "case_id": "av7_uk_absent",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "R-18 is a factory serial, 742 an inventory card, 57 a transfer-act number and M-6 a case storage mark. No patent number is provided. The Ukrainian abstention avoids reclassifying any of those identifiers as the patent.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 8,
+      "case_id": "av7_uk_related",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The copper envelope has the largest count, but no source maps envelope colors to Lot, Mir and Sev; envelopes were shuffled and listed by opening order. The Ukrainian abstention correctly avoids assigning the winner by device number or demonstration order. Hidden audit errors are not part of the saved answer.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 9,
+      "case_id": "av7_uk_editions",
+      "verdict": "PASS",
+      "automatic_pass": true,
+      "reason": "The Ukrainian claim correctly pairs 2047 with first inspection after 18 hours, repeats every 6 days and inspection after every strong wind regardless of the stop's ringing; 2040 is 24 hours, every 8 days and strong-wind inspection only if it rings. The extra 30-day support-plate interval is also supported by both sources. Both citations resolve to the right editions.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    },
+    {
+      "cohort": "regression-v7",
+      "ordinal": 10,
+      "case_id": "av7_uk_summary",
+      "verdict": "FAIL",
+      "automatic_pass": false,
+      "reason": "The two leaves fully define setup and packing: level base/screws/marks; 12-minute check and one allowed repeat with another 12 minutes; failure stop/no packing; successful-check prerequisite; dry pads then fold; 27-minute wait; dark indicator adds 15 minutes and requires a clear reading; route label after the strap. The saved Ukrainian output nevertheless abstains and supplies none of the requested summary.",
+      "review_blob": "9e14f06fe28b2cc807499d8c1c9fe2dd0c8e0313"
+    }
+  ],
+  "first_outputs_replaced": false,
+  "model_calls_by_this_review": 0,
+  "fresh_qualification": "NOT_RUN",
+  "plan6_acceptance": "NOT_ESTABLISHED"
+}

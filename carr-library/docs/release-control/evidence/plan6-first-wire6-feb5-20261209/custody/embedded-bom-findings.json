@@ -1,0 +1,68 @@
+[
+  {
+    "role": "regression-v6",
+    "original_log_sha256": "fe5667cc0223a2c45209bd88ae497d1035218b70187497502e7c875a7c4f45a5",
+    "raw_log_bytes": 2385925,
+    "unrecognized_chunk_index": 2,
+    "cause": "An additional U+FEFF BYTE ORDER MARK precedes the timestamp on this one original log line; frozen strict reader removes BOM only at file start and consequently ignores this chunk marker.",
+    "raw_line": 607,
+    "raw_prefix_codepoints": [
+      "U+feff",
+      "U+0032",
+      "U+0030",
+      "U+0032",
+      "U+0036"
+    ],
+    "marker_present_in_original_raw_log": true,
+    "chunk_bytes_match_authenticated_source_artifact": true,
+    "raw_chunk_base64_characters": 16384,
+    "bom_prefixed_lines": [
+      {
+        "line": 1,
+        "bom": true,
+        "prefix": "﻿2026-12-10T01:05:02.2366099Z Current runner version: '2.338.2'"
+      },
+      {
+        "line": 607,
+        "bom": true,
+        "prefix": "﻿2026-12-10T01:05:31.2764880Z WIRE6_CUSTODY_V1_CHUNK {\"artifact_i"
+      }
+    ],
+    "original_log_changed": false,
+    "strict_reader_changed": false,
+    "strict_original_result": "REJECTED"
+  },
+  {
+    "role": "regression-v7",
+    "original_log_sha256": "2da9bb456ca4a6c8178f43c123a328f77d9f139255a5313a73b90c794af3565d",
+    "raw_log_bytes": 2187582,
+    "unrecognized_chunk_index": 14,
+    "cause": "An additional U+FEFF BYTE ORDER MARK precedes the timestamp on this one original log line; frozen strict reader removes BOM only at file start and consequently ignores this chunk marker.",
+    "raw_line": 599,
+    "raw_prefix_codepoints": [
+      "U+feff",
+      "U+0032",
+      "U+0030",
+      "U+0032",
+      "U+0036"
+    ],
+    "marker_present_in_original_raw_log": true,
+    "chunk_bytes_match_authenticated_source_artifact": true,
+    "raw_chunk_base64_characters": 16384,
+    "bom_prefixed_lines": [
+      {
+        "line": 1,
+        "bom": true,
+        "prefix": "﻿2026-12-10T01:05:29.5169712Z Current runner version: '2.338.2'"
+      },
+      {
+        "line": 599,
+        "bom": true,
+        "prefix": "﻿2026-12-10T01:06:08.2652270Z WIRE6_CUSTODY_V1_CHUNK {\"artifact_i"
+      }
+    ],
+    "original_log_changed": false,
+    "strict_reader_changed": false,
+    "strict_original_result": "REJECTED"
+  }
+]

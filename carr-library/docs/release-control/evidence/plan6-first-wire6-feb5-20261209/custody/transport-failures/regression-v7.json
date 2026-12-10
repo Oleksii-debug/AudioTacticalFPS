@@ -1,0 +1,79 @@
+{
+  "schema": "res11-wire6-original-log-transfer-failure/1",
+  "role": "regression-v7",
+  "status": "PARTIAL_LOG_TRANSFER",
+  "strict_receiver_status": "REJECTED",
+  "first_read": {
+    "role": "regression-v7",
+    "logChars": 2187578,
+    "lines": 667,
+    "streams": 98,
+    "chunks": 191,
+    "firstFailure": {
+      "line": 600,
+      "stream": "member:source-before.json",
+      "index": 15,
+      "seen": 14,
+      "length": 16384,
+      "total": 19,
+      "conditions": {
+        "active": true,
+        "stream": true,
+        "artifact": true,
+        "index": false,
+        "lessThanCount": true,
+        "isString": true,
+        "nonempty": true,
+        "underBound": true,
+        "properNonlast": true
+      },
+      "maskedStars": false,
+      "nonBase64Chars": [],
+      "lineChars": 16504
+    },
+    "truncationMessages": []
+  },
+  "repeat_same_original_job_read": {
+    "role": "regression-v7",
+    "sameAsFirst": true,
+    "firstSha": "2da9bb456ca4a6c8178f43c123a328f77d9f139255a5313a73b90c794af3565d",
+    "secondSha": "2da9bb456ca4a6c8178f43c123a328f77d9f139255a5313a73b90c794af3565d",
+    "chars": 2187578,
+    "status": "REJECTED",
+    "error": "Error: chunk order or size"
+  },
+  "original_log_utf8_bytes": 2187582,
+  "original_log_sha256": "2da9bb456ca4a6c8178f43c123a328f77d9f139255a5313a73b90c794af3565d",
+  "independently_authenticated_original_zip_sha256": "715b6d23be8e5e3a5ec579399d7b5880847ab0e9fea42793aa3b9b119d231efc",
+  "complete_authenticated_case_files": 70,
+  "missing_case_files": 0,
+  "missing_streams": [
+    {
+      "artifact_id": 16354075660,
+      "bytes": 223835,
+      "chunks": 19,
+      "encoding": "base64",
+      "kind": "member",
+      "manifest_sha256": "29a667c7df0133520cdd5926ab250692789a9097f1cf2a9fc0ba44c80979ced5",
+      "original_attempt": 1,
+      "original_run": 48440216215,
+      "original_source": "feb5e6c937f8f46bda96fa20cba3630a329f49ed",
+      "path": "source-before.json",
+      "role": "regression-v7",
+      "schema": "res11-original-custody-payload/1",
+      "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+      "stream_id": "member:source-before.json",
+      "transfer_status": "INCOMPLETE",
+      "missing_chunks": [
+        14
+      ],
+      "received_chunks": 18
+    }
+  ],
+  "reader_source_git_blob": "91acd65ac62281fe78c1860c27a261f137b54e40",
+  "original_log_repaired": false,
+  "original_outputs_replaced": false,
+  "model_calls": 0,
+  "evaluation_calls": 0,
+  "full_custody_pass_claimed": false
+}

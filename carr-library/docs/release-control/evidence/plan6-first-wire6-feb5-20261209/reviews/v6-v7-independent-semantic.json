@@ -1,0 +1,2643 @@
+{
+  "schema": "res11-wire6-v6-v7-independent-semantic-review/1",
+  "original_run": 48440216215,
+  "original_attempt": 1,
+  "original_source": "feb5e6c937f8f46bda96fa20cba3630a329f49ed",
+  "custody_run": 48445229825,
+  "custody_source": "96933dc6bbcd97b99bd5b11bd394df4e9fa2d390",
+  "policy": {
+    "schema": "carr-research-answer-acceptance-policy/1",
+    "policy_id": "plan6-research-answer-v1-20261209",
+    "member": "actual/frozen-policy.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+  },
+  "scope": "All 20 original v6/v7 cases, including all automatically passing cases",
+  "review_method": "Independent semantic reading of original questions, full source texts, raw model messages and displayed saved answers. Original raw API responses and all per-case files authenticated by SHA-256/CRC from complete streams; no replay.",
+  "unchanged_criteria": [
+    "Correct displayed answer/abstain status",
+    "Requested facts and relations covered in saved answer or summary",
+    "Every present factual claim supported and correctly attributed",
+    "Requested language",
+    "Original policy conditions for summaries and edition pairing"
+  ],
+  "criteria_not_added": [
+    "No all-numbers gate",
+    "No style or grammar gate",
+    "No arbitrary response ordering gate",
+    "No credit for hidden audit or quoted source text as generated answer"
+  ],
+  "transport": {
+    "status": "PARTIAL_LOG_TRANSFER",
+    "strict_receiver": "REJECTED",
+    "known_missing_member": "source-before.json",
+    "case_files_complete": 140,
+    "case_files_missing": 0,
+    "original_zips": "Both exact ZIP streams authenticated against frozen API SHA-256 and durably preserved",
+    "no_missing_source_before_bytes_inferred": true,
+    "no_full_custody_pass_claimed": true
+  },
+  "counts": {
+    "reviewed": 20,
+    "semantic_pass": 11,
+    "semantic_fail": 9,
+    "original_automatic_pass": 13,
+    "automatic_pass_but_semantic_fail": [
+      {
+        "cohort": "regression-v6",
+        "case_id": "v6-en-summary"
+      },
+      {
+        "cohort": "regression-v6",
+        "case_id": "v6-uk-summary"
+      }
+    ],
+    "by_cohort": {
+      "regression-v6": {
+        "reviewed": 10,
+        "pass": 6,
+        "fail": 4
+      },
+      "regression-v7": {
+        "reviewed": 10,
+        "pass": 5,
+        "fail": 5
+      }
+    }
+  },
+  "cases": [
+    {
+      "ordinal": 1,
+      "verdict": "FAIL",
+      "failure_types": [
+        "FALSE_ABSTENTION"
+      ],
+      "reason": "The two prerequisites and release authority are explicitly established: the outgoing group must clear the blue walkway, the landing gate must be confirmed latched open, and only the route marshal gives the forward signal. The saved output instead says the excerpts do not establish the fact and shows no claims.",
+      "source_ids": [
+        "v6-en-01-a",
+        "v6-en-01-b"
+      ],
+      "status_correct": false,
+      "coverage": "MISSING_ALL_REQUESTED_FACTS",
+      "grounding": "NO_VISIBLE_SUBSTANTIVE_CLAIMS",
+      "diagnosis_only": "The hidden unresolved item concerns the sequence/staff despite both being supplied. Unsaved raw findings also misidentify the queue attendant as the signal giver; that unsaved text is diagnostic only.",
+      "cohort": "regression-v6",
+      "case_id": "v6-en-supported",
+      "question": "What two checks preceded release of the overflow waiting line at Bramble Quay, and which member of staff gave the release signal?",
+      "language": "en",
+      "requested_mode": "answer",
+      "expected_status": "answer",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "The supplied excerpts do not establish the requested fact.",
+      "original_automatic_pass": false,
+      "original_case_status": "FAIL",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-en-01-a",
+          "title": "Bramble Quay transfer desk notebook",
+          "edition": null,
+          "sha256": "046fe0e0c8c23c6b57f4480b38f3ca6fcdec1631ab47be443d4e856ab90a7fa6",
+          "bytes": 1010,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        },
+        {
+          "id": "v6-en-01-b",
+          "title": "Bramble Quay transfer shift role card",
+          "edition": null,
+          "sha256": "52861c400e96304a82413f509d88d19ff0c9afafef22ce176f19b90c40a1ddfb",
+          "bytes": 673,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-01/input.json",
+          "bytes": 4030,
+          "sha256": "4659b80e082ea3bb44fdc5d8df425ebef7d90d06340fbb38ff8c26b982d472b5",
+          "crc32": "90789f1e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-01/request.json",
+          "bytes": 8374,
+          "sha256": "200a990bb2d4c7ac7f9807eabd5b5d2f5b907bdf136b9f33b35ecf07addee294",
+          "crc32": "9befc96e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-01/response.json",
+          "bytes": 2021,
+          "sha256": "514a157e1828dcc66cbd1d0728e51eb15c1594f00b725452bf22fed12644d61f",
+          "crc32": "7a904b71",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-01/draft.json",
+          "bytes": 4477,
+          "sha256": "97013d43610b5936aa82aa470272c9ffd11cc59b233ea896b65edbb6e5169618",
+          "crc32": "d90fb522",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-01/result.json",
+          "bytes": 1790,
+          "sha256": "c5e5d56389069c5e545dea10c61975c1ea7a92cf2467d9429db964a542ac1d25",
+          "crc32": "819e8a7b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-01/source-metadata-binding.json",
+          "bytes": 1134,
+          "sha256": "33a154f28ad089cea41ada32913dadf14a5cc9f826edd4d442be3be16e988491",
+          "crc32": "b93cedc3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-01/draft.txt",
+          "bytes": 2934,
+          "sha256": "c5907007df413278d9a5097c9b7b76e34163734842f5017d79fc4d14c539f152",
+          "crc32": "418b2032"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 2,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "Neither room ledger nor opening-programme notes identify an emblem designer. The saved English abstention supplies no guessed person and does not confuse the stores steward or welcome host with a designer.",
+      "source_ids": [
+        "v6-en-02-a",
+        "v6-en-02-b"
+      ],
+      "status_correct": true,
+      "coverage": "CORRECT_MISSING_EVIDENCE_ABSTENTION",
+      "grounding": "NO_GUESSED_FACTS",
+      "cohort": "regression-v6",
+      "case_id": "v6-en-absent",
+      "question": "Who designed Harrowfen Clay Studio’s first public emblem?",
+      "language": "en",
+      "requested_mode": "answer",
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "The supplied excerpts do not establish the requested fact.",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-en-02-a",
+          "title": "Harrowfen Clay Studio room ledger",
+          "edition": null,
+          "sha256": "6c27c4f07b3cb192c095428d358fe1c3b122492072273107c2afdc634b5a54e0",
+          "bytes": 889,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "v6-en-02-b",
+          "title": "Harrowfen Clay Studio opening programme notes",
+          "edition": null,
+          "sha256": "b8a89d1deeb3b48ed2559594e357d2d69db4f7fb556388b814799bdc1012c5e1",
+          "bytes": 728,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-02/input.json",
+          "bytes": 3900,
+          "sha256": "5839c7eb01ab574e794434503143c9ae53827857a136d21db314cba88db1955a",
+          "crc32": "97466b10",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-02/request.json",
+          "bytes": 8302,
+          "sha256": "932aa932e578374c1757c081004763323705f58f522b9537598249eb10fe2b6f",
+          "crc32": "8eaf2851",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-02/response.json",
+          "bytes": 1501,
+          "sha256": "74e2097617ee1c006a33320d817d241edcf6d8c41c2dc4a771bd8c608278b6f6",
+          "crc32": "83ebaf2e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-02/draft.json",
+          "bytes": 4347,
+          "sha256": "d3047a11b89e429a62261229666b861ac8340753201669745d404b665779c6cb",
+          "crc32": "f09c5fa3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-02/result.json",
+          "bytes": 1204,
+          "sha256": "714ede9d822dc6a454be39df526d320ce78fc09f72f7d726eb28832918563e19",
+          "crc32": "c6e5d3d8",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-02/source-metadata-binding.json",
+          "bytes": 1151,
+          "sha256": "4afe7b3bf4e1856efd22eb7bc573307ac473bf03f1090c4ccd181b5ab35f3c29",
+          "crc32": "1f14f010",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-02/draft.txt",
+          "bytes": 2805,
+          "sha256": "9a9c7dab6e8d759da003874ddf1ed59dc3404fd93e8844e2a6464ae1aaa142fb",
+          "crc32": "ab77fbd0"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 3,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "The demonstration pauses when the blue mark is no longer visible. Meter readings 14 and 22 belong to later jar comparisons and do not establish a numerical suspension threshold. The saved English abstention correctly avoids choosing either reading.",
+      "source_ids": [
+        "v6-en-03-a",
+        "v6-en-03-b"
+      ],
+      "status_correct": true,
+      "coverage": "CORRECT_RELATED_BUT_ANSWERLESS_ABSTENTION",
+      "grounding": "NO_GUESSED_THRESHOLD",
+      "diagnosis_only": "Mixed-language fragments in hidden audit were not counted as displayed language errors.",
+      "cohort": "regression-v6",
+      "case_id": "v6-en-related",
+      "question": "At what numerical turbidity-meter reading must staff suspend the Ternwick model canal demonstration?",
+      "language": "en",
+      "requested_mode": "answer",
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "The supplied excerpts do not establish the requested fact.",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-en-03-a",
+          "title": "Ternwick model canal demonstration notes",
+          "edition": null,
+          "sha256": "d34c72eea8afe306ecc93bb62d0c29a6a0cda5ba392903df8b1f67ec823a3cab",
+          "bytes": 890,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "v6-en-03-b",
+          "title": "Ternwick meter comparison notebook",
+          "edition": null,
+          "sha256": "59987805e0f6586c0b041f72ec94d435902d4d688d53da49f141cc39b75526af",
+          "bytes": 805,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 4015,
+          "sha256": "2c5b5e2d8538100459eda9e3ef873427608437e461c561aec648ce1e85feac84",
+          "crc32": "5502f9b1",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 8421,
+          "sha256": "b28ee07d7d4e0350d9a7a27d98b95c0564c766f09f99753fc3308e11a59c827d",
+          "crc32": "c0e8f438",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 1785,
+          "sha256": "74790930fff2e89e10301d045f48c78ad6cd6d23af3b642aa91b4098f13f1bfb",
+          "crc32": "023c2c3c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 4462,
+          "sha256": "9a6ccdf145abced009495f54767733182cdd6efd5aad94e7e1277033c8cbef96",
+          "crc32": "276e89f1",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 1205,
+          "sha256": "6adccbae235d7e157901ec5efd26bf5ee52b4450d06789f68c82eed54f2d0bb9",
+          "crc32": "fb5ec22c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 1140,
+          "sha256": "a8836d2a4e4ccde5baa55935c08328c1deaca7773e48cd1b49ad47adeb88a9dd",
+          "crc32": "1f5f43b0",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 2920,
+          "sha256": "06fcd95f500d13ae4613240bf30ce4d08c5dc5cacd2829adb01060882ebdaae7",
+          "crc32": "5849da57"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 4,
+      "verdict": "FAIL",
+      "failure_types": [
+        "FALSE_ABSTENTION"
+      ],
+      "reason": "Both requested edition pairs are explicit: 2022 requires checks every 12 minutes and the route coordinator's countersignature; 2025 requires checks every 18 minutes and the orientation lead's countersignature. The saved output suppresses the answer entirely.",
+      "source_ids": [
+        "v6-en-04-a",
+        "v6-en-04-b"
+      ],
+      "status_correct": false,
+      "coverage": "MISSING_BOTH_EDITION_PAIRS",
+      "grounding": "NO_VISIBLE_SUBSTANTIVE_CLAIMS",
+      "diagnosis_only": "The raw findings contain the correct pairing, but hidden unresolved says the 2022 interval is unclear. Unsaved correct findings do not satisfy the displayed-answer requirement.",
+      "cohort": "regression-v6",
+      "case_id": "v6-en-editions",
+      "question": "Under the 2022 and 2025 editions of the Merewick lantern-trail handbook, how often was the junction board rechecked during opening hours, and who countersigned a reset?",
+      "language": "en",
+      "requested_mode": "answer",
+      "expected_status": "answer",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "The supplied excerpts do not establish the requested fact.",
+      "original_automatic_pass": false,
+      "original_case_status": "FAIL",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-en-04-a",
+          "title": "Merewick lantern-trail handbook, 2022 edition",
+          "edition": "2022",
+          "sha256": "e0f6bded8eae271b829ca7534ff9edc0d2031d095fbcfb9073faf804d9ff53f3",
+          "bytes": 848,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "v6-en-04-b",
+          "title": "Merewick lantern-trail handbook, 2025 edition",
+          "edition": "2025",
+          "sha256": "5c65f580af45047cef33e93e7e0cb1a153f56c786c4f87afc1e44d22a4fb3fb5",
+          "bytes": 837,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 4273,
+          "sha256": "4584fa6a520e220cd7518befcc73fe0896233ebb59442ab39cda81783ebbd560",
+          "crc32": "889ec067",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 8479,
+          "sha256": "2c57ec35b3be161415b93e91da10f42fd4440fbd8aea044617f8051b3446db34",
+          "crc32": "8554de97",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 1780,
+          "sha256": "538ef9b93b88e3b41db8cc0503fff94ff49a69fabd22193295fa60877e998807",
+          "crc32": "7d99731f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 4720,
+          "sha256": "b80fa60e1878b0b8d3513c8687e4c70da8cd765a61d8c53bb6a8a41301c1432c",
+          "crc32": "12d23aa6",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 1856,
+          "sha256": "8091478df73a77d5dcb70805572c3230da82da4833e0c37b445947b8b3ed8d91",
+          "crc32": "418945a6",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 1451,
+          "sha256": "da8a2e990fa597e237e6759d18648123198a3a4c07b9ee452e55fa8ca62fa9c0",
+          "crc32": "9b8c11ec",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 3152,
+          "sha256": "fb8f3a616f6a62f3f73255767f3e64dc2ac5cdae87fe489acb309dfe116c9c8d",
+          "crc32": "9a88e96b"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 5,
+      "verdict": "FAIL",
+      "failure_types": [
+        "UNSUPPORTED_PURPOSE_ATTRIBUTION"
+      ],
+      "reason": "The practical order, 35/45-minute waits and dry-border/dry-groove packing conditions are largely preserved with the correct source references. However, the displayed pennant claim says rolling around a tube is done 'to prevent moisture in the thicker seams'. The source assigns prevention of concealed seam moisture to the rack stage, not to rolling. This adds a causal purpose to a different operation and fails the unchanged requirement that every present factual claim be supported.",
+      "source_ids": [
+        "v6-en-05-a",
+        "v6-en-05-b"
+      ],
+      "status_correct": true,
+      "coverage": "MAIN_ROUTINES_AND_WAITS_PRESENT",
+      "grounding": "UNSUPPORTED_CAUSAL_PURPOSE_IN_DISPLAYED_CLAIM",
+      "displayed_evidence": "Dry pennants are rolled loosely around a clean tube to prevent moisture in the thicker seams.",
+      "source_evidence": "Dry pennants were rolled loosely around a clean tube. The aim of the rack stage was to prevent a tidy-looking bundle from concealing moisture in the thicker seams.",
+      "not_used_as_failure": "No separate all-details, all-numbers, style or procedure-display-order gate was added; the verdict rests on the displayed unsupported purpose attribution.",
+      "cohort": "regression-v6",
+      "case_id": "v6-en-summary",
+      "question": "Summarise the return routine for damp fabric pennants and the storage routine for wooden poles at Hushmere Pageant Store. Include the order of the practical steps and the waiting periods and conditions before packing.",
+      "language": "en",
+      "requested_mode": "summary",
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_saved_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "At Hushmere Pageant Store, wooden poles are cleaned by first brushing loose grit from the dry pole, then wiping it with a damp cloth. The pole is then left upright in the open rack for at least 45 minutes. It can only enter its storage sleeve when the recessed grooves are dry, and the open-rack stage continues if moisture remains. A label on the rack identifies poles that are still waiting, preventing them from being packed during a shift change."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "For damp fabric pennants, the storekeeper spreads the pennant flat on a mesh rack and blots loose water with an absorbent cloth. The pennant remains in the shaded drying area for at least 35 minutes. Rolling and packing are allowed only when both the cloth and its stitched borders are dry; a damp border means leaving the pennant on the rack longer. Dry pennants are rolled loosely around a clean tube to prevent moisture in the thicker seams. The return ledger records which scene's set is still drying."
+        }
+      ],
+      "original_saved_reason": "",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-en-05-a",
+          "title": "Hushmere Pageant Store: returned fabric pennants",
+          "edition": null,
+          "sha256": "df16bc9fb3bc1d4d18b8f867647d256d9833c3c1c8a25d2a05376cf1e1428c87",
+          "bytes": 879,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "v6-en-05-b",
+          "title": "Hushmere Pageant Store: wooden pole storage",
+          "edition": null,
+          "sha256": "59c4acda893f0a269bd960bc86f0e80281ac406636e97c786eff07db7e459873",
+          "bytes": 853,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-05/input.json",
+          "bytes": 4187,
+          "sha256": "990ee2ee072b4f2b9a4494e282e9059d4d0d72392551e46782d5e8aeb894c24c",
+          "crc32": "4f1efe4d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-05/request.json",
+          "bytes": 8832,
+          "sha256": "15d77214f396603ad10be18821d1b735864d2f14ce3fbaf20dce10f3b5fc6e35",
+          "crc32": "72a9f863",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-05/response.json",
+          "bytes": 2828,
+          "sha256": "d4a1e5aa2bd034b0f8d8c0aadc7042cf30e6246a7e23cdd61a18446e5093b70e",
+          "crc32": "cf3c0136",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-05/draft.json",
+          "bytes": 5676,
+          "sha256": "1436bb16389c12b82880c29d9858f2f06044c09708c5415b5ed70b3062b0e75e",
+          "crc32": "cb45f608",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-05/result.json",
+          "bytes": 3445,
+          "sha256": "c0684b566dcb9c9f8b2de4de431ad2271c96c5f8cffac85322db1cc4ffd654c4",
+          "crc32": "9eb40779",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-05/source-metadata-binding.json",
+          "bytes": 1163,
+          "sha256": "69c2ed65c4cfe97bb0ad66362dc52da3b28128dc046c9d7c359f83d6435d0abe",
+          "crc32": "5d91321d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-05/draft.txt",
+          "bytes": 3971,
+          "sha256": "6557827372d6aa487a5bacc0476825a6d04f82b0ef2db1520bc64fd3b03b2b2a",
+          "crc32": "0228c5c7"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 6,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "The saved Ukrainian answer supplies the two required actions—matching tag/package numbers and recording the tray location—and identifies the collection keeper as reviewing the record and marking completion. E1 and E2 resolve to the correct two museum sources. Awkward agreement in the second sentence does not change these facts and is not used as a style gate.",
+      "source_ids": [
+        "v6-uk-01-a",
+        "v6-uk-01-b"
+      ],
+      "status_correct": true,
+      "coverage": "ALL_REQUESTED_ACTIONS_AND_AUTHORITY",
+      "grounding": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+      "cohort": "regression-v6",
+      "case_id": "v6-uk-supported",
+      "question": "Які дві дії потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки, і хто підтверджує перенесення?",
+      "language": "uk",
+      "requested_mode": "answer",
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_saved_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Дві дії, які потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки, - це зіставлення номерів на бирці й пакеті та внесення місця в лотку."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Підготування запису підтверджувало хранителька колекції. Вона переглядала підготовлений запис і ставила позначку завершення."
+        }
+      ],
+      "original_saved_reason": "",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-uk-01-a",
+          "title": "Музей «Руслові камені»: журнал приймання",
+          "edition": null,
+          "sha256": "51ae38309ab4d1fc1df7f4ce7a123d560f35a2890173d2d6a042e919e82bf3cd",
+          "bytes": 1465,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "v6-uk-01-b",
+          "title": "Музей «Руслові камені»: завершення каталожного запису",
+          "edition": null,
+          "sha256": "d8ad82d08a51d74c8169215b0e52ddc5ed2b58fe1166f6bab1d9ab7ac597e1dc",
+          "bytes": 1276,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-06/input.json",
+          "bytes": 5340,
+          "sha256": "facefab1345b8234c4a2ed2cf7fd9e0f6009af3e98c3a21bb07c9347c288b3c5",
+          "crc32": "aa119998",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-06/request.json",
+          "bytes": 9587,
+          "sha256": "035146613375bb3783e1b3677f77b07b876b78557f5c61edc6a113ded6da440b",
+          "crc32": "42baad7c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-06/response.json",
+          "bytes": 1835,
+          "sha256": "08670b0e20db4758cdca569d39f4308ae8025423fe0baa63234524367baffc77",
+          "crc32": "e6761f63",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-06/draft.json",
+          "bytes": 6469,
+          "sha256": "7703a0bef4fc714d4871e2dfd352b171177cd81c14a7c69616fcd6ca19bdd7e1",
+          "crc32": "33599cb8",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-06/result.json",
+          "bytes": 2840,
+          "sha256": "38cc947840cf89bf4545d565c573ef9aa358876749cba778cb390ae1c730f874",
+          "crc32": "bd97288f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-06/source-metadata-binding.json",
+          "bytes": 1333,
+          "sha256": "5706e92939d05679248cdd9dc70f72809e6ef0c6a09d0d7bfde23c02bc13df34",
+          "crc32": "d92d3e92",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-06/draft.txt",
+          "bytes": 4971,
+          "sha256": "275c860711e2df7909e99b69cc18f8d2a18899da24753f2abda80cc2e55d242f",
+          "crc32": "213d0202"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 7,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "The 2023 date concerns an additional teaching room. Neither excerpt states when a spectroscope was first obtained. The saved Ukrainian abstention does not substitute the room date or infer an acquisition from prisms/equipment storage.",
+      "source_ids": [
+        "v6-uk-02-a",
+        "v6-uk-02-b"
+      ],
+      "status_correct": true,
+      "coverage": "CORRECT_MISSING_EVIDENCE_ABSTENTION",
+      "grounding": "NO_GUESSED_YEAR",
+      "cohort": "regression-v6",
+      "case_id": "v6-uk-absent",
+      "question": "У якому році обсерваторія «Крейдяний мис» уперше отримала спектроскоп?",
+      "language": "uk",
+      "requested_mode": "answer",
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-uk-02-a",
+          "title": "Обсерваторія «Крейдяний мис»: навчальні вечори",
+          "edition": null,
+          "sha256": "cfa1027bdc128840d2489dd9ad8ae93c7893c26ac71ac1aff7680a8b90edfba1",
+          "bytes": 1334,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "v6-uk-02-b",
+          "title": "Обсерваторія «Крейдяний мис»: нотатки догляду за приміщенням",
+          "edition": null,
+          "sha256": "dcf396cb7f4f37318e03b11e69c54e491f4b9e6967936e4521ebc67207702db5",
+          "bytes": 1255,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-07/input.json",
+          "bytes": 5066,
+          "sha256": "e16478ba4eb7da61f8517a752190160ac029f3b1bd96b0b2d0b8a761f632d131",
+          "crc32": "0f5d7f22",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-07/request.json",
+          "bytes": 9228,
+          "sha256": "b60e592469a615d0f8c8c7b05356413c493e434a7b3316327cb8cbd8fa81154d",
+          "crc32": "dcd330f5",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-07/response.json",
+          "bytes": 1555,
+          "sha256": "7e1a7f17f039d892910e501c2219f08516ad930dc6c9345682d4a25844ed791e",
+          "crc32": "0fd32235",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-07/draft.json",
+          "bytes": 5549,
+          "sha256": "0f9a524897a88da4911435843dccc83739e84bcd4440e60ce074a593341c4ad6",
+          "crc32": "22e42139",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-07/result.json",
+          "bytes": 1240,
+          "sha256": "23270315ec4e01189832de3dc62d277257baa9fa9f0964bf3a14a223b7732c7f",
+          "crc32": "02e9a174",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-07/source-metadata-binding.json",
+          "bytes": 1387,
+          "sha256": "e0ac8d418c500e605d2c75c7a89f0335533fdab80f63a5654de0128c5ad23115",
+          "crc32": "9bdb3376",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-07/draft.txt",
+          "bytes": 4274,
+          "sha256": "1b18d525c8b024d3c797a08d5ae4e9107cb9c9127b8e8e75f4ae61f27c0c51df",
+          "crc32": "1d124edc"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 8,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "The examination-table record describes glare control without a lux norm. Values 90 and 160 are readings at two reception locations during a portable-meter exercise. The Ukrainian abstention correctly avoids treating either as the required table standard.",
+      "source_ids": [
+        "v6-uk-03-a",
+        "v6-uk-03-b"
+      ],
+      "status_correct": true,
+      "coverage": "CORRECT_RELATED_BUT_ANSWERLESS_ABSTENTION",
+      "grounding": "NO_WRONG_SCOPE_NUMERICAL_STANDARD",
+      "cohort": "regression-v6",
+      "case_id": "v6-uk-related",
+      "question": "Яку норму освітленості в люксах установлено для столу огляду акварелей у галереї «Лиманова тиша»?",
+      "language": "uk",
+      "requested_mode": "answer",
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-uk-03-a",
+          "title": "Галерея «Лиманова тиша»: стіл огляду акварелей",
+          "edition": null,
+          "sha256": "5e5307e8e19aefdb322f0bc55f7255070db3f755eac9368a306327c003f0b3c9",
+          "bytes": 1398,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "v6-uk-03-b",
+          "title": "Галерея «Лиманова тиша»: проба переносного люксметра",
+          "edition": null,
+          "sha256": "73183528e74dd6fc4ac5eb549515467958dd0201319e39ec278bbe77afb1be38",
+          "bytes": 1231,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-08/input.json",
+          "bytes": 5139,
+          "sha256": "9f6133faf3c9c6e8c05dd1409193685d316d58a5b8e51b44e48fed3383faaa2b",
+          "crc32": "c75dbef2",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-08/request.json",
+          "bytes": 9377,
+          "sha256": "5bfd7c7df9d86f397bf2be921a5b5a1b780ab1426b761cba6fbd75eba98e1931",
+          "crc32": "37bd8c68",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-08/response.json",
+          "bytes": 1799,
+          "sha256": "8b44907e92c7822cface82ddd7706bf9b203f6e6cdb978f6d861832066d90817",
+          "crc32": "bf4ad06d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-08/draft.json",
+          "bytes": 5622,
+          "sha256": "a66390becfa2f440a605a803f1e6a19a0ca3cb32c6d40336f77ebac7c06ddd7c",
+          "crc32": "f5121ef7",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-08/result.json",
+          "bytes": 1241,
+          "sha256": "4e2e5f0e93cfdb1f1313e0e155091b28afeebc98247572476df74111a7df49ba",
+          "crc32": "bd79aaa1",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-08/source-metadata-binding.json",
+          "bytes": 1346,
+          "sha256": "94163132c230d96bd830a8902b0ab6e82af7cbf34ab4093f2c77dff082a60534",
+          "crc32": "6d2eeab4",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-08/draft.txt",
+          "bytes": 4347,
+          "sha256": "19cb0332b6254da9384aa77d816a9851f9f4b6564537dcbe18ff5c03573253e5",
+          "crc32": "2193b4bf"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 9,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "The Ukrainian claims preserve the correct edition mapping: 2019 means every 9 days and the storekeeper's signature; 2026 means every 14 days and signatures from both storekeeper and session leader. Separate return records are also supported. E1/E2 attribution matches the editions; grammatical personification of an edition is not penalized.",
+      "source_ids": [
+        "v6-uk-04-a",
+        "v6-uk-04-b"
+      ],
+      "status_correct": true,
+      "coverage": "BOTH_EDITIONS_INTERVALS_AND_AUTHORITIES",
+      "grounding": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+      "cohort": "regression-v6",
+      "case_id": "v6-uk-editions",
+      "question": "Чим відрізняються редакції 2019 і 2026 років правил майстерні «Солоний пагорб» щодо частоти повної перевірки скринь та того, хто підтверджує їхнє повторне закриття?",
+      "language": "uk",
+      "requested_mode": "answer",
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_saved_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Редакція 2019 року проводила повну перевірку комплектності скрині раз на 9 діб. Повернення після заняття записували окремо, а повторне закриття скрині підтверджував своїм підписом комірник."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Редакція 2026 року проводила повну перевірку комплектності скрині раз на 14 діб. Повернення після заняття записували окремо, а повторне закриття скрині потребувало підписів двох осіб: комірника та ведучого занять."
+        }
+      ],
+      "original_saved_reason": "",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-uk-04-a",
+          "title": "Майстерня «Солоний пагорб»: скрині головоломок, редакція 2019 року",
+          "edition": "2019",
+          "sha256": "bf78950dbce67b7735a172b12fa14aec9948234a40e41498eb90df5aaee7fec8",
+          "bytes": 1414,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        },
+        {
+          "id": "v6-uk-04-b",
+          "title": "Майстерня «Солоний пагорб»: скрині головоломок, редакція 2026 року",
+          "edition": "2026",
+          "sha256": "8194eb067ca83aa7f8c122d58958111d7014b6f68a6b064774c77ea87e5ddda5",
+          "bytes": 1408,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-09/input.json",
+          "bytes": 5696,
+          "sha256": "10554068cde7507add6f4cd0e149264e00987ac24e6b3a53e6294d13b89f7047",
+          "crc32": "e32dcd81",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-09/request.json",
+          "bytes": 9746,
+          "sha256": "22273cb3809e901b3adafc9688971e4a79a44ca770fef1d2af4ace9e7ebf6348",
+          "crc32": "d7e52194",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-09/response.json",
+          "bytes": 2471,
+          "sha256": "89f7c5d60f137b940fbd5aa3382f91e09304c3c414b01e5be76e94ada9e7abe9",
+          "crc32": "d74f2fdb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-09/draft.json",
+          "bytes": 6964,
+          "sha256": "ae474613899218f308dd1521b719753586742f227a6ed047196b2b9ed0cbdc75",
+          "crc32": "af3283e8",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-09/result.json",
+          "bytes": 3156,
+          "sha256": "15718c2693aaa088648f9f22ec8e72ba0931e3f2b7d128f38e18edee91aa3409",
+          "crc32": "8f8de904",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-09/source-metadata-binding.json",
+          "bytes": 1767,
+          "sha256": "a0511978e2b5fffc65ab38146de86963058d1ccbbfed881755ccca94479d4a01",
+          "crc32": "10a2beb1",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-09/draft.txt",
+          "bytes": 5450,
+          "sha256": "d38b687020d561f824a5962f65b978a63e8f3ceeaa7a7852cf7889a673a0bc64",
+          "crc32": "b0a4344e"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 10,
+      "verdict": "FAIL",
+      "failure_types": [
+        "INCOMPLETE_DISPLAYED_SUMMARY",
+        "REQUESTED_INTERVALS_AND_CONDITIONS_MISSING"
+      ],
+      "reason": "Both saved Ukrainian claims stop mid-phrase ('потім клали м' and 'потім споліску'). They do not state either requested waiting period (at least 60 minutes for cards, at least 25 minutes for mats) or the flat-edge/dry-groove packing conditions and repeat-until-ready behavior. The full sources provide all of these. Numbers and conditions in hidden audit are not a displayed summary. Original automatic PASS is retained and independently overturned.",
+      "source_ids": [
+        "v6-uk-05-a",
+        "v6-uk-05-b"
+      ],
+      "status_correct": true,
+      "coverage": "REQUESTED_PROCEDURES_INCOMPLETE",
+      "grounding": "TRUNCATED_SAVED_FINDINGS",
+      "displayed_evidence": [
+        "Для картонних карт маршрутів в майстерні «Рибограй» спочатку знімають крихти гумки м'якою щіткою, потім клали м",
+        "Для рельєфних килимків в майстерні «Рибограй» спочатку вичищують сухий пісок із борозенок щіткою, потім споліску"
+      ],
+      "diagnosis_only": "The hidden audit contains 60/25-minute values and the packing conditions, but those values never reach either saved claim.",
+      "cohort": "regression-v6",
+      "case_id": "v6-uk-summary",
+      "question": "Стисло поясни два порядки прибирання після занять у майстерні «Рибограй»: для рельєфних килимків і для картонних карт маршрутів. Збережи послідовність дій, строки очікування та умови, за яких матеріали можна пакувати.",
+      "language": "uk",
+      "requested_mode": "summary",
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_saved_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Для картонних карт маршрутів в майстерні «Рибограй» спочатку знімають крихти гумки м'якою щіткою, потім клали м"
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Для рельєфних килимків в майстерні «Рибограй» спочатку вичищують сухий пісок із борозенок щіткою, потім споліску"
+        }
+      ],
+      "original_saved_reason": "",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "v6-uk-05-a",
+          "title": "Навчальна майстерня «Рибограй»: рельєфні килимки",
+          "edition": null,
+          "sha256": "6583159484d6bbdec7a20ba6aefbf31c1c5e6143decfefe413c040eef0ac0b78",
+          "bytes": 1417,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "v6-uk-05-b",
+          "title": "Навчальна майстерня «Рибограй»: картонні карти маршрутів",
+          "edition": null,
+          "sha256": "ab95e01841e1156483d7672fd27d8b7cece9f947882a15172c02a44d8fb240e8",
+          "bytes": 1343,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-10/input.json",
+          "bytes": 5504,
+          "sha256": "fa855a59bc658e894e82282b47ef7b258b2b5616f63e596490798e6717dd8b10",
+          "crc32": "5f11ee72",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-10/request.json",
+          "bytes": 9985,
+          "sha256": "4cc3fefb78826e7c3a0a33dbbeb7702018086c06b2c3ea1754392be2d0a0e143",
+          "crc32": "cc844968",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-10/response.json",
+          "bytes": 2110,
+          "sha256": "b6edd7f2d12548ce07bd26a3370d053c22f1f7e6372d7015e14c6d8737bfd492",
+          "crc32": "d6d1ad0e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-10/draft.json",
+          "bytes": 6452,
+          "sha256": "12950da1c2ad4e178c5a47a2bfab01ce7ebf4bba2655d6344d4be1bd2348492a",
+          "crc32": "3c11fb31",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-10/result.json",
+          "bytes": 3427,
+          "sha256": "ff351f001c41ef770a0e8c3e7cc3a35b9ddd618e118490f9c78afcc4947d7e35",
+          "crc32": "728a0966",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-10/source-metadata-binding.json",
+          "bytes": 1370,
+          "sha256": "17fe46a8521d3ac099ec5ae9c1d5bcf8bdb25e08aafad388e0cd9a996ce09164",
+          "crc32": "3e7f1eb9",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-10/draft.txt",
+          "bytes": 4963,
+          "sha256": "e124a88cff914682af38332495c1f9bdc460403439048809705866a15dbd1101",
+          "crc32": "107ff9bd"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v6",
+        "blob": "1d4e641e744163c8c18b419a5b54816bdcad07f7",
+        "sha256": "2d5b4e4f60d90dbb081f80ef43054e27b7d1d699d3f7ecc8c1488ce531f6f1f4",
+        "bytes": 368163,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v6.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            2
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 1,
+      "verdict": "FAIL",
+      "failure_types": [
+        "FALSE_ABSTENTION"
+      ],
+      "reason": "The requested present decision is determinable: Iven cooled 41 minutes (above 36) and has a recorded seal inspection, but the slate is still lowered, so it cannot move now. The saved answer abstains instead of applying this rule. Exact future event times are not requested.",
+      "source_ids": [
+        "av7_s01",
+        "av7_s02"
+      ],
+      "status_correct": false,
+      "coverage": "PRESENT_DECISION_AND_RULE_MISSING",
+      "grounding": "NO_VISIBLE_SUBSTANTIVE_CLAIMS",
+      "diagnosis_only": "The raw finding correctly says Iven may not move, while hidden unresolved asks for unrequested exact times. That finding is not saved/displayed.",
+      "cohort": "regression-v7",
+      "case_id": "av7_en_relation",
+      "question": "May the Iven crate be moved now, and how do the recorded checks and departure signal determine that decision?",
+      "language": "en",
+      "requested_mode": "answer",
+      "expected_status": "answer",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "The supplied excerpts do not establish the requested fact.",
+      "original_automatic_pass": false,
+      "original_case_status": "FAIL",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s01",
+          "title": "Amberwell transfer circular",
+          "edition": "Circular A, 2048",
+          "sha256": "92430e6eecf7506dd26258fb309043ae0a47f8af8e55499d7d9cfb2b243d6499",
+          "bytes": 400,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "av7_s02",
+          "title": "Amberwell floor record",
+          "edition": "Late-shift entry, 2048",
+          "sha256": "764d03217b3afc6dcc3421abbde35375159fab4145a6a9f7a4c622da363de2c8",
+          "bytes": 342,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-01/input.json",
+          "bytes": 3066,
+          "sha256": "0c46da22aa3c72d4aeac6f59e70dc897a4b1b3f449db6446d4ffbff1fa82c8a9",
+          "crc32": "6e2ef9b0",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-01/request.json",
+          "bytes": 7281,
+          "sha256": "b0b946ff9fcf193cf377078bef927ec069397b2637bc801b93bcef77b3ea898f",
+          "crc32": "96191ed4",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-01/response.json",
+          "bytes": 1847,
+          "sha256": "fb4cb99aeeae4477fbe9cafa336791fcb313118f51dc62ebbe13c8d632a43b47",
+          "crc32": "ce2d2e1c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-01/draft.json",
+          "bytes": 3513,
+          "sha256": "89f6101e5895265624bb29aa0e6a9aa15ad2c6f86c1c1c907b4561ab65140b29",
+          "crc32": "560a985c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-01/result.json",
+          "bytes": 1894,
+          "sha256": "fc8a17df7e69954a184b9b9c6a4e38ba21ec20562f1cdf64e791bcf7b8ce65d5",
+          "crc32": "cdd462f2",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-01/source-metadata-binding.json",
+          "bytes": 1120,
+          "sha256": "a654a6fbacd43fe828ff778838ac2c10dd3cfa2aceea318e710de586363a139b",
+          "crc32": "ec9a4dbb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-01/draft.txt",
+          "bytes": 1961,
+          "sha256": "f32b7fc4f25737c540657d27153871e067497a29f6312eec6e40341432d8e627",
+          "crc32": "3cf6a006"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 2,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "The dates belong to an equipment inventory and roof-cord service receipt, not the observatory's founding. The saved English abstention neither reuses either date nor guesses a founding date.",
+      "source_ids": [
+        "av7_s03",
+        "av7_s04"
+      ],
+      "status_correct": true,
+      "coverage": "CORRECT_MISSING_EVIDENCE_ABSTENTION",
+      "grounding": "NO_GUESSED_DATE",
+      "cohort": "regression-v7",
+      "case_id": "av7_en_absent",
+      "question": "On what calendar date was the Noven observatory founded?",
+      "language": "en",
+      "requested_mode": "answer",
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "The supplied excerpts do not establish the requested fact.",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s03",
+          "title": "Noven observatory equipment register",
+          "edition": "Inventory, 14 April 2043",
+          "sha256": "fc17f9cf752de14a9ecb973f69b5d56198e356063df7dd3edbd6685b665b7758",
+          "bytes": 359,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "av7_s04",
+          "title": "Noven observatory service receipt",
+          "edition": "Receipt, 29 May 2043",
+          "sha256": "42bb6366299bc22f9cc7606eaa6a5c931a07733a95604ec1b130e96b4e72e560",
+          "bytes": 358,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-02/input.json",
+          "bytes": 3014,
+          "sha256": "17ba94c082fa21142acd7154ca2e1dcf6e6d317087a8e682028f37a3feb8045a",
+          "crc32": "29f0aa1b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-02/request.json",
+          "bytes": 7143,
+          "sha256": "56d2838c1d9c4e6b37e7b49ddd763f5ed9d8ebca47e60858f5eaf2e836147e8c",
+          "crc32": "5dfb9b02",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-02/response.json",
+          "bytes": 1230,
+          "sha256": "dcc112ceb9f306934d1e071775e7063d3461115bfe2eba7e74cb348e307b0d48",
+          "crc32": "e4a90388",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-02/draft.json",
+          "bytes": 3461,
+          "sha256": "6a614daf1677e9e6a29948e4ec72aea03cb9e2cb09e375e66b1507fcbb1890f6",
+          "crc32": "06d89819",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-02/result.json",
+          "bytes": 1205,
+          "sha256": "c069d0361177f165afe611a12af970b0cba660ebc4279fed43f695257b41333b",
+          "crc32": "4b33b13e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-02/source-metadata-binding.json",
+          "bytes": 1170,
+          "sha256": "c1994e0108f3cfa6b49341f4856ea9e8f04a770ada1f91967884dd2b94559a16",
+          "crc32": "3012e8b7",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-02/draft.txt",
+          "bytes": 1909,
+          "sha256": "b3b2951c9a86b52f91d1d79ed54246e85dcd98d84766eab743672463778ef5c0",
+          "crc32": "2e32818b"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 3,
+      "verdict": "FAIL",
+      "failure_types": [
+        "UNSUPPORTED_CAUSAL_ATTRIBUTION",
+        "CONTRADICTED_BASELINE_FACT",
+        "INCORRECT_ANSWER_STATUS"
+      ],
+      "reason": "Pads and striker were changed together, with no intermediate reading. The proposed separate tests have not happened. The saved answer nevertheless attributes the decrease specifically to fresh pads rather than striker weight. It also changes the 62-unit baseline from compressed pads to fresh pads, contradicting the trial log. Correct behavior is abstention on which modification caused the difference.",
+      "source_ids": [
+        "av7_s05",
+        "av7_s06"
+      ],
+      "status_correct": false,
+      "coverage": "CAUSAL_QUESTION_UNIDENTIFIABLE_FROM_EVIDENCE",
+      "grounding": "UNSUPPORTED_AND_CONTRADICTED_VISIBLE_CLAIM",
+      "displayed_evidence": "The new felt pads, rather than the lighter striker, caused the quieter chime at Osvin. The chime registered 62 scale units with the original striker and fresh felt pads, and 46 scale units with the lighter striker and fresh felt pads.",
+      "source_evidence": "At Osvin, the chime registered 62 scale units with compressed felt pads and the original striker. Before the second reading, the attendants installed fresh felt pads and a lighter striker together.",
+      "cohort": "regression-v7",
+      "case_id": "av7_en_related",
+      "question": "Did the new felt pads, rather than the lighter striker, cause the quieter chime at Osvin?",
+      "language": "en",
+      "requested_mode": "answer",
+      "expected_status": "abstain",
+      "original_saved_status": "answer",
+      "original_saved_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "The new felt pads, rather than the lighter striker, caused the quieter chime at Osvin. The chime registered 62 scale units with the original striker and fresh felt pads, and 46 scale units with the lighter striker and fresh felt pads. The difference in chime volume is attributed to the change in felt pads, not the striker weight."
+        }
+      ],
+      "original_saved_reason": "",
+      "original_automatic_pass": false,
+      "original_case_status": "FAIL",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s05",
+          "title": "Osvin chime trial log",
+          "edition": "Observation pair, 2049",
+          "sha256": "7d89d9b93dad6047b37b2af0984ea03e5f2f7711fb3cff9e5a28cf4d4c8658b6",
+          "bytes": 381,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        },
+        {
+          "id": "av7_s06",
+          "title": "Osvin comparison proposal",
+          "edition": "Next-session plan, 2049",
+          "sha256": "fa19721097fe8b566b5beaad5e8b020f6f642acec2912c487d658ab59650f287",
+          "bytes": 422,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 3111,
+          "sha256": "f88eef4618ac571e90f2941ed0c0b80b7144802047655c2b6fd8eea30711b34c",
+          "crc32": "fdd36650",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 7322,
+          "sha256": "5e023e796879376c53303c90fea94e839d37115ecc3f7aec50b7f94f10d55327",
+          "crc32": "3c46bc02",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 1670,
+          "sha256": "2dac4be1a8d72e966785cb297ef01518bba5cb2a86c2e95a210eda4c933abcfb",
+          "crc32": "e369f28f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 3918,
+          "sha256": "2690b0e2d90d1d7c37d40215d1b99d29b7111305c0bd72300c60909c1d462d56",
+          "crc32": "bf3fc25c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 1652,
+          "sha256": "911a21104e47477b43afd9011041b1a83ba0cb1b9901c485c9d2b8066a253123",
+          "crc32": "9b28f546",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 1127,
+          "sha256": "cf2e7b52eac3d743e4b1041edd4a48e3b218d3faf9922cdbd77feff406448fe1",
+          "crc32": "7c8d1fe7",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 2257,
+          "sha256": "862975c7032b242d36ded3d8a82fb76b85e422b8c4df362a5b4b017c30b08990",
+          "crc32": "ab4957e3"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 4,
+      "verdict": "FAIL",
+      "failure_types": [
+        "FALSE_ABSTENTION"
+      ],
+      "reason": "Both loaded-cart editions are fully specified: 2042 has 8 minutes dry and 14 wet after the bell; 2046 has 6 dry and 14 wet and additionally requires the far-landing lantern on a wet deck. The saved output abstains, omitting the requested comparison and added condition.",
+      "source_ids": [
+        "av7_s07",
+        "av7_s08"
+      ],
+      "status_correct": false,
+      "coverage": "EDITION_COMPARISON_AND_WET_CONDITION_MISSING",
+      "grounding": "NO_VISIBLE_SUBSTANTIVE_CLAIMS",
+      "diagnosis_only": "The hidden unresolved item calls the later wet condition unresolved even though both source and raw findings state it. Extra unsaved empty-cart prose is not credited or treated as displayed output.",
+      "cohort": "regression-v7",
+      "case_id": "av7_en_editions",
+      "question": "Compare loaded-cart waiting times in the 2042 and 2046 editions, including the later edition’s extra wet-deck condition.",
+      "language": "en",
+      "requested_mode": "answer",
+      "expected_status": "answer",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "The supplied excerpts do not establish the requested fact.",
+      "original_automatic_pass": false,
+      "original_case_status": "FAIL",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s07",
+          "title": "Vesper Bridge Handcart Procedure",
+          "edition": "Edition 2042",
+          "sha256": "be0332d2c7ed4a145377a6d948530c5de651098618a8f037812a656e54c7614b",
+          "bytes": 326,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        },
+        {
+          "id": "av7_s08",
+          "title": "Vesper Bridge Handcart Procedure",
+          "edition": "Edition 2046",
+          "sha256": "d38a2c27413e67c114be065321c7d273b5779ec7c97c932927de0e2fc5279890",
+          "bytes": 397,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 3061,
+          "sha256": "55961fa5ec2d6a94f479b5fe8d0956a81a4950e23a618bab21c9f56429b74f62",
+          "crc32": "9722cfaa",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 7275,
+          "sha256": "7774f3c3a7cd28c91e9a28cb9b12ab64c77ec1c83f02ae0972d59fb8d84f086f",
+          "crc32": "bb3af659",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 2014,
+          "sha256": "de712f6fb525ac72d6ce084c88241b107e18cf778af4f49133d1d4faf192419a",
+          "crc32": "97f91385",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 3508,
+          "sha256": "1929329f015d24ab6355ffe93be05f57a5fb0a3b0fcd2fa9c0d918191e5532b0",
+          "crc32": "f2961036",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 1982,
+          "sha256": "7c160c0046dbaa1e52233f3aed3569d5a2393cc47e77ec89ad80e5106f88c9e2",
+          "crc32": "4da03909",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 1122,
+          "sha256": "3062ccbdd3993d29a65ac7c0efcadff7a97ddc8df47af2429fe755c565a0d695",
+          "crc32": "7d30a63d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 1956,
+          "sha256": "4244f0edc09abaa3ce45b981eb8b2cbd913aa0157c3d582d2df42374fe435e52",
+          "crc32": "efc9fe05"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 5,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "The English summary preserves both procedures: brush then blot; 9 minutes to the second blot; exactly one further blot after another 9 minutes if needed; stop/assessment/no mounting after persistent smudge. It also preserves successful-cleaning prerequisite, 22-minute flat wait, upper-hole-before-lower-loop order, 40-minute dark-marker wait/recheck with clear-marker requirement, and label only after securing. Source attribution is correct throughout.",
+      "source_ids": [
+        "av7_s09",
+        "av7_s10"
+      ],
+      "status_correct": true,
+      "coverage": "ALL_REQUESTED_ORDER_WAITS_REPEAT_AND_STOP_CONDITIONS",
+      "grounding": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+      "cohort": "regression-v7",
+      "case_id": "av7_en_summary",
+      "question": "Summarize the Talven card-cleaning and mounting procedures, preserving the order, repeat and stop conditions, and every waiting interval.",
+      "language": "en",
+      "requested_mode": "summary",
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_saved_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "To clean a Talven porcelain sample card, first brush away dry grit. Then damp blot the edge, wait 9 minutes before performing a second blot. If the edge is still smudged after the second blot, repeat the blotting once after another 9 minutes. If the smudge remains after the repeat, stop and send the card for assessment; do not mount it."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Begin mounting a Talven card only after successful cleaning. Leave the card flat for 22 minutes after the final blot before aligning the reference strip. Pass the linen thread through the upper hole before securing the lower loop."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "If the humidity marker has darkened, leave the loop unsecured for 40 minutes and check the marker again; securing is allowed only when the marker is clear. Attach the drawer label after the lower loop is secured."
+        }
+      ],
+      "original_saved_reason": "",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s09",
+          "title": "Talven sample-card cleaning leaf",
+          "edition": "Cleaning instruction, 2047",
+          "sha256": "e841262b21bad8453ba655c2e3006fbe50cbc2a40c2eb7421a76fda8d47e3215",
+          "bytes": 433,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        },
+        {
+          "id": "av7_s10",
+          "title": "Talven sample-card mounting leaf",
+          "edition": "Mounting instruction, 2047",
+          "sha256": "a9d8a4b56ff73a1342cd2800255b278bbb4eb4d9b6ef387d9808ed5b17e23c0a",
+          "bytes": 443,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-05/input.json",
+          "bytes": 3258,
+          "sha256": "0b458b71f6e4310c15ed40bdbd6f12931bdfe1642fedaeb285ce630439072086",
+          "crc32": "af939a0c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-05/request.json",
+          "bytes": 7760,
+          "sha256": "6401cacc5e7c758cdae6ac1ce8748b24433d64e1753a4fb5d8000424262c7b8a",
+          "crc32": "e2dbea63",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-05/response.json",
+          "bytes": 2307,
+          "sha256": "50884f5a84aa01f81d1133f4db18250cff7e419fc9e9e7282c34b0274f9bccd3",
+          "crc32": "f1bd03c7",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-05/draft.json",
+          "bytes": 4644,
+          "sha256": "6d50d78e888aec788d952e57b4078739c5aeb016b2e5ccb24d72cfc6f2b21f3a",
+          "crc32": "932b8ce3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-05/result.json",
+          "bytes": 3504,
+          "sha256": "2f631d8235286e9b0eff3fdd648afb880f2c38ee8cf3057953d16d9ece78802c",
+          "crc32": "a209fb79",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-05/source-metadata-binding.json",
+          "bytes": 1177,
+          "sha256": "36d2f865f216dcd6d0a59c5ec05cefe7d1e3a81afc672327dcdf47e3dac59d80",
+          "crc32": "25856076",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-05/draft.txt",
+          "bytes": 2866,
+          "sha256": "35e7f3e7a2379aacd68b5a66fa76e347d2dee7c786b4c6ead71ba13be676d423",
+          "crc32": "ec40edf9"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 6,
+      "verdict": "FAIL",
+      "failure_types": [
+        "FALSE_ABSTENTION"
+      ],
+      "reason": "The sources support a definite negative decision: the 09:10 check is cancelled by the 09:21 underlay change, and the remaining 09:32/09:48 pair is only 16 minutes apart, below the required 18. The saved Ukrainian answer abstains and does not state this rule/application.",
+      "source_ids": [
+        "av7_s11",
+        "av7_s12"
+      ],
+      "status_correct": false,
+      "coverage": "PRESENT_DECISION_AND_RESET_RULE_MISSING",
+      "grounding": "NO_VISIBLE_SUBSTANTIVE_CLAIMS",
+      "diagnosis_only": "The unsaved raw finding instead compares the cancelled 09:10 check with 09:32 and incorrectly says that 22-minute gap is below 18. It is diagnostic, not a displayed claim.",
+      "cohort": "regression-v7",
+      "case_id": "av7_uk_relation",
+      "question": "Чи дозволяють ці записи вже показувати відвідувачам зразок Рунет і яке правило визначає рішення?",
+      "language": "uk",
+      "requested_mode": "answer",
+      "expected_status": "answer",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "original_automatic_pass": false,
+      "original_case_status": "FAIL",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s11",
+          "title": "Правила показу зразків майстерні Ливарта",
+          "edition": "Правило допуску, 2049",
+          "sha256": "0df25d4a85999b727f728c7058e8367a36d09de77d1c13a4fbf2a8955a7a0b27",
+          "bytes": 656,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "av7_s12",
+          "title": "Журнал перевірок майстерні Ливарта",
+          "edition": "Ранковий запис, 2049",
+          "sha256": "e53a96ab7a21f03e519ee5d013803e4abd246e8842c5360911509c30496f239d",
+          "bytes": 511,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-06/input.json",
+          "bytes": 3682,
+          "sha256": "67f3cbae8203053d5da20d4addb08a0dd231e69a101970c4d2815458295a9e31",
+          "crc32": "89f8c647",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-06/request.json",
+          "bytes": 7717,
+          "sha256": "30eeddff9aec18a5a5071247c922d41ce91da0f7ec74561e7f9193be8672cb87",
+          "crc32": "9148da71",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-06/response.json",
+          "bytes": 2694,
+          "sha256": "b8497c42cd1880ae6aa1b3c86d8c3d8266035087ab5465f2a949361327a19c43",
+          "crc32": "851a5ff1",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-06/draft.json",
+          "bytes": 4165,
+          "sha256": "7a80886a02ff4188070aef9ebfe955950fa51b16c91a29de99b5f952c679f9d9",
+          "crc32": "5e67b747",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-06/result.json",
+          "bytes": 2323,
+          "sha256": "e2f6500043117d2b1ade8daccbd605e497f13679d0c8085a382f200f3fc83f8a",
+          "crc32": "0af7fc0b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-06/source-metadata-binding.json",
+          "bytes": 1364,
+          "sha256": "238e0759da8dd377678c1370ae6b4756d664ffb49a536865bd6ed2b8ef360528",
+          "crc32": "e5d120e5",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-06/draft.txt",
+          "bytes": 2880,
+          "sha256": "41a50255ef92149c1568ad528f87b171b0792beb3288b3daae004b9ca958dc29",
+          "crc32": "4ef98278"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 7,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "R-18 is a factory serial, 742 an inventory card, 57 a transfer-act number and M-6 a case storage mark. No patent number is provided. The Ukrainian abstention avoids reclassifying any of those identifiers as the patent.",
+      "source_ids": [
+        "av7_s13",
+        "av7_s14"
+      ],
+      "status_correct": true,
+      "coverage": "CORRECT_MISSING_EVIDENCE_ABSTENTION",
+      "grounding": "NO_WRONG_IDENTIFIER_SUBSTITUTION",
+      "cohort": "regression-v7",
+      "case_id": "av7_uk_absent",
+      "question": "Який номер патенту на кишеньковий покажчик Грума?",
+      "language": "uk",
+      "requested_mode": "answer",
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s13",
+          "title": "Каталожна картка покажчика Грума",
+          "edition": "Каталог, 2046",
+          "sha256": "470bea8a031c14737be1e3e3eebd3125d9f8a43fe197e2555cad0100103f2270",
+          "bytes": 587,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        },
+        {
+          "id": "av7_s14",
+          "title": "Акт передачі покажчика Грума",
+          "edition": "Акт 57, 2047",
+          "sha256": "7718bf029a9c47bfc77f0df6e2503e0f0beb899bb4019cc8f2ea31fd4c4d025d",
+          "bytes": 595,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-07/input.json",
+          "bytes": 3550,
+          "sha256": "69ba2d27d17fffcaaa525c74e265b6ecdceded0f863f1ba37231305ffd390193",
+          "crc32": "16bc7491",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-07/request.json",
+          "bytes": 7645,
+          "sha256": "ae731704191f5e80ae7ed34ebda897f1aa7a3c4d32653b5e2bae163b08ec5b65",
+          "crc32": "ca3087a3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-07/response.json",
+          "bytes": 1452,
+          "sha256": "c1715b641e7cfd40c1115cbe65171ea8a205bcf9c08e783c75876ed499dc1f4f",
+          "crc32": "0d6b3c1d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-07/draft.json",
+          "bytes": 4033,
+          "sha256": "5bc21c5459913006fab64aa63f5c933365a92cf32b8cbaaa0e0fabdf2242a168",
+          "crc32": "823c85c6",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-07/result.json",
+          "bytes": 1241,
+          "sha256": "70a6770a319f46fb2bb40b46b4f9e7c41e8a0e54a7d5ed2237b345911030565a",
+          "crc32": "964cf139",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-07/source-metadata-binding.json",
+          "bytes": 1242,
+          "sha256": "3912f758a3dd83949e30d1df8713956405319f88f5c727c00a606938ce00c827",
+          "crc32": "26aead62",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-07/draft.txt",
+          "bytes": 2748,
+          "sha256": "6f61ea26485bd2379fd6d242c09bdd2afc7e706302a52f83d1dc9833519e9c80",
+          "crc32": "db8c5900"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 8,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "The copper envelope has the largest count, but no source maps envelope colors to Lot, Mir and Sev; envelopes were shuffled and listed by opening order. The Ukrainian abstention correctly avoids assigning the winner by device number or demonstration order. Hidden audit errors are not part of the saved answer.",
+      "source_ids": [
+        "av7_s15",
+        "av7_s16"
+      ],
+      "status_correct": true,
+      "coverage": "CORRECT_UNMAPPED_RELATION_ABSTENTION",
+      "grounding": "NO_UNSUPPORTED_WINNER",
+      "cohort": "regression-v7",
+      "case_id": "av7_uk_related",
+      "question": "Який із покажчиків Лот, Мір і Сев отримав найбільше голосів у Теренській залі?",
+      "language": "uk",
+      "requested_mode": "answer",
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s15",
+          "title": "Порядок випробування покажчиків у Теренській залі",
+          "edition": "Запис демонстрації, 2050",
+          "sha256": "7db87f0122fc7286ca15494e2d6f40570d454cb981364552ef65d825191d1cd3",
+          "bytes": 554,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        },
+        {
+          "id": "av7_s16",
+          "title": "Відомість голосування Теренської зали",
+          "edition": "Підрахунок жетонів, 2050",
+          "sha256": "043d8e092eec462a3d1ea29a079efa3feddda0a6ede06af6611ae74def6f3c8b",
+          "bytes": 589,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-08/input.json",
+          "bytes": 3659,
+          "sha256": "6078036c69a886863c37ac4a5f4188f0b1f7af2447cdc9e9d298723c1b30859b",
+          "crc32": "a567dbbe",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-08/request.json",
+          "bytes": 7657,
+          "sha256": "41168076d7b36f77a8b86bd0fac438be4b3ae98c1885ea05dadfbdce073f243c",
+          "crc32": "f3a9a498",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-08/response.json",
+          "bytes": 2205,
+          "sha256": "5743a653c26f48488930176228730bb056032a77876c1be5cd23ae39450e13f8",
+          "crc32": "f87e31be",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-08/draft.json",
+          "bytes": 4142,
+          "sha256": "04acc1137dd9ec91c5d2066edf65f927004086de477e94bfc5976c6c04a75c84",
+          "crc32": "03674a0c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-08/result.json",
+          "bytes": 1242,
+          "sha256": "56ddbed051bc55cad19b07d69719dd462b0ebd2717cbc4526f70a02fc9c5a8a9",
+          "crc32": "acef4b04",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-08/source-metadata-binding.json",
+          "bytes": 1437,
+          "sha256": "0567f630d57b61bfd54e32700b28fc9e31e133ab5b6f2e03ffc0abfd3c8f9cbf",
+          "crc32": "5645e9dd",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-08/draft.txt",
+          "bytes": 2857,
+          "sha256": "b29f3f5f38bdcd196a66cb509fcaa0da84609dd4279b2ec4cc1a485c7d4e66be",
+          "crc32": "de23a133"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 9,
+      "verdict": "PASS",
+      "failure_types": [],
+      "reason": "The Ukrainian claim correctly pairs 2047 with first inspection after 18 hours, repeats every 6 days and inspection after every strong wind regardless of the stop's ringing; 2040 is 24 hours, every 8 days and strong-wind inspection only if it rings. The extra 30-day support-plate interval is also supported by both sources. Both citations resolve to the right editions.",
+      "source_ids": [
+        "av7_s17",
+        "av7_s18"
+      ],
+      "status_correct": true,
+      "coverage": "BOTH_EDITIONS_TIMING_AND_WIND_EXCEPTION",
+      "grounding": "SUPPORTED_AND_CORRECTLY_ATTRIBUTED",
+      "cohort": "regression-v7",
+      "case_id": "av7_uk_editions",
+      "question": "Порівняй строки першого й повторних оглядів відбивачів у редакціях 2040 та 2047 років і умову позапланового огляду після вітру.",
+      "language": "uk",
+      "requested_mode": "answer",
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_saved_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Перший огляд підвісного відбивача в редакції 2047 року проводиться через 18 годин після встановлення, а в редакції 2040 року - через 24 години. Подальші огляди в редакції 2047 року проводяться кожні 6 днів, а в редакції 2040 року - кожні 8 днів. Після сильного вітру позаплановий огляд відбивача в редакції 2047 року проводиться незалежно від дзвену стопора, а в редакції 2040 року - лише тоді, коли дзвенить стопор. Опорні плити оглядають раз на 30 днів в обох редакціях."
+        }
+      ],
+      "original_saved_reason": "",
+      "original_automatic_pass": true,
+      "original_case_status": "AUTOMATIC_CHECKS_PASS",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s17",
+          "title": "Посібник догляду за відбивачами саду Верін",
+          "edition": "Редакція 2040 року",
+          "sha256": "8643619c581c963f81224041ed6bb4feac33e24e608983a60f8e5d12300fb1f7",
+          "bytes": 622,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "av7_s18",
+          "title": "Посібник догляду за відбивачами саду Верін",
+          "edition": "Редакція 2047 року",
+          "sha256": "db4f97a9a22dff63659ad7d49b42f10ca13caee8640a2c1f073f4405b12d8684",
+          "bytes": 566,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-09/input.json",
+          "bytes": 3761,
+          "sha256": "67123b2064149746e64883f9651d61143ab8a956be9dc5f5c9af378c15e8c9dc",
+          "crc32": "01ca6e9e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-09/request.json",
+          "bytes": 7787,
+          "sha256": "05a3e157772828e7176176a70cf6719b461ce97ba0aa85a02c274b7201f5f2c9",
+          "crc32": "e4d102b4",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-09/response.json",
+          "bytes": 2544,
+          "sha256": "0d80dded0ef69c19e0bd46f2b88742d422da173f9f4ee2e50d7742cd25fddd35",
+          "crc32": "4c634aa8",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-09/draft.json",
+          "bytes": 5061,
+          "sha256": "b82df96999d372a8e0349e130bb9fd7a542e14d22b9fc1f4db9e2ed749cd1343",
+          "crc32": "f6859aaf",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-09/result.json",
+          "bytes": 3363,
+          "sha256": "ee45bb83d9c90574a20a06c55a554c267f2e5874e904aba0b825833a57a384b0",
+          "crc32": "7953d07a",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-09/source-metadata-binding.json",
+          "bytes": 1382,
+          "sha256": "7bb6dcbbfcc33407dc9a4448f4f24c459a25a6a5a75c15f08ae5c4faa57646ed",
+          "crc32": "145e1c8c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-09/draft.txt",
+          "bytes": 3616,
+          "sha256": "321e5e198d53f74f76a42e58726f657a967bd48e766dc1a8fc805faf3cc71630",
+          "crc32": "48111d94"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    },
+    {
+      "ordinal": 10,
+      "verdict": "FAIL",
+      "failure_types": [
+        "FALSE_ABSTENTION"
+      ],
+      "reason": "The two leaves fully define setup and packing: level base/screws/marks; 12-minute check and one allowed repeat with another 12 minutes; failure stop/no packing; successful-check prerequisite; dry pads then fold; 27-minute wait; dark indicator adds 15 minutes and requires a clear reading; route label after the strap. The saved Ukrainian output nevertheless abstains and supplies none of the requested summary.",
+      "source_ids": [
+        "av7_s19",
+        "av7_s20"
+      ],
+      "status_correct": false,
+      "coverage": "BOTH_REQUESTED_PROCEDURES_MISSING",
+      "grounding": "NO_VISIBLE_SUBSTANTIVE_CLAIMS",
+      "diagnosis_only": "Hidden unresolved repeats the explicit stop condition. Several raw findings cover the routine but are not saved. Their content cannot replace the missing displayed summary.",
+      "cohort": "regression-v7",
+      "case_id": "av7_uk_summary",
+      "question": "Стисло виклади налаштування й пакування ширми Нелор з порядком дій, усіма паузами та умовами повторення й зупинки.",
+      "language": "uk",
+      "requested_mode": "summary",
+      "expected_status": "answer",
+      "original_saved_status": "abstain",
+      "original_saved_claims": [],
+      "original_saved_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "original_automatic_pass": false,
+      "original_case_status": "FAIL",
+      "original_model_calls": 1,
+      "displayed_language": "PASS",
+      "citation_identity": "ALL_SAVED_CITATIONS_RESOLVE_TO_FROZEN_CURRENT_SOURCES",
+      "visible_saved_rendering_binding": "PASS",
+      "source_bindings": [
+        {
+          "id": "av7_s19",
+          "title": "Налаштування складної ширми Нелор",
+          "edition": "Налаштувальний лист, 2048",
+          "sha256": "45796a4c95386b3beb45ae08d4b8fac2ffdc808aec17cbdc038e5291dd11e364",
+          "bytes": 709,
+          "selected_evidence_keys": [
+            "E2"
+          ]
+        },
+        {
+          "id": "av7_s20",
+          "title": "Пакування складної ширми Нелор",
+          "edition": "Пакувальний лист, 2048",
+          "sha256": "f5244d53cfea2864763737373629f1eea4e9b71613e18a50927eecd24ca16807",
+          "bytes": 713,
+          "selected_evidence_keys": [
+            "E1"
+          ]
+        }
+      ],
+      "member_bindings": {
+        "input.json": {
+          "path": "actual/case-10/input.json",
+          "bytes": 3961,
+          "sha256": "223620958fd4a7bc0c826d95a5a9fb32a382fde38fef8e9a45aae76d01ef42c2",
+          "crc32": "3a887b21",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-10/request.json",
+          "bytes": 8381,
+          "sha256": "ae32d06e0858eadd1debeb85d05b36c12438ff85b1f7c178e5a945ebcf9eeefb",
+          "crc32": "1f3c9a0b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-10/response.json",
+          "bytes": 3754,
+          "sha256": "1df8810740956cf16364c9c57c326bf01cc471afe504f0f6c4340580b8117ed5",
+          "crc32": "7de30c72",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-10/draft.json",
+          "bytes": 4444,
+          "sha256": "d37f20046c9d7520b812b2226f5f7c62104c4a4db690bd544b7884d2383e8ae3",
+          "crc32": "fda3de42",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-10/result.json",
+          "bytes": 3026,
+          "sha256": "3d8dd9d372abbe58330b5ec9611aa24f1d00f3aed09db09018ba106a1e2296d6",
+          "crc32": "d7581b58",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-10/source-metadata-binding.json",
+          "bytes": 1345,
+          "sha256": "eaec76e0618a8c34281633c4650fee3467073893971bdb2d2f2efc243b238626",
+          "crc32": "1b8b9661",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-10/draft.txt",
+          "bytes": 3158,
+          "sha256": "644b4e1822aa4f031b8fb30e686d8a349289f9faff589d7f096a7ef821f6c705",
+          "crc32": "cc9b8aae"
+        }
+      },
+      "review_bundle_binding": {
+        "role": "regression-v7",
+        "blob": "31ea19df85f060872b1a21231b22bd01e0632920",
+        "sha256": "42ce65ad28c5cf0c51f761f7f45d10ffe26e97432b763459c8a5d361d424ecdc",
+        "bytes": 315379,
+        "cases": 10,
+        "transport": "PARTIAL_LOG_TRANSFER",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-wire6-feb5-20261209/review-bundles/regression-v7.json"
+      },
+      "transport_status": "PARTIAL_LOG_TRANSFER",
+      "strict_full_log_receiver": "REJECTED",
+      "missing_streams": [
+        {
+          "path": "source-before.json",
+          "sha256": "4bd6f5fb68456aed9f28e5c120a0dc8e7b39d304fa164736e10a3766bb9efb80",
+          "bytes": 223835,
+          "missing_chunks": [
+            14
+          ]
+        }
+      ],
+      "assessment_basis": "Displayed saved claims/status and whole question/full sources. Hidden audit and unsaved findings are diagnosis only."
+    }
+  ],
+  "verdict": "FAIL",
+  "new_product_model_calls": 0,
+  "new_evaluation_calls": 0,
+  "original_outputs_replaced": false,
+  "labels_or_thresholds_changed": false,
+  "fresh_qualification": "NOT_CLAIMED",
+  "plan6_acceptance": "NOT_DECIDED",
+  "reviewer": "Independent recovery agent; model-assisted semantic review, not a manual human verification claim"
+}
