@@ -43,7 +43,8 @@ def source_metadata_bindings(case):
     distinct edition display titles for that declared work. Keep their exact
     title/edition strings in a reversible edition label and use an explicit
     synthetic work alias; never guess a shared title or split the work identity.
-    This metadata is retained for audit and is not included in the model data.
+    The request includes only the stored title/edition label fields. The full
+    binding stays local for audit; original source bytes are never rewritten.
     """
     groups = {}
     for source in case['sources']:
@@ -74,10 +75,10 @@ def prepare_case(app, case, *, metadata_receipt=None):
     source_ids = set()
     bindings = source_metadata_bindings(case)
     if metadata_receipt is not None:
-        _json(metadata_receipt, dict(schema='carr-research-fixture-metadata-binding/1',
+        _json(metadata_receipt, dict(schema='carr-research-fixture-metadata-binding/2',
             case_id=case['id'], workspace=workspace, topic=topic, bindings=bindings,
             source_bytes_changed=False, declared_work_groups_changed=False,
-            metadata_sent_to_model=False))
+            model_request_metadata_fields=['title', 'edition'], model_calls=0))
     for source, binding in zip(case['sources'], bindings):
         identity = source['id']
         _require(identity not in source_ids, 'The fixture repeats a source identity.')

@@ -15,7 +15,7 @@ from ..application import LibraryApp
 from ..assistant.llm import (_check_unicode_scalars, _constant, _finite_float,
                              _object, _proposal_text)
 from ..assistant.models import canonical
-from ..citations.anchors import Anchor, format_citation
+from ..citations.anchors import Anchor, Metadata, format_citation
 from ..providers import (JobApproval, LocalResearchRequest, ProfileStore,
                          ProviderGateway, ProviderProfile)
 from .saved_evidence import SavedEvidenceStore
@@ -297,6 +297,34 @@ class ResearchDraft:
     request_sha256: str
 
 
+def research_source_labels(anchor):
+    """Disclose only the selected source's authenticated title and edition.
+
+    These labels identify an excerpt; they are not additional factual evidence.
+    Keep missing values and exact Unicode rather than inventing a description.
+    Author, volume, local identities, paths and notes are outside this allowlist.
+    """
+    if not isinstance(anchor, Anchor) or type(anchor.metadata) is not Metadata:
+        raise ValueError('Use authenticated research source metadata.')
+    labels = dict(title=anchor.metadata.title, edition=anchor.metadata.edition)
+    for value in labels.values():
+        if value is not None:
+            if type(value) is not str or '\x00' in value:
+                raise ValueError('Invalid research source label.')
+            if len(value) > MAX_SOURCE_BYTES:
+                raise ValueError('The research source label exceeds its evidence budget.')
+            try:
+                value.encode('utf-8', errors='strict')
+            except UnicodeError:
+                raise ValueError('Invalid research source label Unicode.') from None
+    return labels
+
+
+def _research_source_bytes(anchor):
+    return (len(anchor.quote.encode('utf-8')) +
+            len(canonical(research_source_labels(anchor)).encode('utf-8')))
+
+
 def prepare_research(app, workspace, topic, question, *, mode='answer', language='en',
                      cancelled=lambda: False):
     """Capture the visible topic's exact saved excerpts, never private note text.
@@ -325,7 +353,7 @@ def prepare_research(app, workspace, topic, question, *, mode='answer', language
             for anchor in row.anchors:
                 _check(cancelled)
                 if anchor not in unique:
-                    size += len(anchor.quote.encode('utf-8'))
+                    size += _research_source_bytes(anchor)
                     if len(unique) >= MAX_SOURCES or size > MAX_SOURCE_BYTES:
                         raise ValueError('Choose a smaller research topic: the local draft evidence budget is exceeded.')
                     unique[anchor] = row
@@ -344,11 +372,15 @@ def prepare_research(app, workspace, topic, question, *, mode='answer', language
 def research_request(selected):
     if not isinstance(selected, ResearchInput):
         raise TypeError('Prepare an authenticated research input first.')
-    # Identity and locator remain in the local snapshot; the model sees only
-    # opaque references and the exact approved excerpts, not notes or filenames.
+    if (len(selected.sources) > MAX_SOURCES or
+            sum(_research_source_bytes(row.anchor) for row in selected.sources) > MAX_SOURCE_BYTES):
+        raise ValueError('Choose a smaller research topic: the local draft evidence budget is exceeded.')
+    # Identity and locator remain local. The exact title/edition labels bind
+    # opaque references to the selected editions without disclosing other metadata.
     spans = research_spans(selected)
     document = dict(mode=selected.mode, language=selected.language,
         question=selected.question, sources=[dict(id=row.key,
+            labels=research_source_labels(row.anchor),
             spans=[dict(id=span.key, text=span.text) for span in spans
                    if span.source_key == row.key]) for row in selected.sources])
     return LocalResearchRequest('llm', canonical(document),

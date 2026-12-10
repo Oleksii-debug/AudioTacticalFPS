@@ -184,7 +184,9 @@ def test_approved_actual_request_uses_its_immutable_mode_prefix(research, langua
     actual_input = json.loads(messages[1]['content'])
     assert research.calls[0]['response_format']['schema'] == research_schema(selected)
     assert actual_input['mode'] == mode and actual_input['language'] == language
-    assert actual_input['sources'] == [dict(id='E1', spans=[dict(id='E1.1', text=research.raw)])]
+    assert actual_input['sources'] == [dict(id='E1',
+        labels=dict(title='Original edition', edition='First'),
+        spans=[dict(id='E1.1', text=research.raw)])]
     assert 'PRIVATE NOTE' not in messages[1]['content'] and 'OTHER WORKSPACE' not in messages[1]['content']
 
 def test_wrong_mode_approval_never_sends_the_different_request(research):
@@ -331,10 +333,14 @@ def test_schema_order_and_worst_case_source_span_budget_remain_bounded(research)
     assert len(spans) == 256
     with pytest.raises(ValueError):
         research_schema(replace(selected, sources=sources + (replace(template, key='E33'),)))
-    request = research_request(selected)
-    assert len(request.response_schema.encode()) <= 64 * 1024
-    assert request.max_output_tokens == 1536
-    schema = json.loads(request.response_schema)
+    # Exercise the maximum schema identity count independently of the stricter
+    # total input-byte bound; this artificial span table is not dispatchable.
+    schema_text = json.dumps(research_schema(selected), ensure_ascii=False,
+                             sort_keys=True, separators=(',', ':'))
+    assert len(schema_text.encode()) <= 64 * 1024
+    with pytest.raises(ValueError, match='budget'):
+        research_request(selected)
+    schema = json.loads(schema_text)
     assert list(schema['properties']) == ['audit', 'findings', 'schema']
     a = schema['properties']['audit']['properties']
     assert list(a) == ['reasoning', 'verdict']
@@ -342,7 +348,7 @@ def test_schema_order_and_worst_case_source_span_budget_remain_bounded(research)
     assert a['reasoning'] == dict(type='string', minLength=1, maxLength=800)
     assert MAX_AUDIT_CHARS == 800
     assert a['verdict'] == dict(type='string', enum=['answer', 'abstain'])
-    assert 'pattern' not in request.response_schema and 'anyOf' not in request.response_schema
+    assert 'pattern' not in schema_text and 'anyOf' not in schema_text
     findings = schema['properties']['findings']
     assert findings['minItems'] == 0 and findings['maxItems'] == 33
     item = findings['items']
@@ -354,6 +360,27 @@ def test_schema_order_and_worst_case_source_span_budget_remain_bounded(research)
     provider_sorted = json.loads(json.dumps(schema, sort_keys=True))
     assert list(provider_sorted['properties']) == ['audit', 'findings', 'schema']
     assert list(provider_sorted['properties']['audit']['properties']) == ['reasoning', 'verdict']
+
+    from carr_library.research.local_answers import MAX_SOURCE_BYTES
+    labels = json.loads(research_request(research.selected).text)['sources'][0]['labels']
+    label_bytes = len(json.dumps(labels, ensure_ascii=False, sort_keys=True,
+                                separators=(',', ':')).encode('utf-8'))
+    bounded_raw = 'x' * (MAX_SOURCE_BYTES // MAX_SOURCES - label_bytes)
+    assert (len(bounded_raw.encode('utf-8')) + label_bytes) * MAX_SOURCES == MAX_SOURCE_BYTES
+    bounded_sources = tuple(replace(template, key=f'E{n}', anchor=replace(
+        template.anchor, quote=bounded_raw, end=template.anchor.start + len(bounded_raw)))
+        for n in range(1, MAX_SOURCES + 1))
+    bounded = replace(research.selected, sources=bounded_sources, mode='summary')
+    request = research_request(bounded)
+    assert request.max_output_tokens == 1536
+    assert len(request.response_schema.encode()) <= 64 * 1024
+    first = bounded.sources[0]
+    oversized = replace(bounded, sources=(replace(first, anchor=replace(
+        first.anchor, quote=bounded_raw + 'x', end=first.anchor.end + 1)),
+        *bounded.sources[1:]))
+    with pytest.raises(ValueError, match='budget'):
+        research_request(oversized)
+
 
 def test_thirty_three_parts_keep_requested_order_and_stable_cross_source_citations(research):
     template = research.selected.sources[0]
@@ -962,3 +989,123 @@ def test_saved_abstention_retains_all_selected_references_across_restore(researc
     with pytest.raises((ValueError, OSError)):
         restored.get_notebook_hit(research.workspace, research.topic, saved)
     assert len(research.calls) == 1
+
+
+def _selected_source_labels(selected, **labels):
+    source, = selected.sources
+    anchor = replace(source.anchor, metadata=replace(source.anchor.metadata, **labels))
+    return replace(selected, sources=(replace(source, anchor=anchor),))
+
+
+def test_source_label_swap_changes_actual_request_without_changing_original_spans(tmp_path):
+    """The edition name may occur only in authentic bibliography, not the quote."""
+    selections = []
+    for number, labels in enumerate((('First', 'Revised'), ('Revised', 'First'))):
+        app = LibraryApp(tmp_path / f'label-library-{number}')
+        workspace = app.create_workspace('Source labels')
+        topic = app.create_topic(workspace, 'Selected editions')
+        for days, edition in zip((6, 11), labels):
+            raw = f'The permitted interval is {days} days.'
+            app.add_text(workspace, 'Test manual', raw, edition=edition)
+            hit, = app.search(workspace, raw)
+            app.save_hit(workspace, topic, hit.ref, hit.revision)
+        selections.append(prepare_research(app, workspace, topic,
+            'What is the permitted interval in the revised edition?'))
+    first, second = map(research_request, selections)
+    documents = [json.loads(request.text) for request in (first, second)]
+    originals = [[dict(id=source['id'], spans=source['spans'])
+                  for source in document['sources']] for document in documents]
+    assert originals[0] == originals[1]
+    assert first.response_schema == second.response_schema
+    assert first.system_text == second.system_text
+    assert first.text != second.text
+    profile = ProviderProfile('local-labels', 'Local labels', 'openai-compatible',
+        'http://127.0.0.1:8080/v1', 'fixture-model', ('llm',), local=True)
+    assert first.fingerprint(profile) != second.fingerprint(profile)
+    revised_texts = [next(''.join(span['text'] for span in source['spans'])
+        for source in document['sources'] if source['labels']['edition'] == 'Revised')
+        for document in documents]
+    assert revised_texts == ['The permitted interval is 11 days.',
+                             'The permitted interval is 6 days.']
+
+
+@pytest.mark.parametrize(('title', 'edition'), [
+    (None, None), ('', ''),
+    ('Науковий «Літопис»\nСерія І', 'Переглянуте — 2026'),
+    ('Cafe\u0301 🧭', 'Druhé vydanie'),
+], ids=['missing', 'empty', 'uk-multiline', 'decomposed-and-astral'])
+def test_source_labels_preserve_missing_values_and_exact_unicode(research, title, edition):
+    selected = _selected_source_labels(research.selected, title=title, edition=edition,
+        author='AUTHOR_NOT_FOR_MODEL', volume='VOLUME_NOT_FOR_MODEL')
+    request = research_request(selected)
+    source, = json.loads(request.text)['sources']
+    assert source['labels'] == dict(title=title, edition=edition)
+    assert set(source) == {'id', 'labels', 'spans'}
+    assert ''.join(span['text'] for span in source['spans']) == research.raw
+    for private in ('AUTHOR_NOT_FOR_MODEL', 'VOLUME_NOT_FOR_MODEL', 'PRIVATE NOTE',
+                    'OTHER WORKSPACE', str(research.app.root), selected.workspace,
+                    selected.topic, selected.sources[0].evidence_id):
+        assert private not in request.text
+    assert not research.calls
+
+
+@pytest.mark.parametrize(('field', 'value'), [
+    ('title', 23), ('edition', False), ('title', 'bad\x00label'),
+    ('edition', '\ud800'), ('title', 'x' * 24_001),
+], ids=['title-type', 'edition-type', 'nul', 'surrogate', 'oversized'])
+def test_invalid_source_labels_fail_before_any_local_request(research, field, value):
+    selected = _selected_source_labels(research.selected, **{field: value})
+    with pytest.raises(ValueError):
+        research_request(selected)
+    assert not research.calls
+
+
+def test_source_labels_share_the_existing_evidence_budget(research, monkeypatch):
+    from carr_library.research import local_answers
+    # Original text alone exactly fits. Its newly disclosed labels must also fit,
+    # not escape the bound merely because they are catalog metadata.
+    monkeypatch.setattr(local_answers, 'MAX_SOURCE_BYTES', len(research.raw.encode('utf-8')))
+    with pytest.raises(ValueError, match='budget'):
+        prepare_research(research.app, research.workspace, research.topic,
+            research.selected.question)
+    with pytest.raises(ValueError, match='budget'):
+        research_request(research.selected)
+    assert not research.calls
+
+
+def test_source_label_change_cannot_reuse_an_old_consent_fingerprint(research):
+    previous = _selected_source_labels(research.selected, edition='Previously approved edition')
+    request = research_request(previous)
+    approval = JobApproval(uuid4().hex, research.profile.fingerprint,
+        (request.fingerprint(research.profile),), allow_loopback=True)
+    with pytest.raises(ProviderError, match='outside the approved job'):
+        generate_research(research.app, research.selected, research.gateway,
+            research.profile, approval=approval, operation_id=uuid4().hex,
+            profile_store=research.store)
+    assert not research.calls
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_source_labels_are_disclosed_by_the_ordinary_consent_dialog(research, monkeypatch, language):
+    import sys
+    from carr_library.ui import research_answers
+    selected = _selected_source_labels(research.selected,
+        title='Науковий «Літопис»', edition='Переглянуте — 2026')
+    preview = {}
+    destroyed = []
+    def dialog(frame, **options):
+        preview.update(options)
+        return SimpleNamespace(ShowModal=lambda: 1, Destroy=lambda: destroyed.append(True))
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(ID_OK=1))
+    monkeypatch.setattr(research_answers, 'make_text_dialog', dialog)
+    assert research_answers.ResearchDialogs().approve(
+        SimpleNamespace(ui_language=language), selected, research.profile)
+    labels = json.loads(research_request(selected).text)['sources'][0]['labels']
+    assert labels['title'] in preview['value'] and labels['edition'] in preview['value']
+    assert research.raw in preview['value'] and selected.question in preview['value']
+    assert research.profile.endpoint in preview['value'] and research.profile.model in preview['value']
+    assert ('назви джерел' if language == 'uk' else 'source titles') in preview['value']
+    assert ('Назва джерела:' if language == 'uk' else 'Source title:') in preview['value']
+    assert ('Видання:' if language == 'uk' else 'Edition:') in preview['value']
+    assert 'PRIVATE NOTE' not in preview['value'] and str(research.app.root) not in preview['value']
+    assert destroyed == [True] and not research.calls
