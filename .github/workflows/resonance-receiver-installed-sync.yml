@@ -1,0 +1,94 @@
+name: Resonance receiver isolated development sync qualification
+# This branch-only development gate does not produce or distribute a release,
+# signed installer, owner package, or model. Retain the original canonical gate.
+on:
+  push:
+    branches: ['resonance/res14-installed-sync-575880-20261210']
+    paths:
+      - '.github/workflows/resonance-receiver-installed-sync.yml'
+      - 'carr-library/scripts/installed_sync_probe.py'
+permissions:
+  contents: read
+jobs:
+  installed-sync:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      QUALIFICATION_SHA: ${{ github.sha }}
+    steps:
+      - name: Preserve source bytes
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.QUALIFICATION_SHA }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind exact source and install reviewed test inputs
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path receiver-sync-results | Out-Null
+          $actual = (git --no-replace-objects rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $actual -ne $env:QUALIFICATION_SHA) { throw 'Incorrect source checkout' }
+          $actual | Set-Content -Encoding utf8 receiver-sync-results/source-commit.txt
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock -r packaging/windows-sync-cp311.lock -r packaging/windows-sync-test-cp311.lock 2>&1 | Tee-Object receiver-sync-results/dependencies.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build and verify disposable first-party development wheel
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:PIP_NO_INDEX = '1'
+          $wheelDir = Join-Path $env:RUNNER_TEMP ('receiver-sync-wheel-' + $env:QUALIFICATION_SHA)
+          New-Item -ItemType Directory -Path $wheelDir | Out-Null
+          python -I -B -m pip wheel --no-deps --no-build-isolation --wheel-dir $wheelDir . 2>&1 | Tee-Object receiver-sync-results/wheel-build.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheels = @(Get-ChildItem -LiteralPath $wheelDir -Filter '*.whl' -File)
+          if ($wheels.Count -ne 1) { throw 'Expected exactly one first-party development wheel' }
+          $env:SYNC_WHEEL = $wheels[0].FullName
+          @'
+          import json, os, runpy
+          from pathlib import Path
+          verify = runpy.run_path('packaging/source_wheel.py')['verify_application_wheel']
+          result = verify(Path(os.environ['SYNC_WHEEL']), Path.cwd().parent, os.environ['QUALIFICATION_SHA'])
+          result['scope'] = 'isolated-development-sync-only'
+          result['release_package'] = 'NOT_RUN'
+          Path('receiver-sync-results/wheel-identity.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(result), flush=True)
+          '@ | python -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -m pip install --no-deps --no-index $env:SYNC_WHEEL
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item -LiteralPath $wheelDir -Recurse -Force
+      - name: Require complete installed sync on reviewed Windows partition
+        run: |
+          python -I -B scripts/installed_sync_probe.py 2>&1 | Tee-Object receiver-sync-results/installed-sync.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require unchanged tracked input bytes
+        if: always()
+        run: |
+          git --no-replace-objects diff --exit-code HEAD -- src bootstrap packaging scripts tests pyproject.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Preserve only primary synthetic logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: receiver-installed-sync-${{ env.QUALIFICATION_SHA }}-${{ github.run_attempt }}
+          path: carr-library/receiver-sync-results/
+          if-no-files-found: error
+          retention-days: 7
