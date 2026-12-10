@@ -166,6 +166,7 @@ class Role:
     pitch: int = 0
     volume: float = 1.0
     effects: tuple[Effect, ...] = ()
+    stem_layout: str = 'stereo'
 
     def __post_init__(self):
         text(self.name, 'Role name', 80)
@@ -174,6 +175,8 @@ class Role:
         text(self.voice, 'Voice', 2048)
         text(self.language, 'Language', 80)
         number(self.pan, -1, 1, 'Pan')
+        if type(self.stem_layout) is not str or self.stem_layout not in ('mono', 'stereo'):
+            raise ValueError('Role stem layout must be mono or stereo.')
         if type(self.rate) is not int or type(self.pitch) is not int:
             raise ValueError('Speech rate and pitch must be integers.')
         number(self.rate, -10, 10, 'Speech rate')
@@ -184,7 +187,7 @@ class Role:
 
     @classmethod
     def from_dict(cls, value):
-        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects'), 'role')
+        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects', 'stem_layout'), 'role')
         return cls(**{**value, 'effects': tuple(Effect.from_dict(e) for e in value.get('effects', ()))})
 
 
@@ -601,6 +604,10 @@ class ProductionPlan:
 
     def to_dict(self):
         data = asdict(self)
+        # Preserve historical stereo saved-plan identities.
+        for role in data['roles']:
+            if role['stem_layout'] == 'stereo':
+                role.pop('stem_layout')
         if self.schema_version < 4:
             data.pop('markers')
             data.pop('audio_schema_version')
