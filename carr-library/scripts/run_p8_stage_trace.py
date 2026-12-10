@@ -15,7 +15,7 @@ from tempfile import TemporaryDirectory
 from time import monotonic
 from unittest.mock import patch
 
-from observe_p8_ordinary_stages import trace_search
+from observe_p8_ordinary_stages import trace_search, compare_first_pair
 
 ORIGINAL_SOURCE = '2e855b2d8e508af237b3d2542f870d8b8510292a'
 
@@ -26,6 +26,8 @@ def inventory(replay):
                  'test_p8_stage_trace.py'):
         path = replay.ROOT / 'scripts' / name
         values[path.relative_to(replay.ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
+    feature_path = replay.ROOT / Path(replay.SELECTION_PATH).with_name('features.json')
+    values[feature_path.relative_to(replay.ROOT).as_posix()] = sha256(feature_path.read_bytes()).hexdigest()
     return values
 
 
@@ -75,6 +77,18 @@ def run(args, checkpoint):
         verify(len(mismatches) == 23, 'Original mismatch inventory differs.')
         raws = {name: replay.read(path) for name, path in replay.input_paths().items()}
         projected, expected, policies, _ = replay.frozen_inputs(raws)
+        from carr_library.semantic_p8_runtime import DEVELOPMENT_FEATURES_SHA256, PAIR_SCORE_CUTOFF
+        feature_path = replay.ROOT / Path(replay.SELECTION_PATH).with_name('features.json')
+        feature_raw = replay.read(feature_path)
+        verify(sha256(feature_raw).hexdigest() == DEVELOPMENT_FEATURES_SHA256,
+               'First direct feature identity differs.')
+        first = json.loads(feature_raw, object_pairs_hook=replay.evaluation.unique_object)
+        verify(len(first['scopes']) == 384 and all(
+            a['ordinal'] == b['ordinal'] and a['query_ordinal'] == b['query_ordinal']
+            and a['document_id'] == b['document_id']
+            for a, b in zip(first['scopes'], projected['scopes'])),
+            'First direct feature scope differs.')
+        report['first_direct_features_sha256'] = DEVELOPMENT_FEATURES_SHA256
         docs, queries = replay.evaluation.load_gold(raws['fixture'])
         report.update(original_report_sha256=sha256(raw).hexdigest(),
                       original_mismatches=mismatches, source_sha256=before,
@@ -110,7 +124,7 @@ def run(args, checkpoint):
                 editions[identity], revisions[edition], by_edition[edition] = edition, imported['id'], identity
             # Keep all384 original scope calls and cache order; no extra direct
             # model comparison. This receipt is explicitly instrumented.
-            for scope, prediction, prior in zip(projected['scopes'], expected, original['scopes']):
+            for scope, prediction, prior, direct in zip(projected['scopes'], expected, original['scopes'], first['scopes']):
                 remaining()
                 edition = editions[scope['document_id']]
                 query = queries[scope['query_ordinal'] - 1][1]
@@ -123,7 +137,8 @@ def run(args, checkpoint):
                                              semantic=semantic, joint=joint, thematic=thematic)
                 result = replay.development._hits(app, workspace, docs, by_edition, revisions, edition, hits)
                 row.update(status='COMPLETE', admitted=bool(result['returned_document_ids']),
-                           source_verified_hits=result['source_verified_hits'], stages=stages)
+                           source_verified_hits=result['source_verified_hits'], stages=stages,
+                           first_direct_comparison=compare_first_pair(stages, direct, PAIR_SCORE_CUTOFF))
                 checkpoint(report)
             verify(len(report['scopes']) == 384, 'Incomplete diagnostic scope.')
             report['status'] = 'COMPLETE_DEVELOPMENT_TRACE'
