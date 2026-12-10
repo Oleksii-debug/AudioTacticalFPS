@@ -1,0 +1,115 @@
+.F.FFF.F                                                                 [100%]
+=================================== FAILURES ===================================
+_____ test_real_picker_builds_localized_controls_and_accessible_names[uk] ______
+
+source_picker = <function source_picker.<locals>.create at 0x7fb285ecb4c0>
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_real_picker_builds_localized_controls_and_accessible_names(source_picker, language):
+        view, app, workspace, widgets = source_picker(language)
+        if language == 'uk':
+>           assert view.dialog.title == 'Виберіть документи й розділи для перекладу'
+E           AssertionError: assert 'Choose trans... and chapters' == 'Виберіть док...для перекладу'
+E             
+E             - Виберіть документи й розділи для перекладу
+E             + Choose translation documents and chapters
+
+tests/ui/test_translation_sources_locale.py:82: AssertionError
+_ test_localized_selection_keeps_exact_source_title_kind_range_and_capture[uk] _
+
+source_picker = <function source_picker.<locals>.create at 0x7fb285ebb7e0>
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_localized_selection_keeps_exact_source_title_kind_range_and_capture(source_picker, language):
+        view, app, workspace, widgets = source_picker(language)
+        title = 'Whole document {title} & оригінал'
+        book = app.add_text(workspace, title, 'First.\fSecond.\fThird.')
+        view.load(None, [])
+        assert title in view.books.items[0]
+        assert view.rows[0].edition_id == book['edition']
+>       assert view.status.value == (
+            'Видань на цій сторінці: 1. Кінець поточного переліку за назвою.' if language == 'uk' else
+            '1 editions on this page. End of the current title selection.')
+E       AssertionError: assert '1 editions o...le selection.' == 'Видань на ці...ку за назвою.'
+E         
+E         - Видань на цій сторінці: 1. Кінець поточного переліку за назвою.
+E         + 1 editions on this page. End of the current title selection.
+
+tests/ui/test_translation_sources_locale.py:114: AssertionError
+____ test_non_numeric_source_position_has_actionable_localized_feedback[en] ____
+
+source_picker = <function source_picker.<locals>.create at 0x7fb285ebab60>
+language = 'en'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_non_numeric_source_position_has_actionable_localized_feedback(source_picker, language):
+        view, app, workspace, widgets = source_picker(language)
+        app.add_text(workspace, 'Original', 'Exact source.')
+        view.load(None, [])
+        view.kind.SetSelection(1)
+        view.first.ChangeValue('two')
+        view.last.ChangeValue('3')
+        view.add()
+        assert not view.selections and not view.busy
+>       assert view.status.value == (
+            'Введіть цілі номери позицій для вибраного діапазону або розділу.' if language == 'uk' else
+            'Enter whole-number source positions for the selected range or chapter.')
+E       assert "invalid lite...ase 10: 'two'" == 'Enter whole-...e or chapter.'
+E         
+E         - Enter whole-number source positions for the selected range or chapter.
+E         + invalid literal for int() with base 10: 'two'
+
+tests/ui/test_translation_sources_locale.py:146: AssertionError
+____ test_non_numeric_source_position_has_actionable_localized_feedback[uk] ____
+
+source_picker = <function source_picker.<locals>.create at 0x7fb285ebba60>
+language = 'uk'
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_non_numeric_source_position_has_actionable_localized_feedback(source_picker, language):
+        view, app, workspace, widgets = source_picker(language)
+        app.add_text(workspace, 'Original', 'Exact source.')
+        view.load(None, [])
+        view.kind.SetSelection(1)
+        view.first.ChangeValue('two')
+        view.last.ChangeValue('3')
+        view.add()
+        assert not view.selections and not view.busy
+>       assert view.status.value == (
+            'Введіть цілі номери позицій для вибраного діапазону або розділу.' if language == 'uk' else
+            'Enter whole-number source positions for the selected range or chapter.')
+E       assert "invalid lite...ase 10: 'two'" == 'Введіть цілі... або розділу.'
+E         
+E         - Введіть цілі номери позицій для вибраного діапазону або розділу.
+E         + invalid literal for int() with base 10: 'two'
+
+tests/ui/test_translation_sources_locale.py:146: AssertionError
+_ test_owned_feedback_is_localized_and_external_error_payload_stays_literal[uk] _
+
+source_picker = <function source_picker.<locals>.create at 0x7fb285d8c360>
+language = 'uk'
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fb285f8c830>
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    def test_owned_feedback_is_localized_and_external_error_payload_stays_literal(source_picker, language, monkeypatch):
+        view, app, workspace, widgets = source_picker(language)
+        view.frame.active = ('another-workspace', None)
+        view.capture()
+>       assert view.status.value == (
+            'Бібліотека джерел змінилася. Відкрийте вибір документів знову.' if language == 'uk' else
+            'The source library changed. Open document selection again.')
+E       AssertionError: assert 'The source l...ection again.' == 'Бібліотека д...ментів знову.'
+E         
+E         - Бібліотека джерел змінилася. Відкрийте вибір документів знову.
+E         + The source library changed. Open document selection again.
+
+tests/ui/test_translation_sources_locale.py:157: AssertionError
+=========================== short test summary info ============================
+FAILED tests/ui/test_translation_sources_locale.py::test_real_picker_builds_localized_controls_and_accessible_names[uk]
+FAILED tests/ui/test_translation_sources_locale.py::test_localized_selection_keeps_exact_source_title_kind_range_and_capture[uk]
+FAILED tests/ui/test_translation_sources_locale.py::test_non_numeric_source_position_has_actionable_localized_feedback[en]
+FAILED tests/ui/test_translation_sources_locale.py::test_non_numeric_source_position_has_actionable_localized_feedback[uk]
+FAILED tests/ui/test_translation_sources_locale.py::test_owned_feedback_is_localized_and_external_error_payload_stays_literal[uk]
+5 failed, 3 passed in 0.64s

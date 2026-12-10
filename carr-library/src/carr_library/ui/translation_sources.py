@@ -75,17 +75,17 @@ class TranslationSourcesDialog:
     def guard(self):
         if (self.frame.library is not self.library or self.frame.active != self.scope
                 or getattr(self.frame, '_closing', False)):
-            raise ValueError('The source library changed. Open document selection again.')
+            raise ValueError(self.t('The source library changed. Open document selection again.'))
         if self.cancel.is_set() or getattr(self.frame, 'cancel_event', self.cancel).is_set():
-            raise InterruptedError('Translation source selection cancelled.')
+            raise InterruptedError(self.t('Translation source selection cancelled.'))
 
     def stopped(self):
         self.guard()
         return False
 
-    def say(self, message, **values):
+    def say(self, message):
         if self.alive:
-            self.status.ChangeValue(self.t(str(message), **values))
+            self.status.ChangeValue(str(message))
 
     def enable(self):
         if not self.alive:
@@ -129,11 +129,11 @@ class TranslationSourcesDialog:
                 self.enable()
         def guarded_action():
             if settled.is_set() or not self.alive:
-                raise InterruptedError('Translation source selection is no longer active.')
+                raise InterruptedError(self.t('Translation source selection is no longer active.'))
             self.guard()
             result = action()
             if settled.is_set() or not self.alive:
-                raise InterruptedError('Translation source selection is no longer active.')
+                raise InterruptedError(self.t('Translation source selection is no longer active.'))
             self.guard()
             return result
         try:
@@ -144,7 +144,7 @@ class TranslationSourcesDialog:
         if accepted is False:
             if settle():
                 self.enable()
-                self.say('The current shared operation did not accept source selection.')
+                self.say(self.t('The current shared operation did not accept source selection.'))
             return False
         return True
 
@@ -153,7 +153,7 @@ class TranslationSourcesDialog:
             self.guard()
             title = self.filter.GetValue().strip() or None
             if (paging or after is not None) and title != self.query_value:
-                raise ValueError('Search the changed title filter before continuing its pages.')
+                raise ValueError(self.t('Search the changed title filter before continuing its pages.'))
             def read():
                 self.guard()
                 rows = self.library.browse(self.workspace, after=after, title=title, limit=51)
@@ -167,9 +167,9 @@ class TranslationSourcesDialog:
                                      for row in self.rows])
                 if self.rows:
                     self.books.SetSelection(0)
-                self.say('{count} editions on this page. {continuation}', count=len(self.rows),
+                self.say(self.t('{count} editions on this page. {continuation}', count=len(self.rows),
                     continuation=self.t('More books are available.' if self.has_next
-                                        else 'End of the current title selection.'))
+                                        else 'End of the current title selection.')))
             self.work('Loading translation source choices', read, loaded)
         except Exception as exc:
             self.say(exc)
@@ -199,14 +199,17 @@ class TranslationSourcesDialog:
             self.guard()
             index = self.books.GetSelection()
             if not 0 <= index < len(self.rows) or len(self.selections) >= 32:
-                raise ValueError('Choose an available book within the 32-document batch allowance.')
+                raise ValueError(self.t('Choose an available book within the 32-document batch allowance.'))
             kind = self.kind.GetSelection()
             if kind not in (0, 1, 2):
-                raise ValueError('Choose a whole document or an explicit source range.')
-            first = 1 if kind == 0 else int(self.first.GetValue())
-            last = int(self.last.GetValue()) if kind == 1 else None
+                raise ValueError(self.t('Choose a whole document or an explicit source range.'))
+            try:
+                first = 1 if kind == 0 else int(self.first.GetValue())
+                last = int(self.last.GetValue()) if kind == 1 else None
+            except ValueError as exc:
+                raise ValueError(self.t('Enter whole-number source positions for the selected range or chapter.')) from exc
             if first < 1 or last is not None and last < first:
-                raise ValueError('Choose a positive inclusive source-location range.')
+                raise ValueError(self.t('Choose a positive inclusive source-location range.'))
             book = self.rows[index]
             self.selections.append({'workspace': self.workspace, 'edition': book.edition_id,
                 'kind': ('document', 'range', 'chapter')[kind], 'first': first, 'last': last,

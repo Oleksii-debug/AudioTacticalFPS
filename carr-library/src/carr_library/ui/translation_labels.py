@@ -49,6 +49,8 @@ UK = {
         'Виберіть доступну книгу; у пакеті може бути до 32 документів.',
     'Choose a whole document or an explicit source range.':
         'Виберіть увесь документ або точний діапазон джерела.',
+    'Enter whole-number source positions for the selected range or chapter.':
+        'Введіть цілі номери позицій для вибраного діапазону або розділу.',
     'Choose a positive inclusive source-location range.':
         'Укажіть діапазон позицій джерела з додатними номерами, включно з обома межами.',
     'Capturing exact ordered translation sources':
