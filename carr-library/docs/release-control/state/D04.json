@@ -559,7 +559,10 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3916#issuecomment-7580445528",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503389869/job/149003058592",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503389869/artifacts/16386518107"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503389869/artifacts/16386518107",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330/job/149018235067",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330/artifacts/16387923867",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504150518/job/149030653721"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48185287949/job/147898583692",
@@ -574,13 +577,10 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3846",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853"
       ],
-      "pending_run": [
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504150518",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330"
-      ],
-      "blocker": "Native #3846 8d52 reached capture_take but microphone open error1 and fixture removal3010 FAIL. Native #3853 with merged #3916 parser correction and #3846 successor still queued; actual capture/edit/mix/export/playback and cleanup unqualified. Physical/manual/listening D04-C separate.",
-      "next_action": "Consume existing #3853 run48507861330 on d1e905f94 with both #3916 blobs and #3846 run48504150518; preserve all nine predicates and cleanup. Do not retry uncorrected WinMM or duplicate existing diagnostic. If corrected discovery reaches real DirectShow, evaluate its original PCM and separate cleanup; physical/manual/listening and common-candidate gates remain separate.",
-      "updated_utc": "2026-12-10T09:17:47Z",
+      "pending_run": [],
+      "blocker": "Discovery corrected. #3853 actual DirectShow capture before first progress returned signed -22 without a retained capture reason. #3846 WinMM still fails to open (1), with fixture removal 3010. No native PCM, full nine-predicate or physical acceptance.",
+      "next_action": "Check the current #3853 owner for a materially changed, bounded diagnostic of the capture phase (not the listing phase). Preserve device and path privacy, no automatic input substitution. Require actual PCM, all nine original predicates and independent cleanup. Do not repeat either unchanged run. Manual/physical D04-C remains separate.",
+      "updated_utc": "2026-12-10T09:43:13Z",
       "blocker_history": [
         {
           "recorded_utc": "2026-12-10T00:21:57Z",
@@ -601,6 +601,13 @@
           "prior_blocker": "D04-B actual ordinary recording remains unqualified. Reconstructed #3846 reached native topology but exact7479e3a failed before capture; topology-only successor8d52e8e and independent #3853 are executing. All nine frozen rows and post-cleanup original receipts required. D04-C physical/monitoring/manual/listening separate NOT_RUN.",
           "prior_next_action": "Consume existing #3846 run48503389869 and #3853 run48502259543 first. Verify exact source, all nine rows, raw stimulus/capture/stems/master/loopback and independent cleanup; preserve every failed receipt. Do not start duplicate diagnostic or merge CI-only branches. Qualify any genuine native product failure without weakening frozen bounds. D04-C remains blocked by actual physical/monitoring/manual/listening and common-candidate obligations. #3844 run48502625953 separately handles native selected-text voice.",
           "resolution_scope": "Existing #3853 run48502259543 completed FAIL; original archive independently inspected. Existing #3846 run48503389869 remains queued; no rerun or acceptance promotion."
+        },
+        {
+          "recorded_utc": "2026-12-10T09:43:13Z",
+          "prior_status": "IN_PROGRESS",
+          "prior_blocker": "Native #3846 8d52 reached capture_take but microphone open error1 and fixture removal3010 FAIL. Native #3853 with merged #3916 parser correction and #3846 successor still queued; actual capture/edit/mix/export/playback and cleanup unqualified. Physical/manual/listening D04-C separate.",
+          "prior_next_action": "Consume existing #3853 run48507861330 on d1e905f94 with both #3916 blobs and #3846 run48504150518; preserve all nine predicates and cleanup. Do not retry uncorrected WinMM or duplicate existing diagnostic. If corrected discovery reaches real DirectShow, evaluate its original PCM and separate cleanup; physical/manual/listening and common-candidate gates remain separate.",
+          "resolution_scope": "Completed existing native runs 48507861330 and 48504150518: FAIL. No repeat, no CEU promotion."
         }
       ],
       "active_native_input_qualification": {
@@ -698,6 +705,31 @@
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503389869/job/149003058592",
           "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503389869/artifacts/16386518107"
         ]
+      },
+      "independent_3853_3846_native_intake": {
+        "observed_utc": "2026-12-10T09:43:13Z",
+        "source_scope": "Original native artifacts and job logs. Earlier active_native_input_qualification entries remain historical.",
+        "directshow": {
+          "status": "FAIL",
+          "source_commit": "d1e905f94ee8f103491e32f65e9fbcd78f09e6fc",
+          "run_id": 48507861330,
+          "job_id": 149018235067,
+          "artifact_id": 16387923867,
+          "artifact_bytes": 1972018,
+          "artifact_sha256": "24e0092ae95128a540c49df3ef962b72d3303b1bc79aadb03e4b73e0e1000f4e",
+          "archive_crc_checked": 37,
+          "source_contracts_passed": 11,
+          "observation": "Exact discovery now succeeds, FFmpeg 9.1 listing rc0. One device, eight waveIn format checks returned 0. Before positive recorded progress a separate capture worker exited 4294967274 (signed -22). Discovery stderr is not capture stderr. No root cause inferred.",
+          "nine_native_predicates": "NOT_RUN",
+          "cleanup": "Worker retired, player closed, leases empty; hosted fixture removal step passed. Finalizer failed on primary native gate; no end-to-end cleanup criterion promoted."
+        },
+        "winmm": {
+          "status": "FAIL",
+          "source_commit": "7a7e39c4b2613c79c8292cee19343a783c912dee",
+          "run_id": 48504150518,
+          "job_id": 149030653721,
+          "observation": "First actual capture segment failed to open the selected Windows microphone (1). Removal code 3010. Log-only intake; no transfer of the other run's cleanup."
+        }
       }
     },
     {
