@@ -1,0 +1,535 @@
+name: RES-11 P7 ordinary replay and exposed regression qualification
+on:
+  push:
+    branches: ['res11/plan6-p7-ordinary-regression-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: res11-p7-ordinary-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONPATH: src
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - name: Preserve exact source line endings before checkout
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Record exact source and install only declared test dependencies
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          git diff --exit-code
+          mkdir -p res11-minilm-source-results
+          git rev-parse HEAD | tee res11-minilm-source-results/tested-commit.txt
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git rev-parse HEAD:carr-library/src | tee res11-minilm-source-results/source-tree.txt
+          python - <<'PY'
+          import importlib.metadata as metadata
+          from pathlib import Path
+          import subprocess
+          import sys
+          import tomllib
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          deps = project['dependencies'] + project['optional-dependencies']['test'] + project['optional-dependencies']['semantic']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              '--only-binary=:all:', '--no-deps', '--require-hashes',
+              '-r', 'packaging/trusted-client.lock'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Application must remain uninstalled.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res11-minilm-source-results/dependencies.json
+      - name: Bind the fixed P7 source and all exposed inputs without model execution
+        run: |
+          set -euo pipefail
+          python -B scripts/qualify_p7_regressions.py preflight --expected-source "$GITHUB_SHA" --output res11-minilm-source-results/p7-frozen-preflight.json
+      - name: Strict semantic window, grouped gold, model seal and receipt contracts
+        run: |
+          set -euo pipefail
+          python scripts/ci_check.py --jobs 2 \
+            tests/search/test_retrieval_evaluation.py \
+            tests/search/test_res11_query_admission.py \
+            tests/search/test_res11_quality_contract.py \
+            tests/search/test_plan6_independent_qualification.py \
+            tests/search/test_res11_selected_scope_intent.py \
+            tests/search/test_res11_selected_admission_policy.py \
+            tests/search/test_selected_policy_receipts.py \
+            tests/search/test_selected_product_replay.py \
+            tests/search/test_selected_replay_binding.py \
+            tests/search/test_res11_concept_coverage.py \
+            tests/search/test_res11_window_join_controls.py \
+            tests/search/test_thematic_semantic_windows.py \
+            tests/search/test_thematic_hybrid_fusion.py \
+            tests/search/test_res11_retrieval_metrics.py \
+            tests/search/test_res11_semantic_admission.py \
+            tests/search/test_res11_semantic_snapshot_bounds.py \
+            tests/search/test_res11_semantic_source_id.py \
+            tests/search/test_res11_semantic_token_admission.py \
+            tests/search/test_semantic_bundle_integrity.py \
+            tests/search/test_semantic_cache.py \
+            tests/search/test_semantic_cache_boundary.py \
+            tests/search/test_res11_ranking_choice.py \
+            tests/search/test_res11_rank_receipt.py \
+            tests/search/test_res11_intent_analysis.py \
+            tests/search/test_federated.py \
+            tests/search/test_federated_pagination.py \
+            tests/ui/test_federated_labels.py \
+            tests/ui/test_federated_search.py \
+            tests/packaging/test_model_bundle.py \
+            tests/search/test_plan6_p4_atomic_coverage.py \
+            tests/search/test_plan6_p4_development.py \
+            tests/search/test_plan6_p4_runtime.py \
+            tests/search/test_plan6_p4_candidate_receipts.py \
+            tests/search/test_plan6_p4_product_replay.py \
+            tests/search/test_p4_regression_qualification.py \
+            tests/search/test_plan6_p5_pair_scorer.py \
+            tests/search/test_plan6_p5_development.py \
+            tests/search/test_plan6_p5_acquisition.py \
+            tests/search/test_plan6_p5_runtime.py \
+            tests/search/test_plan6_p5_candidate_receipts.py \
+            tests/search/test_plan6_p5_product_replay.py \
+            tests/search/test_p5_regression_qualification.py \
+            tests/search/test_plan6_p6_pair_scorer.py \
+            tests/search/test_plan6_p6_development.py \
+            tests/search/test_plan6_p6_acquisition.py \
+            tests/search/test_plan6_p6_runtime.py \
+            tests/search/test_plan6_p6_candidate_receipts.py \
+            tests/search/test_plan6_p6_product_replay.py \
+            tests/search/test_p6_regression_qualification.py \
+            tests/search/test_plan6_p7_pair_scorer.py \
+            tests/search/test_plan6_p7_development.py \
+            tests/search/test_plan6_p7_acquisition.py \
+            tests/search/test_plan6_p7_runtime.py \
+            tests/search/test_plan6_p7_candidate_receipts.py \
+            tests/search/test_plan6_p7_product_replay.py \
+            tests/search/test_p7_regression_qualification.py \
+            2>&1 | tee res11-minilm-source-results/strict-source.txt
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-p7-source-${{ matrix.os }}-${{ github.sha }}
+          path: carr-library/res11-minilm-source-results/
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-model-evaluation:
+    needs: source
+    runs-on: windows-2022
+    timeout-minutes: 70
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONPATH: src;.
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      DO_NOT_TRACK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      NUMEXPR_NUM_THREADS: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+    - name: Preserve exact source line endings before checkout
+      working-directory: ${{ github.workspace }}
+      run: git config --global core.autocrlf false
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: 'false'
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      with:
+        python-version: '3.11'
+        architecture: x64
+    - name: Install hash-locked dependencies and prove source origin
+      timeout-minutes: 10
+      run: |
+        $ErrorActionPreference = 'Stop'
+        if ($env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Only the original first run attempt is permitted' }
+        git diff --exit-code
+        if ($LASTEXITCODE -ne 0) { throw 'Tracked source changed before qualification' }
+        New-Item -ItemType Directory -Force res11-model-results | Out-Null
+        $sha = (git rev-parse HEAD).Trim()
+        if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout' }
+        $sha | Set-Content res11-model-results/tested-commit.txt
+        $venv = Join-Path $env:RUNNER_TEMP 'res11-model-eval-venv'
+        python -B -m venv $venv
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $python = Join-Path $venv 'Scripts/python.exe'
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-semantic-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip check
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -c "import carr_library,bootstrap,pathlib; root=pathlib.Path('.').resolve(); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert pathlib.Path(bootstrap.__file__).resolve().is_relative_to(root/'bootstrap'); print('PASS: source application, no application install')" | Tee-Object res11-model-results/source-path.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $python -B -m pip list --format=json | Set-Content res11-model-results/dependencies.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Bind all frozen P7 inputs and first attempt before model acquisition
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_p7_regressions.py preflight --expected-source $env:EXPECTED_SOURCE --output res11-model-results/p7-frozen-preflight.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Acquire and seal the exact approved MiniLM bundle
+      timeout-minutes: 10
+      run: |
+        $model = Join-Path $env:RUNNER_TEMP 'res11-model-eval/minilm'
+        $manifest = Join-Path $env:RUNNER_TEMP 'res11-model-eval/model-manifest.json'
+        $acquire = @'
+        import json, pathlib, runpy, shutil, sys
+        from huggingface_hub import hf_hub_download
+        helper = runpy.run_path('packaging/model_bundle.py')
+        target, manifest = map(pathlib.Path, sys.argv[1:])
+        target.mkdir(parents=True, exist_ok=False)
+        for name in sorted(helper['FILES']):
+            source = hf_hub_download(helper['REPO'], name, revision=helper['REVISION'], cache_dir=target.parent / 'cache', token=False)
+            shutil.copyfile(source, target / name)
+        proof = helper['seal'](target)
+        with manifest.open('x', encoding='utf-8') as stream:
+            json.dump(proof, stream, sort_keys=True)
+        print(json.dumps(proof, sort_keys=True))
+        '@
+        $env:HF_HUB_OFFLINE = '0'
+        try {
+          $acquire | & $env:CARR_SOURCE_PYTHON -I -B - $model $manifest | Tee-Object res11-model-results/model-acquisition.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        } finally { $env:HF_HUB_OFFLINE = '1' }
+        & $env:CARR_SOURCE_PYTHON -B -c "import sys; from carr_library.semantic import verify_model_bundle; verify_model_bundle(sys.argv[1], sys.argv[2]); print('PASS: exact approved local model')" $model $manifest | Tee-Object res11-model-results/model-verification.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        "CARR_TEST_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        "CARR07_MODEL_MANIFEST=$manifest" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+    - name: Acquire the separately sealed P7 pair scorer once
+      id: pair_acquisition
+      timeout-minutes: 7
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $model = Join-Path $env:RUNNER_TEMP 'res11-p7-ordinary-bundle'
+        $receipt = Join-Path (Get-Location).Path 'res11-model-results/p7-acquisition.json'
+        "CARR_P7_MODEL_DIR=$model" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+        $arguments = @('-B', 'scripts/acquire_p7_development.py', '--expected-source', $env:EXPECTED_SOURCE,
+          '--destination', ('"{0}"' -f $model), '--receipt', ('"{0}"' -f $receipt))
+        $supervisor = [ordered]@{source_commit=$env:EXPECTED_SOURCE;phase='acquisition';attempts=1;
+          status='STARTING';process_id=$null;exited=$false;completed_before_deadline=$false;
+          stop_confirmed=$false;exit_code=$null;elapsed_seconds=0.0;hard_timeout_seconds=330;retry=$false;model_calls=0}
+        $supervisor | ConvertTo-Json | Set-Content res11-model-results/p7-acquisition-process.json
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        $start = @{ FilePath=$env:CARR_SOURCE_PYTHON; ArgumentList=$arguments; WorkingDirectory=(Get-Location).Path;
+          RedirectStandardOutput='res11-model-results/p7-acquisition-stdout.txt';
+          RedirectStandardError='res11-model-results/p7-acquisition-stderr.txt' }
+        $process = Start-Process @start -PassThru -NoNewWindow
+        $supervisor.status = 'RUNNING'
+        $supervisor.process_id = $process.Id
+        $supervisor | ConvertTo-Json | Set-Content res11-model-results/p7-acquisition-process.json
+        $finished = $process.WaitForExit(330000)
+        $stopped = $finished
+        if (!$finished) {
+          Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+          $stopped = $process.WaitForExit(10000)
+        } else { $process.WaitForExit() }
+        $timer.Stop()
+        $exited = $process.HasExited
+        $exitCode = $null
+        if ($exited) { $exitCode = $process.ExitCode }
+        $supervisor.status = $(if ($finished -and $exited -and $exitCode -eq 0) { 'COMPLETE' } else { 'FAIL' })
+        $supervisor.exited = $exited
+        $supervisor.completed_before_deadline = $finished
+        $supervisor.stop_confirmed = $stopped -and $exited
+        $supervisor.exit_code = $exitCode
+        $supervisor.elapsed_seconds = $timer.Elapsed.TotalSeconds
+        $supervisor | ConvertTo-Json | Set-Content res11-model-results/p7-acquisition-process.json
+        if (!$exited) { throw 'First acquisition process termination is unconfirmed; retain its original resource bytes and receipts.' }
+        if (!$finished) { throw 'First acquisition exceeded its hard deadline; original partial files retained.' }
+        if ($exitCode -ne 0) { throw 'First acquisition failed; no retry is permitted.' }
+    - name: Project both immutable holdout label axes
+      timeout-minutes: 2
+      run: |
+        $fixture = 'tests/search/fixtures/res11_uk_morphology_revision_holdout_20261205.json'
+        foreach ($axis in @('topic', 'answer')) {
+          $projection = Join-Path 'res11-model-results' ('holdout-' + $axis + '.json')
+          & $env:CARR_SOURCE_PYTHON -B scripts/project_retrieval_intents.py --fixture $fixture --axis $axis --output $projection | Tee-Object (Join-Path 'res11-model-results' ('projection-' + $axis + '-receipt.json'))
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+    - name: Enforce process-scoped native outbound isolation for actual evaluation
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $base = (& $env:CARR_SOURCE_PYTHON -I -B -c "import sys; print(sys._base_executable)").Trim()
+        if ($LASTEXITCODE -ne 0) { throw 'Cannot identify base interpreter' }
+        $programs = @(@($env:CARR_SOURCE_PYTHON, $base) | ForEach-Object { (Get-Item -LiteralPath $_ -ErrorAction Stop).FullName } | Sort-Object -Unique)
+        if ($programs.Count -ne 2 -or @($programs | Where-Object { [IO.Path]::GetExtension($_) -ne '.exe' }).Count -ne 0) { throw 'Unexpected interpreter inventory' }
+        $prefix = 'RES11-minilm-job-' + [guid]::NewGuid().ToString('N')
+        $profiles = @(Get-NetFirewallProfile | Select-Object Name,Enabled)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected firewall profiles' }
+        $profiles | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-profiles-before.json')
+        $names = @("$prefix-0","$prefix-1")
+        $names | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-owned.json')
+        $programs | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-programs.json')
+        Set-NetFirewallProfile -Profile Domain,Private,Public -Enabled True
+        for ($i=0; $i -lt $programs.Count; $i++) {
+          New-NetFirewallRule -Name $names[$i] -DisplayName $names[$i] -Direction Outbound -Action Block -Profile Any -Program $programs[$i] -Enabled True | Out-Null
+        }
+        $receipt = 'firewall-before.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+    - name: Require actual pinned tokenizer window boundaries
+      timeout-minutes: 3
+      run: |
+        & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/search/test_semantic_window_page_ranking.py 2>&1 | Tee-Object res11-model-results/tokenizer-boundary-contracts.txt
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Replay all 384 selected P7 decisions once through ordinary LibraryApp search
+      id: ordinary_replay
+      timeout-minutes: 21
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $output = Join-Path (Get-Location).Path 'res11-model-results/selected-product-replay.json'
+        $arguments = @('-B', 'scripts/replay_p7_selected_development.py', 'replay',
+          '--model-dir', ('"{0}"' -f $env:CARR_TEST_MODEL_DIR),
+          '--pair-model-dir', ('"{0}"' -f $env:CARR_P7_MODEL_DIR),
+          '--expected-source', $env:EXPECTED_SOURCE, '--output', ('"{0}"' -f $output))
+        $supervisor = [ordered]@{source_commit=$env:EXPECTED_SOURCE;phase='ordinary-replay';attempts=1;
+          status='STARTING';process_id=$null;exited=$false;completed_before_deadline=$false;
+          stop_confirmed=$false;exit_code=$null;elapsed_seconds=0.0;hard_timeout_seconds=1230;retry=$false;ordinary_search_slots=384;native_model_resources=2}
+        $supervisor | ConvertTo-Json | Set-Content res11-model-results/selected-replay-process.json
+        $timer = [Diagnostics.Stopwatch]::StartNew()
+        $start = @{ FilePath=$env:CARR_SOURCE_PYTHON; ArgumentList=$arguments; WorkingDirectory=(Get-Location).Path;
+          RedirectStandardOutput='res11-model-results/selected-product-replay-summary.json';
+          RedirectStandardError='res11-model-results/selected-product-replay-stderr.txt' }
+        $process = Start-Process @start -PassThru -NoNewWindow
+        $supervisor.status = 'RUNNING'
+        $supervisor.process_id = $process.Id
+        $supervisor | ConvertTo-Json | Set-Content res11-model-results/selected-replay-process.json
+        $finished = $process.WaitForExit(1230000)
+        $stopped = $finished
+        if (!$finished) {
+          Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+          $stopped = $process.WaitForExit(10000)
+        } else { $process.WaitForExit() }
+        $timer.Stop()
+        $exited = $process.HasExited
+        $exitCode = $null
+        if ($exited) { $exitCode = $process.ExitCode }
+        $supervisor.status = $(if ($finished -and $exited -and $exitCode -eq 0) { 'COMPLETE' } else { 'FAIL' })
+        $supervisor.exited = $exited
+        $supervisor.completed_before_deadline = $finished
+        $supervisor.stop_confirmed = $stopped -and $exited
+        $supervisor.exit_code = $exitCode
+        $supervisor.elapsed_seconds = $timer.Elapsed.TotalSeconds
+        $supervisor | ConvertTo-Json | Set-Content res11-model-results/selected-replay-process.json
+        if (!$exited) { throw 'First ordinary replay process termination is unconfirmed; retain its native isolation and original receipts.' }
+        if (!$finished) { throw 'First ordinary replay exceeded its hard deadline; original partial files retained.' }
+        # Validate the complete original before any continuation. This performs no
+        # model call and preserves FAIL/exit2 when prediction parity alone failed.
+        & $env:CARR_SOURCE_PYTHON -B scripts/replay_p7_selected_development.py continue --expected-source $env:EXPECTED_SOURCE --report $output --exit-code $exitCode --output res11-model-results/selected-replay-continuation.json
+        if ($LASTEXITCODE -ne 0) { throw 'First ordinary replay is incomplete or has a non-parity failure; no continuation or retry is permitted.' }
+        if ($exitCode -eq 2) { Write-Output 'Validated complete prediction-parity failure: preserve original FAIL and collect remaining diagnostics; final qualification must fail.' }
+    - name: Evaluate the frozen concept candidate on the separate calibration corpus
+      timeout-minutes: 12
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --admission-generation p7 --fixture tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --model-dir $env:CARR_TEST_MODEL_DIR --pair-model-dir $env:CARR_P7_MODEL_DIR --k 5 | Tee-Object res11-model-results/retrieval-concept-calibration.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json --report res11-model-results/retrieval-concept-calibration.json | Tee-Object res11-model-results/concept-calibration-receipt-audit.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Evaluate both explicit rankings on all unchanged gold and holdout axes
+      timeout-minutes: 30
+      run: |
+        $evaluations = @(
+          @{ Name = 'gold'; Fixture = 'tests/search/fixtures/res11_retrieval_gold_v1.json' },
+          @{ Name = 'holdout-topic'; Fixture = 'res11-model-results/holdout-topic.json' },
+          @{ Name = 'holdout-answer'; Fixture = 'res11-model-results/holdout-answer.json' },
+          @{ Name = 'frozen-topic'; Fixture = 'tests/search/fixtures/retrieval_edition_unseen_topic_uk_en_sk.json' },
+          @{ Name = 'frozen-answer'; Fixture = 'tests/search/fixtures/retrieval_edition_unseen_answer_uk_en_sk.json' }
+        )
+        $records = @()
+        foreach ($ranking in @('diverse', 'relevance')) {
+          foreach ($evaluation in $evaluations) {
+          $fixture = $evaluation.Fixture
+          $report = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '-' + $ranking + '.json')
+          $audit = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '-' + $ranking + '-receipt-audit.json')
+          $timer = [System.Diagnostics.Stopwatch]::StartNew()
+          & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --admission-generation p7 --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --pair-model-dir $env:CARR_P7_MODEL_DIR --k 5 --ranking $ranking | Tee-Object $report
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $timer.Stop()
+          $records += [ordered]@{
+            fixture = $evaluation.Name
+            ranking = $ranking
+            fixture_sha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant()
+            report_sha256 = (Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash.ToLowerInvariant()
+            exit_code = 0
+            elapsed_seconds = $timer.Elapsed.TotalSeconds
+          }
+          [ordered]@{ source_commit = $env:EXPECTED_SOURCE; records = $records } | ConvertTo-Json -Depth 8 | Set-Content 'res11-model-results/evaluation-run-receipt.json'
+          & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report | Tee-Object $audit
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($ranking -eq 'diverse') {
+            # The frozen legacy gate reads these exact-byte primary aliases.
+            $alias = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '.json')
+            if (Test-Path -LiteralPath $alias) { throw 'Legacy receipt alias already exists' }
+            Copy-Item -LiteralPath $report -Destination $alias
+            if ((Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash -cne (Get-FileHash -LiteralPath $alias -Algorithm SHA256).Hash) { throw 'Legacy receipt copy changed' }
+          }
+          }
+        }
+
+    - name: Evaluate all four exposed topic and selected-edition cohorts
+      timeout-minutes: 12
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $fixtureRoot = 'tests/search/fixtures'
+        $evaluations = @(
+          @{ Name = 'regression-topic'; Role = 'REGRESSION'; Fixture = 'plan6_independent_topic_20261209.json'; Selection = $null },
+          @{ Name = 'regression-selected'; Role = 'REGRESSION'; Fixture = 'plan6_independent_selected_20261209.json'; Selection = 'plan6_independent_selection_20261209.json' },
+          @{ Name = 'regression-v2-topic'; Role = 'REGRESSION_V2'; Fixture = 'plan6_independent_v2_topic.json'; Selection = $null },
+          @{ Name = 'regression-v2-selected'; Role = 'REGRESSION_V2'; Fixture = 'plan6_independent_v2_selected.json'; Selection = 'plan6_independent_v2_selected_selections.json' },
+          @{ Name = 'regression-v3-topic'; Role = 'REGRESSION_V3_FORMAT2'; Fixture = 'plan6_regression_v3_topic_format2.json'; Selection = $null },
+          @{ Name = 'regression-v3-selected'; Role = 'REGRESSION_V3_FORMAT2'; Fixture = 'plan6_regression_v3_selected_format2.json'; Selection = 'plan6_regression_v3_selected_selections_format2.json' },
+          @{ Name = 'independent-topic'; Role = 'REGRESSION_V4'; Fixture = 'plan6_independent_v4_topic.json'; Selection = $null },
+          @{ Name = 'independent-selected'; Role = 'REGRESSION_V4'; Fixture = 'plan6_independent_v4_selected.json'; Selection = 'plan6_independent_v4_selected_selections.json' }
+        )
+        $records = @()
+        foreach ($evaluation in $evaluations) {
+          $fixture = Join-Path $fixtureRoot $evaluation.Fixture
+          $report = Join-Path 'res11-model-results' ('retrieval-' + $evaluation.Name + '.json')
+          $selectionArgs = @()
+          if ($null -ne $evaluation.Selection) {
+            $selectionArgs = @('--selections', (Join-Path $fixtureRoot $evaluation.Selection))
+          }
+          & $env:CARR_SOURCE_PYTHON -B scripts/evaluate_retrieval.py --admission-generation p7 --fixture $fixture --model-dir $env:CARR_TEST_MODEL_DIR --pair-model-dir $env:CARR_P7_MODEL_DIR --k 5 --ranking diverse @selectionArgs | Tee-Object $report
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $env:CARR_SOURCE_PYTHON -B scripts/verify_retrieval_receipt.py --fixture $fixture --report $report @selectionArgs | Tee-Object (Join-Path 'res11-model-results' ($evaluation.Name + '-receipt-audit.json'))
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $records += [ordered]@{
+            cohort = $evaluation.Name
+            role = $evaluation.Role
+            fixture_sha256 = (Get-FileHash -LiteralPath $fixture -Algorithm SHA256).Hash.ToLowerInvariant()
+            report_sha256 = (Get-FileHash -LiteralPath $report -Algorithm SHA256).Hash.ToLowerInvariant()
+            ranking = 'diverse'
+            exit_code = 0
+          }
+          [ordered]@{ source_commit = $env:EXPECTED_SOURCE; records = $records; retries = $false } | ConvertTo-Json -Depth 8 | Set-Content 'res11-model-results/independent-execution-receipt.json'
+        }
+    - name: Verify native outbound rules remained active through actual evaluation
+      if: always()
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $names = @(Get-Content -LiteralPath (Join-Path $e 'firewall-owned.json') -Raw | ConvertFrom-Json)
+        $programs = @(Get-Content -LiteralPath (Join-Path $e 'firewall-programs.json') -Raw | ConvertFrom-Json)
+        $receipt = 'firewall-after.json'
+        $active = @(Get-NetFirewallRule -PolicyStore ActiveStore -Name $names)
+        $filters = @($active | Get-NetFirewallApplicationFilter | Select-Object -ExpandProperty Program)
+        if ($active.Count -ne 2 -or $programs.Count -ne 2 -or @($active | Where-Object { $_.Enabled -ne 'True' -or $_.Direction -ne 'Outbound' -or $_.Action -ne 'Block' -or $_.Profile -ne 'Any' }).Count -ne 0 -or @(Compare-Object $programs $filters).Count -ne 0 -or @(Get-NetFirewallProfile -PolicyStore ActiveStore | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Outbound rule inventory is not active' }
+        @{status='PASS';programs=$filters;rules=$names;scope='actual interpreter processes; ONNX in-process';attempt_measurement='NOT_MEASURED'} | ConvertTo-Json -Depth 4 | Tee-Object -FilePath (Join-Path $e $receipt)
+    - name: Restore only owned native firewall state
+      if: always()
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $e = 'res11-model-results'
+        $rp = Join-Path $e 'firewall-owned.json'
+        $pp = Join-Path $e 'firewall-profiles-before.json'
+        if (!(Test-Path -LiteralPath $pp)) { exit 0 }
+        # Do not release native isolation while a qualified interpreter may still run.
+        $liveness = [ordered]@{status='UNKNOWN';processes=@();error=$null}
+        try {
+          $programs = @(Get-Content -LiteralPath (Join-Path $e 'firewall-programs.json') -Raw | ConvertFrom-Json)
+          if ($programs.Count -ne 2) { throw 'Cannot bind the two owned interpreter paths' }
+          $pythonProcesses = @(Get-CimInstance -ClassName Win32_Process -Filter "Name='python.exe' OR Name='pythonw.exe'" -ErrorAction Stop)
+          $unresolved = @($pythonProcesses | Where-Object { [string]::IsNullOrWhiteSpace($_.ExecutablePath) })
+          if ($unresolved.Count -ne 0) { throw 'Cannot resolve a potentially active interpreter path' }
+          $matching = @($pythonProcesses | Where-Object { $programs -contains $_.ExecutablePath })
+          $liveness.processes = @($matching | Select-Object ProcessId,ExecutablePath)
+          if ($matching.Count -ne 0) { throw 'A qualified interpreter is still alive' }
+          $liveness.status = 'QUIESCENT'
+        } catch {
+          $liveness.status = 'UNCONFIRMED'
+          $liveness.error = $_.Exception.Message
+          $liveness | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $e 'firewall-cleanup-liveness.json')
+          @{status='NOT_RESTORED';reason='Qualified process exit is unconfirmed; retain isolation until runner teardown.'} | ConvertTo-Json | Set-Content (Join-Path $e 'firewall-cleanup.json')
+          throw
+        }
+        $liveness | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $e 'firewall-cleanup-liveness.json')
+        if (Test-Path -LiteralPath $rp) {
+          $names = @(Get-Content -LiteralPath $rp -Raw | ConvertFrom-Json)
+          if ($names.Count -ne 2 -or @($names | Where-Object { $_ -cnotmatch '^RES11-minilm-job-[0-9a-f]{32}-[01]$' }).Count -ne 0) { throw 'Refusing unrelated firewall cleanup' }
+          foreach ($name in $names) { Get-NetFirewallRule -Name $name -ErrorAction SilentlyContinue | Remove-NetFirewallRule }
+          if (@($names | ForEach-Object { Get-NetFirewallRule -Name $_ -ErrorAction SilentlyContinue }).Count -ne 0) { throw 'Owned firewall rule remains' }
+        }
+        $profiles = @(Get-Content -LiteralPath $pp -Raw | ConvertFrom-Json)
+        if ($profiles.Count -ne 3 -or @($profiles | Where-Object { $_.Name -notin @('Domain','Private','Public') }).Count -ne 0) { throw 'Unexpected original firewall profiles' }
+        foreach ($profile in $profiles) { Set-NetFirewallProfile -Name $profile.Name -Enabled $profile.Enabled }
+        if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Firewall profile restoration failed' }
+        @{status='PASS'} | ConvertTo-Json | Tee-Object -FilePath (Join-Path $e 'firewall-cleanup.json')
+
+    - name: Assess all 19 primary reports and 13 frozen quality scopes without any model replay
+      if: always()
+      timeout-minutes: 3
+      run: |
+        $ErrorActionPreference = 'Stop'
+        & $env:CARR_SOURCE_PYTHON -B scripts/qualify_p7_regressions.py assess --artifactsdir res11-model-results --expected-source $env:EXPECTED_SOURCE --output res11-model-results/p7-regression-qualification.json
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    - name: Preserve textual evaluation evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-p7-model-evaluation-${{ github.sha }}
+        path: carr-library/res11-model-results/
+        if-no-files-found: error
+        retention-days: 14
+    - name: Preserve failed first pair acquisition bytes
+      if: always() && steps.pair_acquisition.outcome == 'failure'
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      with:
+        name: res11-p7-pair-acquisition-original-bytes-${{ github.sha }}
+        path: ${{ runner.temp }}/res11-p7-ordinary-bundle/
+        if-no-files-found: ignore
+        retention-days: 14

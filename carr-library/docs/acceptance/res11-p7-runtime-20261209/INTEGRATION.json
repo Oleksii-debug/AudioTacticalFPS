@@ -1,0 +1,144 @@
+{
+  "schema": "res11-p7-runtime-integration-protocol/1",
+  "candidate_class": "carr_library.semantic_p7_runtime.P7OfflineSemanticRanker",
+  "admission_profiles": {
+    "catalog": {
+      "identity": "74bed6259ffaa778c1eeadb092a9185c64f44bee073cd53e3a704060de451a8a",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/4",
+        "scope": "catalog",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.435,
+        "selection_sha256": "cd2ce791741e0ff4b188b0ef8dea6482adeb87543fab874ad9b5e739431f92de",
+        "protocol_sha256": "73202d888946637d43ddae6685522057110b5ebdbdb64d9d1708282f1071945c",
+        "admission_generation": "p7-joint-gte-multilingual",
+        "minimum_pair_score": -3.1074767112731934,
+        "minimum_pair_score_hex": "-0x1.8dc1cc0000000p+1",
+        "whole_query_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+        "pair_model_identity": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+        "joint_pair_protocol": {
+          "schema": "carr-semantic-joint-runtime/1",
+          "model_manifest_sha256": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+          "score": "publisher single LABEL_0 raw ranking logit; identity activation",
+          "pair_order": [
+            "complete original query",
+            "one complete exact source window"
+          ],
+          "template": "<s> query </s></s> window </s>",
+          "truncation": "FORBIDDEN; reject an over-budget complete pair before inference",
+          "padding": "NONE; native batch is exactly one pair",
+          "maximum_pair_tokens_including_specials": 512,
+          "maximum_pairs_per_admission": 4,
+          "native_batch": 1,
+          "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+          "runtime_versions": {
+            "onnxruntime": "1.32.0",
+            "tokenizers": "0.23.3",
+            "numpy": "2.3.5"
+          },
+          "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+          "admission": "one complete query/window logit at or above the frozen inclusive cutoff",
+          "anchors": "same first4 whole-query-eligible windows, preserving original order",
+          "atomic_and_context_coverage_used": false,
+          "development_protocol_sha256": "73202d888946637d43ddae6685522057110b5ebdbdb64d9d1708282f1071945c"
+        },
+        "features_sha256": "1f2bb095a2f22df3fa7fd19a5e0b32e9dae9b90467092fb5f1128e70149d7c6b",
+        "parent_profile_identity": "fbbc5b9f13e6dce47f8f4f17e5c29c7e91f06c9317d4bfb0160da0f871ea2aca"
+      }
+    },
+    "selected_edition": {
+      "identity": "42e5e66bcb69bf102a8183ac2f405efc7cc423e524020f1e2a6bb5bd853d4696",
+      "profile": {
+        "schema": "carr-semantic-admission-profile/4",
+        "scope": "selected_edition",
+        "minimum_similarity": 0.25,
+        "minimum_query_similarity": 0.25,
+        "selection_sha256": "cd2ce791741e0ff4b188b0ef8dea6482adeb87543fab874ad9b5e739431f92de",
+        "protocol_sha256": "73202d888946637d43ddae6685522057110b5ebdbdb64d9d1708282f1071945c",
+        "admission_generation": "p7-joint-gte-multilingual",
+        "minimum_pair_score": -3.1074767112731934,
+        "minimum_pair_score_hex": "-0x1.8dc1cc0000000p+1",
+        "whole_query_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+        "pair_model_identity": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+        "joint_pair_protocol": {
+          "schema": "carr-semantic-joint-runtime/1",
+          "model_manifest_sha256": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+          "score": "publisher single LABEL_0 raw ranking logit; identity activation",
+          "pair_order": [
+            "complete original query",
+            "one complete exact source window"
+          ],
+          "template": "<s> query </s></s> window </s>",
+          "truncation": "FORBIDDEN; reject an over-budget complete pair before inference",
+          "padding": "NONE; native batch is exactly one pair",
+          "maximum_pair_tokens_including_specials": 512,
+          "maximum_pairs_per_admission": 4,
+          "native_batch": 1,
+          "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+          "runtime_versions": {
+            "onnxruntime": "1.32.0",
+            "tokenizers": "0.23.3",
+            "numpy": "2.3.5"
+          },
+          "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+          "admission": "one complete query/window logit at or above the frozen inclusive cutoff",
+          "anchors": "same first4 whole-query-eligible windows, preserving original order",
+          "atomic_and_context_coverage_used": false,
+          "development_protocol_sha256": "73202d888946637d43ddae6685522057110b5ebdbdb64d9d1708282f1071945c"
+        },
+        "features_sha256": "1f2bb095a2f22df3fa7fd19a5e0b32e9dae9b90467092fb5f1128e70149d7c6b",
+        "parent_profile_identity": "664571e3fe625fa32393f07b5c1f1f04fb933053c8adc97be7c1628200adf243"
+      }
+    }
+  },
+  "production_default_activation": false,
+  "selected_cutoff": -3.1074767112731934,
+  "selected_cutoff_hex": "-0x1.8dc1cc0000000p+1",
+  "development_source": "94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+  "development_features_sha256": "1f2bb095a2f22df3fa7fd19a5e0b32e9dae9b90467092fb5f1128e70149d7c6b",
+  "development_selection_sha256": "cd2ce791741e0ff4b188b0ef8dea6482adeb87543fab874ad9b5e739431f92de",
+  "development_protocol_sha256": "73202d888946637d43ddae6685522057110b5ebdbdb64d9d1708282f1071945c",
+  "graph_contract": {
+    "inputs": [
+      {
+        "name": "input_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "attention_mask",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "token_type_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "logits",
+        "shape": [
+          "batch_size",
+          1
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "providers": [
+      "CPUExecutionProvider"
+    ]
+  },
+  "ordinary_replay_original_path": "docs/release-control/evidence/plan6-first-p7-development-20261209/first94dc/selection.json",
+  "quality_acceptance": "NOT_ASSESSED"
+}
