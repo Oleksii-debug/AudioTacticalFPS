@@ -1,0 +1,132 @@
+{
+  "schema": "res11-p6-publisher-metadata-independent-source-review/1",
+  "reviewer": "/root/wire6_auditor_finish",
+  "status": "PASS_STATIC_SOURCE_REVIEW_READY_FOR_FIRST_METADATA_CAPTURE",
+  "original_source": {
+    "commit": "36b18ddfabc4e2d8226582642122ac7f510ebf80",
+    "tree": "7026a20c8e12b8ad6fdfbe7afed687c4f78bd156",
+    "parent": "e719f0881823f39e42c2c3159e0aa59564d800ad",
+    "script_sha256": "1214ca0e55db367debf87e93aa031baae17b3f9385ae9b1c37a963c69fb2eae0",
+    "script_git_blob": "d14d4a8b86bd7b643ee7d693bff8bfb63463b769"
+  },
+  "reviewed_source": {
+    "commit": "9b9a937a60b6dd57eab6f40e1bd021b8c7b54d23",
+    "tree": "cf36e043628e688eec344132a559af143b900edd",
+    "parent": "36b18ddfabc4e2d8226582642122ac7f510ebf80",
+    "script_sha256": "51c7be8fbddfa77f6934bf31d9dca577a887de6e82f2572a1265d3af436420d0",
+    "script_bytes": 14851,
+    "script_blob": "c2b1ce11aacfab99059235af5e8807f0136bdaed"
+  },
+  "workflow": {
+    "path": ".github/workflows/res11-p6-publisher-metadata.yml",
+    "git_blob": "3e6ca21b7e999a77d5e4883f6ff33a02e722d5a6",
+    "sha256": "99295881f377c367707563547593c0e33fbb314e82c2ea86e844a03032da7d87",
+    "bytes": 2856,
+    "unchanged_by_correction": true
+  },
+  "first_source_delta": "Exactly two added files over e719f0881823f39e42c2c3159e0aa59564d800ad: metadata collector and its workflow.",
+  "review_correction": {
+    "requested": "Retain the first local validation failure reason instead of only its exception type.",
+    "verified": "Exactly one narrow script change: local validation subclass; require/redirect raise it; bound its recorded message to1000 characters. Workflow and all metadata/acquisition logic remain byte-identical.",
+    "prior_workflow_executed": false,
+    "first_outputs_replaced": false
+  },
+  "readback": {
+    "original_source_files_sha256": "PASS",
+    "original_parent_and_tree": "PASS",
+    "original_exact_two_path_delta": "PASS",
+    "corrected_parent_and_tree": "PASS",
+    "corrected_exact_one_path_delta": "PASS",
+    "corrected_postimage_equals_declared_transform": true,
+    "final_workflow_bytes_exact": true
+  },
+  "checks": {
+    "only_stdlib_imports": [
+      "from __future__ import annotations",
+      "import argparse",
+      "from hashlib import sha1, sha256",
+      "import json",
+      "import os",
+      "from pathlib import Path",
+      "import re",
+      "import signal",
+      "import time",
+      "import urllib.parse",
+      "import urllib.request"
+    ],
+    "fixed_direct_file_paths": [
+      "README.md",
+      "config.json",
+      "tokenizer_config.json",
+      "special_tokens_map.json",
+      "tokenizer.json"
+    ],
+    "metadata_body_count": 10,
+    "api_body_bound_bytes": 2097152,
+    "tokenizer_body_bound_bytes": 20971520,
+    "partial_failure_prefix_bound_extra_bytes": 1,
+    "https_host_redirect_allowlist": [
+      "huggingface.co",
+      "*.huggingface.co",
+      "hf.co",
+      "*.hf.co"
+    ],
+    "url_no_credentials": true,
+    "redirect_ports_only443": true,
+    "derivative_full_revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+    "base_prefix_resolved_full_sha": true,
+    "all_derivative_metadata_verified_against_full_revision_tree": true,
+    "tokenizer_lfs_sha256_required": true,
+    "graph_metadata_exact_sha_and_bytes": true,
+    "weight_body_requested": false,
+    "remote_python_or_model_import": false,
+    "source_validation_before_network": "Git HEAD/clean-tree and Python AST parse",
+    "first_workflow_attempt_only": true,
+    "cooperative_whole_seconds": 240,
+    "cooperative_per_body_seconds": 180,
+    "network_read_timeout_seconds": 30,
+    "external_hard_seconds": 250,
+    "external_kill_grace_seconds": 10,
+    "workflow_step_minutes": 5,
+    "workflow_job_minutes": 10,
+    "retry": false,
+    "first_failed_partial_retained": true,
+    "complete_unvalidated_body_retained_before_validation": true,
+    "final_upload_if_always": true,
+    "execution": "NOT_RUN_BY_REVIEWER",
+    "failure_diagnostics": {
+      "safe_local_validation_error_class": "MetadataValidationError",
+      "constant_local_verification_reason_retained": true,
+      "maximum_message_characters": 1000,
+      "generic_http_error_strings_not_retained": true,
+      "first_failure_bytes_and_statuses_retained": true
+    },
+    "metadata_request_count_scope": "Ten logical metadata bodies; HTTPS redirects are permitted within the explicit publisher host allowlist and remain under the same timers. This is not a claim of ten total HTTP exchanges.",
+    "base_card_binding": "Official repository prefix resolves to a full SHA before reading the card through its full-revision HTTPS URL. Raw card bytes and SHA256 are retained; a separate base Git tree/blob proof is not fetched."
+  },
+  "candidate_identity": {
+    "repository": "onnx-community/gte-multilingual-reranker-base",
+    "revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+    "weight_path": "onnx/model_quantized.onnx",
+    "weight_bytes": 340858200,
+    "weight_sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35",
+    "weight_body_fetched_by_script": false,
+    "base_repository": "Alibaba-NLP/gte-multilingual-reranker-base",
+    "base_revision_prefix": "8215cf0",
+    "base_full_revision": "TO_BE_DISCOVERED_ONCE_AND_RETAINED_BY_FIRST_CAPTURE"
+  },
+  "limitations": [
+    "The executor is unavailable, so this source review did not execute Python. The workflow's first AST gate and source checks must pass before acquisition.",
+    "This capture establishes public publisher metadata and content identities only. It does not validate the ONNX ABI, tokenization runtime, inference latency, relevance quality or any Plan6 acceptance criterion.",
+    "The license field check records the official pinned model card's Apache-2.0 declaration and the derivative's explicit base attribution; it is not an inference or quality result."
+  ],
+  "model_calls_by_reviewer": 0,
+  "model_calls_by_capture": 0,
+  "model_weights_downloaded_by_capture": false,
+  "remote_python_executed_by_capture": false,
+  "exposed_fixture_or_threshold_changes": false,
+  "fresh_cohort_created": false,
+  "default_activation": false,
+  "whole_plan_done": false,
+  "branch_updates_by_reviewer": false
+}
