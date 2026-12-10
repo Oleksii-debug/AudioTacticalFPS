@@ -33,10 +33,12 @@ def encoded(value):
 @pytest.fixture
 def capture():
     workflow = WORKFLOW.read_text(encoding='utf-8')
-    match = re.search(r"\$captureBundleMetadata = @'\n(.*?)\n          '@", workflow, re.S)
-    assert match, 'The actual complete-bundle workflow must retain its sealed metadata.'
+    matches = list(re.finditer(
+        r"(?m)^(?P<indent>[ \t]*)\$captureBundleMetadata = @'\n(.*?)\n(?P=indent)'@[ \t]*$",
+        workflow, re.S))
+    assert len(matches) == 1, 'The actual complete-bundle workflow must retain one sealed metadata capture.'
     namespace = {'__name__': 'tested_workflow_metadata'}
-    exec(compile(textwrap.dedent(match.group(1)), str(WORKFLOW), 'exec'), namespace)
+    exec(compile(textwrap.dedent(matches[0].group(2)), str(WORKFLOW), 'exec'), namespace)
     return namespace['capture_bundle_metadata']
 
 
@@ -168,6 +170,12 @@ def test_failed_capture_does_not_publish_partial_evidence(capture, bundle, monke
 
 def test_workflow_captures_after_final_native_bundle_and_before_installation():
     workflow = WORKFLOW.read_text(encoding='utf-8')
+    # This receiver executes the complete-bundle script inline. Bind the
+    # extracted capture to that actual definition and invocation in CI.
+    assert len(re.findall(
+        r"(?m)^[ \t]*\$captureBundleMetadata = @'[ \t]*$",
+        workflow)) == 1
+    assert workflow.count('$captureBundleMetadata | & $env:CARR_PYTHON') == 1
     final_bundle = workflow.index('packaging/add_native_runtime.py --bundle')
     capture = workflow.index("$captureBundleMetadata | & $env:CARR_PYTHON")
     install = workflow.index("& $bundledPython -I -B (Join-Path $bundle 'install_windows.py')")
