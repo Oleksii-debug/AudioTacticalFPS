@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-12-10T08:21:45Z",
+  "kind": "original-native-failure-with-independent-source-replay",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 3846,
+  "source_commit": "7479e3ae00b89ab36e87bd2909b849265d73a103",
+  "run_id": 48502438593,
+  "job_id": 148999805326,
+  "artifact_id": 16380981992,
+  "artifact_member_count": 32,
+  "artifact_crc": "PASS: all original members independently checked",
+  "status": "FAIL",
+  "source_contracts": {
+    "existing": 486,
+    "new_input": 9,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "signed_fixture_preparation": "PASS",
+  "signed_fixture_cleanup": "PASS",
+  "actual_observation": {
+    "owned_capture_endpoint_count": 1,
+    "other_capture_endpoint_count": 0,
+    "owned_pnp_instance": "ROOT\\MEDIA\\0000",
+    "capture_filter": "in1_topo",
+    "render_filter": "out1_topo",
+    "capture_state": 1,
+    "capture_flow": "eCapture",
+    "failure": "select_capture incorrectly required capture topology filter ID to equal render topology filter ID despite an exact common owned PnP instance."
+  },
+  "actual_recording": "NOT_RUN",
+  "actual_edit_mix_export_playback": "NOT_RUN",
+  "independent_source_replay": {
+    "checks": 7,
+    "status": "PASS",
+    "scope": "Old exact selector rejects the original retained topology; removing only cross-flow filter-ID equality selects its unique owned active input. Foreign PnP, inactive, wrong flow, duplicate and missing input still fail.",
+    "native_execution": "NOT_RUN"
+  },
+  "physical_microphone": "NOT_RUN",
+  "manual_keyboard": "NOT_RUN",
+  "manual_nvda": "NOT_RUN",
+  "independent_listening": "NOT_RUN",
+  "gate_or_whole_plan_promotion": false,
+  "files": [
+    {
+      "path": "7479-original-native.zip",
+      "bytes": 161405,
+      "sha256": "85501d1bae3a9ac7ac460ebc05c6e263fab2a5705b2e992777605c95b1581d90",
+      "git_blob": "7990dc97cf5dbeb10d134d7a1bc485ddb0475d24"
+    },
+    {
+      "path": "7479-original-native-job.log",
+      "bytes": 270725,
+      "sha256": "27ac8fb15939e5304c2b77136f285b3ffddc2664d0aa1d2aaa04adbe462c62e0",
+      "git_blob": "206ac5a6657db6fc980825ca284e50b1d2c1643a"
+    },
+    {
+      "path": "7479-filter-join-source-review.json",
+      "bytes": 777,
+      "sha256": "7220fb697132e24a4388a160aadffccd8522e33aa09e38e640edaa435f093e8c",
+      "git_blob": "93528890ceee675903c8858db82aa95754e8644f"
+    }
+  ],
+  "provenance": "Original GitHub artifact bytes, decoded primary job log, and separately labelled portable source replay. No replacement native execution or new PASS is inferred."
+}
