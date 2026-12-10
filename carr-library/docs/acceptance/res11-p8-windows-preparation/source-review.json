@@ -1,0 +1,209 @@
+{
+  "schema": "carr-independent-p8-windows-preparation-source-review/1",
+  "status": "APPROVED_FOR_BOUNDED_SOURCE_CI",
+  "reviewer": "/root/wire6_harness_recovery",
+  "scope": "Independent source-only review of the seven-file Windows explicit local P8 preparation donor; no preparation, native test, wheel installation, model inference or publication executed by the reviewer.",
+  "candidate": {
+    "commit": "28bf02bbdfdff2e24745fa304368d5c9117af0d2",
+    "tree": "be8adfc2af7eac19f0599ec45a7266bc9f1d3e2d",
+    "parent": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+    "parent_tree": "1d05b7d0f2519ac738489f55f50af8bd3280fd0b"
+  },
+  "author_freeze": {
+    "blob": "1ad0b68995bac97b06f1bb80df0ef6424fa367c0",
+    "bytes": 26050,
+    "sha256": "13acf9b2e4b1962cb39382f2e3bb203ade2064060b9ef0bea526fd3b68cc6347"
+  },
+  "inventory": [
+    {
+      "key": "core",
+      "path": "carr-library/src/carr_library/p8_resource_transform.py",
+      "sha": "91fef61d94b31222010b179aec2adacd1a5ec9c7",
+      "bytes": 22515,
+      "sha256": "6f4f934fa7ed7d47fc43b716588ee1eca02a0d8f9cef2bcf25a5ad0b3760744d",
+      "change": "added"
+    },
+    {
+      "key": "job",
+      "path": "carr-library/src/carr_library/audio/windows_job.py",
+      "sha": "fc5bcf60292fe070a0ea17c93fad35d17697dd5e",
+      "bytes": 25413,
+      "sha256": "86515d2a213d72cb31b7ad67dd73366946a57acb858a1fc2982fb973111ff3f7",
+      "change": "modified"
+    },
+    {
+      "key": "lock",
+      "path": "carr-library/packaging/p8-setup/source-lock.json",
+      "sha": "463effc99cd8408292c9b41fb4cc567ef0e902f0",
+      "bytes": 13748,
+      "sha256": "7885065406bd061cb434471cd56aae47d21efa4cb18c06499c9ac11c85ea8f5f",
+      "change": "added"
+    },
+    {
+      "key": "helper",
+      "path": "carr-library/packaging/prepare_p8_windows.py",
+      "sha": "ffc2e3b386d2b093963fc82d4047823666dd9237",
+      "bytes": 44722,
+      "sha256": "055a7fc69a0550851da29b4d880b7a229ff24db1813b89bdf1128cda3259a313",
+      "change": "added"
+    },
+    {
+      "key": "setup-tests",
+      "path": "carr-library/tests/packaging/test_p8_windows_preparation.py",
+      "sha": "9df7eaf0d010df1950bf607dead161e971a3cc60",
+      "bytes": 19581,
+      "sha256": "bf33c81c33bf27ce6ff471849a62c2f5f3657c709030d694e07b4c1b4fae951f",
+      "change": "added"
+    },
+    {
+      "key": "graph-tests",
+      "path": "carr-library/tests/packaging/test_p8_resource_transform.py",
+      "sha": "32a8169db8de817cb220ce369f068505ad34a897",
+      "bytes": 13492,
+      "sha256": "896d39809b5e8ea7c869afcd2f4b4c9b7f9373a9fd15471e697074ec2ae30dbb",
+      "change": "added"
+    },
+    {
+      "key": "job-tests",
+      "path": "carr-library/tests/audio/test_windows_job_limits.py",
+      "sha": "b66453a5ef03a5d5b9a761efa5f3b88cb833e355",
+      "bytes": 5986,
+      "sha256": "01bb0a1c285f4faeff3693afdedff67740701b350060f9e8f1c3a59442cc04e3",
+      "change": "added"
+    }
+  ],
+  "blockers": [],
+  "checked": {
+    "postimages": "All seven Git bodies independently read and size/SHA-256 matched. Commit/tree/parent and exact six additions plus one modification checked.",
+    "portable_transform": {
+      "original_blob": "ad049fe91cfc784cb6e513be3ed649a6877627c6",
+      "functions": [
+        "require",
+        "decode",
+        "remaining",
+        "validate_config",
+        "top_header",
+        "verify_tokenizer",
+        "proto_bytes",
+        "proto_identity",
+        "tensor_record",
+        "value_record",
+        "graph_inventory",
+        "_standard",
+        "_copy_node",
+        "compact_head",
+        "observed_tail"
+      ],
+      "body_comparison": "All 15 complete function bodies are byte-identical, including the declared per-function hashes with their exact no-terminal-LF convention.",
+      "semantics": "Existing whole-hidden DynamicQuantizeLinear remains before last-position selection. Existing no=2152/yes=9693 order, per-column scale/zero handling, strict supported-tail admission, input/output ABI checks and refusal of external/nested/unrecognized structures remain unchanged."
+    },
+    "retained_graph_tests": "All 23 old graph test methods, and their four helper methods, match the original bodies after removing outer class indentation. No tests were executed in this review.",
+    "windows_job_inverse": {
+      "exact": true,
+      "original_blob": "64953a31f6949c9f85ff5a2c6426f6126715e473",
+      "original_bytes": 22256,
+      "original_sha256": "3c3088569d2eafc3a027302dc5836271fe0f1766ccb49666833b11dbb6aa4b9f"
+    },
+    "windows_job": "Only optional memory_limit_bytes and cpu_count arguments add job committed-memory and affinity limits. Default caller behavior restores byte-exact through the declared inverse. Inputs are validated before child creation; exact effective affinity, flags and 8GiB job memory limit are queried before CreateProcess and independently by the worker. Existing owned JOB_LIST creation and descendant cleanup remain in force.",
+    "source_lock": {
+      "seven_exact_postimages": true,
+      "source_file_hashes": 6,
+      "lock_sha_matches_helper": true,
+      "metadata_files": 9,
+      "metadata_bytes": 31921,
+      "immutable_revision_only": true,
+      "api_json_refetch": false,
+      "wheel_count": 5,
+      "wheel_total_max": 60817408,
+      "graph_tokenizer_bytes": 1230767450,
+      "full_output_bytes": 1075455672,
+      "original_resource_manifest_equal": true
+    },
+    "download": "Explicit prepare only. Immutable fixed URLs, HTTPS allowlist, no credentials/cookies/proxy, at most five redirects after the original request, finite 20-second socket bound, one body attempt with no retry/resume, exclusive first partial files, per-file and aggregate byte caps and mandatory SHA-256. Complete original cards/config/template/LFS pointers are retained; nine metadata files total 31,921 bytes. No API-JSON refetch.",
+    "private_reader": "Five exact wheel SHA-256 and filename/platform identities independently matched official PyPI pages. Local raw wheel-member checks precede pip. The private install uses isolated/no-index/no-deps/no-cache/require-hashes and a new target; exact package versions and resolved module paths are checked. No application dependency downgrade and no Torch/ORT/model execution.",
+    "transform": "Exact original inputs are admitted before onnx.load_model(load_external_data=False). Inventory and original tail are recorded before compaction. Derived ByteSize, exact output hash, structural checker and source-after identities are verified. Windows output must equal the previously authenticated Linux graph; no platform-specific alternate digest is accepted.",
+    "publication": "Separate new absolute output/evidence directories, reparse/link/overwrite refusal, same-volume private staging, exact two-file final admission. Parent confirms owned process cleanup and source-after identities before an atomic no-replace directory publication. The published commit point is recorded before subsequent receipt I/O; first errors and secondary errors remain distinguishable. Unconfirmed quiescence blocks publication.",
+    "unchanged": "No scorer, registry, cutoff, development/ordinary qualification, default factory, installer, builder, policy, fixture, release, original preparation, prior result or original failure is modified."
+  },
+  "resource": {
+    "manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+    "original_graph": {
+      "bytes": 1219344796,
+      "sha256": "c9428382bb48bb31e01a6034647c86d6270761781735cafbf6d5cb4a396d0450"
+    },
+    "derived_graph": {
+      "name": "model_no_yes.onnx",
+      "bytes": 1064033018,
+      "sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604"
+    },
+    "tokenizer": {
+      "name": "tokenizer.json",
+      "bytes": 11422654,
+      "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+    },
+    "total_output_bytes": 1075455672,
+    "metadata_and_license": "Pinned original Apache-2.0 provenance, complete official/publisher cards, fixed license notice and derivation provenance retained separately in evidence. No expiring Actions artifact becomes the permanent publisher identity."
+  },
+  "bounds": {
+    "acquisition_seconds": 420,
+    "reader_install_seconds": 120,
+    "transform_seconds": 240,
+    "parent_worker_work_seconds": 900,
+    "cleanup_attempts": 2,
+    "cleanup_seconds_each": 5,
+    "source_after_attempt_seconds": 5,
+    "job_committed_memory_bytes": 8589934592,
+    "cpu_count": 2,
+    "scratch_bytes": 6442450944,
+    "model_and_metadata_bytes": 1232864602,
+    "metadata_bytes_max": 2097152,
+    "wheel_bytes_max": 67108864,
+    "wheel_expanded_bytes_max": 536870912,
+    "receipt_bytes_max": 16777216,
+    "log_bytes_max": 2097152,
+    "interpretation": "8GiB is aggregate Windows job committed memory, not Linux reserved address space. Scratch and stage deadlines are cooperative with parent supervision, not a filesystem quota or a universal hard bound on kernel API/I/O completion. Two owned cleanup attempts add nominal ten seconds; the final source receipt attempt is separately bounded."
+  },
+  "runtime_bootstrap": {
+    "concern_resolved": true,
+    "workflow_blob": "d125daf2283b640da534da1eb0dbe980b4119979",
+    "bootstrap_python": "3.11.9",
+    "actual_standalone_python": "3.11.18",
+    "archive_bytes": 25470122,
+    "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "prior_actual_source": "22cc52c857de60a6ffe542d3eca80b6d3e693cf1",
+    "prior_actual_run": 48494028950,
+    "independently_observed_run_conclusion": "success",
+    "note": "Read the exact authenticated standalone bootstrap and fresh terminal run API. This resolves the setup-python availability concern without downgrading the requested product interpreter. The prior native run is not represented as execution of this new preparation helper."
+  },
+  "validation": {
+    "reviewer_python_tests": "NOT_RUN",
+    "reviewer_native_execution": "NOT_RUN",
+    "reviewer_model_calls": 0,
+    "reviewer_downloaded_model_or_wheel_bodies": 0,
+    "reviewer_branch_mutations": 0,
+    "source_controls_required_before_real_preparation": {
+      "total": 57,
+      "setup": 27,
+      "retained_graph": 23,
+      "windows_job": 7
+    },
+    "native_job_control_limit": "Checks API readback and real child affinity/owned cleanup; it is not a deliberate 8GiB allocation stress test.",
+    "future_workflow": "Separate author-owned finite CI must run the unchanged relevant source suites and all applicable preparation controls before one explicit preparation attempt. No approval of an unreviewed future workflow is implied."
+  },
+  "primary_reference_urls": [
+    "https://pypi.org/project/onnx/1.20.1/",
+    "https://pypi.org/project/numpy/2.3.5/",
+    "https://pypi.org/project/protobuf/6.33.2/",
+    "https://pypi.org/project/typing-extensions/4.15.0/",
+    "https://pypi.org/project/ml-dtypes/0.5.4/",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information",
+    "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information",
+    "https://learn.microsoft.com/en-us/windows/win32/api/jobapi2/nf-jobapi2-queryinformationjobobject"
+  ],
+  "limitations": [
+    "This is source approval, not an observed Windows preparation result or model qualification.",
+    "Five wheel bodies have not been acquired by the reviewer; official hashes were checked and actual acquisition remains mandatory.",
+    "The six critical source-lock files and immutable repository scope were checked; no claim is made that every transitive application import has its own source-lock row.",
+    "No numerical parity, performance, answer quality, ordinary default activation, installer execution or Plan6 completion credit."
+  ]
+}

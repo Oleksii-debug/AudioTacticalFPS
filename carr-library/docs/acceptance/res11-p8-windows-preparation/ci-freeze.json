@@ -1,0 +1,233 @@
+{
+  "schema": "res11-first-windows-p8-preparation-ci-source-freeze/1",
+  "status": "SOURCE_ONLY_READY_FOR_INDEPENDENT_REVIEW",
+  "candidate": {
+    "commit": "553185c0647b5c40621a924556a27bef62d93a6a",
+    "tree": "274d7ed4bd5eefeac3402ce8427e671e444c7291",
+    "parent": "28bf02bbdfdff2e24745fa304368d5c9117af0d2",
+    "parent_tree": "be8adfc2af7eac19f0599ec45a7266bc9f1d3e2d"
+  },
+  "added_file": {
+    "path": ".github/workflows/res11-p8-windows-resource-preparation.yml",
+    "blob": "21ea52a3a7c08acc7621c525ae13bb98ae3e507c",
+    "bytes": 28981,
+    "sha256": "81345c01226a7f6bd1e31be4dc714145fd1b72ac0c1b9ad5a48a71bc78796f10"
+  },
+  "comparison": {
+    "exact_one_addition": true,
+    "existing_files_changed": 0,
+    "all_seven_preparation_postimages_unchanged": true
+  },
+  "source_component": {
+    "commit": "28bf02bbdfdff2e24745fa304368d5c9117af0d2",
+    "freeze": "1ad0b68995bac97b06f1bb80df0ef6424fa367c0",
+    "freeze_sha256": "13acf9b2e4b1962cb39382f2e3bb203ade2064060b9ef0bea526fd3b68cc6347",
+    "independent_review": "1198c4e3c0254d2687242c3ed9b9be3ea687023a",
+    "independent_review_sha256": "42e3b8d51ae29d68b9e1e4b0062f5c09f389537d34dfaef33144d78cd9338c2f",
+    "lock_sha256": "7885065406bd061cb434471cd56aae47d21efa4cb18c06499c9ac11c85ea8f5f"
+  },
+  "first_attempt": {
+    "branch": "res11/plan6-p8-windows-resource-preparation-20261210",
+    "trigger": "push only",
+    "run_attempt": 1,
+    "jobs": 1,
+    "platform": "windows-2022",
+    "job_timeout_minutes": 75,
+    "permissions": {
+      "contents": "read"
+    },
+    "automatic_retry": false,
+    "model_calls": 0,
+    "quality_evaluations": 0,
+    "maximum_real_preparations": 1,
+    "default_activation": false,
+    "application_build": false,
+    "application_install": false
+  },
+  "bootstrap_reuse": {
+    "original_workflow_blob": "d125daf2283b640da534da1eb0dbe980b4119979",
+    "original_observed_success": {
+      "source_prefix": "22cc52",
+      "run": 48494028950,
+      "source": "Root-confirmed original native proof; this CI does not rerun that model route."
+    },
+    "bootstrap_setup_python": "3.11.9 only",
+    "actual_interpreter": "The unchanged existing pinned Windows x64 standalone CPython3.11.18",
+    "runtime_lock_path": "carr-library/packaging/windows-python.json",
+    "runtime_lock_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+    "runtime_lock_sha256": "5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b",
+    "archive_bytes": 25470122,
+    "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "exact_block_bytes": 3812,
+    "exact_block_sha256": "d10ad18afad4d24fa2f604525fc326dd24a60e9977c5ebcbbc29098a436eb6e6",
+    "inverse_recipe": [
+      [
+        "res11-p8w-source-python-3.11.18",
+        "res11-native-source-python-3.11.18"
+      ],
+      [
+        "res11-p8-windows-preparation-results",
+        "res11-native-qwen3-prerequisites"
+      ]
+    ],
+    "inverse_reproduces_complete_original_block": true,
+    "download_bounds": "Unchanged original240s one curl acquisition; exact25,470,122 bytes/SHA; archive50000-member/512MiB bound; no interpreter build or app install."
+  },
+  "source_gates": {
+    "own_controls": {
+      "count": 57,
+      "required_platform": "Windows",
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "native_child_test": "test_native_child_observes_limit_before_work_and_owned_cleanup",
+      "suites": [
+        "tests/packaging/test_p8_windows_preparation.py",
+        "tests/packaging/test_p8_resource_transform.py",
+        "tests/audio/test_windows_job_limits.py"
+      ]
+    },
+    "retained_suites": [
+      "tests/audio/test_owned_audio_processes.py",
+      "tests/packaging/test_local_model_setup.py",
+      "tests/packaging/test_model_bundle.py"
+    ],
+    "retained_runner": "Existing scripts/ci_check.py --jobs1, unchanged source/test semantics.",
+    "sequence": [
+      "Verify checkout/source attempt",
+      "Acquire exact authenticated standalone interpreter",
+      "Create source-contract venv using existing hash locks",
+      "Acquire only five reader wheels and install to an isolated control target",
+      "Run every57 control, require zero skips on actual Windows",
+      "Run the three existing source suites",
+      "Compare complete product-source dependency inventory before/after private controls and run inert plan",
+      "Only then invoke the explicit preparation helper once"
+    ]
+  },
+  "dependency_isolation": {
+    "source_contract_venv": "Fresh p8w-contracts; existing windows-semantic-cp311.lock and windows-sync-test-cp311.lock; no installed application distribution.",
+    "source_semantic_versions": {
+      "numpy": "2.3.5",
+      "protobuf": "7.36.2",
+      "typing_extensions": "4.16.0"
+    },
+    "private_control_reader": "Fresh p8w-control-reader target, five exact wheels from source-lock. -I -S test process imports this target and source explicitly.",
+    "private_reader_versions": {
+      "onnx": "1.20.1",
+      "numpy": "2.3.5",
+      "protobuf": "6.33.2",
+      "typing_extensions": "4.15.0",
+      "ml_dtypes": "0.5.4"
+    },
+    "reader_acquisitions": {
+      "control_phase": 5,
+      "explicit_helper_phase": 5,
+      "explanation": "The helper creates its own fresh private reader exactly as an ordinary user would; CI does not inject its control environment or skip this permanent preparation step."
+    },
+    "model_body_acquisitions": {
+      "original_publisher_graph": 1,
+      "official_tokenizer": 1,
+      "immutable_metadata_and_pointers": 9,
+      "historical_API_response_refetches": 0
+    },
+    "product_dependency_downgrade": false,
+    "product_source_package_map_before_after": "Exact dictionary equality required before real preparation.",
+    "controls_no_model_resources": true,
+    "fixed_private_wheel_installation": "Local file URIs plus --no-index --no-deps --no-user --ignore-installed --only-binary=:all: --require-hashes --target; no source build.",
+    "no_app_build_install_release": true
+  },
+  "actual_preparation": {
+    "entrypoint": "packaging/prepare_p8_windows.py prepare",
+    "arguments": [
+      "--output RUNNER_TEMP/p8w-pair",
+      "--evidence RUNNER_TEMP/p8w-evidence",
+      "--accept-apache-2.0"
+    ],
+    "source_helper_blob": "ffc2e3b386d2b093963fc82d4047823666dd9237",
+    "original_source_receipt_unchanged": true,
+    "inner_bounds": {
+      "acquisition_seconds": 420,
+      "transform_seconds": 240,
+      "hard_seconds": 900,
+      "cleanup_attempts": 2,
+      "cleanup_seconds_per_attempt": 5,
+      "job_committed_memory_bytes": 8589934592,
+      "cpu_count": 2,
+      "scratch_bytes": 6442450944,
+      "maximum_model_and_metadata_download_bytes": 1232864602,
+      "maximum_metadata_bytes": 2097152,
+      "maximum_redirects": 5,
+      "socket_seconds": 20,
+      "maximum_receipt_bytes": 16777216,
+      "maximum_log_bytes": 2097152,
+      "attempts_per_body": 1
+    },
+    "outer_process": "Existing JobProcess (default limits) owns one helper process and all descendants; the helper applies its reviewed8GiB job-commit/CPU2 limits to its private worker.",
+    "outer_wait_seconds": 930,
+    "outer_cleanup_attempts": 2,
+    "outer_cleanup_attempt_seconds": 5,
+    "step_timeout_minutes": 17,
+    "source_pins_and_expected_output_unchanged": true,
+    "expected_resource": {
+      "manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+      "files": [
+        {
+          "path": "preparation/resource/model_no_yes.onnx",
+          "local": "model_no_yes.onnx",
+          "bytes": 1064033018,
+          "maximum_bytes": 1064033018,
+          "sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604"
+        },
+        {
+          "path": "preparation/resource/tokenizer.json",
+          "local": "tokenizer.json",
+          "bytes": 11422654,
+          "maximum_bytes": 11422654,
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+        }
+      ],
+      "total_bytes": 1075455672,
+      "activation": false
+    },
+    "inference_engine_or_model_operator_execution": false,
+    "qualifier_or_runtime_cutoff_changes": false
+  },
+  "evidence": {
+    "upload": "Only res11-p8-windows-preparation-results, always,14days.",
+    "full_originals": [
+      "Both parent and worker preparation receipts and pending .next checkpoints",
+      "Worker request",
+      "Source lock and sealed resource manifest",
+      "Every acquired immutable metadata body and notices",
+      "Exact worker stdout/stderr",
+      "Offline private-reader install report/stdout/stderr/requirements",
+      "Raw outer helper stdout/stderr and process ownership receipt",
+      "All57 control report/log and existing-suite log",
+      "Source/runtime/interpreter before-and-after receipts"
+    ],
+    "acquisition_failure_preserved": true,
+    "first_error_preserved": true,
+    "large_files": "Original/partial source graph, failed staged output and final pair receive SHA256/length entries. Model files, wheels, expanded private reader and Python binaries are not uploaded.",
+    "metadata_copy_limit_bytes": 16777216,
+    "evidence_intake_deadline_seconds": 150,
+    "always_step_timeout_minutes": 3,
+    "raw_model_binary_upload": false,
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "checks": {
+    "workflow_blob_readback": "EXACT",
+    "bootstrap_block_inverse": "EXACT",
+    "git_compare": "Exactly one workflow addition",
+    "helper_model_prepare_command_occurrences": 1,
+    "workflow_YAML_execution": "NOT_RUN",
+    "controls_execution": "NOT_RUN",
+    "windows_preparation_execution": "NOT_RUN",
+    "branch_publication": "NOT_DONE_BY_AUTHOR"
+  },
+  "scope_limitations": [
+    "Source readiness is not an observed Windows preparation success.",
+    "The prepared Windows graph must equal the already sealed2f17ea... bytes; failure must not select another output.",
+    "No P8 ordinary-quality or response-quality outcome is inferred.",
+    "A failed first source or preparation run remains original evidence; no unchanged-source rerun is authorized."
+  ]
+}
