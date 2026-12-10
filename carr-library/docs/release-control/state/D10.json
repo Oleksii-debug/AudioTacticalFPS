@@ -261,8 +261,8 @@
       "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1944",
       "pending_run": null,
       "blocker": "Historical OCR model improves both exposed corpora but false Ґ/ґ and em dashes remain, mandatory U+02BC/U+2019/U+2013 typography unsupported; upstream training-document rights and book-disjoint human-validated corpus absent. Run48486638194 terminal FAIL due to wrong expected baseline totals, independently recovered exact data, not a quality PASS. Prior mandatory PSM6/scale and typography failures remain. Public-source preflight 48502974980 FAIL: reserved Poe pages 31/56 both refused; no admitted book-disjoint pair. Both quarantined development references lack Ґ, U+02BC, U+2019 and U+2013.",
-      "next_action": "Resolve the original Poe page/file identities at the failing Wikisource or Commons lookup, preserving exact page/revision, rejection and raw response provenance. Do not substitute books or repeat unchanged acquisition. Verify actual raster dimensions, alignment, complete mandatory glyph coverage, human validation and rights before any adaptation. Preserve existing OCR quality, typography and non-regression thresholds and previous FAIL; no model registration or release admission.",
-      "updated_utc": "2026-12-10T08:49:24Z",
+      "next_action": "The two refused Poe pages are actively claimed for an exact lookup-only follow-up on res10/poe-local-file-identity-f160-20261210; do not duplicate. Resolve the original Poe page/file identities at the failing Wikisource or Commons lookup, preserving exact page/revision, rejection and raw response provenance. Do not substitute books or repeat unchanged acquisition. Verify actual raster dimensions, alignment, complete mandatory glyph coverage, human validation and rights before any adaptation. Preserve existing OCR quality, typography and non-regression thresholds and previous FAIL; no model registration or release admission.",
+      "updated_utc": "2026-12-10T08:50:42Z",
       "archived_baseline_admission_20261210": {
         "status": "PREPARED_SOURCE_ONLY",
         "remote_commit_object": "914346499fee02d2725038f628406a6f01d2a98d",
@@ -383,6 +383,20 @@
         "quality": "NOT_RUN",
         "original_thresholds": "UNCHANGED",
         "new_ceu": 0
+      },
+      "poe_source_identity_followup": {
+        "id": "RES10_POE_EXACT_LOCAL_FILE_IDENTITY_F160",
+        "status": "IN_PROGRESS",
+        "source_sha": "29bfcc429f4d33ae5b66c8ab37d2f5e016fd18e5",
+        "scope": "Resolve only the two refused Poe physical pages 31 and 56, revisions 243713 and 243818. Preserve raw page and file metadata on both Wikimedia hosts. Do not replace works, repeat unchanged development acquisition, train, run models, weaken rights checks or promote release quality.",
+        "evidence": [
+          "https://uk.wikisource.org/w/index.php?oldid=243713",
+          "https://uk.wikisource.org/w/index.php?oldid=243818",
+          "https://uk.wikisource.org/w/index.php?oldid=812330",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502974980"
+        ],
+        "branch": "res10/poe-local-file-identity-f160-20261210",
+        "previous_artifact_sha256": "124c364c21d545ff2ef3c74dd8ba612c919c72da50e968b0146f7ad31d7e8cc2"
       }
     },
     {
