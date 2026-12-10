@@ -68,7 +68,7 @@ Up to 32 local PCM WAV/RF64 clips per chapter. Ambience/music duck under foregro
 Plain lines use Narrator. Put local PCM WAV effects in the project's assets
 folder. Use [music off] for a dry scene. Supported role settings: voice,
 language, pan (-1 to 1, left/center/right), rate (-10 to 10), pitch (-10 to
-10), volume (0 to 1). Unsupported voice controls fail explicitly.
+10), volume (0 to 1), stem_layout=mono or stereo (default stereo).\nMono role stems are an isolated 0.5L+0.5R fold-down; master pan is unchanged.\nUnsupported voice controls fail explicitly.
 Use [language uk] before a spoken line to keep the role's voice and override
 the synthesis language on that line.
 [effect Narrator highpass frequency=80]
@@ -205,7 +205,7 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     name = parts[1]
                     if name in used_roles:
                         raise ValueError('Define role settings before that role speaks. Use a different role name for a later voice change.')
-                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume'))
+                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'stem_layout'))
                     for key in ('rate', 'pitch'):
                         if key in p:
                             p[key] = int(p[key])
@@ -895,6 +895,14 @@ def _stem_inventory_matches(plan, result, cancelled):
     if 'plan_sha256' in result or 'source_sha256' in result:
         if result.get('stem_labels') != _expected_stem_label_map(plan, roles, cancelled):
             return False
+    channels = _expected_stem_channel_map(plan, roles, cancelled)
+    if 'stem_channels' in result:
+        actual = result['stem_channels']
+        if (type(actual) is not dict or any(type(value) is not int for value in actual.values())
+                or actual != channels):
+            return False
+    elif 1 in channels.values():
+        return False
     return True
 
 
@@ -931,6 +939,15 @@ def _expected_stem_label_map(plan, used_roles, cancelled):
     check_cancelled(cancelled)
     return {f'stem-{index:03d}.wav': label + suffix
             for index, label in enumerate(ordered, 1)}
+
+
+def _expected_stem_channel_map(plan, used_roles, cancelled):
+    """Derive channel counts from the typed plan, never the completion receipt."""
+    suffix = ' (pre-master)' if plan.render_schema_version >= 3 else ''
+    mono = {role.name + suffix for role in plan.roles
+            if role.name in used_roles and role.stem_layout == 'mono'}
+    return {name: 1 if label in mono else 2 for name, label in
+            _expected_stem_label_map(plan, used_roles, cancelled).items()}
 
 
 def _fluid_midi_publication_names(plan, cancelled):
@@ -1232,8 +1249,8 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
 
 
 def _export_stems(scene_stems, scene_audio, staged_output, *, quiet, sample_rate,
-                  pre_master=False, cancelled=lambda: False):
-    """Keep every exported track aligned to the measured chapter geometry."""
+                  pre_master=False, cancelled=lambda: False, mono_roles=(), ffmpeg=None):
+    """Keep every exported track aligned; only explicitly selected roles fold down."""
     check_cancelled(cancelled)
     if len(scene_stems) != len(scene_audio):
         raise RuntimeError('Stem inventory does not match the measured chapters.')
@@ -1264,11 +1281,19 @@ def _export_stems(scene_stems, scene_audio, staged_output, *, quiet, sample_rate
         filename = f'stem-{index:03d}.wav'
         output = staged_output / filename
         check_cancelled(cancelled)
-        audio.concatenate(parts, output, cancelled=cancelled)
+        channels = 1 if name in mono_roles else 2
+        if channels == 1:
+            # Keep stereo master, scene cache and panned role chunks unchanged.
+            with tempfile.TemporaryDirectory(prefix='.mono-stem-', dir=staged_output) as temp:
+                stereo = Path(temp) / 'stereo.wav'
+                audio.concatenate(parts, stereo, cancelled=cancelled)
+                audio.downmix_stereo_stem(stereo, output, ffmpeg=ffmpeg, cancelled=cancelled)
+        else:
+            audio.concatenate(parts, output, cancelled=cancelled)
         check_cancelled(cancelled)
         measured = audio.wav_info(output)
         check_cancelled(cancelled)
-        if (measured.frames, measured.rate, measured.channels) != (total_frames, sample_rate, 2):
+        if (measured.frames, measured.rate, measured.channels) != (total_frames, sample_rate, channels):
             raise RuntimeError('The assembled stem does not match the master geometry.')
         stem_names.append(filename)
         stem_labels[filename] = name + (' (pre-master)' if pre_master else '')
@@ -1282,6 +1307,10 @@ def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelle
     frames = result.get('frames')
     if type(frames) is not int or frames <= 0 or result.get('sample_rate') != sample_rate:
         return False
+    channels = result.get('stem_channels', {name: 2 for name in result['stem_names']})
+    if (type(channels) is not dict or set(channels) != set(result['stem_names'])
+            or any(type(value) is not int or value not in (1, 2) for value in channels.values())):
+        return False
     for name in ('master.wav', *result['stem_names']):
         check_cancelled(cancelled)
         try:
@@ -1292,7 +1321,7 @@ def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelle
             check_cancelled(cancelled)
             return False
         check_cancelled(cancelled)
-        if (info.frames, info.rate, info.channels) != (frames, sample_rate, 2):
+        if (info.frames, info.rate, info.channels) != (frames, sample_rate, channels.get(name, 2)):
             return False
     return True
 
@@ -2232,7 +2261,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 stem_names, stem_labels = _export_stems(
                     scene_stems, scene_audio, staged_output, quiet=quiet,
                     sample_rate=plan.sample_rate, pre_master=master_report is not None,
-                    cancelled=cancelled)
+                    cancelled=cancelled, mono_roles={role.name for role in plan.roles
+                        if role.name in used_roles and role.stem_layout == 'mono'}, ffmpeg=ffmpeg)
             if master_report is not None:
                 split_master(master, tuple((item['start_frame'], item['end_frame']) for item in chapters),
                              staged_output, cancelled=cancelled)
@@ -2299,6 +2329,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                           'Subtitle line breaks are flattened. LRC square/angle brackets use fullwidth punctuation; exact original text remains in timeline.json.',
                           'Music uses only the explicitly selected local engine; quality and continuity require listening assessment.',
                           'Output measurements do not replace listening or Windows/NVDA acceptance.']}
+            stem_channels = _expected_stem_channel_map(plan, used_roles, cancelled)
+            if 1 in stem_channels.values():
+                result['stem_channels'] = stem_channels
             if encoded_measurements is not None:
                 result['encoded_measurements'] = encoded_measurements
                 result['encoded_peak_guard'] = encoded_peak_guard
