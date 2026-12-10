@@ -1823,7 +1823,7 @@ class AudioStudioDialog:
             layout = wx.BoxSizer(wx.VERTICAL)
             label = _studio_text(self, 'Source lines and suggested roles; literary dashes do not identify a speaker.')
             layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
-            review = wx.TextCtrl(dlg, value='\\n'.join(
+            review = wx.TextCtrl(dlg, value='\n'.join(
                 f'{index}. {turn.suggested_role}: {turn.raw}'
                 for index, turn in enumerate(proposal.turns, 1)), style=wx.TE_MULTILINE | wx.TE_READONLY)
             review.SetName(label)
@@ -1832,7 +1832,7 @@ class AudioStudioDialog:
             layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
             # Keep each row explicitly numbered; trailing rejected rows must
             # survive native multiline normalization and cannot shift identities.
-            field = wx.TextCtrl(dlg, value='\\n'.join(
+            field = wx.TextCtrl(dlg, value='\n'.join(
                 f'{index}: {turn.suggested_role}' for index, turn in enumerate(proposal.turns, 1)),
                 style=wx.TE_MULTILINE)
             field.SetName(label)
