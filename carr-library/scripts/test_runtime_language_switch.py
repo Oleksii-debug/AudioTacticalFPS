@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 import public_windows_asr_robustness as stress
-from runtime_language_switch import run_route, verify_route
+from runtime_language_switch import run_route, verify_route, context_partition_spans
 
 RATE = stress.RATE
 FRAMES = 4 * RATE
@@ -281,3 +281,60 @@ def test_lazy_malformed_metadata_releases_without_decode():
     with pytest.raises(ValueError):
         execute_lazy(p)
     assert p.consumed == [] and p.closed == [0] and len(p.calls) == 1
+
+
+def test_context_partition_preserves_all_original_samples():
+    raw = [{"start": 1000, "end": 19000}, {"start": 21000, "end": 29000},
+           {"start": 37000, "end": 58000}]
+    assert context_partition_spans(raw, FRAMES, stress.split_helper()) == [
+        {"start": 0, "end": 33000}, {"start": 33000, "end": FRAMES}]
+
+
+def test_context_partition_ignores_gap_with_insufficient_speech():
+    raw = [{"start": 0, "end": 1000}, {"start": 11000, "end": 31000},
+           {"start": 33000, "end": 60000}]
+    assert context_partition_spans(raw, FRAMES, stress.split_helper()) == [
+        {"start": 0, "end": 32000}, {"start": 32000, "end": FRAMES}]
+
+
+@pytest.mark.parametrize("raw", [[], [{"start": 0, "end": FRAMES}],
+    [{"start": 0, "end": 100}, {"start": 500, "end": FRAMES}],
+    [{"start": 0, "end": 32000}, {"start": 32000, "end": FRAMES}]])
+def test_context_partition_avoids_unsupported_cut(raw):
+    assert context_partition_spans(raw, FRAMES, stress.split_helper()) == []
+
+
+def test_context_partition_rejects_bad_geometry():
+    with pytest.raises(ValueError):
+        context_partition_spans([{"start": 0, "end": 30000},
+                                 {"start": 29999, "end": FRAMES}], FRAMES, stress.split_helper())
+
+
+def test_context_partition_keeps_earliest_equal_gap():
+    raw = [{"start": 0, "end": 18000}, {"start": 20000, "end": 39000},
+           {"start": 41000, "end": 61000}]
+    assert context_partition_spans(raw, FRAMES, stress.split_helper()) == [
+        {"start": 0, "end": 19000}, {"start": 19000, "end": FRAMES}]
+
+
+@pytest.mark.parametrize("languages,decision,consumed", [
+    (("uk", "en"), "split", [0, 1]),
+    (("uk", "uk"), "baseline", [2]),
+])
+def test_context_partition_actual_route_contract(languages, decision, consumed):
+    p = LazyPeer(languages=languages, spans=[{"start": 500, "end": 28000},
+                                            {"start": 36000, "end": 62000}])
+    helper = stress.split_helper()
+    source = pcm()
+    receipt = run_route(source, frames=FRAMES, selected="auto", decode_audio=p.decode,
+                        detect_spans=lambda decoded: context_partition_spans(p.vad(decoded), FRAMES, helper),
+                        transcribe=p.transcribe, decode_unsplit=stress.decode_unsplit,
+                        helper=helper, beam_size=stress.BEAM, lazy_preflight=True)
+    assert verify_route(receipt, pcm=source, frames=FRAMES, selected="auto",
+                        helper=helper, preflight=True) == decision
+    assert receipt["raw_vad_spans"] == [{"start": 0, "end": 32000},
+                                       {"start": 32000, "end": FRAMES}]
+    assert p.consumed == consumed
+    assert len(p.calls) == (2 if decision == "split" else 3)
+    if decision == "split":
+        assert receipt["result"]["segments"][1]["start"] == 2.

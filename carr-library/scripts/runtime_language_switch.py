@@ -28,6 +28,33 @@ def digital_silence(pcm, frames):
     return not any(raw)
 
 
+def context_partition_spans(raw, frames, helper):
+    """Preserve all PCM around a plausible language transition.
+
+    Select the largest actual inter-VAD pause with enough detected speech
+    on both sides. Retain every original sample in two contiguous chunks,
+    rather than cutting each utterance to the VAD start/end. No transcript,
+    language label, known concatenation gap, or reference enters selection.
+    If no eligible gap exists, return no split and keep the original route.
+    """
+    helper.validate_spans(raw, frames)
+    total = sum(span["end"] - span["start"] for span in raw)
+    left = 0
+    best_gap = 0
+    boundary = None
+    for before, after in zip(raw, raw[1:]):
+        left += before["end"] - before["start"]
+        gap = after["start"] - before["end"]
+        if left < MIN_SPAN_FRAMES or total - left < MIN_SPAN_FRAMES:
+            continue
+        if gap > best_gap:
+            best_gap = gap
+            boundary = before["end"] + gap // 2
+    if boundary is None:
+        return []
+    return [{"start": 0, "end": boundary}, {"start": boundary, "end": frames}]
+
+
 def eligible_spans(spans):
     return len(spans) >= 2 and all(
         s["end"] - s["start"] >= MIN_SPAN_FRAMES for s in spans

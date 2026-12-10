@@ -9,7 +9,7 @@ import time
 import public_windows_asr_robustness as stress
 import public_windows_asr_uk_quality as uk
 import public_windows_asr_probe as base
-from runtime_language_switch import run_route, verify_route
+from runtime_language_switch import run_route, verify_route, context_partition_spans
 
 ROOT = base.ROOT
 CORPORA = {
@@ -19,7 +19,16 @@ CORPORA = {
 }
 
 
-def extract(work, output):
+# New, disjoint rows for the context-preserving experiment. Older diagnostic
+# modes retain the previous fixed cohort and their exact contracts.
+CONTEXT_CORPORA = {
+    lang: (*entry[:4], indices)
+    for (lang, entry), indices in zip(CORPORA.items(),
+                                      ([21, 22, 23], [18, 19, 20]), strict=True)
+}
+
+
+def extract(work, output, corpora=CORPORA):
     tools = work / 'holdout-arrow-wheels'
     tools.mkdir()
     receipt = base.acquire_wheel(uk.PYARROW_WHEEL, tools)
@@ -39,7 +48,7 @@ def extract(work, output):
                    'paper': 'https://arxiv.org/abs/2205.12446',
                    'license': 'CC-BY-4.0', 'license_url': 'https://creativecommons.org/licenses/by/4.0/',
                    'transformations': 'Unchanged extracted audio; derived PCM, quiet gain, seeded noise, concatenation.'}
-    for lang, (revision, path, digest, size, indices) in CORPORA.items():
+    for lang, (revision, path, digest, size, indices) in corpora.items():
         local = work / ('holdout-' + lang + '.parquet')
         url = f'https://huggingface.co/datasets/google/fleurs/resolve/{revision}/{path}'
         acquisition = base.download(url, local, digest, size)
@@ -129,18 +138,25 @@ def target(args):
                                 'transcript': ' '.join(x['text'].strip() for x in result['segments']).strip(),
                                 'elapsed_seconds': time.monotonic()-started})
                         else:
-                            route = run_route(pcm, frames=case['frames'], selected=selected,
-                                decode_audio=decode_audio,
-                                detect_spans=lambda decoded: get_speech_timestamps(decoded,
+                            acoustic_spans = []
+                            def detect(decoded):
+                                raw = get_speech_timestamps(decoded,
                                     VadOptions(min_silence_duration_ms=300, speech_pad_ms=100),
-                                    sampling_rate=stress.RATE),
+                                    sampling_rate=stress.RATE)
+                                if args.context_route:
+                                    acoustic_spans.extend(raw)
+                                    return context_partition_spans(raw, case['frames'], helper)
+                                return raw
+                            route = run_route(pcm, frames=case['frames'], selected=selected,
+                                decode_audio=decode_audio, detect_spans=detect,
                                 transcribe=model.transcribe, decode_unsplit=stress.decode_unsplit,
                                 helper=helper, beam_size=stress.BEAM,
                                 lazy_preflight=True)
                             policy_rows.append({'pair': pair, 'mode': 'policy',
                                 'case': name, 'selected_language': selected, 'audio_sha256': case['sha256'],
                                 'runtime_route': route, 'elapsed_seconds': time.monotonic()-started,
-                                'execution_order': list(order)})
+                                'execution_order': list(order),
+                                **({'acoustic_vad_spans': acoustic_spans} if args.context_route else {})})
             for row in stress.check_observations(cases, baseline_rows):
                 report['observations'].append({'pair': pair, 'mode': 'baseline', **row})
             report['observations'].extend(policy_rows)
@@ -461,7 +477,7 @@ def host(args):
             if base.sha(model / name) != checksum:
                 raise ValueError('Pinned model changed.')
     verify_model()
-    sources = extract(work, output)
+    sources = extract(work, output, CONTEXT_CORPORA if args.context_route else CORPORA)
     from carr_library.audio.model_manifest import offline_environment
     env = offline_environment()
     for key in list(env):
@@ -476,6 +492,8 @@ def host(args):
                str(ROOT / 'scripts'), str(Path(__file__).resolve()), *command[4:]]
     if args.language_route:
         command.append('--language-route')
+    if args.context_route:
+        command.append('--context-route')
     with (output / 'inference.log').open('w', encoding='utf-8') as log:
         subprocess.run(command, cwd=evidence, env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1800)
     report = json.loads((output / 'inference.json').read_text(encoding='utf-8'))
@@ -489,7 +507,7 @@ def host(args):
         for item in rows:
             if base.sha(output / item['audio']) != item['sha256']:
                 raise ValueError('Source audio changed.')
-    if not args.language_route:
+    if not (args.language_route or args.context_route):
         boundary_score(output, sources, report, head)
         return
     quality = stress.load('holdout_host_quality', ROOT / 'src/carr_library/transcription_quality.py')
@@ -530,6 +548,29 @@ def host(args):
                 raise ValueError('Runtime route source or duration changed.')
             pcm = stress.bound_stress_pcm(directory / (key[0]+'.wav'), case)
             route = row['runtime_route']
+            if args.context_route:
+                # Independent host reconstruction from the captured acoustic
+                # spans. A gap must have one second of detected speech on
+                # either side; tied pauses favor the earliest boundary.
+                raw = row['acoustic_vad_spans']
+                helper.validate_spans(raw, case['frames'])
+                candidates = [
+                    (b['start'] - a['end'], a['end'])
+                    for i, (a, b) in enumerate(zip(raw, raw[1:]))
+                    if b['start'] > a['end']
+                    and sum(s['end']-s['start'] for s in raw[:i+1]) >= stress.RATE
+                    and sum(s['end']-s['start'] for s in raw[i+1:]) >= stress.RATE
+                ]
+                expected_spans = []
+                if candidates:
+                    gap, end = max(candidates, key=lambda x: (x[0], -x[1]))
+                    cut = end + gap // 2
+                    expected_spans = [{'start': 0, 'end': cut},
+                                      {'start': cut, 'end': case['frames']}]
+                if (key[1] != 'auto' or key[0] == 'silence') and raw:
+                    raise ValueError('Unexpected acoustic detection for bypass route.')
+                if route['raw_vad_spans'] != expected_spans:
+                    raise ValueError('Context-preserving partition differs from acoustic receipt.')
             decision = verify_route(route, pcm=pcm, frames=case['frames'], selected=key[1],
                                     helper=helper, preflight=True)
             result = route['result']
@@ -583,7 +624,16 @@ def host(args):
                'runtime_unchanged': True, 'native_supplement_unchanged': True,
                'source_unchanged': True, 'native_egress': 'NOT_RUN', 'quality_acceptance': 'NOT_CLAIMED',
                'supplied_worker_execution': 'NOT_RUN', 'scores': scores, 'selected_scores': selected_scores,
-               'selection_scope': 'actual lazy metadata preparation inside pinned public model; paired counterbalanced full-file controls on untouched FLEURS UK18–20/EN15–17; raw end and overrun retained, unchanged boundary threshold; prepared calls and consumed decoder calls overlap (do not sum); model_transcribe_calls counts unique calls; elapsed measured; not supplied-worker acceptance'}
+               'selection_scope': (
+                   'actual largest eligible acoustic pause, full contiguous PCM context, '
+                   'lazy independent language metadata, same-run counterbalanced controls '
+                   'on untouched FLEURS UK21–23/EN18–20; independent host partition replay; '
+                   if args.context_route else
+                   'actual lazy metadata preparation inside pinned public model; '
+                   'paired counterbalanced full-file controls on untouched FLEURS UK18–20/EN15–17; '
+               ) + 'raw end and overrun retained, unchanged boundary threshold; prepared calls '
+                   'and consumed decoder calls overlap (do not sum); model_transcribe_calls '
+                   'counts unique calls; elapsed measured; not supplied-worker acceptance'}
     base.write_json(output / 'summary.json', summary)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
 
@@ -591,9 +641,11 @@ def host(args):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--target', action='store_true')
-    parser.add_argument('--language-route', action='store_true', help='Run the previous full switching matrix explicitly.')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--language-route', action='store_true', help='Run the previous full switching matrix explicitly.')
+    mode.add_argument('--context-route', action='store_true', help='Retain full PCM context across the largest eligible acoustic pause.')
     parser.add_argument('--work-dir', type=lambda p: Path(p).absolute(), required=True)
     parser.add_argument('--evidence-dir', type=lambda p: Path(p).absolute(), required=True)
     parser.add_argument('--source-commit', required=True)
     args = parser.parse_args()
-    ((target if args.language_route else boundary_target) if args.target else host)(args)
+    ((target if args.language_route or args.context_route else boundary_target) if args.target else host)(args)
