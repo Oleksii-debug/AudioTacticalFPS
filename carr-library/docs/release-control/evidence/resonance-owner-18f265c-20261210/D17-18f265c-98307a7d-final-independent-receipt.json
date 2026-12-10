@@ -1,0 +1,269 @@
+{
+  "schema": "resonance-d17-native-owner-independent-receipt/1",
+  "status": "PASS",
+  "scope": "Exact D17-A native and owner-bootstrap qualification refresh; no new CEU or whole D17-B/C acceptance.",
+  "application_source_commit": "18f265c072902911fa447387c6d0ae35bea57207",
+  "bootstrap_source_commit": "98307a7d973ca980a1ecb3359790d84bd1a9509c",
+  "accepted_runtime_commit": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+  "identical_product_tree": "faf7b70513fcd42eec3544a9e937006175d35c7f",
+  "runs": [
+    {
+      "run_id": 48501472900,
+      "sha": "18f265c072902911fa447387c6d0ae35bea57207",
+      "workflow": ".github/workflows/res14-owner-local-package.yml",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501472900",
+      "created_at": "2026-12-10T08:06:13Z",
+      "updated_at": "2026-12-10T08:29:49Z"
+    },
+    {
+      "run_id": 48502580456,
+      "sha": "98307a7d973ca980a1ecb3359790d84bd1a9509c",
+      "workflow": ".github/workflows/res14-owner-bootstrap.yml",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502580456",
+      "created_at": "2026-12-10T08:13:25Z",
+      "updated_at": "2026-12-10T08:35:32Z"
+    }
+  ],
+  "native_review": "D17-18f265c-native-independent-receipt.json",
+  "native_artifact": {
+    "id": 16382916619,
+    "bytes": 3964570,
+    "sha256": "74e5ee7872b4958166f724232baa75b01d3602d83ecb6014246d1144edb3b661",
+    "zip_members": 51,
+    "crc": "PASS"
+  },
+  "owner_evidence_artifact": {
+    "id": 16383741398,
+    "bytes": 82942,
+    "sha256": "9c5c91c71a901fd4b871b64d9c7ba3fee8e397cac21ea42eb7a6c055d630193c",
+    "zip_members": 51,
+    "crc": "PASS"
+  },
+  "handoff_artifact": {
+    "id": 16384180884,
+    "bytes": 3613205,
+    "sha256": "46268fd83b769f18b68c7b3c973cf0f9bc14f5f48cb8215f0e4ba7aefbb280ce",
+    "producer_run": 48502580456,
+    "download_and_flatten_owner": "root; original archive bytes require its separate receiving receipt"
+  },
+  "wheel": {
+    "sha256": "975c749623ce4e7ef87fcc3a70838284131fa361279caa4a4c247a125dc47320",
+    "record_hashes": 622,
+    "payload_git_blobs_verified": 606,
+    "runtime_python_files": 534
+  },
+  "recipe_sha256": "50c554a5c356946685424c6beb155a8bf890fec88198b7a6c16f1ca71fcd4dcf",
+  "native_strict_suites": {
+    "total": 46,
+    "source": 20,
+    "installed_ocr": 10,
+    "installed_audio_exports": 16,
+    "tests_passed": 2344,
+    "failed": 0,
+    "skipped": 0
+  },
+  "owner_strict_suites": {
+    "source_suites": 3,
+    "source_tests_passed": 214,
+    "complete_installed_semantic_tests": 10,
+    "failed": 0,
+    "skipped": 0
+  },
+  "actual_owner": {
+    "setup_stages": 9,
+    "local_install_steps": 7,
+    "launchers": 14,
+    "desktop_modules_verified": 301,
+    "semantic_modules_verified": 62,
+    "prior_profile": "PRESERVED_UNCHANGED",
+    "ukrainian_speakers": [
+      {
+        "frames": 54586,
+        "rate": 22050,
+        "sha256": "c77f4fc78d54b4e26036c3875e04d9ae9e083eb72ad605905ed29c85ce87dd00"
+      },
+      {
+        "frames": 65082,
+        "rate": 22050,
+        "sha256": "4ff68d300dc1b5027059410a3a934fe8f842e2637c504d05e5cd1a170c64000f"
+      },
+      {
+        "frames": 58170,
+        "rate": 22050,
+        "sha256": "d7b52ecb6c06a749e3c4d339b7fd07223260235e32283e396275caca82f8344d"
+      }
+    ],
+    "interface_language": "uk",
+    "start_menu_shortcut": "PASS",
+    "unicode_helper_and_shell_launch": "PASS",
+    "actual_outer_semantic_cmd": "PASS",
+    "actual_semantic_inference": "PASS",
+    "exact_edition_quotation": "PASS",
+    "unchanged_handoff_files": 12,
+    "native_receipts_carried_unchanged": 5
+  },
+  "nvda": {
+    "status": "PASS",
+    "version": "2026.3.2",
+    "synthesizer": "oneCore",
+    "languages": [
+      {
+        "language": "en",
+        "status": "PASS",
+        "speech_checks": 5,
+        "keyboard_events": 12,
+        "original_event_count": 84,
+        "installed_modules_verified": 304,
+        "app_pid": 720,
+        "nvda_pid": 8120,
+        "speech_sequences": [
+          6,
+          34,
+          67,
+          69,
+          77
+        ],
+        "ordinary_app_and_nvda_shutdown": "PASS"
+      },
+      {
+        "language": "uk",
+        "status": "PASS",
+        "speech_checks": 5,
+        "keyboard_events": 12,
+        "original_event_count": 82,
+        "installed_modules_verified": 304,
+        "app_pid": 2164,
+        "nvda_pid": 7428,
+        "speech_sequences": [
+          4,
+          32,
+          65,
+          67,
+          75
+        ],
+        "ordinary_app_and_nvda_shutdown": "PASS"
+      }
+    ],
+    "target_specific_queued_speech_focus_predicates_verified": 10,
+    "log_warnings_retained": {
+      "en": [
+        "WARNING - nvwave.WavePlayer.open (08:29:31.002) - MainThread (7232):",
+        "Couldn't open specified or default audio device. There may be no audio devices.",
+        "WARNING - tones.initialize (08:29:31.002) - MainThread (7232):",
+        "OSError: [WinError -2147023728] Element not found",
+        "ERROR - audio.soundSplit.initialize (08:29:31.004) - MainThread (7232):",
+        "WARNING - nvwave.WavePlayer.open (08:29:31.500) - Dummy-5 (8000):",
+        "Couldn't open specified or default audio device. There may be no audio devices.",
+        "ERROR - Exception ignored on calling ctypes callback function <bound method OneCoreSynthDriver._callback of OneCoreSynthDriver('oneCore')>: None (08:29:31.500) - Dummy-5 (8000):",
+        "OSError: [WinError -2147023728] Element not found",
+        "ERROR - comtypes._vtbl.call_without_this (08:29:33.816) - Dummy-50 (3100):"
+      ],
+      "uk": [
+        "WARNING - nvwave.WavePlayer.open (08:29:37.999) - MainThread (1312):",
+        "Couldn't open specified or default audio device. There may be no audio devices.",
+        "WARNING - tones.initialize (08:29:37.999) - MainThread (1312):",
+        "OSError: [WinError -2147023728] Element not found",
+        "ERROR - audio.soundSplit.initialize (08:29:38.000) - MainThread (1312):",
+        "WARNING - nvwave.WavePlayer.open (08:29:38.776) - Dummy-5 (144):",
+        "Couldn't open specified or default audio device. There may be no audio devices.",
+        "ERROR - Exception ignored on calling ctypes callback function <bound method OneCoreSynthDriver._callback of OneCoreSynthDriver('oneCore')>: None (08:29:38.776) - Dummy-5 (144):",
+        "OSError: [WinError -2147023728] Element not found",
+        "ERROR - comtypes._vtbl.call_without_this (08:29:40.726) - Dummy-53 (1472):"
+      ]
+    },
+    "original_log_diagnostics": {
+      "en": {
+        "sha256": "dc4b9ff5cebdfe0d0628591760dddec77823015c9234cdcfdf748d5043dce8ad",
+        "errors": 3,
+        "warnings": 3,
+        "retained_errors": [
+          {
+            "header": "ERROR - audio.soundSplit.initialize (08:29:31.004) - MainThread (7232):",
+            "exception_tail": [
+              "Traceback (most recent call last):",
+              "  File \"audio\\soundSplit.pyc\", line 97, in initialize",
+              "  File \"pycaw\\utils.pyc\", line 242, in GetAudioSessionManager",
+              "  File \"pycaw\\utils.pyc\", line 222, in GetSpeakers",
+              "_ctypes.COMError: (-2147023728, 'Element not found.', (None, None, None, 0, None))"
+            ]
+          },
+          {
+            "header": "ERROR - Exception ignored on calling ctypes callback function <bound method OneCoreSynthDriver._callback of OneCoreSynthDriver('oneCore')>: None (08:29:31.500) - Dummy-5 (8000):",
+            "exception_tail": [
+              "  File \"synthDrivers\\oneCore.pyc\", line 274, in _maybeInitPlayer",
+              "  File \"nvwave.pyc\", line 250, in __init__",
+              "  File \"nvwave.pyc\", line 299, in open",
+              "  File \"_ctypes/callproc.c\", line 1034, in GetResult",
+              "OSError: [WinError -2147023728] Element not found"
+            ]
+          },
+          {
+            "header": "ERROR - comtypes._vtbl.call_without_this (08:29:33.816) - Dummy-50 (3100):",
+            "exception_tail": [
+              "Exception in IUIAutomationEventHandler.HandleAutomationEvent implementation:",
+              "Traceback (most recent call last):",
+              "  File \"comtypes\\_vtbl.pyc\", line 166, in call_without_this",
+              "  File \"UIAHandler\\__init__.pyc\", line 784, in IUIAutomationEventHandler_HandleAutomationEvent",
+              "_ctypes.COMError: (-2147220991, 'An event was unable to invoke any of the subscribers', (None, None, None, 0, None))"
+            ]
+          }
+        ]
+      },
+      "uk": {
+        "sha256": "c30d82204a3e0a2114641ab45577c19cbc4c22392cc249681e5959358158a378",
+        "errors": 3,
+        "warnings": 3,
+        "retained_errors": [
+          {
+            "header": "ERROR - audio.soundSplit.initialize (08:29:38.000) - MainThread (1312):",
+            "exception_tail": [
+              "Traceback (most recent call last):",
+              "  File \"audio\\soundSplit.pyc\", line 97, in initialize",
+              "  File \"pycaw\\utils.pyc\", line 242, in GetAudioSessionManager",
+              "  File \"pycaw\\utils.pyc\", line 222, in GetSpeakers",
+              "_ctypes.COMError: (-2147023728, 'Element not found.', (None, None, None, 0, None))"
+            ]
+          },
+          {
+            "header": "ERROR - Exception ignored on calling ctypes callback function <bound method OneCoreSynthDriver._callback of OneCoreSynthDriver('oneCore')>: None (08:29:38.776) - Dummy-5 (144):",
+            "exception_tail": [
+              "  File \"synthDrivers\\oneCore.pyc\", line 274, in _maybeInitPlayer",
+              "  File \"nvwave.pyc\", line 250, in __init__",
+              "  File \"nvwave.pyc\", line 299, in open",
+              "  File \"_ctypes/callproc.c\", line 1034, in GetResult",
+              "OSError: [WinError -2147023728] Element not found"
+            ]
+          },
+          {
+            "header": "ERROR - comtypes._vtbl.call_without_this (08:29:40.726) - Dummy-53 (1472):",
+            "exception_tail": [
+              "Exception in IUIAutomationEventHandler.HandleAutomationEvent implementation:",
+              "Traceback (most recent call last):",
+              "  File \"comtypes\\_vtbl.pyc\", line 166, in call_without_this",
+              "  File \"UIAHandler\\__init__.pyc\", line 784, in IUIAutomationEventHandler_HandleAutomationEvent",
+              "_ctypes.COMError: (-2147220991, 'An event was unable to invoke any of the subscribers', (None, None, None, 0, None))"
+            ]
+          }
+        ]
+      }
+    },
+    "scope": "Installed desktop, library creation/cancel and Search Center keyboard navigation"
+  },
+  "limits": {
+    "manual_nvda": "NOT_RUN",
+    "auditory_quality": "NOT_RUN",
+    "physical_braille": "NOT_RUN",
+    "physical_playback": "NOT_RUN",
+    "signed_release": "NOT_CLAIMED",
+    "host": "GitHub windows-2022 / Windows 10.0.20348",
+    "windows_11_physical_run": "NOT_RUN",
+    "common_candidate_and_full_D17_B_C": "NOT_CLAIMED",
+    "audio_endpoint": "Unavailable; actual NVDA logs include OneCore/audio-device and UIA/comtypes errors."
+  }
+}
