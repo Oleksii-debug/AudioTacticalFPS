@@ -53,7 +53,7 @@ permissions:
   contents: read
 jobs:
   source:
-    if: github.head_ref == 'resonance/res01-receiver-omnivoice-content-authority-20261209' || github.head_ref == 'resonance/res01-avx2-late-registration-20261210'
+    if: github.head_ref == 'resonance/res01-receiver-omnivoice-content-authority-20261209' || github.head_ref == 'resonance/res01-avx2-late-registration-20261210' || github.head_ref == 'resonance/res01-avx2-profile-publication-20261210'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
