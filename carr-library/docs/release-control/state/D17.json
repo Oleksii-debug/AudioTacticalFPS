@@ -848,17 +848,42 @@
       "candidate_sha": null,
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3307",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2204",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/6aea7d1b028e937a65e3be30e6280b38d4b89987/carr-library/docs/release-control/evidence/D17-signed-admission-41b1-20261210.json",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3866",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502712908",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c74f6407bfd94215a5c570bff55f93b3cd60ffb9"
       ],
       "known_evidence": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/2227"
       ],
-      "verified_scope": "Historical #2227 owner installation does not certify the final candidate.",
+      "verified_scope": "Historical #2227 owner installation does not certify the final candidate. The #3866 signed-copy verification component is DONE at c74f6407; native trust was exercised only on an exact pinned upstream fixture. Production signing and actual final-product acceptance remain NOT_RUN.",
       "pending_pr": null,
       "pending_run": null,
       "blocker": "D17-B incomplete; an exact final signed artifact with actual installation, NVDA, update and rollback evidence is not yet available. Development/build/native installation is authorized by the current user instruction; signing, physical/listening and original final acceptance remain unfulfilled.",
       "next_action": "After D17-B, qualify the exact signed Windows package and preserve user-data hashes through clean install, offline startup, NVDA and rollback. Proceed with already authorized development and native installation while recording the actual scope of each result.",
-      "updated_utc": "2026-12-09T00:16:24Z"
+      "updated_utc": "2026-12-10T08:46:55Z",
+      "component_completions": [
+        {
+          "id": "pr3866-signed-setup-admission-41b1-20261210",
+          "status": "DONE",
+          "scope": "Exact compiled Windows setup binding and post-signing verifier; native trust primitive on a pinned upstream fixture only",
+          "tested_sha": "41b197bd676d0473871103f1f17ed804db66ff7d",
+          "integrated_sha": "c74f6407bfd94215a5c570bff55f93b3cd60ffb9",
+          "readback_sha": "c74f6407bfd94215a5c570bff55f93b3cd60ffb9",
+          "verified_scope": "PR #3866 verifier component DONE. Run 48502712908: 67 signed-admission and 113 existing installer tests PASS on both Windows and Ubuntu; all four native Windows trust/selection/PE-overlay cases PASS, no failures or skips. The original compiler receipt, approved source and all PE/installer payload bytes are bound to the externally signed copy apart from strict signature fields and bounded certificate alignment. Native validation observed a Valid embedded Authenticode signature on pinned upstream Inno bytes only. The original two failed Windows artifacts and three successful artifacts are preserved, with ZIP hashes, CRC and all 17 member hashes checked. Independent review and exact merge readback confirm all five material blobs unchanged. This does not sign, build, install or accept a Resonance release. Production signing, actual final signed artifact, manual NVDA, physical/listening and final installation/update/rollback acceptance remain NOT_RUN in this scope. D17-C stays BLOCKED.",
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/6aea7d1b028e937a65e3be30e6280b38d4b89987/carr-library/docs/release-control/evidence/D17-signed-admission-41b1-20261210.json",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3866",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502712908",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c74f6407bfd94215a5c570bff55f93b3cd60ffb9"
+          ],
+          "updated_utc": "2026-12-10T08:46:55Z",
+          "whole_criterion_promoted": false,
+          "whole_plan_promoted": false,
+          "common_candidate_changed": false
+        }
+      ]
     }
   ]
 }
