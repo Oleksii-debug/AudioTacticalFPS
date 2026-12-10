@@ -1,0 +1,163 @@
+{
+  "schema": "res11-native-pinned-python-bootstrap-independent-review/1",
+  "status": "APPROVED_AT_FINITE_SOURCE_SCOPE_NOT_EXECUTED",
+  "reviewer": "/root/p7_ordinary_finish",
+  "target": {
+    "path": ".github/workflows/res11-native-qwen3-research-proof.yml",
+    "blob": "d125daf2283b640da534da1eb0dbe980b4119979",
+    "bytes": 21537,
+    "sha256": "e7c1051dcc82bb99acc5ba748b2c2ab86733cdf880dd69dd945d2c459eb0d570"
+  },
+  "previous_workflow": {
+    "blob": "92512bf9171596188900283e8d9fe7ea6dcfa22f",
+    "bytes": 13559,
+    "sha256": "0cfe3d3683e48c43ade0e9cc0abba57804e87ef262a2568a7985d1b75a546f6f"
+  },
+  "original_failure_archive": {
+    "commit": "14ae553a24f67479344b772ab6f6c69f8c4a9c87",
+    "tree": "5e868bb7b81cb307f765199976005c850eddd41e",
+    "parent": "414edf9243cb45b866553ed4845f5977891b0753",
+    "added_files": 10,
+    "published": false
+  },
+  "source_review_dependency": {
+    "blob": "529e50453381700bb85119c02852ba812f38e190",
+    "bytes": 26402,
+    "sha256": "03931546440263aabd85f360f3f994016f8a3a0c1fc38cbdcce49df2ab570d9e",
+    "exact_readback": true
+  },
+  "scope": {
+    "effective_files_changed": 1,
+    "controller_changed": false,
+    "native_harness_changed": false,
+    "inert_controls_changed": false,
+    "application_installed": false,
+    "application_built": false,
+    "resource_or_provider_default_changed": false,
+    "original_3_11_18_admission_preserved": true,
+    "discarded_3_11_9_product_or_harness_draft_used": false,
+    "branch_published_by_reviewer": false
+  },
+  "exact_inverse": {
+    "verified": true,
+    "restored_workflow_sha256": "0cfe3d3683e48c43ade0e9cc0abba57804e87ef262a2568a7985d1b75a546f6f",
+    "method": "Remove only the two added early source-identity steps and two bounded standalone-bootstrap steps; restore the moved source-identity prefixes to their original dependency steps; restore the venv interpreter expression and setup-python version. The complete resulting workflow text is byte-equal to the original reviewed workflow.",
+    "stages": [
+      {
+        "job": "zero-model-prerequisites",
+        "added_source_identity_step": true,
+        "added_bounded_bootstrap_step": true,
+        "unchanged_dependency_tail": true,
+        "added_bootstrap_lines": 47,
+        "old_steps": 9,
+        "new_steps": 11
+      },
+      {
+        "job": "first-ordinary-model-route",
+        "added_source_identity_step": true,
+        "added_bounded_bootstrap_step": true,
+        "unchanged_dependency_tail": true,
+        "added_bootstrap_lines": 47,
+        "old_steps": 9,
+        "new_steps": 11
+      }
+    ]
+  },
+  "pinned_resource": {
+    "source_lock": {
+      "path": "carr-library/packaging/windows-python.json",
+      "blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a",
+      "bytes": 822,
+      "sha256": "5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b"
+    },
+    "original_asset_metadata": {
+      "blob": "e67a06ecb3af32165482a3e47eff34a474d8e8ca",
+      "bytes": 1795,
+      "sha256": "27a459c8c4f3c875d6f2013e9ff269a01132abb4a6bf0e8550b1727dce294620",
+      "exact_readback": true
+    },
+    "upstream_asset_id": 733710929,
+    "upstream_release_id": 441136779,
+    "target": "cpython-3.11.18-windows-x86_64-none",
+    "archive_bytes": 25470122,
+    "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+    "url": "https://github.com/astral-sh/python-build-standalone/releases/download/20261110/cpython-3.11.18%2B20261110-x86_64-pc-windows-msvc-install_only_stripped.tar.gz",
+    "match_to_existing_packaging_pin_and_upstream_metadata": true,
+    "archive_bytes_downloaded_or_executed_by_reviewer": false
+  },
+  "findings": [
+    {
+      "id": "concrete-failure-correction",
+      "status": "PASS_SOURCE",
+      "assessment": "The hosted setup-python action now selects exact 3.11.9 only as a known available bootstrap, matching the retained prior successful native job. The actual tests/proof venv is created from the downloaded and authenticated existing standalone 3.11.18 executable. This removes the observed distribution mismatch without changing controller admission or spoofing sys.version."
+    },
+    {
+      "id": "download-and-source-identity",
+      "status": "PASS_SOURCE",
+      "assessment": "Before reading the download URL, both jobs require the exact existing windows-python.json SHA256. Both refuse existing archive/runtime targets under RUNNER_TEMP, use HTTPS-only initial and redirected transfers, maximum four redirects, 30-second connect, 240-second transfer and 25,470,122-byte download bound, with no retry option. After download, exact size and SHA256 are required before archive extraction. Failure exit codes stop the step."
+    },
+    {
+      "id": "bounded-extraction-reuse",
+      "status": "PASS_SOURCE",
+      "assessment": "The inline extractor reuses the existing build_windows_bundle.py admission: at most 50,000 tar members and 512 MiB declared payload, python root prefix, no parent traversal, regular files/directories only and the stdlib data extraction filter. The complete tar archive is already bound to the approved size and digest. Extraction uses a new target and does not build/install the application or acquire model data."
+    },
+    {
+      "id": "actual-interpreter",
+      "status": "PASS_SOURCE",
+      "assessment": "The workflow invokes the full extracted python/python.exe path, records its actual identity and requires Windows 64-bit CPython exactly 3.11.18. It publishes that absolute interpreter path via GITHUB_ENV and uses it for venv creation. The existing source import, exact 3.11.18 assertion, application-uninstalled assertion, both require-hashes binary cp311 dependency locks and pip check remain exact."
+    },
+    {
+      "id": "early-failure-custody",
+      "status": "PASS_SOURCE",
+      "assessment": "Both existing evidence directories and exact checked-out commit receipts are now created immediately after checkout and before setup-python. A later interpreter setup failure can therefore reach the unchanged always-upload step with an original source receipt. No prior first-failure record is replaced."
+    },
+    {
+      "id": "unchanged-required-gates",
+      "status": "PASS_SOURCE",
+      "assessment": "Exact inverse comparison confirms the rest of the workflow is unchanged: first attempt only, complete zero-model dependency before actual model job, existing 52 expected inert controls, exact Windows PowerShell parse-only stage, unchanged bilingual native synthetic route, dynamic menu control, source/preflight binding, fixed model acquisition, first two-POST completion/save/reopen/Stop route and always-retained originals. Job limits remain 30/60 minutes, and the proof's existing 900/1200-second worker budgets remain untouched. The new bootstrap steps each have six minutes."
+    }
+  ],
+  "preserved_source_postimages": {
+    "controller": {
+      "path": "carr-library/packaging/setup_local_research_model.py",
+      "blob": "3900df1545f655cfa13a0a47d0a6f28edd63b6b7",
+      "bytes": 27763,
+      "sha256": "561c58146e4bc77fef4bd65e0d72852cb484c3943512aa97c82c1ac8efce6338"
+    },
+    "native_harness": {
+      "path": "carr-library/scripts/native_local_research_model_smoke.py",
+      "blob": "5f9564c9bedfcb5b4bd8738b78793cb5a7eac235",
+      "sha256": "7f332fcaba8e31d0fa3f29d2ea83c482dd3dbea7560a824158db4ee8232b554c",
+      "bytes": 72856
+    },
+    "native_controls": {
+      "path": "carr-library/tests/research/test_native_local_research_model_smoke.py",
+      "blob": "cb6465baa2581d2b7923aedb41cafdae43376530",
+      "sha256": "4fa604021ed25752faba86c083ee23b4b0a855abbeefc7239c6da8dc38c4b693",
+      "bytes": 22082
+    },
+    "provider": {
+      "path": "carr-library/src/carr_library/providers.py",
+      "blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+      "bytes": 100484,
+      "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6"
+    },
+    "note": "This review approves the exact replacement workflow blob composed with these unchanged already-reviewed source postimages. It does not approve either unpublished draft that changed harness/controller runtime admission."
+  },
+  "concrete_blockers": [],
+  "execution_status": {
+    "python": "NOT_RUN_BY_REVIEWER",
+    "powershell": "NOT_RUN_BY_REVIEWER",
+    "curl": "NOT_RUN_BY_REVIEWER",
+    "inert_controls": "NOT_RUN_BY_THIS_REVIEW",
+    "actual_model": "NOT_RUN_BY_THIS_REVIEW",
+    "workflow_retry": false,
+    "source_edits": false
+  },
+  "limitations": [
+    "Source approval is not a replacement for the already-required first zero-model job; actual standalone interpreter, dependency, native and model behavior remain execution outcomes.",
+    "The first failed run 48477542681 is preserved unchanged. A corrected source creates a new first attempt and does not turn that failed run into PASS.",
+    "The actual-model scope remains the reviewed 4B route only; no Windows 30B load or semantic-quality acceptance is implied.",
+    "No additional test matrix, model cohort, budget expansion, approval bypass or new gate is introduced."
+  ]
+}

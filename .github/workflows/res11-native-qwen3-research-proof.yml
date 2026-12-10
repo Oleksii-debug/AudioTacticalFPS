@@ -47,20 +47,70 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11.18'
-          architecture: x64
-      - name: Prepare isolated hash-locked source dependencies without application installation
-        timeout-minutes: 15
+      - name: Preserve first source identity before interpreter setup
+        timeout-minutes: 1
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory res11-native-qwen3-prerequisites | Out-Null
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout' }
           $sha | Set-Content res11-native-qwen3-prerequisites/source-commit.txt
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Acquire the existing pinned standalone Python without building or installing the application
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lockPath = 'packaging/windows-python.json'
+          if ((Get-FileHash -LiteralPath $lockPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne '5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b') { throw 'Pinned Python source lock changed' }
+          $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
+          $archive = Join-Path $env:RUNNER_TEMP 'res11-native-source-python-3.11.18.tar.gz'
+          $runtime = Join-Path $env:RUNNER_TEMP 'res11-native-source-python-3.11.18'
+          if ((Test-Path -LiteralPath $archive) -or (Test-Path -LiteralPath $runtime)) { throw 'Pinned Python preparation refuses to reuse an existing target' }
+          curl.exe --fail --location --proto '=https' --proto-redir '=https' --max-redirs 4 --connect-timeout 30 --max-time 240 --max-filesize 25470122 --header 'Accept-Encoding: identity' --output $archive $lock.download.url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, json, pathlib, sys, tarfile
+          archive, target, evidence = map(pathlib.Path, sys.argv[1:4])
+          if archive.stat().st_size != 25470122:
+              raise ValueError('Pinned standalone Python archive size changed.')
+          with archive.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if digest != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+              raise ValueError('Pinned standalone Python archive checksum changed.')
+          target.mkdir(exist_ok=False)
+          with tarfile.open(archive, 'r:gz') as payload:
+              members = payload.getmembers()
+              if len(members) > 50000 or sum(m.size for m in members) > 512 * 1024 * 1024:
+                  raise ValueError('Python archive exceeds the existing packaging bounds.')
+              for member in members:
+                  parts = pathlib.Path(member.name).parts
+                  if not parts or parts[0] != 'python' or '..' in parts or not (member.isfile() or member.isdir()):
+                      raise ValueError('Unexpected pinned Python archive member.')
+              payload.extractall(target, filter='data')
+          result = dict(schema='res11-source-python-preparation/1', status='PASS',
+              target='cpython-3.11.18-windows-x86_64-none', archive_bytes=archive.stat().st_size,
+              archive_sha256=digest, members=len(members), unpacked_bytes=sum(m.size for m in members),
+              python=str(target / 'python/python.exe'), application_built=False, application_installed=False,
+              model_calls=0, automatic_retry=False)
+          raw = (json.dumps(result, sort_keys=True, indent=2) + '\n').encode('utf-8')
+          with (evidence / 'standalone-python-preparation.json').open('xb') as stream:
+              stream.write(raw)
+          print(raw.decode('utf-8'), end='')
+          '@ | python -B - $archive $runtime 'res11-native-qwen3-prerequisites'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pinnedPython = Join-Path $runtime 'python/python.exe'
+          & $pinnedPython -B -c "import json,platform,struct,sys; assert sys.version_info[:3] == (3,11,18); assert sys.platform == 'win32' and struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version,executable=sys.executable,platform=platform.platform())))" | Tee-Object res11-native-qwen3-prerequisites/standalone-python-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_PINNED_SOURCE_PYTHON=$pinnedPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare isolated hash-locked source dependencies without application installation
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
           $venv = Join-Path $env:RUNNER_TEMP 'res11-native-qwen3-prerequisite-venv'
-          python -B -m venv $venv
+          & $env:CARR_PINNED_SOURCE_PYTHON -B -m venv $venv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $python = Join-Path $venv 'Scripts/python.exe'
           & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
@@ -145,25 +195,75 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11.18'
-          architecture: x64
-      - name: Receive only this first workflow's exact zero-model prerequisites
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: res11-native-qwen3-prerequisites-${{ github.sha }}
-          path: ${{ runner.temp }}/res11-native-qwen3-prerequisites
-      - name: Prepare the same isolated pinned source runtime without installing the application
-        timeout-minutes: 15
+      - name: Preserve first source identity before interpreter setup
+        timeout-minutes: 1
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory res11-native-qwen3-proof-results | Out-Null
           $sha = (git rev-parse HEAD).Trim()
           if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout' }
           $sha | Set-Content res11-native-qwen3-proof-results/source-commit.txt
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11.9'
+          architecture: x64
+      - name: Receive only this first workflow's exact zero-model prerequisites
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: res11-native-qwen3-prerequisites-${{ github.sha }}
+          path: ${{ runner.temp }}/res11-native-qwen3-prerequisites
+      - name: Acquire the existing pinned standalone Python without building or installing the application
+        timeout-minutes: 6
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $lockPath = 'packaging/windows-python.json'
+          if ((Get-FileHash -LiteralPath $lockPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne '5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b') { throw 'Pinned Python source lock changed' }
+          $lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json
+          $archive = Join-Path $env:RUNNER_TEMP 'res11-native-source-python-3.11.18.tar.gz'
+          $runtime = Join-Path $env:RUNNER_TEMP 'res11-native-source-python-3.11.18'
+          if ((Test-Path -LiteralPath $archive) -or (Test-Path -LiteralPath $runtime)) { throw 'Pinned Python preparation refuses to reuse an existing target' }
+          curl.exe --fail --location --proto '=https' --proto-redir '=https' --max-redirs 4 --connect-timeout 30 --max-time 240 --max-filesize 25470122 --header 'Accept-Encoding: identity' --output $archive $lock.download.url
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import hashlib, json, pathlib, sys, tarfile
+          archive, target, evidence = map(pathlib.Path, sys.argv[1:4])
+          if archive.stat().st_size != 25470122:
+              raise ValueError('Pinned standalone Python archive size changed.')
+          with archive.open('rb') as stream:
+              digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+          if digest != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':
+              raise ValueError('Pinned standalone Python archive checksum changed.')
+          target.mkdir(exist_ok=False)
+          with tarfile.open(archive, 'r:gz') as payload:
+              members = payload.getmembers()
+              if len(members) > 50000 or sum(m.size for m in members) > 512 * 1024 * 1024:
+                  raise ValueError('Python archive exceeds the existing packaging bounds.')
+              for member in members:
+                  parts = pathlib.Path(member.name).parts
+                  if not parts or parts[0] != 'python' or '..' in parts or not (member.isfile() or member.isdir()):
+                      raise ValueError('Unexpected pinned Python archive member.')
+              payload.extractall(target, filter='data')
+          result = dict(schema='res11-source-python-preparation/1', status='PASS',
+              target='cpython-3.11.18-windows-x86_64-none', archive_bytes=archive.stat().st_size,
+              archive_sha256=digest, members=len(members), unpacked_bytes=sum(m.size for m in members),
+              python=str(target / 'python/python.exe'), application_built=False, application_installed=False,
+              model_calls=0, automatic_retry=False)
+          raw = (json.dumps(result, sort_keys=True, indent=2) + '\n').encode('utf-8')
+          with (evidence / 'standalone-python-preparation.json').open('xb') as stream:
+              stream.write(raw)
+          print(raw.decode('utf-8'), end='')
+          '@ | python -B - $archive $runtime 'res11-native-qwen3-proof-results'
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $pinnedPython = Join-Path $runtime 'python/python.exe'
+          & $pinnedPython -B -c "import json,platform,struct,sys; assert sys.version_info[:3] == (3,11,18); assert sys.platform == 'win32' and struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version,executable=sys.executable,platform=platform.platform())))" | Tee-Object res11-native-qwen3-proof-results/standalone-python-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "CARR_PINNED_SOURCE_PYTHON=$pinnedPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the same isolated pinned source runtime without installing the application
+        timeout-minutes: 15
+        run: |
+          $ErrorActionPreference = 'Stop'
           $venv = Join-Path $env:RUNNER_TEMP 'res11-native-qwen3-actual-venv'
-          python -B -m venv $venv
+          & $env:CARR_PINNED_SOURCE_PYTHON -B -m venv $venv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $python = Join-Path $venv 'Scripts/python.exe'
           & $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock

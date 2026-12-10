@@ -1,0 +1,41 @@
+{
+  "schema": "res11-native-pinned-python-bootstrap-correction/1",
+  "status": "SOURCE_READY_FOR_FIRST_CORRECTED_ATTEMPT",
+  "first_failure": {
+    "source": "414edf9243cb45b866553ed4845f5977891b0753",
+    "run": 48477542681,
+    "attempt": 1,
+    "archive": "14ae553a24f67479344b772ab6f6c69f8c4a9c87",
+    "intake_blob": "0a6cc0b10c5ddb6591fba9198a566f692adc809b",
+    "model_calls": 0,
+    "reason": "actions/setup-python did not provide Windows CPython3.11.18; upload also failed because evidence directory had not yet been created."
+  },
+  "correction": {
+    "workflow": {
+      "path": ".github/workflows/res11-native-qwen3-research-proof.yml",
+      "blob": "d125daf2283b640da534da1eb0dbe980b4119979",
+      "bytes": 21537,
+      "sha256": "e7c1051dcc82bb99acc5ba748b2c2ab86733cdf880dd69dd945d2c459eb0d570",
+      "old_blob": "92512bf9171596188900283e8d9fe7ea6dcfa22f"
+    },
+    "bootstrap_python": "Hosted3.11.9 only acquires the actual pinned runtime.",
+    "native_python": "Existing standalone3.11.18 Windowsx64 build20261110, exact packaging/windows-python.json; original version admission and all negative controls unchanged.",
+    "archive": {
+      "bytes": 25470122,
+      "sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+      "upstream_asset": 733710929,
+      "source_lock_blob": "3945fc762a831fcf59c66a5f8afe88f7fef6c97a"
+    },
+    "recipe": "Exactlyone workflow changed: early first evidence/source directory; two fixed standalone bootstrap steps; venv uses complete pinned executable. Existing native harness, controller, profile, lock, tests, route, model resource, POST cap, and all original time bounds unchanged."
+  },
+  "review": {
+    "blob": "2a2ca29aafd98afd24486a99305573b8923ae298",
+    "sha256": "84cfa2b39bc2a7b8458904042414bb76f741e70d2036df4cd1c72afe502b3013",
+    "status": "APPROVED_AT_FINITE_SOURCE_SCOPE_NOT_EXECUTED"
+  },
+  "unpublished_draft_discarded": "The two-file3.11.9native-admission draft was never published or used; the exact approved3.11.18controller is retained.",
+  "actual_execution": "NOT_RUN_FOR_CORRECTED_SOURCE",
+  "build_or_application_install": false,
+  "plan6": "NOT_DONE",
+  "semantic_quality_credit": false
+}
