@@ -52,6 +52,7 @@ def picker(tmp_path):
     frame.run_job = run_job
     view = object.__new__(TranslationSourcesDialog)
     view.wx, view.frame = SimpleNamespace(ID_CLOSE=1, ID_OK=2), frame
+    view.t = lambda message, **values: message.format(**values) if values else message
     view.library, view.scope, view.workspace = app, frame.active, workspace
     view.cancel = Event()
     view.alive, view.busy = True, False
