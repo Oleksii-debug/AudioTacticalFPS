@@ -1,4 +1,4 @@
-"""Independent mechanical audit of retained, frozen research wire /6 evidence.
+"""Independent mechanical audit of retained, frozen research wire /7 evidence.
 
 No product imports, model calls, retry, library replay, or semantic acceptance.
 Only hash-pinned pure prompt/schema/span functions are AST-extracted. Original
@@ -15,9 +15,9 @@ import re
 from types import SimpleNamespace
 
 
-FREEZE_COMMIT = '9661dd730f7a7f19d733a124797e5005ff31c209'
+FREEZE_COMMIT = '9e1dc4f1ccc17e8c997dffa26653f10172baef50'
 PREVIOUS_AUDITOR_SHA256 = 'eb43cc3c8dd1aefdcba5f0054966f79bb6daadfa57a9476adc23f13fe43fe3b1'
-SERVICE_SHA256 = '94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38'
+SERVICE_SHA256 = 'a82f6d176c8c1d07d2d1bd2a76f6c3343d355533c5e9161467585e8e97189c6a'
 PROVIDER_SHA256 = 'd9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6'
 QUALIFIER_SHA256 = '79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6'
 POLICY = 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
@@ -97,8 +97,7 @@ def frozen_functions(service, provider, qualifier):
     service_ast = ast.parse(raw(service))
     constants = {
         'SYSTEM', 'SUMMARY_SYSTEM', 'SCHEMA', 'MAX_SOURCES', 'MAX_CLAIMS',
-        'MAX_AUDIT_CHARS', 'MAX_AUDIT_EVIDENCE', 'MAX_COVERAGE_FIELD',
-        'MAX_UNRESOLVED_LINKS', 'MAX_UNRESOLVED_LINK', 'COVERAGE_FIELDS',
+        'MAX_AUDIT_CHARS',
         'MAX_SOURCE_SPAN_CHARS', 'MAX_SOURCE_SPANS', 'MAX_PART_SPANS',
     }
     functions = {'research_prompt', 'research_schema', '_abstention', 'research_spans'}
@@ -125,11 +124,8 @@ def frozen_functions(service, provider, qualifier):
     }
     exec(compile(ast.Module(body=selected, type_ignores=[]), '<frozen pure research protocol>', 'exec'), scope)
     require({name: scope[name] for name in constants if not name.endswith('SYSTEM')} == {
-        'SCHEMA': 'carr-research-draft/6', 'MAX_SOURCES': 32, 'MAX_CLAIMS': 33,
-        'MAX_AUDIT_CHARS': 800, 'MAX_AUDIT_EVIDENCE': 240, 'MAX_COVERAGE_FIELD': 80,
-        'MAX_UNRESOLVED_LINKS': 4, 'MAX_UNRESOLVED_LINK': 40,
-        'COVERAGE_FIELDS': ('action_method_order', 'attributes_units_editions',
-                           'conditions_exceptions', 'current_state_or_relation', 'intervals'),
+        'SCHEMA': 'carr-research-draft/7', 'MAX_SOURCES': 32, 'MAX_CLAIMS': 33,
+        'MAX_AUDIT_CHARS': 800,
         'MAX_SOURCE_SPAN_CHARS': 384, 'MAX_SOURCE_SPANS': 256, 'MAX_PART_SPANS': 64,
     }, 'The frozen wire bounds differ from the independently selected protocol.')
 
@@ -332,31 +328,20 @@ def request_fingerprint(protocol, document, schema):
 
 
 def protocol_checks(actual, sources, spans, language):
-    """Validate wire /6 and project findings independently of the product parser."""
+    """Validate wire /7 and project findings independently of the product parser."""
     require(type(actual) is dict and set(actual) == {'audit', 'findings', 'schema'}
-        and actual['schema'] == 'carr-research-draft/6',
-        'The original response does not meet the exact wire /6 root schema.')
+        and actual['schema'] == 'carr-research-draft/7',
+        'The original response does not meet the exact wire /7 root schema.')
     require(len(canonical(actual).encode('utf-8')) <= MAX_RESPONSE_BYTES,
         'Original output exceeds the frozen byte bound.')
     require(1 <= len(sources) <= 32, 'Invalid authenticated selected source count.')
     audit = actual['audit']
-    require(type(audit) is dict and set(audit) == {'evidence', 'request_coverage', 'unresolved'},
-        'The original response needs one exact whole-request audit.')
-    evidence = text(audit['evidence'], 240, 'whole-request factual evidence audit')
-    coverage = audit['request_coverage']
-    coverage_fields = {'action_method_order', 'attributes_units_editions', 'conditions_exceptions',
-                       'current_state_or_relation', 'intervals'}
-    require(type(coverage) is dict and set(coverage) == coverage_fields,
-        'Whole-request coverage must retain exactly all five bounded facets.')
-    for name in coverage_fields:
-        text(coverage[name], 80, 'whole-request coverage facet ' + name, empty=True)
-    unresolved = audit['unresolved']
-    require(type(unresolved) is list and len(unresolved) <= 4,
-        'Unresolved whole-request obligations exceed the declared bound.')
-    for value in unresolved:
-        text(value, 40, 'unresolved whole-request obligation')
-    require(len(evidence) + sum(map(len, coverage.values())) + sum(map(len, unresolved)) <= 800,
-        'Whole-request audit text exceeds its complete shared bound.')
+    require(type(audit) is dict and set(audit) == {'reasoning', 'verdict'},
+        'The original response needs exactly one bounded reasoning and closed verdict.')
+    text(audit['reasoning'], 800, 'whole-request reasoning')
+    verdict = audit['verdict']
+    require(type(verdict) is str and verdict in ('answer', 'abstain'),
+        'The whole-request verdict must be exactly answer or abstain.')
     findings = actual['findings']
     require(type(findings) is list and len(findings) <= 33,
         'Invalid bounded original finding list.')
@@ -378,11 +363,11 @@ def protocol_checks(actual, sources, spans, language):
         claims.append(dict(text=prose, evidence=[key for key in sources if key in cited]))
     # Validate every field, finding and reference before considering abstention.
     # Neither the audit nor authentic source quotes substitute for an answer.
-    if unresolved:
+    if verdict == 'abstain':
         reason = ('Надані уривки не підтверджують запитуваного факту.' if language == 'uk'
             else 'The supplied excerpts do not establish the requested fact.')
         return dict(status='abstain', claims=[], reason=reason)
-    require(bool(claims), 'A fully resolved whole request needs at least one displayed finding.')
+    require(bool(claims), 'An answer verdict needs at least one displayed finding.')
     return dict(status='answer', claims=claims, reason='')
 
 

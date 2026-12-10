@@ -1,4 +1,4 @@
-"""Inert synthetic tamper controls for the independent wire /6 auditor.
+"""Inert synthetic tamper controls for the independent wire /7 auditor.
 
 These are fabricated test receipts, not product/model acceptance evidence.
 No actual cohort facts, product module, server, or model is loaded.
@@ -76,10 +76,8 @@ def fixture(number=1, *, mapped=True, segments=False):
 
 
 def answer(selected):
-    return dict(schema='carr-research-draft/6', audit=dict(
-        evidence='The cited inert spans supply the synthetic test findings.',
-        request_coverage=dict(action_method_order='', attributes_units_editions='Two supplied passage names.',
-            conditions_exceptions='', current_state_or_relation='', intervals=''), unresolved=[]),
+    return dict(schema='carr-research-draft/7', audit=dict(
+        reasoning='The cited inert spans supply the synthetic test findings.', verdict='answer'),
         findings=[dict(basis=[row['key'] + '.1'], text='Generated finding ' + row['key'] + ' names "Alpha".')
                   for row in selected['sources']])
 
@@ -495,17 +493,13 @@ class WholeRequestAuditorTests(unittest.TestCase):
         self.assertEqual(set(schema['properties']),{'audit','findings','schema'})
         self.assertFalse(schema['additionalProperties'])
         fields=schema['properties']['audit']['properties']
-        self.assertEqual(set(fields),{'evidence','request_coverage','unresolved'})
-        self.assertEqual(fields['evidence']['maxLength'],240)
-        coverage=fields['request_coverage']
-        expected={'action_method_order','attributes_units_editions','conditions_exceptions',
-                  'current_state_or_relation','intervals'}
-        self.assertEqual(set(coverage['properties']),expected)
-        self.assertEqual(set(coverage['required']),expected)
-        self.assertFalse(coverage['additionalProperties'])
-        self.assertTrue(all(row['type']=='string' and row['maxLength']==80 for row in coverage['properties'].values()))
-        self.assertEqual(fields['unresolved']['maxItems'],4)
-        self.assertEqual(fields['unresolved']['items']['maxLength'],40)
+        self.assertEqual(list(fields),['reasoning','verdict'])
+        self.assertEqual(schema['properties']['audit']['required'],['reasoning','verdict'])
+        self.assertFalse(schema['properties']['audit']['additionalProperties'])
+        self.assertEqual(fields['reasoning']['type'],'string')
+        self.assertEqual((fields['reasoning']['minLength'],fields['reasoning']['maxLength']),(1,800))
+        self.assertEqual(fields['verdict'],{'type':'string','enum':['answer','abstain']})
+        self.assertEqual(schema['properties']['schema']['const'],'carr-research-draft/7')
         findings=schema['properties']['findings']
         self.assertEqual((findings['minItems'],findings['maxItems']),(0,33))
         self.assertFalse(findings['items']['additionalProperties'])
@@ -528,7 +522,7 @@ class WholeRequestAuditorTests(unittest.TestCase):
 
     def test_supported_negative_is_displayed_and_whole_audit_is_not(self):
         value=copy.deepcopy(self.response)
-        value['audit']['evidence']='An inert rule explicitly prohibits it.'
+        value['audit']['reasoning']='An inert rule explicitly prohibits it.'
         value['findings']=[dict(basis=['E1.1'],text='No; the supplied rule prohibits that step.')]
         projected=self.inspect(value)
         self.assertEqual(projected,dict(status='answer',reason='',claims=[
@@ -555,24 +549,21 @@ class WholeRequestAuditorTests(unittest.TestCase):
             with self.subTest(prose=prose),self.assertRaisesRegex(ValueError,'page reference'):
                 self.inspect(value)
 
-    def test_whole_audit_800_total_and_each_subfield_bound(self):
+    def test_reasoning_800_codepoint_bound_preserves_unicode_and_newlines(self):
+        for reasoning in ('r'*800, 'ї'*799+'\n', '🙂'*800, 'e\u0301'*400):
+            self.assertEqual(len(reasoning),800)
+            for verdict in ('answer','abstain'):
+                with self.subTest(reasoning=reasoning[:4],verdict=verdict):
+                    value=copy.deepcopy(self.response)
+                    value['audit']=dict(reasoning=reasoning,verdict=verdict)
+                    before=copy.deepcopy(value)
+                    self.assertEqual(self.inspect(value)['status'],verdict)
+                    self.assertEqual(value,before)
+                    value['audit']['reasoning']+='x'
+                    with self.assertRaisesRegex(ValueError,'reasoning'):self.inspect(value)
         value=copy.deepcopy(self.response)
-        value['audit']['evidence']='e'*240
-        value['audit']['request_coverage']={key:'c'*80 for key in value['audit']['request_coverage']}
-        value['audit']['unresolved']=['u'*40]*4
-        self.assertEqual(sum(len(x) for x in value['audit']['request_coverage'].values())
-            +len(value['audit']['evidence'])+sum(map(len,value['audit']['unresolved'])),800)
-        self.assertEqual(self.inspect(value)['status'],'abstain')
-        changes=[lambda x:x['audit'].update(evidence='e'*241),
-                 lambda x:x['audit']['request_coverage'].update(intervals='c'*81),
-                 lambda x:x['audit'].update(unresolved=['u'*41]),
-                 lambda x:x['audit'].update(unresolved=['u']*5)]
-        for change in changes:
-            bad=copy.deepcopy(value);change(bad)
-            with self.subTest(change=change),self.assertRaises(ValueError):self.inspect(bad)
-        empty=copy.deepcopy(self.response)
-        empty['audit']['request_coverage']={key:'' for key in empty['audit']['request_coverage']}
-        self.assertEqual(self.inspect(empty)['status'],'answer')
+        value['audit']['reasoning']='  Збережено точні символи.\nSecond line.  '
+        self.assertEqual(self.inspect(value)['status'],'answer')
 
     def test_finding_text_1800_and_structural_text_scalars(self):
         value=copy.deepcopy(self.response);value['findings'][0]['text']='x'*1800
@@ -580,13 +571,9 @@ class WholeRequestAuditorTests(unittest.TestCase):
         for bad in ('x'*1801,'',' ','x\x00','x\t','\ud800',None,True,[]):
             value['findings'][0]['text']=bad
             with self.subTest(bad=repr(bad)[:20]),self.assertRaises((ValueError,UnicodeError)):self.inspect(value)
-        for field in ('evidence','unresolved','coverage'):
-            for bad in ('x\x00','x\t','\ud800',None,True,[]):
-                value=copy.deepcopy(self.response)
-                if field=='evidence':value['audit']['evidence']=bad
-                elif field=='unresolved':value['audit']['unresolved']=[bad]
-                else:value['audit']['request_coverage']['intervals']=bad
-                with self.subTest(field=field,bad=repr(bad)),self.assertRaises((ValueError,UnicodeError)):self.inspect(value)
+        for bad in ('x\x00','x\t','\ud800',None,True,[]):
+            value=copy.deepcopy(self.response);value['audit']['reasoning']=bad
+            with self.subTest(bad=repr(bad)),self.assertRaises((ValueError,UnicodeError)):self.inspect(value)
         for malformed in ['{"x":1,"x":2}','{"x":NaN}','{"x":1e9999}','"\\ud800"']:
             with self.subTest(malformed=malformed),self.assertRaises((ValueError,UnicodeError)):audit.decode(malformed)
 
@@ -616,8 +603,8 @@ class WholeRequestAuditorTests(unittest.TestCase):
         value['findings'][1]=dict(basis=['E2.1'],text='One inert finding.')
         self.assertEqual(len(self.inspect(value)['claims']),2)
 
-    def test_any_unresolved_returns_only_localized_abstention_after_all_findings_validated(self):
-        value=copy.deepcopy(self.response);value['audit']['unresolved']=['An inert requested fact is missing.']
+    def test_abstain_verdict_returns_only_localized_abstention_after_all_findings_validated(self):
+        value=copy.deepcopy(self.response);value['audit']['verdict']='abstain'
         for language,reason in [('en','The supplied excerpts do not establish the requested fact.'),
                                 ('uk','Надані уривки не підтверджують запитуваного факту.')]:
             self.assertEqual(audit.protocol_checks(value,self.sources,self.spans,language),
@@ -627,32 +614,39 @@ class WholeRequestAuditorTests(unittest.TestCase):
                        lambda x:x['findings'][1].update(text='See page 9.'),
                        lambda x:x['findings'][1].update(text=''),
                        lambda x:x['findings'][1].update(ask='Another question?'),
-                       lambda x:x['audit']['request_coverage'].pop('intervals')]:
+                       lambda x:x['audit'].pop('reasoning')]:
             bad=copy.deepcopy(value);change(bad)
             with self.subTest(change=change),self.assertRaises(ValueError):self.inspect(bad)
 
-    def test_empty_finding_list_is_only_allowed_when_request_has_unresolved_obligation(self):
+    def test_empty_finding_list_is_only_allowed_with_abstain_verdict(self):
         value=copy.deepcopy(self.response);value['findings']=[]
         with self.assertRaisesRegex(ValueError,'at least one displayed'):self.inspect(value)
-        value['audit']['unresolved']=['An inert gap.']
+        value['audit']['verdict']='abstain'
         self.assertEqual(self.inspect(value),dict(status='abstain',claims=[],
             reason='The supplied excerpts do not establish the requested fact.'))
-        for bad in [[''],[' '],None,True,'One gap',{},['x'*41]]:
-            value['audit']['unresolved']=bad
-            with self.subTest(bad=bad),self.assertRaises(ValueError):self.inspect(value)
+        for bad in ('',' ','\n',' \n '):
+            value['audit']['reasoning']=bad
+            with self.subTest(bad=repr(bad)),self.assertRaises(ValueError):self.inspect(value)
 
     def test_exact_root_audit_finding_shapes_and_old_formats_are_refused(self):
-        for value in [dict(schema='carr-research-draft/5',parts=[]),
+        legacy=dict(schema='carr-research-draft/6',audit=dict(evidence='Inert legacy audit.',
+            request_coverage=dict(action_method_order='',attributes_units_editions='',
+                conditions_exceptions='',current_state_or_relation='',intervals=''),unresolved=[]),
+            findings=copy.deepcopy(self.response['findings']))
+        for value in [legacy,dict(legacy,schema='carr-research-draft/7'),
+                      dict(schema='carr-research-draft/5',parts=[]),
                       dict(schema='carr-research-draft/4',evidence={},result={}),
                       dict(schema='carr-research-draft/1',status='answer',claims=[],reason='')]:
             with self.subTest(value=value),self.assertRaises(ValueError):self.inspect(value)
         changes=[lambda x:x.update(status='answer'),lambda x:x.update(claims=[]),
                  lambda x:x.update(reason=''),lambda x:x.update(parts=[]),
-                 lambda x:x.update(schema='carr-research-draft/5'),lambda x:x.update(findings={}),
+                 lambda x:x.update(schema='carr-research-draft/6'),lambda x:x.update(findings={}),
                  lambda x:x['audit'].update(ask='An easier generated question?'),
-                 lambda x:x['audit'].update(evidence=''),lambda x:x['audit'].pop('unresolved'),
-                 lambda x:x['audit']['request_coverage'].update(another_facet=''),
-                 lambda x:x['audit']['request_coverage'].pop('conditions_exceptions'),
+                 lambda x:x['audit'].update(evidence='Inert extra field.'),
+                 lambda x:x['audit'].update(request_coverage={}),
+                 lambda x:x['audit'].update(unresolved=[]),
+                 lambda x:x['audit'].pop('reasoning'),lambda x:x['audit'].pop('verdict'),
+                 lambda x:x.update(audit=None),
                  lambda x:x['findings'][0].update(role='answer'),
                  lambda x:x['findings'][0].update(verdict='established'),
                  lambda x:x['findings'][0].pop('text'),
@@ -709,14 +703,14 @@ class WholeRequestAuditorTests(unittest.TestCase):
             self.assertTrue(any('byte bound' in item for item in report['cases'][0]['protocol_errors']))
 
     def test_whole_audit_or_original_quotes_cannot_replace_displayed_findings(self):
-        for replacement in ('audit','coverage','original'):
+        for replacement in ('audit','verdict','original'):
             with self.subTest(replacement=replacement),tempfile.TemporaryDirectory(prefix='wire6-promotion-inert-') as tmp:
                 root=Path(tmp);args=inert_cohort(root,self.frozen)
                 draft=audit.read(root/'case-01/draft.json')
                 envelope=audit.read(root/'case-01/response.json')
                 content=json.loads(envelope['choices'][0]['message']['content'])
-                if replacement=='audit':prose=content['audit']['evidence']
-                elif replacement=='coverage':prose=content['audit']['request_coverage']['attributes_units_editions']
+                if replacement=='audit':prose=content['audit']['reasoning']
+                elif replacement=='verdict':prose=content['audit']['verdict']
                 else:prose=draft['input']['sources'][0]['anchor']['quote']
                 draft['claims'][0]['text']=prose
                 write(root/'case-01/draft.json',draft)
@@ -752,6 +746,107 @@ class WholeRequestAuditorTests(unittest.TestCase):
             self.assertEqual(report['mechanical_verdict'], 'FAIL')
             self.assertTrue(any('Original wire differs' in error
                                 for error in report['cases'][0]['errors']))
+
+
+    def test_reasoning_rejects_nonprintable_unicode_without_repair(self):
+        for bad in ('x\u00ad','x\u200b','x\u200d','x\u202e','x\ufeff','x\u2028',
+                    'x\u0085','x\u00a0','x\r','x\r\n','x\t','x\x00','x\x7f','x\udfff'):
+            for verdict in ('answer','abstain'):
+                with self.subTest(bad=repr(bad),verdict=verdict):
+                    value=copy.deepcopy(self.response)
+                    value['audit']=dict(reasoning=bad,verdict=verdict)
+                    before=copy.deepcopy(value)
+                    with self.assertRaises((ValueError,UnicodeError)):self.inspect(value)
+                    self.assertEqual(value,before)
+        for valid in ('Valid LF\nSecond line.','ї中🙂','e\u0301 and é remain distinct.'):
+            value=copy.deepcopy(self.response);value['audit']['reasoning']=valid
+            self.assertEqual(self.inspect(value)['status'],'answer')
+            self.assertEqual(value['audit']['reasoning'],valid)
+
+    def test_reasoning_and_verdict_require_exact_string_types(self):
+        class StringSubclass(str):
+            pass
+        for field,subclass_value in [('reasoning','Inert reasoning.'),('verdict','answer')]:
+            for bad in (None,True,False,0,1,0.5,[],{},StringSubclass(subclass_value)):
+                with self.subTest(field=field,bad=repr(bad)):
+                    value=copy.deepcopy(self.response);value['audit'][field]=bad
+                    with self.assertRaises(ValueError):self.inspect(value)
+
+    def test_closed_verdict_is_not_inferred_or_normalized_from_reasoning(self):
+        for bad in ('',' ','Answer','ANSWER','answer\n',' answer','abstain ',
+                    'yes','no','established','unresolved'):
+            value=copy.deepcopy(self.response);value['audit']['verdict']=bad
+            with self.subTest(bad=repr(bad)),self.assertRaises(ValueError):self.inspect(value)
+        value=copy.deepcopy(self.response)
+        value['audit']['reasoning']='This inert reasoning contains the words missing and abstain.'
+        self.assertEqual(self.inspect(value)['status'],'answer')
+        value['audit']=dict(reasoning='This inert reasoning says answer and fully supported.',verdict='abstain')
+        self.assertEqual(self.inspect(value),dict(status='abstain',claims=[],
+            reason='The supplied excerpts do not establish the requested fact.'))
+        reversed_members=dict(verdict=value['audit']['verdict'],reasoning=value['audit']['reasoning'])
+        value['audit']=reversed_members
+        self.assertEqual(self.inspect(value)['status'],'abstain')
+
+    def test_saved_abstention_remains_localized_and_claimless(self):
+        for mutation in (None,'claims','reason','status'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory(prefix='wire7-abstain-inert-') as tmp:
+                root=Path(tmp);args=inert_cohort(root,self.frozen)
+                folder=root/'case-02'
+                envelope=audit.read(folder/'response.json')
+                content=json.loads(envelope['choices'][0]['message']['content'])
+                content['audit']['verdict']='abstain'
+                envelope['choices'][0]['message']['content']=canonical(content)
+                write(folder/'response.json',envelope)
+                draft=audit.read(folder/'draft.json')
+                previous_claims=copy.deepcopy(draft['claims'])
+                draft.update(status='abstain',claims=[],reason='Надані уривки не підтверджують запитуваного факту.')
+                if mutation=='claims':draft['claims']=previous_claims
+                elif mutation=='reason':draft['reason']=content['audit']['reasoning']
+                elif mutation=='status':draft['status']='answer'
+                write(folder/'draft.json',draft)
+                (folder/'draft.txt').write_text(rendered(draft),encoding='utf-8')
+                before=(folder/'response.json').read_bytes()
+                report=audit.audit(args)
+                self.assertEqual(report['mechanical_verdict'],'PASS' if mutation is None else 'FAIL')
+                self.assertEqual(report['independent_semantic_verdict'],'NOT_ASSESSED')
+                self.assertEqual(report['model_calls_by_reviewer'],0)
+                self.assertEqual((folder/'response.json').read_bytes(),before)
+                if mutation is None:
+                    self.assertEqual(report['cases'][1]['derived'],dict(status='abstain',claims=[],
+                        reason='Надані уривки не підтверджують запитуваного факту.'))
+                else:
+                    self.assertTrue(any('retained product draft differ' in error
+                                        for error in report['cases'][1]['errors']))
+
+    def test_original_invalid_reasoning_rejection_is_retained_without_repair(self):
+        with tempfile.TemporaryDirectory(prefix='wire7-unicode-rejection-inert-') as tmp:
+            root=Path(tmp);args=inert_cohort(root,self.frozen)
+            folder=root/'case-01'
+            envelope=audit.read(folder/'response.json')
+            content=json.loads(envelope['choices'][0]['message']['content'])
+            content['audit']['reasoning']='Inert retained text ends in a soft hyphen.\u00ad'
+            envelope['choices'][0]['message']['content']=canonical(content)
+            write(folder/'response.json',envelope)
+            for name in ('draft.json','draft.txt'):(folder/name).unlink()
+            result=audit.read(root/'result.json')
+            result['cases'][0].update(status='FAIL',error='Inert original reasoning was not printable.')
+            write(folder/'result.json',result['cases'][0])
+            result.update(status='FAIL',automatic_passes=9)
+            write(root/'result.json',result)
+            before=(folder/'response.json').read_bytes()
+            report=audit.audit(args)
+            row=report['cases'][0]
+            self.assertEqual(row['mechanical_verdict'],'ORIGINAL_PRODUCT_REJECTION_RETAINED')
+            self.assertFalse(row['complete_draft'])
+            self.assertIsNone(row['derived'])
+            self.assertTrue(any('reasoning' in error for error in row['protocol_errors']))
+            self.assertEqual(report['original_status'],'FAIL')
+            self.assertEqual(report['counts']['saved_reopened_drafts'],9)
+            self.assertEqual(report['counts']['retained_protocol_failures'],1)
+            self.assertEqual(report['independent_semantic_verdict'],'NOT_ASSESSED')
+            self.assertEqual(report['model_calls_by_reviewer'],0)
+            self.assertEqual((folder/'response.json').read_bytes(),before)
+            self.assertFalse((folder/'draft.json').exists())
 
 
 if __name__=='__main__':
