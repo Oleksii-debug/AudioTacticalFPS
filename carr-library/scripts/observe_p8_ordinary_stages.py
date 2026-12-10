@@ -54,7 +54,10 @@ def trace_search(app, workspace, edition, query, *, timeout, semantic, joint, th
         result = search(*args, **options)
         stages['lexical_calls'].append({'question_fallback': options.get('question_fallback', False),
             'hits': [{'edition_id': hit['edition_id'], 'revision_id': hit['revision_id'],
-                      'passage_id': hit['passage_id']} for hit in result]})
+                      'passage_id': hit['passage_id'],
+                      'question_fallback': hit.get('question_fallback', False) is True,
+                      'start': hit['start'], 'end': hit['end'],
+                      'quote_sha256': digest(hit['raw_quote'])} for hit in result]})
         return result
 
     statuses = []
@@ -99,6 +102,9 @@ def compare_first_pair(stages, first, cutoff):
            'direct_score_hex': float(anchor['score']).hex(),
            'direct_lexical': first['lexical'],
            'live_lexical': bool(stages['lexical_calls'] and stages['lexical_calls'][0]['hits']),
+           'live_corroborated': any(call['question_fallback'] and
+                                    any(hit['question_fallback'] for hit in call['hits'])
+                                    for call in stages['lexical_calls'][1:]),
            'live_rank_admitted': bool(rank['returned_keys']),
            'live_final_admitted': bool(stages['final'])}
     if rank['query_sha256'] != anchor['query_sha256'] or len(windows) != 1 or windows[0]['source_sha256'] != anchor['window_sha256']:
