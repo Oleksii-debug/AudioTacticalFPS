@@ -14,6 +14,7 @@ import shlex
 import shutil
 import tempfile
 import time
+from time import monotonic as _production_clock
 import unicodedata
 import uuid
 
@@ -1369,10 +1370,14 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
 
     The desktop supplies its shared library broker. Standalone callers can pass
     their existing broker explicitly. No path is guessed as a library root.
+    The saved broker production_seconds limit covers each complete render
+    attempt, including preflight, admission, pause and publication checks.
+    A later explicit resume starts a new attempt; completed checkpoints survive.
     Final content reads accept a pure ``content_cancelled`` query; an original
     Event.is_set is inferred before resource/budget wrappers hide its identity.
     Other legacy cancellation observers run before the final content fence.
     """
+    started = _production_clock()
     if not isinstance(plan, ProductionPlan):
         raise ValueError('Expected a validated production plan.')
     if plan.synthesis_roles and not callable(getattr(engine, 'synthesize', None)):
@@ -1383,6 +1388,24 @@ def render_project(plan, project_dir, *, engine, ffmpeg, cancelled=lambda: False
         raise ValueError('Use an explicit callable production pause control.')
     source_guard = source_guard or (lambda: None)
     cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
+    if broker is not None:
+        from ..operations import ResourceBroker
+        if not isinstance(broker, ResourceBroker):
+            raise TypeError('Use the shared typed local resource coordinator.')
+        # Snapshot the user's whole-attempt allowance before preflight. It is
+        # not renewed per segment, on admission, on pause or during export.
+        seconds = broker.limits.production_seconds
+        if seconds:
+            deadline = started + seconds
+            original_cancelled, original_content = cancelled, content_cancelled
+
+            def expired():
+                return _production_clock() >= deadline
+
+            # The final content fence may poll only this pure clock and the
+            # original pure Stop query, never the arbitrary observer.
+            cancelled = lambda: expired() or original_cancelled()
+            content_cancelled = lambda: expired() or original_content()
     check_cancelled(cancelled)
     _validate_chaptered_export(plan)
     check_cancelled(cancelled)
