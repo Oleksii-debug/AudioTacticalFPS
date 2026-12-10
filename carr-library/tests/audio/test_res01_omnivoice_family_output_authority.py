@@ -10,6 +10,8 @@ import pytest
 
 from carr_library import native_file_metadata
 from carr_library.audio import jobs, omnivoice_avx2 as avx
+from carr_library.audio.kx47_omnivoice import OmniVoiceEngine, ENGINE
+from carr_library.audio.model_manifest import ModelManifestError
 
 
 def write_pcm(path):
@@ -21,6 +23,18 @@ def write_pcm(path):
 @pytest.mark.parametrize('volume', [0, .5, 1])
 @pytest.mark.parametrize('boundary', ['unchanged', 'publisher-entry', 'post-flush'])
 def test_separate_family_output_content_authority(tmp_path, monkeypatch, volume, boundary):
+    _exercise_publication(tmp_path, monkeypatch, volume, boundary)
+
+
+@pytest.mark.parametrize('volume', [0, .5, 1])
+@pytest.mark.parametrize('boundary', ['publisher-entry', 'post-flush'])
+@pytest.mark.parametrize('revocation', ['disabled', 'replacement', 'removed', 'engine'])
+def test_separate_family_rechecks_registration_at_publication(tmp_path, monkeypatch, volume,
+                                                               boundary, revocation):
+    _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation)
+
+
+def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=None):
     ref = tmp_path / avx.WAV
     transcript = tmp_path / avx.TRANSCRIPT
     write_pcm(ref)
@@ -30,7 +44,18 @@ def test_separate_family_output_content_authority(tmp_path, monkeypatch, volume,
                   'toolkit_manifest_sha256': 'b' * 64},
         files={p.name: sha256(p.read_bytes()).hexdigest() for p in (ref, transcript)},
         asset=lambda name: tmp_path / name, manifest_sha256='c' * 64)
-    engine = SimpleNamespace(store=object(), _selected=lambda *args: (manifest, ('en',)))
+    profile = SimpleNamespace(id='fixture', name='Fixture', enabled=True, engine=ENGINE,
+                              manifest_sha256=manifest.manifest_sha256)
+    profiles = {profile.id: profile}
+
+    def registered(profile_id):
+        if profile_id not in profiles:
+            raise ValueError('Missing registration')
+        return profiles[profile_id]
+
+    store = SimpleNamespace(snapshot=lambda: SimpleNamespace(profile=registered))
+    engine = OmniVoiceEngine(store, profile)
+    monkeypatch.setattr(engine, '_selected', lambda *args: (manifest, ('en',)))
     monkeypatch.setattr(avx, 'borrowed_lease', lambda *args: lambda: False)
 
     @contextmanager
@@ -55,6 +80,19 @@ def test_separate_family_output_content_authority(tmp_path, monkeypatch, volume,
     mutations = []
 
     def mutate(path):
+        if revocation is not None:
+            if revocation == 'disabled':
+                profile.enabled = False
+            elif revocation == 'replacement':
+                profile.manifest_sha256 = 'd' * 64
+            elif revocation == 'removed':
+                del profiles[profile.id]
+            elif revocation == 'engine':
+                profile.engine = 'other'
+            else:
+                raise AssertionError(revocation)
+            mutations.append(revocation)
+            return
         before = path.stat()
         original = path.read_bytes()
         with path.open('r+b') as stream:
@@ -89,7 +127,7 @@ def test_separate_family_output_content_authority(tmp_path, monkeypatch, volume,
 
     def render():
         return avx.synthesize(engine, manifest, ('en',), 'Fixture.', output,
-                              voice='local-voice', language='en', volume=volume,
+                              voice=engine.voice_id, language='en', volume=volume,
                               cancelled=lambda: False, resource_lease=None)
 
     if boundary == 'unchanged':
@@ -99,8 +137,12 @@ def test_separate_family_output_content_authority(tmp_path, monkeypatch, volume,
             assert stream.readframes(1) == round(0x1211 * volume).to_bytes(2, 'little', signed=True)
         assert not mutations
     else:
-        with pytest.raises((RuntimeError, ValueError), match='changed'):
-            render()
+        if revocation is not None:
+            with pytest.raises(ModelManifestError, match='registration changed'):
+                render()
+        else:
+            with pytest.raises((RuntimeError, ValueError), match='changed'):
+                render()
         assert len(mutations) == 1
         assert not output.exists()
     assert not list(tmp_path.glob('.omnivoice-avx2-render-*'))

@@ -391,6 +391,7 @@ def synthesize(engine, manifest, languages, spoken, output, *, voice, language, 
         # Preserve the admitted PCM after readers close for the writable flush.
         def publication_cancelled():
             stopped()
+            engine._current_registration(manifest)
             if _replacement_identity(regular_file(ready)) != output_identity:
                 raise ModelManifestError('Publication stage changed before admission.')
             with verified_reader(ready, expected_identity=output_identity[:5]) as stream:

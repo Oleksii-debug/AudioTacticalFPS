@@ -53,7 +53,7 @@ permissions:
   contents: read
 jobs:
   source:
-    if: github.head_ref == 'resonance/res01-receiver-omnivoice-content-authority-20261209'
+    if: github.head_ref == 'resonance/res01-receiver-omnivoice-content-authority-20261209' || github.head_ref == 'resonance/res01-avx2-late-registration-20261210'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
@@ -125,7 +125,7 @@ jobs:
           all_cases = list(root.iter('testcase'))
           if not all_cases or any(case.find(tag) is not None for case in all_cases for tag in ('skipped', 'failure', 'error')):
               raise SystemExit('Strict source matrix contains skipped/failed/error cases')
-          for function, expected in (('test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides', 6), ('test_separate_family_output_content_authority', 9)):
+          for function, expected in (('test_synthesis_rejects_rewritten_pcm_even_if_metadata_coincides', 6), ('test_separate_family_output_content_authority', 9), ('test_separate_family_rechecks_registration_at_publication', 24)):
               matches = [case for case in all_cases if case.get('name', '').startswith(function + '[')]
               if len(matches) != expected or len({case.get('name') for case in matches}) != expected:
                   raise SystemExit(f'Required {expected} {function} cases missing')
