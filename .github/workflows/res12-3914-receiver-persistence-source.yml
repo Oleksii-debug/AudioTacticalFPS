@@ -36,6 +36,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 3
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -45,10 +46,11 @@ jobs:
           mkdir -p res12-3914-receiver-persistence-source-results
           git rev-parse HEAD | tee res12-3914-receiver-persistence-source-results/tested-commit.txt
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD^)" = "318cc0c751e9db148c386e5134879470ef99cf76"
-          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/res12-3914-receiver-persistence-source.yml"
-          test "$(git rev-parse HEAD:carr-library/src)" = "$(git rev-parse HEAD^:carr-library/src)"
-          test "$(git rev-parse HEAD:carr-library/tests)" = "$(git rev-parse HEAD^:carr-library/tests)"
+          expected_source="318cc0c751e9db148c386e5134879470ef99cf76"
+          git merge-base --is-ancestor "$expected_source" HEAD
+          test "$(git diff --name-only "$expected_source" HEAD)" = ".github/workflows/res12-3914-receiver-persistence-source.yml"
+          test "$(git rev-parse HEAD:carr-library/src)" = "$(git rev-parse "$expected_source:carr-library/src")"
+          test "$(git rev-parse HEAD:carr-library/tests)" = "$(git rev-parse "$expected_source:carr-library/tests")"
           git rev-parse HEAD:carr-library/src | tee res12-3914-receiver-persistence-source-results/source-tree.txt
           python - <<'PY'
           import importlib.metadata as metadata
