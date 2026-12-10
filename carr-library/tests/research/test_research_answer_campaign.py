@@ -879,6 +879,56 @@ def test_unfilled_public_freeze_or_fresh_identity_stops_before_execution(frozen_
             sha256(frozen_inputs.manifest.read_bytes()).hexdigest())
 
 
+
+@pytest.mark.parametrize('shared_work', [False, True])
+@pytest.mark.parametrize('mutation', [None, 'title', 'edition', 'swap-labels', 'drop-edition'])
+def test_retained_input_binds_titles_and_editions_to_frozen_catalog(shared_work, mutation):
+    # The original bytes intentionally coincide, so asset digests and excerpt
+    # membership cannot distinguish the two edition-specific labels.
+    raw = 'A synthetic excerpt with identical bytes in both editions.'
+    case = dict(question='What is recorded?', language='en', mode='answer', sources=[
+        dict(id='first', work='work-a', title='Original A', edition='First', text=raw),
+        dict(id='second', work='work-a' if shared_work else 'work-b',
+             title='Original B', edition='Second', text=raw)])
+    if shared_work:
+        expected = [('Synthetic qualification work: work-a',
+                     '{"edition":"First","source_title":"Original A"}'),
+                    ('Synthetic qualification work: work-a',
+                     '{"edition":"Second","source_title":"Original B"}')]
+    else:
+        expected = [('Original A', 'First'), ('Original B', 'Second')]
+    sources = []
+    for index, (original, (title, edition)) in enumerate(zip(case['sources'], expected), 1):
+        anchor = make_anchor(Identity('synthetic-workspace', original['id'],
+            sha256(raw.encode()).hexdigest(), 'synthetic-revision'),
+            Locator('logical_segment', 1), raw, 0, len(raw),
+            Metadata(None, title, edition=edition), text_verified=True)
+        sources.append(local_answers.ResearchSource('E' + str(index), 'synthetic-evidence',
+            sha256(b'synthetic-evidence').hexdigest(), anchor))
+    selected = local_answers.ResearchInput('synthetic-workspace', 'synthetic-topic',
+        case['question'], case['mode'], case['language'], tuple(sources))
+    saved = asdict(selected)
+    metadata = saved['sources'][0]['anchor']['metadata']
+    if mutation == 'title':
+        metadata['title'] = 'Unrelated title'
+    elif mutation == 'edition':
+        metadata['edition'] = 'Unrelated edition'
+    elif mutation == 'swap-labels':
+        other = saved['sources'][1]['anchor']['metadata']
+        metadata['title'], metadata['edition'] = other['title'], other['edition']
+    elif mutation == 'drop-edition':
+        metadata['edition'] = None
+    if mutation is None:
+        _, _, reconstructed = campaign.retained_research_request(
+            encoded(saved), case, 'synthetic-model-no-inference')
+        assert [(row.anchor.metadata.title, row.anchor.metadata.edition)
+                for row in reconstructed.sources] == expected
+    else:
+        with pytest.raises(ValueError, match='title or edition differs from its frozen catalog binding'):
+            campaign.retained_research_request(
+                encoded(saved), case, 'synthetic-model-no-inference')
+
+
 def test_recorded_wire_has_only_compact_selected_span_references_and_bound_output_budget(synthetic):
     output = write_cohort(synthetic, campaign.COHORTS[0])
     wire = campaign.read_json(output / 'actual/case-01/request.json')
