@@ -1,0 +1,134 @@
+{
+  "schema": "res11-p7-first-development-root-source-review/1",
+  "scope": "SOURCE_REVIEW_FOR_ONE_BOUNDED_DEVELOPMENT_CANDIDATE",
+  "candidate": {
+    "commit": "a30a151002ac68467ee6b09d7ee340541ae559a5",
+    "tree": "bf336c0237eaada3f5df6896d22ee2a865e0817f",
+    "base_archive": "c54b5ade6b3c35e272e5f04d56ee2cfc0db509fe",
+    "source_donors": [
+      "6ce1b1b0dd5be3b5a5d942e2551d3ed821bbb3db",
+      "d40068863eb2c07e43d74dee259e2f5babfc6524"
+    ],
+    "addition_count": 10,
+    "modification_count": 0,
+    "deletion_count": 0
+  },
+  "reviewer_role": {
+    "agent": "root",
+    "independent_of_nine_source_files": true,
+    "authored_prospective_resource_selection_and_composition": true,
+    "not_independent_review_of_own_selection": true
+  },
+  "result": "PASS_SOURCE_REVIEW; MANDATORY_NATIVE_SOURCE_GATES_PENDING",
+  "reviewed_source_blobs": [
+    {
+      "path": "carr-library/src/carr_library/semantic_p7.py",
+      "blob": "4e9d6ef4025886816d274899f6b763cfb068710f"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic_p7_registry.py",
+      "blob": "2e011a9dfe972196dd1a132729920d54cd5204df"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_pair_scorer.py",
+      "blob": "0a68c6ebac71ba8213113aa8ba6e429f1fe4bee8"
+    },
+    {
+      "path": ".github/workflows/res11-p7-joint-development.yml",
+      "blob": "431fbad864fc3f8fe9d8ea862d03fd065e17bfa2"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-p7-development-20261209/PROTOCOL.json",
+      "blob": "b1c33f334a9e68138bac59b80f4b0aa93a842ce6"
+    },
+    {
+      "path": "carr-library/scripts/acquire_p7_development.py",
+      "blob": "f0e17a2ecc01329ff9cd3d1b6a273e597bf2c3f0"
+    },
+    {
+      "path": "carr-library/scripts/plan6_p7_development.py",
+      "blob": "6f101ef21f22f9afd2e9e53c8e521b6d4b4a9102"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_acquisition.py",
+      "blob": "248323b1248e1759b955a3c1235c822fc17f1801"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_development.py",
+      "blob": "f6b3a66348f402757005656c291595f4cd60d228"
+    }
+  ],
+  "prospective_selection": {
+    "path": "carr-library/docs/acceptance/res11-p7-development-20261209/resource-selection.json",
+    "blob": "6c3d432a70ab82588ea68d1512caafc5e226e707",
+    "sha256": "8a8dbc09a55a8b6ac846d8411d25c9c057103832bcf3f669808c00abb6847e90",
+    "fixed_before_p7_inference": true,
+    "graph_metadata_condition": "SATISFIED_BY_EXACT_ORIGINAL_RECEIPT"
+  },
+  "actual_graph_gate": {
+    "receipt_blob": "855b55245f36aa41b78560ba94d573c6ea98558c",
+    "receipt_sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b",
+    "receipt_read_and_hash_verified": true,
+    "old_graph": "50 MatMulInteger UINT8/INT8 operands",
+    "candidate_graph": "50 MatMulInteger UINT8/UINT8 operands",
+    "identical_node_count": 1286,
+    "unresolved_operands": 0,
+    "uninspected_nested_functions_sparse_external": 0,
+    "establishes_previous_cpu_failure_cause": false
+  },
+  "static_findings": [
+    "The complete acquisition source is exactly the P6-to-P7 namespace transformation.",
+    "The executable scorer body is exactly the P6-to-P7 namespace transformation; only its module description differs.",
+    "Root independently recomputed the canonical resource-manifest SHA256 581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b and confirmed the graph replacement, unchanged five companion files, license, and separate actual graph/prospective-selection provenance.",
+    "Eight of fourteen prior collector helpers remain exact after namespace substitution. The six changed helpers and new prerequisite-evidence helper bind original history, receipt, selection, and reporting.",
+    "Positive-only cutoff, prediction, count, and development-feasibility arithmetic remain byte-exact. P6 historical admission fields and deltas affect reports only.",
+    "All 384 P6 original query/source/label/window/score/prediction records, original 75/309 admission totals, 36 positive/39 negative admissions, and exact frozen original cutoff are verified.",
+    "Graph, prospective selection, P6 ordinary FAIL, qualifier INVALID and native diagnostic are verified before acquisition or model construction.",
+    "The existing empty Python package initializer is supported by source inventory without dropping its byte binding.",
+    "The collector preserves new provenance by updating its result with the validated preflight object.",
+    "All 18 prior scorer test functions remain exact after namespace substitution, all 42 original development mutation cases remain, and explicit new resource/provenance/history controls were added.",
+    "The two operating systems must each pass all 17 source suites before the sole Windows first384 collection."
+  ],
+  "fixed_run": {
+    "attempt": 1,
+    "candidate_graph_sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f",
+    "graph_bytes": 340858200,
+    "pairs": 384,
+    "positive_pairs": 36,
+    "positive_pairs_per_language": 12,
+    "cutoff": "min of all 36 positive raw logits, inclusive, once after first collection",
+    "negative_labels_choose_cutoff": false,
+    "cutoff_epsilon": 0,
+    "batch": 1,
+    "token_bound": 512,
+    "cpu_threads": [
+      2,
+      1
+    ],
+    "acquisition_seconds": [
+      300,
+      330
+    ],
+    "collection_seconds": [
+      1200,
+      1230
+    ],
+    "threshold_sweeps": 0,
+    "model_retries": 0
+  },
+  "preservation": {
+    "original_development_and_failures": "UNCHANGED",
+    "retrieval_acceptance_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+    "negative_development_feasibility_bound": 53,
+    "development_feasibility_is_quality_acceptance": false
+  },
+  "limits": {
+    "native_source_tests": "NOT_RUN_AT_REVIEW; WORKFLOW_REQUIRED_BEFORE_ACQUISITION",
+    "p7_model_calls_at_review": 0,
+    "p7_quality": "NOT_ASSESSED",
+    "ordinary_path_activation": false,
+    "plan6": "IN_PROGRESS",
+    "main_merge": false,
+    "build_install_release": false
+  }
+}

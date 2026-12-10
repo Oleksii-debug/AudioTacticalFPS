@@ -1,0 +1,191 @@
+{
+  "schema": "res11-p7-six-file-development-freeze/1",
+  "scope": "SOURCE_PREPARATION_ONLY",
+  "donor": {
+    "status": "PASS",
+    "commit": "d40068863eb2c07e43d74dee259e2f5babfc6524",
+    "tree": "38e2d2c4da5a12acac751a7f8d297f3f79e0e7c6",
+    "parent": "827aab246bae78f53864f24d1c0901dd799698f8",
+    "additions": 6,
+    "modifications": 0,
+    "deletions": 0
+  },
+  "peer_donor": {
+    "commit": "6ce1b1b0dd5be3b5a5d942e2551d3ed821bbb3db",
+    "tree": "0d4d7a549265047ef589c13bfb83a53e910c61cd",
+    "parent": "827aab246bae78f53864f24d1c0901dd799698f8",
+    "files": 3,
+    "manifest_identity": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+    "manifest_descriptor_capsule": "b6a9da0848da564b2add2f7dc74247b170f846bf"
+  },
+  "composition": {
+    "root_owned_graph_archive": "c54b5ade6b3c35e272e5f04d56ee2cfc0db509fe",
+    "resource_selection_path": "carr-library/docs/acceptance/res11-p7-development-20261209/resource-selection.json",
+    "resource_selection_blob": "6c3d432a70ab82588ea68d1512caafc5e226e707",
+    "resource_selection_sha256": "8a8dbc09a55a8b6ac846d8411d25c9c057103832bcf3f669808c00abb6847e90",
+    "graph_receipt_path": "carr-library/docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/graph-inspection.json",
+    "graph_receipt_blob": "855b55245f36aa41b78560ba94d573c6ea98558c",
+    "graph_receipt_sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b",
+    "standalone_six_file_donor_is_executable": false,
+    "reason": "Root composition must include the peer registry/scorer/test donor and exact graph/selection evidence before source CI or acquisition."
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/acquire_p7_development.py",
+      "blob": "f0e17a2ecc01329ff9cd3d1b6a273e597bf2c3f0",
+      "bytes": 10745,
+      "sha256": "bb3d9d2b17b09d668ff7368e351dc3ffbd01907b31c655d5619975070e3caa2f"
+    },
+    {
+      "path": "carr-library/scripts/plan6_p7_development.py",
+      "blob": "6f101ef21f22f9afd2e9e53c8e521b6d4b4a9102",
+      "bytes": 52568,
+      "sha256": "f5cad0f8b3ebdaf3107142ce6af84f3e71b14bf7a2b17b57bc6c85eac308ebb6"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_acquisition.py",
+      "blob": "248323b1248e1759b955a3c1235c822fc17f1801",
+      "bytes": 10252,
+      "sha256": "ac03de6a7aee670e8b2e79f789d24e42b2a25af5a8f8a1fdd566db3a4df19786"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_development.py",
+      "blob": "f6b3a66348f402757005656c291595f4cd60d228",
+      "bytes": 17535,
+      "sha256": "fc736b4df12a779a07614691bc44c6abd4e53f5c8f7f48d6cbe511af1d9627a6"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-p7-development-20261209/PROTOCOL.json",
+      "blob": "b1c33f334a9e68138bac59b80f4b0aa93a842ce6",
+      "bytes": 18959,
+      "sha256": "73202d888946637d43ddae6685522057110b5ebdbdb64d9d1708282f1071945c"
+    },
+    {
+      "path": ".github/workflows/res11-p7-joint-development.yml",
+      "blob": "431fbad864fc3f8fe9d8ea862d03fd065e17bfa2",
+      "bytes": 22352,
+      "sha256": "4af41387a5b844ddce3e3a3a7071a9c39690d3d3185b4b150e79c330985389d5"
+    }
+  ],
+  "readback": {
+    "status": "PASS",
+    "files": 6,
+    "exact_text": true,
+    "sha256": true
+  },
+  "static_comparisons": {
+    "status": "PASS",
+    "source_parent": "827aab246bae78f53864f24d1c0901dd799698f8",
+    "original_development_helpers": 14,
+    "unchanged_after_namespace": [
+      "canonical",
+      "require",
+      "read_bytes",
+      "decode",
+      "finite",
+      "anchor_identity",
+      "collect",
+      "main"
+    ],
+    "changed_helpers": [
+      "protocol",
+      "original_inputs",
+      "source_inventory",
+      "preflight",
+      "validate_features",
+      "select_rows"
+    ],
+    "new_helpers": [
+      "prerequisite_evidence"
+    ],
+    "selection_arithmetic": "BYTE_EXACT",
+    "acquisition": "BYTE_EXACT_AFTER_NAMESPACE",
+    "workflow": "EXACT_NAMESPACE_PLUS_THREE_PRESERVED_P6_SUITES",
+    "source_suites": 17,
+    "protocol_literal_parity": {
+      "status": "PASS",
+      "method": "Reconstructed generated Python literal with the independently verified frozen registry/descriptor and constants; compared complete object to PROTOCOL.json. No Python execution claimed."
+    },
+    "native_python_tests": "NOT_RUN_OFFLINE_EXECUTOR; REQUIRED_BEFORE_RESOURCE_ACQUISITION"
+  },
+  "preserved_protocol_objects": {
+    "acceptance_policy_sha256": true,
+    "acquisition": true,
+    "collection": true,
+    "counts": true,
+    "empirical_risks": true,
+    "fixture_sha256": true,
+    "forbidden": true,
+    "old_feature_source": true,
+    "old_features_sha256": true,
+    "old_model_identity": true,
+    "old_selection_sha256": true,
+    "production_activation": true,
+    "quality_acceptance": true,
+    "prior_p5_development": true,
+    "prior_p5_ordinary": true,
+    "metadata_only_capture_is_model_qualification": true,
+    "metadata_archive_commit": true,
+    "metadata_receipt": true
+  },
+  "preserved_tests": {
+    "all15_old_development_test_functions_retained": true,
+    "original_mutation_controls": 42,
+    "all_old_mutations_retained_in_original_order": true,
+    "new_mutation_controls": 9,
+    "new_p6_reporting_independence_control": 1,
+    "new_p6_original_hash_controls": 2,
+    "new_graph_selection_and_prior_failure_hash_controls": 5,
+    "original_acquisition_test_source": "Exact after namespace, with one added two-case preflight failure test",
+    "new_acquisition_preflight_controls": 2,
+    "pair_tests_owned_by_peer": true
+  },
+  "new_preflight_bindings": {
+    "graph_inspection": "Exact original SHA256 plus COMPLETE diagnostic-only zero-model/operator source state",
+    "prospective_resource_selection": "Exact original SHA256; selected graph path/local name/bytes/hash and repo/revision agree with sealed registry",
+    "prior_p6_development": "Exact feature/selection SHA256, source/schema/model identity, every384 complete query/window/label/history binding, frozen original predictions,75/309 counts,36 positives and original inclusive cutoff",
+    "prior_p6_ordinary": "Exact original replay FAIL and qualifier INVALID bytes and source bindings",
+    "prior_p6_diagnostic": "Exact original native receipt bytes and unchanged FAIL/INVALID/diagnostic-only state"
+  },
+  "algorithm": {
+    "new_candidate_count": 1,
+    "original_pairs": 384,
+    "positives": 36,
+    "per_language_positive": 12,
+    "negative_total": 348,
+    "positive_only_cutoff": "min of all36 positive raw logits from the first new collection, inclusive",
+    "negative_inputs_choose_cutoff": false,
+    "old_p6_cutoff_changed": false,
+    "epsilon_added": false,
+    "selection_prediction_and_feasibility_arithmetic": "BYTE_EXACT",
+    "development_negative_feasibility_bound": 53,
+    "whole_selected_floor": 0.25,
+    "whole_catalog_floor": 0.435,
+    "native_batch": 1,
+    "complete_pair_tokens": 512,
+    "maximum_eligible_anchors": 4,
+    "provider": "CPUExecutionProvider",
+    "intra_threads": 2,
+    "inter_threads": 1,
+    "acquisition_cooperative_hard_seconds": [
+      300,
+      330
+    ],
+    "collection_cooperative_hard_seconds": [
+      1200,
+      1230
+    ]
+  },
+  "verification_limits": {
+    "native_python_compile_and_tests": "NOT_RUN; local executor unavailable",
+    "mandatory_ci": "Both Linux and Windows run17 required source suites and exact preflight successfully before acquisition; existing14 suites plus new3 P7 suites",
+    "model_calls_by_author": 0,
+    "evaluation_calls_by_author": 0,
+    "resource_downloads_by_author": 0,
+    "branches_created": 0,
+    "workflow_dispatches": 0,
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED",
+    "whole_plan_acceptance": "NOT_DECIDED"
+  }
+}

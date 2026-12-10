@@ -1,0 +1,152 @@
+{
+  "schema": "res11-p7-registry-descriptor-freeze/1",
+  "manifest": {
+    "files": [
+      {
+        "path": "onnx/model_uint8.onnx",
+        "local": "model_uint8.onnx",
+        "bytes": 340858200,
+        "maximum_bytes": 340858200,
+        "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f"
+      },
+      {
+        "bytes": 17082999,
+        "local": "tokenizer.json",
+        "maximum_bytes": 17082999,
+        "path": "tokenizer.json",
+        "sha256": "3ffb37461c391f096759f4a9bbbc329da0f36952f88bab061fcf84940c022e98"
+      },
+      {
+        "bytes": 522,
+        "local": "README.md",
+        "maximum_bytes": 522,
+        "path": "README.md",
+        "sha256": "1a91eeec81b16336261db45cc6b6814c331ceaf784ce820b2d86e72f8bb39e14"
+      },
+      {
+        "bytes": 1578,
+        "local": "config.json",
+        "maximum_bytes": 1578,
+        "path": "config.json",
+        "sha256": "dfa5713436ecb4616eaa576795c8d3efd1f03122031a1ad4973d0b6b7e7edfd3"
+      },
+      {
+        "bytes": 1340,
+        "local": "tokenizer_config.json",
+        "maximum_bytes": 1340,
+        "path": "tokenizer_config.json",
+        "sha256": "6f00514620aff01ba8b7291b2394e98daca5be264cb743805232d9ae27494b2a"
+      },
+      {
+        "bytes": 964,
+        "local": "special_tokens_map.json",
+        "maximum_bytes": 964,
+        "path": "special_tokens_map.json",
+        "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_evidence": {
+      "authority": "First retained official base card at the immutable resolved revision; derivative card identifies that base.",
+      "base_card_sha256": "3d010454d2949f8188bb3496951594e19c35076652e04d203cbd7e20ef3a3871",
+      "base_declared_license": "apache-2.0",
+      "base_repository": "Alibaba-NLP/gte-multilingual-reranker-base",
+      "base_revision": "8215cf04918ba6f7b6a62bb44238ce2953d8831c",
+      "derivative_identifies_base": true,
+      "derivative_own_license_declaration": null
+    },
+    "metadata_provenance": {
+      "artifact_id": 16352301599,
+      "attempt": 1,
+      "model_calls": 0,
+      "original_receipt_sha256": "b07c6734f2cb9f5862e53f0974743e9978eb9ff1df71333c22635dce427b849d",
+      "original_zip_digest_source": "GITHUB_ARTIFACT_API",
+      "original_zip_sha256": "41e718b41ba39af157b67218a3142301340abe2fffa3fb641b29b4a1308152cd",
+      "receipt_bytes_source": "TIMESTAMP_STRIPPED_ORIGINAL_JOB_LOG_MATCHING_CAPTURE_SERIALIZATION",
+      "run_id": 48441669894,
+      "source_commit": "4a4a973ab1adbfd0087f473c3c689ea3a21b22bb",
+      "weights_acquired": false
+    },
+    "repo": "onnx-community/gte-multilingual-reranker-base",
+    "revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+    "schema": "carr-p7-publisher-model-manifest/1",
+    "graph_inspection_provenance": {
+      "source_commit": "23f737d99801eece92fa6ad18afc1fa847a47580",
+      "run_id": 48459310643,
+      "attempt": 1,
+      "job_id": 148855336045,
+      "scope": "DIAGNOSTIC_ONLY",
+      "execution_status": "COMPLETE",
+      "receipt_path": "docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/graph-inspection.json",
+      "receipt_blob": "855b55245f36aa41b78560ba94d573c6ea98558c",
+      "receipt_bytes": 183873,
+      "receipt_sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b",
+      "original_job_log_sha256": "0db78f38b7426fd3036d2b29e9de463f83a4b999ae65a5ef4c7189e1539ceec5",
+      "weights_acquired": true,
+      "model_calls": 0,
+      "operator_executions": 0,
+      "external_tensor_files_read": 0,
+      "source_unchanged": true,
+      "original_graph": {
+        "path": "onnx/model_quantized.onnx",
+        "bytes": 340858200,
+        "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35",
+        "quantized_nodes": 50,
+        "operand_type_counts": {
+          "UINT8/INT8": 50
+        }
+      },
+      "selected_graph": {
+        "path": "onnx/model_uint8.onnx",
+        "bytes": 340858200,
+        "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f",
+        "quantized_nodes": 50,
+        "operand_type_counts": {
+          "UINT8/UINT8": 50
+        },
+        "unresolved_tensors": 0,
+        "nested_graphs_not_inspected": 0,
+        "local_functions_not_inspected": 0,
+        "sparse_initializers_not_inspected": 0
+      },
+      "numeric_or_hardware_cause": "NOT_ESTABLISHED_BY_STRUCTURAL_INSPECTION"
+    },
+    "prospective_selection": {
+      "path": "docs/acceptance/res11-p7-development-20261209/resource-selection.json",
+      "blob": "6c3d432a70ab82588ea68d1512caafc5e226e707",
+      "bytes": 5276,
+      "sha256": "8a8dbc09a55a8b6ac846d8411d25c9c057103832bcf3f669808c00abb6847e90",
+      "selection_before_candidate_inference": true,
+      "native_calls_at_selection": 0,
+      "quality_evaluations_at_selection": 0
+    }
+  },
+  "manifest_identity": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+  "descriptor": {
+    "schema": "carr-p7-joint-pair-scorer/1",
+    "model_manifest_sha256": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+    "score": "publisher single LABEL_0 raw ranking logit; identity activation",
+    "pair_order": [
+      "complete original query",
+      "one complete exact source window"
+    ],
+    "template": "<s> query </s></s> window </s>",
+    "truncation": "FORBIDDEN; reject an over-budget complete pair before inference",
+    "padding": "NONE; native batch is exactly one pair",
+    "maximum_pair_tokens_including_specials": 512,
+    "maximum_pairs_per_admission": 4,
+    "native_batch": 1,
+    "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+    "runtime_versions": {
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3",
+      "numpy": "2.3.5"
+    },
+    "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+    "development_only": true,
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "prior_p6_manifest_identity": "414d59cc51b912b1d36504a0632b3bc829b0672dd7db8ce6024e1a75fe75a2c0",
+  "proof": "Exact Python-style canonical JSON verified against original P6 manifest before applying graph/schema/provenance changes."
+}
