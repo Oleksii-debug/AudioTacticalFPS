@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "status": "PASS_INDEPENDENT_WINDOWS_HANDOFF_LINKAGE",
+  "application_source": "18f265c072902911fa447387c6d0ae35bea57207",
+  "application_tree": "7187a1fde2f984631bd6a4278cabe92730aab314",
+  "application_run": 48501472900,
+  "bootstrap_source": "98307a7d973ca980a1ecb3359790d84bd1a9509c",
+  "bootstrap_run": 48502580456,
+  "owner_job": 149000291063,
+  "original_handoff": {
+    "id": 16384180884,
+    "name": "resonance-owner-setup-98307a7d973ca980a1ecb3359790d84bd1a9509c-app-18f265c072902911fa447387c6d0ae35bea57207",
+    "bytes": 3613205,
+    "sha256": "46268fd83b769f18b68c7b3c973cf0f9bc14f5f48cb8215f0e4ba7aefbb280ce",
+    "members": 13,
+    "crc": "PASS"
+  },
+  "original_diagnostics": {
+    "id": 16383741398,
+    "name": "res14-owner-bootstrap-evidence-98307a7d973ca980a1ecb3359790d84bd1a9509c-1",
+    "bytes": 82942,
+    "sha256": "9c5c91c71a901fd4b871b64d9c7ba3fee8e397cac21ea42eb7a6c055d630193c",
+    "members": 51,
+    "crc": "PASS"
+  },
+  "recipe_sha256": "50c554a5c356946685424c6beb155a8bf890fec88198b7a6c16f1ca71fcd4dcf",
+  "exact_handoff_files": {
+    "core-bundle-manifest.json": {
+      "bytes": 548000,
+      "sha256": "2ba2f519d64308d092a539a059f9757c109b5c080b9095833c78dea1371fc3c3"
+    },
+    "core-installation-binding.json": {
+      "bytes": 890,
+      "sha256": "076ad7f68311930f43b8bdb75370b14af13bc6fb6a3a7d04d1ef73f09d8c1647"
+    },
+    "local-bundle-manifest.json": {
+      "bytes": 549037,
+      "sha256": "d079b5d643a6ad0bd8d3f8679d75b097ae495135511ee0b94e1bd7e644b6ed03"
+    },
+    "native-runtime-manifest.json": {
+      "bytes": 987,
+      "sha256": "94155f10497eafa75172839297fc7c76f140ea0aebebdcf10a5bf5218dcb1948"
+    },
+    "owner-bootstrap-tools.json": {
+      "bytes": 1507,
+      "sha256": "a400b7153892f894204a2c357b11bb6c5657ea1000b2202272250be59ff7af41"
+    },
+    "owner-bootstrap.json": {
+      "bytes": 2679,
+      "sha256": "50c554a5c356946685424c6beb155a8bf890fec88198b7a6c16f1ca71fcd4dcf"
+    },
+    "OWNER_SETUP.txt": {
+      "bytes": 8350,
+      "sha256": "e5e7dee9f0ddf46660c1551a257019f55207616e23fadaec4d6f03124de5744b"
+    },
+    "SetupResonance.cmd": {
+      "bytes": 7872,
+      "sha256": "ab2c1169c5c267f49ca74dd6d0f8cd5169f64c790de2cc096613ce4f7c0698bd"
+    },
+    "SetupResonance.cmd.in": {
+      "bytes": 7825,
+      "sha256": "106d75bb6867b79e96491bd0e5a505b9e6174976b6e092802eac6d3bb18cbc4d"
+    },
+    "setup_owner.py": {
+      "bytes": 62809,
+      "sha256": "633a363e6a64f5f635e3f7cb1d6802b4c4fce10a4a74798a12d9249427930b6c"
+    },
+    "universal_research_library-0.2.0.dev3-py3-none-any.whl": {
+      "bytes": 3243876,
+      "sha256": "975c749623ce4e7ef87fcc3a70838284131fa361279caa4a4c247a125dc47320"
+    },
+    "windows-qualification.json": {
+      "bytes": 685,
+      "sha256": "75473380009b407e55fab58cbe8830fbe19b73850d7170242350659a82e4a214"
+    }
+  },
+  "wheel_sha256": "975c749623ce4e7ef87fcc3a70838284131fa361279caa4a4c247a125dc47320",
+  "binding": "Successful exact application -> original API-digest artifact -> same wheel/manifests -> exact bootstrap recipe/CMD -> real owner install -> unchanged handoff",
+  "actual_owner_gates": {
+    "owner_cmd": "PASS",
+    "installed_launchers": "PASS",
+    "installed_desktop": "PASS",
+    "persistent_native_audio": "PASS",
+    "unchanged_handoff": "PASS",
+    "ukrainian_voice_registration": "PASS",
+    "three_speaker_synthesis": "PASS",
+    "windows_bootstrap_source": "PASS",
+    "declined_cmd_consent": "PASS",
+    "start_menu_shortcut": "PASS",
+    "exact_piper_crt": "PASS",
+    "outer_semantic_launcher": "PASS",
+    "installed_semantic_suite": "PASS"
+  },
+  "interface_language": "uk",
+  "ukrainian_speakers": 3,
+  "prior_voice_profile": "PRESERVED_UNCHANGED",
+  "start_menu_name": "Резонанс (Resonance)",
+  "reviewer_product_or_model_execution": false,
+  "limitations": [
+    "Physical keyboard/listening and signed release are not claimed",
+    "MiniLM usability does not discharge the frozen D12 model-quality gates",
+    "Downloaded third-party runtime/model bytes remain owner-local; the handoff transfers only the declared first-party files"
+  ]
+}
