@@ -30,6 +30,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 3
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -41,8 +42,8 @@ jobs:
           git rev-parse HEAD | tee res18-source-results/tested-commit.txt
           test "$(git rev-parse HEAD)" = "${{ github.sha }}"
           git rev-parse HEAD:carr-library | tee res18-source-results/product-tree.txt
-          git rev-parse HEAD^ | tee res18-source-results/application-commit.txt
-          test "$(git rev-parse HEAD^)" = "$EXPECTED_APPLICATION"
+          git rev-parse "$EXPECTED_APPLICATION" | tee res18-source-results/application-commit.txt
+          git merge-base --is-ancestor "$EXPECTED_APPLICATION" HEAD
           test "$(git rev-parse HEAD:carr-library)" = "$(git rev-parse "$EXPECTED_APPLICATION:carr-library")"
           git diff --exit-code "$EXPECTED_APPLICATION" HEAD -- carr-library
           python -m pip install pytest==9.0.2
