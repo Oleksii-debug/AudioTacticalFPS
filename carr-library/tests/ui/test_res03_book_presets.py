@@ -19,7 +19,9 @@ def preset_view(index, *, language='en'):
     view.voices = ({'id': 'fixture:uk'},)
     view.voice = SimpleNamespace(GetSelection=lambda: 0)
     view.effect_presets = builtin_effect_presets()
-    view.effect_preset = SimpleNamespace(GetSelection=lambda: index)
+    view.effect_preset = SimpleNamespace(
+        GetSelection=lambda: index,
+        GetStringSelection=lambda: view.effect_presets[index - 1].name if 1 <= index <= len(view.effect_presets) else view.tr('No effects'))
     for name, value in {'language': 'uk', 'voice_rate': '2', 'pitch': '-1', 'volume': '0.8',
                         'pan': '-0.25', 'characters': '10000', 'pattern': '',
                         'template': '{index:04d} - {book} - {part}', 'first': '', 'last': ''}.items():
@@ -35,7 +37,11 @@ def preset_view(index, *, language='en'):
 @pytest.mark.parametrize('index', range(4))
 def test_selected_preset_binds_exact_role_effects_without_changing_voice_controls(index):
     view = preset_view(index)
-    role = view.settings()['role']
+    # Display text is not the saved preset identity; retain the typed model name.
+    view.effect_preset.GetStringSelection = lambda: 'Localized display label only'
+    settings = view.settings()
+    role = settings['role']
+    assert settings['preset_name'] == ('' if index == 0 else builtin_effect_presets()[index - 1].name)
     assert role.effects == (() if index == 0 else builtin_effect_presets()[index - 1].effects)
     assert (role.voice, role.language, role.rate, role.pitch, role.volume, role.pan) == (
         'fixture:uk', 'uk', 2, -1, 0.8, -0.25)
