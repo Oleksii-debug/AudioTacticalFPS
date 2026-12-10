@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "status": "PASS_SOURCE_SCOPE",
+  "reviewed_date_utc": "2026-12-10",
+  "base": "1370e3e8c396c2d48e4b82526a93f4d50ba3a996",
+  "product_source_commit": "5c8c24a61710ae043e3c33e112e014eb8124ac3d",
+  "qualified_commit": "8ef6c2a55238c61721d2aca968de27c51927bfc2",
+  "tree": "f8fdfa883e33bc9a4327ee205b55aecad627c90d",
+  "source_tree": "a3087e9e339321aa229c3f9759d18694ffe798cb",
+  "tests_tree": "d159cc3caffaf5ed9f43eb251f1181f57ae460c1",
+  "changes": [
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "preimage": "b3980233d704efdd748a1ee73b46782bae259d72",
+      "postimage": "a7b5d2adc99b395f3ee44fb004e2b4e85dae5172",
+      "sha256": "a8e036b1b6255bac7e6184e0283e413e791e2d9c9709de11e04f69031f05c3ad"
+    },
+    {
+      "path": "carr-library/tests/ui/test_book_batch_dialog.py",
+      "preimage": "bdbf6c0b4464ce316afc6633acfbd1016ae094a7",
+      "postimage": "b887e163b01aeae2691350b56d35226f29b2fe6f",
+      "sha256": "a385241e283cd9bc8e0bb80243199a5f139d848802df4a0ad81f3975dfe3d908"
+    },
+    {
+      "path": "carr-library/tests/ui/test_res02_batch_dialog_authority.py",
+      "preimage": "ecf077db479e8e758e00cec85557abf393bb19d0",
+      "postimage": "3ea1dfb1b11aa8badc5f8857145726f0601a982f",
+      "sha256": "cc145812183261d1cd5fec987767ea5bdeac3fb4f59d32ce247229ac495d141d"
+    },
+    {
+      "path": "carr-library/tests/ui/test_remaining_dialog_locale.py",
+      "preimage": "5eff896f58b4f2495a8567861285baec94c25e39",
+      "postimage": "9e9ed3ddb894c2118c6f0eb4c3b72acc9fd1621c",
+      "sha256": "0fe437e408cd284a63ce062bd8f07a06765f3283ff91582363aa09b8cae73605"
+    }
+  ],
+  "command": [
+    "/workspace/scratch/2c8cf5e5d6e1/resonance-venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/ui/test_book_batch_dialog.py",
+    "tests/ui/test_res02_batch_dialog_authority.py",
+    "tests/ui/test_remaining_dialog_locale.py",
+    "tests/ui/test_res03_book_presets.py",
+    "tests/audio/test_book_plans.py",
+    "tests/audio/test_book_batch.py",
+    "--tb=short",
+    "--junitxml=review/book-custom-preset-compose-20261210/source.xml"
+  ],
+  "environment": {
+    "PYTHONPATH": "src:.",
+    "working_directory": "/workspace/scratch/2c8cf5e5d6e1/resonance-audio-compose/carr-library",
+    "host_platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "import_origin_checked": "src/carr_library/__init__.py",
+    "declared_test_venv": "/workspace/scratch/2c8cf5e5d6e1/resonance-venv",
+    "actual_ffmpeg": "/usr/bin/ffmpeg"
+  },
+  "result": {
+    "file": "source.xml",
+    "sha256": "6dbaca1781b3998572af55d91fd4c5291d45774ff418f6db03784571d85eb946",
+    "bytes": 36385,
+    "cases": 242,
+    "distinct": 242,
+    "failure": 0,
+    "error": 0,
+    "skipped": 0,
+    "classes": {
+      "tests.audio.test_book_batch": 33,
+      "tests.audio.test_book_plans": 16,
+      "tests.ui.test_book_batch_dialog": 27,
+      "tests.ui.test_remaining_dialog_locale": 52,
+      "tests.ui.test_res02_batch_dialog_authority": 103,
+      "tests.ui.test_res03_book_presets": 11
+    },
+    "case_identity_sha256": "0fe40645cbf6040d35d2cefe11d23e2a979fe5188e103278bc15b583a74d6960",
+    "suite": {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "242",
+      "time": "76.716",
+      "timestamp": "2026-12-10T08:32:20.535623+00:00",
+      "hostname": "406030158929"
+    }
+  },
+  "primary_log": {
+    "file": "source.log",
+    "bytes": 351,
+    "sha256": "1dcede985487564b3c91477f683256068f363bd6ebd8cfd1ccf979ee80373fe7"
+  },
+  "initial_failure": {
+    "commit": "5c8c24a61710ae043e3c33e112e014eb8124ac3d",
+    "result": {
+      "file": "initial-5c8c24a6-failed.xml",
+      "sha256": "6fe318940d294285c3db61ca9f26a25958ce76f7ff50f29a67d9bc8555ad4d1e",
+      "bytes": 204061,
+      "cases": 242,
+      "distinct": 242,
+      "failure": 17,
+      "error": 17,
+      "skipped": 0,
+      "classes": {
+        "tests.audio.test_book_batch": 33,
+        "tests.audio.test_book_plans": 16,
+        "tests.ui.test_book_batch_dialog": 27,
+        "tests.ui.test_remaining_dialog_locale": 52,
+        "tests.ui.test_res02_batch_dialog_authority": 103,
+        "tests.ui.test_res03_book_presets": 11
+      },
+      "case_identity_sha256": "0fe40645cbf6040d35d2cefe11d23e2a979fe5188e103278bc15b583a74d6960",
+      "suite": {
+        "name": "pytest",
+        "errors": "17",
+        "failures": "17",
+        "skipped": "0",
+        "tests": "242",
+        "time": "81.441",
+        "timestamp": "2026-12-10T08:30:03.892804+00:00",
+        "hostname": "406030158929"
+      }
+    },
+    "reason": "The existing native_double omitted wx.EVT_CHOICE required by the accepted receiver constructor; 17 fixture failures and 17 setup errors, all same absent event. Product code was not changed to bypass it.",
+    "log_file": "initial-5c8c24a6-failed.log",
+    "log_sha256": "bd9b77c1c03534fdbea85e19ae49d9508d7392a3a0d6e0dba126af8650c48c00",
+    "resolution": "Test-only successor adds EVT_CHOICE to the explicit wx double and strengthens actual save/load after deleting/replacing the custom JSON; every prior case retained."
+  },
+  "accepted_preset_cases": {
+    "path": "carr-library/tests/ui/test_res03_book_presets.py",
+    "blob": "7e1c7052f9abb961c5858f03ee749c6cfff32858",
+    "unchanged_at_qualified_head": true,
+    "cases": 11
+  },
+  "root_review": {
+    "reviewer": "/root",
+    "scope": "Exact production delta 5c8c24a6 against1370",
+    "verdict": "No production blocker found",
+    "statement": "Root independently reviewed exact production delta5c8c24a6 against1370:43lines, existing owned begin/result,64KiB validated loader, immutable effect capture, existing preview/schema/dependencies preserved. No production blocker found."
+  },
+  "not_claimed": [
+    "Composed Windows whole-tree execution",
+    "Actual native control or keyboard/NVDA acceptance",
+    "Real voice/model inference",
+    "Physical recording/monitoring/listening",
+    "Final application installation",
+    "Whole CEU or whole-plan promotion"
+  ],
+  "new_ci_runs": 0,
+  "diagnostic_workflow_in_delta": false,
+  "historical_windows_component_receipt": "windows-91034/review.json"
+}
