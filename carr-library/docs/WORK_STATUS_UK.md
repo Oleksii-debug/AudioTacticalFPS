@@ -496,3 +496,21 @@ python -B -m pytest -q tests/audio/test_voice_profiles.py tests/audio/test_produ
 Незалежно перевірено оригінальний Windows ZIP (3 608 187 байтів; SHA-256 `9ed89cc7bcbb62fe875e6b29351ed6cd356ab72758898770d0abb08755da64d5`), точні 12 файлів, ordinary installer admission, всі дев’ять фактичних CMD-кроків, запуск українського desktop, три Piper-голоси, збереження попереднього вимкненого профілю, FFmpeg, offline MiniLM та ярлик. Первинний run [48501083714](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501083714), application run [48498095821](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48498095821). Повний доказ: [windows-owner-independent-review.json](release-control/evidence/resonance-completion-20261210-04e260/windows-owner-independent-review.json).
 
 DONE стосується точного комплекту; пізніші source-зміни, human listening/physical acceptance, підписаний фінальний випуск та всі 18 напрямів не вважаються завершеними цим записом. Статуси інших розділів і спільний кандидат збережені.
+
+
+## 2026-12-10 — Публікація звіту порівняння голосів: DONE
+
+Виявлення зміни comparison.json або файлів обох голосових профілів після кожного зовнішнього Stop callback аж до остаточної публікації. Початкові 8 відмов збережені. Windows і Ubuntu: 237 перевірок на кожній ОС, включно з 12 окремими сценаріями. Локально 399 PASS разом із перевірками інтерфейсу. Усі чотири файли злиття точно збігаються з перевіреними.
+
+[Злиття #3883](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/1b82687dcd39d19859da56af157d6fae86662ce3) — [1b82687d](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3883). [Перевірки](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502974287). [Первинні докази](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/9475ab0b983e963014b3053bcb435f5b9f4d2af5/carr-library/docs/acceptance/d01-workshop-report-20261210/README_UK.md).
+
+Перевірено публікацію звіту на підготовлених даних, не якість клонування, права на моделі або людське прослуховування. D01-A залишається BLOCKED.
+
+
+## 2026-12-10 — Скасування завантаження мовних даних: DONE
+
+Якщо після завершення фонової роботи, але перед обробкою результату в інтерфейсі, натиснути «Скасувати», попередні записи та мовна матриця залишаються незмінними. Початкові 6 відмов збережені. Windows і Ubuntu: чотири повні модулі, 76 перевірок на кожній ОС, включно з 13 окремими сценаріями. Три постійні файли злиття точно збігаються з перевіреними; тимчасовий workflow відсутній.
+
+[Злиття #3912](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/734820ef55aee820f7241b06816c811c61c9c426) — [734820ef](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3912). [Перевірки](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503851665). [Первинні докази](https://github.com/Oleksii-debug/AudioTacticalFPS/blob/a8b9087a2d9e1affd131abef4c0dbd56b2dbea69/carr-library/docs/acceptance/d18-language-cancel-20261210/README_UK.md).
+
+Не розширює перелік мов та не підтверджує якість вимови, моделей чи повну доступність кожної конфігурації. Статуси D18-B/C збережено.
