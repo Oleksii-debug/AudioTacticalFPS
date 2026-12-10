@@ -64,3 +64,56 @@ def test_duplicate_owned_identity_fails_closed():
 def test_malformed_owned_alternative_fails_closed():
     with pytest.raises(ValueError, match='invalid alternative identity'):
         parse_devices(listing('[dshow @ a] "Mic" (audio)', '[dshow @ a] Alternative name invalid'))
+
+
+# FFmpeg 9.1, signed VB-CABLE on Windows x64. Original stderr from native
+# run 48504370135; neither enumeration nor this reproduction records audio.
+_INPUT = '[in#0 @ 0000029b35919ec0]'
+_ALTERNATIVE = (r'@device_cm_{33D9A762-90C8-11D0-BD43-00A0C911CE86}'
+                r'\wave_{6A1326DD-F295-4974-921F-CFA128E41892}')
+_AUDIO = _INPUT + ' "CABLE Output (VB-Audio Virtual Cable)" (audio)'
+_IDENTITY = _INPUT + '   Alternative name "' + _ALTERNATIVE + '"'
+
+
+def test_pinned_ffmpeg_91_exact_native_audio_inventory():
+    raw = ('\r\n'.join((_INPUT + ' Could not enumerate video devices (or none found).',
+                        _AUDIO, _IDENTITY, 'Error opening input file dummy.')) + '\r\n').encode()
+    assert sha256(raw).hexdigest() == 'f5e8e8f06a1eb34639e340c9d6df7547dafbc7586ca015c622455cae0ee85ceb'
+    device, = parse_devices(raw)
+    assert device.name == 'CABLE Output (VB-Audio Virtual Cable)'
+    assert device.backend == 'dshow'
+    assert device.alternative == _ALTERNATIVE
+    assert device.id == sha256(_ALTERNATIVE.encode()).hexdigest()
+
+
+@pytest.mark.parametrize('owner', [
+    '[in#1 @ 0000029b35919ec0]', '[in#0:0 @ 0000029b35919ec0]',
+    '[in#0 @ 0000029b35919ec1]', '[dshow @ 0000029b35919ec0]',
+    '[in#0 @ 0000029b35919ecZ]', '[in#0 @ 0000029b35919ec]',
+    '[in#0 @ 0000029b35919ec00]', '[out#0 @ 0000029b35919ec0]',
+])
+def test_ffmpeg_91_device_and_alternative_need_the_same_input_owner(owner):
+    assert parse_devices(listing(_AUDIO, _IDENTITY.replace(_INPUT, owner))) == ()
+    assert parse_devices(listing(_AUDIO.replace(_INPUT, owner), _IDENTITY)) == ()
+
+
+@pytest.mark.parametrize('name', [
+    '"Camera" (video)', '"Unknown" (none)', '"Not tagged"',
+    'diagnostic: "Unrelated" (audio)', '"Extra" (audio) diagnostic',
+])
+def test_ffmpeg_91_requires_explicit_complete_audio_row(name):
+    assert parse_devices(listing(_INPUT + ' DirectShow audio devices',
+                                 _INPUT + ' ' + name, _IDENTITY)) == ()
+
+
+def test_ffmpeg_91_stale_identity_duplicate_and_malformed_input_fail_closed():
+    assert parse_devices(listing(_AUDIO, '[in#1 @ 0000029b35919ec0] "Wrong" (audio)', _IDENTITY)) == ()
+    assert parse_devices(listing(_AUDIO, _INPUT + ' "Wrong" (none)', _IDENTITY)) == ()
+    with pytest.raises(ValueError, match='repeats a device identity'):
+        parse_devices(listing(_AUDIO, _IDENTITY, _AUDIO, _IDENTITY))
+    with pytest.raises(ValueError, match='invalid alternative identity'):
+        parse_devices(listing(_AUDIO, _IDENTITY.replace('Alternative', 'diagnostic Alternative')))
+    with pytest.raises(ValueError, match='unambiguous DirectShow'):
+        parse_devices(listing(_AUDIO, _IDENTITY.replace(_ALTERNATIVE, '@device_unsafe:other')))
+    with pytest.raises(UnicodeDecodeError):
+        parse_devices(listing(_AUDIO, _IDENTITY) + b'\xff')
