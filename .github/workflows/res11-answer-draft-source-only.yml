@@ -46,11 +46,12 @@ jobs:
       - name: Verify the exact checked-out draft without opening model inputs
         run: |
           set -euo pipefail
-          mkdir -p "$EVIDENCE_DIRECTORY"
           test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git status --porcelain > "$RUNNER_TEMP/res11-draft-git-status.txt"
+          test ! -s "$RUNNER_TEMP/res11-draft-git-status.txt"
+          mkdir -p "$EVIDENCE_DIRECTORY"
           git rev-parse HEAD HEAD^{tree} > "$EVIDENCE_DIRECTORY/source-identity.txt"
-          git status --porcelain > "$EVIDENCE_DIRECTORY/git-status.txt"
-          test ! -s "$EVIDENCE_DIRECTORY/git-status.txt"
+          cp "$RUNNER_TEMP/res11-draft-git-status.txt" "$EVIDENCE_DIRECTORY/git-status.txt"
       - name: Prepare the existing source dependencies without installing the application
         timeout-minutes: 10
         run: |
