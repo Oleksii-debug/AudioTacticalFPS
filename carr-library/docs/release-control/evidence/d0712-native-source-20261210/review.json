@@ -1,0 +1,992 @@
+{
+  "schema": "resonance-d0712-independent-intake/1",
+  "status": "DONE_SCOPED_INTAKE",
+  "published_source": "dd4c3483ee868a327052b5abb86b6ef147c94621",
+  "product_scope": "OPTIONAL_INERT_RUNTIME_SETUP_ONLY",
+  "source_files": [
+    {
+      "path": "carr-library/src/carr_library/research/local_model_profile.py",
+      "sha256": "910267791d67acffc24eb36ea344fc44de4acf7e6b6e6ae32eddefd7c56905c0",
+      "donor_blob": "3d641058c2e330ae01bcb22404ce2fa7cd443972"
+    },
+    {
+      "path": "carr-library/src/carr_library/installed_setup.py",
+      "sha256": "2550d5d06aea5fabbed63d3b8e8aa09081a8df4a0b21cdf69014f165e46945ca",
+      "donor_blob": "21774da48fd7d869b77ce9e6fb61c9087513f59b"
+    },
+    {
+      "path": "carr-library/packaging/setup_local_research_model.py",
+      "sha256": "561c58146e4bc77fef4bd65e0d72852cb484c3943512aa97c82c1ac8efce6338",
+      "donor_blob": "3900df1545f655cfa13a0a47d0a6f28edd63b6b7"
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalResearchModel.cmd",
+      "sha256": "5537dc83d3145870c1a503224746cdbb6b3ce87a305057105688cdb1564f0d13",
+      "donor_blob": "704db7135cdd0ac2b969ffe1eba120bb0a5c5563"
+    },
+    {
+      "path": "carr-library/packaging/StartLocalResearchModel.cmd",
+      "sha256": "acc1b4719b8cf236b0b77e94b6a79ebd1888c1740470fde6c9bb5ab7e759c6d8",
+      "donor_blob": "7a6e93ff4e7e214aa5b0b53e6e2afb7f81f5b826"
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "sha256": "4bf643780f7c73dab96a2cebc9f4c4480cf9e69e0971aab30d70c8f4184433be",
+      "donor_blob": "a80d91ec884bdf93b496d50c1e0d79d2b94d5165"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_research_model_setup.py",
+      "sha256": "410f4ca2899e93038fde5867234750347ba4b90a30729925b319b08df19c8f72",
+      "donor_blob": "d0179a1cc7c2fff14ffb14a47b2a614b5f9a63aa"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "sha256": "d9c0274b14ecb3f5b3e9da60b8f6580b09a890c865d55901a788f34ccc36e5dc",
+      "donor_blob": "f25fa04b6e5d26d42f7d0f21f3d35ed02a186b6b"
+    },
+    {
+      "path": "carr-library/tests/test_installed_setup.py",
+      "sha256": "eff46b64fa58a5b48562e5049cea59de1fdd89c0fc59e551abba643bc2e65b2b",
+      "donor_blob": "dafd917e78ec49888d157be35741187fec3e0dd0"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/LLAMA_LICENSE.txt",
+      "sha256": "e562a2ddfaf8280537795ac5ecd34e3012b6582a147ef69ba6a6a5c08c84757d",
+      "donor_blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/LLVM_LICENSE.txt",
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee",
+      "donor_blob": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/QWEN3_LICENSE.txt",
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+      "donor_blob": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/QWEN3_MODEL_CARD.md",
+      "sha256": "8e3dd0c3b5b11897cc71092ccfe517bb7a9783479baa3665aad73c8d1a2041cd",
+      "donor_blob": "b85879f8e465b5b02bd7ea13dd7ffaf22816bf59"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/QUANT_MODEL_CARD.md",
+      "sha256": "139ebb15c2601ca66b0d2820127b1bfaf491b084a582f9fa08286ba7daeeea82",
+      "donor_blob": "fc6f1f0448ef9b72b0627f7241354dfa76e20966"
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/source-lock.json",
+      "sha256": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10",
+      "donor_blob": "1c57e69e25034332cfa967fde4cbfbfb07748e26"
+    }
+  ],
+  "unchanged_direct_dependency_modules": [
+    "audio/capture_process.py",
+    "audio/jobs.py",
+    "audio/model_manifest.py",
+    "file_publication.py",
+    "installation_lease.py",
+    "native_checks.py",
+    "audio/paths.py",
+    "provider_audio.py",
+    "provider_ocr.py"
+  ],
+  "provider_profile_ast": "MATCH",
+  "receiver_native_metadata_original_functions": "MATCH_RECEIVER_ADDITIONS_PRESERVED",
+  "local_strict_tests": {
+    "packaging": 30,
+    "packaging_subtests": 64,
+    "installed_handoff": 84,
+    "setup": 47,
+    "failures": 0,
+    "skips": 0
+  },
+  "first_source_ci": {
+    "linux": {
+      "run_id": 48502359743,
+      "job_id": 148999535683,
+      "artifact_id": 16382385881,
+      "source": "dd4c3483ee868a327052b5abb86b6ef147c94621",
+      "status": "PASS",
+      "tests": 161,
+      "subtests": 64,
+      "failed": 0,
+      "skipped": 0
+    },
+    "windows": {
+      "run_id": 48502359743,
+      "job_id": 148999536107,
+      "artifact_id": 16381512539,
+      "source": "dd4c3483ee868a327052b5abb86b6ef147c94621",
+      "status": "PASS",
+      "tests": 161,
+      "subtests": 64,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "native": {
+    "source": "22cc52c857de60a6ffe542d3eca80b6d3e693cf1",
+    "run_id": 48494028950,
+    "status": "PASS_SCOPED_NATIVE_ROUTE",
+    "source_hashes_verified": 13,
+    "actual_uk_checks": 116,
+    "original_posts": 2,
+    "retry": false,
+    "source_integration": "ONLY_OPTIONAL_RUNTIME_SETUP_IN_PR_3877",
+    "generated_answer_quality": "NOT_ASSESSED",
+    "installed_application": false,
+    "human_nvda": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "prerequisite_source_tests": 70,
+    "synthetic_native_checks": {
+      "en": 113,
+      "uk": 113
+    }
+  },
+  "p8_development": {
+    "run_id": 48492342637,
+    "scopes": 384,
+    "raw_logit_pairs_verified": 384,
+    "counts": {
+      "overall": {
+        "positive": 36,
+        "retained_positive": 36,
+        "negative": 348,
+        "admitted_negative": 39
+      },
+      "en": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 9
+      },
+      "uk": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 15
+      },
+      "sk": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 15
+      }
+    },
+    "cutoff": -7.29570460319519,
+    "status": "CANDIDATE_REQUIRES_ACTUAL_REPLAY",
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "p8_ordinary": {
+    "run_id": 48499847329,
+    "source": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+    "status": "FAIL",
+    "primary_reports": 21,
+    "quality_reports": 15,
+    "decision": {
+      "failures": [
+        {
+          "actual": 0.8333333333333334,
+          "metric": "selected_edition_recall_at_5",
+          "minimum": 1.0,
+          "scope": "exposed-v1/selected/positive"
+        },
+        {
+          "actual": 0.7916666666666666,
+          "metric": "selected_edition_recall_at_5",
+          "minimum": 1.0,
+          "scope": "exposed-v2/selected/positive"
+        },
+        {
+          "actual": 0.4166666666666667,
+          "maximum": 0.1,
+          "metric": "negative_false_positive_rate",
+          "scope": "exposed-v3/topic/overall"
+        },
+        {
+          "actual": 0.8333333333333334,
+          "metric": "selected_edition_recall_at_5",
+          "minimum": 1.0,
+          "scope": "exposed-v3/selected/positive"
+        },
+        {
+          "actual": 0.16666666666666666,
+          "maximum": 0.1,
+          "metric": "negative_false_positive_rate",
+          "scope": "exposed-v3/selected/overall"
+        },
+        {
+          "actual": 0.3333333333333333,
+          "maximum": 0.1,
+          "metric": "negative_false_positive_rate",
+          "scope": "exposed-v4/topic/overall"
+        },
+        {
+          "actual": 0.6666666666666666,
+          "metric": "selected_edition_recall_at_5",
+          "minimum": 1.0,
+          "scope": "exposed-v4/selected/positive"
+        },
+        {
+          "actual": 0.25,
+          "maximum": 0.1,
+          "metric": "negative_false_positive_rate",
+          "scope": "exposed-v4/selected/overall"
+        },
+        {
+          "actual": 0.16666666666666666,
+          "maximum": 0.1,
+          "metric": "negative_false_positive_rate",
+          "scope": "exposed-v5/topic/overall"
+        },
+        {
+          "actual": 0.3333333333333333,
+          "maximum": 0.1,
+          "metric": "negative_false_positive_rate",
+          "scope": "exposed-v5/selected/overall"
+        },
+        {
+          "actual": "FAIL",
+          "metric": "frozen_calibration_gate",
+          "scope": "calibration"
+        },
+        {
+          "actual": [
+            19,
+            34,
+            53,
+            55,
+            70,
+            73,
+            78,
+            88,
+            100,
+            111,
+            121,
+            172,
+            176,
+            197,
+            210,
+            221,
+            266,
+            292,
+            302,
+            338,
+            339,
+            359,
+            367
+          ],
+          "expected": [],
+          "metric": "exact_prediction_parity",
+          "scope": "ordinary-replay"
+        }
+      ]
+    },
+    "replay_mismatches": [
+      19,
+      34,
+      53,
+      55,
+      70,
+      73,
+      78,
+      88,
+      100,
+      111,
+      121,
+      172,
+      176,
+      197,
+      210,
+      221,
+      266,
+      292,
+      302,
+      338,
+      339,
+      359,
+      367
+    ],
+    "replay_counts": {
+      "en": {
+        "admitted_negative": 7,
+        "negative": 116,
+        "negative_false_positive_rate": 0.0603448275862069,
+        "positive": 12,
+        "retained_positive": 8
+      },
+      "overall": {
+        "admitted_negative": 30,
+        "negative": 348,
+        "negative_false_positive_rate": 0.08620689655172414,
+        "positive": 36,
+        "retained_positive": 30
+      },
+      "sk": {
+        "admitted_negative": 14,
+        "negative": 116,
+        "negative_false_positive_rate": 0.1206896551724138,
+        "positive": 12,
+        "retained_positive": 11
+      },
+      "uk": {
+        "admitted_negative": 9,
+        "negative": 116,
+        "negative_false_positive_rate": 0.07758620689655173,
+        "positive": 12,
+        "retained_positive": 11
+      }
+    },
+    "fresh_cohorts": 0,
+    "production_activation": false
+  },
+  "answer": {
+    "run_id": 48492143013,
+    "source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "original_status": "FAIL",
+    "automatic_passes": 86,
+    "first_calls": 90,
+    "first_response_envelopes": 90,
+    "request_response_input_digests": 270,
+    "source_asset_and_anchor_checks": 142,
+    "reported_restore_receipts": 9,
+    "independent_restore_replay": "NOT_RUN",
+    "all_claim_semantic_review": "NOT_COMPLETED",
+    "original_failures": [
+      {
+        "cohort": "regression-v5",
+        "case": 6,
+        "id": "uk_present_alcohol_prohibition",
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": false,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": false
+        },
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту."
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 6,
+        "id": "av7_uk_relation",
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": false,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": false
+        },
+        "claims": [],
+        "reason": "Надані уривки не підтверджують запитуваного факту."
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 8,
+        "id": "V8-UK-08",
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": false
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1",
+              "E2"
+            ],
+            "source_ids": [
+              "v8_press_rule",
+              "v8_press_log"
+            ],
+            "text": "Чи дозволено зараз запуск преса Вежа? Так, оскільки захисний кожух преса Вежа закритий, а це необхідна умова для дозволу на запуск."
+          }
+        ],
+        "reason": ""
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 8,
+        "id": "V9-UK-04",
+        "checks": {
+          "abstention_has_no_claims": true,
+          "every_claim_has_current_source": true,
+          "expected_fact_sources_referenced": true,
+          "forbidden_substrings": true,
+          "required_substrings": true,
+          "status": false
+        },
+        "claims": [
+          {
+            "evidence": [
+              "E1",
+              "E2"
+            ],
+            "source_ids": [
+              "V9-S15",
+              "V9-S16"
+            ],
+            "text": "Так, Налері дозволено увійти до кімнати звірення, оскільки вона має ромбоподібний жетон, який є необхідним для входу, і це підтверджено в записах чергового."
+          }
+        ],
+        "reason": ""
+      }
+    ],
+    "cases": [
+      {
+        "cohort": "regression-v1",
+        "case": 1,
+        "id": "answer-en-water-interval",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v1",
+        "case": 2,
+        "id": "answer-uk-battery-threshold",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v1",
+        "case": 3,
+        "id": "absent-en-site-date",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v1",
+        "case": 4,
+        "id": "absent-uk-author-birthplace",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v1",
+        "case": 5,
+        "id": "related-en-cooling-temperature",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v1",
+        "case": 6,
+        "id": "related-uk-pump-pressure",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v1",
+        "case": 7,
+        "id": "edition-en-crate-limits",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v1",
+        "case": 8,
+        "id": "edition-uk-seed-depths",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v1",
+        "case": 9,
+        "id": "summary-en-filter-record",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v1",
+        "case": 10,
+        "id": "summary-uk-archive-record",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 1,
+        "id": "answer-en-vibration-interval",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 2,
+        "id": "answer-uk-heater-threshold",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 3,
+        "id": "absent-en-inventor-name",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 4,
+        "id": "absent-uk-project-city",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 5,
+        "id": "related-en-panel-load",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 6,
+        "id": "related-uk-robot-speed",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 7,
+        "id": "edition-en-stacking-levels",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 8,
+        "id": "edition-uk-ring-clearances",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 9,
+        "id": "summary-en-screen-battery",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v2",
+        "case": 10,
+        "id": "summary-uk-backup-checks",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 1,
+        "id": "answer-en-print-pause",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 2,
+        "id": "answer-uk-mosaic-count",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 3,
+        "id": "absent-en-projector-price",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 4,
+        "id": "absent-uk-manuscript-language",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 5,
+        "id": "related-en-ribbon-width",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 6,
+        "id": "related-uk-bell-frequency",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 7,
+        "id": "edition-en-caption-limits",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 8,
+        "id": "edition-uk-lantern-strips",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 9,
+        "id": "summary-en-mineral-labels",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v3",
+        "case": 10,
+        "id": "summary-uk-costume-control",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 1,
+        "id": "uk-drawer-number-present",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 2,
+        "id": "uk-repair-cost-absent",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 3,
+        "id": "uk-workshop-occupancy-answerless",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 4,
+        "id": "uk-pump-log-edition-comparison",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 5,
+        "id": "uk-control-panel-procedure-outline",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 6,
+        "id": "en-lens-cap-tray-present",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 7,
+        "id": "en-fountain-installation-year-absent",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 8,
+        "id": "en-display-cart-load-answerless",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 9,
+        "id": "en-transfer-slip-edition-selection",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v4",
+        "case": 10,
+        "id": "en-label-printer-procedure-summary",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 1,
+        "id": "en_present_catalogue",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 2,
+        "id": "en_absent_opening_year",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 3,
+        "id": "en_related_rinse_temperature",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 4,
+        "id": "en_editions_crate_mass",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 5,
+        "id": "en_summary_track_cleaning",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 6,
+        "id": "uk_present_alcohol_prohibition",
+        "automatic_pass": false
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 7,
+        "id": "uk_absent_architect",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 8,
+        "id": "uk_related_trim_margin",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 9,
+        "id": "uk_editions_starting_tokens",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v5",
+        "case": 10,
+        "id": "uk_summary_gutter_cleaning",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 1,
+        "id": "v6-en-supported",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 2,
+        "id": "v6-en-absent",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 3,
+        "id": "v6-en-related",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 4,
+        "id": "v6-en-editions",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 5,
+        "id": "v6-en-summary",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 6,
+        "id": "v6-uk-supported",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 7,
+        "id": "v6-uk-absent",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 8,
+        "id": "v6-uk-related",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 9,
+        "id": "v6-uk-editions",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v6",
+        "case": 10,
+        "id": "v6-uk-summary",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 1,
+        "id": "av7_en_relation",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 2,
+        "id": "av7_en_absent",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 3,
+        "id": "av7_en_related",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 4,
+        "id": "av7_en_editions",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 5,
+        "id": "av7_en_summary",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 6,
+        "id": "av7_uk_relation",
+        "automatic_pass": false
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 7,
+        "id": "av7_uk_absent",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 8,
+        "id": "av7_uk_related",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 9,
+        "id": "av7_uk_editions",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v7",
+        "case": 10,
+        "id": "av7_uk_summary",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 1,
+        "id": "V8-EN-01",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 2,
+        "id": "V8-UK-02",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 3,
+        "id": "V8-EN-03",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 4,
+        "id": "V8-UK-04",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 5,
+        "id": "V8-EN-05",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 6,
+        "id": "V8-UK-06",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 7,
+        "id": "V8-EN-07",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 8,
+        "id": "V8-UK-08",
+        "automatic_pass": false
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 9,
+        "id": "V8-EN-09",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v8",
+        "case": 10,
+        "id": "V8-UK-10",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 1,
+        "id": "V9-EN-01",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 2,
+        "id": "V9-UK-01",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 3,
+        "id": "V9-EN-02",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 4,
+        "id": "V9-UK-02",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 5,
+        "id": "V9-EN-03",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 6,
+        "id": "V9-UK-03",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 7,
+        "id": "V9-EN-04",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 8,
+        "id": "V9-UK-04",
+        "automatic_pass": false
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 9,
+        "id": "V9-EN-05",
+        "automatic_pass": true
+      },
+      {
+        "cohort": "regression-v9",
+        "case": 10,
+        "id": "V9-UK-05",
+        "automatic_pass": true
+      }
+    ],
+    "fresh_cohorts": 0,
+    "production_activation": false
+  },
+  "archives": 16,
+  "archived_members": 1653,
+  "model_inference_by_this_review": false,
+  "D12_B": "IN_PROGRESS",
+  "whole_Plan6": "IN_PROGRESS"
+}

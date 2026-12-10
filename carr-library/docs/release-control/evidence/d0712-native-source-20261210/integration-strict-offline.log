@@ -1,0 +1,156 @@
+RUN: required suite: tests/packaging/test_windows_bundle.py
+RUN: required suite: tests/test_installed_setup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.6.0 -- /workspace/scratch/3a6f438b1432/d0712-test-env/bin/python
+cachedir: /tmp/carr-ci-zwpzkkj4/pytest-cache
+rootdir: /workspace/scratch/3a6f438b1432/d0712-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 84 items
+
+tests/test_installed_setup.py::test_fixed_launcher_is_dispatched_with_the_actual_application_lease_held PASSED [  1%]
+tests/test_installed_setup.py::test_existing_maintenance_owner_prevents_setup_dispatch PASSED [  2%]
+tests/test_installed_setup.py::test_portable_installed_copy_keeps_the_existing_launcher_path PASSED [  3%]
+tests/test_installed_setup.py::test_changed_setup_is_never_opened[launcher] PASSED [  4%]
+tests/test_installed_setup.py::test_changed_setup_is_never_opened[helper] PASSED [  5%]
+tests/test_installed_setup.py::test_changed_setup_is_never_opened[unlisted] PASSED [  7%]
+tests/test_installed_setup.py::test_changed_setup_is_never_opened[linked] PASSED [  8%]
+tests/test_installed_setup.py::test_absent_shipped_helper_is_reported_as_not_installed[setup_local_piper.py] PASSED [  9%]
+tests/test_installed_setup.py::test_absent_shipped_helper_is_reported_as_not_installed[native-runtime/pe-compatibility.json] PASSED [ 10%]
+tests/test_installed_setup.py::test_absent_shipped_helper_is_reported_as_not_installed[native-runtime/README.txt] PASSED [ 11%]
+tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[source] PASSED [ 13%]
+tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[interpreter] PASSED [ 14%]
+tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[base_runtime] PASSED [ 15%]
+tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[platform] PASSED [ 16%]
+tests/test_installed_setup.py::test_only_the_completed_running_windows_installation_can_supply_setup[incomplete] PASSED [ 17%]
+tests/test_installed_setup.py::test_rejected_native_open_does_not_report_setup_as_started PASSED [ 19%]
+tests/test_installed_setup.py::test_fixed_setup_byte_budget_is_checked_before_payload_read PASSED [ 20%]
+tests/test_installed_setup.py::test_model_command_keeps_fixed_dispatch_and_actual_application_lease[open_local_model_setup-SetupLocalModel.cmd] PASSED [ 21%]
+tests/test_installed_setup.py::test_model_command_keeps_fixed_dispatch_and_actual_application_lease[open_local_model_start-StartLocalModel.cmd] PASSED [ 22%]
+tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[SetupLocalModel.cmd] PASSED [ 23%]
+tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[StartLocalModel.cmd] PASSED [ 25%]
+tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/setup_local_model.py] PASSED [ 26%]
+tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/source-lock.json] PASSED [ 27%]
+tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/LLAMA_LICENSE.txt] PASSED [ 28%]
+tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/LLVM_LICENSE.txt] PASSED [ 29%]
+tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/QWEN_LICENSE.txt] PASSED [ 30%]
+tests/test_installed_setup.py::test_model_handoff_requires_the_complete_shipped_support_graph[tools/qwen-setup/QWEN_MODEL_CARD.md] PASSED [ 32%]
+tests/test_installed_setup.py::test_model_setup_refuses_changed_companion_or_support_files[StartLocalModel.cmd] PASSED [ 33%]
+tests/test_installed_setup.py::test_model_setup_refuses_changed_companion_or_support_files[tools/qwen-setup/source-lock.json] PASSED [ 34%]
+tests/test_installed_setup.py::test_model_setup_refuses_changed_companion_or_support_files[tools/qwen-setup/unlisted.py] PASSED [ 35%]
+tests/test_installed_setup.py::test_model_commands_explain_an_unsupported_source_copy[open_local_model_setup] PASSED [ 36%]
+tests/test_installed_setup.py::test_model_commands_explain_an_unsupported_source_copy[open_local_model_start] PASSED [ 38%]
+tests/test_installed_setup.py::test_model_start_never_dispatches_under_an_existing_maintenance_owner PASSED [ 39%]
+tests/test_installed_setup.py::test_rejected_model_open_retains_an_explicit_failure PASSED [ 40%]
+tests/test_installed_setup.py::test_audio_command_keeps_fixed_dispatch_and_actual_application_lease PASSED [ 41%]
+tests/test_installed_setup.py::test_audio_handoff_requires_the_shipped_preparer_and_lock[SetupLocalAudio.cmd] PASSED [ 42%]
+tests/test_installed_setup.py::test_audio_handoff_requires_the_shipped_preparer_and_lock[tools/audio-setup/setup_local_audio.py] PASSED [ 44%]
+tests/test_installed_setup.py::test_audio_handoff_requires_the_shipped_preparer_and_lock[tools/audio-setup/prepare_ffmpeg_runtime.py] PASSED [ 45%]
+tests/test_installed_setup.py::test_audio_handoff_requires_the_shipped_preparer_and_lock[tools/audio-setup/audio-runtime/source-lock.json] PASSED [ 46%]
+tests/test_installed_setup.py::test_audio_setup_refuses_changed_or_unlisted_support[preparer] PASSED [ 47%]
+tests/test_installed_setup.py::test_audio_setup_refuses_changed_or_unlisted_support[unlisted] PASSED [ 48%]
+tests/test_installed_setup.py::test_audio_setup_refuses_changed_or_unlisted_support[linked] PASSED [ 50%]
+tests/test_installed_setup.py::test_audio_setup_never_overlaps_an_existing_maintenance_owner PASSED [ 51%]
+tests/test_installed_setup.py::test_audio_command_explains_an_unsupported_copy[source] PASSED [ 52%]
+tests/test_installed_setup.py::test_audio_command_explains_an_unsupported_copy[platform] PASSED [ 53%]
+tests/test_installed_setup.py::test_audio_open_failure_is_not_reported_as_started PASSED [ 54%]
+tests/test_installed_setup.py::test_translator_fixed_handoff_holds_the_real_installation_lease[prepare] PASSED [ 55%]
+tests/test_installed_setup.py::test_translator_fixed_handoff_holds_the_real_installation_lease[start] PASSED [ 57%]
+tests/test_installed_setup.py::test_translator_requires_all_fixed_launchers_and_support[support-0] PASSED [ 58%]
+tests/test_installed_setup.py::test_translator_requires_all_fixed_launchers_and_support[support-1] PASSED [ 59%]
+tests/test_installed_setup.py::test_translator_requires_all_fixed_launchers_and_support[support-2] PASSED [ 60%]
+tests/test_installed_setup.py::test_translator_requires_all_fixed_launchers_and_support[support-3] PASSED [ 61%]
+tests/test_installed_setup.py::test_translator_requires_all_fixed_launchers_and_support[support-4] PASSED [ 63%]
+tests/test_installed_setup.py::test_translator_requires_all_fixed_launchers_and_support[support-5] PASSED [ 64%]
+tests/test_installed_setup.py::test_translator_requires_all_fixed_launchers_and_support[support-6] PASSED [ 65%]
+tests/test_installed_setup.py::test_translator_rejects_changed_or_extra_executable_graph[lock] PASSED [ 66%]
+tests/test_installed_setup.py::test_translator_rejects_changed_or_extra_executable_graph[unlisted] PASSED [ 67%]
+tests/test_installed_setup.py::test_translator_rejects_changed_or_extra_executable_graph[linked] PASSED [ 69%]
+tests/test_installed_setup.py::test_translator_start_refuses_active_maintenance PASSED [ 70%]
+tests/test_installed_setup.py::test_cpu_voice_fixed_handoff_holds_the_real_installation_lease PASSED [ 71%]
+tests/test_installed_setup.py::test_cpu_voice_handoff_requires_fixed_complete_support[SetupCpuVoice.cmd] PASSED [ 72%]
+tests/test_installed_setup.py::test_cpu_voice_handoff_requires_fixed_complete_support[tools/omnivoice-cpu-setup/setup_omnivoice_cpu.py] PASSED [ 73%]
+tests/test_installed_setup.py::test_cpu_voice_handoff_requires_fixed_complete_support[tools/omnivoice-cpu-setup/omnivoice-cpu-runtime.json] PASSED [ 75%]
+tests/test_installed_setup.py::test_cpu_voice_handoff_requires_fixed_complete_support[tools/omnivoice-cpu-setup/README_UK.txt] PASSED [ 76%]
+tests/test_installed_setup.py::test_cpu_voice_handoff_rejects_changed_or_extra_graph[manifest] PASSED [ 77%]
+tests/test_installed_setup.py::test_cpu_voice_handoff_rejects_changed_or_extra_graph[unlisted] PASSED [ 78%]
+tests/test_installed_setup.py::test_cpu_voice_handoff_rejects_changed_or_extra_graph[linked] PASSED [ 79%]
+tests/test_installed_setup.py::test_cpu_voice_handoff_refuses_maintenance_and_native_open_failure PASSED [ 80%]
+tests/test_installed_setup.py::test_research_handoff_holds_the_actual_installation_lease[open_local_research_model_setup-SetupLocalResearchModel.cmd] PASSED [ 82%]
+tests/test_installed_setup.py::test_research_handoff_holds_the_actual_installation_lease[open_local_research_model_start-StartLocalResearchModel.cmd] PASSED [ 83%]
+tests/test_installed_setup.py::test_research_handoff_requires_the_whole_shipped_closure[SetupLocalResearchModel.cmd] PASSED [ 84%]
+tests/test_installed_setup.py::test_research_handoff_requires_the_whole_shipped_closure[StartLocalResearchModel.cmd] PASSED [ 85%]
+tests/test_installed_setup.py::test_research_handoff_requires_the_whole_shipped_closure[tools/research-model-setup/setup_local_research_model.py] PASSED [ 86%]
+tests/test_installed_setup.py::test_research_handoff_requires_the_whole_shipped_closure[tools/research-model-setup/source-lock.json] PASSED [ 88%]
+tests/test_installed_setup.py::test_research_handoff_requires_the_whole_shipped_closure[tools/research-model-setup/LLAMA_LICENSE.txt] PASSED [ 89%]
+tests/test_installed_setup.py::test_research_handoff_requires_the_whole_shipped_closure[tools/research-model-setup/LLVM_LICENSE.txt] PASSED [ 90%]
+tests/test_installed_setup.py::test_research_handoff_requires_the_whole_shipped_closure[tools/research-model-setup/QWEN3_LICENSE.txt] PASSED [ 91%]
+tests/test_installed_setup.py::test_research_handoff_requires_the_whole_shipped_closure[tools/research-model-setup/QWEN3_MODEL_CARD.md] PASSED [ 92%]
+tests/test_installed_setup.py::test_research_handoff_requires_the_whole_shipped_closure[tools/research-model-setup/QUANT_MODEL_CARD.md] PASSED [ 94%]
+tests/test_installed_setup.py::test_research_handoff_rejects_changed_or_extra_files[StartLocalResearchModel.cmd] PASSED [ 95%]
+tests/test_installed_setup.py::test_research_handoff_rejects_changed_or_extra_files[tools/research-model-setup/source-lock.json] PASSED [ 96%]
+tests/test_installed_setup.py::test_research_handoff_rejects_changed_or_extra_files[tools/research-model-setup/QUANT_MODEL_CARD.md] PASSED [ 97%]
+tests/test_installed_setup.py::test_research_handoff_rejects_changed_or_extra_files[tools/research-model-setup/unlisted.py] PASSED [ 98%]
+tests/test_installed_setup.py::test_research_handoff_refuses_maintenance_and_rejected_native_open PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zwpzkkj4/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.09s setup    tests/test_installed_setup.py::test_changed_setup_is_never_opened[helper]
+0.07s call     tests/test_installed_setup.py::test_changed_setup_is_never_opened[launcher]
+0.02s call     tests/test_installed_setup.py::test_fixed_launcher_is_dispatched_with_the_actual_application_lease_held
+0.01s call     tests/test_installed_setup.py::test_research_handoff_holds_the_actual_installation_lease[open_local_research_model_start-StartLocalResearchModel.cmd]
+0.01s call     tests/test_installed_setup.py::test_cpu_voice_handoff_refuses_maintenance_and_native_open_failure
+============================== 84 passed in 0.68s ==============================
+PASS: tests/test_installed_setup.py: junit_passed=84, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.99
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.6.0 -- /workspace/scratch/3a6f438b1432/d0712-test-env/bin/python
+cachedir: /tmp/carr-ci-b0dj05m7/pytest-cache
+rootdir: /workspace/scratch/3a6f438b1432/d0712-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 30 items
+
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks PASSED [  3%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle 
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle PASSED [  6%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_replaced_after_source_verification_is_rejected PASSED [ 10%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_application_without_entrypoint_rejected PASSED [ 13%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_changed_wheel_rejected_before_output PASSED [ 16%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_complete_bundle_verifies_without_network PASSED [ 20%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_core_seals_source_only_local_audio_setup_and_keeps_transfer_gate PASSED [ 23%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_cpu_voice_setup_seals_the_exact_local_package_verifier_and_guide PASSED [ 26%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_duplicate_sbom_component_rejected PASSED [ 30%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle PASSED [ 33%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_existing_installation_preserved PASSED [ 36%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_generated_install_lock_is_admitted_by_offline_bootstrap PASSED [ 40%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_installer_detects_tampering_and_extra_wheels PASSED [ 43%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_late_unapproved_wheel_notice_cannot_enter_final_bundle PASSED [ 46%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_local_model_setup_and_start_have_complete_sealed_source_closure PASSED [ 50%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_local_research_model_setup_and_start_have_exact_sealed_source_closure PASSED [ 53%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_lock_rejects_network_options_and_missing_hashes PASSED [ 56%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_manifest_path_escape_rejected PASSED [ 60%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_missing_or_extra_wheel_rejected PASSED [ 63%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_piper_setup_closure_is_sealed_without_model_or_runtime_payload PASSED [ 66%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_platform_and_dependency_contracts_rejected PASSED [ 70%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_exact_bytes_are_sealed_and_tampering_is_rejected PASSED [ 73%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_initial_mismatch_rejected PASSED [ 76%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_sbom_replaced_after_validation_cannot_change_sealed_bytes PASSED [ 80%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_source_commit_does_not_certify_an_unrelated_application_wheel PASSED [ 83%]
+tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_translator_setup_and_start_seal_complete_source_only_graph PASSED [ 86%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_roots_and_locks_include_declared_application_features PASSED [ 90%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_all_declared_direct_roots PASSED [ 93%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_installer_sbom_covers_the_exact_inventory_and_sync_dependency_graph PASSED [ 96%]
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer 
+tests/packaging/test_windows_bundle.py::OfflineInstallerInventoryTests::test_sync_download_pins_are_identical_in_each_offline_installer PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-b0dj05m7/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.27s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_actual_sealed_builder_manifest_reaches_native_installation_checks
+0.09s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_exact_verified_historical_tree_is_preserved_in_bundle
+0.09s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle
+0.07s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_cpu_voice_setup_seals_the_exact_local_package_verifier_and_guide
+0.06s call     tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_local_research_model_setup_and_start_have_exact_sealed_source_closure
+==================== 30 passed, 64 subtests passed in 1.19s ====================
+PASS: tests/packaging/test_windows_bundle.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.46
+Required suites complete: 2; passed=2; failed=0
