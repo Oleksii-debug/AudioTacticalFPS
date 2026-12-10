@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "status": "ACCEPT_FINITE_SOURCE_SCOPES_ONLY",
+  "application": "0d9800dba8f809de82fdf485d79600eaf97e9b6f",
+  "controller": "4642593d4d474eb78245575796a30e59dddfc3d8",
+  "native_qualification": "PENDING_SEPARATE_EXACT_ORIGINAL_ARTIFACT_ADMISSION",
+  "reviews": {
+    "installer_source": {
+      "original_bytes": 4623,
+      "original_sha256": "7327e8d2330ae35871bf2977328d172ab4d090856e68e6bb38960a004bc80411",
+      "review": {
+        "schema": 1,
+        "verdict": "ACCEPT_SCOPED_SOURCE_FIX",
+        "application_commit": "0d9800dba8f809de82fdf485d79600eaf97e9b6f",
+        "online_commit": "05d43d697af1e13768b530cb8cff512e296d494d",
+        "identical_patched_files": {
+          "carr-library/packaging/install_windows.py": {
+            "git_blob": "ba06bbd43ef10300534a09e6d847236d5924d026",
+            "bytes": 25251,
+            "sha256": "8612daded78e9aa52cd0020c11a81083fcaf0e6e3066ea4b4ca6e5bb79e48dec"
+          },
+          "carr-library/tests/packaging/test_install_bytecode.py": {
+            "git_blob": "f76ecffc022789001d41957a7bb62676b49c2f16",
+            "bytes": 22228,
+            "sha256": "93b394d24a9d13047c9c3562985027e98380bebe9d033c4f89ccb82b60f6f452"
+          }
+        },
+        "production_change": "Add owned PYTHONUTF8=1 only to install_windows.bootstrap_environment after inherited Python/Pip settings are removed; comments updated.",
+        "preserved": [
+          "existing ensurepip flags",
+          "no-user-site",
+          "safe import path",
+          "no bytecode",
+          "pip no-index/devnull configuration",
+          "wheel hash and source admission",
+          "process ownership/cleanup",
+          "completion marker lifecycle"
+        ],
+        "environment_layers": {
+          "setup_owner": "Own PYTHONUTF8=1",
+          "setup_local_install": "Own PYTHONUTF8=1",
+          "install_windows_nested_ensurepip": "Own PYTHONUTF8=1 added by this fix",
+          "venv_implicit_pip": "Disabled at both production venv creation sites",
+          "later_pip_native_selftest": "Explicit -I -B -X utf8; no additional ensurepip layer"
+        },
+        "regression": {
+          "command": [
+            "/workspace/scratch/ceedbf66f921/player-env/bin/python",
+            "-B",
+            "-m",
+            "pytest",
+            "-q",
+            "/workspace/scratch/ceedbf66f921/offline-utf8-review/carr-library/tests/packaging/test_install_bytecode.py",
+            "--basetemp",
+            "/workspace/scratch/ceedbf66f921/offline-utf8-review/pytest-temp",
+            "--junitxml",
+            "/workspace/scratch/ceedbf66f921/offline-utf8-review/source-regressions.xml"
+          ],
+          "returncode": 0,
+          "passed_tests": 14,
+          "passed_subtests": 6,
+          "failed": 0,
+          "skipped": 0,
+          "junit_summary": [
+            {
+              "name": "pytest",
+              "errors": "0",
+              "failures": "0",
+              "skipped": "0",
+              "tests": "20",
+              "time": "5.370",
+              "timestamp": "2026-12-10T00:05:28.029247+00:00",
+              "hostname": "0c39c4e8e89d"
+            }
+          ],
+          "interpreter": "Python 3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+          "scope": "Real host venv/ensurepip/nested-pip and immutable installer fixtures; not native Windows installation",
+          "actual_process_observations": [
+            {
+              "utf8_mode": 1,
+              "stdout_encoding": "utf-8",
+              "dont_write": true,
+              "no_user_site": true,
+              "safe_path": true,
+              "temporary": "/workspace/scratch/ceedbf66f921/offline-utf8-review/pytest-temp/test_real_offline_ensurepip_pr0/Тимчасові файли Ω"
+            },
+            {
+              "utf8_mode": 1,
+              "stdout_encoding": "utf-8",
+              "dont_write": true,
+              "no_user_site": true,
+              "safe_path": true,
+              "temporary": "/workspace/scratch/ceedbf66f921/offline-utf8-review/pytest-temp/test_real_offline_ensurepip_pr0/Тимчасові файли Ω"
+            },
+            {
+              "utf8_mode": 1,
+              "stdout_encoding": "utf-8",
+              "dont_write": true,
+              "no_user_site": true,
+              "safe_path": true,
+              "temporary": "/workspace/scratch/ceedbf66f921/offline-utf8-review/pytest-temp/test_real_offline_ensurepip_pr0/Тимчасові файли Ω"
+            }
+          ],
+          "hostile_environment_inputs_removed": [
+            "PYTHONIOENCODING",
+            "PYTHONPATH",
+            "PYTHONHOME",
+            "PIP_INDEX_URL",
+            "PIP_TRUSTED_HOST"
+          ],
+          "source_manifest_remained_valid": true
+        },
+        "source_reviews_completed_before_regression": true,
+        "no_new_CI": true,
+        "no_branch_changes": true,
+        "native_qualification": "PENDING_EXISTING_EXACT_RUNS",
+        "files": {
+          "source-regressions.log": {
+            "bytes": 112,
+            "sha256": "a83077178f319e518c802ac2497f028d27ac8c308ca14d1535f868529ead5426"
+          },
+          "source-regressions.xml": {
+            "bytes": 2503,
+            "sha256": "b6c0d85f40d961701a044a5ae5914a874d595eb1a78e4e1ceb1372a4efc9f906"
+          },
+          "retained-real-regression/production-captured-child-processes.jsonl": {
+            "bytes": 1131,
+            "sha256": "3b8633eb59c81ae2c5e3e47f68714f80bc8b0c7bd36c19b88598216757c467bf"
+          },
+          "retained-real-regression/actual-ensurepip-processes.jsonl": {
+            "bytes": 933,
+            "sha256": "be844c5d6128103606605435fff8946932ef886653b09c0926105a209e992bd5"
+          }
+        },
+        "disposable_test_venvs_removed_after_receipt_retention": true
+      }
+    },
+    "root_merge_preview": {
+      "original_bytes": 2256,
+      "original_sha256": "0393fd89cb2cc40cdc931f6d550eac671929b0103592dd625da6a2a32c7dd101",
+      "review": {
+        "schema": 1,
+        "scope": "Unpublished exact source merge preview, no runtime or handoff promotion",
+        "base": "4b59f656adabd6c0e517c01a4bdbc8d7d8c53bb1",
+        "receiver": "b3ba876786e09cf1e8d9cb90d9255f7b5f16f882",
+        "application": "0d9800dba8f809de82fdf485d79600eaf97e9b6f",
+        "predicted_merge_tree": "e87c3f4e751140994a347dc7b165bb87735f0dd0",
+        "clean_merge": true,
+        "all_tree_maps_complete": true,
+        "owned_changed_paths": [
+          ".github/workflows/res14-owner-bootstrap.yml",
+          ".github/workflows/res14-owner-local-package.yml",
+          "carr-library/packaging/OWNER_SETUP.txt",
+          "carr-library/packaging/README.md",
+          "carr-library/packaging/SetupResonance.cmd.in",
+          "carr-library/packaging/build_owner_bootstrap.py",
+          "carr-library/packaging/install_windows.py",
+          "carr-library/packaging/owner-bootstrap-tools.json",
+          "carr-library/packaging/res10_core_delivery.py",
+          "carr-library/packaging/res10_private_package.py",
+          "carr-library/packaging/setup_local_install.py",
+          "carr-library/packaging/setup_owner.py",
+          "carr-library/scripts/qualify_helper_unicode.py",
+          "carr-library/scripts/windows_owner_semantic_smoke.py",
+          "carr-library/src/carr_library/audio/engines.py",
+          "carr-library/tests/audio/test_engine_profiles.py",
+          "carr-library/tests/audio/test_engines.py",
+          "carr-library/tests/audio/test_piper_windows_paths.py",
+          "carr-library/tests/extract/test_automatic_ocr_native.py",
+          "carr-library/tests/packaging/test_install_bytecode.py",
+          "carr-library/tests/packaging/test_local_install_setup.py",
+          "carr-library/tests/packaging/test_owner_bootstrap.py",
+          "carr-library/tests/packaging/test_res10_core_delivery.py",
+          "carr-library/tests/packaging/test_res10_private_package.py"
+        ],
+        "all_23_non_engine_postimages_equal_application": true,
+        "all_paths_outside_24_owned_equal_receiver": true,
+        "engine_owner_definitions": [
+          "PiperEngine",
+          "_run"
+        ],
+        "engine_owner_definitions_exact_application": true,
+        "other_engine_definitions_exact_receiver": true,
+        "engine_sha256": "e5e613d3aa04c3678239a1ab33c6740f406d77988f85ccef055f1c6c4c3a3846",
+        "native_execution": "NOT_RUN_ON_MERGED_TREE",
+        "frozen_artifact_identity_remains": "0d9800dba8f809de82fdf485d79600eaf97e9b6f"
+      }
+    },
+    "independent_merge_preview": {
+      "original_bytes": 1885,
+      "original_sha256": "bbd5390d7e484a4773b3ecd4dfad7a91ec86b3df02d28e050766de9d725427ac",
+      "review": {
+        "schema": 1,
+        "verdict": "ACCEPT_SCOPED_UNPUBLISHED_SOURCE_COMPOSITION",
+        "receiver": "b3ba876786e09cf1e8d9cb90d9255f7b5f16f882",
+        "application": "0d9800dba8f809de82fdf485d79600eaf97e9b6f",
+        "merge_tree": "e87c3f4e751140994a347dc7b165bb87735f0dd0",
+        "tree_map_counts": {
+          "4b59f656adabd6c0e517c01a4bdbc8d7d8c53bb1": 6536,
+          "b3ba876786e09cf1e8d9cb90d9255f7b5f16f882": 6870,
+          "0d9800dba8f809de82fdf485d79600eaf97e9b6f": 6549,
+          "e87c3f4e751140994a347dc7b165bb87735f0dd0": 6883
+        },
+        "owned_paths": 24,
+        "receiver_changed_paths": 396,
+        "shared_changed_paths": [
+          "carr-library/src/carr_library/audio/engines.py"
+        ],
+        "all_23_other_owned_postimages_exact_application": true,
+        "all_paths_outside_owned_exact_receiver": true,
+        "PiperEngine_and_run_AST_exact_application": true,
+        "all_other_engine_definitions_exact_receiver": true,
+        "merged_top_level_imports_constants_exact_application": true,
+        "dependent_model_manifest_helpers_unchanged": [
+          "LocalModelManifest.asset",
+          "LocalModelManifest.cache_identity",
+          "LocalModelManifest.directory",
+          "LocalModelManifest.verify",
+          "_complete_inventory",
+          "_read_json_snapshot",
+          "offline_environment"
+        ],
+        "engine_sha256": "e5e613d3aa04c3678239a1ab33c6740f406d77988f85ccef055f1c6c4c3a3846",
+        "compatibility": {
+          "run_signature": "Only additional optional pcm_rate=None; existing SAPI callers retain text/log path",
+          "sapi_inventory": "Primary and fallback use receiver inventory_timeout=10; InterruptedError propagates without fallback",
+          "piper": "Windows standalone raw PCM16 route, source-bound sample rate/espeak inventory, family shutdown before WAV write, exact cache transport identity retained"
+        },
+        "native_execution": "NOT_RUN_ON_MERGED_TREE",
+        "frozen_artifact_identity": "0d9800dba8f809de82fdf485d79600eaf97e9b6f",
+        "public_write": false,
+        "code_changes": false
+      }
+    }
+  }
+}
