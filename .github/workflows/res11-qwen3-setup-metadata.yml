@@ -1,0 +1,48 @@
+name: RES-11 pinned Qwen3 setup metadata only
+on:
+  push:
+    branches: ['res11/plan6-qwen3-setup-metadata-20261209']
+permissions:
+  contents: read
+concurrency:
+  group: res11-qwen3-setup-metadata-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  metadata:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Capture three original pinned text files once
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          timeout --signal=TERM --kill-after=5s 120s python -I -B scripts/capture_qwen3_setup_metadata.py \
+            --expected-source "$GITHUB_SHA" --output qwen3-setup-metadata \
+            2>&1 | tee qwen3-setup-metadata-job-output.txt
+      - name: Preserve original metadata and partial failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-qwen3-setup-metadata-${{ github.sha }}
+          path: |
+            carr-library/qwen3-setup-metadata/
+            carr-library/qwen3-setup-metadata-job-output.txt
+          if-no-files-found: error
+          retention-days: 14
