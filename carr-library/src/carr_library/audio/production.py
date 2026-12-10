@@ -90,6 +90,9 @@ automatic gain normalization; a 0.95 safety limiter controls excess peaks.
 Tempo and pitch remain role-only so measured subtitle/chapter frames stay fixed.
 Master effect tails stop at the final programme boundary. Chapter WAVs are exact
 frame slices of the processed master; stems are labelled pre-master.
+Role stem_channels=1 exports mono (0.5 left + 0.5 right); stem_channels=2
+keeps stereo. This only changes the role's separate stem, not its master pan.
+Mono averaging does not raise the peak; opposite-phase content can cancel.
 Output formats: wav, flac, mp3, opus, m4a, m4b, aiff, ogg, aac, wma.
 Optional MusicGen: [music engine=musicgen model_manifest=musicgen/manifest.json]
 Optional SoundFont: [music engine=fluidsynth model_manifest=fluidsynth/manifest.json]
@@ -205,8 +208,9 @@ def parse_script(script, *, title='Audio project', voice='sapi5:default', langua
                     name = parts[1]
                     if name in used_roles:
                         raise ValueError('Define role settings before that role speaks. Use a different role name for a later voice change.')
-                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume'))
-                    for key in ('rate', 'pitch'):
+                    p = _options(parts[2:], ('voice', 'language', 'pan', 'rate', 'pitch', 'volume',
+                                            'stem_channels'))
+                    for key in ('rate', 'pitch', 'stem_channels'):
                         if key in p:
                             p[key] = int(p[key])
                     for key in ('volume',):
@@ -427,16 +431,28 @@ def _edit_line_directive(script, lineno, existing, directive):
 def replace_role_voice(script, role_name, selected_voice, selected_language, *,
                        voice='sapi5:default', language='en'):
     """Set one role's voice and locale without rewriting the dialogue or effects."""
+    return _replace_role_settings(script, role_name,
+        {'voice': selected_voice, 'language': selected_language}, voice=voice, language=language)
+
+
+def replace_role_stem_channels(script, role_name, channels, *, voice='sapi5:default', language='en'):
+    """Change only the role's independent exported stem, preserving master pan."""
+    return _replace_role_settings(script, role_name, {'stem_channels': channels},
+                                  voice=voice, language=language)
+
+
+def _replace_role_settings(script, role_name, selected, *, voice, language):
     line_sources, role_sources = {}, {}
     plan = parse_script(script, voice=voice, language=language,
                         _line_sources=line_sources, _role_sources=role_sources)
     role = next((item for item in plan.roles if item.name == role_name), None)
     if role is None:
         raise ValueError('Choose a role from the current production plan.')
-    candidate = replace(role, voice=selected_voice, language=selected_language)
+    candidate = replace(role, **selected)
     if candidate == role:
         return script
-    if any(mark in selected_voice or mark in selected_language for mark in ('\r', '\n', '\t')):
+    if any(isinstance(value, str) and any(mark in value for mark in ('\r', '\n', '\t'))
+           for value in selected.values()):
         raise ValueError('A voice or language must fit in one script directive.')
     existing, tokens = role_sources.get(role_name, (None, ['role', role_name]))
     if existing is None:
@@ -448,9 +464,9 @@ def replace_role_voice(script, role_name, selected_voice, selected_language, *,
             raise ValueError('Place the cursor on a spoken line of that role.')
     else:
         first = existing
-    settings = [token for token in tokens[2:] if not token.startswith(('voice=', 'language='))]
+    settings = [token for token in tokens[2:] if not token.startswith(tuple(key + '=' for key in selected))]
     directive = '[' + shlex.join([*tokens[:2], *settings,
-                                 'voice=' + candidate.voice, 'language=' + candidate.language]) + ']'
+                                 *(key + '=' + str(getattr(candidate, key)) for key in selected)]) + ']'
     result = _edit_line_directive(script, first, existing, directive)
     parse_script(result, voice=voice, language=language)
     return result
@@ -895,6 +911,11 @@ def _stem_inventory_matches(plan, result, cancelled):
     if 'plan_sha256' in result or 'source_sha256' in result:
         if result.get('stem_labels') != _expected_stem_label_map(plan, roles, cancelled):
             return False
+    if 'stem_channels' in result:
+        channels = result['stem_channels']
+        if (not isinstance(channels, dict) or any(type(value) is not int for value in channels.values())
+                or channels != _expected_stem_channel_map(plan, cancelled)):
+            return False
     return True
 
 
@@ -931,6 +952,16 @@ def _expected_stem_label_map(plan, used_roles, cancelled):
     check_cancelled(cancelled)
     return {f'stem-{index:03d}.wav': label + suffix
             for index, label in enumerate(ordered, 1)}
+
+
+def _expected_stem_channel_map(plan, cancelled):
+    """Derive channel counts from the reviewed plan, never the saved receipt."""
+    used_roles, _ = _render_role_usage(plan, cancelled=cancelled)
+    labels = _expected_stem_label_map(plan, used_roles, cancelled)
+    suffix = ' (pre-master)' if plan.render_schema_version >= 3 else ''
+    channels = {role.name + suffix: role.stem_channels for role in plan.roles if role.name in used_roles}
+    check_cancelled(cancelled)
+    return {name: channels.get(label, 2) for name, label in labels.items()}
 
 
 def _fluid_midi_publication_names(plan, cancelled):
@@ -1194,7 +1225,8 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
             return None
         check_cancelled(cancelled)
         # Geometry reads belong inside the same verified file-set snapshot.
-        if not _completed_stem_geometry_matches(directory, result, plan.sample_rate, cancelled=cancelled):
+        if not _completed_stem_geometry_matches(directory, result, plan.sample_rate, plan=plan,
+                                                cancelled=cancelled):
             return None
         check_cancelled(cancelled)
         if not retained_markers_match(directory, plan, result, cancelled):
@@ -1232,9 +1264,14 @@ def _inspect_verified_output(directory, run_key, cancelled, *, plan, book_source
 
 
 def _export_stems(scene_stems, scene_audio, staged_output, *, quiet, sample_rate,
-                  pre_master=False, cancelled=lambda: False):
+                  pre_master=False, role_channels=None, ffmpeg=None, cancelled=lambda: False):
     """Keep every exported track aligned to the measured chapter geometry."""
     check_cancelled(cancelled)
+    role_channels = {} if role_channels is None else role_channels
+    if any(type(value) is not int or value not in (1, 2) for value in role_channels.values()):
+        raise ValueError('Choose one or two channels for each role stem.')
+    if 1 in role_channels.values() and ffmpeg is None:
+        raise ValueError('Mono stem export needs the reviewed local FFmpeg runtime.')
     if len(scene_stems) != len(scene_audio):
         raise RuntimeError('Stem inventory does not match the measured chapters.')
     all_stems = {}
@@ -1264,11 +1301,19 @@ def _export_stems(scene_stems, scene_audio, staged_output, *, quiet, sample_rate
         filename = f'stem-{index:03d}.wav'
         output = staged_output / filename
         check_cancelled(cancelled)
-        audio.concatenate(parts, output, cancelled=cancelled)
+        channels = role_channels.get(name, 2)
+        if channels == 1:
+            with tempfile.TemporaryDirectory(prefix='.mono-stem-', dir=staged_output.parent) as folder:
+                assembled = Path(folder) / 'stereo.wav'
+                audio.concatenate(parts, assembled, cancelled=cancelled)
+                check_cancelled(cancelled)
+                audio.downmix_stereo(assembled, output, ffmpeg=ffmpeg, cancelled=cancelled)
+        else:
+            audio.concatenate(parts, output, cancelled=cancelled)
         check_cancelled(cancelled)
         measured = audio.wav_info(output)
         check_cancelled(cancelled)
-        if (measured.frames, measured.rate, measured.channels) != (total_frames, sample_rate, 2):
+        if (measured.frames, measured.rate, measured.channels) != (total_frames, sample_rate, channels):
             raise RuntimeError('The assembled stem does not match the master geometry.')
         stem_names.append(filename)
         stem_labels[filename] = name + (' (pre-master)' if pre_master else '')
@@ -1276,11 +1321,14 @@ def _export_stems(scene_stems, scene_audio, staged_output, *, quiet, sample_rate
     return stem_names, stem_labels
 
 
-def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelled):
+def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelled, plan=None):
     """Recheck WAV geometry after the existing complete-receipt hash checks."""
     check_cancelled(cancelled)
     frames = result.get('frames')
     if type(frames) is not int or frames <= 0 or result.get('sample_rate') != sample_rate:
+        return False
+    channels = {} if plan is None else _expected_stem_channel_map(plan, cancelled)
+    if plan is not None and result['stem_names'] != list(channels):
         return False
     for name in ('master.wav', *result['stem_names']):
         check_cancelled(cancelled)
@@ -1292,7 +1340,7 @@ def _completed_stem_geometry_matches(directory, result, sample_rate, *, cancelle
             check_cancelled(cancelled)
             return False
         check_cancelled(cancelled)
-        if (info.frames, info.rate, info.channels) != (frames, sample_rate, 2):
+        if (info.frames, info.rate, info.channels) != (frames, sample_rate, channels.get(name, 2)):
             return False
     return True
 
@@ -2182,7 +2230,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 checkpoint(f'Chapter {scene_index+1} is complete and saved.')
 
             cache.reserve(position * 4 * (2 + (4 if plan.render_schema_version >= 3 else 0) + (plan.output_format != 'wav')
-                + (len(role_names) + 2 + (4 if any(s.clips for s in plan.scenes) else 0) if plan.export_stems else 0)) + 1024 ** 2)
+                + (len(role_names) + 2 + (4 if any(s.clips for s in plan.scenes) else 0)
+                   + int(any(roles[name].stem_channels == 1 for name in role_names))
+                   if plan.export_stems else 0)) + 1024 ** 2)
             scene_identities = verify_dependencies(scene_audio)
             staged_output = checked_directory(temp / 'finished', create=True)
             master = staged_output / 'master.wav'
@@ -2232,7 +2282,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 stem_names, stem_labels = _export_stems(
                     scene_stems, scene_audio, staged_output, quiet=quiet,
                     sample_rate=plan.sample_rate, pre_master=master_report is not None,
-                    cancelled=cancelled)
+                    role_channels={name: roles[name].stem_channels for name in role_names},
+                    ffmpeg=ffmpeg, cancelled=cancelled)
             if master_report is not None:
                 split_master(master, tuple((item['start_frame'], item['end_frame']) for item in chapters),
                              staged_output, cancelled=cancelled)
@@ -2304,6 +2355,9 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
                 result['encoded_peak_guard'] = encoded_peak_guard
             if master_report is not None:
                 result['master_processing'] = master_report
+            stem_channels = _expected_stem_channel_map(plan, cancelled)
+            if 1 in stem_channels.values():
+                result['stem_channels'] = stem_channels
             if plan.markers:
                 result['playback_markers'] = playback_markers(plan, chapters, position, cancelled)
             if not _fluid_midi_publication_names(plan, cancelled).issubset({item['name'] for item in files}):
@@ -2312,7 +2366,8 @@ def _render_locked(plan, root, *, engine, ffmpeg, cancelled, on_status, music_ma
             # measured master/stem contracts as retained receipts.
             if not _stem_inventory_matches(plan, result, cancelled):
                 raise RuntimeError('The completed stem inventory does not match the production plan.')
-            if not _completed_stem_geometry_matches(staged_output, result, plan.sample_rate, cancelled=cancelled):
+            if not _completed_stem_geometry_matches(staged_output, result, plan.sample_rate, plan=plan,
+                                                    cancelled=cancelled):
                 raise RuntimeError('The completed master or stem geometry does not match the production plan.')
             check_cancelled(cancelled)
             output_snapshots.append(_write_output_receipt(

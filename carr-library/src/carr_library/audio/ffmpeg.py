@@ -537,6 +537,44 @@ def process_voice(source, output, *, ffmpeg, sample_rate=48000, pan=0.0, gain=1.
     return output
 
 
+def downmix_stereo(source, output, *, ffmpeg, cancelled=lambda: False):
+    """Export one mono stem as 0.5L + 0.5R without changing its timeline.
+
+    Adapt the existing role-routing matrix: no peak amplification, hidden
+    limiter or pan change. Opposite-phase content can cancel in the average.
+    """
+    check_cancelled(cancelled)
+    source = Path(source).absolute()
+    identity = file_identity(regular_file(source))
+    check_cancelled(cancelled)
+    with ExitStack() as stage:
+        with verified_reader(source, expected_identity=identity):
+            check_cancelled(cancelled)
+            info = wav_info(source, expected_identity=identity)
+            check_cancelled(cancelled)
+            if info.channels != 2 or info.frames < 1 or info.rate not in SAMPLE_RATES:
+                raise ValueError('Mono stem export needs a nonempty supported stereo PCM programme.')
+            output = _destination(output)
+            check_cancelled(cancelled)
+            folder = stage.enter_context(tempfile.TemporaryDirectory(prefix='.route-', dir=output.parent))
+            target = Path(folder) / 'routed.wav'
+            run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+                '-vn', '-af', 'pan=mono|c0=0.5*c0+0.5*c1', '-ar', str(info.rate), '-ac', '1',
+                '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(target)],
+                cancelled=cancelled)
+            check_cancelled(cancelled)
+            result = wav_info(target)
+            check_cancelled(cancelled)
+            if (result.frames, result.rate, result.channels) != (info.frames, info.rate, 1):
+                raise RuntimeError('Mono stem export changed the exact programme frame geometry.')
+            if file_identity(regular_file(source)) != identity:
+                raise RuntimeError('The routing source changed during processing.')
+            check_cancelled(cancelled)
+        check_cancelled(cancelled)
+        publish_noreplace(target, output, cancelled=cancelled)
+    return output
+
+
 def _write_header(stream, frames, rate, channels):
     data_size = frames * channels * 2
     fmt = struct.pack('<HHIIHH', 1, channels, rate, rate * channels * 2, channels * 2, 16)
