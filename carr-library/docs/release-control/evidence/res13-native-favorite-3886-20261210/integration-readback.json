@@ -1,0 +1,42 @@
+{
+  "status": "PASS",
+  "review_scope": "Exact qualifier postimage reception and restoration of original bilingual matrix only",
+  "tested_head": "c14307a24a0bea6eef4f97268451ab97e0de1016",
+  "merge_sha": "8c58a386eade6faf82921272adff9a015645ea2a",
+  "tested_to_merge": {
+    "ahead_by": 63,
+    "behind_by": 0,
+    "changed_paths_count": 190,
+    "three_qualifier_paths_changed": 0,
+    "interpretation": "Exact three tested postimages preserved; unrelated receiver changes are not qualified by the c143 native run."
+  },
+  "cleanup_sha": "3209b66ff8558f1564205170fc58142f9f45dcfa",
+  "cleanup_parent": "38a86370cd633e922cb9002fa341d3330f0a9d1e",
+  "cleanup_tree": "800ba31b6948c3cbc7bcf8a489a4eccaa6cc0366",
+  "cleanup_commit_paths": [
+    {
+      "path": ".github/workflows/res06-nvda-director-source.yml",
+      "sha": "1b2315f576562bdca1a279a12443adec5ce4992b",
+      "status": "modified"
+    }
+  ],
+  "merge_to_cleanup": {
+    "ahead_by": 5,
+    "behind_by": 0,
+    "changed_paths_count": 18,
+    "helper_and_test_unchanged": true,
+    "concurrent_unrelated_commits": true
+  },
+  "postimages_at_merge": {
+    ".github/workflows/res06-nvda-director-source.yml": "446eaa79bd2526966a33a01f0ff118ed4baa0d94",
+    "carr-library/tests/ui/native_nvda_research_smoke.py": "a86ede92896c03cea1c3958c715607153125ece3",
+    "carr-library/tests/ui/test_nvda_owned_research.py": "245985ceea113cedc5af0f0f1b8313d752618273"
+  },
+  "postimages_after_cleanup": {
+    ".github/workflows/res06-nvda-director-source.yml": "1b2315f576562bdca1a279a12443adec5ce4992b",
+    "carr-library/tests/ui/native_nvda_research_smoke.py": "a86ede92896c03cea1c3958c715607153125ece3",
+    "carr-library/tests/ui/test_nvda_owned_research.py": "245985ceea113cedc5af0f0f1b8313d752618273"
+  },
+  "remote_mutations_by_reviewer": false,
+  "additional_runtime_tests": "NOT_RUN"
+}
