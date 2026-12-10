@@ -465,7 +465,14 @@ print(json.dumps({'status':'PASS','input_kind':c.input_kind,
                         check(current[1], True)
                         current = None
                     elif monotonic() >= deadline:
-                        raise TimeoutError(current[1] + '; current focus: ' + str(focus_name()))
+                        # The fixture contains no user inputs. Preserve the actual
+                        # status on failure so a focused autosave notification can
+                        # be distinguished from an absent or stale assignment.
+                        raise TimeoutError(current[1] + '; current focus: ' + str(focus_name())
+                                           + '; focused status: ' + str(focused(studio.status))
+                                           + '; status value: ' + repr(studio.status.GetValue()[:320])
+                                           + '; pending edit: ' + str(studio.editing_dirty)
+                                           + '; span present: ' + str(controller.span_voices is not None))
                 except StopIteration:
                     return
                 except BaseException:

@@ -1,0 +1,96 @@
+{
+  "schema": "res03-isolated-corpus-import/1",
+  "status": "SOURCE_FIX_VALIDATED",
+  "scope": "One package-qualified test fixture import; unchanged CORPUS and assertions; no product/runtime/dependency/workflow changes",
+  "receiver": "ffb5dd738f4ab248ecf676b86a3514c186214f2d",
+  "fixture_blob": "c66b7a341a43b74966c966752bde0e4a89d70ee2",
+  "before_test_blob": "1245b7e4db79eec0d66c1ac40ef6c532d642479d",
+  "after_test_blob": "146b3c155f1e26b41eb4926f37c34b47d25e0af5",
+  "existing_pattern": "tests/audio/test_res03_snapshot_content_authority.py imports sibling fixtures through tests.audio; ci_check --installed uses -I -B, pythonpath=., --import-mode=importlib",
+  "original_native_failure": {
+    "pr": 3869,
+    "application": "3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8",
+    "run": 48500968591,
+    "job": 148994893858,
+    "artifact": 16381164432,
+    "artifact_sha256": "12d0f293d4bd26405826fad1aee52fd169f0fe3c07c5c0a7080011023fee0b4a",
+    "artifact_bytes": 3902347,
+    "zip_members": 34,
+    "crc_verified": true,
+    "primary_log_raw_sha256": "954170dbb582db1c662a4b99a366c90674e7dbedda40eb6c294684dd323f9d2e",
+    "primary_log_raw_bytes": 220563,
+    "outcome": "Retained original FAIL: 14 composition suites pass and explicit-prose collection fails. This historical run is not relabelled PASS."
+  },
+  "isolated_validation": {
+    "platform": "Linux CPython3.12.16; not a new Windows run",
+    "application_source": "3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8",
+    "application_tree": "b327fa49ceb8171e8b2ab7ba78ac48901398958a",
+    "application_wheel_sha256": "81824034f961a56ad4c6743418058d134dacece59ac6f7286f88f60d676821a7",
+    "application_origin": "Verified extracted original failed-run wheel, never checkout src",
+    "mode": [
+      "-I",
+      "-B",
+      "-o",
+      "pythonpath=.",
+      "--import-mode=importlib"
+    ],
+    "baseline": "Same bare sibling import raises ModuleNotFoundError and collection exit2",
+    "after_explicit": {
+      "methods": 7,
+      "subtests": 28,
+      "junit_tests": 35,
+      "failure": 0,
+      "error": 0,
+      "skip": 0
+    },
+    "after_unchanged_context": {
+      "methods": 6,
+      "subtests": 26,
+      "junit_tests": 32,
+      "failure": 0,
+      "error": 0,
+      "skip": 0
+    }
+  },
+  "files": {
+    "baseline-isolated.xml": {
+      "bytes": 842,
+      "sha256": "bc219a93a66463ef77ba8ff7b712ebd7b250e23e68ee836dc9f94cf50aa6669d"
+    },
+    "after-context.log": {
+      "bytes": 165,
+      "sha256": "669f9a85b5b70355c84e0d91af6b9d9d398a47d536c10c1ef89ce49627c5fc81"
+    },
+    "after-explicit.xml": {
+      "bytes": 1401,
+      "sha256": "2cfd486fa7d64182c30be3c52f00bc15b24b44e8a803f0450938aa868708f8d6"
+    },
+    "after-explicit.log": {
+      "bytes": 163,
+      "sha256": "0a10cbbfe90eef486d4146a67ca27ea0d23e9bef62b6ac00574d771c51056d16"
+    },
+    "isolated-result.json": {
+      "bytes": 1378,
+      "sha256": "02a712a221a9b10f126c66a32bace363b71c37c57f74208cbc01aa9b93357c22"
+    },
+    "original-installed-composed-product-contracts.log.gz": {
+      "bytes": 13443,
+      "sha256": "a77ea729d928a7df18cf6735533a779590c32b5c6236a8b4ec348087b02af179"
+    },
+    "after-context.xml": {
+      "bytes": 1229,
+      "sha256": "cc058340646f1ea73ff95c014c88b04b1ae7db260f78f0ba162eb4b5fb48a4e0"
+    },
+    "baseline-isolated.log": {
+      "bytes": 935,
+      "sha256": "94ca75e82dd5868b236660fb55f9dc64670df887e2ee4a4f54ab95057a59670e"
+    }
+  },
+  "not_run": [
+    "A new native Windows installation or native UI run",
+    "A new model run",
+    "A new application wheel build",
+    "A replacement full 15-suite installed candidate acceptance"
+  ],
+  "next_action": "Existing #3869 owner may receive this exact one-line test correction and its retained original failure evidence; preserve the frozen corpus and all full suite selectors."
+}

@@ -1,0 +1,145 @@
+{
+  "schema": "resonance-d09-composed-picker-repair/1",
+  "original_public_source": "ed2ef841ed33ccde67f0bf22c81f47e77e9fdf85",
+  "receiver_source": "d69b282dd1be2d18eea4307e28b15b382bac2e45",
+  "reviewed_current_receiver": "7e91ebe044d8d2e517700e56a521181e749d6195",
+  "qualification": "237 PASS /10 complete original required suites, zero FAIL/SKIP",
+  "runtime": {
+    "platform": "Linux",
+    "python": "3.12.16",
+    "pytest": "9.0.2"
+  },
+  "product_change": "Still-current idle chooser reports existing changed-library feedback without admitting export or overwriting a new/closed/superseded job. Worker identity predicate unchanged.",
+  "fixture_change": "Bind real export_request closure variable in existing AST harness. All original assertions preserved.",
+  "source_inventory": {
+    "frozen_source_base": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "exact_received_source_delta_from": "d69b282dd1be2d18eea4307e28b15b382bac2e45",
+    "exact_picker_delta_from": "ed2ef841ed33ccde67f0bf22c81f47e77e9fdf85",
+    "source_file_count": 590,
+    "all_source_blob_checks": "PASS",
+    "sorted_mapping_sha256": "88c5993539ccfb5025e4be81caaca5e623bd3e4f8a2a84a889edd135307bf50b"
+  },
+  "changed_postimages": {
+    "carr-library/src/carr_library/ui/translation_dialog.py": "c1bcfe73f6933613d885f3ecd03a295e6a66a143",
+    "carr-library/tests/ui/test_res09_dialog_admission.py": "c32daf6f641018091f0a3eb919e3861662b4570c"
+  },
+  "primary_failures_retained": [
+    {
+      "source": "ed2ef841ed33ccde67f0bf22c81f47e77e9fdf85",
+      "run": 48502853695,
+      "job": 149001239482,
+      "passed": 191,
+      "failed": 46,
+      "cause": "Existing AST harness omitted export_request nonlocal binding; 9 of10 suites passed."
+    },
+    {
+      "log": "fixture-only-failure.log",
+      "passed": 43,
+      "failed": 3,
+      "cause": "Binding repair exposed three original assertions requiring changed-library feedback after native chooser; assertions were preserved, actual product feedback restored."
+    }
+  ],
+  "strict_suites": [
+    {
+      "module": "tests/ui/test_res09_dialog_admission.py",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "c32daf6f641018091f0a3eb919e3861662b4570c"
+    },
+    {
+      "module": "tests/ui/test_res15_translation_lifecycle.py",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "48d7da07682a631d8c71f96c2e5fa093e160a27f"
+    },
+    {
+      "module": "tests/ui/test_translation_advanced.py",
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "5ba23d7193e0538c1e1b767d806e004da549e905"
+    },
+    {
+      "module": "tests/ui/test_translation_locale.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "532a7c52d935ac96cf7548ba7adab2b0beb6e22c"
+    },
+    {
+      "module": "tests/ui/test_translation_structure.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "1da04144e17ae0f6a2d84ed911f4231aa790aa81"
+    },
+    {
+      "module": "tests/ui/test_translation_dialog.py",
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "41d422a2ebeaf1f6a371e7fed0066b55c052bce5"
+    },
+    {
+      "module": "tests/ui/test_res09_source_admission.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "b677b48533e8741fb3ae950857b71c22996ef0ea"
+    },
+    {
+      "module": "tests/ui/test_api_connections.py",
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "91e0229ebeb8ab67d0d5fa9663ed52ce2ac71b77"
+    },
+    {
+      "module": "tests/ui/test_api_connections_locale.py",
+      "passed": 55,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "f2eacb7ef72b062e6b2f4a5f6130ef6ae5978159"
+    },
+    {
+      "module": "tests/ui/test_translation_sources_locale.py",
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "exit": 0,
+      "git_blob": "f86f50a982295ef99193a3ab403d082182a71388"
+    }
+  ],
+  "primary_local_logs": {
+    "d09-dialog-fixture-after.log": {
+      "sha256": "a31e87a188f3c2bd3c4883aaf1cbfcfcb49fdae5a0f02026a66740d9a9b1eb3d",
+      "bytes": 11299
+    },
+    "d09-dialog-feedback-after.log": {
+      "sha256": "bc34ad96c18756a50e39f39c4574d1b9d6188c94e90646d502f5255491752776",
+      "bytes": 12314
+    },
+    "d09-3882-composed-strict-after.log": {
+      "sha256": "ccbbe50d8cf833fb465cc6dd8e7549373b79c0bc3a84fbc99e0eba43a07f8fdd",
+      "bytes": 49903
+    }
+  },
+  "independent_root_review": "Accepted exact nine-line product and one-line fixture delta; retained all current request/job/close/cancel/reentry guards.",
+  "not_claimed": [
+    "Original 82-case gate is subset, not additive to237",
+    "Native or physical keyboard/NVDA",
+    "Machine translation linguistic quality",
+    "Full D09/Plan5/product DONE"
+  ]
+}

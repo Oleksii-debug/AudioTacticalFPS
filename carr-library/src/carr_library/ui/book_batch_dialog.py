@@ -7,8 +7,11 @@ import threading
 from ..audio.book_audio import BookAudioService, BookReview, accepted_book_exports
 from ..audio.book_batch import BookBatchService, BookBatchReview, select_books, validate_plans
 from ..audio.book_plan import SplitOptions, capture_plan, MODES, FORMATS
+from ..audio.builtin_effect_presets import builtin_effect_presets
+from ..audio.effect_editing import EffectPreset, load_preset
 from ..audio.models import Role
-from .studio_dialog_language import accessible_caption, dialog_translator
+from .audio_effects import effect_summary
+from .studio_dialog_language import accessible_caption, dialog_language, dialog_translator
 
 
 _EXPORT_FAILURE_UK = {
@@ -22,6 +25,9 @@ _EXPORT_FAILURE_UK = {
 HELP = (
     'Select a retained source in Books and Collections, then use Add selected book. '
     'Each row freezes its own literal source, split, voice and format. Move up/down sets exact execution order. '
+    'Choose No effects or a named effect preset and review its numeric settings before capturing a book. '
+    'The captured effects stay with that book when the next preset changes. '
+    'Load a saved Studio effect preset to capture its steps; reopened book reviews do not need the preset file. '
     'Changing the settings below affects only the next captured review. Replace selected review recaptures that book.\n\n'
     'Preview shows all exact output names and starts no speech. Prepare retains ordinary Studio projects. '
     'Run is separate: completed production receipts and files are rechecked before reuse. '
@@ -44,7 +50,12 @@ _BOOK_UK = {
     HELP: (
         'Виберіть збережене джерело в розділі «Книги та колекції», а потім додайте вибрану книгу. '
         'Кожен рядок фіксує власний дослівний текст джерела, поділ, голос і формат. Переміщення вгору '
-        'або вниз задає точний порядок виконання. Зміна налаштувань нижче впливає лише на наступний '
+        'або вниз задає точний порядок виконання. Перед фіксацією книги виберіть «Без ефектів» або '
+        'іменований набір ефектів і перегляньте його числові налаштування. Збережені ефекти '
+        'залишаються з цією книгою після вибору іншого набору. '
+        'Завантажте збережений набір ефектів студії, щоб зафіксувати його кроки; '
+        'повторно відкриті перегляди книг не потребують файла набору. '
+        'Зміна налаштувань нижче впливає лише на наступний '
         'збережений перегляд. Заміна вибраного перегляду повторно фіксує цю книгу.\n\n'
         'Попередній перегляд показує всі точні назви результатів і не запускає мовлення. Підготовка '
         'зберігає звичайні проєкти студії. Запуск є окремою дією: перед повторним використанням '
@@ -73,6 +84,18 @@ _BOOK_UK = {
     'Speech pitch from -10 to 10': 'Висота голосу від -10 до 10',
     'Speech volume from 0 to 1': 'Гучність мовлення від 0 до 1',
     'Stereo position from -1 left to 1 right': 'Стереопозиція від -1 ліворуч до 1 праворуч',
+    'Effect preset for the next review': 'Набір ефектів для наступного перегляду',
+    'Selected effect preset settings': 'Налаштування вибраного набору ефектів',
+    'No effects': 'Без ефектів',
+    'Choose an effect preset before capture.': 'Перед фіксацією виберіть набір ефектів.',
+    'Effect %d: %s': 'Ефект %d: %s',
+    'Load saved effect preset...': 'Завантажити збережений набір ефектів...',
+    'Load a saved Studio effect preset': 'Завантаження збереженого набору ефектів студії',
+    'Effect presets (*.json)|*.json': 'Набори ефектів (*.json)|*.json',
+    'Reading selected effect preset': 'Читання вибраного набору ефектів',
+    'Choose a validated effect preset.': 'Виберіть перевірений набір ефектів.',
+    'Loaded effect preset. Review its settings before adding or replacing a book.':
+        'Набір ефектів завантажено. Перевірте його налаштування перед додаванням або заміною книги.',
     'Split mode for the next review': 'Режим поділу для наступного перегляду',
     'Characters per part when using characters mode': 'Символів у частині для поділу за символами',
     'Isolated regular expression when using regex mode': 'Ізольований регулярний вираз для режиму regex',
@@ -333,7 +356,7 @@ class BookWorkspace:
         self.invalidate()
 
 
-def review_text(batch, plans, reviewed, *, tr=lambda value: value):
+def review_text(batch, plans, reviewed, *, tr=lambda value: value, language='en'):
     lines = [tr('PREPARED — Run is a separate action.' if reviewed.prepared else 'PREVIEW — no audio has started.'),
              batch.title, tr('Review SHA-256: ') + reviewed.fingerprint]
     for number, (plan, review) in enumerate(zip(plans, reviewed.books), 1):
@@ -341,8 +364,10 @@ def review_text(batch, plans, reviewed, *, tr=lambda value: value):
                   tr('Voice: %s; language: %s; format: %s; rate: %s') %
                   (plan.role.voice, plan.role.language, plan.format, plan.sample_rate),
                   tr('Speech rate: %s; pitch: %s; volume: %s; pan: %s; effects: %s') %
-                  (plan.role.rate, plan.role.pitch, plan.role.volume, plan.role.pan, len(plan.role.effects)),
-                  tr('Split: %s; exact parts: %d') % (plan.options.mode, len(plan.parts))]
+                  (plan.role.rate, plan.role.pitch, plan.role.volume, plan.role.pan, len(plan.role.effects))]
+        lines += [tr('Effect %d: %s') % (index, effect_summary(effect, language))
+                  for index, effect in enumerate(plan.role.effects, 1)]
+        lines.append(tr('Split: %s; exact parts: %d') % (plan.options.mode, len(plan.parts)))
         for index, (part, destination) in enumerate(zip(plan.parts, review.destinations), 1):
             lines.append(tr('%d. Characters %d..%d; %s') % (index, part.start, part.end, destination))
         lines += plan.source['warnings']
@@ -405,6 +430,14 @@ class BookBatchDialog:
         self.pitch = field('Speech pitch from -10 to 10', value='0')
         self.volume = field('Speech volume from 0 to 1', value='1')
         self.pan = field('Stereo position from -1 left to 1 right', value='0')
+        self.effect_presets = builtin_effect_presets()
+        self.builtin_effect_presets = self.effect_presets
+        self.effect_preset = field('Effect preset for the next review', wx.Choice,
+                                  choices=[tr('No effects')] + [preset.name for preset in self.effect_presets])
+        self.effect_preset.SetSelection(0)
+        self.preset_preview = field('Selected effect preset settings',
+                                    value=tr('No effects'), style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.effect_preset.Bind(wx.EVT_CHOICE, self.preset_changed)
         self.mode = field('Split mode for the next review', wx.Choice, choices=list(MODES))
         self.mode.SetSelection(0)
         self.characters = field('Characters per part when using characters mode', value='10000')
@@ -430,7 +463,8 @@ class BookBatchDialog:
         self.report_box.SetMinSize((-1, 230))
         self.buttons = {}
         for definitions in (
-                [('voices', 'Refresh local voices'), ('add', 'Add selected library book'),
+                [('voices', 'Refresh local voices'), ('preset_load', 'Load saved effect preset...'),
+                 ('add', 'Add selected library book'),
                  ('replace', 'Replace selected review')],
                 [('up', 'Move up'), ('down', 'Move down'), ('remove', 'Remove reviewed book'),
                  ('output', 'Choose output for selected book'), ('all_outputs', 'Choose output for all books')],
@@ -494,7 +528,7 @@ class BookBatchDialog:
             enabled[key] = self.busy
         states = [(button, enabled[key]) for key, button in self.buttons.items()]
         for item in (self.title, self.selected, self.voice, self.language, self.voice_rate, self.pitch, self.volume,
-                     self.pan, self.mode, self.characters,
+                     self.pan, self.effect_preset, self.mode, self.characters,
                      self.pattern, self.ignore_case, self.template, self.format, self.rate, self.first, self.last,
                       self.duration_index, self.duration_ms, self.duration_template, self.duration_output):
             states.append((item, not self.busy))
@@ -679,6 +713,50 @@ class BookBatchDialog:
         self.guard()
         return selected if 0 <= selected < len(labels) else None
 
+    def selected_effects(self):
+        index = self.effect_preset.GetSelection()
+        if not 0 <= index <= len(self.effect_presets):
+            raise ValueError('Choose an effect preset before capture.')
+        return () if index == 0 else self.effect_presets[index - 1].effects
+
+    def load_effect_preset(self):
+        wx = self.wx
+        prompt = wx.FileDialog(self.dialog, self._text('Load a saved Studio effect preset'),
+            wildcard=self._text('Effect presets (*.json)|*.json'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            if prompt.ShowModal() != wx.ID_OK:
+                return
+            path = prompt.GetPath()
+        finally:
+            prompt.Destroy()
+        self.guard()
+
+        def loaded(preset):
+            if not isinstance(preset, EffectPreset):
+                raise ValueError('Choose a validated effect preset.')
+            # Book plans retain their immutable typed effects. Replacing this
+            # one custom choice cannot change a previously captured review.
+            self.effect_presets = (*self.builtin_effect_presets, preset)
+            self.effect_preset.SetItems([self._text('No effects')]
+                                       + [item.name for item in self.effect_presets])
+            self.effect_preset.SetSelection(len(self.effect_presets))
+            self.preset_changed()
+            self.report('Loaded effect preset. Review its settings before adding or replacing a book.')
+
+        self.begin('Reading selected effect preset', lambda: load_preset(path), loaded)
+
+    def preset_changed(self, event=None):
+        try:
+            effects = self.selected_effects()
+            index = self.effect_preset.GetSelection()
+            text = self._text('No effects') if not index else '\n'.join([
+                self.effect_presets[index - 1].name,
+                *(self._text('Effect %d: %s') % (number, effect_summary(effect, dialog_language(self.frame)))
+                  for number, effect in enumerate(effects, 1))])
+        except ValueError as error:
+            text = self._text(str(error))
+        self.preset_preview.ChangeValue(text)
+
     def settings(self):
         index = self.voice.GetSelection()
         if not 0 <= index < len(self.voices):
@@ -686,7 +764,8 @@ class BookBatchDialog:
         voice = self.voices[index]
         role = Role('Narrator', voice=voice['id'], language=self.language.GetValue().strip(),
                     rate=int(self.voice_rate.GetValue()), pitch=int(self.pitch.GetValue()),
-                    volume=float(self.volume.GetValue()), pan=float(self.pan.GetValue()))
+                    volume=float(self.volume.GetValue()), pan=float(self.pan.GetValue()),
+                    effects=self.selected_effects())
         options = SplitOptions(mode=self.mode.GetStringSelection(), characters=int(self.characters.GetValue()),
             pattern=self.pattern.GetValue(), ignore_case=self.ignore_case.GetValue(),
             name_template=self.template.GetValue())
@@ -779,7 +858,8 @@ class BookBatchDialog:
                             str(value['stored']))
             else:
                 self.state.accept_review(snapshot, value)
-                self.report(review_text(batch, plans, value, tr=self._text))
+                self.report(review_text(batch, plans, value, tr=self._text,
+                                        language=dialog_language(self.frame)))
         if run:
             token = self.operation_token + 1
             operation = lambda: self.groups.run(batch.id, outputs, approval=approved.fingerprint,
@@ -901,6 +981,8 @@ class BookBatchDialog:
                 self.report(HELP)
             elif key in ('add', 'replace'):
                 self.capture(replace=key == 'replace')
+            elif key == 'preset_load':
+                self.load_effect_preset()
             elif key == 'voices':
                 def loaded(values):
                     self.voices = tuple(value for value in values if value.get('available', True))

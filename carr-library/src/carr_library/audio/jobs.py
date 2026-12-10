@@ -477,6 +477,9 @@ def atomic_json(path, value, *, guard=None, limit=None, create_only=False):
         guard()
     path = Path(path)
     parent = checked_directory(path.parent)
+    # Staging uses the checked canonical directory. Windows can expand an
+    # existing 8.3 parent alias without changing that directory's identity.
+    path = parent / path.name
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError('Unsafe checkpoint path.')
     target_identity = _json_target_identity(path)

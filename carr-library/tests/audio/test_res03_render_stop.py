@@ -92,7 +92,8 @@ def context(tmp_path, monkeypatch):
     monkeypatch.setattr(module, 'project_lock', lambda *a, **k: nullcontext())
     monkeypatch.setattr(module, 'export_part', export)
     from carr_library import operations
-    monkeypatch.setattr(operations, 'ResourceBroker', SimpleNamespace(for_app=lambda *a, **k: object()))
+    monkeypatch.setattr(operations, 'ResourceBroker', SimpleNamespace(
+        for_app=lambda *a, **k: SimpleNamespace(limits=operations.ResourceLimits())))
     def run():
         return service.run(plan.id, dest, approval='review', cancelled=stopped.is_set)
     return SimpleNamespace(run=run, control=control, visits=visits, dest=dest, root=root,

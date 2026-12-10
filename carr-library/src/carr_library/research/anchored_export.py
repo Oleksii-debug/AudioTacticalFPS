@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import re
 from ..citations.anchors import Anchor, Identity, Locator, Metadata, resolve_span, validate_span
 from .evidence_export import Evidence, _identity, _validate_export_format, export_topic
+from .span_snapshot import EvidenceReference
 
 
 @dataclass(frozen=True)
@@ -13,11 +14,28 @@ class SavedEvidence:
     note: str = ''
     span: tuple[Anchor, ...] = ()
     checksum: str = ''
+    references: tuple[EvidenceReference, ...] = ()
 
     @property
     def anchors(self):
         """Ordered source slices; ``anchor`` remains the first-page convenience."""
         return self.span or (self.anchor,)
+
+    @property
+    def source_anchors(self):
+        """Distinct cited slices for individual search/display, never one span.
+
+        A reference can bind the original record containing the primary quote.
+        Keep that membership receipt without displaying or indexing it twice.
+        Different editions, revisions and positions remain distinct even when
+        their quotation text happens to be identical.
+        """
+        sources = list(self.anchors)
+        for reference in self.references:
+            for anchor in reference.anchors:
+                if anchor not in sources:
+                    sources.append(anchor)
+        return tuple(sources)
 
 
 def export_saved(workspace, topic, rows, load_page, *, format='text', title='Research dossier'):

@@ -5,7 +5,7 @@ from carr_library.audio.dialogue_suggestions import suggest, approved_script
 from carr_library.ui.audio_studio import StudioController
 from tempfile import TemporaryDirectory
 from pathlib import Path
-from test_res03_dialogue_document_context import CORPUS
+from tests.audio.test_res03_dialogue_document_context import CORPUS
 
 
 class ExplicitProseTests(unittest.TestCase):

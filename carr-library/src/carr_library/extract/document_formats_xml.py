@@ -51,6 +51,7 @@ MAX_REPEAT = 10_000
 MAX_SHEETS = 1000
 _CELL = re.compile(r'([A-Z]{1,3})([1-9][0-9]{0,6})\Z')
 _BAD_PERCENT = re.compile(r'%(?![0-9a-fA-F]{2})')
+_XSTRING_ESCAPE = re.compile(r'_x005[fF]_(x[0-9A-Fa-f]{4}_)|_x([0-9A-Fa-f]{4})_')
 
 
 @dataclass
@@ -563,16 +564,47 @@ def _pptx(archive, budget):
                             'speaker_notes_master_slides_not_read', 'embedded_media_not_read'))
 
 
+def _xstring(value, budget):
+    """Decode one SpreadsheetML ST_Xstring, without decoding its result again.
+
+    Excel writes carriage returns as _x000D_ and a literal _x0041_ as
+    _x005F_x0041_. Consume that entire protected literal so its closing
+    underscore cannot become another escape's opening underscore. Decode each
+    text node before joining rich-text runs, without inventing new escapes.
+    """
+    surrogate = False
+
+    def decode(match):
+        nonlocal surrogate
+        budget.check()
+        if match[1] is not None:
+            return '_' + match[1]
+        code = int(match[2], 16)
+        if (code < 32 and code not in (9, 10, 13)) or code in (0xFFFE, 0xFFFF):
+            raise ValueError('Spreadsheet encoded control characters require review.')
+        surrogate = surrogate or 0xD800 <= code <= 0xDFFF
+        return chr(code)
+
+    value = _XSTRING_ESCAPE.sub(decode, value)
+    if surrogate:
+        try:
+            value = value.encode('utf-16-le', errors='surrogatepass').decode('utf-16-le')
+        except UnicodeError:
+            raise ValueError('Spreadsheet encoded Unicode characters require review.') from None
+    budget.check()
+    return value
+
+
 def _shared_text(parent, budget):
     parts = []
     for child in parent:
         budget.check()
         if child.tag == X + 't':
-            parts.append(_leaf_text(child))
+            parts.append(_xstring(_leaf_text(child), budget))
         elif child.tag == X + 'r':
             if any(item.tag not in (X + 'rPr', X + 't') for item in child):
                 raise ValueError('Spreadsheet text structure is unsupported.')
-            parts.append(_leaf_text(_one(child, X + 't')))
+            parts.append(_xstring(_leaf_text(_one(child, X + 't')), budget))
         elif child.tag in (X + 'rPh', X + 'phoneticPr'):
             budget.warnings.add('phonetic_annotations_not_read')
         else:
@@ -712,6 +744,8 @@ def _xlsx(archive, budget):
                         if not re.fullmatch(r'[0-9]{1,9}', value) or int(value) >= len(strings):
                             raise ValueError('Spreadsheet shared-string reference is invalid.')
                         value = strings[int(value)]
+                    elif data_type == 'str':
+                        value = _xstring(value, budget)
                     elif data_type not in ('n', 'b', 'd', 'e', 'str'):
                         raise ValueError('Spreadsheet cell type is unsupported.')
                 budget.add(value, {'sheet': si, 'sheet_name': sheet.get('name', ''),
@@ -752,7 +786,10 @@ def _fiction_blocks(element, ns, budget, locator, path=()):
         if name == 'paper-page-break':
             budget.warnings.add('unverified_print_labels_not_used')
         return
-    if name in ('clipped',) or element.get('clipped') in ('1', 'true'):
+    # FB3 declares this flag as xs:boolean, whose XML whitespace is collapsed.
+    # Character references can leave tabs/newlines after the XML parser.
+    clipped = element.get('clipped', '').strip(' \t\r\n')
+    if name in ('clipped',) or clipped in ('1', 'true'):
         raise ValueError('Incomplete FictionBook fragments require review.')
     containers = {'body', 'fb3-body', 'section', 'title', 'epigraph', 'poem',
                   'stanza', 'cite', 'annotation', 'table', 'tr', 'td', 'th',
@@ -833,5 +870,6 @@ def extract_xml_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 1024
     return {'status': 'review_required', 'records': budget.records,
             'warnings': sorted(budget.warnings),
             'provenance': {'asset_sha256': sha256(data).hexdigest(),
-                           'engine': 'defusedxml-static-structure', 'version': '1',
+                           'engine': 'defusedxml-static-structure',
+                           'version': '2' if suffix == '.xlsx' else '1',
                            'format': suffix.removeprefix('.')}}

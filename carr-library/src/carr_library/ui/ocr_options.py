@@ -6,18 +6,21 @@ from ..extract.ocr_languages import model_label, split_languages
 from ..extract.pinned_tessdata import POLICY
 
 
-def config_summary(config):
-    profile = 'pinned fast models' if config.model_policy == POLICY else 'installed model profile'
+def config_summary(config, *, tr=None):
+    if tr is None:
+        tr = lambda message, **values: message.format(**values) if values else message
+    profile = tr('pinned fast models' if config.model_policy == POLICY else 'installed model profile')
     if config.model_profile != 'installed':
-        profile = 'managed ' + config.model_profile.title() + ' models'
+        profile = tr('managed {profile} models', profile=config.model_profile.title())
         if config.model_policy == POLICY:
-            profile += '; pinned Fast verification'
+            profile += tr('; pinned Fast verification')
     if config.model_pack_path:
-        profile = 'verified offline pack; manifest SHA256 ' + config.model_pack_sha256
-    names = ', '.join(model_label(code) for code in split_languages(config.languages))
-    return (names + '; ' + profile + ('; orientation check on' if config.orientation else '')
-            + ('; automatic language review within selected models' if config.automatic_languages else '')
-            + (f'; manual OCR rotation: {config.rotation_clockwise} degrees clockwise'
+        profile = tr('verified offline pack; manifest SHA256 {digest}', digest=config.model_pack_sha256)
+    labels = [model_label(code).partition(' [') for code in split_languages(config.languages)]
+    names = ', '.join(tr(name) + separator + code for name, separator, code in labels)
+    return (names + '; ' + profile + (tr('; orientation check on') if config.orientation else '')
+            + (tr('; automatic language review within selected models') if config.automatic_languages else '')
+            + (tr('; manual OCR rotation: {degrees} degrees clockwise', degrees=config.rotation_clockwise)
                if config.rotation_clockwise else ''))
 
 
