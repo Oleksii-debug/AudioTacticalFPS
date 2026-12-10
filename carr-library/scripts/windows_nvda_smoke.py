@@ -247,6 +247,8 @@ def app_child(args, report):
     native.GetMenuStringW.argtypes = [wintypes.HANDLE, wintypes.UINT,
                                       wintypes.LPWSTR, ctypes.c_int, wintypes.UINT]
     native.GetMenuStringW.restype = ctypes.c_int
+    native.GetMenuItemID.argtypes = [wintypes.HANDLE, ctypes.c_int]
+    native.GetMenuItemID.restype = wintypes.UINT
     native.GetMenuState.argtypes = [wintypes.HANDLE, wintypes.UINT, wintypes.UINT]
     native.GetMenuState.restype = wintypes.UINT
     native.GetSubMenu.argtypes = [wintypes.HANDLE, ctypes.c_int]
@@ -264,7 +266,46 @@ def app_child(args, report):
     native.GetGUIThreadInfo.argtypes = [wintypes.DWORD, ctypes.POINTER(GuiThreadInfo)]
     native.GetGUIThreadInfo.restype = wintypes.BOOL
 
-    def drive_transcription_popup(record, submenu, commands, unique_mnemonic, deadline, cursor):
+    def native_inventory(submenu, expected):
+        # Match the entire ordered wx inventory before associating native
+        # positions with wx command IDs. Negative wx IDs can be represented
+        # as a UINT or its low word. Never query by command ID or accept aliases.
+        count = native.GetMenuItemCount(submenu)
+        rows = []
+        valid = count == len(expected) and 0 < count <= 64
+        if not 0 < count <= 64:
+            return False, rows
+        for position in range(count):
+            label = ctypes.create_unicode_buffer(512)
+            length = native.GetMenuStringW(submenu, position, label, len(label), 0x400)
+            flags = native.GetMenuState(submenu, position, 0x400)
+            command = native.GetMenuItemID(submenu, position)
+            row = dict(position=position, native_id=int(command), label=label.value,
+                       flags=int(flags), wx_id=None, matches=False)
+            if position < len(expected):
+                wx_id, wx_label, enabled = expected[position]
+                row['wx_id'] = wx_id
+                if wx_id is None:
+                    row['matches'] = (flags != 0xffffffff and bool(flags & 0x800)
+                                      and length == 0 and not label.value)
+                else:
+                    representations = {wx_id & 0xffffffff}
+                    if wx_id < 0:
+                        representations.add(wx_id & 0xffff)
+                    row['matches'] = (flags != 0xffffffff and not flags & 0x800
+                                      and 0 < length < len(label) - 1
+                                      and label.value == wx_label
+                                      and command in representations
+                                      and bool(not flags & 0x3) == enabled
+                                      and not native.GetSubMenu(submenu, position))
+            rows.append(row)
+        ids = [row['native_id'] for row in rows if row['wx_id'] is not None]
+        valid = (valid and all(row['matches'] for row in rows)
+                 and len(set(ids)) == len(ids)
+                 and len(ids) == sum(item[0] is not None for item in expected))
+        return valid, rows
+
+    def drive_transcription_popup(record, submenu, expected, unique_mnemonic, deadline, cursor):
         """Continue real keyboard input while Windows owns its modal menu loop.
 
         wx timers may stop dispatching while Char('T') is inside the native
@@ -281,17 +322,23 @@ def app_child(args, report):
             pid = wintypes.DWORD()
             native.GetWindowThreadProcessId(foreground, ctypes.byref(pid))
             observed = bool(thread_id and native.GetGUIThreadInfo(thread_id, ctypes.byref(info)))
-            states = [native.GetMenuState(submenu, command, 0) for command in commands]
-            highlighted = [command for command, flags in zip(commands, states)
-                           if flags != 0xffffffff and flags & 0x80 and not flags & 0x3]
-            valid = all(flags != 0xffffffff for flags in states)
+            valid, inventory = native_inventory(submenu, expected)
+            highlighted = [row['wx_id'] for row in inventory
+                           if row['wx_id'] is not None and row['matches']
+                           and row['flags'] & 0x80 and not row['flags'] & 0x3]
             return dict(foreground=int(foreground or 0), foreground_pid=int(pid.value),
                         expected_hwnd=int(hwnd), thread_id=int(thread_id), observed=observed,
                         flags=int(info.flags), menu_owner=int(info.hwndMenuOwner or 0),
                         active=int(info.hwndActive or 0), focus=int(info.hwndFocus or 0),
                         menu_opened=bool(record['menu_opened']),
                         menu_commands=list(record['observed_menu_open_commands']),
-                        native_inventory_valid=valid, highlighted=highlighted)
+                        native_inventory_valid=valid, native_inventory=inventory,
+                        highlighted=highlighted)
+
+        def owned_menu_mode(p):
+            return (p['foreground'] == hwnd and p['foreground_pid'] == os.getpid()
+                    and p['observed'] and p['menu_owner'] == hwnd
+                    and p['flags'] & 0x4 and not p['flags'] & 0x8)
 
         def owned_popup(snapshot=None):
             p = snapshot if snapshot is not None else popup_snapshot()
@@ -300,11 +347,8 @@ def app_child(args, report):
             # inventory event and a highlighted enabled native command in
             # the already verified Tools submenu instead of relying on the
             # GUI_POPUPMENUMODE bit alone. System menus remain forbidden.
-            return (p['foreground'] == hwnd and p['foreground_pid'] == os.getpid()
-                    and p['observed'] and p['menu_owner'] == hwnd
-                    and p['flags'] & 0x4 and not p['flags'] & 0x8
-                    and p['menu_opened'] and p['native_inventory_valid']
-                    and len(p['highlighted']) == 1)
+            return (owned_menu_mode(p) and p['menu_opened']
+                    and p['native_inventory_valid'] and len(p['highlighted']) == 1)
 
         def native_key(code):
             require(not stop.is_set() and owned_popup(),
@@ -352,15 +396,9 @@ def app_child(args, report):
             visited = set()
             previous = None
             while monotonic() < deadline and not stop.is_set():
-                require(owned_popup(), 'Tools popup closed before the exact command was selected.')
-                highlighted = []
-                for command in commands:
-                    flags = native.GetMenuState(submenu, command, 0)
-                    require(flags != 0xffffffff, 'A verified native menu command disappeared.')
-                    if flags & 0x80:
-                        require(not flags & 0x3, 'A disabled native command is highlighted.')
-                        highlighted.append(command)
-                require(len(highlighted) <= 1, 'Multiple native menu commands are highlighted.')
+                snapshot = popup_snapshot()
+                require(owned_popup(snapshot), 'Tools popup closed before the exact command was selected.')
+                highlighted = snapshot['highlighted']
                 if highlighted and highlighted[0] != previous:
                     previous = highlighted[0]
                     if previous == record['target_command']:
@@ -376,8 +414,12 @@ def app_child(args, report):
             print('TRANSCRIPTION_POPUP_FAILURE ' + record['menu_driver_error'], flush=True)
             # Unwind an owned native menu on failure so the original FAIL
             # reaches the parent. Never dismiss another process's window.
-            if not stop.is_set() and owned_popup():
-                native_key(0x1b)
+            # Cleanup does not require the failed inventory predicate;
+            # it only sends Escape to our verified menu owner, still FAIL.
+            if not stop.is_set() and owned_menu_mode(popup_snapshot()):
+                native.keybd_event(0x1b, 0, 0, 0)
+                native.keybd_event(0x1b, 0, 0x2, 0)
+                print('TRANSCRIPTION_POPUP_FAILURE_ESCAPE', flush=True)
 
     def tick():
         import wx
@@ -620,8 +662,12 @@ def app_child(args, report):
                 require(menu_state != 0xffffffff and not menu_state & 0x3
                         and frame.menu_bar.IsEnabledTop(targets_at[0]),
                         'The real native Tools menu is disabled.')
-                items = [item for item in menu.GetMenuItems() if not item.IsSeparator()]
+                all_items = menu.GetMenuItems()
+                items = [item for item in all_items if not item.IsSeparator()]
                 commands = tuple(item.GetId() for item in items)
+                expected_native = tuple((None, '', False) if item.IsSeparator()
+                                        else (item.GetId(), item.GetItemLabel(), item.IsEnabled())
+                                        for item in all_items)
                 targets = [item for item in items if item.GetItemLabel().split('\t', 1)[0] == transcription['item']]
                 require(native_menu_matches(menu, commands) and len(targets) == 1 and targets[0].IsEnabled(),
                         'Expected one enabled transcription command in the actual native Tools menu.')
@@ -633,6 +679,11 @@ def app_child(args, report):
                 state['transcription_unique_mnemonic'] = mnemonic == [record['target_command']]
                 state['transcription_submenu'] = native.GetSubMenu(handle, targets_at[0])
                 require(state['transcription_submenu'], 'Tools has no actual native submenu.')
+                state['transcription_native_expected'] = expected_native
+                inventory_ok, inventory = native_inventory(state['transcription_submenu'], expected_native)
+                record['native_pre_menu_inventory'] = inventory
+                print('TRANSCRIPTION_NATIVE_INVENTORY ' + json.dumps(inventory), flush=True)
+                require(inventory_ok, 'The actual ordered native Tools inventory differs from wx.')
                 state['transcription_highlight'] = None
                 state['transcription_visited'] = []
 
@@ -695,7 +746,7 @@ def app_child(args, report):
                 # the independent native-key continuation before entering it.
                 advance('transcription_dialog')
                 driver = threading.Thread(target=drive_transcription_popup, args=(
-                    record, state['transcription_submenu'], tuple(record['command_ids']),
+                    record, state['transcription_submenu'], state['transcription_native_expected'],
                     state['transcription_unique_mnemonic'], state['since'] + 25,
                     state['cursor']), daemon=True)
                 state['transcription_driver'] = driver
