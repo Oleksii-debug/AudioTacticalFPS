@@ -107,6 +107,8 @@ MATRIX_UK = {
     "Choose a local language execution report": "Виберіть локальний звіт виконання для мов",
     "JSON execution report (*.json)|*.json": "Звіт виконання JSON (*.json)|*.json",
     "Local evidence was not updated. ": "Локальні докази не оновлено. ",
+    "Installed voice inventory cancelled.": "Оновлення переліку встановлених голосів скасовано.",
+    "The evidence load was cancelled.": "Завантаження доказів виконання скасовано.",
     "The library changed.": "Бібліотека змінилася.",
     "Cancellation requested for the current local operation.": "Запитано скасування поточної локальної операції.",
     "{shown} of {total} selected entries shown. Canonical order retained. Ctrl+Tab changes sections.": "Показано вибраних записів: {shown} із {total}. Канонічний порядок збережено. Ctrl+Tab перемикає розділи.",
