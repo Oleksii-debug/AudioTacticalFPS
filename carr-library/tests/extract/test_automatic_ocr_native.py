@@ -25,9 +25,13 @@ def source(tmp_path):
     # The current importer admits PDF. This image-only PDF has no native text
     # layer; actual recognition must come from the selected Tesseract runtime.
     path = tmp_path / 'English scanned source.pdf'
+    # Keep every physical line independently classifiable; a short orphan line
+    # correctly defers automatic regional review under the production policy.
+    lines = textwrap.wrap(TEXT, 65)
+    assert all(sum(char.isalpha() for char in line) >= lid.MIN_LETTERS for line in lines)
     with Image.new('RGB', (1600, 650), 'white') as image:
         font = ImageFont.load_default(size=40)
-        ImageDraw.Draw(image).multiline_text((55, 55), '\n'.join(textwrap.wrap(TEXT, 62)),
+        ImageDraw.Draw(image).multiline_text((55, 55), '\n'.join(lines),
                                              font=font, fill='black', spacing=25)
         image.save(path, 'PDF', resolution=150.0)
     from pypdf import PdfReader
