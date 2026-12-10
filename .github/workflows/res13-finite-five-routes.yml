@@ -1,0 +1,179 @@
+name: RES-13 finite remaining desktop routes (source only)
+on:
+  push:
+    branches: ['verification/res13-finite-five-routes-20261209']
+    paths: ['.github/workflows/res13-finite-five-routes.yml', 'carr-library/tests/ui/native_res13_progress_settings_smoke.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: res13-finite-five-routes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, uk]
+    runs-on: windows-2022
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      ORT_DISABLE_TELEMETRY: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+      FROZEN_RECEIVER: 4c343a11c6f58a41ec6dd8eda68230e550b5abba
+      LOCALE: ${{ matrix.language }}
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 4  # frozen receiver is three parents behind this diagnostic head
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Bind exact receiver production source and prepare owned test dependencies
+        id: dependencies
+        timeout-minutes: 12
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res13-finite-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
+          $sha | Set-Content res13-finite-results/tested-commit.txt
+          $tree = (git rev-parse HEAD:carr-library/src).Trim()
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $baseTree = (git rev-parse "$($env:FROZEN_RECEIVER):carr-library/src").Trim()
+          if ($LASTEXITCODE -ne 0 -or $tree -cne $baseTree) { throw 'Receiver product tree changed.' }
+          $tree | Set-Content res13-finite-results/source-tree.txt
+          git diff --exit-code $env:FROZEN_RECEIVER HEAD -- src bootstrap packaging scripts pyproject.toml
+          if ($LASTEXITCODE -ne 0) { throw 'Unexpected production or dependency delta.' }
+          $venv = Join-Path $env:RUNNER_TEMP ("res13-finite-" + $env:GITHUB_RUN_ID + "-" + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $venv) { throw 'Owned virtual environment already exists.' }
+          python -I -B -m venv $venv
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $venv 'Scripts/python.exe'
+          & $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Existing #3723 qualified fixture dependencies; not product installation.
+          & $python -I -B -m pip install --only-binary=:all: --no-deps reportlab==4.4.9 charset-normalizer==3.5.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip check | Tee-Object res13-finite-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -m pip list --format=json | Set-Content res13-finite-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import importlib.metadata as m
+          import json, platform, sys
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert not list(m.distributions(name='universal-research-library'))
+          sys.path[:0] = [str(root/'src'), str(root)]
+          import carr_library, bootstrap, wx, comtypes
+          assert Path(carr_library.__file__).resolve() == root/'src/carr_library/__init__.py'
+          assert Path(bootstrap.__file__).resolve() == root/'bootstrap/__init__.py'
+          assert m.version('reportlab') == '4.4.9'
+          assert m.version('charset-normalizer') == '3.5.3'
+          print(json.dumps(dict(python=sys.version, windows=platform.platform(), wx=wx.version(),
+              source=str(root), installed=False, application_build='NOT_RUN', application_install='NOT_RUN')))
+          '@ | & $python -I -B - | Tee-Object res13-finite-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -c "import ast,pathlib; ast.parse(pathlib.Path('tests/ui/native_res13_progress_settings_smoke.py').read_text(encoding='utf-8'))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "RES13_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require complete affected source modules once
+        id: source
+        if: ${{ always() && steps.dependencies.outcome == 'success' && matrix.language == 'en' }}
+        timeout-minutes: 6
+        run: |
+          & $env:RES13_PYTHON -I -B -X utf8 scripts/ci_check.py --jobs 2 tests/ui/test_progress_presenter.py tests/ui/test_progress_labels.py tests/ui/test_native_acquisition.py tests/acquisition/test_acquisition_workflow.py tests/ui/test_res13_dynamic_menu_registration.py tests/ui/test_res13_desktop_status_locale.py 2>&1 | Tee-Object res13-finite-results/source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual native new archive and restore library lifecycle
+        id: lifecycle
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:RES13_PYTHON -I -B -X utf8 -c "import runpy,sys; from pathlib import Path; root=Path.cwd().resolve(); sys.path[:0]=[str(root/'src'),str(root)]; sys.argv=sys.argv[1:]; runpy.run_path(sys.argv[0],run_name='__main__')" tests/ui/native_library_lifecycle_smoke.py --native --language $env:LOCALE 2>&1 | Tee-Object res13-finite-results/lifecycle.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual acquisition dialog keyboard and independent UIA MSAA
+        id: acquisition
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:RES13_PYTHON -I -B -X utf8 tests/ui/native_acquisition_isbn_smoke.py --language $env:LOCALE --source-commit $env:EXPECTED_SOURCE --report res13-finite-results/acquisition.json --timeout 90 2>&1 | Tee-Object res13-finite-results/acquisition.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Actual progress preferences menu dispatch and keyboard plus independent UIA MSAA
+        id: progress
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          & $env:RES13_PYTHON -I -B -X utf8 tests/ui/native_res13_progress_settings_smoke.py --language $env:LOCALE --source-commit $env:EXPECTED_SOURCE --report res13-finite-results/progress.json --timeout 90 2>&1 | Tee-Object res13-finite-results/progress.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain every outcome and verify primary reports
+        if: always()
+        env:
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          SOURCE_OUTCOME: ${{ steps.source.outcome }}
+          LIFECYCLE_OUTCOME: ${{ steps.lifecycle.outcome }}
+          ACQUISITION_OUTCOME: ${{ steps.acquisition.outcome }}
+          PROGRESS_OUTCOME: ${{ steps.progress.outcome }}
+        run: |
+          @'
+          import json, os, subprocess
+          from pathlib import Path
+          root = Path('res13-finite-results')
+          root.mkdir(exist_ok=True)
+          locale = os.environ['LOCALE']
+          outcome = {k: os.environ[k.upper()+'_OUTCOME'] for k in ('dependencies','source','lifecycle','acquisition','progress')}
+          outcome.update(language=locale, source_commit=os.environ['EXPECTED_SOURCE'],
+              frozen_receiver=os.environ['FROZEN_RECEIVER'], nvda='NOT_RUN',
+              physical_keyboard='NOT_RUN', application_build='NOT_RUN', application_install='NOT_RUN')
+          (root/'outcomes.json').write_text(json.dumps(outcome,indent=2)+'\n',encoding='utf-8')
+          print(json.dumps(outcome),flush=True)
+          assert all(outcome[k]=='success' for k in ('dependencies','lifecycle','acquisition','progress'))
+          assert outcome['source'] == ('success' if locale=='en' else 'skipped')
+          life = [json.loads(line) for line in (root/'lifecycle.txt').read_text(encoding='utf-8-sig').splitlines() if line.startswith('{')]
+          assert len(life)==1 and life[0]['status']=='PASS' and life[0]['language']==locale and not life[0]['errors']
+          assert life[0]['checks'] and all('carr-library' in path and 'src' in path for path in life[0]['origins'].values())
+          acq = json.loads((root/'acquisition.json').read_text(encoding='utf-8'))
+          progress = json.loads((root/'progress.json').read_text(encoding='utf-8'))
+          for report in (acq,progress):
+              assert report['status']=='PASS' and report['source_commit']==outcome['source_commit'] and report['language']==locale
+              assert report['checks'] and report['keyboard_events']
+          assert acq['provider_network']=='SYNTHETIC_HTTP_BOUNDARY'
+          assert len(acq['native_providers'])==3 and all(row['status']=='PASS' for row in acq['native_providers'])
+          assert [request['provider'] for request in acq['requests']]==['crossref','openalex']
+          assert progress['menu_dispatch']=='PROGRAMMATIC_REGISTERED_EVT_MENU'
+          assert [row['phase'] for row in progress['providers']]==['invalid_cancel','reopen']
+          assert all(row['status']=='PASS' and len(row['rows'])==5 for row in progress['providers'])
+          subprocess.check_call(['git','--no-replace-objects','diff','--exit-code','HEAD','--','src','bootstrap','scripts','tests','packaging','pyproject.toml'])
+          '@ | python -I -B -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Retain exact primary evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res13-finite-${{ matrix.language }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res13-finite-results/
+          if-no-files-found: error
+          retention-days: 7
