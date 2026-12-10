@@ -1,0 +1,148 @@
+{
+  "scope": "D10: HTML and embedded MIME HTML optional definition/table closures preserve visible text; not whole Plan5 or full HTML renderer acceptance",
+  "base": "0e7dcb255dfbc1ce60077f197780858107df28a4",
+  "local_commit": "c7a500c6fc65b4a8a825c5e23fa9d42ebc3fab0b",
+  "local_tree": "8324b09c0e9ed84cc98bab1fa920686e371c331b",
+  "changed_files": {
+    ".github/workflows/res10-html-optional-end.yml": {
+      "bytes": 5404,
+      "sha256": "0538cd8d3f39826923c8273577ac23e0e6908d79b7f43ea61d6d6cec8bfdb797",
+      "blob_sha": "136c36a31d3a912cfc4ca224d1b7a807f7c20441"
+    },
+    "carr-library/src/carr_library/extract/document_formats_text.py": {
+      "bytes": 40630,
+      "sha256": "1c38fb29dfe5d14dc3f1af9740824d6e513e6ff16285b56661b69d8d957a769d",
+      "blob_sha": "a062a414ee9b68641026e6fa3925be8d7fe52a25"
+    },
+    "carr-library/tests/extract/test_res10_html_optional_end.py": {
+      "bytes": 8309,
+      "sha256": "1594340a7d2e1c4f0348f3f2f688ac3275fe2d8d2328abdd75e8b9dcc1eac266",
+      "blob_sha": "7a912ccb75b319419dd4883876ec69763cb82c08"
+    }
+  },
+  "evidence_files": {
+    "baseline.log": {
+      "bytes": 60758,
+      "sha256": "dcab9c40cd291e7860d17c02c455c7c507367c6ba404960975b756109e5fb44a"
+    },
+    "baseline.xml": {
+      "bytes": 86199,
+      "sha256": "3ed3c28e7b70a35b789729697be5ea907d2edc7e646962c9f3b1d1d07d21c136",
+      "tests": 50,
+      "failed": 41,
+      "errors": 0,
+      "skipped": 0
+    },
+    "fixed.log": {
+      "bytes": 99,
+      "sha256": "889788ebbfc1fa1e88dc293b17021954481a09cb528bf66e31d189b75af89634"
+    },
+    "fixed.xml": {
+      "bytes": 10028,
+      "sha256": "f846045983effff3af36d95538a8ada90da58c591f592f6d0ce948391ea96f49",
+      "tests": 50,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "standard": "https://html.spec.whatwg.org/multipage/syntax.html#optional-tags",
+  "implemented": "Close only the supported prior definition/cell/row/group within the nearest matching container, preserve real hidden ancestors and reject nonoptional or XHTML implicit reparenting. Add html_optional_end_revision=1 to retained extraction settings.",
+  "baseline_command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /workspace/scratch/412d60ddc6ad/verify-venv/bin/python -B -m pytest -q -o 'pythonpath=/workspace/scratch/7441f03d0d3d/res10-optional-end-evidence/baseline-src .' tests/extract/test_res10_html_optional_end.py --junitxml=/workspace/scratch/7441f03d0d3d/res10-optional-end-evidence/baseline.xml",
+  "baseline_admission": "Copied this base source package, replaced the sole modified product file from exact git base before import. Current same test file 7a912ccb. Reproducible baseline copy was removed after evidence preservation to release shared disk; no product baseline source remains modified.",
+  "baseline_exit": 1,
+  "fixed_command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 /workspace/scratch/412d60ddc6ad/verify-venv/bin/python -B -m pytest -q tests/extract/test_res10_html_optional_end.py --junitxml=/workspace/scratch/7441f03d0d3d/res10-optional-end-evidence/fixed.xml",
+  "fixed_exit": 0,
+  "runtime": "Retained local baseline/fixed evidence used Python 3.12.16 and pytest 9.0.2 with stdlib parser/extraction-settings tests. This older local venv had pypdf 6.21.4, unused by these fifty cases. Final exact CI separately completed all nine suites on both Windows and Linux with Python 3.11 and declared pypdf 7.1.1; see ci.",
+  "independent_source_review": {
+    "reviewer": "separate agent finish_d01_d06",
+    "verdict": "ACCEPT_SCOPED",
+    "source_blob": "a062a414ee9b68641026e6fa3925be8d7fe52a25",
+    "test_blob": "7a912ccb75b319419dd4883876ec69763cb82c08",
+    "scope": "All fifty new cases and surrounding parser, nearest-container/hidden-state/ambiguous closure/XHTML/provenance semantics. No extra tests, no model or manual validation."
+  },
+  "validation": "Workflow YAML and both changed Python ASTs parsed. Git diff --check PASS. No mandatory assertion or threshold changed.",
+  "interrupted_attempts": [
+    {
+      "outcome": "EXECUTOR_SESSION_LOST",
+      "detail": "Initial strict nine-module run observed eight completed parser suites, then executor key changed while lifecycle suite was pending; /tmp evidence and environment were erased. No full-gate PASS claimed from that attempt."
+    },
+    {
+      "outcome": "ENOSPC",
+      "detail": "First local commit and one final fifty-case evidence write failed when shared workspace filled. Source files survived; commit and final fifty-case run subsequently completed, with original exit0 and retained JUnit. Empty failed log was overwritten by explicitly repeated final run; no success inferred from failure."
+    }
+  ],
+  "remaining": [
+    "Existing OCR independent glyph/typography rights/quality gates",
+    "Manual NVDA/physical acceptance and common-candidate election handled independently"
+  ],
+  "not_claimed": [
+    "human OCR or language quality",
+    "physical Windows11 keyboard/NVDA",
+    "new installed final product",
+    "whole direction or whole plan DONE"
+  ],
+  "published_commit": "e3381a82edb04ad32c958a5009a95856ce082f44",
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3860",
+  "source_status": "DONE_SOURCE_INTEGRATED_TWO_OS",
+  "ci": {
+    "run_id": 48500540974,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500540974",
+    "head": "e3381a82edb04ad32c958a5009a95856ce082f44",
+    "windows": {
+      "job_id": 148993494356,
+      "complete_modules": 9,
+      "passed": 517,
+      "failed": 0,
+      "skipped": 0,
+      "artifact_id": 16379862401
+    },
+    "linux": {
+      "job_id": 148993494788,
+      "complete_modules": 9,
+      "passed": 517,
+      "failed": 0,
+      "skipped": 0,
+      "artifact_id": 16379198261
+    },
+    "same_cases_on_both_systems": true,
+    "primary_logs": "Independently read both complete primary job logs; all 9 strict module summaries passed with pytest_exit 0. Original source-test logs retained inside unchanged original artifact ZIPs.",
+    "original_artifact_verification": "Both API sizes/SHA256s, ZIP CRC, exact commit/source/test trees, all source-file SHA256s, declared pytest 9.0.2 / pypdf 7.1.1 and nine module totals checked independently. See primary-artifact-review.json."
+  },
+  "compatibility": {
+    "verdict": "ACCEPT_SCOPED",
+    "reviewed_receiver": "690756b917acd274860e493d7c3486c568849136",
+    "ahead_from_tested_base": 55,
+    "changed_paths": 78,
+    "patch_overlap": [],
+    "details": "compatibility.json"
+  },
+  "merged_readback": {
+    "merge": "7a15f0ff8f3431fdd4f834035f627729d09e935c",
+    "files": [
+      {
+        "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+        "expected_blob": "a062a414ee9b68641026e6fa3925be8d7fe52a25",
+        "actual_blob": "a062a414ee9b68641026e6fa3925be8d7fe52a25",
+        "pass": true
+      },
+      {
+        "path": "carr-library/tests/extract/test_res10_html_optional_end.py",
+        "expected_blob": "7a912ccb75b319419dd4883876ec69763cb82c08",
+        "actual_blob": "7a912ccb75b319419dd4883876ec69763cb82c08",
+        "pass": true
+      },
+      {
+        "path": ".github/workflows/res10-html-optional-end.yml",
+        "expected_blob": "136c36a31d3a912cfc4ca224d1b7a807f7c20441",
+        "actual_blob": "136c36a31d3a912cfc4ca224d1b7a807f7c20441",
+        "pass": true
+      }
+    ],
+    "parents": [
+      "690756b917acd274860e493d7c3486c568849136",
+      "e3381a82edb04ad32c958a5009a95856ce082f44"
+    ],
+    "tree": "6e4f9270de3a5b3d67906d661ec17ac541692724"
+  }
+}

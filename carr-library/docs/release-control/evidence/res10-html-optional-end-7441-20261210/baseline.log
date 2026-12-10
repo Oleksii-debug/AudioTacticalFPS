@@ -1,0 +1,797 @@
+FFFFFFFFFFFFFFFFFFFFFFFF........FFFFFFFFFFFFFFFFF.                       [100%]
+=================================== FAILURES ===================================
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[term-definition-.html] _
+
+implicit = '<dl><dt hidden>Private<dd>Видиме визначення</dd></dl>'
+explicit = '<dl><dt hidden>Private</dt><dd>Видиме визначення</dd></dl>'
+visible = 'Видиме визначення', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видиме визначення', 'text_sha256': 'd528e4ac6973687131087dfbfe9b553d3daf248b53c06b4d0ca097bc2e938a1f', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[term-definition-.eml] _
+
+implicit = '<dl><dt hidden>Private<dd>Видиме визначення</dd></dl>'
+explicit = '<dl><dt hidden>Private</dt><dd>Видиме визначення</dd></dl>'
+visible = 'Видиме визначення', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видиме визначення', 'text_sha256': 'd528e4ac6973687131087dfbfe9b553d3daf248b53c06b4d0ca097bc2e938a1f', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[definition-term-.html] _
+
+implicit = '<dl><dd hidden>Private<dt>Видимий термін</dt></dl>'
+explicit = '<dl><dd hidden>Private</dd><dt>Видимий термін</dt></dl>'
+visible = 'Видимий термін', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видимий термін', 'text_sha256': '98d9714706178e23df0a56b4a0bc4de29131a6ff9cf281b5ed24429aa87ad166', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[definition-term-.eml] _
+
+implicit = '<dl><dd hidden>Private<dt>Видимий термін</dt></dl>'
+explicit = '<dl><dd hidden>Private</dd><dt>Видимий термін</dt></dl>'
+visible = 'Видимий термін', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видимий термін', 'text_sha256': '98d9714706178e23df0a56b4a0bc4de29131a6ff9cf281b5ed24429aa87ad166', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[heading-cell-.html] _
+
+implicit = '<table><tr><th hidden>Private<td>Видимі дані</td></tr></table>'
+explicit = '<table><tr><th hidden>Private</th><td>Видимі дані</td></tr></table>'
+visible = 'Видимі дані', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видимі дані', 'text_sha256': '90781e68af80fca8787b1c93bb9687de787f64ab595e7d1b9959ad4a1d8a5aad', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[heading-cell-.eml] _
+
+implicit = '<table><tr><th hidden>Private<td>Видимі дані</td></tr></table>'
+explicit = '<table><tr><th hidden>Private</th><td>Видимі дані</td></tr></table>'
+visible = 'Видимі дані', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видимі дані', 'text_sha256': '90781e68af80fca8787b1c93bb9687de787f64ab595e7d1b9959ad4a1d8a5aad', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[cell-heading-.html] _
+
+implicit = '<table><tr><td hidden>Private<th>Видимий заголовок</th></tr></table>'
+explicit = '<table><tr><td hidden>Private</td><th>Видимий заголовок</th></tr></table>'
+visible = 'Видимий заголовок', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видимий заголовок', 'text_sha256': '85302dbdd0e90975984435b06467b700d104f26fc688aaa669edc8de0e1f586d', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[cell-heading-.eml] _
+
+implicit = '<table><tr><td hidden>Private<th>Видимий заголовок</th></tr></table>'
+explicit = '<table><tr><td hidden>Private</td><th>Видимий заголовок</th></tr></table>'
+visible = 'Видимий заголовок', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видимий заголовок', 'text_sha256': '85302dbdd0e90975984435b06467b700d104f26fc688aaa669edc8de0e1f586d', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[row-after-cell-.html] _
+
+implicit = '<table><tr hidden><td>Private<tr><td>Видимий рядок</td></tr></table>'
+explicit = '<table><tr hidden><td>Private</td></tr><tr><td>Видимий рядок</td></tr></table>'
+visible = 'Видимий рядок', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видимий рядок', 'text_sha256': 'd0ff5f8aeee4669fc20b257aaaf04c62baef29293ed1264840e469fbcd681956', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[row-after-cell-.eml] _
+
+implicit = '<table><tr hidden><td>Private<tr><td>Видимий рядок</td></tr></table>'
+explicit = '<table><tr hidden><td>Private</td></tr><tr><td>Видимий рядок</td></tr></table>'
+visible = 'Видимий рядок', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видимий рядок', 'text_sha256': 'd0ff5f8aeee4669fc20b257aaaf04c62baef29293ed1264840e469fbcd681956', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[head-body-.html] _
+
+implicit = '<table><thead hidden><tr><th>Private<tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+explicit = '<table><thead hidden><tr><th>Private</th></tr></thead><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+visible = 'Видиме тіло', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видиме тіло', 'text_sha256': '175522e80bab7790890f2a1a7b42b602c8c4c1e2d81c87d683e525d11992debe', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[head-body-.eml] _
+
+implicit = '<table><thead hidden><tr><th>Private<tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+explicit = '<table><thead hidden><tr><th>Private</th></tr></thead><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+visible = 'Видиме тіло', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видиме тіло', 'text_sha256': '175522e80bab7790890f2a1a7b42b602c8c4c1e2d81c87d683e525d11992debe', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[head-foot-.html] _
+
+implicit = '<table><thead hidden><tr><th>Private<tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+explicit = '<table><thead hidden><tr><th>Private</th></tr></thead><tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+visible = 'Видимий підсумок', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видимий підсумок', 'text_sha256': '61282bb3e29d17a440b0695144018a8bd7b10dafa12c49bc0bb5618e8b0c89bf', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[head-foot-.eml] _
+
+implicit = '<table><thead hidden><tr><th>Private<tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+explicit = '<table><thead hidden><tr><th>Private</th></tr></thead><tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+visible = 'Видимий підсумок', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видимий підсумок', 'text_sha256': '61282bb3e29d17a440b0695144018a8bd7b10dafa12c49bc0bb5618e8b0c89bf', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[body-body-.html] _
+
+implicit = '<table><tbody hidden><tr><td>Private<tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+explicit = '<table><tbody hidden><tr><td>Private</td></tr></tbody><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+visible = 'Видиме тіло', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видиме тіло', 'text_sha256': '175522e80bab7790890f2a1a7b42b602c8c4c1e2d81c87d683e525d11992debe', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[body-body-.eml] _
+
+implicit = '<table><tbody hidden><tr><td>Private<tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+explicit = '<table><tbody hidden><tr><td>Private</td></tr></tbody><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+visible = 'Видиме тіло', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видиме тіло', 'text_sha256': '175522e80bab7790890f2a1a7b42b602c8c4c1e2d81c87d683e525d11992debe', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[body-foot-.html] _
+
+implicit = '<table><tbody hidden><tr><td>Private<tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+explicit = '<table><tbody hidden><tr><td>Private</td></tr></tbody><tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+visible = 'Видимий підсумок', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видимий підсумок', 'text_sha256': '61282bb3e29d17a440b0695144018a8bd7b10dafa12c49bc0bb5618e8b0c89bf', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[body-foot-.eml] _
+
+implicit = '<table><tbody hidden><tr><td>Private<tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+explicit = '<table><tbody hidden><tr><td>Private</td></tr></tbody><tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+visible = 'Видимий підсумок', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видимий підсумок', 'text_sha256': '61282bb3e29d17a440b0695144018a8bd7b10dafa12c49bc0bb5618e8b0c89bf', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[columns-head-.html] _
+
+implicit = '<table><colgroup hidden><col/><thead><tr><th>Видимий заголовок</th></tr></thead></table>'
+explicit = '<table><colgroup hidden><col/></colgroup><thead><tr><th>Видимий заголовок</th></tr></thead></table>'
+visible = 'Видимий заголовок', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видимий заголовок', 'text_sha256': '85302dbdd0e90975984435b06467b700d104f26fc688aaa669edc8de0e1f586d', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[columns-head-.eml] _
+
+implicit = '<table><colgroup hidden><col/><thead><tr><th>Видимий заголовок</th></tr></thead></table>'
+explicit = '<table><colgroup hidden><col/></colgroup><thead><tr><th>Видимий заголовок</th></tr></thead></table>'
+visible = 'Видимий заголовок', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видимий заголовок', 'text_sha256': '85302dbdd0e90975984435b06467b700d104f26fc688aaa669edc8de0e1f586d', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[columns-body-.html] _
+
+implicit = '<table><colgroup hidden><col/><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+explicit = '<table><colgroup hidden><col/></colgroup><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+visible = 'Видиме тіло', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видиме тіло', 'text_sha256': '175522e80bab7790890f2a1a7b42b602c8c4c1e2d81c87d683e525d11992debe', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[columns-body-.eml] _
+
+implicit = '<table><colgroup hidden><col/><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+explicit = '<table><colgroup hidden><col/></colgroup><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+visible = 'Видиме тіло', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видиме тіло', 'text_sha256': '175522e80bab7790890f2a1a7b42b602c8c4c1e2d81c87d683e525d11992debe', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[columns-row-.html] _
+
+implicit = '<table><colgroup hidden><col/><tr><td>Видимий рядок</td></tr></table>'
+explicit = '<table><colgroup hidden><col/></colgroup><tr><td>Видимий рядок</td></tr></table>'
+visible = 'Видимий рядок', suffix = '.html'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [2], 'raw_text': 'Видимий рядок', 'text_sha256': 'd0ff5f8aeee4669fc20b257aaaf04c62baef29293ed1264840e469fbcd681956', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_optional_end_preserves_same_visible_text_as_explicit_control[columns-row-.eml] _
+
+implicit = '<table><colgroup hidden><col/><tr><td>Видимий рядок</td></tr></table>'
+explicit = '<table><colgroup hidden><col/></colgroup><tr><td>Видимий рядок</td></tr></table>'
+visible = 'Видимий рядок', suffix = '.eml'
+
+    @pytest.mark.parametrize('suffix', ['.html', '.eml'])
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_optional_end_preserves_same_visible_text_as_explicit_control(implicit, explicit, visible, suffix):
+        expected = ['Початок', visible, 'Кінець']
+        control = preview(explicit, suffix)
+        result = preview(implicit, suffix)
+        assert [row['raw_text'] for row in control['records']] == expected
+>       assert result['records'] == control['records']
+E       AssertionError: assert [{'logical_lo...: False, ...}] == [{'logical_lo...: False, ...}]
+E         
+E         At index 1 diff: {'logical_locator': [1, 2], 'raw_text': 'Кінець', 'text_sha256': '178ee45d66048b09d74936c1a89775c77c7dd820674b53618574a69c88e5d367', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False} != {'logical_locator': [1, 2], 'raw_text': 'Видимий рядок', 'text_sha256': 'd0ff5f8aeee4669fc20b257aaaf04c62baef29293ed1264840e469fbcd681956', 'physical_index': None, 'printed_label': None, 'printed_label_verified': False}
+E         Right contains one more item: {'logical_locator': [1, 3], 'physical_index': None, 'printed_label': None, 'printed_label_verified': False, ...}
+E         Use -v to get more diff
+
+tests/extract/test_res10_html_optional_end.py:77: AssertionError
+_ test_unsupported_implicit_reparenting_requires_review[<table><tfoot hidden><tr><td>Private<tbody><tr><td>Ambiguous</td></tr></tbody></table>] _
+
+body = '<table><tfoot hidden><tr><td>Private<tbody><tr><td>Ambiguous</td></tr></tbody></table>'
+
+    @pytest.mark.parametrize('body', [
+        '<dl><dt hidden><b>Private<dd>Ambiguous</dd></dl>',
+        '<table><tr><td hidden><span>Private<th>Ambiguous</th></tr></table>',
+        '<table><tbody><tr><td hidden><div>Private<tfoot><tr><td>Ambiguous</td></tr></tfoot></table>',
+        '<table><tfoot hidden><tr><td>Private<tbody><tr><td>Ambiguous</td></tr></tbody></table>',
+    ])
+    def test_unsupported_implicit_reparenting_requires_review(body):
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:109: Failed
+__ test_xhtml_requires_explicit_closures_for_these_elements[term-definition] ___
+
+implicit = '<dl><dt hidden>Private<dd>Видиме визначення</dd></dl>'
+explicit = '<dl><dt hidden>Private</dt><dd>Видиме визначення</dd></dl>'
+visible = 'Видиме визначення'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+__ test_xhtml_requires_explicit_closures_for_these_elements[definition-term] ___
+
+implicit = '<dl><dd hidden>Private<dt>Видимий термін</dt></dl>'
+explicit = '<dl><dd hidden>Private</dd><dt>Видимий термін</dt></dl>'
+visible = 'Видимий термін'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+____ test_xhtml_requires_explicit_closures_for_these_elements[heading-cell] ____
+
+implicit = '<table><tr><th hidden>Private<td>Видимі дані</td></tr></table>'
+explicit = '<table><tr><th hidden>Private</th><td>Видимі дані</td></tr></table>'
+visible = 'Видимі дані'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+____ test_xhtml_requires_explicit_closures_for_these_elements[cell-heading] ____
+
+implicit = '<table><tr><td hidden>Private<th>Видимий заголовок</th></tr></table>'
+explicit = '<table><tr><td hidden>Private</td><th>Видимий заголовок</th></tr></table>'
+visible = 'Видимий заголовок'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+___ test_xhtml_requires_explicit_closures_for_these_elements[row-after-cell] ___
+
+implicit = '<table><tr hidden><td>Private<tr><td>Видимий рядок</td></tr></table>'
+explicit = '<table><tr hidden><td>Private</td></tr><tr><td>Видимий рядок</td></tr></table>'
+visible = 'Видимий рядок'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+_____ test_xhtml_requires_explicit_closures_for_these_elements[head-body] ______
+
+implicit = '<table><thead hidden><tr><th>Private<tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+explicit = '<table><thead hidden><tr><th>Private</th></tr></thead><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+visible = 'Видиме тіло'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+_____ test_xhtml_requires_explicit_closures_for_these_elements[head-foot] ______
+
+implicit = '<table><thead hidden><tr><th>Private<tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+explicit = '<table><thead hidden><tr><th>Private</th></tr></thead><tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+visible = 'Видимий підсумок'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+_____ test_xhtml_requires_explicit_closures_for_these_elements[body-body] ______
+
+implicit = '<table><tbody hidden><tr><td>Private<tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+explicit = '<table><tbody hidden><tr><td>Private</td></tr></tbody><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+visible = 'Видиме тіло'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+_____ test_xhtml_requires_explicit_closures_for_these_elements[body-foot] ______
+
+implicit = '<table><tbody hidden><tr><td>Private<tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+explicit = '<table><tbody hidden><tr><td>Private</td></tr></tbody><tfoot><tr><td>Видимий підсумок</td></tr></tfoot></table>'
+visible = 'Видимий підсумок'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+____ test_xhtml_requires_explicit_closures_for_these_elements[columns-head] ____
+
+implicit = '<table><colgroup hidden><col/><thead><tr><th>Видимий заголовок</th></tr></thead></table>'
+explicit = '<table><colgroup hidden><col/></colgroup><thead><tr><th>Видимий заголовок</th></tr></thead></table>'
+visible = 'Видимий заголовок'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+____ test_xhtml_requires_explicit_closures_for_these_elements[columns-body] ____
+
+implicit = '<table><colgroup hidden><col/><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+explicit = '<table><colgroup hidden><col/></colgroup><tbody><tr><td>Видиме тіло</td></tr></tbody></table>'
+visible = 'Видиме тіло'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+____ test_xhtml_requires_explicit_closures_for_these_elements[columns-row] _____
+
+implicit = '<table><colgroup hidden><col/><tr><td>Видимий рядок</td></tr></table>'
+explicit = '<table><colgroup hidden><col/></colgroup><tr><td>Видимий рядок</td></tr></table>'
+visible = 'Видимий рядок'
+
+    @pytest.mark.parametrize('implicit,explicit,visible', CASES)
+    def test_xhtml_requires_explicit_closures_for_these_elements(implicit, explicit, visible):
+        assert [r['raw_text'] for r in preview(explicit, '.xhtml')['records']] == [
+            'Початок', visible, 'Кінець']
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'ValueError'>
+
+tests/extract/test_res10_html_optional_end.py:117: Failed
+_ test_optional_end_revision_is_bound_to_retained_extraction_settings[.html-text/html] _
+
+suffix = '.html', mime = 'text/html'
+
+    @pytest.mark.parametrize('suffix,mime', [('.html', 'text/html'), ('.htm', 'text/html'),
+                                          ('.xhtml', 'text/html'), ('.eml', 'message/rfc822')])
+    def test_optional_end_revision_is_bound_to_retained_extraction_settings(suffix, mime):
+        result = preview('<p>Точний текст</p>', suffix)
+>       assert result['provenance']['html_optional_end_revision'] == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'html_optional_end_revision'
+
+tests/extract/test_res10_html_optional_end.py:125: KeyError
+_ test_optional_end_revision_is_bound_to_retained_extraction_settings[.htm-text/html] _
+
+suffix = '.htm', mime = 'text/html'
+
+    @pytest.mark.parametrize('suffix,mime', [('.html', 'text/html'), ('.htm', 'text/html'),
+                                          ('.xhtml', 'text/html'), ('.eml', 'message/rfc822')])
+    def test_optional_end_revision_is_bound_to_retained_extraction_settings(suffix, mime):
+        result = preview('<p>Точний текст</p>', suffix)
+>       assert result['provenance']['html_optional_end_revision'] == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'html_optional_end_revision'
+
+tests/extract/test_res10_html_optional_end.py:125: KeyError
+_ test_optional_end_revision_is_bound_to_retained_extraction_settings[.xhtml-text/html] _
+
+suffix = '.xhtml', mime = 'text/html'
+
+    @pytest.mark.parametrize('suffix,mime', [('.html', 'text/html'), ('.htm', 'text/html'),
+                                          ('.xhtml', 'text/html'), ('.eml', 'message/rfc822')])
+    def test_optional_end_revision_is_bound_to_retained_extraction_settings(suffix, mime):
+        result = preview('<p>Точний текст</p>', suffix)
+>       assert result['provenance']['html_optional_end_revision'] == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'html_optional_end_revision'
+
+tests/extract/test_res10_html_optional_end.py:125: KeyError
+_ test_optional_end_revision_is_bound_to_retained_extraction_settings[.eml-message/rfc822] _
+
+suffix = '.eml', mime = 'message/rfc822'
+
+    @pytest.mark.parametrize('suffix,mime', [('.html', 'text/html'), ('.htm', 'text/html'),
+                                          ('.xhtml', 'text/html'), ('.eml', 'message/rfc822')])
+    def test_optional_end_revision_is_bound_to_retained_extraction_settings(suffix, mime):
+        result = preview('<p>Точний текст</p>', suffix)
+>       assert result['provenance']['html_optional_end_revision'] == 1
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'html_optional_end_revision'
+
+tests/extract/test_res10_html_optional_end.py:125: KeyError
+=========================== short test summary info ============================
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[term-definition-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[term-definition-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[definition-term-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[definition-term-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[heading-cell-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[heading-cell-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[cell-heading-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[cell-heading-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[row-after-cell-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[row-after-cell-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[head-body-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[head-body-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[head-foot-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[head-foot-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[body-body-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[body-body-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[body-foot-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[body-foot-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[columns-head-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[columns-head-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[columns-body-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[columns-body-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[columns-row-.html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_preserves_same_visible_text_as_explicit_control[columns-row-.eml]
+FAILED tests/extract/test_res10_html_optional_end.py::test_unsupported_implicit_reparenting_requires_review[<table><tfoot hidden><tr><td>Private<tbody><tr><td>Ambiguous</td></tr></tbody></table>]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[term-definition]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[definition-term]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[heading-cell]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[cell-heading]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[row-after-cell]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[head-body]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[head-foot]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[body-body]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[body-foot]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[columns-head]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[columns-body]
+FAILED tests/extract/test_res10_html_optional_end.py::test_xhtml_requires_explicit_closures_for_these_elements[columns-row]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_revision_is_bound_to_retained_extraction_settings[.html-text/html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_revision_is_bound_to_retained_extraction_settings[.htm-text/html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_revision_is_bound_to_retained_extraction_settings[.xhtml-text/html]
+FAILED tests/extract/test_res10_html_optional_end.py::test_optional_end_revision_is_bound_to_retained_extraction_settings[.eml-message/rfc822]
+41 failed, 9 passed in 0.20s
