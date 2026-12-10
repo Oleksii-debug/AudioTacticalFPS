@@ -735,6 +735,36 @@
           "updated_utc": "2026-12-10T13:15:54Z",
           "whole_criterion_promoted": false,
           "whole_plan_promoted": false
+        },
+        {
+          "id": "plan2-recovery-status-union-3903-3922",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "ca5ed0b251bdefc566f7ee244c537c781a2a28ea",
+          "verified_scope": "Exact #3903 Studio preimage112f665088dd8460fd1116dff9b29b8166673637 and #3922 e976db1847d387c1bb14e390435ab2ed31126883 inspected. #3903 protects focused first managed save but suppresses retry success/blank status; #3922 protects successful retry but loses first managed save focus protection. Prepared narrow autosave union preserving both plus all original six source cases and four added EN/UK first managed save and blank focused status cases. Both proposed Git blobs read back exactly. 13 isolated mock-method control-flow cases passed; actual persistence, full product source suite, native/NVDA not executed. No owner branch movement, no merge, no claim of integration or acceptance.",
+          "postimages": [
+            {
+              "path": "carr-library/src/carr_library/ui/audio_studio.py",
+              "sha": "558b0b942d49eeabe65a14bd514d6fe8b7d63eaf"
+            },
+            {
+              "path": "carr-library/tests/ui/test_studio_recovery_status.py",
+              "sha": "a1405cc4702a84c47e2b25af7c96dd718b42aaa5"
+            }
+          ],
+          "evidence_urls": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3903#issuecomment-7588973485",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3922#issuecomment-7588974520"
+          ],
+          "pending_pr": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3903",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3922"
+          ],
+          "pending_run": null,
+          "blocker": "Overlapping active owner compositions; proposed blobs not integrated; full actual source and native qualification not run.",
+          "next_action": "Existing owners apply exact union to matching current postimage or reconcile narrow diff after active qualification; preserve first managed save focus, successful retry, all prior assertions and #3844 FAIL. No duplicate CI.",
+          "updated_utc": "2026-12-10T14:15:21Z",
+          "whole_criterion_promoted": false,
+          "whole_plan_promoted": false
         }
       ]
     }
