@@ -124,15 +124,11 @@ def job_parts(value):
                           splitter=job_splitter(value))
 
 
-def rendered_translation(value, *, cancelled=lambda: False):
-    """Assemble a validated checkpoint's accepted prefix without changing it."""
-    from .translation_structure import join_translation_chunks, section_parts
+def job_section_boundaries(value, *, cancelled=lambda: False):
+    """Exact section starts, including literal inter-document separators."""
+    from .translation_structure import section_parts
     if cancelled():
         raise InterruptedError('Translation document validation cancelled.')
-    parts, _ = job_parts(value)
-    receipts = value['receipts']
-    if len(receipts) > len(parts):
-        raise ValueError('The translated chunk inventory does not match its source.')
     boundaries = set()
     document = value.get('structure')
     if document is not None:
@@ -149,6 +145,29 @@ def rendered_translation(value, *, cancelled=lambda: False):
                     raise InterruptedError('Translation document validation cancelled.')
                 boundaries.add(cursor)
                 cursor += len(section_parts(section, splitter=splitter))
+    return frozenset(boundaries)
+
+
+def output_increment(parts, receipts, index, result, boundaries):
+    """Count the same derivative seam as the final renderer, without allocation."""
+    from .translation_structure import missing_chunk_separator
+    size = len(result)
+    if index and index not in boundaries:
+        size += len(missing_chunk_separator(parts[index - 1], parts[index],
+                                           receipts[index - 1]['text'], result))
+    return size
+
+
+def rendered_translation(value, *, cancelled=lambda: False):
+    """Assemble a validated checkpoint's accepted prefix without changing it."""
+    from .translation_structure import join_translation_chunks
+    if cancelled():
+        raise InterruptedError('Translation document validation cancelled.')
+    parts, _ = job_parts(value)
+    receipts = value['receipts']
+    if len(receipts) > len(parts):
+        raise ValueError('The translated chunk inventory does not match its source.')
+    boundaries = job_section_boundaries(value, cancelled=cancelled)
     return join_translation_chunks(parts[:len(receipts)], [row['text'] for row in receipts],
                                    boundaries=boundaries, cancelled=cancelled)
 
@@ -417,6 +436,7 @@ def validate_translation_job(value, *, identity=None):
     if type(receipts) is not list or len(receipts) > len(parts):
         raise ValueError('Invalid translation receipt inventory.')
     output_size = 0
+    boundaries = job_section_boundaries(value)
     receipt_keys = {'index', 'source_sha256', 'text', 'translation_sha256',
                     'detected_source', 'operation_id', 'request_hash', 'response_sha256'}
     if advanced:
@@ -436,7 +456,7 @@ def validate_translation_job(value, *, identity=None):
         if (row['source_sha256'] != text_hash(parts[index])
                 or row['translation_sha256'] != text_hash(translated)):
             raise ValueError('An accepted translation chunk failed its content check.')
-        output_size += len(translated)
+        output_size += output_increment(parts, receipts, index, translated, boundaries)
         if output_size > MAX_OUTPUT_CHARACTERS:
             raise ValueError('Translation output exceeds its storage budget.')
         if mask[index]:

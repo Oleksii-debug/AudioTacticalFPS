@@ -606,3 +606,36 @@ def test_shared_translation_schema_discriminates_exact_hymt_model(version):
     assert not state.is_hymt_job(job)
     assert state.job_splitter(job) is qwen.identifier_split_text
 
+
+
+
+@pytest.mark.parametrize('limit', [2, 3])
+def test_rendered_seam_counts_toward_durable_output_budget(ready, monkeypatch, limit):
+    from carr_library.assistant import translation, translation_state
+    service, selected, _, transport = ready
+    source = 'a' * 4499 + ' b'
+    assert split_text(source) == ('a' * 4499 + ' ', 'b')
+    identity = submit(service, selected, source)
+    def post(profile, route, payload, headers, **kwargs):
+        transport.calls.append(('text', profile.id, json.loads(payload), dict(headers)))
+        return json.dumps({'data': {'translations': [{
+            'translatedText': 'x', 'detectedSourceLanguage': 'en', 'model': 'nmt'}]}}).encode()
+    monkeypatch.setattr(transport, 'post', post)
+    monkeypatch.setattr(translation, 'MAX_OUTPUT_CHARACTERS', limit)
+    monkeypatch.setattr(translation_state, 'MAX_OUTPUT_CHARACTERS', limit)
+    if limit == 2:
+        with pytest.raises(ValueError, match='storage budget'):
+            service.resume(identity)
+        saved = service.jobs.load(identity)
+        assert saved['status'] == 'attention'
+        assert len(saved['receipts']) == 1 and saved['pending']['index'] == 1
+        with pytest.raises(ProviderError, match='paid output is missing'):
+            service.resume(identity)
+    else:
+        assert service.resume(identity)['status'] == 'complete'
+        saved = service.jobs.load(identity)
+        assert translation_state.rendered_translation(saved) == 'x x'
+        monkeypatch.setattr(translation_state, 'MAX_OUTPUT_CHARACTERS', 2)
+        with pytest.raises(ValueError, match='storage budget'):
+            validate_translation_job(saved)
+    assert len(text_calls(transport)) == 2

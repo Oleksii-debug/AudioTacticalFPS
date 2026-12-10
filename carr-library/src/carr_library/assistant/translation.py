@@ -18,7 +18,7 @@ from .state import now, read_json, regular
 from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
     QWEN_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_SCHEMA, HYMT_MODEL, HYMT_NEW_CONTEXT_SCHEMA, HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA, profile_splitter, job_splitter,
-    terminology_inventory, job_request_options,
+    terminology_inventory, job_request_options, job_section_boundaries, output_increment,
     MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
     allocations, approval_from_dict, rendered_translation, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
@@ -448,6 +448,9 @@ class TranslationService:
                     raise
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
+            boundaries = job_section_boundaries(job)
+            output_size = sum(output_increment(parts, job['receipts'], index, row['text'], boundaries)
+                              for index, row in enumerate(job['receipts']))
             job['status'] = 'running'
             self.jobs.save(job)
             try:
@@ -490,7 +493,8 @@ class TranslationService:
                     if is_advanced_job(job):
                         row.update(reported_model=result['reported_model'] if mask[index] else None,
                                    glossary=result['glossary'] if mask[index] else None)
-                    if sum(len(item['text']) for item in job['receipts']) + len(row['text']) > MAX_OUTPUT_CHARACTERS:
+                    output_size += output_increment(parts, job['receipts'], index, row['text'], boundaries)
+                    if output_size > MAX_OUTPUT_CHARACTERS:
                         raise ValueError('The accepted output exceeds the translation storage budget. Do not repeat this request.')
                     job['receipts'].append(row)
                     job['pending'] = None
