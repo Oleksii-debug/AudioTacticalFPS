@@ -1,0 +1,139 @@
+{
+  "schema": "carr-wire7-custody-independent-source-review/1",
+  "status": "PASS_FOR_ORIGINAL_CUSTODY_ONLY",
+  "reviewer": "root-independent-of-author",
+  "candidate": {
+    "commit": "af0740c420879bcbcff34f07f13d2d2abe290e3c",
+    "tree": "f00ad4deff5d8697f01d262488852b49fa42cf42",
+    "parent": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6"
+  },
+  "scope": {
+    "added_files": 23,
+    "modified_files": 0,
+    "original_campaign_source": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+    "original_run": 48450198367,
+    "attempt": 1,
+    "original_conclusion": "failure",
+    "jobs": 10,
+    "artifacts": 10
+  },
+  "source_review": {
+    "collector_substitution_exact": true,
+    "receiver_delta": {
+      "old": "for(const rawLine of rawLog.replace(/^\\ufeff/,\"\").split(/\\r?\\n/)){\n    const line=rawLine",
+      "new": "// GitHub can begin an interior log segment with one BOM before its timestamp.\n  // Strip only that leading line framing character; original payload bytes stay exact.\n  for(const rawLine of rawLog.split(/\\r?\\n/)){\n    const line=rawLine.replace(/^\\ufeff/,\"\")"
+    },
+    "matched": [
+      {
+        "key": "manifest",
+        "sha256": "1ccf0089fc482a493f507ed1025b6e81452a571a840d2044f43ce7755f7e03a6",
+        "bytes": 4553
+      },
+      {
+        "key": "receiver",
+        "sha256": "2a4fb7cf0a74ed0538e3eaf949886afbbc02c3b92130a65eb93ca2eb93a92d16",
+        "bytes": 20691
+      },
+      {
+        "key": "tests",
+        "sha256": "167308e1bf158a08f238f1aad52d8ad1dbb1db8d372bdf998cd216476a9f6d65",
+        "bytes": 14961
+      },
+      {
+        "key": "workflow",
+        "sha256": "4be1c45c82e70d8526607c28572ff38d74fcd06c9fb38071955fb1db18a56c80",
+        "bytes": 3148
+      },
+      {
+        "key": "collector",
+        "sha256": "4291f430d75a3315dad488f14bc1676b72a10dee0f739ace706c1516c8f98cf5",
+        "bytes": 41707
+      }
+    ]
+  },
+  "metadata_review": {
+    "fresh_terminal_run_jobs_artifacts_api_verified": true,
+    "all_sha256_sizes_ids_names_run_source_and_attempt_match": true,
+    "all_original_artifacts_unexpired": true
+  },
+  "receiver_controls": {
+    "schema": "res11-wire7-cloud-custody-controls/1",
+    "status": "PASS",
+    "passed": 43,
+    "checks": [
+      "SHA-256 empty and ASCII reference vectors",
+      "SHA-256 all 256 binary octets",
+      "CRC32 reference vector",
+      "Base64 all binary octets round trip",
+      "Reject noncanonical base64 padding bits",
+      "Reject invalid base64 alphabet",
+      "UTF-8 Ukrainian and supplementary characters",
+      "Reject invalid UTF-8 overlong scalar",
+      "Reject duplicate JSON key",
+      "Reject nonfinite JSON scalar",
+      "Preserve prototype-like JSON key as ordinary data",
+      "Complete timestamped multi-chunk ZIP and selected member transfer",
+      "Malformed original response remains original text",
+      "No original backup text duplicated in selected streams",
+      "Reject first missing chunk",
+      "Reject duplicate chunk index",
+      "Reject reordered multi-chunk payload",
+      "Reject payload byte mutation",
+      "Reject mismatched END stream identity",
+      "Reject wrong manifest bytes",
+      "Reject substituted original manifest source",
+      "Reject substituted role",
+      "Reject substituted custody source",
+      "Reject substituted custody run",
+      "Reject missing process receipt",
+      "Reject timed out collector",
+      "Reject nonzero collector exit",
+      "Reject restarted collector attempt",
+      "Reject selected member CRC substitution",
+      "Reject omitted selected member inventory",
+      "Reject injected extra selected original",
+      "Reject custody PASS used to claim product acceptance",
+      "Reject collector-reported model call",
+      "Reject collector error marker",
+      "Reject duplicate manifest artifact-to-job mapping",
+      "Leading BOM before one interior member chunk timestamp preserves exact originals",
+      "Leading BOM before every timestamp preserves exact originals",
+      "Missing chunk remains rejected when every line has a leading BOM",
+      "Duplicate chunk remains rejected when every line has a leading BOM",
+      "Reordered chunks remain rejected when every line has a leading BOM",
+      "BOM inside base64 payload remains rejected",
+      "BOM after timestamp is not stripped as leading line framing",
+      "Two leading BOMs do not broaden the one-BOM framing correction"
+    ],
+    "execution": "Pure JavaScript synthetic receiver controls; no model or original artifact reads",
+    "synthetic_fixture_only": true,
+    "original_artifacts_read": 0,
+    "network_calls": 0,
+    "model_calls": 0,
+    "baseline_log_bytes": 247060,
+    "baseline_zip_bytes": 82052,
+    "baseline_selected_members": 5
+  },
+  "workflow": {
+    "same_fixed_collector": true,
+    "first_attempt_only": true,
+    "max_parallel": 4,
+    "readonly_permissions": [
+      "contents",
+      "actions"
+    ],
+    "hard_job_minutes": 10,
+    "transfer_step_minutes": 5,
+    "all_original_partial_failure_outputs_retained": true,
+    "source_native_and_model_calls": 0,
+    "no_installation": true
+  },
+  "limitations": [
+    "V8 synthetic receiver controls are not a Python or artifact execution receipt.",
+    "The finite workflow must run the preserved Python collector controls and receiver controls before original artifact transfer.",
+    "Original wire7 quality remains FAIL; no independent semantic acceptance is inferred from automatic results or custody."
+  ],
+  "branch_probe": "404 absent; root may create the dedicated reviewed custody branch",
+  "main_merge": false,
+  "product_done": false
+}
