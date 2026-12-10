@@ -1,0 +1,107 @@
+{
+  "schema": "resfinish-p8-supplemental-streaming-candidate-intake/1",
+  "status": "NOT_ELECTED_ORIGINAL_RUN_FAIL",
+  "source": "21bd6fac6033f315bbe208994e287a8c0b50ddfb",
+  "run_id": 48503653090,
+  "scope": "Reviewed streaming resource preparation candidate, separate from canonical ac1a086 owner. No model or artifact ZIP downloads by this intake.",
+  "linux": {
+    "job_id": 149003942964,
+    "source_checks": "52 PASS",
+    "result": {
+      "status": "EXACT_RESOURCE_REOPEN_VERIFIED",
+      "source": "21bd6fac6033f315bbe208994e287a8c0b50ddfb",
+      "platform": "Linux-7.0.0-1018-aws-x86_64-with-glibc2.39",
+      "python": "3.11.18 (main, Oct 26 2026, 02:48:34) [GCC 13.3.0]",
+      "files": {
+        "LICENSE.txt": {
+          "bytes": 11358,
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "metadata/official-README.md": {
+          "bytes": 14742,
+          "sha256": "5bba8c734f6dd3ae48317b4139317e45a7fce48fc55e15670b23a0dd15492ab6"
+        },
+        "metadata/official-chat_template.jinja": {
+          "bytes": 741,
+          "sha256": "6f682162495ec5b39fd9005c01b6aa2a74669379fe967039f1e2cbbe8752369d"
+        },
+        "metadata/official-config.json": {
+          "bytes": 727,
+          "sha256": "d479c427a9ca5295218063d4f9aca4f297ab4ac27487cca7af42c84643d51ef0"
+        },
+        "metadata/official-logit-config.json": {
+          "bytes": 57,
+          "sha256": "73e3156450564d8a98b7e47bcf5aace0f29600828b51937da545571e84db3ff3"
+        },
+        "metadata/official-tokenizer.lfs": {
+          "bytes": 133,
+          "sha256": "9ec507f98e2a5da7ea342682b833d7283b4f0d7661692075ecb048aa083ee203"
+        },
+        "metadata/official-tokenizer_config.json": {
+          "bytes": 9706,
+          "sha256": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0"
+        },
+        "metadata/publisher-README.md": {
+          "bytes": 4321,
+          "sha256": "47f3712414f5b0419ce47d26443bc3956eafee75d77146e30e0ba417cff68a9c"
+        },
+        "metadata/publisher-config.json": {
+          "bytes": 1359,
+          "sha256": "ea7e71d263350d75f8fd0ad710328e96453be8ce2aa9dfe296000ee1366bb869"
+        },
+        "metadata/source-graph.lfs": {
+          "bytes": 135,
+          "sha256": "a2426d96e22c1b724510aaa9f72870d3fc4840af2ef3a259690295aa93ee841b"
+        },
+        "resource/model_no_yes.onnx": {
+          "bytes": 1064033018,
+          "sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604"
+        },
+        "resource/tokenizer.json": {
+          "bytes": 11422654,
+          "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+        },
+        "source-materialization.json": {
+          "bytes": 5217,
+          "sha256": "d615189c3f239268391e6c7ee04caabb5c9f5ad38c8b24427ee4ed68cdd98a57"
+        }
+      },
+      "model_identity": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+      "model_imports": 0,
+      "model_calls": 0,
+      "production_activation": false,
+      "quality_acceptance": "NOT_ASSESSED",
+      "source_inventory_unchanged": true
+    }
+  },
+  "windows": {
+    "job_id": 149003943425,
+    "source_checks": "51 PASS / 1 FAIL",
+    "first_failure": "FAILED tests/packaging/test_p8_resource_preparation.py::test_source_replacement_is_detected_before_publication - PermissionError: [WinError 32] The process cannot access the file because it is being used by another process: 'C:\\\\Users\\\\runneradmin\\\\AppData\\\\Local\\\\Temp\\\\pytest-of-runneradmin\\\\pytest-0\\\\test_source_replacement_is_det0\\\\original\\\\source-model_quantized.onnx'",
+    "resource_acquisition": "NOT_RUN",
+    "test_only_correction": "835b0822d32f86ed682fbec07715a116bebeb615; original failure retained; no retry requested."
+  },
+  "artifacts": [
+    {
+      "id": 16384822982,
+      "bytes": 31789,
+      "sha256": "b2b4588f5ee4423cfa1584631316198cbc8d5edcbe3fa4b07b6eb7a1a51a6783",
+      "upload_and_api_match": true
+    },
+    {
+      "id": 16384351496,
+      "bytes": 33770,
+      "sha256": "102a836c71decee159d74e564e1d06bd86342520dc1d545d86dc8ee39d3299dd",
+      "upload_and_api_match": true
+    }
+  ],
+  "common_resource_comparison": {
+    "same_output_manifest": true,
+    "same_graph_sha256": true,
+    "same_tokenizer_sha256": true
+  },
+  "recommendation": "Retain Linux byte identity and original Windows test failure. Use only the existing canonical producer for installed delivery. No automatic workflow rerun or duplicate resource acquisition.",
+  "model_calls": 0,
+  "quality_acceptance": "NOT_ASSESSED",
+  "production_activation": false
+}

@@ -155,7 +155,7 @@ jobs:
           setup = importlib.util.module_from_spec(spec)
           spec.loader.exec_module(setup)
           lock, _ = setup.load_lock()
-          if setup.LOCK_SHA256 != "7885065406bd061cb434471cd56aae47d21efa4cb18c06499c9ac11c85ea8f5f":
+          if setup.LOCK_SHA256 != "9fea293d978da7546358ad6eb4e8d7fc957b79646d057c779d950062673473c0":
               raise ValueError("The reviewed preparation lock changed.")
           setup.windows_python()
           setup.source_inventory(lock, time.monotonic() + 30)

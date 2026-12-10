@@ -36,7 +36,7 @@ import zipfile
 sys.dont_write_bytecode = True
 ROOT = Path(__file__).absolute().parent.parent
 LOCK_PATH = ROOT / "packaging/p8-setup/source-lock.json"
-LOCK_SHA256 = "7885065406bd061cb434471cd56aae47d21efa4cb18c06499c9ac11c85ea8f5f"
+LOCK_SHA256 = "9fea293d978da7546358ad6eb4e8d7fc957b79646d057c779d950062673473c0"
 SCHEMA = "carr-p8-windows-explicit-preparation/1"
 CHUNK = 1024 * 1024
 MODEL_HOSTS = frozenset({
@@ -204,7 +204,10 @@ def external_new(path):
     require(path.is_absolute() and ".." not in path.parts, "Select a new absolute external directory.")
     directory_chain(path.parent)
     require(not path.exists() and not path.is_symlink(), "Refusing to replace an existing output or attempt.")
-    require(not path.is_relative_to(ROOT) and not ROOT.is_relative_to(path),
+    installation = (ROOT.parent.parent
+                    if ROOT.name.casefold() == "p8-setup" and ROOT.parent.name.casefold() == "tools"
+                    else ROOT)
+    require(not path.is_relative_to(installation) and not installation.is_relative_to(path),
             "P8 preparation must use an external directory outside the application/source tree.")
     require(not UNSAFE_NAME.search(path.name) and path.name == path.name.rstrip(" .")
             and not DEVICE_NAME.match(path.name), "The external directory name is not Windows-safe.")
@@ -837,28 +840,110 @@ def prepare(output, evidence, *, accepted=False):
     return report
 
 
-def main():
-    if len(sys.argv) == 3 and sys.argv[1] == "--_worker":
-        return worker(sys.argv[2])
+def interactive_arguments():
+    plan()
+    lock, _ = load_lock()
+    print("Локальні ресурси пошуку / Local retrieval resources: " + lock["official_repository"])
+    print("Модель і вихідні відомості / Model and metadata: "
+          + str(lock["bounds"]["maximum_model_and_metadata_download_bytes"]) + " bytes maximum.")
+    print("Приватні допоміжні пакети / Private preparation packages: "
+          + str(lock["reader"]["maximum_download_bytes"]) + " bytes maximum.")
+    print("Потрібне вільне місце / Required free space: 6 GiB + 256 MiB.")
+    print("Ліцензія / License: Apache-2.0 — " + str(ROOT / lock["license"]["full_text_source"]))
+    print("Файли моделі буде підготовлено окремо. Профіль пошуку залишається неактивним.\n"
+          "Model files are prepared separately. The search profile remains inactive.")
+    output = input("Нова зовнішня папка ресурсів; Enter — скасувати:\n"
+                   "New external resource folder; Enter to cancel:\n> ").strip()
+    if not output:
+        return None
+    evidence = input("Нова зовнішня папка доказів і ліцензій; Enter — скасувати:\n"
+                     "New external evidence and license folder; Enter to cancel:\n> ").strip()
+    if not evidence:
+        return None
+    output, evidence = external_new(Path(output)), external_new(Path(evidence))
+    require(output != evidence and not output.is_relative_to(evidence)
+            and not evidence.is_relative_to(output), "Output and evidence must be separate directories.")
+    print("Ресурси / Resources: " + str(output))
+    print("Докази й ліцензії / Evidence and licenses: " + str(evidence))
+    print("Збережіть обидві папки разом. / Keep both folders together.")
+    if input("Прийняти Apache-2.0 та підготувати? Введіть YES:\n"
+             "Accept Apache-2.0 and prepare? Enter YES:\n> ").strip() != "YES":
+        return None
+    return output, evidence
+
+
+def verify_parent_import_scope():
+    """The bundled preparation must not borrow a preloaded application module."""
+    source = ROOT / "src"
+    for name in ("carr_library", "carr_library.audio", "carr_library.offline_policy",
+                 "carr_library.audio.windows_job", "carr_library.audio.cleanup",
+                 "carr_library.audio.capture_types"):
+        module = sys.modules.get(name)
+        if module is None:
+            continue
+        relative = name.replace(".", "/")
+        package = name in ("carr_library", "carr_library.audio")
+        expected = source / (relative + ("/__init__.py" if package else ".py"))
+        require(Path(getattr(module, "__file__", "")).absolute() == expected,
+                "Restart preparation with its exact sealed source environment.")
+        if package:
+            require(list(getattr(module, "__path__", ())) == [str(expected.parent)],
+                    "The preparation package search path differs from its sealed source.")
+
+
+def parent_main(arguments):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="operation", required=True)
     commands.add_parser("plan", help="Show fixed sources and limits without network or model calls.")
+    commands.add_parser("interactive", help="Review the two new external folders and confirm preparation.")
     prepare_parser = commands.add_parser("prepare", help="Prepare one exact local resource in new external directories.")
     prepare_parser.add_argument("--output", required=True, type=Path)
     prepare_parser.add_argument("--evidence", required=True, type=Path)
     prepare_parser.add_argument("--accept-apache-2.0", dest="accept_apache_2_0", action="store_true")
-    args = parser.parse_args()
+    args = parser.parse_args(arguments)
     try:
         if args.operation == "plan":
             print(json.dumps(plan(), ensure_ascii=False, indent=2, allow_nan=False))
             return 0
-        report = prepare(args.output, args.evidence, accepted=args.accept_apache_2_0)
+        if args.operation == "interactive":
+            try:
+                selected = interactive_arguments()
+            except EOFError:
+                selected = None
+            if selected is None:
+                print("Скасовано / Cancelled.")
+                return 0
+            report = prepare(*selected, accepted=True)
+        else:
+            report = prepare(args.output, args.evidence, accepted=args.accept_apache_2_0)
         summary = {key: report.get(key) for key in (
             "schema", "status", "execution_status", "published", "output", "evidence",
             "first_error", "cleanup", "resource_files", "quality_acceptance",
             "production_activation", "model_calls")}
         print(json.dumps(summary, ensure_ascii=False, indent=2, allow_nan=False))
         return 0 if report["execution_status"] == "COMPLETE" else 2
+    except BaseException as exc:
+        print(json.dumps({"schema": SCHEMA, "status": "PREPARATION_ONLY",
+                          "execution_status": "ERROR", "first_error": safe_error(exc),
+                          "model_calls": 0, "quality_acceptance": "NOT_ASSESSED",
+                          "production_activation": False}, allow_nan=False))
+        return 2
+
+
+def main(argv=None):
+    arguments = list(sys.argv[1:] if argv is None else argv)
+    if len(arguments) == 2 and arguments[0] == "--_worker":
+        # The existing isolated owned child remains unchanged. Its parent holds
+        # the installation lease for the complete worker and cleanup lifetime.
+        return worker(arguments[1])
+    try:
+        lock, _ = load_lock()
+        source_inventory(lock, monotonic() + 45)
+        verify_parent_import_scope()
+        leases = load_local("p8_parent_installation_lease", "src/carr_library/installation_lease.py")
+        return leases.installed_entrypoint(parent_main)(arguments)
+    except SystemExit:
+        raise
     except BaseException as exc:
         print(json.dumps({"schema": SCHEMA, "status": "PREPARATION_ONLY",
                           "execution_status": "ERROR", "first_error": safe_error(exc),

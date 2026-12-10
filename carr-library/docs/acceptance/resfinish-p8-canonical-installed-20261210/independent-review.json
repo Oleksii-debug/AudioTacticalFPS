@@ -1,0 +1,227 @@
+{
+  "schema": "resfinish-p8-canonical-installed-independent-review/1",
+  "reviewed_at": "2026-12-10T08:53:59.859003+00:00",
+  "reviewer": "platform_sections",
+  "status": "PASS_SOURCE_SCOPE",
+  "findings": [],
+  "base_commit": "ac1a086a4ed70e0773713b3846c4d766b6e9c229",
+  "initial_product_commit": "d467b46783e3bafd3142a2265361697c2f300f23",
+  "reviewed_tip": "190c7bd589292a036a9a3a8b37ab0afdf77a7689",
+  "reviewed_paths": {
+    ".github/workflows/res11-p8-windows-resource-preparation.yml": {
+      "git_blob": "2a84c5400f056ec5ec9b1d6826e72dc1c023c1c4",
+      "sha256": "6c5ef89b899216dbacd2112bd05dff39da07df3feed69cb8b160f5f97d97eca3",
+      "bytes": 29446
+    },
+    "carr-library/docs/LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt": {
+      "git_blob": "526e67657d72d059800dadc21c852b7dca199437",
+      "sha256": "d53b36a230575e6d2b0a30b0386b70c4e5c673019fd08b39bf1ff14a7adb84a2",
+      "bytes": 4951
+    },
+    "carr-library/packaging/SetupRetrievalResource.cmd": {
+      "git_blob": "0102fa26648b824d52c5940d3fcd3eaaeabe26c7",
+      "sha256": "9dc1e3ca0f30a14458c19f5273174cc26847bc2abb377093bc89a1916b77e95b",
+      "bytes": 627
+    },
+    "carr-library/packaging/build_windows_bundle.py": {
+      "git_blob": "2d02bccb081905cc26b6d0d06bcfc17beb553e68",
+      "sha256": "9261619685b4b0f93b909fef182d45a2cc3b05eb8e946f6fe2bfae856d0513cf",
+      "bytes": 61988
+    },
+    "carr-library/packaging/p8-setup/source-lock.json": {
+      "git_blob": "2428085413f5b4191e7d9848d0ec58bb435d904e",
+      "sha256": "9fea293d978da7546358ad6eb4e8d7fc957b79646d057c779d950062673473c0",
+      "bytes": 14762
+    },
+    "carr-library/packaging/prepare_p8_windows.py": {
+      "git_blob": "0e2102e515b020dba97ddf17fafcedcc5b444388",
+      "sha256": "3cb81f193717a5244da8acfda1ecce90b4b00b0b05bec1141f23bdc7aa56d0fc",
+      "bytes": 49546
+    },
+    "carr-library/tests/packaging/test_p8_installed_preparation.py": {
+      "git_blob": "6ef584ad1315a59dd84193e75e57f3eb8b129a49",
+      "sha256": "c4012d9a5a94aa4f227a97873cc934382b1736bec95dc9cbedad5663fecdf314",
+      "bytes": 7974
+    },
+    "carr-library/tests/packaging/test_res14_staged_wheel_runtime.py": {
+      "git_blob": "4c9678b27d40311392e634ac2e783480ce05e923",
+      "sha256": "ebd16bb3ac4046ce3844e8e46c7d40e7dae11d52cd60ceffc4dd7d1135135729",
+      "bytes": 18240
+    },
+    "carr-library/tests/packaging/test_windows_bundle.py": {
+      "git_blob": "fb537e84c371a8144415a5a5d38ba1a0ed1cf8c8",
+      "sha256": "3ff3b3a65fbbf5a889302f738918032e1d07fc6d7d15c1aeb78ae5f506b5ecc2",
+      "bytes": 36498
+    }
+  },
+  "review_scope": [
+    "Installed parent wrapper and bilingual two-folder consent flow",
+    "Shared managed-installation lease across prompting, owned producer and cleanup lifetime",
+    "Original Windows producer and fixed worker bounds preserved",
+    "Whole installed app tree exclusion, including alternate Windows casing",
+    "Sealed first-party import closure and refusal of foreign preloaded modules",
+    "Exact bundle inventory, launcher isolation and integrity admission",
+    "Single workflow source-lock pin update",
+    "Original failures and native-evidence scope retained"
+  ],
+  "source_findings": {
+    "changed_original_functions": [
+      "external_new",
+      "main"
+    ],
+    "new_parent_functions": [
+      "interactive_arguments",
+      "verify_parent_import_scope",
+      "parent_main"
+    ],
+    "all_other_existing_functions_and_classes_ast_identical": true,
+    "worker_dispatch": "Original --_worker dispatch bypasses the parent wrapper; the parent holds the lease through the existing prepare return and cleanup. No new worker path or producer.",
+    "lease": "The sealed stdlib-only installation_lease.py is loaded directly by load_local before any carr_library package import. Managed pending or exclusive maintenance refuses before prompting; the shared OS lease covers all prompts and original producer completion.",
+    "origin": "Existing carr_library, audio, offline_policy, windows_job, cleanup and capture_types modules must resolve to the sealed source; packages must have the single exact source search path.",
+    "paths": "tools/p8-setup detection uses casefold and excludes its whole containing app tree. Two new absolute directories must be disjoint; original producer enforces same volume, regular unlinked ancestors, no replacement and disk bounds.",
+    "consent": "Empty folder input, EOF or non-YES confirmation returns cancellation without acquisition. Bilingual plan states exact resource, license, sizes, retained evidence and inactive profile.",
+    "launcher": "SetupRetrievalResource.cmd checks the installed Python and installation-complete marker, runs its exact quoted helper with -I -B -X utf8, and retains the actual exit code.",
+    "closure": "14 exact helper/pin/source/license files, plus launcher and bilingual guide, are sealed by the builder and required by independent fixture inventories. No model or reader binary is bundled.",
+    "lock": "Original six source rows retained; six import and lease rows appended. All 12 frozen file pins verified. Every other lock field is byte-equivalent as parsed values.",
+    "workflow": "Only the required exact source-lock SHA changes; selector, native limits, admission and all other bytes remain unchanged."
+  },
+  "source_lock_sha256": "9fea293d978da7546358ad6eb4e8d7fc957b79646d057c779d950062673473c0",
+  "original_source_lock_sha256": "7885065406bd061cb434471cd56aae47d21efa4cb18c06499c9ac11c85ea8f5f",
+  "unchanged_bounds": {
+    "acquisition_seconds": 420,
+    "transform_seconds": 240,
+    "hard_seconds": 900,
+    "cleanup_attempts": 2,
+    "cleanup_seconds_per_attempt": 5,
+    "job_committed_memory_bytes": 8589934592,
+    "cpu_count": 2,
+    "scratch_bytes": 6442450944,
+    "maximum_model_and_metadata_download_bytes": 1232864602,
+    "maximum_metadata_bytes": 2097152,
+    "maximum_redirects": 5,
+    "socket_seconds": 20,
+    "maximum_receipt_bytes": 16777216,
+    "maximum_log_bytes": 2097152,
+    "attempts_per_body": 1
+  },
+  "source_verification": {
+    "distinct_test_cases": 221,
+    "subtests": 91,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "suites": [
+      {
+        "file": "final-parent-tests.xml",
+        "sha256": "3f0d2b3b605d81e666196b1c8efed6f74b8f131362f8cc887d55a0de453b0338",
+        "bytes": 14258,
+        "distinct_cases": 86,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      {
+        "file": "inventory-source-tests.xml",
+        "sha256": "94dfbaf99fc1d5a52599b610927b9ba5202679b9ff17de97bb3b6428c5a4f8e6",
+        "bytes": 25520,
+        "distinct_cases": 135,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    ],
+    "receipt_files": {
+      "source-tests.log": {
+        "bytes": 188,
+        "sha256": "5e17bc8ff73631323fc3f4c25a613d4b7f085d27231952ed70d2a81c3a2d9504"
+      },
+      "source-tests.xml": {
+        "bytes": 14097,
+        "sha256": "1f086cbf8f2f677368bdfb1d6b1bb649db052ddea3eafcfc4e1bc4f98f75cb69"
+      },
+      "final-parent-tests.log": {
+        "bytes": 188,
+        "sha256": "ecf2b547ba5c9aafc335fc17a06ae9b94624cdcb04f0d6c02e7ba7a10628c3b9"
+      },
+      "final-parent-tests.xml": {
+        "bytes": 14258,
+        "sha256": "3f0d2b3b605d81e666196b1c8efed6f74b8f131362f8cc887d55a0de453b0338"
+      },
+      "inventory-source-tests.log": {
+        "bytes": 180,
+        "sha256": "0312f233df4dc816fac02869e5d2eecbc5e8ffae9cc211d7a6fa5ed3d2d08da0"
+      },
+      "inventory-source-tests.xml": {
+        "bytes": 25520,
+        "sha256": "94dfbaf99fc1d5a52599b610927b9ba5202679b9ff17de97bb3b6428c5a4f8e6"
+      },
+      "original-windows-intake.json": {
+        "bytes": 9202,
+        "sha256": "80fb05dbd77d42f45b5a0d9bb879dd8166a7651df1571dfd28bdabee5c40c699"
+      },
+      "source-pin-review.json": {
+        "bytes": 1287,
+        "sha256": "280e705664eb878330dde2355b4506fb4913d493f1b6b8b8829f5bd7fc1aa8af"
+      },
+      "final-source-review.json": {
+        "bytes": 1933,
+        "sha256": "0c073d22031a0cc108ac231c03657a9d65a894a360c575e67fc9e23868735c9f"
+      },
+      "inventory-source-review.json": {
+        "bytes": 2045,
+        "sha256": "93061dbc21bc90e05c736a0a0c6bd3b8d6e80b7185c01aeda775b1676953fee7"
+      },
+      "separate-streamed-candidate-intake.json": {
+        "bytes": 4634,
+        "sha256": "be4ddda7fe919c19644862f6145ea15e69350d0c0f2db37a4138c924191d2f5d"
+      }
+    },
+    "reviewer_test_execution": "NONE; existing source logs/XML parsed and hashed only"
+  },
+  "original_failure": {
+    "cause": "Independent synthetic bundle fixture omitted the newly mandatory SetupRetrievalResource.cmd and 15 associated closure members. The additive inventory correction retains every original missing-member refusal and exact-byte rule.",
+    "records": {
+      "first-inventory-failure.log": {
+        "bytes": 2726,
+        "sha256": "544699975f9788a6ac859d58b04217f391e1ed664465c562e0a5cef9b72a9546",
+        "stored_as": "first-inventory-failure.log.base64",
+        "lossless_decode_verified": true
+      },
+      "first-inventory-failure.xml": {
+        "bytes": 2878,
+        "sha256": "41fc3fc31095cdd670e94956968e9aea4701cc49e36f7d15607da4c55228d3d3",
+        "stored_as": "first-inventory-failure.xml.base64",
+        "lossless_decode_verified": true
+      }
+    },
+    "reclassified_as_success": false
+  },
+  "original_windows_producer": {
+    "source_commit": "ac1a086a4ed70e0773713b3846c4d766b6e9c229",
+    "run_id": 48502381597,
+    "run_attempt": 1,
+    "job_id": 148999609026,
+    "primary_run_and_job_conclusion": "success",
+    "primary_metadata_and_log_independently_read": true,
+    "native_controls": 57,
+    "existing_source_contracts": 74,
+    "resource_publication": "COMPLETE published=true",
+    "owned_cleanup": "QUIESCENT",
+    "model_calls": 0,
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED",
+    "artifact_id": 16384895701,
+    "artifact_bytes": 1724739,
+    "artifact_sha256": "7b36551196b4c8e6c6f98d23ec91bd013c31f34a0d47f4444aa715b4092c8060",
+    "upload_log_and_artifact_api_digest_match": true,
+    "artifact_zip_or_model_bytes_downloaded_by_this_review": false,
+    "later_installed_wrapper_proven_by_that_run": false
+  },
+  "separate_optimization": "The streamed producer remains separately reviewed, unelected history. Its Linux byte proof and original Windows WinError32 test failure are retained; neither replaces canonical ac1 nor implies a successful Windows retry.",
+  "limits": [
+    "The new installed wrapper has source qualification, not a new native installed qualification.",
+    "The final application bundle and owner installer have not been built or executed by this review.",
+    "Resource preparation does not activate the profile or accept runtime adapter parity, retrieval quality, a fresh holdout or whole-product readiness.",
+    "All resource acquisitions, model executions and native runs by this reviewer: zero."
+  ]
+}

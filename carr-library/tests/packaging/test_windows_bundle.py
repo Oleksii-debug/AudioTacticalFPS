@@ -97,6 +97,7 @@ class WindowsBundleTests(unittest.TestCase):
             "Setup.cmd", "SetupOnThisPC.cmd", "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd",
             "SetupLocalModel.cmd", "StartLocalModel.cmd",
             "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd",
+            "SetupRetrievalResource.cmd",
         }
         packaging = ROOT / "packaging"
         self.assertEqual({path.name for path in packaging.glob("*.cmd")},
@@ -192,6 +193,50 @@ class WindowsBundleTests(unittest.TestCase):
         self.assertFalse(any(name.endswith("llama-server.exe") for name in manifest))
         helper = self.output / "tools/qwen-setup/source-lock.json"
         helper.write_bytes(helper.read_bytes() + b"\n")
+        with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
+    def test_retrieval_setup_seals_the_existing_producer_and_complete_source_closure(self):
+        self.build()
+        installer.verify(self.output)
+        files = json.loads((self.output / 'bundle-manifest.json').read_bytes())['files']
+        lock = json.loads((ROOT / 'packaging/p8-setup/source-lock.json').read_bytes())
+        relative = ['packaging/prepare_p8_windows.py', 'packaging/p8-setup/source-lock.json']
+        relative += [row['path'] for row in lock['source_files']]
+        expected = {'tools/p8-setup/' + name: ROOT / name for name in relative}
+        expected['SetupRetrievalResource.cmd'] = ROOT / 'packaging/SetupRetrievalResource.cmd'
+        expected['LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt'] = ROOT / 'docs/LOCAL_RETRIEVAL_RESOURCE_SETUP_UK_EN.txt'
+        for name, source in expected.items():
+            self.assertEqual((self.output / name).read_bytes(), source.read_bytes())
+            self.assertEqual(files[name], hashlib.sha256(source.read_bytes()).hexdigest())
+        self.assertEqual({name for name in files if name.startswith('tools/p8-setup/')},
+                         {name for name in expected if name.startswith('tools/p8-setup/')})
+        setup = self.output / 'tools/p8-setup'
+        helper = setup / 'packaging/prepare_p8_windows.py'
+        # A fresh isolated command cannot borrow the already imported source
+        # package from this test process or need an installed application wheel.
+        result = subprocess.run([os.sys.executable, '-I', '-B', str(helper), 'plan'],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        plan = json.loads(result.stdout)
+        self.assertEqual(plan['status'], 'INERT_PLAN')
+        self.assertEqual(plan['model_calls'], 0)
+        self.assertFalse(plan['production_activation'])
+        self.assertEqual(plan['bounds']['hard_seconds'], 900)
+        code = '''
+import pathlib, sys
+root = pathlib.Path(sys.argv[1]) / 'src'
+sys.path.insert(0, str(root))
+from carr_library.audio import windows_job, cleanup, capture_types
+from carr_library import offline_policy, installation_lease
+for module in (windows_job, cleanup, capture_types, offline_policy, installation_lease):
+    assert pathlib.Path(module.__file__).absolute().is_relative_to(root)
+assert not any(name.split('.')[0] in ('onnx', 'numpy', 'onnxruntime', 'torch') for name in sys.modules)
+'''
+        result = subprocess.run([os.sys.executable, '-I', '-B', '-S', '-c', code, str(setup)],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr + result.stdout)
+        (setup / 'src/carr_library/installation_lease.py').write_bytes(b'changed lease')
         with self.assertRaises(ValueError):
             installer.verify(self.output)
 

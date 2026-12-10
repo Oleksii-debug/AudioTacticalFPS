@@ -1,0 +1,17 @@
+{
+  "schema": "resfinish-p8-installed-source-pin-update/1",
+  "original_owner_commit": "ac1a086a4ed70e0773713b3846c4d766b6e9c229",
+  "product_commit": "d467b46783e3bafd3142a2265361697c2f300f23",
+  "original_source_lock_sha256": "7885065406bd061cb434471cd56aae47d21efa4cb18c06499c9ac11c85ea8f5f",
+  "installed_source_lock_sha256": "9fea293d978da7546358ad6eb4e8d7fc957b79646d057c779d950062673473c0",
+  "reason": "The existing workflow checks the exact lock digest before any reader acquisition. The installed closure appends six first-party dependencies; retain that enforcement by changing only the expected digest.",
+  "workflow": ".github/workflows/res11-p8-windows-resource-preparation.yml",
+  "original_workflow_sha256": "ec0d78eeff14fbacf27c291d74af9625a62cbae0ff388a85d311620b7726c659",
+  "successor_workflow_sha256": "6c5ef89b899216dbacd2112bd05dff39da07df3feed69cb8b160f5f97d97eca3",
+  "all_other_workflow_bytes_identical": true,
+  "native_workflow_started": false,
+  "unchanged_owner_selector": "res11/plan6-p8-windows-resource-preparation-20261210",
+  "source_only_branch": "work/material-p8-canonical-installed-20261210",
+  "no_new_acquisition": true,
+  "existing_owner_native_result": "PASS at ac1a086, run48502381597; never reclassify as new installed-wrapper acceptance."
+}
