@@ -200,6 +200,34 @@ def test_fb3_unknown_or_clipped_content_fails_closed(content):
         extract_xml_document(fb3(content), '.fb3')
 
 
+@pytest.mark.parametrize('clipped', ['true', '1', ' true ', ' 1 ',
+                                      '&#x9;true&#xA;', '&#xD;1&#x20;'])
+@pytest.mark.parametrize('nested', [False, True])
+def test_fb3_clipped_boolean_refuses_incomplete_section_before_returning_text(clipped, nested):
+    # FB3 SectionType declares clipped as xs:boolean. XML Schema collapses
+    # whitespace, including whitespace supplied through character references.
+    body = f'<section clipped="{clipped}"><p>Incomplete retained fragment</p></section>'
+    if nested:
+        body = '<section><p>Complete prefix</p>' + body + '</section>'
+    source = fb3(body)
+    original = sha256(source).hexdigest()
+    with pytest.raises(ValueError, match='Incomplete FictionBook fragments'):
+        extract_xml_document(source, '.fb3')
+    assert sha256(source).hexdigest() == original
+
+
+@pytest.mark.parametrize('clipped', ['false', '0', ' false ', '&#x9;0&#xA;'])
+def test_fb3_false_clipped_boolean_retains_exact_literal_source(clipped):
+    source = fb3(f'<section clipped="{clipped}"><p>  Текст e\u0301 — complete. </p></section>')
+    result = extract_xml_document(source, '.fb3')
+    assert texts(result) == ['  Текст e\u0301 — complete. ']
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(source).hexdigest()
+    assert result['records'][0]['text_sha256'] == sha256(texts(result)[0].encode()).hexdigest()
+    assert result['records'][0]['physical_index'] is None
+    assert result['records'][0]['printed_label_verified'] is False
+
+
 def test_odf_preserves_cell_repeats_and_logical_coordinates():
     data = odf('.ods', '<table:table table:name="S"><table:table-row table:number-rows-repeated="2"><table:table-cell table:number-columns-repeated="2"><text:p>Same</text:p></table:table-cell><table:table-cell office:value="7"/></table:table-row></table:table>')
     result = extract_xml_document(data, '.ods')
