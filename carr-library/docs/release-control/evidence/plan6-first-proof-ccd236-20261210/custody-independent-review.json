@@ -1,0 +1,184 @@
+{
+  "schema": "res11-proof-first90-original-custody-independent-review/1",
+  "status": "APPROVED_FOR_BOUNDED_ORIGINAL_CUSTODY",
+  "reviewer": "/root/wire6_harness_recovery",
+  "reviewed_source": {
+    "commit": "a8e7ac59bd5d6a027d0f8abaa7c2de44036e17b9",
+    "tree": "f8c1050915dd40a2f01ca9eb70be6bf26ab5c5e7",
+    "parent": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "changes": "Exactly11 added paths; zero modifications or removals."
+  },
+  "source_freeze": {
+    "blob": "b8df2ae876f56c2de930a70b21a4cc4183a185b7",
+    "bytes": 16069,
+    "sha256": "bea2ee6c49c6933d867436a2ab229c24213bc629004132cf60ad9611745ecd28"
+  },
+  "reviewed_files": [
+    {
+      "path": "carr-library/scripts/custody_proof_answers_originals.py",
+      "blob": "3aa8e81a1b6e9eb360795e1255f44182deb78180",
+      "bytes": 41864,
+      "sha256": "b1c097f6720637c7f38d3c5e05028dce4bfd107ac268a525fc8ace111ab18636",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/read_proof_answers_custody_log.cjs",
+      "blob": "fc83d63ce3c72e04f1098b64b2ecf67dcb3fb82f",
+      "bytes": 21186,
+      "sha256": "26c6471273a9d6070fcfb03755ac1b4ab97bdd02e35ea5d2e5834c01ce94fe67",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/test_proof_answers_custody_receiver.cjs",
+      "blob": "deed251d3b31c2286c19b285afe7f22515d003a3",
+      "bytes": 15313,
+      "sha256": "05fd2b7fd2647d1083657172060eb9ef47111a39eda23ca70d757ffb2914edbf",
+      "readback": "EXACT"
+    },
+    {
+      "path": ".github/workflows/res11-proof-answers-original-custody.yml",
+      "blob": "821ad9883a5972a52c6a48f6a2713661a512162f",
+      "bytes": 3348,
+      "sha256": "5b100e4841b8d04860cc532397e0f8bf498dcb23b9244abe653b238d911e3bd2",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/custody-manifest.json",
+      "blob": "6c1eb31d1aca2dcff2d6d78273aafbb9cb3e5448",
+      "bytes": 5333,
+      "sha256": "715b2285e0dced850cc86eb424dde5d6b8a5d0a9b2096a922cf7dea46a7ee990",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/original-api/run.json",
+      "blob": "22d4c6edbd9804ebb407bbe05f10e43464c620ec",
+      "bytes": 13581,
+      "sha256": "01659826ef8ffdfcc51c0abab7741822ba42698dcc9dd8f0014b240f7dd5177f",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/original-api/jobs.json",
+      "blob": "dbea1f0bcc6f68a3c178c7396855661620bd0654",
+      "bytes": 46952,
+      "sha256": "498a3ea34dce681c21a1c89bd8e51be2374fdf57d48f2477c79cf81bcf752bcc",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/original-api/artifacts.json",
+      "blob": "b8b2ab968e43c28ad1ae4ba75a890d3df7972074",
+      "bytes": 9685,
+      "sha256": "3712666eb83a134d3c6da5a2076e093161c061d6dc1205b4f7fd2c49058fd16d",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-proof-ccd236-20261210/original-api/source-commit.json",
+      "blob": "36251fcb2c16af4e948ab00905fcf5460d7bccf2",
+      "bytes": 1214,
+      "sha256": "cd8f48f4f91d049413fe823d636be56f3eaa358bdb8ad64b4360d057a282ecc9",
+      "readback": "EXACT"
+    }
+  ],
+  "source_reuse": {
+    "baseline_commit": "80b5218e9e636e2edd3bd3af62c7dfae9671712e",
+    "baseline_successful_run": 48486225162,
+    "independent_literal_checks": [
+      {
+        "key": "collector",
+        "literal_forward_exact": true,
+        "literal_inverse_exact": true,
+        "substitution_groups": 12
+      },
+      {
+        "key": "receiver",
+        "literal_forward_exact": true,
+        "literal_inverse_exact": true,
+        "substitution_groups": 12
+      },
+      {
+        "key": "tests",
+        "literal_forward_exact": true,
+        "literal_inverse_exact": true,
+        "substitution_groups": 4
+      },
+      {
+        "key": "workflow",
+        "literal_forward_exact": true,
+        "literal_inverse_exact": true,
+        "substitution_groups": 5
+      }
+    ],
+    "conclusion": "Only declared namespace, fixed campaign identity, branch/workflow and artifact-prefix strings change. Both forward and inverse transformations are exact; no function, acceptance, transfer, control-flow or timing change."
+  },
+  "original_binding": {
+    "source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "run_id": 48492143013,
+    "attempt": 1,
+    "branch": "res11/plan6-proof-research-regression-20261210",
+    "workflow": ".github/workflows/res11-proof-research-regression.yml",
+    "original_conclusion": "failure",
+    "roles": 12,
+    "terminal_jobs": 12,
+    "artifacts": 12,
+    "total_original_zip_bytes": 3762706,
+    "manifest_blob": "6c1eb31d1aca2dcff2d6d78273aafbb9cb3e5448",
+    "manifest_sha256": "715b2285e0dced850cc86eb424dde5d6b8a5d0a9b2096a922cf7dea46a7ee990",
+    "checks": 80,
+    "failures": [],
+    "preserved_API_and_fresh_API_binding": "PASS; exact run/source/attempt/branch/workflow, all job names and conclusions, all artifact names/digests/sizes and nonexpired status, and one-to-one12-role/job/artifact coverage.",
+    "fresh_metadata_GETs": 3,
+    "artifact_body_GETs": 0
+  },
+  "finite_transport": {
+    "roles": 12,
+    "maximum_parallel_jobs": 4,
+    "artifact_GETs_per_role": 1,
+    "total_artifact_GET_limit": 12,
+    "metadata_GETs_per_role": 3,
+    "automatic_retry": false,
+    "cooperative_seconds": 240,
+    "hard_seconds": 250,
+    "termination_grace_seconds": 10,
+    "job_minutes": 10,
+    "controls_step_minutes": 2,
+    "custody_step_minutes": 5,
+    "maximum_zip_bytes": 4194304,
+    "maximum_member_bytes": 8388608,
+    "maximum_uncompressed_bytes_per_zip": 33554432,
+    "maximum_members_per_zip": 4096,
+    "maximum_stdout_bytes_per_role": 6291456,
+    "redirect_limit": 3,
+    "auth": "Token only on initial fixed GitHub API GET; stripped on every redirect."
+  },
+  "substantive_checks": [
+    "Workflow requires first push attempt, read-only contents/actions permissions and both inherited Python self-test and Node receiver controls before the custody step; set -euo pipefail prevents a failed control from reaching acquisition.",
+    "Collector pins repository/source/run/attempt/branch/workflow and reads one fixed artifact for each unique role only after validating all terminal metadata.",
+    "Original ZIP is preserved before bounded inspection; each member is read for its actual length/CRC/SHA without filesystem extraction. Partial and first failure bytes are retained exclusively.",
+    "Generic selection preserves all first input/request/response/draft/result/source-label receipts, corpus, policy and backup manifest; unselected original members remain in the complete ZIP.",
+    "Receiver requires ordered complete START/CHUNK/END streams, exact byte counts/digests, original metadata, selected-member CRCs and successful owned-process termination; custody PASS cannot claim product acceptance.",
+    "Owned subprocess group receives bounded TERM/KILL cleanup; only the collector child is launched. Neither product, model, evaluator nor campaign is executed.",
+    "Artifact upload remains always-run and retains first output/failure bytes. Original failed campaign statuses are preserved."
+  ],
+  "execution_evidence": {
+    "root_V8_controls": {
+      "blob": "779aef275cfa155ec0a41a15f5ce753c4ad252bd",
+      "sha256": "4dba9460fc6d3c7490130e58fafb90fab3cb4afdbcd4e8134b8a1db807e5f8b2",
+      "reported_passed": 43,
+      "independently_read_and_hash_verified": true,
+      "rerun_by_reviewer": false
+    },
+    "Python_self_tests": "NOT_RUN_BY_REVIEWER; mandatory existing workflow prerequisite",
+    "Node_controls": "NOT_RUN_BY_REVIEWER; root's preserved43-pass receipt read; mandatory workflow prerequisite",
+    "original_artifacts_downloaded_by_reviewer": false,
+    "new_model_calls": 0,
+    "evaluator_calls": 0,
+    "source_edits": 0,
+    "branch_or_workflow_actions": 0
+  },
+  "limitations": [
+    "Approval is for finite original custody source only.",
+    "Original selected response bytes have not yet been received or semantically reviewed through this custody run.",
+    "Original campaign FAIL remains FAIL; no quality, fresh-scope, production or Plan6 acceptance is granted."
+  ],
+  "blockers": [],
+  "next_action": "Root may append this review and publish the reviewed finite custody source. Semantic review must use the received immutable originals."
+}
