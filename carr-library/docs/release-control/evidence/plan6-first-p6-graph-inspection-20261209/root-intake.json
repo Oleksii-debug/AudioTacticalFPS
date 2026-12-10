@@ -1,0 +1,200 @@
+{
+  "schema": "res11-p6-first-graph-inspection-direct-log-intake/1",
+  "status": "DIAGNOSTIC_ONLY",
+  "source_commit": "23f737d99801eece92fa6ad18afc1fa847a47580",
+  "run_id": 48459310643,
+  "attempt": 1,
+  "job_id": 148855336045,
+  "original_workflow_conclusion": "success",
+  "original_controls": {
+    "run": 30,
+    "passed": 30,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "publisher_requests": 0,
+    "model_calls": 0
+  },
+  "original_receipt": {
+    "blob": "855b55245f36aa41b78560ba94d573c6ea98558c",
+    "bytes": 183873,
+    "sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b"
+  },
+  "receipt_capture": {
+    "method": "Strict ordered original stdout framing, complete base64 decode, SHA256 and byte count; exact decoded UTF8 bytes retained without reserialization",
+    "frame_count": 15,
+    "duplicate_missing_surplus_frames": "REJECTED",
+    "complete_job_log_retained": true,
+    "all_retained_git_blob_readbacks": "EXACT"
+  },
+  "original_process": {
+    "child_attempts": 1,
+    "elapsed_seconds": 7.144159,
+    "exit_code": 0,
+    "hard_seconds": 480,
+    "model_calls": 0,
+    "pid": 2309,
+    "source_after": {
+      "commit": "23f737d99801eece92fa6ad18afc1fa847a47580",
+      "files": {
+        ".github/workflows/res11-p6-graph-inspection.yml": {
+          "bytes": 4149,
+          "sha256": "6a24e68fee8ad2532e286edd530ae86d56b145634927753fe3ac2b13675dbb3e"
+        },
+        "carr-library/scripts/inspect_p6_quantized_graphs.py": {
+          "bytes": 40044,
+          "sha256": "8fc91c8cf32b93a7035aa6a478f3d7c9f60a3cfca7658878710551de3db8bf73"
+        }
+      },
+      "tracked_diff_empty": true,
+      "tree": "98d34ac1b842db1182467e8f16275b0caec2649f"
+    },
+    "status": "DIAGNOSTIC_ONLY",
+    "stop_confirmed": true,
+    "termination_grace_seconds": 10,
+    "timed_out": false
+  },
+  "original_graph_recount": [
+    {
+      "label": "original_p6",
+      "recomputed_quantized_nodes": 50,
+      "operand_type_counts": {
+        "UINT8/INT8": 50
+      },
+      "all_activation_and_zero_point_dtypes": "UINT8 from explicit DynamicQuantizeLinear output0/output2",
+      "all_weights_and_weight_zero_points": "INT8 initializer"
+    },
+    {
+      "label": "publisher_uint8",
+      "recomputed_quantized_nodes": 50,
+      "operand_type_counts": {
+        "UINT8/UINT8": 50
+      },
+      "all_activation_and_zero_point_dtypes": "UINT8 from explicit DynamicQuantizeLinear output0/output2",
+      "all_weights_and_weight_zero_points": "UINT8 initializer"
+    }
+  ],
+  "graph_facts": [
+    {
+      "label": "original_p6",
+      "pin": {
+        "bytes": 340858200,
+        "label": "original_p6",
+        "path": "onnx/model_quantized.onnx",
+        "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35"
+      },
+      "before": {
+        "bytes": 340858200,
+        "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35"
+      },
+      "after": {
+        "bytes": 340858200,
+        "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35"
+      },
+      "node_count": 1286,
+      "opsets": {
+        "": 14
+      },
+      "initializer_dtype_counts": {
+        "FLOAT": 254,
+        "INT64": 515,
+        "INT8": 100,
+        "UINT8": 4
+      },
+      "unresolved_tensor_names": [],
+      "nested_graph_count_not_inspected": 0,
+      "local_function_count_not_inspected": 0,
+      "sparse_initializer_count_not_inspected": 0
+    },
+    {
+      "label": "publisher_uint8",
+      "pin": {
+        "bytes": 340858200,
+        "label": "publisher_uint8",
+        "path": "onnx/model_uint8.onnx",
+        "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f"
+      },
+      "before": {
+        "bytes": 340858200,
+        "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f"
+      },
+      "after": {
+        "bytes": 340858200,
+        "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f"
+      },
+      "node_count": 1286,
+      "opsets": {
+        "": 14
+      },
+      "initializer_dtype_counts": {
+        "FLOAT": 254,
+        "INT64": 515,
+        "UINT8": 104
+      },
+      "unresolved_tensor_names": [],
+      "nested_graph_count_not_inspected": 0,
+      "local_function_count_not_inspected": 0,
+      "sparse_initializer_count_not_inspected": 0
+    }
+  ],
+  "model_calls": 0,
+  "operator_executions": 0,
+  "external_tensor_files_read": 0,
+  "weights_modified": false,
+  "graph_weights_storage": "Not copied into Git; exact original downloaded bytes remained unchanged in the first CI job, with before/after hashes. This intake preserves metadata, not weight payloads.",
+  "original_artifact": {
+    "id": 16360621474,
+    "name": "res11-p6-graph-inspection-23f737d99801eece92fa6ad18afc1fa847a47580",
+    "bytes": 60920,
+    "sha256": "ec5692e23a0709e406a55c4dff5e04518fdd6e77c69ecc320fb0fc7024ee919c",
+    "identity_source": "Original GitHub artifact API",
+    "zip_read_by_this_intake": false,
+    "zip_members_not_independently_claimed": true
+  },
+  "preserved_previous_results": {
+    "ordinary_source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "ordinary_run": 48448285043,
+    "replay": "FAIL",
+    "qualification": "INVALID",
+    "replacement_results": false
+  },
+  "conclusion": "The pinned publisher uint8 graph resolves all50 quantized MatMulInteger operand pairs as UINT8/UINT8; the original graph resolves all50 as UINT8/INT8. There are no unresolved referenced tensors or uninspected nested graphs, local functions or sparse initializers. This meets the separately predeclared graph-metadata condition only.",
+  "limits": [
+    "No operator or model inference occurred.",
+    "The selected native CPU kernel and historical host feature bits are unavailable; prior CPU saturation is an unproved hypothesis.",
+    "Graph metadata grants no retrieval quality, runtime portability, default activation or Plan6 completion credit.",
+    "The original complete receipt and full job log are retained directly; the artifact ZIP is identified by its API digest but was not downloaded by this intake."
+  ],
+  "inventory": [
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/graph-inspection.json",
+      "blob": "855b55245f36aa41b78560ba94d573c6ea98558c",
+      "bytes": 183873,
+      "sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/original-job148855336045.log",
+      "blob": "96c952709e7a83ee9e74bc1d41158c575c077e02",
+      "bytes": 284221,
+      "sha256": "0db78f38b7426fd3036d2b29e9de463f83a4b999ae65a5ef4c7189e1539ceec5"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/original-run48459310643.api.json",
+      "blob": "a75adee7b4932bfa6a717b0062c78c06aeeff433",
+      "bytes": 13608,
+      "sha256": "fec60f54da4d7a8b2cab40779071604e4fc689476cb9d71874677ebb84de3675"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/original-jobs-attempt1.api.json",
+      "blob": "b2a4e2a6d10e01acee08dcc4668ccf041096cfc1",
+      "bytes": 3263,
+      "sha256": "c4f2fcd02fa54a514cc0b286db2b07ff8b3b869dfc12b7889b7136ee201f721d"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/original-artifacts.api.json",
+      "blob": "eef10aa5f4e03612a3e5adf34d3f61843e0832de",
+      "bytes": 821,
+      "sha256": "aea999efa12887f236c7ae4dc1cbcebd6e277e9d422d9fd0861711d03401532d"
+    }
+  ]
+}
