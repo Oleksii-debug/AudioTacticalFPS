@@ -133,6 +133,7 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
     def retained(*args, **kwargs):
         nonlocal active, maximum
         assert active == 0, 'Complete runtime readers must never overlap.'
+        assert Path(args[0]) == root
         assert kwargs['runtime'] == runtime and kwargs['device'] == device
         active += 1
         maximum = max(maximum, active)
@@ -154,6 +155,8 @@ def test_real_registration_and_reservation_keep_runtime_routes_separate(
         assert source == (omni._PORTABLE_CPU_WORKER if route == 'sealed' else omni._WORKER)
         assert command[1:command.index('-c')] == (['-I', '-B', '-X', 'utf8']
                                                   if route == 'sealed' else ['-I', '-B'])
+        # Runtime authority comes from the admitted profile, never an ambient override.
+        assert 'RESONANCE_OMNIVOICE_RUNTIME' not in kwargs['env']
         assert kwargs['env']['HF_HUB_OFFLINE'] == '1'
         assert current_cpu_allowance() == slots
         sealed, optimized, observations = _worker_route(command)
