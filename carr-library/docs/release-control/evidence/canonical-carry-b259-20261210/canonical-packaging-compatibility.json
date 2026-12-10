@@ -1,0 +1,226 @@
+{
+  "schema": "resonance-canonical-packaging-compatibility/1",
+  "scope": "Source-level semantic compatibility for thirteen canonical packaging changes (seven exact and six divergent), plus shipping config. No qualification rerun or release acceptance.",
+  "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver": "ffb5dd738f4ab248ecf676b86a3514c186214f2d",
+  "review_checkout_head": "9e650ed99c80afe622a6f57189a5ccf42e74990f",
+  "packaging_changes_after_frozen_receiver_in_checkout": [],
+  "result": "ALL_SIX_SEMANTIC_CANONICAL_PACKAGING_OBLIGATIONS_RETAINED",
+  "missing_concrete_production_fix": null,
+  "rows": [
+    {
+      "path": "carr-library/packaging/assemble_owner_delivery.py",
+      "canonical_blob": "97279bd382ad9afd90b805d39ddb55c1387ce067",
+      "receiver_blob": "065ce791f795a413d84460a4008ed92ac9639a33",
+      "classification": "SEMANTIC_RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "canonical_changed_symbols": [
+        "assemble"
+      ],
+      "exact_symbols": [],
+      "reviewed_changed_symbols": [
+        "assemble"
+      ],
+      "missing_symbols": [],
+      "reason": "Canonical trusted manifest, transferable inventory and exact owner-local helper admission retained in _admit_base/default route; deferred.validate_base also retains trusted payload and exact owner-local helper admission after excluding only exact deferred dependency identities. Added explicit non-transferable local/deferred modes and preflight; original receipt route/entrypoint retained."
+    },
+    {
+      "path": "carr-library/packaging/audit_wheel_license_evidence.py",
+      "canonical_blob": "d94be57da0f7ffa249779f0392242bb5cc1d20e8",
+      "receiver_blob": "18174e2a0344e337e1679f279cfca67483b9e468",
+      "classification": "SEMANTIC_RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "canonical_changed_symbols": [
+        "_safe_notice_path",
+        "_declared_notice_path",
+        "_copy_wheel_snapshot",
+        "_license_members",
+        "_validate_native_supplemental_notice",
+        "_validate_reviewed_embedded_license",
+        "_validate_wheel_license_declaration",
+        "_license_metadata_text",
+        "_report_license_metadata",
+        "_preflight_wheelhouse",
+        "_verify_selected_wheel",
+        "audit",
+        "_publish_evidence",
+        "main"
+      ],
+      "exact_symbols": [
+        "_safe_notice_path",
+        "_declared_notice_path",
+        "_validate_native_supplemental_notice",
+        "_validate_reviewed_embedded_license",
+        "_validate_wheel_license_declaration",
+        "_license_metadata_text",
+        "_report_license_metadata",
+        "_publish_evidence",
+        "main"
+      ],
+      "reviewed_changed_symbols": [
+        "_copy_wheel_snapshot",
+        "_license_members",
+        "_preflight_wheelhouse",
+        "_verify_selected_wheel",
+        "audit"
+      ],
+      "missing_symbols": [],
+      "reason": "Canonical exact UTF-8 header/path handling, snapshot write/readback identity, native supplemental notice provenance, wheel/lock/SBOM revalidation and evidence publication retained. Receiver adds bounded wheel bytes, central-directory bytes/member counts, directory enumeration and supported audit compression without dropping canonical checks."
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "canonical_blob": "464a5f7ed32915a58fff7f1f1cb14b3a37aa8358",
+      "receiver_blob": "a80d91ec884bdf93b496d50c1e0d79d2b94d5165",
+      "classification": "SEMANTIC_RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "canonical_changed_symbols": [
+        "spellcheck_snapshot",
+        "_load_spellcheck_sbom",
+        "spellcheck_sbom_bytes",
+        "validate_runtime_sbom",
+        "copy_wheel_notices",
+        "admitted_staged_inventory",
+        "build_bundle"
+      ],
+      "exact_symbols": [
+        "spellcheck_snapshot",
+        "_load_spellcheck_sbom",
+        "spellcheck_sbom_bytes",
+        "validate_runtime_sbom",
+        "copy_wheel_notices",
+        "admitted_staged_inventory"
+      ],
+      "reviewed_changed_symbols": [
+        "build_bundle"
+      ],
+      "missing_symbols": [],
+      "reason": "Canonical spelling SBOM, flat component/PURL identity, reviewed wheel-notice bytes and sealed staged notice inventory retained; six canonical-changed supporting functions are AST-identical. Receiver adds finite metadata admission, research-model setup and translation context helper shipping."
+    },
+    {
+      "path": "carr-library/packaging/create_delivery.py",
+      "canonical_blob": "cfd02c96534771900a1b4c4f66ce060cd4fab738",
+      "receiver_blob": "044bbc8a96c4e11b0d4b95604181dbd04a2431bc",
+      "classification": "SEMANTIC_RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "canonical_changed_symbols": [
+        "_require_owner_local_setup",
+        "create_delivery",
+        "main"
+      ],
+      "exact_symbols": [
+        "_require_owner_local_setup",
+        "create_delivery",
+        "main"
+      ],
+      "reviewed_changed_symbols": [],
+      "missing_symbols": [],
+      "reason": "Canonical owner-local helper inventory, explicit installation_route, selected setup entrypoint, archive instructions and CLI forwarding are AST-identical. Receiver additionally refuses unreviewed NumPy/PDFium transfer identities/digests; original native/audio transfer refusals retained."
+    },
+    {
+      "path": "carr-library/packaging/prepare_omnivoice_avx2_toolkit.py",
+      "canonical_blob": "12ee272a7221cfca3b7221c22aa6f13eac11122e",
+      "receiver_blob": "12ee272a7221cfca3b7221c22aa6f13eac11122e",
+      "classification": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/SOURCES.json",
+      "canonical_blob": "1592ff407a34e4fccf3585934030fcd83f6414c8",
+      "receiver_blob": "1592ff407a34e4fccf3585934030fcd83f6414c8",
+      "classification": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/numpy-2_3_5-LAPACK-LICENSE.txt",
+      "canonical_blob": "96b04c9885751071d9513ee9871b400d75379ea8",
+      "receiver_blob": "96b04c9885751071d9513ee9871b400d75379ea8",
+      "classification": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/wheel-notices/numpy-2_4_6-LAPACK-LICENSE.txt",
+      "canonical_blob": "96b04c9885751071d9513ee9871b400d75379ea8",
+      "receiver_blob": "96b04c9885751071d9513ee9871b400d75379ea8",
+      "classification": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/windows-sbom.cdx.json",
+      "canonical_blob": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd",
+      "receiver_blob": "03aa5cd9b98e8c0e45c885d33d59bb6e7e6447bd",
+      "classification": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-sbom.cdx.json",
+      "canonical_blob": "5ff64eb6788fc059cad5b2b23559f2582414423b",
+      "receiver_blob": "5ff64eb6788fc059cad5b2b23559f2582414423b",
+      "classification": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/build_setup.py",
+      "canonical_blob": "b572a9800257c0ee365eb38fa658e5402e29e54e",
+      "receiver_blob": "b572a9800257c0ee365eb38fa658e5402e29e54e",
+      "classification": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/maintenance.py",
+      "canonical_blob": "1080173e58f110f9bb2fd6746454341a79a4fc9f",
+      "receiver_blob": "b46b02a092c56e89385977b6e312bbcb9d5460b8",
+      "classification": "SEMANTIC_RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "canonical_changed_symbols": [
+        "_cli"
+      ],
+      "exact_symbols": [],
+      "reviewed_changed_symbols": [
+        "_cli"
+      ],
+      "missing_symbols": [],
+      "reason": "Canonical fixed public diagnostic allowlist and classification retained. Receiver adds private argument parser, interrupt result and admitted nested/process helper loader injection for independent managed-update host; standalone setup route unchanged."
+    },
+    {
+      "path": "carr-library/packaging/windows_installer/managed_update.py",
+      "canonical_blob": "1475d072c4cd80015929925652646489de6540ff",
+      "receiver_blob": "d28816c3078c88388d6861456b075ec4c7ad53ac",
+      "classification": "SEMANTIC_RETAINED_WITH_RECEIVER_EXTENSIONS",
+      "canonical_changed_symbols": [
+        "_PrivateArgumentParser",
+        "main",
+        "_cli"
+      ],
+      "exact_symbols": [
+        "_PrivateArgumentParser",
+        "_cli"
+      ],
+      "reviewed_changed_symbols": [
+        "main"
+      ],
+      "missing_symbols": [],
+      "reason": "Canonical private argument parser and fixed _cli diagnostics are AST-identical. Receiver retains original isolated independent host/origin and before-after identity checks while adding captured-source loaders, bootstrap package binding, exact imported origins and one-shot package closure."
+    }
+  ],
+  "shipping_config": [
+    {
+      "path": "carr-library/MANIFEST.in",
+      "canonical_blob": "1a3338cbf9210ea324c9d4173866f86890513dd4",
+      "receiver_blob": "0fe335a069e0ef39a6f373c8b26b5a4e5f75eceb",
+      "classification": "CANONICAL_EXCLUSIONS_RETAINED_WITH_NATIVE_SOURCE_REBUILD_ADDITIONS"
+    },
+    {
+      "path": "carr-library/pyproject.toml",
+      "canonical_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "receiver_blob": "af9a5c2571cb9577740fdaacc2d67e560893ecf0",
+      "classification": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/windows-cp311.lock",
+      "canonical_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "receiver_blob": "70203838a49053d37fb3f3edc79bcdf223a40f4b",
+      "classification": "EXACT"
+    },
+    {
+      "path": "carr-library/packaging/windows-semantic-cp311.lock",
+      "canonical_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+      "receiver_blob": "1179b719c5e61dd8098ffe353d3160ddc5599b8e",
+      "classification": "EXACT"
+    }
+  ],
+  "boundaries": [
+    "No repository mutation or blanket merge",
+    "No native build/install/qualification started",
+    "No change to the separately reviewed 209 runtime classifications",
+    "Existing restored-test CI, owner scopes, actual Windows bulk binding and original D17-B prerequisite gates remain independent"
+  ]
+}
