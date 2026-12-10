@@ -1,0 +1,128 @@
+{
+  "schema": "res11-independent-source-only-review/1",
+  "reviewer": "/root/wire6_auditor_finish/reasoned_gate_custody_review",
+  "verdict": "APPROVE_THREE_ARTIFACT_FOUR_JOB_SOURCE_GATE_CUSTODY",
+  "donor": "7bc6d259e13da781d27d045a199e2c3d5eccbdbe",
+  "tree": "6b8812bc83f49d06f332e23d0dc238c0befe636b",
+  "parent": "e13e9b702340281b54f8bf64430ed64a982e8ba9",
+  "changed_paths": {
+    "added": 14,
+    "modified": 0,
+    "deleted": 0,
+    "all_bind_to_reviewed_blobs": true
+  },
+  "preparation_inventory": {
+    "blob": "fb7359d18054e93662b5d3f60443ed3789024a4b",
+    "ordered_recipes_reconstruct_exact_postimages": true,
+    "step_counts_verified": {
+      "collector": 23,
+      "receiver": 18,
+      "receiver_tests": 14,
+      "workflow": 12
+    }
+  },
+  "executable_postimages": [
+    {
+      "role": "collector",
+      "blob": "5eb333d0f142945c84e4e135726b24d7e73b7f83",
+      "bytes": 43762,
+      "sha256": "e589e25a6dbffef07fb2514683a2a5d9f1e2541aa5607fcb7e738b9afe4e1890"
+    },
+    {
+      "role": "receiver",
+      "blob": "cd354f392522364237a0e2d57b2bbd901ad434d7",
+      "bytes": 22016,
+      "sha256": "d3d5a4dbe52e734d713c994d6ff2154b220d33aa48ddcd5085b9d59cba9356bd"
+    },
+    {
+      "role": "receiver-tests",
+      "blob": "61d0b2ea2ba75c08ed34b51c806120ebb03d2598",
+      "bytes": 16281,
+      "sha256": "a7472c341d970ddb41a6425e7d13641813267be31805d11fd7b6ec439d27c26e"
+    },
+    {
+      "role": "workflow",
+      "blob": "99548f96b71506a62a368e540271faa796895a65",
+      "bytes": 3093,
+      "sha256": "f7d5b9a6a7c77760e04526bbecbc44baaba4db5f15e8391b5aa935399e233406"
+    }
+  ],
+  "manifest": {
+    "blob": "fe931c45c1f0ea964fa2e9b219cd90ed794cd1e7",
+    "bytes": 1719,
+    "sha256": "d8246a6e04c3c5665fa0065624ff2c5abba4bda2585eb80fa1cd25160b7ff673"
+  },
+  "checks": {
+    "original_run": 48467709260,
+    "original_attempt": 1,
+    "original_source": "e13e9b702340281b54f8bf64430ed64a982e8ba9",
+    "original_terminal_conclusion": "failure",
+    "exact_original_jobs": 4,
+    "exact_original_artifacts": 3,
+    "original_zip_total_bytes": 256787,
+    "raw_rest_and_original_job_upload_id_bindings_match": true,
+    "raw_rest_jobs_preserved_blob": "e04a2512b24704d3e16eda80724e93beabbfa2aa",
+    "exact_role_ownership": {
+      "source": "source-contracts",
+      "native": "native-entrypoint",
+      "aggregate": "aggregate-first-outputs"
+    },
+    "fourth_job": {
+      "name": "actual-qwen",
+      "id": 148884477594,
+      "conclusion": "skipped",
+      "artifact_owned": false
+    },
+    "collector_blocks_identical_after_namespace": {
+      "count": 24,
+      "total": 26,
+      "changed_only": [
+        "validate_manifest",
+        "self_test"
+      ]
+    },
+    "unchanged_safety_and_transport": [
+      "HTTPS origin restrictions",
+      "credential stripping on redirect",
+      "bounded single-download flow",
+      "ZIP path/type/CRC/size checks",
+      "original byte preservation and first-write semantics",
+      "strict JSON and codecs",
+      "complete receiver stream/framing",
+      "metadata binding",
+      "cooperative and hard deadlines",
+      "supervision and termination receipts"
+    ],
+    "strict_negative_controls": [
+      "missing skipped model job",
+      "renamed skipped model job",
+      "unskipped actual-qwen",
+      "artifact assigned to skipped model job",
+      "swapped source/native artifact ownership",
+      "first failed run relabelled successful"
+    ],
+    "old_js_controls_retained_and_adapted": 43,
+    "focused_js_controls_added": 6,
+    "expected_python_controls": 53,
+    "synthetic_control_receipt": {
+      "blob": "c08ee9cce622b9d4fac3d8d09bd78b0751d67d02",
+      "status": "PASS",
+      "passed": 49,
+      "reported_execution": "Author's pure V8 synthetic receiver controls"
+    },
+    "original_failure_diagnosis_verified": true,
+    "invented_cohort_or_review_bundle": false,
+    "planned_model_cases_status": "90_NOT_RUN",
+    "read_only_workflow_permissions": [
+      "contents:read",
+      "actions:read"
+    ],
+    "python_and_node_controls_required_before_download": true,
+    "source_correction_and_acceptance_unchanged": true
+  },
+  "findings": [],
+  "reviewer_runtime_tests_executed": 0,
+  "reviewer_model_calls": 0,
+  "reviewer_original_zip_downloads": 0,
+  "limits": "Bounded independent static approval of the exact donor for read-only custody. Python controls and original ZIP intake remain CI work; this review does not claim completed intake, model quality, physical keyboard/NVDA testing, or Plan6 acceptance. The first source-gate failure remains immutable."
+}
