@@ -1,0 +1,121 @@
+{
+  "schema": "res11-p8-windows-source-original-root-review/1",
+  "status": "APPROVED_ONE_FIXED_ORIGINAL_ZIP_GET",
+  "source": {
+    "commit": "17f2ef73f5ce9c8eec4eba90e46fffa2c7fb1a40",
+    "tree": "9d7cd185088b2c7905ac7caf3c54bb07e3e95e81",
+    "parent": "a4872572dbafef2bd9cfe2ff957392741343a214",
+    "parent_tree": "89f425be83b0796cf68201f3c494289556ec72ad",
+    "added_files": 3,
+    "modified_files": 0,
+    "removed_files": 0
+  },
+  "original": {
+    "schema": "res11-fixed-p8-windows-source-original-receipt/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48500609583,
+      "attempt": 1,
+      "source": "329f51301edc32bcd9f1be19de7bf88117d7379a",
+      "branch": "res11/plan6-p8-windows-resource-preparation-20261210",
+      "workflow_path": ".github/workflows/res11-p8-windows-resource-preparation.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "id": 148993707277,
+        "name": "Source gates then one permanent-source P8 derivation; zero inference",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    "artifact": {
+      "id": 16379428335,
+      "name": "res11-p8-first-windows-permanent-preparation-329f51301edc32bcd9f1be19de7bf88117d7379a",
+      "bytes": 153125,
+      "sha256": "d9e79745fd0dcf96834f0d954f640a919a155d9b5d3c428b1e1d8d0b350f87e4",
+      "job_id": 148993707277,
+      "expected_files": 15
+    },
+    "frozen_metadata_source": "Exact first terminal attempt 1 run/jobs/artifacts/source APIs and full job log, independently read and matched before this fixed receipt relay. Exactly one original artifact request; no retries or original source execution.",
+    "original_api_blobs": {
+      "run": {
+        "blob_sha": "07e81d09345dea521ea0c4dd72c16e67d9e00d0c",
+        "bytes": 13634,
+        "sha256": "9cd9920eecbd5944031d564e31df397877a089f9f413b267bfc420bc278adc76"
+      },
+      "jobs": {
+        "blob_sha": "77e0628a66221fe1650c5699c20d0f263272b7bd",
+        "bytes": 4959,
+        "sha256": "67954963b0fa7a4d984820bca7c9d6c50cdbf7fdd6167b51c46d42bc867ec7b0"
+      },
+      "artifacts": {
+        "blob_sha": "fef8de424b575f30cc24aaffe6a558f05446bfff",
+        "bytes": 853,
+        "sha256": "1656b2ee970d3d94085821403a765aa9cc1b64694e131808e7d1207e2f3aea84"
+      },
+      "source_commit": {
+        "blob_sha": "6a2437c92415254c1a0c8af0e96bda9baf48aa9f",
+        "bytes": 1252,
+        "sha256": "2f2ace43f4457486ffb7771c1ccd901b24020c5663d15c0adfc820c81f2df91d"
+      }
+    },
+    "original_full_job_log": {
+      "job_id": 148993707277,
+      "blob_sha": "cceac9512bc8b02855b4a8614fce927ae1007172",
+      "bytes": 176004,
+      "sha256": "aa887919ef2561cb81c57991b5eca0272d498a6c6372b7fa528f5c34fd865c66"
+    },
+    "original_failure_archive": {
+      "commit": "a4872572dbafef2bd9cfe2ff957392741343a214",
+      "tree": "89f425be83b0796cf68201f3c494289556ec72ad",
+      "intake_blob": "4586525da85326e86dd251ee43260aa94cf08cdf"
+    },
+    "original_product_result": "FAIL at source gate: all 57 focused controls passed; retained owned-audio 27 passed and model-bundle 12 passed; retained local-model setup suite had 22 passes and 13 failures because the offline runner denied its loopback fixtures. Actual permanent resource preparation was skipped; zero model resource bodies and zero model calls. The original failure and all outputs remain unchanged."
+  },
+  "verification": {
+    "root_full_main_inverse_exact": true,
+    "root_full_workflow_inverse_exact": true,
+    "declared_FROZEN_exact": true,
+    "empty_selected_members": true,
+    "existing_reader_reused_exact": true,
+    "root_observed_run_jobs_artifact_match": true,
+    "source_failure_full_log_and_APIarchive_readback": true
+  },
+  "bounds": {
+    "one_fixed_artifact_get": true,
+    "no_retry": true,
+    "original_run_attempt_bound": 1,
+    "artifact_bytes": 153125,
+    "artifact_sha256": "d9e79745fd0dcf96834f0d954f640a919a155d9b5d3c428b1e1d8d0b350f87e4",
+    "all_original_zip_members_inspected": true,
+    "selected_members": [],
+    "expected_stdout_streams": 2,
+    "expected_original_file_count_receiver": 15,
+    "zip_paths_not_extracted": true,
+    "model_calls": 0,
+    "evaluation_calls": 0,
+    "product_source_executed": false,
+    "original_conclusion": "failure",
+    "automatic_rerun_allowed": false,
+    "cooperative_seconds": 240,
+    "external_timeout_seconds": 250,
+    "kill_grace_seconds": 10,
+    "step_minutes": 5,
+    "job_minutes": 7,
+    "max_zip_bytes": 4194304,
+    "max_member_bytes": 8388608,
+    "max_total_uncompressed_bytes": 33554432,
+    "max_members": 4096,
+    "max_stdout_bytes": 6291456,
+    "chunk_chars": 16384,
+    "credentials": "Only one environment-scoped GitHub token consumed by the proven read-only HTTPS fetch; persisted checkout credentials disabled. Original reader token leakage scan retained.",
+    "permissions": {
+      "contents": "read",
+      "actions": "read"
+    }
+  },
+  "scope": "Original source-gate failure artifact custody only, no model/product/evaluator execution. Original FAIL preserved; no quality/Plan6 acceptance."
+}
