@@ -1,8 +1,8 @@
 """Conservative, local dialogue suggestions bound to an immutable text revision.
 
 This is a proposal, not diarization or inferred character identity. Only
-explicit speaker labels and paragraph-initial literary dialogue dashes are
-recognized. The original source is never edited or executed as a directive.
+explicit speaker labels, paragraph-initial literary dialogue dashes, and a
+single explicitly attributed quotation per line are recognized. The original source is never edited or executed as a directive.
 """
 from dataclasses import dataclass
 import re
@@ -40,6 +40,44 @@ def _list_intro(line):
     return bool(words and len(words) <= 3 and (
         words[-1] in _LIST_WORDS or words[0] in ('list', 'checklist', 'список', 'перелік')))
 
+# One complete quotation with an explicit, immediately neighboring reporting
+# clause. Never guess a speaker from a name or assign unmarked quoted titles.
+_QUOTE = re.compile(r'“([^“”«»\n]+)”|«([^“”«»\n]+)»')
+_WORD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
+_REPORT_EN = r"(?:said|asked|answered|replied|whispered|shouted|exclaimed|murmured)"
+_REPORT_UK = r"(?:сказав|сказала|запитав|запитала|відповів|відповіла|прошепотів|прошепотіла|вигукнув|вигукнула|мовив|мовила|промовив|промовила)"
+_REPORT_BEFORE = re.compile(
+    rf"(?:{_WORD}\s+{_REPORT_EN}|{_WORD}\s+{_REPORT_UK})\s*[:,]\s*$", re.IGNORECASE)
+_REPORT_AFTER = re.compile(
+    rf"^\s*[,—–-]*\s*(?:{_WORD}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_WORD}|"
+    rf"{_WORD}\s+{_REPORT_UK}|{_REPORT_UK}\s+{_WORD})\s*[.!?…]\s*$", re.IGNORECASE)
+
+
+def _attributed_quote(line):
+    matches = tuple(_QUOTE.finditer(line))
+    if len(matches) != 1 or sum(line.count(c) for c in '“”«»') != 2:
+        return None
+    match = matches[0]
+    before, after = line[:match.start()], line[match.end():]
+    spoken = match.group(1) or match.group(2)
+    if not spoken.strip():
+        return None
+    # A full reporting clause is required on one side. Preserve all remaining
+    # prose in its original order, instead of assigning the whole row to a role.
+    if not (_REPORT_BEFORE.fullmatch(before.strip()) or
+            _REPORT_AFTER.fullmatch(after.strip())):
+        return None
+    return spoken.strip(), before.strip(), after.strip()
+
+
+def _separated_role(value):
+    # This additional corroboration is only for distinct, sentence-like
+    # speaker labels in close proximity. Structural metadata stays excluded.
+    label, spoken = value
+    return (len(label.split()) == 1
+            and label.casefold() not in _DOCUMENT_FIELDS
+            and spoken.endswith(('.', '!', '?', '…')))
+
 
 @dataclass(frozen=True)
 class Turn:
@@ -49,6 +87,8 @@ class Turn:
     raw: str
     spoken: str
     suggested_role: str
+    narration_before: str = ''
+    narration_after: str = ''
 
 
 @dataclass(frozen=True)
@@ -104,6 +144,7 @@ def suggest(source):
         line = body.strip()
         value = named[index]
         dash = _DASH.fullmatch(line)
+        before = after = ''
         if dash:
             value = None if list_context else ('Dialogue', dash.group(2).strip())
         else:
@@ -111,12 +152,21 @@ def suggest(source):
         if not dash and value:
             label = value[0]
             neighbors = named[max(0, index - 1):index] + named[index + 1:index + 2]
-            if not (label.isupper() or counts[label] > 1 or any(
+            separated = _separated_role(value) and any(
+                other and other[0] != label and _separated_role(other)
+                for other in named[max(0, index - 3):index]
+                + named[index + 1:index + 4])
+            if not (label.isupper() or counts[label] > 1 or separated or any(
                     other and other[0] != label for other in neighbors)):
                 value = None
+        if not value and not dash and index not in structural and named[index] is None:
+            quote = _attributed_quote(line)
+            if quote:
+                spoken, before, after = quote
+                value = ('Dialogue', spoken)
         if value:
             turns.append(Turn(index + 1, offset, offset + len(body), body,
-                              value[1], value[0]))
+                              value[1], value[0], before, after))
             if len(turns) > MAX_SUGGESTIONS:
                 raise ValueError('Choose a smaller original text for dialogue review.')
         offset += len(raw)
@@ -143,7 +193,7 @@ def approved_script(source, proposal, roles, *, title='Audio project',
                     or any(ord(c) < 32 or 127 <= ord(c) < 160 for c in role)):
                 raise ValueError('Enter one valid role name per suggestion.')
             Role(role, voice=voice, language=language)
-            selected[turn.line] = (role, turn.spoken)
+            selected[turn.line] = (role, turn)
 
     lines, expected = [], []
     for index, raw in enumerate(_lines(source), 1):
@@ -152,11 +202,19 @@ def approved_script(source, proposal, roles, *, title='Audio project',
         if not content.strip():
             lines.append(raw)
             continue
-        role, spoken = selected.get(index, ('Narrator', content.strip()))
+        if index in selected:
+            role, turn = selected[index]
+            parts = [(r, t) for r, t in (
+                ('Narrator', turn.narration_before), (role, turn.spoken),
+                ('Narrator', turn.narration_after)) if t]
+        else:
+            parts = [('Narrator', content.strip())]
         # Prefix every nonempty row: source brackets, headings, colons, URLs
         # and rejected proposals can never become executable script directives.
-        lines.append(role + ': ' + spoken + ending)
-        expected.append((role, spoken))
+        # A quotation may split a source row into several events. Use its
+        # original newline style, or a single LF between events at EOF.
+        lines.append((ending or '\n').join(r + ': ' + t for r, t in parts) + ending)
+        expected.extend(parts)
     script = ''.join(lines)
     # A source already in canonical speaker-label syntax still needs a
     # reversible copy edit to bind the approved change of narration mode.
