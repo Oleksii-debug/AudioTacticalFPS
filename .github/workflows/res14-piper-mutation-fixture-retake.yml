@@ -1,12 +1,14 @@
 name: RES-14 scoped Piper mutation fixture retake
 on:
-  push:
-    branches: ['res05/fix-piper-mutation-fixture-20261210']
+  pull_request:
+    types: [synchronize, opened, reopened]
+    branches: ['resonance/product-completion-current-20261204']
     paths: ['.github/workflows/res14-piper-mutation-fixture-retake.yml']
 permissions:
   contents: read
 jobs:
   source:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'res05/fix-piper-mutation-fixture-20261210'
     strategy:
       fail-fast: false
       matrix:
