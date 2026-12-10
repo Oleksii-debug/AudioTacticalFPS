@@ -241,10 +241,23 @@ def main():
                 report['selection_after_home'] = selection_receipt()
                 check('native Control+Home reaches exact source start',
                       selected_source_offsets(studio.script, SOURCE) == (0, 0))
-                yield from press(dialog, wx.WXK_END, wx.MOD_SHIFT)
-                report['selection_after_shift_end'] = selection_receipt()
-                yield from wait(lambda: selected_source_offsets(studio.script, SOURCE) == (0, len(FIRST)),
-                                'keyboard selection preserves emoji and CRLF source offsets')
+                # This RichEdit's Shift+End can include the paragraph mark.
+                # Advance with actual keyboard gestures to an exact source
+                # boundary, independent of wrapping or newline representation.
+                report['selection_steps'] = []
+                previous = -1
+                for _ in range(len(FIRST) + 1):
+                    receipt = selection_receipt()
+                    report['selection_steps'].append(receipt)
+                    start, end = receipt['source']
+                    if start != 0 or not previous < end <= len(FIRST):
+                        raise AssertionError('Native keyboard selection stalled or passed the exact source span.')
+                    if end == len(FIRST):
+                        break
+                    previous = end
+                    yield from press(dialog, wx.WXK_RIGHT, wx.MOD_SHIFT)
+                check('keyboard selection preserves emoji and CRLF source offsets',
+                      selected_source_offsets(studio.script, SOURCE) == (0, len(FIRST)))
                 yield from choose(names[0], names[1], index=0, cancel=True)
                 check('cancel leaves full project unchanged', controller.to_dict() == baseline)
                 yield from choose(names[0], names[1], index=0)
