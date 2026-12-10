@@ -1,0 +1,91 @@
+name: RES-11 inspect two published P6 graph representations without inference
+
+on:
+  push:
+    branches: ['res11/plan6-p6-graph-inspection-20261209']
+    paths:
+      - 'carr-library/scripts/inspect_p6_quantized_graphs.py'
+      - '.github/workflows/res11-p6-graph-inspection.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-p6-graph-inspection-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  inspect-published-graphs:
+    name: DIAGNOSTIC_ONLY zero inference graph metadata
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '2'
+      MKL_NUM_THREADS: '2'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Install the fixed official protobuf reader and record exact package artifacts
+        timeout-minutes: 2
+        run: |
+          set -euo pipefail
+          mkdir res11-p6-graph-results
+          python -I -B -m venv "$RUNNER_TEMP/res11-p6-graph-reader"
+          reader="$RUNNER_TEMP/res11-p6-graph-reader/bin/python"
+          "$reader" -I -B -m pip install --disable-pip-version-check --no-cache-dir --only-binary=:all: --no-deps --retries 0 --timeout 20 \
+            --report res11-p6-graph-results/package-install.json \
+            'numpy==2.3.5' 'protobuf==6.33.2' 'typing_extensions==4.15.0' 'ml_dtypes==0.5.4' \
+            'onnx @ https://files.pythonhosted.org/packages/fb/71/d3fec0dcf9a7a99e7368112d9c765154e81da70fcba1e3121131a45c245b/onnx-1.20.1-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl#sha256=9336b6b8e6efcf5c490a845f6afd7e041c89a56199aeda384ed7d58fb953b080'
+          "$reader" -I -B -m pip check
+          "$reader" -I -B -m pip list --format=json > res11-p6-graph-results/dependencies.json
+          echo "P6_GRAPH_PYTHON=$reader" >> "$GITHUB_ENV"
+      - name: Require inert structure, pin, deadline, framing and transport controls
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          "$P6_GRAPH_PYTHON" -I -B scripts/inspect_p6_quantized_graphs.py self-test \
+            2> >(tee res11-p6-graph-results/inert-controls-stderr.txt >&2) \
+            | tee res11-p6-graph-results/inert-controls.json
+      - name: Inspect each exact graph once with a 480 second child deadline
+        timeout-minutes: 9
+        run: |
+          set -euo pipefail
+          "$P6_GRAPH_PYTHON" -I -B scripts/inspect_p6_quantized_graphs.py supervise \
+            --expected-source "$EXPECTED_SOURCE" \
+            --output res11-p6-graph-results/inspection \
+            --graph-directory "$RUNNER_TEMP/res11-p6-published-graphs-$GITHUB_RUN_ID" \
+            2> >(tee res11-p6-graph-results/supervisor-stderr.txt >&2) \
+            | tee res11-p6-graph-results/supervisor-stdout.txt
+      - name: Record tracked source state after the first attempt
+        if: always()
+        timeout-minutes: 1
+        run: |
+          set -euo pipefail
+          mkdir -p res11-p6-graph-results
+          git rev-parse HEAD | tee res11-p6-graph-results/source-after.txt
+          git diff --exit-code HEAD -- | tee res11-p6-graph-results/source-after-diff.txt
+          git status --porcelain --untracked-files=no | tee res11-p6-graph-results/source-after-status.txt
+          test ! -s res11-p6-graph-results/source-after-status.txt
+      - name: Retain the complete diagnostic receipts, first failure and exact framed output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-p6-graph-inspection-${{ github.sha }}
+          path: carr-library/res11-p6-graph-results/
+          if-no-files-found: error
+          retention-days: 14
