@@ -1,0 +1,2470 @@
+{
+  "schema": "resonance-scoped-canonical-preservation/1",
+  "created_utc": "2026-12-10T08:08:54.282218+00:00",
+  "reviewer": "finish_studio_accessibility",
+  "status": "DONE_SOURCE_REVIEW",
+  "refs": {
+    "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "59d92dd721e6c7c7152bad87e57087c3a350e45f"
+  },
+  "scope": {
+    "files": 31,
+    "both_changed": 25,
+    "byte_identical": 6,
+    "text_conflicts_reviewed": 16,
+    "clean_contains_canonical": 9,
+    "canonical_changed_nodes": 130,
+    "node_dispositions": {
+      "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS": 43,
+      "EXACT_CANONICAL_AST": 86,
+      "SUPERSEDED_BY_BROADER_UNICODE_MARK_PREDICATE": 1
+    }
+  },
+  "method": [
+    "Verify every available source byte sequence against its inventory Git blob.",
+    "Inspect base-to-canonical and canonical-to-receiver diffs for every assigned both-changed file.",
+    "Compare finite changed functions/classes/constants by AST; document semantic refinements and replacement predicates.",
+    "Verify all canonical-added imports remain, permitting removal of duplicate import statements.",
+    "Compile exact sources without executing product/native/UI code.",
+    "Copy only individually reviewed assigned receiver files into a separate resolution directory."
+  ],
+  "validation": {
+    "source_blob_identity": "PASS",
+    "canonical_added_imports": "PASS",
+    "syntax_compile": "PASS",
+    "unexpected_missing_canonical_nodes": 0,
+    "unresolved_text_conflicts_in_output": 0,
+    "new_product_edits_needed": 0,
+    "ci_runs_started": 0,
+    "native_runs_started": 0
+  },
+  "limits": [
+    "Finite source convergence review only; not a new whole-product test, native run or release acceptance.",
+    "Qualified CI and physical/manual/listening gates retain their own exact candidate binding.",
+    "Receiver advances after 59d92 require rebinding any affected source before final merge."
+  ],
+  "resolved_root": "/workspace/scratch/835de4b8aafc/canonical-integration-review/resolved-d02-d04-d08-d16",
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "71170d5d1f5926e2a4366e29c99b08d8f65a93ae",
+          "sha256": "e6b8c68058d03ecd1e9ac226ae1f8c6ac213da9162a5bd9d2081924791d1c97e",
+          "bytes": 20422
+        },
+        "canonical": {
+          "git_blob_sha1": "30d384754a539c79912ef4bbb3163efe992e2560",
+          "sha256": "29248104a21dc1cfa8f717a7ef950a2b3b756fda53f564f5c85adbfecb363386",
+          "bytes": 21937
+        },
+        "receiver": {
+          "git_blob_sha1": "9340863cd57605f39b9a07f8c452d3bb6c84dfa3",
+          "sha256": "f2a39b69f3ba9aa3f7ec18ae27ac9a7f239ba08c21f7b5e32fc10ea0baf7742f",
+          "bytes": 22436
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "BookAudioService",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            55,
+            414
+          ],
+          "receiver_lines": [
+            55,
+            427
+          ]
+        },
+        {
+          "name": "BookAudioService._saved_completion",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            159,
+            237
+          ],
+          "receiver_lines": [
+            164,
+            242
+          ]
+        },
+        {
+          "name": "BookAudioService.run",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            239,
+            341
+          ],
+          "receiver_lines": [
+            244,
+            354
+          ]
+        }
+      ],
+      "preserved": "Both saved and new book renders propagate independent observer/content cancellation; accepted output is verified under its native project guard before offline reuse. The built-in renderer alone receives the new content-cancellation argument. Checkpoints remain before runtime discovery, synthesis and export.",
+      "receiver_extension": "run factors both export sites through export_current. It retains every canonical argument and acknowledgement, and adds a per-call identity token to retain only this invocation's acknowledged exports when resource cleanup raises a control exception. saved adds shutdown/Stop fences.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "f2a39b69f3ba9aa3f7ec18ae27ac9a7f239ba08c21f7b5e32fc10ea0baf7742f"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "kind": "both_changed",
+      "git_merge_result": "receiver_already_contains_canonical",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "4b260cb7257a1c011215c83ca0102acdcfcc71ca",
+          "sha256": "c03afe86187ae5997fd4c8b5871cbc02924386d0c015104332edb4da41526035",
+          "bytes": 16047
+        },
+        "canonical": {
+          "git_blob_sha1": "8d7d6fe9acca0ad15ef40b2999cef2abefe1b91b",
+          "sha256": "d6da330a75e891a424503660e7f9e28faae1d1d217151d1fdbbbb2cc68741d2b",
+          "bytes": 16455
+        },
+        "receiver": {
+          "git_blob_sha1": "5dd2fd31cc214f1928cc4317d8bb9af13415726e",
+          "sha256": "bdb295f403f3b9be940edca06f0e848a542b82a014730d15af1b2e29b4b3aefa",
+          "bytes": 16672
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "BookBatchService",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            119,
+            341
+          ],
+          "receiver_lines": [
+            119,
+            346
+          ]
+        },
+        {
+          "name": "BookBatchService.status",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            212,
+            249
+          ],
+          "receiver_lines": [
+            217,
+            254
+          ]
+        },
+        {
+          "name": "BookBatchService.run",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            251,
+            341
+          ],
+          "receiver_lines": [
+            256,
+            346
+          ]
+        }
+      ],
+      "preserved": "status explicitly admits paused; run propagates content_cancelled through the book service and does not consult the pause/cancel action after a fully completed batch. Both changed methods are exactly the canonical AST.",
+      "receiver_extension": "The saved-list method adds cancellation fences outside these methods.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "bdb295f403f3b9be940edca06f0e848a542b82a014730d15af1b2e29b4b3aefa"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "d064285074cbade3700d51580eb6c6fc460bfad5",
+          "sha256": "0475d1db6ccfd487af38e098bdb6ff0e40237acdcdf98bbf03bb4b18f1f0e420",
+          "bytes": 10080
+        },
+        "canonical": {
+          "git_blob_sha1": "c59504a00a0614b8058b84948ad5a214cb830014",
+          "sha256": "dcfb9bc6249cdc726fe9614af93cdd9cbb9a32e77213b5b837291dea1489d40a",
+          "bytes": 11172
+        },
+        "receiver": {
+          "git_blob_sha1": "525c09fd36402ea9c8b842b74716d039e15ffa35",
+          "sha256": "c115e75e0c56bce165fe0f68e3811cec6187b5c2a59485a3f84cd85ec1823189",
+          "bytes": 11250
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "_source",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            56,
+            68
+          ],
+          "receiver_lines": [
+            56,
+            68
+          ]
+        },
+        {
+          "name": "_existing",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            78,
+            102
+          ],
+          "receiver_lines": [
+            78,
+            112
+          ]
+        },
+        {
+          "name": "export_part",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            105,
+            218
+          ],
+          "receiver_lines": [
+            115,
+            229
+          ]
+        }
+      ],
+      "preserved": "_source and _existing pass content_cancelled to typed output verification. export_part keeps pure content cancellation distinct from mutation-capable observation, binds the lease, reviews encoded source content after destination verification, and checks current parent/source authority before acknowledgement.",
+      "receiver_extension": "_existing separates the same exact-inventory, receipt, provenance and output comparisons into checkpointed operations. export_part adds only receipt_token to cleanup-exception provenance; the accepted result and source-review fences remain.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "c115e75e0c56bce165fe0f68e3811cec6187b5c2a59485a3f84cd85ec1823189"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_landmarks.py",
+      "kind": "both_changed",
+      "git_merge_result": "receiver_already_contains_canonical",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "2049d5d9d872573d9b314ccc14470463a0c1a236",
+          "sha256": "9c9d8ee1af831488222446a2fcad06f5f307e8db64c01ab0197f3d47d4dd4903",
+          "bytes": 9816
+        },
+        "canonical": {
+          "git_blob_sha1": "0674baa9f46dab5c7a5838116fdbaf1de19d16ed",
+          "sha256": "dcaf5b7e46f0112c280e8cb61353f0a99c4e86bc706a9abcd1acae6ed5e9919a",
+          "bytes": 9858
+        },
+        "receiver": {
+          "git_blob_sha1": "bed25539033b45dfe847ef5df2473a0b9c3a608d",
+          "sha256": "c60d543f6e5ef9c2c664ac4c759a284d1d3b5cd689816080b1b9ed776a3d7502",
+          "bytes": 10124
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "capture",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            104,
+            152
+          ],
+          "receiver_lines": [
+            104,
+            156
+          ]
+        },
+        {
+          "name": "available_bookmarks",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            166,
+            181
+          ],
+          "receiver_lines": [
+            170,
+            185
+          ]
+        }
+      ],
+      "preserved": "Both bookmark enumeration paths still forward cancelled into ReadingState.bookmarks; available_bookmarks is exact canonical AST.",
+      "receiver_extension": "capture additionally binds EPUB headings to workspace and edition as well as revision/content hash, rejects duplicate ordinal positions, and checks cancellation after opening the ebook.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "c60d543f6e5ef9c2c664ac4c759a284d1d3b5cd689816080b1b9ed776a3d7502"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/clips.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "cf3efda74b633b15f6cb03ff2d5270912a57e9fe",
+          "sha256": "d3cbc57b05536cd01e9e15e84a2ab4e7d40c10450edb4e162e3b01558507b1d8",
+          "bytes": 32485
+        },
+        "canonical": {
+          "git_blob_sha1": "4884247a30315b7a0f8bdbbd67bb9f7361fb149c",
+          "sha256": "0d77431802bfd29fdae25b234c51b43a973e4f2fddca1ba6f726642caf1fb45a",
+          "bytes": 33328
+        },
+        "receiver": {
+          "git_blob_sha1": "b9ea5aabc12558a813863638acc928dafef96235",
+          "sha256": "88b0cbcdc680028be31c7a3166bedf2f1bfed2470b35cf262e3c7e2788108675",
+          "bytes": 35486
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "ClipEditor",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            125,
+            585
+          ],
+          "receiver_lines": [
+            134,
+            622
+          ]
+        },
+        {
+          "name": "ClipEditor._copy",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            278,
+            286
+          ],
+          "receiver_lines": [
+            287,
+            295
+          ]
+        },
+        {
+          "name": "ClipEditor._pasted",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            288,
+            303
+          ],
+          "receiver_lines": [
+            297,
+            312
+          ]
+        },
+        {
+          "name": "ClipEditor._split",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            305,
+            325
+          ],
+          "receiver_lines": [
+            314,
+            338
+          ]
+        },
+        {
+          "name": "ClipEditor._joined",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            327,
+            347
+          ],
+          "receiver_lines": [
+            340,
+            360
+          ]
+        },
+        {
+          "name": "ClipEditor.apply",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            392,
+            514
+          ],
+          "receiver_lines": [
+            405,
+            533
+          ]
+        },
+        {
+          "name": "ClipEditor.preview",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            538,
+            585
+          ],
+          "receiver_lines": [
+            565,
+            622
+          ]
+        }
+      ],
+      "preserved": "Copy, paste, split, join and apply retain the canonical shared ExitStack readers through script validation and the final acknowledgement boundary. _copy, _pasted and _joined are exact canonical AST. Preview still holds the selected source stable across warm-cache use.",
+      "receiver_extension": "Split rejects fractional source samples instead of rounding silently; add accepts an exact reviewed source checksum; retained copies and ready cache PCM stay pinned through final validation. Further Stop checkpoints and checksum-bound saved favorites preserve the canonical ownership contract.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "88b0cbcdc680028be31c7a3166bedf2f1bfed2470b35cf262e3c7e2788108675"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/loudness_measurement.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "3b73aab21800ce27c802c4c2dfebda3e41bee632",
+          "sha256": "6e7a673ba46b85549e6a919aad7db756ebfbd64d4c6fef406038d5f210393aad",
+          "bytes": 1414
+        },
+        "canonical": {
+          "git_blob_sha1": "fa7d839e7684f8d2f5beaae3909815d3b80a852f",
+          "sha256": "03463c816fa4870358c512a02022ef817ec21325027286df1e0c33fcc8975880",
+          "bytes": 1637
+        },
+        "receiver": {
+          "git_blob_sha1": "5f9dbcae7e9f85e4ca39cd20fc2f85d78058f56b",
+          "sha256": "16543fe732e79e14131da48235fb4cbe0e4fc703713214e42ba685dd1f3422c6",
+          "bytes": 2419
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "parse_loudnorm_input",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            7,
+            41
+          ],
+          "receiver_lines": [
+            7,
+            55
+          ]
+        }
+      ],
+      "preserved": "A standalone report still requires exactly one input report, permits arbitrary JSON member order, rejects duplicate keys and invalid measured values, and permits only negative infinity for undefined input level/peak.",
+      "receiver_extension": "Real FFmpeg diagnostics are anchored to exactly one native loudnorm header, preventing metadata text in the same log from being interpreted as another measurement. This deliberately refines report selection; it retains the canonical strict standalone fixture behavior and measurement validation.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "16543fe732e79e14131da48235fb4cbe0e4fc703713214e42ba685dd1f3422c6"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_conversion.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "0122b611a8e1fae6f09c974c0d028f86266b1889",
+          "sha256": "c1bad6d7432c680442b2b2a801ca1a2842d8a403c92d8239e5debc6916c3352d",
+          "bytes": 28727
+        },
+        "canonical": {
+          "git_blob_sha1": "af23b3ca1a16956b2ebeef5cd1ac61c989967908",
+          "sha256": "46f4f606bedb960975096776be2632c98f92b9d726455dd93583b37d35b86325",
+          "bytes": 34800
+        },
+        "receiver": {
+          "git_blob_sha1": "357ab483951f27a7f79714f5a22d8ca5b98cd258",
+          "sha256": "c6d26570d5ed52378f9ea14d4e8e4a2e41a477637c82650a75d4248b3794047b",
+          "bytes": 38546
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "_cancellation_queries",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            44,
+            62
+          ],
+          "receiver_lines": [
+            44,
+            62
+          ]
+        },
+        {
+          "name": "_hash",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            71,
+            81
+          ],
+          "receiver_lines": [
+            71,
+            81
+          ]
+        },
+        {
+          "name": "_content_hash",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            84,
+            100
+          ],
+          "receiver_lines": [
+            84,
+            100
+          ]
+        },
+        {
+          "name": "_recheck_results",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            103,
+            141
+          ],
+          "receiver_lines": [
+            103,
+            141
+          ]
+        },
+        {
+          "name": "verified_results",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            144,
+            222
+          ],
+          "receiver_lines": [
+            144,
+            222
+          ]
+        },
+        {
+          "name": "MediaConversionService",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            225,
+            614
+          ],
+          "receiver_lines": [
+            225,
+            673
+          ]
+        },
+        {
+          "name": "MediaConversionService.prepare",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            287,
+            359
+          ],
+          "receiver_lines": [
+            300,
+            372
+          ]
+        },
+        {
+          "name": "MediaConversionService.run",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            412,
+            515
+          ],
+          "receiver_lines": [
+            425,
+            559
+          ]
+        },
+        {
+          "name": "MediaConversionService.verify",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            517,
+            540
+          ],
+          "receiver_lines": [
+            561,
+            584
+          ]
+        },
+        {
+          "name": "MediaConversionService.export",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            563,
+            614
+          ],
+          "receiver_lines": [
+            607,
+            673
+          ]
+        }
+      ],
+      "preserved": "The canonical cancellation-query validation, rehash/content sweep, verified-result inventory, prepare fences and verify method are exact canonical AST. run still verifies retained output under a read-only lease before discounting disk capacity, compares inventories and allocates no new output space when all results exist. export still propagates content cancellation.",
+      "receiver_extension": "Before publication, run and export additionally bind staged receipt/output bytes, exact file inventory and directory identities after the last observer callback. Cleanup only removes the same owned staging directory. Metadata operations are additive.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "c6d26570d5ed52378f9ea14d4e8e4a2e41a477637c82650a75d4248b3794047b"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/media_worker.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "5b7d7093421d82705b98439aaa43768ee4805862",
+          "sha256": "905dda47c37805b92bfb4f5170f0caf0e6c2960a3ecbcb009aafb254a9913011",
+          "bytes": 46539
+        },
+        "canonical": {
+          "git_blob_sha1": "68063fc4900c4eceb2e07902cd2f269ea5035791",
+          "sha256": "9adcfcc7924395afecd229108c4e2734be96eb47c0ebe40ad95be8873eb5bd87",
+          "bytes": 49863
+        },
+        "receiver": {
+          "git_blob_sha1": "5e7a1774bcbe10053066e366a8bef4ded1a5aa0f",
+          "sha256": "af2f704f613575fd3f7dd588c1493c623d0b38afaa6c96c855d4be8ee0aa619a",
+          "bytes": 59145
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "_verify_output_metadata",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            122,
+            147
+          ],
+          "receiver_lines": [
+            122,
+            147
+          ]
+        },
+        {
+          "name": "probe_media",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            150,
+            216
+          ],
+          "receiver_lines": [
+            150,
+            216
+          ]
+        },
+        {
+          "name": "_check_riff_wave_data_extent",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            330,
+            356
+          ],
+          "receiver_lines": [
+            330,
+            356
+          ]
+        },
+        {
+          "name": "check_declared_extent",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            359,
+            421
+          ],
+          "receiver_lines": [
+            485,
+            568
+          ]
+        },
+        {
+          "name": "check_adts_extent",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            819,
+            870
+          ],
+          "receiver_lines": [
+            992,
+            1043
+          ]
+        },
+        {
+          "name": "convert_item",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            945,
+            1047
+          ],
+          "receiver_lines": [
+            1120,
+            1222
+          ]
+        }
+      ],
+      "preserved": "Metadata scope/selected-value verification, probe_media(expected_preset), finite RIFF data validation, truncated ID3-header rejection and output conversion metadata verification are exact canonical AST. check_declared_extent retains the RIFF/RIFX data walk and restores the original stream position.",
+      "receiver_extension": "The extent dispatcher also checks finite WAVE data when the outer size is unknown, validates RF64/BW64 ds64 data and sample counts, and AIFF/AIFC sound extents. Additional MP3/ASF bounds preserve the canonical handlers.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "af2f704f613575fd3f7dd588c1493c623d0b38afaa6c96c855d4be8ee0aa619a"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/playback_processing.py",
+      "kind": "both_changed",
+      "git_merge_result": "receiver_already_contains_canonical",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "35112b96eda948f3450efe59c42751468185cd38",
+          "sha256": "bd20d05c51e8f956f206e09c4ba18a4cd7b6f3dec301e1c9f5822ed6cffeac15",
+          "bytes": 15747
+        },
+        "canonical": {
+          "git_blob_sha1": "6eeb0fcd37a6f70ce43029f58132d0e36d9768cc",
+          "sha256": "e45f49ca1b4a609cdad1dd30ec0e214afe85876516a76a7fa027848d0a113f5c",
+          "bytes": 16073
+        },
+        "receiver": {
+          "git_blob_sha1": "e062773610060ca7e2e5a12d7c998ae329599d3c",
+          "sha256": "fe785d1e35795c18665fe0c33f1f36ff2842708aa498b97748913f673d382f07",
+          "bytes": 16251
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "PreparedPlayback",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            47,
+            163
+          ],
+          "receiver_lines": [
+            47,
+            163
+          ]
+        },
+        {
+          "name": "PreparedPlayback.pin",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            101,
+            135
+          ],
+          "receiver_lines": [
+            101,
+            135
+          ]
+        },
+        {
+          "name": "prepare_playback",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            196,
+            337
+          ],
+          "receiver_lines": [
+            196,
+            339
+          ]
+        }
+      ],
+      "preserved": "PreparedPlayback.pin captures native change time before hashing and verifies both handle and path identity afterward; prepare_playback calls result.ready before acknowledgement. The pin implementation is exact canonical AST.",
+      "receiver_extension": "The owned temporary directory is canonically admitted before constructing its PCM path, addressing Windows TEMP 8.3 aliases without removing any content or ready checks.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "fe785d1e35795c18665fe0c33f1f36ff2842708aa498b97748913f673d382f07"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/player.py",
+      "kind": "both_changed",
+      "git_merge_result": "receiver_already_contains_canonical",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "eb81ba192024dee9d8fb7be152fe4e037e4b411a",
+          "sha256": "53758e8ab9135bf95c94f8f9feab9fdd746735cbf1b1439d596598441629d054",
+          "bytes": 25716
+        },
+        "canonical": {
+          "git_blob_sha1": "d0b471234c71947492fff3c75496ea3e9c616ad1",
+          "sha256": "add71d0aa3340cba13255ff6c5c02f92b11b6b96b788ac20dea3c22a35ee96e6",
+          "bytes": 27345
+        },
+        "receiver": {
+          "git_blob_sha1": "36bd03ae1f04b9a9c19283bdcf38ba26e2594c60",
+          "sha256": "8df5ba3b84dc2fe5dbd7219ece8922cb3c36a47740c95a87281551b6f556cea7",
+          "bytes": 27830
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "WavePlayer",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            75,
+            571
+          ],
+          "receiver_lines": [
+            75,
+            579
+          ]
+        },
+        {
+          "name": "WavePlayer.seek",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            208,
+            234
+          ],
+          "receiver_lines": [
+            210,
+            241
+          ]
+        },
+        {
+          "name": "WavePlayer.restore_configuration",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            308,
+            366
+          ],
+          "receiver_lines": [
+            315,
+            373
+          ]
+        },
+        {
+          "name": "WavePlayer.play_index",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            393,
+            413
+          ],
+          "receiver_lines": [
+            400,
+            420
+          ]
+        },
+        {
+          "name": "WavePlayer._checked_ab_loop",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            424,
+            435
+          ],
+          "receiver_lines": [
+            431,
+            442
+          ]
+        },
+        {
+          "name": "WavePlayer.set_ab_loop",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            437,
+            452
+          ],
+          "receiver_lines": [
+            444,
+            459
+          ]
+        }
+      ],
+      "preserved": "A-B endpoints and seek positions use the same integer PCM frame mapping and a minimum 50 ms frame count; saved configuration verifies that exact mapping. Queue identity, rather than filename alone, controls reuse of navigation. restore_configuration, play_index, _checked_ab_loop and set_ab_loop are exact canonical AST.",
+      "receiver_extension": "seek additionally tracks explicitly bounded endpoints and restores natural queue advancement only after a successful unbounded start; these additions retain the canonical frame rounding and A-B validation.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "8df5ba3b84dc2fe5dbd7219ece8922cb3c36a47740c95a87281551b6f556cea7"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production_markers.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "91f7d15e49d209b49d25f1c7f67e8fcfb256a1e6",
+          "sha256": "3bc27196fb703fa3b746b6b86a742a0b8c5e2994e2ee76fd66c4736a8ea0cfda",
+          "bytes": 4304
+        },
+        "canonical": {
+          "git_blob_sha1": "095cee71d19bb60ed510a5f8401910421b89f762",
+          "sha256": "f11d2e1a4bc3e21837c34c8760c388fe97e9ac5fe0a100ce79cfd06fa554cc85",
+          "bytes": 4320
+        },
+        "receiver": {
+          "git_blob_sha1": "64e91f78d141e9264888bac1bcefff94b7e44701",
+          "sha256": "54d6d9833c6fa53e95a8c4ffae371178a56d43516c1dfa93f251677991dc1c8c",
+          "bytes": 4799
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "retained_markers_match",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            45,
+            97
+          ],
+          "receiver_lines": [
+            45,
+            107
+          ]
+        }
+      ],
+      "preserved": "retained_markers_match re-raises both InterruptedError and TimeoutError rather than treating a stopped verification as an ordinary mismatch.",
+      "receiver_extension": "Legacy unmarked completions must also have positive measured chapter PCM covering the exact master frames; typed chapter/frame/rate and marker validation remain.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "54d6d9833c6fa53e95a8c4ffae371178a56d43516c1dfa93f251677991dc1c8c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "kind": "both_changed",
+      "git_merge_result": "receiver_already_contains_canonical",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "019d308fd71a3102f78f534bb4b8d29826497e0c",
+          "sha256": "7725d882cdc3be57bc07523ffc01e3686ab2e3d926c7611b156d297039b44ef5",
+          "bytes": 56350
+        },
+        "canonical": {
+          "git_blob_sha1": "459d69f2ecabc373ca829e628e9ac3b7c43f401d",
+          "sha256": "b9e1205e344274b860d4e7ad19a13401e584b04c8efe21c3495a6dc43a4982cb",
+          "bytes": 57480
+        },
+        "receiver": {
+          "git_blob_sha1": "b8a859eba72a52c381ee5ed470aafea34c1d1885",
+          "sha256": "648b3a9d384de56b2f8aa561c2acab51b8a3795d02fd411882b0ddfda4d21cf3",
+          "bytes": 58247
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "_CaptureReservation",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            360,
+            530
+          ],
+          "receiver_lines": [
+            360,
+            530
+          ]
+        },
+        {
+          "name": "_CaptureReservation.__init__",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            368,
+            410
+          ],
+          "receiver_lines": [
+            368,
+            410
+          ]
+        },
+        {
+          "name": "_CaptureReservation.admit_resources",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            412,
+            451
+          ],
+          "receiver_lines": [
+            412,
+            451
+          ]
+        },
+        {
+          "name": "_CaptureReservation.close",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            480,
+            530
+          ],
+          "receiver_lines": [
+            480,
+            530
+          ]
+        },
+        {
+          "name": "RecordingService",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            533,
+            1064
+          ],
+          "receiver_lines": [
+            533,
+            1078
+          ]
+        },
+        {
+          "name": "RecordingService.capture",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            604,
+            653
+          ],
+          "receiver_lines": [
+            604,
+            653
+          ]
+        },
+        {
+          "name": "RecordingService._capture_segments",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            742,
+            945
+          ],
+          "receiver_lines": [
+            742,
+            945
+          ]
+        }
+      ],
+      "preserved": "The canonical resource execution ContextVar is entered/exited through the retained copy_context, including deferred native cleanup. Capture runs inside that context, and opening-state callbacks can stop/pause before monitoring acquires resources. All five changed methods are exact canonical AST.",
+      "receiver_extension": "Final recording PCM verification also rehashes after the last Stop observer using the original identity/change time; list adds final cancellation/root checks.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "648b3a9d384de56b2f8aa561c2acab51b8a3795d02fd411882b0ddfda4d21cf3"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/book_source.py",
+      "kind": "already_exact",
+      "git_merge_result": "already_exact",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "canonical": {
+          "git_blob_sha1": "0dab4ad952ecf2ffcad767404887b479db613ce3",
+          "sha256": "a506dbf9cc7b7a4522d87f8e1e7ae35d9730676772386d9977eedaa4c48b3230",
+          "bytes": 19785
+        },
+        "receiver": {
+          "git_blob_sha1": "0dab4ad952ecf2ffcad767404887b479db613ce3",
+          "sha256": "a506dbf9cc7b7a4522d87f8e1e7ae35d9730676772386d9977eedaa4c48b3230",
+          "bytes": 19785
+        }
+      },
+      "canonical_changed_nodes": [],
+      "preserved": "Canonical and receiver source blobs are byte-identical; current read-only checkout bytes independently match that Git blob.",
+      "receiver_extension": "None relative to canonical.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "a506dbf9cc7b7a4522d87f8e1e7ae35d9730676772386d9977eedaa4c48b3230"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/braille_export.py",
+      "kind": "both_changed",
+      "git_merge_result": "receiver_already_contains_canonical",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "adc3c669b2e3240e19f09ef7ed088e60059ae13a",
+          "sha256": "5849a4bb59411a59b5aa9a78c1072bcdc0029665514329366aa00e744a1c00c8",
+          "bytes": 7673
+        },
+        "canonical": {
+          "git_blob_sha1": "003da58a67acbfc5add21c3e8985127d5695aa5b",
+          "sha256": "b5e05168d6d7d0648d349bb477157363a951382a9863518ecb689cbfe5432171",
+          "bytes": 8095
+        },
+        "receiver": {
+          "git_blob_sha1": "81d3a1e97a2473c0157fd8dc92d56f4264da94aa",
+          "sha256": "096f9990c23e8890a3a63bd2d16eea30f60be06ff74f00403e2e2aa8ebec1a72",
+          "bytes": 12363
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "=_LINE_BREAK",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            115,
+            115
+          ],
+          "receiver_lines": [
+            125,
+            125
+          ]
+        },
+        {
+          "name": "_logical_lines",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            118,
+            124
+          ],
+          "receiver_lines": [
+            128,
+            134
+          ]
+        },
+        {
+          "name": "translate_text",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            127,
+            161
+          ],
+          "receiver_lines": [
+            137,
+            171
+          ]
+        }
+      ],
+      "preserved": "The finite logical-line iterator and full Unicode splitlines boundary regex replace eager/newline-normalized iteration while preserving CRLF as one boundary. _LINE_BREAK, _logical_lines and translate_text are exact canonical AST.",
+      "receiver_extension": "Other file changes are outside the changed canonical line-iteration contract.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "096f9990c23e8890a3a63bd2d16eea30f60be06ff74f00403e2e2aa8ebec1a72"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/language_routing.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "6f218f240d89b4a16edc1ffccc4cf1634c5a003b",
+          "sha256": "ebcc4122cb69272913af1b84cd0bf0c1dd799f70a6c05ab974a35b87e59fec46",
+          "bytes": 3695
+        },
+        "canonical": {
+          "git_blob_sha1": "94c0f5d1cf22e8fc501f104f3536597a1499b8bc",
+          "sha256": "71956716d1d596383f03d8e96eaf5b11648a08a2c7c937b8b1b42118c0e3f663",
+          "bytes": 5869
+        },
+        "receiver": {
+          "git_blob_sha1": "4dc87a34a4fe06287c79dd364d9e35b97d9d2c17",
+          "sha256": "2f9a6771633a3bc7c24129f5318ad75d60a2a4024b3c243edad3135e4f6bbd03",
+          "bytes": 9236
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "_ranker",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            19,
+            45
+          ],
+          "receiver_lines": [
+            20,
+            71
+          ]
+        },
+        {
+          "name": "detect_language",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            84,
+            117
+          ],
+          "receiver_lines": [
+            95,
+            114
+          ]
+        }
+      ],
+      "preserved": "_ranker retains initialization/noncallable errors and eviction of an execution-failed classifier. Full ranking length, typed finite scores, unique language codes, descending tail order and confidence-margin checks are relocated unchanged to _validated_language before a voice can be chosen.",
+      "receiver_extension": "An absent legacy langid alone permits the reviewed packaged classifier. Malformed protocol data also evicts the cache. Mixed EN/UK prefix routing is additive. The duplicate canonical _rank_entry definition is removed; the effective identical validator remains.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "2f9a6771633a3bc7c24129f5318ad75d60a2a4024b3c243edad3135e4f6bbd03"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/live_speech.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "92225846a4accffe0c46b7aa34bd56d7d21ffae2",
+          "sha256": "3c88e64d6d03a52120cf15e3c2d31f3011bbcab1b37324cc9285713f9c1faf14",
+          "bytes": 35641
+        },
+        "canonical": {
+          "git_blob_sha1": "92e63df683c4aca35ea55544a1d309c7e6353576",
+          "sha256": "605600c19b331b3ee383d46257ab1823602c4211e9d8e60aecccb0a12cc5b802",
+          "bytes": 37260
+        },
+        "receiver": {
+          "git_blob_sha1": "ea2067287ad123fd2419ad8479fae7cfa90f4fe5",
+          "sha256": "26a32c78f178590efb0efb08729c1cc0af52e6438210d039514abc0741a95c72",
+          "bytes": 38111
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "=_LINE_BREAK_CHARS",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            40,
+            40
+          ],
+          "receiver_lines": [
+            41,
+            41
+          ]
+        },
+        {
+          "name": "=_LINE_BREAK_PATTERN",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            41,
+            41
+          ],
+          "receiver_lines": [
+            42,
+            42
+          ]
+        },
+        {
+          "name": "_paragraph_ranges",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            71,
+            98
+          ],
+          "receiver_lines": [
+            72,
+            99
+          ]
+        },
+        {
+          "name": "_sentence_ranges",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            101,
+            115
+          ],
+          "receiver_lines": [
+            102,
+            116
+          ]
+        },
+        {
+          "name": "select_range",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            118,
+            157
+          ],
+          "receiver_lines": [
+            119,
+            158
+          ]
+        },
+        {
+          "name": "_utterance_bounds",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            166,
+            237
+          ],
+          "receiver_lines": [
+            167,
+            238
+          ]
+        },
+        {
+          "name": "_continue_utterance_boundary",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            240,
+            255
+          ],
+          "receiver_lines": [
+            241,
+            257
+          ]
+        },
+        {
+          "name": "SpeechSession",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            397,
+            771
+          ],
+          "receiver_lines": [
+            399,
+            785
+          ]
+        },
+        {
+          "name": "SpeechSession.render_next",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            455,
+            556
+          ],
+          "receiver_lines": [
+            457,
+            570
+          ]
+        }
+      ],
+      "preserved": "Unicode line boundaries, decimal-aware sentence ranges, punctuation-only navigation and mixed ASCII/CJK terminator state are retained. The bounded utterance algorithms differ only in comments, statement position and a local punctuation constant. render_next still uses synthesize_with_resources with the current lease.",
+      "receiver_extension": "Confirmed mixed-language clause prefixes may select a shorter exact original source span and an explicit route, without dropping the canonical punctuation/line scan or resource-aware synthesis.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "26a32c78f178590efb0efb08729c1cc0af52e6438210d039514abc0741a95c72"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/narration.py",
+      "kind": "already_exact",
+      "git_merge_result": "already_exact",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "canonical": {
+          "git_blob_sha1": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+          "sha256": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214",
+          "bytes": 42008
+        },
+        "receiver": {
+          "git_blob_sha1": "3e3315d28900a6d1de9fbbe473e0e775eec721e5",
+          "sha256": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214",
+          "bytes": 42008
+        }
+      },
+      "canonical_changed_nodes": [],
+      "preserved": "Canonical and receiver source blobs are byte-identical; current read-only checkout bytes independently match that Git blob.",
+      "receiver_extension": "None relative to canonical.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "915b2b7ca7254f4bf6512815b1b9a1bac9db3078eb318488f321dc2d6d685214"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/pronunciation_worker.py",
+      "kind": "already_exact",
+      "git_merge_result": "already_exact",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "canonical": {
+          "git_blob_sha1": "ee5c2472acf24985a5eb96554bc36e3ace722c27",
+          "sha256": "789b3c2c644505a67860af184d3cb387bb8e24dfeaf2e402520e6733e9cd92bf",
+          "bytes": 8465
+        },
+        "receiver": {
+          "git_blob_sha1": "ee5c2472acf24985a5eb96554bc36e3ace722c27",
+          "sha256": "789b3c2c644505a67860af184d3cb387bb8e24dfeaf2e402520e6733e9cd92bf",
+          "bytes": 8465
+        }
+      },
+      "canonical_changed_nodes": [],
+      "preserved": "Canonical and receiver source blobs are byte-identical; current read-only checkout bytes independently match that Git blob.",
+      "receiver_extension": "None relative to canonical.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "789b3c2c644505a67860af184d3cb387bb8e24dfeaf2e402520e6733e9cd92bf"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/reading_state.py",
+      "kind": "already_exact",
+      "git_merge_result": "already_exact",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "canonical": {
+          "git_blob_sha1": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+          "sha256": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de",
+          "bytes": 21322
+        },
+        "receiver": {
+          "git_blob_sha1": "d736584413a8fe945a06ef5bc0b9a2e540b5898b",
+          "sha256": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de",
+          "bytes": 21322
+        }
+      },
+      "canonical_changed_nodes": [],
+      "preserved": "Canonical and receiver source blobs are byte-identical; current read-only checkout bytes independently match that Git blob.",
+      "receiver_extension": "None relative to canonical.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "1b891e02bf988f5ee7328b72d7e116fb9d84a3b86fba473e6cea67207d6058de"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/speech_normalization.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "6881f79a56821c5404a6c8b3dbd1d6484a134dfe",
+          "sha256": "503438a94fc475df3db7f20517681a9dd270ae938286fddfff1e2ee167a7bbc7",
+          "bytes": 42798
+        },
+        "canonical": {
+          "git_blob_sha1": "3c8dfd2bf168cbea1d6b872bf8f5b3a46e7fa922",
+          "sha256": "7a2ecdba112d5bace8b8aa138f6c960cfe4028f743d018c256de2e6635444bf4",
+          "bytes": 43485
+        },
+        "receiver": {
+          "git_blob_sha1": "a1335cd288eafd8860730a283f74c65682c8792e",
+          "sha256": "21813cb9da46110640a746c9d3048aeeed3ce004964c0fae99113f38bc8635b8",
+          "bytes": 45643
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "=_UNIT_CONTINUATION",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            340,
+            340
+          ],
+          "receiver_lines": [
+            345,
+            346
+          ]
+        },
+        {
+          "name": "=_TOKEN",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            376,
+            391
+          ],
+          "receiver_lines": [
+            402,
+            424
+          ]
+        },
+        {
+          "name": "prepare_speech",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            447,
+            758
+          ],
+          "receiver_lines": [
+            480,
+            796
+          ]
+        }
+      ],
+      "preserved": "The unit token consumes contiguous composite-unit continuations atomically, and prepare_speech preserves an unsupported whole compound quantity instead of expanding a familiar numerator.",
+      "receiver_extension": "Continuation protection expands to degree-prefixed, symbolic/decimal and compact parenthesized operands. Unicode combining boundaries, exact abbreviation spans and Unicode/case-insensitive mailbox protection are additive. The canonical unsupported-quantity branch remains unchanged.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "21813cb9da46110640a746c9d3048aeeed3ce004964c0fae99113f38bc8635b8"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spell_worker.py",
+      "kind": "already_exact",
+      "git_merge_result": "already_exact",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "canonical": {
+          "git_blob_sha1": "8a87283e67b50db2589f845d80d88735ef24296e",
+          "sha256": "660834f18e71db78eb4524efc3b9c27eaf31d1871a95b5cb1d048b551303f88d",
+          "bytes": 10608
+        },
+        "receiver": {
+          "git_blob_sha1": "8a87283e67b50db2589f845d80d88735ef24296e",
+          "sha256": "660834f18e71db78eb4524efc3b9c27eaf31d1871a95b5cb1d048b551303f88d",
+          "bytes": 10608
+        }
+      },
+      "canonical_changed_nodes": [],
+      "preserved": "Canonical and receiver source blobs are byte-identical; current read-only checkout bytes independently match that Git blob.",
+      "receiver_extension": "None relative to canonical.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "660834f18e71db78eb4524efc3b9c27eaf31d1871a95b5cb1d048b551303f88d"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/spellcheck.py",
+      "kind": "already_exact",
+      "git_merge_result": "already_exact",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "canonical": {
+          "git_blob_sha1": "b3ef618d747ccc0157c36c1e532c2356bc0daf85",
+          "sha256": "54f6e3e6439fcc8d4256b0e29f5086903e8c060fb02fede413abc314e8853595",
+          "bytes": 16387
+        },
+        "receiver": {
+          "git_blob_sha1": "b3ef618d747ccc0157c36c1e532c2356bc0daf85",
+          "sha256": "54f6e3e6439fcc8d4256b0e29f5086903e8c060fb02fede413abc314e8853595",
+          "bytes": 16387
+        }
+      },
+      "canonical_changed_nodes": [],
+      "preserved": "Canonical and receiver source blobs are byte-identical; current read-only checkout bytes independently match that Git blob.",
+      "receiver_extension": "None relative to canonical.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "54f6e3e6439fcc8d4256b0e29f5086903e8c060fb02fede413abc314e8853595"
+    },
+    {
+      "path": "carr-library/src/carr_library/reader/ukrainian_stress.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "6e50b24e2ac171c1099d4cc6781b6d00683aae02",
+          "sha256": "ba594aad7167c2fca613d67e3e8f28bbae358939b932f3ad2052e4673fedb325",
+          "bytes": 5112
+        },
+        "canonical": {
+          "git_blob_sha1": "30f6d679e723af1f2cc5b11097218f3621a3af8b",
+          "sha256": "eb014448db7407ead7f11ac8467073158de74f691f2385edd8994cf4fe23ec67",
+          "bytes": 6805
+        },
+        "receiver": {
+          "git_blob_sha1": "eae2c0bc1f590917a985b8386a6184ed0328cc1c",
+          "sha256": "8a3e5026baabbabe5759d79abebd12ccdc2ac5fddea586f8e1c28b8652bbb8a2",
+          "bytes": 8911
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "=WORD",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            13,
+            13
+          ],
+          "receiver_lines": [
+            15,
+            15
+          ]
+        },
+        {
+          "name": "=_DECOMPOSED",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            14,
+            14
+          ],
+          "receiver_lines": [
+            16,
+            16
+          ]
+        },
+        {
+          "name": "=_COMBINING",
+          "disposition": "SUPERSEDED_BY_BROADER_UNICODE_MARK_PREDICATE",
+          "canonical_lines": [
+            15,
+            15
+          ],
+          "receiver_lines": null
+        },
+        {
+          "name": "=_WORKER",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            29,
+            77
+          ],
+          "receiver_lines": [
+            56,
+            118
+          ]
+        },
+        {
+          "name": "validate_stress_result",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            80,
+            108
+          ],
+          "receiver_lines": [
+            121,
+            152
+          ]
+        }
+      ],
+      "preserved": "Known decomposed Ukrainian ї/й are composed only for dictionary lookup; inserted stress is mapped back onto exact original slices. Existing stress and unsupported combining spellings remain unchanged, and the final validator rejects substitutions/removal/surplus marks.",
+      "receiver_extension": "_COMBINING is intentionally superseded by _has_marks/_opaque_mark and a same-length lexical shadow covering every Unicode mark category and unknown codepoint, including host/worker Unicode-version skew. Complete-word boundaries also reject foreign/mixed fragments. The broader protection retains the canonical decomposed mapping and exact-source guarantees.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "8a3e5026baabbabe5759d79abebd12ccdc2ac5fddea586f8e1c28b8652bbb8a2"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_markers.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "6246121223afe92f178f824ce96d1e5f6e5224d3",
+          "sha256": "8fc74b71929d3200ae93cf802d3b85b142f85a917f87a3f3f25a43826ca6444e",
+          "bytes": 9659
+        },
+        "canonical": {
+          "git_blob_sha1": "c5bdd91df8abe73af56c222128878c83bd51cb31",
+          "sha256": "beb8e48636afb15c39f0c48bc2bdb49131d418bad654a7afa62be080b8f0d159",
+          "bytes": 10382
+        },
+        "receiver": {
+          "git_blob_sha1": "b8427a05d7b10f34343397b66c2b55141d40c8c5",
+          "sha256": "4747c7d48b7b85e3916de1192948a14ef6be20226ba3c6c711b9c197d256c6bb",
+          "bytes": 10480
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "show_marker_editor",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            45,
+            198
+          ],
+          "receiver_lines": [
+            45,
+            203
+          ]
+        }
+      ],
+      "preserved": "All canonical settled flags, after-callback rechecks, one-shot acceptance, guarded ready callback and finally-before-Destroy settlement remain.",
+      "receiver_extension": "live_modal additionally requires IsShown because Windows may still report IsModal after EndModal hides a form. Queued scene/selection/accept callbacks use the stronger same guard.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "4747c7d48b7b85e3916de1192948a14ef6be20226ba3c6c711b9c197d256c6bb"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_publication.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "bd2254bfb6dcfcbe978ee9cfe037a4a990824cad",
+          "sha256": "9906d780da9541ca7ba67739a897f6af4ecd30a8ee92ebe2349ab5ea7db87a4d",
+          "bytes": 5401
+        },
+        "canonical": {
+          "git_blob_sha1": "9b39c50978409b493b9bb634cc7ce122d5b9f845",
+          "sha256": "a17d0f72e7997d2cdbd9b5b5d5329621b5ff5dd65f5bb949178cbab1bf1effb6",
+          "bytes": 5921
+        },
+        "receiver": {
+          "git_blob_sha1": "02528b029479805ff1d07eceebb4c5f87fb48a35",
+          "sha256": "7b0eaf2dac647411ba11fe6847784d9b13673c8536a06fef0eb2732b2a72d0de",
+          "bytes": 6494
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "=_UK",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            4,
+            18
+          ],
+          "receiver_lines": [
+            4,
+            18
+          ]
+        },
+        {
+          "name": "show_publication_options",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            20,
+            96
+          ],
+          "receiver_lines": [
+            20,
+            106
+          ]
+        }
+      ],
+      "preserved": "DAISY 2.02 requires an explicit nonblank publisher and preserves the localized error. The form still settles once, only while live, and suppresses queued ready callbacks after settlement.",
+      "receiver_extension": "Construction is now inside the cleanup try/finally. live_modal adds visible-window checking and repeated focus/validation boundaries; exact metadata fields and validation remain.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "7b0eaf2dac647411ba11fe6847784d9b13673c8536a06fef0eb2732b2a72d0de"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "kind": "both_changed",
+      "git_merge_result": "receiver_already_contains_canonical",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "dccae679c5ebbfa6e59cdfd8c89ac29585f42163",
+          "sha256": "b8f685ee88cdd23f52de398a9eda014f745862110e412ac1476a72ffd9c173b4",
+          "bytes": 43518
+        },
+        "canonical": {
+          "git_blob_sha1": "343d42d0aa287454e9069b9f452846b5afcea88c",
+          "sha256": "ad124fcf2f06453ae6ef6170f58060ae471098b31f65e2c53107c7edee63baf9",
+          "bytes": 43566
+        },
+        "receiver": {
+          "git_blob_sha1": "70e1fab7e92cd3200538d24e316e4beb0ac7e718",
+          "sha256": "ac0f7ea005ce47d00e9adb45f606032365c39da7e4f0f53f7f024c6ff96176d1",
+          "bytes": 67947
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "BookBatchDialog",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            183,
+            796
+          ],
+          "receiver_lines": [
+            365,
+            1033
+          ]
+        },
+        {
+          "name": "BookBatchDialog.preview",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            527,
+            560
+          ],
+          "receiver_lines": [
+            763,
+            796
+          ]
+        }
+      ],
+      "preserved": "The Run operation still forwards content_cancelled=self.stopped alongside observer cancellation; Preview/Prepare remain separate explicit operations.",
+      "receiver_extension": "Localized completion reporting and other dialog lifecycle work retain the identical groups.run argument protocol.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "ac0f7ea005ce47d00e9adb45f606032365c39da7e4f0f53f7f024c6ff96176d1"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "9ef4544b83f512f22a500a9018848dd482413f6b",
+          "sha256": "8b8ee352d4367f678caad592838e1843480ab4c9623487b3496a389bbc213d55",
+          "bytes": 34760
+        },
+        "canonical": {
+          "git_blob_sha1": "ab346b7f50b80ef1fd204e775e673740a75ca055",
+          "sha256": "748528fd1805677873867d263bc948be5e10d4202e68a6e3af3a03df1b355d50",
+          "bytes": 35579
+        },
+        "receiver": {
+          "git_blob_sha1": "afd25719a9bc0d55fa8f6fb6ba402f80bbde17d8",
+          "sha256": "63a6764af75a81e3f15c05ce4781b75142976e75537bd1c282247e22dffe6031",
+          "bytes": 41538
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "=_RENAMED_COMMAND_IDS",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            24,
+            24
+          ],
+          "receiver_lines": [
+            26,
+            26
+          ]
+        },
+        {
+          "name": "_canonical_bindings",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            27,
+            38
+          ],
+          "receiver_lines": [
+            29,
+            40
+          ]
+        },
+        {
+          "name": "KeyboardManager",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            68,
+            341
+          ],
+          "receiver_lines": [
+            70,
+            351
+          ]
+        },
+        {
+          "name": "KeyboardManager._load",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            81,
+            94
+          ],
+          "receiver_lines": [
+            91,
+            104
+          ]
+        },
+        {
+          "name": "KeyboardManager.validate",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            209,
+            217
+          ],
+          "receiver_lines": [
+            219,
+            226
+          ]
+        }
+      ],
+      "preserved": "_RENAMED_COMMAND_IDS and _canonical_bindings are exact canonical AST, and both _load and validate still canonicalize the legacy engine command ID before registry validation. Conflicting aliases still fail without rewriting stored preferences.",
+      "receiver_extension": "Load diagnostics become structured/localizable, and unmanaged shortcut collisions raise the typed ShortcutConflictError. Additional modal ownership and keymap export/save protections do not bypass alias canonicalization.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "63a6764af75a81e3f15c05ce4781b75142976e75537bd1c282247e22dffe6031"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_conversion.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "08ba7bea568f1bcaad11a45a86bb287c3e526ec0",
+          "sha256": "c8a43cfbd04091753077ff8ff025140f0cbd1008c001ba74fde197b129129488",
+          "bytes": 37888
+        },
+        "canonical": {
+          "git_blob_sha1": "022af4aedd0bf71ad1745213a504207d268f62d3",
+          "sha256": "cf62a6373ce7d77afa8e40794282461563b9cb05bea571de84e228655a33b644",
+          "bytes": 61040
+        },
+        "receiver": {
+          "git_blob_sha1": "ebaaa3b98f5ec8e6ca3f99ef5e690e4329de0742",
+          "sha256": "5323b1a3e56becdf4b0a7c20ac4869da0663f8f56c8d7d8a0015316120df1942",
+          "bytes": 63077
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "=_MEDIA_UK",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            13,
+            158
+          ],
+          "receiver_lines": [
+            13,
+            158
+          ]
+        },
+        {
+          "name": "_duration_note",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            264,
+            272
+          ],
+          "receiver_lines": [
+            264,
+            272
+          ]
+        },
+        {
+          "name": "MediaConversionDialog",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            275,
+            901
+          ],
+          "receiver_lines": [
+            275,
+            937
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.__init__",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            276,
+            297
+          ],
+          "receiver_lines": [
+            276,
+            297
+          ]
+        },
+        {
+          "name": "MediaConversionDialog._t",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            299,
+            302
+          ],
+          "receiver_lines": [
+            299,
+            302
+          ]
+        },
+        {
+          "name": "MediaConversionDialog._make_session",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            304,
+            319
+          ],
+          "receiver_lines": [
+            304,
+            319
+          ]
+        },
+        {
+          "name": "MediaConversionDialog._build",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            321,
+            420
+          ],
+          "receiver_lines": [
+            321,
+            420
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.add_files",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            496,
+            506
+          ],
+          "receiver_lines": [
+            496,
+            506
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.add_folder",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            508,
+            521
+          ],
+          "receiver_lines": [
+            508,
+            521
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.choose_runtime",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            534,
+            554
+          ],
+          "receiver_lines": [
+            534,
+            554
+          ]
+        },
+        {
+          "name": "MediaConversionDialog._progress",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            556,
+            558
+          ],
+          "receiver_lines": [
+            556,
+            558
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.inspect",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            570,
+            582
+          ],
+          "receiver_lines": [
+            570,
+            582
+          ]
+        },
+        {
+          "name": "MediaConversionDialog._input_labels",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            584,
+            601
+          ],
+          "receiver_lines": [
+            584,
+            601
+          ]
+        },
+        {
+          "name": "MediaConversionDialog._stream_label",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            623,
+            626
+          ],
+          "receiver_lines": [
+            623,
+            626
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.apply",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            628,
+            642
+          ],
+          "receiver_lines": [
+            628,
+            642
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.apply_all_single",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            644,
+            654
+          ],
+          "receiver_lines": [
+            644,
+            654
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.load_preset",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            656,
+            668
+          ],
+          "receiver_lines": [
+            656,
+            668
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.save_preset",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            670,
+            689
+          ],
+          "receiver_lines": [
+            670,
+            689
+          ]
+        },
+        {
+          "name": "MediaConversionDialog._selected",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            698,
+            715
+          ],
+          "receiver_lines": [
+            698,
+            715
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.new",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            717,
+            732
+          ],
+          "receiver_lines": [
+            717,
+            732
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.refresh",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            734,
+            748
+          ],
+          "receiver_lines": [
+            734,
+            748
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.load",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            750,
+            758
+          ],
+          "receiver_lines": [
+            750,
+            758
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.prepare",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            760,
+            776
+          ],
+          "receiver_lines": [
+            760,
+            776
+          ]
+        },
+        {
+          "name": "MediaConversionDialog._verified",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            778,
+            785
+          ],
+          "receiver_lines": [
+            778,
+            785
+          ]
+        },
+        {
+          "name": "MediaConversionDialog._submit_output_check",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            787,
+            802
+          ],
+          "receiver_lines": [
+            787,
+            802
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.start",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            804,
+            816
+          ],
+          "receiver_lines": [
+            804,
+            816
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.pause",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            818,
+            824
+          ],
+          "receiver_lines": [
+            818,
+            824
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.verify",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            836,
+            843
+          ],
+          "receiver_lines": [
+            836,
+            843
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.export",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            845,
+            880
+          ],
+          "receiver_lines": [
+            845,
+            906
+          ]
+        },
+        {
+          "name": "MediaConversionDialog.show",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            891,
+            901
+          ],
+          "receiver_lines": [
+            927,
+            937
+          ]
+        },
+        {
+          "name": "MediaActions",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            908,
+            918
+          ],
+          "receiver_lines": [
+            944,
+            954
+          ]
+        },
+        {
+          "name": "MediaActions.open",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            912,
+            918
+          ],
+          "receiver_lines": [
+            948,
+            954
+          ]
+        }
+      ],
+      "preserved": "The complete canonical Ukrainian label table and all changed localization/build/action methods except export are exact canonical AST. export retains translated pickers/errors, exact selected parent identity and content_cancelled=self.session.stopped.",
+      "receiver_extension": "Export captures the current job, definition, summary and generation before opening either modal picker, rechecks them after callbacks/destruction/focus, prevents nested exports and acknowledges only that owned generation.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "5323b1a3e56becdf4b0a7c20ac4869da0663f8f56c8d7d8a0015316120df1942"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/media_overlay_dialog.py",
+      "kind": "both_changed",
+      "git_merge_result": "receiver_already_contains_canonical",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "899634f31e48465a6cfea4e210cc985199913c5b",
+          "sha256": "75f11b976c66c6bee5c3c80e91ab0a485e6eb9398a316d00259b60f98feb2d68",
+          "bytes": 29751
+        },
+        "canonical": {
+          "git_blob_sha1": "5433f11d0457a303ce7d6457782d13ff2982f5b4",
+          "sha256": "c97e8e1fe50db414d7b92fa1ea2e7cbd7599075e76f3f41cb9eb735c79e16cda",
+          "bytes": 30646
+        },
+        "receiver": {
+          "git_blob_sha1": "70bfefd4e9ea2062d1ef5b3b6df6faa94117e7d0",
+          "sha256": "a6eaad1ded465679ce5c426e2c5b4b6e96fd6d686124b4c5ace76b34a43a43f6",
+          "bytes": 33543
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "MediaOverlayDialog",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            24,
+            622
+          ],
+          "receiver_lines": [
+            25,
+            681
+          ]
+        },
+        {
+          "name": "MediaOverlayDialog.play",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            406,
+            474
+          ],
+          "receiver_lines": [
+            463,
+            531
+          ]
+        }
+      ],
+      "preserved": "The entire canonical play method is exact AST: settings/native/session/document/device/serial are rechecked before consuming an admission and after its guard callback.",
+      "receiver_extension": "Additional lifecycle cleanup, picker ownership, visible selection bounds and localized numeric/mapping helpers do not change the qualified play method.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "a6eaad1ded465679ce5c426e2c5b4b6e96fd6d686124b4c5ace76b34a43a43f6"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/paced_reading.py",
+      "kind": "both_changed",
+      "git_merge_result": "receiver_already_contains_canonical",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "88e711c00fc75a8703c9b59d9569ad5b17e5771c",
+          "sha256": "fe658a7d84e63ae7b3c6fea25e89c0973c75849e354f3624504c9dbaed652cec",
+          "bytes": 13988
+        },
+        "canonical": {
+          "git_blob_sha1": "32252be656023dec8e8bc380e6c92f0f6c25f18c",
+          "sha256": "cd33c3fcabf2d7f7487aa1ce9a893b4083c17209a6bb4b5154ff088cf80fe813",
+          "bytes": 21133
+        },
+        "receiver": {
+          "git_blob_sha1": "b1eee5e7f07436d9abbdd1d1430e7a141c359c55",
+          "sha256": "a08c53c5e34848749e6eedb8f76d8e7097a072c75fd532678a3e1badea9282c5",
+          "bytes": 22009
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "=_PACED_LABELS",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            9,
+            59
+          ],
+          "receiver_lines": [
+            9,
+            59
+          ]
+        },
+        {
+          "name": "create_paced_reader",
+          "disposition": "SEMANTICALLY_PRESERVED_WITH_REVIEWED_RECEIVER_EXTENSIONS",
+          "canonical_lines": [
+            62,
+            365
+          ],
+          "receiver_lines": [
+            62,
+            383
+          ]
+        }
+      ],
+      "preserved": "The full canonical Ukrainian label table and translated controls, errors, state/group report and reset messages remain. Source selection/text ownership is retained.",
+      "receiver_extension": "A display-depth guard and exact model/frame rechecks prevent reentrant timer advancement; the next deadline starts after the group is actually shown. These changes preserve all canonical localization calls.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "a08c53c5e34848749e6eedb8f76d8e7097a072c75fd532678a3e1badea9282c5"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/reading_shortcuts.py",
+      "kind": "both_changed",
+      "git_merge_result": "conflict",
+      "resolution": "RECEIVER_BYTES_REVIEWED_FOR_CANONICAL_PRESERVATION",
+      "source": {
+        "base": {
+          "git_blob_sha1": "20e2bc193b947be87e9b3825f7434d369ba7bf98",
+          "sha256": "a7edb076e9238435e938a09e4291e612572eb55c18a021d50ac6194a0e1c00ac",
+          "bytes": 3669
+        },
+        "canonical": {
+          "git_blob_sha1": "d6a23ab21512587653f9ed4e5975dc72b95f8f81",
+          "sha256": "dcfbed76da50bad41c9cbb4e536a1d44790ce8bdc1878e9631f4e82a3d13726d",
+          "bytes": 5339
+        },
+        "receiver": {
+          "git_blob_sha1": "c1556ea38d91305e868bbb5d833e29386566fd59",
+          "sha256": "779accf6963df9a47c2b639bcc4d9e9f56947950869b55a81c6e104c741072f1",
+          "bytes": 5262
+        }
+      },
+      "canonical_changed_nodes": [
+        {
+          "name": "ReaderKeyboardAdapter",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            10,
+            124
+          ],
+          "receiver_lines": [
+            8,
+            122
+          ]
+        },
+        {
+          "name": "ReaderKeyboardAdapter.__init__",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            11,
+            27
+          ],
+          "receiver_lines": [
+            9,
+            25
+          ]
+        },
+        {
+          "name": "ReaderKeyboardAdapter._available_pair",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            29,
+            44
+          ],
+          "receiver_lines": [
+            27,
+            42
+          ]
+        },
+        {
+          "name": "ReaderKeyboardAdapter.available",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            46,
+            47
+          ],
+          "receiver_lines": [
+            44,
+            45
+          ]
+        },
+        {
+          "name": "ReaderKeyboardAdapter.invoke",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            49,
+            54
+          ],
+          "receiver_lines": [
+            47,
+            52
+          ]
+        },
+        {
+          "name": "ReaderKeyboardAdapter.refresh",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            56,
+            86
+          ],
+          "receiver_lines": [
+            54,
+            84
+          ]
+        },
+        {
+          "name": "ReaderKeyboardAdapter.guide",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            94,
+            99
+          ],
+          "receiver_lines": [
+            92,
+            97
+          ]
+        },
+        {
+          "name": "ReaderKeyboardAdapter.commands",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            101,
+            105
+          ],
+          "receiver_lines": [
+            99,
+            103
+          ]
+        },
+        {
+          "name": "ReaderKeyboardAdapter.settings",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            107,
+            110
+          ],
+          "receiver_lines": [
+            105,
+            108
+          ]
+        },
+        {
+          "name": "ReaderKeyboardAdapter.close",
+          "disposition": "EXACT_CANONICAL_AST",
+          "canonical_lines": [
+            112,
+            124
+          ],
+          "receiver_lines": [
+            110,
+            122
+          ]
+        }
+      ],
+      "preserved": "The whole ReaderKeyboardAdapter class is exact canonical AST, including stable accessible captions, live handler-pair checks, disposed-state guards, localized guide and best-effort native unbinding.",
+      "receiver_extension": "Only a duplicated keyboard_labels import introduced by canonical is removed.",
+      "missing_canonical_fixes": [],
+      "resolved_sha256": "779accf6963df9a47c2b639bcc4d9e9f56947950869b55a81c6e104c741072f1"
+    }
+  ]
+}

@@ -1,0 +1,625 @@
+{
+  "schema": "resonance-d10-d15-canonical-convergence-review/1",
+  "status": "DONE_SCOPED_SOURCE_CONVERGENCE_REVIEW",
+  "refs": {
+    "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "59d92dd721e6c7c7152bad87e57087c3a350e45f"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/application.py",
+      "source_identity": {
+        "base": "4cd41a722e08783b0ff4e6f161f9935dcdd2f2c0",
+        "canonical": "931b16465854df8f1444d3f968d1f01572e4b281",
+        "receiver": "4f78bfdabb6fe27626f510f181a03dbd4f038344"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "LibraryApp.search",
+      "canonical_changed_definitions": [
+        "LibraryApp",
+        "LibraryApp.search",
+        "LibraryApp.backup"
+      ],
+      "conflict_blocks_reviewed": 1,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "4f78bfdabb6fe27626f510f181a03dbd4f038344",
+      "resolved_sha256": "767f3cf1e1671346287f1c2ab87240f4fde4f1b591a21b3bd5550ef66713a26b",
+      "reason": "The conflict only removes receiver ranking from thematic.search_active. Cancellation and deadline are identical; preserve the current explicit ranking route.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/anchors.py",
+      "source_identity": {
+        "base": "861f926e10447ba59ae07b75954ee9b27028735f",
+        "canonical": "873d4e0f0649219055b1cf39bca116aa267b701f",
+        "receiver": "42cbff7b02190bca505e20ca24df4d61f5713b95"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "Locator._validate; Locator.from_persisted; Locator.has_verified_printed_label; format_citation",
+      "canonical_changed_definitions": [
+        "Locator",
+        "Locator.__post_init__",
+        "_validate_anchor",
+        "resolve",
+        "validate_span",
+        "format_citation"
+      ],
+      "conflict_blocks_reviewed": 2,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "42cbff7b02190bca505e20ca24df4d61f5713b95",
+      "resolved_sha256": "0b006fcfaa1e0d70b5ba61f2a31a1dcf68e6597b306e0c80bd15d0362ce00535",
+      "reason": "Receiver centralizes visible-base admission and rejects noncharacters for new label authority. Explicit persisted rehydration preserves original flags but display uses current authority. Canonical whitespace/format/combining/blank-only rejection is retained and extended.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/citations/word_records.py",
+      "source_identity": {
+        "base": "98f59df5ea9e30a1bd73b326ec93312c9f3a5777",
+        "canonical": "b385ef93a257b2d9a117f50a6cad6a26f1b1bc7e",
+        "receiver": "934144aa940f2187c7f8834255f5668fe1c65b2d"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "verified_page_locator; validate_interchange",
+      "canonical_changed_definitions": [
+        "validate_interchange"
+      ],
+      "conflict_blocks_reviewed": 1,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "934144aa940f2187c7f8834255f5668fe1c65b2d",
+      "resolved_sha256": "8d7e02dc9d333825bd1ce843a1120305c032a6481160fe23dd400989ff9925dd",
+      "reason": "Keep Locator/_is_noncharacter imports required by current passive Word page validation. Canonical supplies no replacement; removing this arm would leave required names unresolved.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats.py",
+      "source_identity": {
+        "base": "d15eaecb3e16ec637b8d82015741e0953d073814",
+        "canonical": "0104931f6825731415cc0ac55643ae7fac0d76e8",
+        "receiver": "471694070b7ad3a9b9ac0abbe9e0247bc202c298"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "format_help_translations",
+      "canonical_changed_definitions": [
+        "format_help_translations"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "471694070b7ad3a9b9ac0abbe9e0247bc202c298",
+      "resolved_sha256": "ef8b90ba1a56f124cd859c1994b6db5415dc01e06d7d4281d944b396c1375b9c",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_text.py",
+      "source_identity": {
+        "base": "bceafaae881857d637f8dce7e0f9b9d6592d04e3",
+        "canonical": "725e594d11edb440d003db82b50151b36d28122b",
+        "receiver": "b54b65e380b113be809da43b4ac5c147482aa551"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "_HTMLPreview.__init__; html_preview; MIME header/charset admission; provenance",
+      "canonical_changed_definitions": [
+        "_decode",
+        "_HTMLPreview",
+        "_HTMLPreview.__init__",
+        "_HTMLPreview.handle_startendtag",
+        "_HTMLPreview.handle_charref",
+        "_html",
+        "_mail",
+        "_mail_parts",
+        "extract_text_document"
+      ],
+      "conflict_blocks_reviewed": 7,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "b54b65e380b113be809da43b4ac5c147482aa551",
+      "resolved_sha256": "bdedb799670fd48608c40e1bbcc5543fb277ddf32fe0f86586053d701c6eed68",
+      "reason": "Preserve original-source argument and offsets, guarded header reads, explicit invalid-charset rejection and additional HTML/MIME provenance revisions. Canonical parser/encoding controls outside seven arms are byte-preserved.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/docx_ordered.py",
+      "source_identity": {
+        "base": "e36807e1d579535bc9aa92d934fa3090581f5893",
+        "canonical": "6ec380043080c61bc37f85ac81884d727523bac6",
+        "receiver": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "_normalize_explicit_breaks; extract_docx",
+      "canonical_changed_definitions": [
+        "_require_visible_text_paths",
+        "_normalize_text_leaves",
+        "_require_element_only_character_data",
+        "extract_docx"
+      ],
+      "conflict_blocks_reviewed": 2,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "5ceff1eeeddfd5239f3ae7abe5f97a75001bce0c",
+      "resolved_sha256": "24181d5321b240dcaf39a02260980c569e33d2df21e0d2c7432e4fadba0642c3",
+      "reason": "Preserve authored page/column-break conversion on parsed DOM and its call after validation, without changing original bytes/logical locators or treating layout hints as authored text. Canonical structural checks are present.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/language_detection.py",
+      "source_identity": {
+        "base": "20893d75c4bd5acf22a7c64017c9c2c56dd42372",
+        "canonical": "dae7d4fa4b13fec81d350a03f36923f73296f56d",
+        "receiver": "15fd2580b676d4ce53c9fff6f934482043a766fc"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "choose_model",
+      "canonical_changed_definitions": [
+        "choose_model"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "15fd2580b676d4ce53c9fff6f934482043a766fc",
+      "resolved_sha256": "ee13084a2763bbf914cd57912c2794d2d589d02d5894525fccd7c03c2f1f4e1e",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/page_ocr.py",
+      "source_identity": {
+        "base": "361578ae3915ee798188128e48a954fd4ad7c951",
+        "canonical": "2b17e88261849f6efe44bc07293b48e1cd31dc07",
+        "receiver": "cbae8a3935a8f1144e46bddc42558189ccba44a6"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "_extract_page_document",
+      "canonical_changed_definitions": [
+        "_ocr_blocks",
+        "Config",
+        "Config.__post_init__",
+        "config_dict",
+        "_manual_ocr_raster",
+        "_manual_ocr_raster.fingerprint",
+        "_extract_page_document"
+      ],
+      "conflict_blocks_reviewed": 1,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "cbae8a3935a8f1144e46bddc42558189ccba44a6",
+      "resolved_sha256": "922be61b5c9174d7cc17717eed269db131f4d020ea6e59982beb42a622a2d7a6",
+      "reason": "Receiver ExitStack owns original and rotated images. It releases the original before recognition like canonical while retaining cleanup after conversion/recognition exceptions or live tracebacks.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "source_identity": {
+        "base": "465051d14b498b37de0268d7f46fd390b64c912e",
+        "canonical": "947360854a5bb2efefc42e4a7417a165e94962b8",
+        "receiver": "8eec429796adee793b6d52b3e8a1367277f23bf6"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "_needs_final_library_digest; _verify_published_payloads; _verify_published_payloads.native_stamp; _verify_published_payloads.verify; _verify_published_payloads.original_names; _verify_published_payloads.settle_metadata; _verify_published_payloads.settle; _preserved_source_schema; _preserved_source_graph; create_backup; _copy_database; _verify_contents; verify_backup; restore_backup",
+      "canonical_changed_definitions": [
+        "_needs_final_library_digest",
+        "_verify_published_payloads",
+        "_verify_published_payloads.native_stamp",
+        "_verify_published_payloads.verify",
+        "_verify_published_payloads.original_names",
+        "_verify_published_payloads.settle_metadata",
+        "_verify_published_payloads.settle",
+        "_preserved_source_schema",
+        "_preserved_source_graph",
+        "create_backup",
+        "_copy_database",
+        "_verify_contents",
+        "verify_backup",
+        "restore_backup"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+      "resolved_sha256": "daa6da07f6faaf8b616619e109cfedb05d639b94f4db2d7710919b323db09114",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/native_file_metadata.py",
+      "source_identity": {
+        "base": "148a20112a70b0543d14782061c83a9426246a18",
+        "canonical": "a7280f8b0975c99d7ed6e8beccdda5451c187f65",
+        "receiver": "9fd5fa4519c85595672588deab59225f607615d8"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "open_snapshot_descriptor; _open_windows_snapshot_descriptor; snapshot_selection",
+      "canonical_changed_definitions": [
+        "_handle_change_time",
+        "path_change_time",
+        "stream_change_time"
+      ],
+      "conflict_blocks_reviewed": 1,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "9fd5fa4519c85595672588deab59225f607615d8",
+      "resolved_sha256": "f2b8d2b99eb55dbb2a2f8424d8da4cff08b20b6b89ddc01c8a75d6f0dcd4153c",
+      "reason": "Canonical metadata functionality is present. Preserve added Windows descriptor-based read-only sharing and scoped selection ownership that prevents same-size concurrent writes and cleans up handles.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/pending_backup.py",
+      "source_identity": {
+        "base": "c4869818dd4df14f68452a5e2521270e09a05dd3",
+        "canonical": "77920827f64971160818516f5be6c8e24134402e",
+        "receiver": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "_pending_db; _catalog; _journal_schema; _recover_live_journal; _journal; _snapshot_pending; _component_file_stamp; _component_inventory; _pending_journal_lease; _needs_final_pending_digest; _admitted_published_pending; verify_published_pending; _validated_contents; verify_pending; restore_pending",
+      "canonical_changed_definitions": [
+        "_pending_db",
+        "_catalog",
+        "_journal_schema",
+        "_recover_live_journal",
+        "_journal",
+        "_snapshot_pending",
+        "_component_file_stamp",
+        "_component_inventory",
+        "_pending_journal_lease",
+        "_needs_final_pending_digest",
+        "_admitted_published_pending",
+        "verify_published_pending",
+        "_validated_contents",
+        "verify_pending",
+        "restore_pending"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "40d6657a6d95ed1b02e89c858ccb9f98838f23b6",
+      "resolved_sha256": "5bf28e43a4c88da7e6ee991b10e5f2251d5d93a3a3fd228bf1530c79fdab428c",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "source_identity": {
+        "base": "61e4569c3f7dd51cedafe1efd1fb0cca9a5cf6ee",
+        "canonical": "31941188d7aea3ca2e63670b1c69c9ef4633e30e",
+        "receiver": "c78efe7668d80581ea5c4491f9e0d740464e38a1"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "google_oauth_credential; google_oauth_token; DirectTransport; DirectTransport._send",
+      "canonical_changed_definitions": [
+        "google_oauth_credential",
+        "google_oauth_token",
+        "DirectTransport",
+        "DirectTransport._send"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "c78efe7668d80581ea5c4491f9e0d740464e38a1",
+      "resolved_sha256": "a8252c15dee2e99239fb3565cf9bc061cd29db99f962dd669538d4d1f59df487",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/research/academic_library.py",
+      "source_identity": {
+        "base": "e17a59e64b91a490611f1fabf12f1065459bed28",
+        "canonical": "0d396956ec6358b12522de43b0f28a3a00a70928",
+        "receiver": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "_csl_authors; _csl_records; _export_ris",
+      "canonical_changed_definitions": [
+        "_csl_authors",
+        "_csl_records",
+        "_export_ris"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "42ec59ed30b1ad6477b581e4dfbb0230a75473ed",
+      "resolved_sha256": "c7e1802626bf5c16ed2aa82609c827440a1e717e53e23c65053e1d1d3f0b727e",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/research/evidence_export.py",
+      "source_identity": {
+        "base": "8767ee77864383426ad5496e8b56c0bc7b72378b",
+        "canonical": "4d29bd730ab816dc79e7208e1aacc1329c033248",
+        "receiver": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "_citation; _bibliography_locator; _bibtex; export_topic",
+      "canonical_changed_definitions": [
+        "_citation",
+        "_bibliography_locator",
+        "_bibtex",
+        "export_topic"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "7b34a63a6342513b69dcf52eaaabe1d36dbdc1e9",
+      "resolved_sha256": "aab0b904214507a770459b233294177a95f9cdb5dfbb473a9b953945c6184ab9",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/research/span_snapshot.py",
+      "source_identity": {
+        "base": "40a8e3f381a264d2c5735c82501185d81127ec75",
+        "canonical": "2a3f2981e6400ab151d9497fa35e8c40cdd325e0",
+        "receiver": "390b8a128026fb350d34a7e8e743b6d12a975129"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "_verify",
+      "canonical_changed_definitions": [
+        "_verify"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "390b8a128026fb350d34a7e8e743b6d12a975129",
+      "resolved_sha256": "4ed32634c1e2a2ba52a0afcfbd81baa9dfc75fc0207ff0c184a78d2bdec20f73",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/search/literal.py",
+      "source_identity": {
+        "base": "49e0dd2e29d77d0baaa2addb721fb15d2d810085",
+        "canonical": "947bf6cd8e83e418a49aef511506a1f4d911e860",
+        "receiver": "348351f41b5fb5f157486234ef6592f87a427a5e"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "persisted locator validation",
+      "canonical_changed_definitions": [
+        "search",
+        "search_catalog"
+      ],
+      "conflict_blocks_reviewed": 1,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "348351f41b5fb5f157486234ef6592f87a427a5e",
+      "resolved_sha256": "1d02402483b66ea619998ccb1fccf5a69967a2e123e97f21811d6e1e811c2fbf",
+      "reason": "Preserve Locator.from_persisted and locator variable: exact historical flags survive without granting current printed-page authority. Canonical SQL/locator checks outside this arm are included.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/search/pagination.py",
+      "source_identity": {
+        "base": "7f3bc976dd7a3d9e70640d1c7d9937e2f819eb28",
+        "canonical": "c302c61e64818a4a7fed7afbec0590dffd610ce8",
+        "receiver": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "persisted locator validation",
+      "canonical_changed_definitions": [
+        "_read_source"
+      ],
+      "conflict_blocks_reviewed": 1,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "e0aaf0ba409a3bec93c121f46ef3fd4f751655eb",
+      "resolved_sha256": "86c5b8736c469daf5daab0db62cb2eab9c5d4281208f6f0c69c7a9726ada3592",
+      "reason": "Preserve Locator.from_persisted and locator variable for historical-lossless/current-authority separation. All other canonical cursor/page checks are included.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/search/semantic_windows.py",
+      "source_identity": {
+        "base": "f0c2474971d96aae841a9dec822527424db7c491",
+        "canonical": "531678b47383a980bf7acff22451cd2310b6b918",
+        "receiver": "0bd656bc6a16cffb1568d0607d51896593ae0d91"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "search_windowed",
+      "canonical_changed_definitions": [
+        "search_windowed"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "0bd656bc6a16cffb1568d0607d51896593ae0d91",
+      "resolved_sha256": "22d22fd5f7e686c7b3801f6eb7add9bfbb638835e00dfa95b3c156cbab09a4ed",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/search/thematic.py",
+      "source_identity": {
+        "base": "08085c9d2ed6838cba92e0bf19d1303cdacf2663",
+        "canonical": "c10c092dc5bca679ac08a24718f320a421aa3858",
+        "receiver": "49ea522ad94b878875e525577acb4b09a2a4da38"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "search; search_active; search_active.passages",
+      "canonical_changed_definitions": [
+        "search",
+        "search_active",
+        "search_active.passages"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "49ea522ad94b878875e525577acb4b09a2a4da38",
+      "resolved_sha256": "114dea3b7d45d88d95ad12f17628a1f13af4df43132e9768a64fe7e66c8324c7",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/storage/revisions.py",
+      "source_identity": {
+        "base": "2a91f4a0587ff13b3a845497b3985b65e298571c",
+        "canonical": "c50d4ffed0c64a1c5125b70167e47f31ec2a9201",
+        "receiver": "9598c66df9f2e3eb8bec6565b1f410999a7a7079"
+      },
+      "merge_classification": "receiver_already_contains_canonical",
+      "review": "EXACT_THREE_WAY_ALREADY_CONTAINS_CANONICAL",
+      "reviewed_functions_or_constants": "Storage; Storage.backup; migrate_v2_snapshot",
+      "canonical_changed_definitions": [
+        "Storage",
+        "Storage.backup",
+        "migrate_v2_snapshot"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "9598c66df9f2e3eb8bec6565b1f410999a7a7079",
+      "resolved_sha256": "21fc15783f696950fd17112a0e67044142e6877d17f454ab0d4787658866f130",
+      "reason": "Exact three-way merge is byte-identical to receiver. All canonical changes are already present; no source mutation is required.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_labels.py",
+      "source_identity": {
+        "base": "bd2319fb591279855faab5890b4db4af830768eb",
+        "canonical": "2c4b9b5d3f3ae696a7cd7c3d200fcaa4cc6e798a",
+        "receiver": "b5b7e9c9d4f6adc7676227765544f5a0ad8eb81d"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "_UK",
+      "canonical_changed_definitions": [],
+      "conflict_blocks_reviewed": 1,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "b5b7e9c9d4f6adc7676227765544f5a0ad8eb81d",
+      "resolved_sha256": "a867cd015d2980d0abd31d87fc7ee40f335c25febd0aaa2a7426f9e90d948dff",
+      "reason": "Preserve additional Ukrainian RIS line-ending preservation warning; canonical has no replacement.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/federated_search.py",
+      "source_identity": {
+        "base": "e4b50db2686ad5e7130e9f22dc73460d2d5efa24",
+        "canonical": "7f3293aa9d203f4727cacfacaf90b41f56ff2efd",
+        "receiver": "a4d973f5481e41ad7d26f1df69dc34b900f83967"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "result_summary; SearchCenter completion; NativeSearchCenter ranking controls",
+      "canonical_changed_definitions": [
+        "result_summary",
+        "SearchCenter",
+        "SearchCenter.search"
+      ],
+      "conflict_blocks_reviewed": 4,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "a4d973f5481e41ad7d26f1df69dc34b900f83967",
+      "resolved_sha256": "523e9be011b82a674410a8730c6bc03b6b20be7cc5a69e5d71d6daef008c18dc",
+      "reason": "Preserve ranking argument, summary and forwarding. Receiver empty-result text remains truthful for the current partial keyword fallback and does not imply factual answer support.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/library_lifecycle_labels.py",
+      "source_identity": {
+        "base": null,
+        "canonical": "fb0bef0489b8a3e005b9202faba1ef53845112c7",
+        "receiver": "dafd5317705048d6cce13531222074a0841a3d67"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "_UK; _IMPORT_STATE_UK; import_state_caption",
+      "canonical_changed_definitions": [
+        "library_text"
+      ],
+      "conflict_blocks_reviewed": 3,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "dafd5317705048d6cce13531222074a0841a3d67",
+      "resolved_sha256": "eb2a32a022234617085447f2ed49493d46ad0099d5bfb4a66ecacfe6d2881ada",
+      "reason": "Preserve import/review/rename/description labels and localized state rendering used by integrated library workflows. All canonical old keys remain.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "source_identity": {
+        "base": "f63d8880060e02cea91b043f1a21df52dad1104b",
+        "canonical": "5bb57b77d1ae464fbe552be6a22dff2f7a7b86a1",
+        "receiver": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3"
+      },
+      "merge_classification": "clean_change",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "_SYNC_DIALOG_UK; _sync_translator; NativeSyncDialogs",
+      "canonical_changed_definitions": [
+        "PortableSyncController",
+        "PortableSyncController.publish",
+        "PortableSyncController.verify",
+        "PortableSyncController.restore",
+        "NativeSyncDialogs",
+        "NativeSyncDialogs.password",
+        "NativeSyncDialogs.confirm",
+        "NativeSyncDialogs.folder"
+      ],
+      "conflict_blocks_reviewed": 0,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+      "resolved_sha256": "4cd87a7cc100055cec165986399e7a84a687f5cb84230cff459eac622f0a8cf1",
+      "reason": "Text-clean merge adds a second17-key dictionary assignment that overwrites current112-key dictionary, losing95 translations. Every canonical key/value is exactly in receiver112. Retain one receiver dictionary and current functions.",
+      "runtime_changed": false
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/topic_panel.py",
+      "source_identity": {
+        "base": "cd2f68478e8d9b724ffafb2b2b22a451a193dd2e",
+        "canonical": "95739b846ee857685fdd6a2c5a261bd488a15498",
+        "receiver": "adc1380987e5d29e36a0d6675c9822e021903f58"
+      },
+      "merge_classification": "conflict",
+      "review": "RECEIVER_SEMANTIC_EXTENSION_PRESERVED",
+      "reviewed_functions_or_constants": "_TOPIC_UK; TopicPanel.restore",
+      "canonical_changed_definitions": [
+        "TopicPanel",
+        "TopicPanel.__init__",
+        "TopicPanel._on_topic_status_tab",
+        "TopicPanel._topic_text",
+        "TopicPanel._set_topic_status",
+        "TopicPanel.apply_topic_language",
+        "TopicPanel._populate",
+        "TopicPanel.refresh",
+        "TopicPanel._change",
+        "TopicPanel.move",
+        "TopicPanel._reorder",
+        "TopicPanel._reorder.operation",
+        "TopicPanel.archive",
+        "TopicPanel.archive.operation"
+      ],
+      "conflict_blocks_reviewed": 2,
+      "resolution": "KEEP_RECEIVER_EXACT",
+      "resolved_blob": "adc1380987e5d29e36a0d6675c9822e021903f58",
+      "resolved_sha256": "5efdabbebcc64a56966173297fc2b0ddc6228a9cf03efc4f400c1bb64f2208b1",
+      "reason": "Preserve archive-restoration labels consumed by the current restore operation. Canonical supplies no contrary replacement; nonconflicting topic changes are identical.",
+      "runtime_changed": false
+    }
+  ],
+  "counts": {
+    "files": 25,
+    "already_contained": 11,
+    "conflicted_files": 13,
+    "conflict_blocks_reviewed": 27,
+    "clean_merge_regressions_prevented": 1,
+    "runtime_source_mutations_required": 0
+  },
+  "portable_sync_regression": {
+    "canonical_keys": 17,
+    "receiver_keys": 112,
+    "canonical_key_value_subset_exact": true,
+    "clean_merge_assignments": 2,
+    "translations_lost_if_clean_merge_applied": 95,
+    "resolution": "Preserve the one existing receiver dictionary; do not apply duplicate assignment."
+  },
+  "validation": {
+    "exact_git_blob_identities_verified": 74,
+    "python_sources_compile_including_empty_base_placeholders": 75,
+    "all13_receiver_arm_resolutions_equal_receiver": true,
+    "all11_clean_containment_results_equal_receiver": true,
+    "portable17_key_subset": true
+  },
+  "limits": [
+    "Finite convergence of named25 production files, not a whole candidate or model quality acceptance.",
+    "No product tests or model runs repeated because every accepted resolved postimage is byte-identical to receiver.",
+    "Parent must recheck these exact receiver blobs on final moving candidate before carrying acceptance."
+  ]
+}

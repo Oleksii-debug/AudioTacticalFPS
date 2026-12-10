@@ -1,0 +1,2700 @@
+{
+  "schema_version": 1,
+  "reviewer": "finish_models_audio",
+  "refs": {
+    "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "59d92dd721e6c7c7152bad87e57087c3a350e45f"
+  },
+  "review_scope": "Finite semantic preservation of base-to-canonical changes in the 24 assigned audio/ASR/UI files against the frozen receiver snapshot. This is not a full product regression or actual model quality claim.",
+  "method": [
+    "Verified all 71 present Git blob identities from exact raw bytes; absent base omnivoice_avx2 is an empty placeholder.",
+    "Compared canonical-changed top-level functions and class methods by AST; inspected every differing function in source and its canonical-to-receiver diff.",
+    "Checked relevant worker strings and effective final translation-map values, including reordered duplicate keys.",
+    "Checked base-to-canonical deleted functions: none in this selection."
+  ],
+  "counts": {
+    "files": 24,
+    "present_blobs_verified": 71,
+    "canonical_changed_functions": 146,
+    "canonical_semantics_preserved_by_receiver": 36,
+    "canonical_ast_exact": 110,
+    "canonical_changed_label_values_preserved": 69,
+    "confirmed_missing_changes": 0
+  },
+  "conclusion": "All identified base-to-canonical behavior in this finite selection is present or deliberately strengthened/extended in the receiver. Preserve the receiver versions; no audio/ASR source transplant or conflict-marker merge is needed for these files.",
+  "new_tests_run": false,
+  "test_reason": "This is source preservation review of already qualified changes. No repeated unchanged model or software test campaign was run.",
+  "limits": [
+    "Bound to receiver 59d92dd721e6c7c7152bad87e57087c3a350e45f; later receiver changes require normal preimage/readback review.",
+    "No listening, physical GPU, NVDA/manual interaction, Windows runtime or whole-candidate readiness is inferred from this read-only review.",
+    "No claim that all unrelated receiver additions are fully reviewed; this review checks preservation of the specified canonical changes."
+  ],
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/audio/backup.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "85e5663866019309604452d073c3f182dc241c22",
+          "sha256": "1ded64be50c3d219979639f5378c8e5af574b461ee55914391e6c8c9afe1ee60",
+          "byte_count": 47507,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "740eae65d48110084d121fd92af294f60a382f75",
+          "sha256": "e1ac3c253fe1b2c5d34111d5c52da9786d2c14299980153b5984437260bfb0d1",
+          "byte_count": 51379,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "be1441c0ca914a92e5f68ff5da247716c95dcf8d",
+          "sha256": "2fa3d70f13037ff6c37eb12f8cfcdcfdaf0ceb1fe86a456394f1ea968ccc8b9a",
+          "byte_count": 52527,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 1,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "_verify_restore_tree",
+          "canonical_lines": [
+            686,
+            767
+          ],
+          "receiver_lines": [
+            701,
+            782
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "The canonical restore-tree/manifest/inventory and recheck logic is retained. Receiver wraps both scandir contexts with _close_stage_resource so a cleanup failure does not hide the original error."
+        },
+        {
+          "function": "backup_project",
+          "canonical_lines": [
+            441,
+            609
+          ],
+          "receiver_lines": [
+            456,
+            624
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "restore_project",
+          "canonical_lines": [
+            770,
+            896
+          ],
+          "receiver_lines": [
+            785,
+            911
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "4b05d70cece9cfb34e40173f693dcf6dc47d6332",
+          "sha256": "5c195758877c124da708bb5909a4d1f3503c82fd7cd9c7c0ce7db8a8cd4a79ce",
+          "byte_count": 64874,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "b8be804f1654580fd434c90bee715fd452596519",
+          "sha256": "327b79b99158e83f969086c0c05c327d8419fa779fb67d61c9638482f00b33a9",
+          "byte_count": 69141,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "09adb7923084e4b453f36985c8bc6315fb02497c",
+          "sha256": "e5e613d3aa04c3678239a1ab33c6740f406d77988f85ccef055f1c6c4c3a3846",
+          "byte_count": 74617,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "DordiaiVoicesEngine._stream",
+          "canonical_lines": [
+            935,
+            1121
+          ],
+          "receiver_lines": [
+            1037,
+            1223
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "VoiceRegistry.capabilities",
+          "canonical_lines": [
+            1191,
+            1201
+          ],
+          "receiver_lines": [
+            1293,
+            1303
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "VoiceRegistry.synthesize_admitted",
+          "canonical_lines": [
+            1228,
+            1234
+          ],
+          "receiver_lines": [
+            1330,
+            1336
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "VoiceRegistry.voices",
+          "canonical_lines": [
+            1135,
+            1189
+          ],
+          "receiver_lines": [
+            1237,
+            1291
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "synthesize_with_resources",
+          "canonical_lines": [
+            40,
+            45
+          ],
+          "receiver_lines": [
+            40,
+            45
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "2895e13568f04be6b6627eb71205c50ca9066729",
+          "sha256": "d6f6447d77e2745422139f9006fdd90feb003607e7f2e6424afdc9e4752ff76e",
+          "byte_count": 37970,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "0abe30c5fc106564306cfe39cd40e242cadfb19b",
+          "sha256": "8d212f64b3945efeda139f8defc7cd5687a3e6c6db4b1e823d7d299935c4198b",
+          "byte_count": 39734,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "35368b1c8a84e969992b4c94f1e54f33fb79f490",
+          "sha256": "eef01d08cfb94908b63853d4f333279d6be76a4e522b642c088b59bdf68c1e7f",
+          "byte_count": 46762,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 1,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "generated_music_mix_identity",
+          "canonical_lines": [
+            34,
+            36
+          ],
+          "receiver_lines": [
+            33,
+            35
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "mix_scene",
+          "canonical_lines": [
+            626,
+            677
+          ],
+          "receiver_lines": [
+            724,
+            775
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "wav_info",
+          "canonical_lines": [
+            83,
+            186
+          ],
+          "receiver_lines": [
+            82,
+            185
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "6b89124903b4faa326fe66470243efdd3a9172d7",
+          "sha256": "11595ffc3ea7df5b90c14322c1500aa1b01153c9b4fda43e6ea586078be4e51c",
+          "byte_count": 49117,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "86031bf7277c19cb24a3d4d5e68c5a3a5ec0c8e6",
+          "sha256": "1ce1d5b6268ea2b951667add6c6420206cb8bf0761da9d7fb6f6d48dfbd72a20",
+          "byte_count": 61158,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+          "sha256": "68867fcc835d0390ea6130269bd796689066041a4f6ebaf5e7c11d86d741c45d",
+          "byte_count": 64647,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 7,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "ChunkCache.get",
+          "canonical_lines": [
+            901,
+            1050
+          ],
+          "receiver_lines": [
+            960,
+            1111
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "The canonical checksum, admission and corruption handling remain; receiver captures and rechecks the cache-root directory binding before entry snapshots."
+        },
+        {
+          "function": "ChunkCache.seal",
+          "canonical_lines": [
+            1052,
+            1230
+          ],
+          "receiver_lines": [
+            1113,
+            1308
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Receiver binds cache and budget directories and threads scoped_cancelled through the existing canonical hash, reservation, publication and receipt checks. It rechecks directory identities after callbacks and accounting; original Stop and primary-error preservation remain."
+        },
+        {
+          "function": "_needs_final_cache_digest",
+          "canonical_lines": [
+            861,
+            863
+          ],
+          "receiver_lines": [
+            897,
+            899
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_replace_json_windows",
+          "canonical_lines": [
+            299,
+            360
+          ],
+          "receiver_lines": [
+            299,
+            360
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_sha256_stream",
+          "canonical_lines": [
+            105,
+            124
+          ],
+          "receiver_lines": [
+            105,
+            124
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "atomic_json",
+          "canonical_lines": [
+            467,
+            538
+          ],
+          "receiver_lines": [
+            467,
+            547
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "The canonical no-replace/rename publication and ownership checks remain. Receiver adds _admit_json_stage after publication fsync, binding exact bytes and parent identity while retaining permitted rename ChangeTime behavior."
+        },
+        {
+          "function": "decode_json_bytes",
+          "canonical_lines": [
+            257,
+            281
+          ],
+          "receiver_lines": [
+            257,
+            281
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "publish_noreplace",
+          "canonical_lines": [
+            541,
+            624
+          ],
+          "receiver_lines": [
+            550,
+            633
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "read_json",
+          "canonical_lines": [
+            252,
+            254
+          ],
+          "receiver_lines": [
+            252,
+            254
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "sha256_file",
+          "canonical_lines": [
+            94,
+            102
+          ],
+          "receiver_lines": [
+            94,
+            102
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "verified_reader",
+          "canonical_lines": [
+            76,
+            91
+          ],
+          "receiver_lines": [
+            76,
+            91
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_named_voice.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "a16dbc3d8c9b349ece94b4282b0b884291be5bce",
+          "sha256": "7768bc73d7b51b82abe9be084c1ef263ac2ed1502d63462d505fd1bcfb1b48e2",
+          "byte_count": 17575,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "4d984da11ec603a65a73a8c656a9676b0f399268",
+          "sha256": "34fa7becd89b9941aa6a53738dbd14e06583b484376f74493cb16030b4b95473",
+          "byte_count": 20099,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "cfc3c35cdfb2d673a0b8a47d3a72a40aeab4b40d",
+          "sha256": "a5644ec5b67c5c99662c20d3592ac6f76eccee6d2b409ac89a9f9f64f89a72dc",
+          "byte_count": 23128,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 2,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "NamedOpenVoiceEngine.cache_identity",
+          "canonical_lines": [
+            256,
+            263
+          ],
+          "receiver_lines": [
+            295,
+            304
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical transfer-runtime identity validation is retained through _verify_runtime. Receiver adds repeated carrier validation and final profile authority after callbacks."
+        },
+        {
+          "function": "NamedOpenVoiceEngine.synthesize",
+          "canonical_lines": [
+            265,
+            341
+          ],
+          "receiver_lines": [
+            306,
+            389
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Receiver retains runtime/carrier/output verification and lease semantics, adds retained staging and a final callback that revalidates runtime, carrier, profile and output ChangeTime/content digest. publish_noreplace invokes this authority before/after fsync and binds the output parent."
+        },
+        {
+          "function": "_carrier",
+          "canonical_lines": [
+            45,
+            73
+          ],
+          "receiver_lines": [
+            44,
+            72
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "is_base_carrier",
+          "canonical_lines": [
+            38,
+            42
+          ],
+          "receiver_lines": [
+            37,
+            41
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "prepare_named_voice",
+          "canonical_lines": [
+            124,
+            224
+          ],
+          "receiver_lines": [
+            123,
+            233
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Receiver retains the canonical prepared-manifest checks and adds post-callback runtime/carrier revalidation and retained cleanup."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_omnivoice.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "d82f7fcafa8208db9d9c99af3ab50a7c0d6daaab",
+          "sha256": "fce2c14ce20484f44062c59c73574b085f6195d980e207f00b413d81e461d7b0",
+          "byte_count": 22335,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "6a8069a75274fae0251b4f4a883b0d1e63924134",
+          "sha256": "4442fcc0c9a58ca9defdd5a2aa4b4134c04cef8c1596604e9d026a527d18afb2",
+          "byte_count": 44102,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "228f64322e211b1404daf544a4da68394b7dc9f7",
+          "sha256": "59026349b1073f1484467d613b01e0a65578caf09c909c05b8ce7a8b591b3139",
+          "byte_count": 47214,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 6,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "OmniVoiceEngine.cache_identity",
+          "canonical_lines": [
+            657,
+            672
+          ],
+          "receiver_lines": [
+            701,
+            728
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical runtime identity remains. Receiver uses route-specific adapter revisions and qualified AVX2 quality/segment settings in identity and rechecks current registration after runtime review, preventing stale PCM reuse."
+        },
+        {
+          "function": "OmniVoiceEngine.synthesize",
+          "canonical_lines": [
+            677,
+            780
+          ],
+          "receiver_lines": [
+            733,
+            847
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical output PCM geometry and final ChangeTime/content fence remain. Receiver uses the explicitly qualified route segment limit, rejects actual silent raw output before gain, and rechecks registration after external Stop callbacks. Removal of the runtime environment switch is consistent with the separate selected portable-worker route."
+        },
+        {
+          "function": "OmniVoiceEngine.synthesize_admitted",
+          "canonical_lines": [
+            674,
+            675
+          ],
+          "receiver_lines": [
+            730,
+            731
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_catalog",
+          "canonical_lines": [
+            367,
+            392
+          ],
+          "receiver_lines": [
+            375,
+            400
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_runtime",
+          "canonical_lines": [
+            453,
+            489
+          ],
+          "receiver_lines": [
+            461,
+            505
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical pinned readers, inventories and hashes remain; receiver adds DLL inventory verification before yielding and after callbacks/worker settlement."
+        },
+        {
+          "function": "_runtime_spec",
+          "canonical_lines": [
+            426,
+            449
+          ],
+          "receiver_lines": [
+            434,
+            457
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_worker_cpu_slots",
+          "canonical_lines": [
+            334,
+            345
+          ],
+          "receiver_lines": [
+            342,
+            353
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_worker_environment",
+          "canonical_lines": [
+            352,
+            356
+          ],
+          "receiver_lines": [
+            360,
+            364
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "prepare_profile",
+          "canonical_lines": [
+            551,
+            635
+          ],
+          "receiver_lines": [
+            567,
+            651
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "profile_parameters",
+          "canonical_lines": [
+            492,
+            523
+          ],
+          "receiver_lines": [
+            508,
+            539
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "profile_runtime",
+          "canonical_lines": [
+            527,
+            539
+          ],
+          "receiver_lines": [
+            543,
+            555
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {
+        "_WORKER": "Canonical worker code/content and offline fences remain. Receiver makes the legacy/toolkit AVX2 capability check unconditional for that worker and adds route quality constants. The sealed portable CPU runtime already selects _PORTABLE_CPU_WORKER with its separate pinned CPU probe, so removing its unused legacy bypass does not remove that route.",
+        "_PORTABLE_CPU_WORKER": "The embedded worker differs only in comments; executable AST is unchanged."
+      },
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/kx47_voice_profile.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "d1a527529ef3d79631736ddf68d3c99df163400c",
+          "sha256": "675142d64545dda6209e9a19d620c3350f32292dfbd8d9a34f59d1b2ea20ef58",
+          "byte_count": 20682,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "57150c9249b293caac8ee1ce28dbf44a049dc167",
+          "sha256": "c151a77b539b0fea7af5c8346033f61cb21e54b25b6fd55ada34b328cf1dccb1",
+          "byte_count": 22552,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "5a5a4336b2c6b76fc49b2f63e4462bb69191a4b6",
+          "sha256": "28fc8a9383c77b67a499f09bcc673f92349bfbc96ef00d952579ffbf792c6e41",
+          "byte_count": 23772,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "_read_wav",
+          "canonical_lines": [
+            91,
+            157
+          ],
+          "receiver_lines": [
+            108,
+            174
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_run",
+          "canonical_lines": [
+            269,
+            383
+          ],
+          "receiver_lines": [
+            286,
+            409
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical private-copy and PCM checks remain. Receiver uses _retained_stage and holds exact script/interpreter identity and content fences from after preparation callbacks until the child settles."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/managed.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "b574fc7cfbffbd88d7705b325ff471486956d5a6",
+          "sha256": "ce79f657b238dae30a683774a44674269a31689591d440c471f900d9d6952045",
+          "byte_count": 6800,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "737c922e9759bb19c192871d5c416683899e38f9",
+          "sha256": "a762af041e98ff027eb9c74bde7dd1a0f064dc5fda0daec017cade9de2de0d48",
+          "byte_count": 7317,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "17e5bf8e2f14d890def5a45acff24ec2a20e5e98",
+          "sha256": "2a7c77cf64396f0eafe33a9f8927ef69ed8767d53bd41cd5460f9e103b969a88",
+          "byte_count": 10198,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "ManagedProjects.projects",
+          "canonical_lines": [
+            124,
+            155
+          ],
+          "receiver_lines": [
+            124,
+            155
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "ManagedProjects.write",
+          "canonical_lines": [
+            80,
+            122
+          ],
+          "receiver_lines": [
+            80,
+            122
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/mastering.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "6522bc7e36182c190cef1d28e778cb4ebfd6a91c",
+          "sha256": "c84234224e67c64e898c0e564b360ab81f30eef90be19605804664111ec3ea34",
+          "byte_count": 7610,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "f93df9225fd6e2b5321ffd5e18f42d290faa782c",
+          "sha256": "4c09bfda399e07a596d40352b67b60b441c09b2576c9b56e3e3996e96f40467d",
+          "byte_count": 7972,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "f3e9c72b96c83ae9a64d091be24be40cc605d6fa",
+          "sha256": "1c99c1ad30db629c6786f5df9adb5cb82187ee588f66ce4b6319a9c66b21400f",
+          "byte_count": 8039,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "split_master",
+          "canonical_lines": [
+            89,
+            146
+          ],
+          "receiver_lines": [
+            90,
+            147
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/models.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "2dc03547d827c82df53f18cd834151bd111c6d8e",
+          "sha256": "3f5a1e97969241a2ae9818329550a3e4c0412140895b43ced81d3222f0ad05ac",
+          "byte_count": 33801,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "b9dd06f0503444a9ee351d440ee6b4c88b2b858c",
+          "sha256": "67a77681a9918dc3effc925e5e7e48a6fcbd8dec77cfd45087056dccb275c9d3",
+          "byte_count": 34116,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "d936b47a5730a5db50528145d43ee81f0dfa48f6",
+          "sha256": "f7fcccaa35dc526653e1294e74014e859603a2909b24f283812da15ce1d60e26",
+          "byte_count": 34626,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "Clip.__post_init__",
+          "canonical_lines": [
+            314,
+            340
+          ],
+          "receiver_lines": [
+            318,
+            344
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "text",
+          "canonical_lines": [
+            25,
+            33
+          ],
+          "receiver_lines": [
+            25,
+            33
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/music.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "2918ce6962e3f017f4cd40d359ac4bba4d785c9e",
+          "sha256": "9cacb7fc6ecd3bbacf044f1c966b33bfc4d9af6e2d76baf3812aa438244fd52c",
+          "byte_count": 92337,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "5f202b934e19c52eed805e6e0902e0f2b5614790",
+          "sha256": "5acb25e1ba865e3e8a79ce579572fbb11c1e0ce33b59d8538753b4effd2b1109",
+          "byte_count": 107918,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "3d962bc71315cec1426d926807b2f1c9753578ee",
+          "sha256": "11c041dcb3ec3f37a9896ab74e4af2f3a0d866887ddf326307552093a7c4c614",
+          "byte_count": 144894,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 13,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "_acestep_component_weights",
+          "canonical_lines": [
+            630,
+            651
+          ],
+          "receiver_lines": [
+            697,
+            718
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_acestep_index_shards",
+          "canonical_lines": [
+            595,
+            627
+          ],
+          "receiver_lines": [
+            662,
+            694
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_assemble_music_chunks",
+          "canonical_lines": [
+            1199,
+            1211
+          ],
+          "receiver_lines": [
+            1641,
+            1653
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_convert_music_chunk",
+          "canonical_lines": [
+            787,
+            800
+          ],
+          "receiver_lines": [
+            1122,
+            1142
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical length, PCM conversion and diagnostics checks remain. Receiver adds double precision volume and a float-only pre-quantization peak guard; integer PCM/FluidSynth continues through its existing path."
+        },
+        {
+          "function": "_music_profile",
+          "canonical_lines": [
+            662,
+            707
+          ],
+          "receiver_lines": [
+            865,
+            940
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical manifest, model, component and resource settings checks remain. Receiver additionally requires the loader-required nonempty silence_latent.pt, validates configuration/checkpoint code, and pins reviewed mask/padding source when optional outpainting is requested."
+        },
+        {
+          "function": "_musicgen_profile",
+          "canonical_lines": [
+            455,
+            474
+          ],
+          "receiver_lines": [
+            508,
+            527
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_musicgen_small_text_encoder",
+          "canonical_lines": [
+            412,
+            452
+          ],
+          "receiver_lines": [
+            465,
+            505
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_neural_cache_environment",
+          "canonical_lines": [
+            477,
+            496
+          ],
+          "receiver_lines": [
+            530,
+            549
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_render_acestep_chunk",
+          "canonical_lines": [
+            1123,
+            1180
+          ],
+          "receiver_lines": [
+            1530,
+            1622
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical offline launch, bounded stage, unique receipt, geometry and duration checks remain. Receiver adds a bound accepted parent context for optional outpainting, live budget checks, float-only transport, an identity-held raw PCM read across conversion and explicit continuation geometry. The original integer fallback is deliberately rejected to prevent irreversible clipping before source gain."
+        },
+        {
+          "function": "_render_music_bound",
+          "canonical_lines": [
+            1284,
+            1662
+          ],
+          "receiver_lines": [
+            1871,
+            2304
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical model/binary/profile checks, settings identity, checkpoint validation, parent digest verification, chunk assembly and final publication remain. Receiver adds explicit resume credit, rechecks credited hashes, binds optional outpaint parents, keeps fresh-render disk bounds and checks incremental resume/assembly/fade capacity, and guards neural float and assembled peaks. Old receipts are version-separated; listening remains explicitly NOT_RUN."
+        },
+        {
+          "function": "_render_musicgen_chunk",
+          "canonical_lines": [
+            499,
+            558
+          ],
+          "receiver_lines": [
+            552,
+            625
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical context hash, offline launch, receipt equality, geometry, duration and FFmpeg diagnostics remain. Receiver adds live stage checks, a held raw PCM identity during conversion, float-only transport and double-precision pre-quantization peak protection."
+        },
+        {
+          "function": "_render_procedural_chunk",
+          "canonical_lines": [
+            263,
+            299
+          ],
+          "receiver_lines": [
+            310,
+            346
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_render_sound_cue_bound",
+          "canonical_lines": [
+            1849,
+            1936
+          ],
+          "receiver_lines": [
+            2492,
+            2579
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_require_private_music_checkpoint",
+          "canonical_lines": [
+            1263,
+            1266
+          ],
+          "receiver_lines": [
+            1706,
+            1709
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_retained_music_identity",
+          "canonical_lines": [
+            1269,
+            1281
+          ],
+          "receiver_lines": [
+            1856,
+            1868
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_verify_music_manifest",
+          "canonical_lines": [
+            654,
+            659
+          ],
+          "receiver_lines": [
+            813,
+            818
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "render_music",
+          "canonical_lines": [
+            1722,
+            1737
+          ],
+          "receiver_lines": [
+            2364,
+            2380
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical serialized target mutation and cancellation remain; the new optional resume_chunks argument is passed through to the bounded implementation."
+        },
+        {
+          "function": "render_sound_cue",
+          "canonical_lines": [
+            1830,
+            1846
+          ],
+          "receiver_lines": [
+            2473,
+            2489
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {
+        "_ACESTEP_WORKER": "Canonical offline audit, path/mutation containment, reviewed checkpoint code, explicit-device admission and output path/budget checks remain. Receiver adds pinned continuation geometry/mask validation and explicitly requests wav32, rejecting integer fallback with validated SoundFile geometry before copying raw float samples."
+      },
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": null,
+          "sha256": null,
+          "byte_count": 0,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "62d7c70f9a2a2f693a421f735586769ec4fccf42",
+          "sha256": "796aea3d45cb3973b44c05b01551bc844d02ae6d25b3f78c0918fb5faed233aa",
+          "byte_count": 23903,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "30bb23650a7a1b2ed04dddc97a27198586005acb",
+          "sha256": "39cb9eae8e3d44abadcba2eb669c8d57cc51be0663441e163f82f8e7679e0fec",
+          "byte_count": 23880,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 1,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "_private_stage",
+          "canonical_lines": [
+            47,
+            61
+          ],
+          "receiver_lines": [
+            47,
+            61
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_retain",
+          "canonical_lines": [
+            42,
+            43
+          ],
+          "receiver_lines": [
+            42,
+            43
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_toolkit",
+          "canonical_lines": [
+            64,
+            72
+          ],
+          "receiver_lines": [
+            64,
+            72
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_worker_result",
+          "canonical_lines": [
+            258,
+            310
+          ],
+          "receiver_lines": [
+            258,
+            310
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "borrowed_lease",
+          "canonical_lines": [
+            197,
+            236
+          ],
+          "receiver_lines": [
+            197,
+            236
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "owned_call",
+          "canonical_lines": [
+            239,
+            255
+          ],
+          "receiver_lines": [
+            239,
+            255
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "prepare_profile",
+          "canonical_lines": [
+            148,
+            194
+          ],
+          "receiver_lines": [
+            148,
+            194
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "profile_parameters",
+          "canonical_lines": [
+            121,
+            145
+          ],
+          "receiver_lines": [
+            121,
+            145
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "runtime",
+          "canonical_lines": [
+            76,
+            118
+          ],
+          "receiver_lines": [
+            76,
+            118
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "runtime_id",
+          "canonical_lines": [
+            38,
+            39
+          ],
+          "receiver_lines": [
+            38,
+            39
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "synthesize",
+          "canonical_lines": [
+            313,
+            410
+          ],
+          "receiver_lines": [
+            313,
+            410
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "The canonical body is retained with one additional final current-registration check inside publication_cancelled after the external observer and before the content fence."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "30aa8a0e222c55804d1563f740dc20a3a7b329f4",
+          "sha256": "5d7cb351f7bf3de9147ffeed3168341d457020409599daec126efff7a4fbe105",
+          "byte_count": 109308,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "553558c98745b7077066da0e35ba20b3aa6e5009",
+          "sha256": "c6353a5e0d7a0218979a9b5513a7a52cb4cff8faa543e4cdbcd14f31bfb1e2b7",
+          "byte_count": 122873,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "6725ed320f83d5c76538958106c5ec05e59ed25c",
+          "sha256": "9567dd11020706697bd5240403f53cc2a56bfb00e4718f2066333c3f63c06629",
+          "byte_count": 136431,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 6,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "_collect_output_records",
+          "canonical_lines": [
+            868,
+            880
+          ],
+          "receiver_lines": [
+            1037,
+            1049
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_completed_stem_geometry_matches",
+          "canonical_lines": [
+            1131,
+            1149
+          ],
+          "receiver_lines": [
+            1317,
+            1339
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical frames/rate and measured stem validation remain. Receiver validates the complete per-stem channel map and supports explicitly requested mono stems while the master and historical defaults remain stereo."
+        },
+        {
+          "function": "_dry_music_stem",
+          "canonical_lines": [
+            1254,
+            1258
+          ],
+          "receiver_lines": [
+            1489,
+            1493
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_inspect_verified_output",
+          "canonical_lines": [
+            942,
+            1083
+          ],
+          "receiver_lines": [
+            1111,
+            1261
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical full records/inventory/identity/content verification remains. Receiver obtains required subtitle artifacts from the validated versioned completion and, when present, binds measurement_sha256 and valid measurement geometry to the exact verified master record."
+        },
+        {
+          "function": "_lease_content_query",
+          "canonical_lines": [
+            1407,
+            1421
+          ],
+          "receiver_lines": [
+            1642,
+            1656
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_music_stem_cache_identity",
+          "canonical_lines": [
+            1261,
+            1265
+          ],
+          "receiver_lines": [
+            1496,
+            1500
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_production_music_manifest",
+          "canonical_lines": [
+            1159,
+            1170
+          ],
+          "receiver_lines": [
+            1351,
+            1362
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_publish_verified_output",
+          "canonical_lines": [
+            897,
+            939
+          ],
+          "receiver_lines": [
+            1066,
+            1108
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_read_json",
+          "canonical_lines": [
+            537,
+            542
+          ],
+          "receiver_lines": [
+            554,
+            559
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_render_input_inventory",
+          "canonical_lines": [
+            1308,
+            1341
+          ],
+          "receiver_lines": [
+            1543,
+            1576
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_render_locked",
+          "canonical_lines": [
+            1424,
+            2149
+          ],
+          "receiver_lines": [
+            1659,
+            2409
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical cache, runtime, content, asset and publication guards remain. Receiver versions SRT/VTT/LRC derivative sets and rejects downgraded new-run receipts, measures a bound master snapshot and checks it against final output records/mastering hash, adds validated mono-role stem exports and records limitations without promoting listening acceptance."
+        },
+        {
+          "function": "_verified_output",
+          "canonical_lines": [
+            749,
+            759
+          ],
+          "receiver_lines": [
+            841,
+            851
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_verify_output_snapshots",
+          "canonical_lines": [
+            762,
+            779
+          ],
+          "receiver_lines": [
+            854,
+            871
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_verify_render_assets",
+          "canonical_lines": [
+            1344,
+            1383
+          ],
+          "receiver_lines": [
+            1579,
+            1618
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_write_output_receipt",
+          "canonical_lines": [
+            883,
+            894
+          ],
+          "receiver_lines": [
+            1052,
+            1063
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "render_project",
+          "canonical_lines": [
+            1173,
+            1251
+          ],
+          "receiver_lines": [
+            1365,
+            1486
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical typed plan, source guard, pure content cancellation, root/project lock, manifests, resource request and leased render remain. Receiver adds the saved whole-attempt production deadline before preflight and threads its pure clock through cancellation while adding checks around callbacks/admission/asset geometry. Resume begins a separate attempt and retained checkpoints are preserved."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/publishing.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "cacc766ef0ff78f548024580c321642ecc1cfcae",
+          "sha256": "c384945d9a2a9ff3c27981587e8f0d1a3e226d0135be14933e1067d32425eed3",
+          "byte_count": 76876,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "1d60af5e4356ea07b5fa776b935362ea5a528d21",
+          "sha256": "e7ef118c213477f3df11332445c9269b35ce6e560fab86a61e7ba6ab275f5fc3",
+          "byte_count": 94747,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "2d43834fb4ce406149a23e5935dfdb4d0f36fbdc",
+          "sha256": "bc2c07fa0349db7821a7178293a8b4a5e971e69e6183ae2e8433bb0bb7682236",
+          "byte_count": 94982,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "PublicationService._export",
+          "canonical_lines": [
+            1296,
+            1561
+          ],
+          "receiver_lines": [
+            1297,
+            1564
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "The canonical final pre-move checks are retained and extended from PCM parts to every format; PCM parts still invoke source_guard. Receiver revalidates scope, staged bytes and completed-production proof after stage flush."
+        },
+        {
+          "function": "PublicationService._source",
+          "canonical_lines": [
+            1119,
+            1175
+          ],
+          "receiver_lines": [
+            1119,
+            1176
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "The canonical master/timeline and accepted completion requirements remain. Fixed subtitles.srt inventory becomes subtitle_artifact_names(result), supporting the validated versioned subtitle set without rejecting historical completion semantics."
+        },
+        {
+          "function": "PublicationService.review_line_playback",
+          "canonical_lines": [
+            1206,
+            1218
+          ],
+          "receiver_lines": [
+            1207,
+            1219
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "PublicationService.verify",
+          "canonical_lines": [
+            1563,
+            1611
+          ],
+          "receiver_lines": [
+            1566,
+            1614
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_epub_v2_content",
+          "canonical_lines": [
+            447,
+            517
+          ],
+          "receiver_lines": [
+            447,
+            517
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_epub_v2_metadata",
+          "canonical_lines": [
+            702,
+            715
+          ],
+          "receiver_lines": [
+            702,
+            715
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_epub_v2_package",
+          "canonical_lines": [
+            594,
+            699
+          ],
+          "receiver_lines": [
+            594,
+            699
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_epub_v2_source",
+          "canonical_lines": [
+            412,
+            444
+          ],
+          "receiver_lines": [
+            412,
+            444
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_epub_v2_structure",
+          "canonical_lines": [
+            520,
+            591
+          ],
+          "receiver_lines": [
+            520,
+            591
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_inspect_epub",
+          "canonical_lines": [
+            832,
+            976
+          ],
+          "receiver_lines": [
+            832,
+            976
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "_segments",
+          "canonical_lines": [
+            218,
+            390
+          ],
+          "receiver_lines": [
+            218,
+            390
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "e04ecbeb5376bf475d18b0ceb91faa7f7289525d",
+          "sha256": "884bd78f2665977b57f925501bcc19aec2674ef90fc9811035d49c0d0fa16382",
+          "byte_count": 39336,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "a0e8e6c820847411abd7ed80a14e634687abed1d",
+          "sha256": "1160e834dc85fee5dd2c9ee468284812bf19b6329888f21e247d7998372d0a1f",
+          "byte_count": 39619,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "4bc405060b82102d8ad3507526c671a9ace58980",
+          "sha256": "abed97738342333aa13fd56a67c6ecebb68f381f493e6469629ef198412f6a16",
+          "byte_count": 43447,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 2,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "ManagedVoiceEngine.synthesize",
+          "canonical_lines": [
+            723,
+            759
+          ],
+          "receiver_lines": [
+            752,
+            817
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical admitted resource lease, consent and PCM checks remain. Receiver replaces generic _publish with publish_noreplace carrying final authority and exact stage/parent identities. Raw identity/digest are captured within admitted scope and verified_reader, ChangeTime and content digest are rechecked after callbacks."
+        },
+        {
+          "function": "ManagedVoiceEngine.synthesize_admitted",
+          "canonical_lines": [
+            720,
+            721
+          ],
+          "receiver_lines": [
+            749,
+            750
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_service.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "3660bf75ac484301672fc6ec3a76250a3b981750",
+          "sha256": "eae4ba5366fa40fc300a715c31bb383578d7879f1afc8dbc9921ab9d074cdc04",
+          "byte_count": 32109,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "92bc9c060b4425bc9d417d18e4b53cde1bcad396",
+          "sha256": "73e13675bdb7caa668f33ebba8fd602a030bb0e16ec8276606005a7b60dc4ad8",
+          "byte_count": 34310,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "d99c6f3a88e644e1a404fe83115b931aa1741e4b",
+          "sha256": "3290730fc760a508d2490a6ff044dcf58c4262263df0ec7ebed10df8aab26b00",
+          "byte_count": 51920,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 2,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "TranscriptionService._admission",
+          "canonical_lines": [
+            170,
+            205
+          ],
+          "receiver_lines": [
+            330,
+            369
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical definition/admission cancellation, request and resource checks remain. Receiver offers controls_ready only after stale control files are cleared while admission locks are held."
+        },
+        {
+          "function": "TranscriptionService.definition",
+          "canonical_lines": [
+            213,
+            233
+          ],
+          "receiver_lines": [
+            377,
+            397
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "TranscriptionService.prepare",
+          "canonical_lines": [
+            235,
+            284
+          ],
+          "receiver_lines": [
+            419,
+            424
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "The public wrapper delegates to _prepare. Every canonical fresh-selection runtime, job-ID, disk, copy/hash, validate_definition, atomic job JSON, cancellation and no-replace publication check is present there; MAX_JSON_BYTES is now explicit. Additional retained-job and media-conversion branches bind prior input records and validated provenance without reopening historical original paths."
+        },
+        {
+          "function": "TranscriptionService.run",
+          "canonical_lines": [
+            354,
+            537
+          ],
+          "receiver_lines": [
+            641,
+            840
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical observed progress and long-path runtime behavior remain. Receiver forwards controls_ready, settles the previous generation before launching, and adds durable archival recovery before admission."
+        },
+        {
+          "function": "_observed_progress",
+          "canonical_lines": [
+            142,
+            160
+          ],
+          "receiver_lines": [
+            302,
+            320
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_subtitles.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "707341aa6358f933a40fd4c177e13aeef12a15b4",
+          "sha256": "695f74fb193bdda897bb439855fcb9cc5a049571cae4fee0d43bfe969924e04b",
+          "byte_count": 29385,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "131a3d0b8b98e6729dcd77d6184bc283cb04281b",
+          "sha256": "d89acd43f10bdc725c264fd2c2d4e8e01b8c2605cb6b992fddae2d9dff0f40ae",
+          "byte_count": 30494,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "aaa33549bc6890105b1ecfcd4a1001d04720ca15",
+          "sha256": "2151ae089853acc21636f149b53e80dcc6e8fbf2a4ecbed3012be19a0bbf7027",
+          "byte_count": 33855,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "export_project",
+          "canonical_lines": [
+            531,
+            603
+          ],
+          "receiver_lines": [
+            598,
+            676
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical post-fsync directory and payload verification remains. Receiver additionally validates selected WebVTT or SRT timing before creating a staging directory."
+        },
+        {
+          "function": "find_cue",
+          "canonical_lines": [
+            374,
+            390
+          ],
+          "receiver_lines": [
+            405,
+            421
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "validate_project",
+          "canonical_lines": [
+            152,
+            249
+          ],
+          "receiver_lines": [
+            164,
+            261
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_generation.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "a12048ea40683a4d1ce4927e36f67f848a0ab506",
+          "sha256": "47226401a11588fb5a765b2bc247ec5f10ddc546b313cf3083deb68ea840605e",
+          "byte_count": 8973,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "239bb2fad424d83d5b544a8ad08ea15e5b0da4ed",
+          "sha256": "1d8054b708661b6e955893dd627328da6cacad0215ab66f223c43f91e5639691",
+          "byte_count": 9674,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "89ac6ba751e76911bd67cd90642ba7c19efe7037",
+          "sha256": "1bccc0617660e20a5ad046390de871b9457eb63dd643e7cb5247eeb0ad2786c0",
+          "byte_count": 12649,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 3,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "show_generation",
+          "canonical_lines": [
+            44,
+            188
+          ],
+          "receiver_lines": [
+            46,
+            233
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical selected filename check and Stop boundaries around manifest/broker/request/lease remain. Receiver adds current-UI checks, freezes the selected manifest hash, uses route-accurate labels, and threads a saved whole-attempt deadline through preflight and resume admission while retaining validated chunk credit."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "0555a467f11cf7a51a4b165b7d48580c2ca480ca",
+          "sha256": "1ffe6fd8fb035114b520451b4be6354db9e7e09c8747542062b7c23e9c3313a7",
+          "byte_count": 147703,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "2d6906eff2cca29c7ec819deaa7f2150d637109d",
+          "sha256": "3e3044cb7bcca59725294835ff7405f8da07c907f5d91c26ab798074bcecdda5",
+          "byte_count": 156390,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "2870fda5b70eda9983149cb1471c58e78fe94d58",
+          "sha256": "a2470b0de770145683630056025e5a8f402e08f29abc68a3f00f892da4da00a9",
+          "byte_count": 186658,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "AudioStudioDialog._play_after_progress",
+          "canonical_lines": [
+            2318,
+            2354
+          ],
+          "receiver_lines": [
+            2796,
+            2832
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical marker type/value validation and measured navigation remain; only the marker display string uses _studio_text for localization."
+        },
+        {
+          "function": "AudioStudioDialog._playback_action",
+          "canonical_lines": [
+            2641,
+            2647
+          ],
+          "receiver_lines": [
+            3120,
+            3126
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog._playback_action_after_progress",
+          "canonical_lines": [
+            2649,
+            2659
+          ],
+          "receiver_lines": [
+            3128,
+            3138
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog._refresh_playback_choices",
+          "canonical_lines": [
+            2586,
+            2627
+          ],
+          "receiver_lines": [
+            3065,
+            3106
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog._relative_playback_action",
+          "canonical_lines": [
+            2726,
+            2734
+          ],
+          "receiver_lines": [
+            3205,
+            3213
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.apply_loop",
+          "canonical_lines": [
+            2742,
+            2749
+          ],
+          "receiver_lines": [
+            3221,
+            3228
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.apply_sleep",
+          "canonical_lines": [
+            2754,
+            2762
+          ],
+          "receiver_lines": [
+            3233,
+            3241
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.autosave",
+          "canonical_lines": [
+            1578,
+            1597
+          ],
+          "receiver_lines": [
+            1790,
+            1809
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical closed/dirty/capture/save checks remain. Busy gating uses _draft_edit_blocked: only the current read-only discovery token can coexist with editing; old discovery tokens cannot admit edits during a later render."
+        },
+        {
+          "function": "AudioStudioDialog.backup",
+          "canonical_lines": [
+            1503,
+            1524
+          ],
+          "receiver_lines": [
+            1715,
+            1736
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.clear_loop",
+          "canonical_lines": [
+            2751,
+            2752
+          ],
+          "receiver_lines": [
+            3230,
+            3231
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.independent_playback",
+          "canonical_lines": [
+            2356,
+            2445
+          ],
+          "receiver_lines": [
+            2834,
+            2924
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical playback workspace, lifetime, busy and queue persistence behavior remains; receiver additionally passes the current UI language to playback controls."
+        },
+        {
+          "function": "AudioStudioDialog.kx47_voice",
+          "canonical_lines": [
+            1976,
+            2087
+          ],
+          "receiver_lines": [
+            2454,
+            2565
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.next_recording",
+          "canonical_lines": [
+            2739,
+            2740
+          ],
+          "receiver_lines": [
+            3218,
+            3219
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.next_segment",
+          "canonical_lines": [
+            2783,
+            2784
+          ],
+          "receiver_lines": [
+            3262,
+            3263
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.pause_resume",
+          "canonical_lines": [
+            2483,
+            2513
+          ],
+          "receiver_lines": [
+            2962,
+            2992
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.play",
+          "canonical_lines": [
+            2293,
+            2316
+          ],
+          "receiver_lines": [
+            2771,
+            2794
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.previous_recording",
+          "canonical_lines": [
+            2736,
+            2737
+          ],
+          "receiver_lines": [
+            3215,
+            3216
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "AudioStudioDialog.previous_segment",
+          "canonical_lines": [
+            2780,
+            2781
+          ],
+          "receiver_lines": [
+            3259,
+            3260
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "StudioController._review_recovery_replacement",
+          "canonical_lines": [
+            547,
+            568
+          ],
+          "receiver_lines": [
+            658,
+            679
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "StudioController._write_checked",
+          "canonical_lines": [
+            356,
+            405
+          ],
+          "receiver_lines": [
+            462,
+            511
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "StudioController.save",
+          "canonical_lines": [
+            407,
+            466
+          ],
+          "receiver_lines": [
+            513,
+            572
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "StudioController.save_recovery",
+          "canonical_lines": [
+            570,
+            599
+          ],
+          "receiver_lines": [
+            681,
+            710
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/publication_labels.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "6549e00a32e095d4e52096314b77e80476087322",
+          "sha256": "96f0e31ea89a83705c27ed1fe72e752ebb795c9394b0cb4197ead63446465b4e",
+          "byte_count": 11119,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "94a33891a76a458e7874de41d5158b30196a02af",
+          "sha256": "9e75d6a4dbf3421080b2072a232bcc8f5fb3c7c41ab01d169c23ccf2fd4168dd",
+          "byte_count": 11392,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "08aef2825d5eb6d787045b98fe5bfe1863344309",
+          "sha256": "4f2176cb7d33aa6a49f3b53fa0b3b64876aff19b5ff7aa78edf9ca461ce26eb1",
+          "byte_count": 17605,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [],
+      "nonfunction_review": {},
+      "effective_label_review": {
+        "canonical_changed_effective_keys": 1,
+        "missing_or_different_effective_keys": [],
+        "verdict": "preserved",
+        "reason": "Every canonical changed key has the same effective final value in receiver; textual differences come from ordering or additional receiver keys."
+      },
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "79c55665d57f925a6c0008a4989a52529c7d3fa1",
+          "sha256": "fdf81abdf0931ea070d7c84402b89c72af0c5373b47e52f7b50f1d8960ab0cc8",
+          "byte_count": 54573,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "b1ab393b6eb447c50c0d84d6519726e2ab07b2ea",
+          "sha256": "de2053d8078f29744affa5ed485e97757a5bec197db87d23c2b520a781adf96d",
+          "byte_count": 65591,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "1a322f335273a65bde9f79707bd56ad98e3a44d2",
+          "sha256": "6e88380e4c4271ed15d7fcbd661d2a741b894e24cb67d760e266a19a546c08d6",
+          "byte_count": 82379,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 1,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [],
+      "nonfunction_review": {},
+      "effective_label_review": {
+        "canonical_changed_effective_keys": 58,
+        "missing_or_different_effective_keys": [],
+        "verdict": "preserved",
+        "reason": "Every canonical changed key has the same effective final value in receiver; textual differences come from ordering or additional receiver keys."
+      },
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "39d0b4ef5b3139523373a289536638131f45fafc",
+          "sha256": "86324b7310e94f1cdca70b4054e6da19bf5797d9e3c3cfb0de98a19f30b68c7b",
+          "byte_count": 46332,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "82d7046ff171544f7da0b587f01e507702b50571",
+          "sha256": "28ee414b92a676d28def6ab519f629047272c59b2b598beea6da32e9be4dadf7",
+          "byte_count": 48117,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "cb6a1004d762c4b9d8e2a3bec612b8b9170c316a",
+          "sha256": "1f0f26603a2e2f2057f3f74237d4fc6c474542b2533b505de1fc88a8f5cebfd0",
+          "byte_count": 55495,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "conflict",
+      "text_conflict_count": 3,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "TranscriptionDialog._progress",
+          "canonical_lines": [
+            648,
+            661
+          ],
+          "receiver_lines": [
+            756,
+            769
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "TranscriptionDialog._selected_text_for_comparison",
+          "canonical_lines": [
+            814,
+            824
+          ],
+          "receiver_lines": [
+            940,
+            951
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical accepted text selection remains. Receiver bounds reading copies and timed JSON eligibility and binds source construction to the selected completion hash."
+        },
+        {
+          "function": "TranscriptionDialog.compare_words",
+          "canonical_lines": [
+            826,
+            876
+          ],
+          "receiver_lines": [
+            953,
+            1006
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical recognized-text WER/CER comparison remains; receiver passes the bound completion and reading/timed eligibility checks to the source selection path."
+        },
+        {
+          "function": "TranscriptionDialog.start",
+          "canonical_lines": [
+            625,
+            646
+          ],
+          "receiver_lines": [
+            729,
+            754
+          ],
+          "verdict": "canonical_semantics_preserved_by_receiver",
+          "reason": "Canonical guarded CallAfter progress remains. Receiver adds a busy guard and latched run/pause controls and enables controls only through the admission controls_ready handoff."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": null,
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_labels.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "065aceee5a33d290ab9106df50f3b00a14658ad5",
+          "sha256": "2083634f0ec6114e8614322589cf6850eac9b59955e18e2fba3a7f503625f7c6",
+          "byte_count": 23146,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "3c9e3529a9d95cad11c7601c5c2fe222d668539a",
+          "sha256": "8d19a8382eca0046bee2be7baed97bf77fdb1edadf12547dd0a0914b89e8cac8",
+          "byte_count": 24303,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "711a12de235fdd83466ddb8780b99318b024737c",
+          "sha256": "a6ec1fd048774a98e44cd01be26b47e2794835f6daab944bf755fa9abc88e732",
+          "byte_count": 27709,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "clean_change",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [],
+      "nonfunction_review": {},
+      "effective_label_review": {
+        "canonical_changed_effective_keys": 9,
+        "missing_or_different_effective_keys": [],
+        "verdict": "preserved",
+        "reason": "Every canonical changed key has the same effective final value in receiver; textual differences come from ordering or additional receiver keys."
+      },
+      "remaining_missing_changes": []
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/transcription_subtitle_editor.py",
+      "versions": {
+        "base": {
+          "git_blob_sha": "8b42f0db6044870126e9563e05d1e4f024d15651",
+          "sha256": "8eddcb8148caac81fce9fcb11e3899647d733bd19ce3cdb72046787b0253009b",
+          "byte_count": 31634,
+          "verified": true
+        },
+        "canonical": {
+          "git_blob_sha": "a5180b97914e028ef064600c4142824daf77a031",
+          "sha256": "aca8f17e70024b113c162a1bc46032e03512873b47d2270705ccac4f7e73201d",
+          "byte_count": 32597,
+          "verified": true
+        },
+        "receiver": {
+          "git_blob_sha": "b010719605f1a28ac11896f0f5ba0630af96f7f4",
+          "sha256": "c8231ecb27b7c8882204637a10b9a9444a987033fab5b2d38b3babca76fc6eeb",
+          "byte_count": 36503,
+          "verified": true
+        }
+      },
+      "text_merge_classification": "receiver_already_contains_canonical",
+      "text_conflict_count": 0,
+      "verdict": "keep_receiver",
+      "canonical_changed_functions": [
+        {
+          "function": "SubtitleDialog._bind",
+          "canonical_lines": [
+            221,
+            237
+          ],
+          "receiver_lines": [
+            222,
+            238
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "SubtitleDialog._build",
+          "canonical_lines": [
+            180,
+            219
+          ],
+          "receiver_lines": [
+            181,
+            220
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "SubtitleDialog.apply",
+          "canonical_lines": [
+            311,
+            318
+          ],
+          "receiver_lines": [
+            312,
+            319
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "SubtitleDialog.find",
+          "canonical_lines": [
+            424,
+            438
+          ],
+          "receiver_lines": [
+            425,
+            439
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "SubtitleDialog.keyboard",
+          "canonical_lines": [
+            440,
+            453
+          ],
+          "receiver_lines": [
+            441,
+            454
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "SubtitleDialog.redo",
+          "canonical_lines": [
+            413,
+            422
+          ],
+          "receiver_lines": [
+            414,
+            423
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "SubtitleDialog.select",
+          "canonical_lines": [
+            359,
+            378
+          ],
+          "receiver_lines": [
+            360,
+            379
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        },
+        {
+          "function": "SubtitleDialog.undo",
+          "canonical_lines": [
+            393,
+            411
+          ],
+          "receiver_lines": [
+            394,
+            412
+          ],
+          "verdict": "canonical_ast_exact",
+          "reason": "Canonical changed function AST, including decorators/signature/body, is identical in receiver."
+        }
+      ],
+      "nonfunction_review": {},
+      "effective_label_review": {
+        "canonical_changed_effective_keys": 1,
+        "missing_or_different_effective_keys": [],
+        "verdict": "preserved",
+        "reason": "Every canonical changed key has the same effective final value in receiver; textual differences come from ordering or additional receiver keys."
+      },
+      "remaining_missing_changes": []
+    }
+  ],
+  "missing_fixes": []
+}
