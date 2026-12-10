@@ -1,0 +1,286 @@
+{
+  "schema": "carr-whole-request-final-campaign-independent-review/1",
+  "reviewer": "/root/wire6_auditor_finish",
+  "status": "PASS_STATIC_FREEZE_REVIEW_REQUIRED_CI_GATES_PENDING",
+  "manifest": {
+    "git_blob": "ca39572379460f5755279b7b5f70bf435d41e432",
+    "sha256": "d5330b7b7712de9bb213608b6463054316c91af8a06cae0592e349d693b1b31b",
+    "bytes": 34765
+  },
+  "workflow": {
+    "path": ".github/workflows/res11-whole-request-research.yml",
+    "git_blob": "67006d2a05e9f4f17aecc26c41c13eef9b282c5b",
+    "sha256": "555612d431e6757c5a274e23402e3428b98d0be9815ea22e1a2a5ae664eb6837",
+    "bytes": 25834,
+    "original_source_commit": "7aa886498bc7093987128554f21948fa9963c599",
+    "original_git_blob": "038018533747e90daa402e1a3598c5a4d98d0acc",
+    "transformation": "Exact original workflow with part-grounded namespace/path replaced by whole-request; new harness and auditor/test paths; v9 to v10 manifest; exactly one historical wire5 suite added; wire6 audit label; three campaign SHA256 pins replaced by the verified final manifest hash. No other byte changes.",
+    "mechanics": {
+      "exact_declared_transform": true,
+      "source_suites": 29,
+      "distinct_source_suites": 29,
+      "historical_wire5_gate": true,
+      "new_auditor_gate": true,
+      "new_campaign_gate": true,
+      "actual_waits_for_source_and_native": true,
+      "no_source_continue_on_error": true,
+      "no_native_continue_on_error": true,
+      "seven_cohorts": true,
+      "parallel_five": true,
+      "model_job_minutes90": true,
+      "inference_step_minutes65": true,
+      "outer_hard_timeout3630_kill30": true,
+      "local_only_namespace": true,
+      "zero_capabilities": true,
+      "runtime_hash_unchanged": true,
+      "weights_unchanged": true,
+      "output1536": true,
+      "retains_original_outputs": true,
+      "hash_placeholders": 0,
+      "native_languages_both": true,
+      "same_action_pins": true
+    },
+    "final_manifest_hash_occurrences": 3,
+    "remaining_hash_placeholders": 0
+  },
+  "harness": {
+    "commit": "1ac56229731d8807d2976d06ec7f83d6f05355ac",
+    "script": {
+      "git_blob": "f84fb5c41d5f9a0e34a35e699396cfd1b9ddbbdc",
+      "sha256": "4071d1c07ef951d5912adcf2d8acf18f7a617d4b9bdba9bc64d56ed5f6349baa"
+    },
+    "test": {
+      "git_blob": "c39522d81bb0474e748925444c87350b102aff93",
+      "sha256": "f0629538c523b58b9e7bcc7ba9c67262ddd41600b432292cd6881a28c01866b8"
+    },
+    "load_campaign_guards": "Read and checked schema, cohort identities/counts, unchanged finite schedule/resources, both component maps, exact pins, prior wire4/wire5 objects and mandatory evidence, no fresh/product acceptance and first-attempt-only execution guard. Python execution was not available."
+  },
+  "source_components": {
+    "prompt": {
+      "commit": "0bc09f8ad4a2a1719583c5dd52c25381d6319055",
+      "tree": "dbbbf932e4d43f9f32dff45bae2c911156454b39",
+      "verified_files": 16
+    },
+    "qualifier": {
+      "commit": "ebc0d868a8e450f2c4f129fdb037476eba67949b",
+      "tree": "b008ebb3fc6f49b2443b1686b41a6d71ff45f182",
+      "verified_files": 5
+    }
+  },
+  "component_file_readbacks": [
+    {
+      "component": "prompt",
+      "path": "src/carr_library/research/local_answers.py",
+      "git_blob": "327af1a2bceff83ce51d7b9fa78fe99dbbe498ce",
+      "sha256": "16dd09740ffb16b484e65d8a5f3a9d9322e896c2c8ab0da747ff4cfa98b02603"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/research/test_local_answers.py",
+      "git_blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc",
+      "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e"
+    },
+    {
+      "component": "prompt",
+      "path": "src/carr_library/providers.py",
+      "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+      "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6"
+    },
+    {
+      "component": "prompt",
+      "path": "src/carr_library/provider_capabilities.py",
+      "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b",
+      "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/e2e/test_provider_research_schema.py",
+      "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b",
+      "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/e2e/test_provider_capabilities.py",
+      "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873",
+      "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/ui/native_local_research_smoke.py",
+      "git_blob": "6ba130abd524568108dd28cbfe2f9e4e269f842c",
+      "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2"
+    },
+    {
+      "component": "prompt",
+      "path": "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md",
+      "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347",
+      "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt",
+      "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2",
+      "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt",
+      "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+      "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/research/test_historical_wire4_parser.py",
+      "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45",
+      "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/research/test_research_answer_regression.py",
+      "git_blob": "363f5948bf4c259510604a272b086b8890162f59",
+      "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/research/test_source_group_research_auditor.py",
+      "git_blob": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19",
+      "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt",
+      "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002",
+      "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f"
+    },
+    {
+      "component": "prompt",
+      "path": "tests/research/test_historical_wire5_parser.py",
+      "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e",
+      "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d"
+    },
+    {
+      "component": "prompt",
+      "path": "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md",
+      "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae",
+      "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df"
+    },
+    {
+      "component": "qualifier",
+      "path": "scripts/qualify_local_research_answers.py",
+      "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f",
+      "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6"
+    },
+    {
+      "component": "qualifier",
+      "path": "tests/research/test_local_answer_qualification.py",
+      "git_blob": "9143436f854991d73c4dfb57488d4f127d866d1e",
+      "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c"
+    },
+    {
+      "component": "qualifier",
+      "path": "scripts/audit_whole_request_research_cohort.py",
+      "git_blob": "b01c53e0ecab04115d22c0f74e2166fbb0117535",
+      "sha256": "a2a88a524176ca3bd8d8be47e455ad8183194cf67eb838571b4e1c301ee8da14"
+    },
+    {
+      "component": "qualifier",
+      "path": "tests/research/test_whole_request_research_audit.py",
+      "git_blob": "f719eb701ea2111562ee78d38234ca318203c26e",
+      "sha256": "32773860e7b6e30cf7462767ead462442d08287bc4382ab711a14af865365153"
+    },
+    {
+      "component": "qualifier",
+      "path": "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json",
+      "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57",
+      "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3"
+    }
+  ],
+  "independently_recomputed_prompt_hashes": {
+    "en": {
+      "answer": "dcd3c370bfa6e3cdd0d39b573dd4dbd0d4b06a4121be86372b56eed96035ee35",
+      "summary": "da0fd966035319eb0fac2785cfc43ec3913e348e96027bb4509a52158b0e98c5"
+    },
+    "uk": {
+      "answer": "1114db68d9df06745fb518a12ce2953b69cf42d88346076e14a10f40b141aa8d",
+      "summary": "bc025c17dd872c94999a28c7c3f5d2e24b6c0298c565c2c929b6054375bf1401"
+    }
+  },
+  "preserved_evidence": {
+    "count": 52,
+    "previous50": "Exact unchanged objects from the original 7aa v9 manifest; retained by the immutable base ancestry.",
+    "wire5_review": {
+      "path": "docs/release-control/evidence/plan6-first-wire5-7aa-20261209/independent-review/independent-semantic-review.json",
+      "sha256": "e26d21c7cf7ace6b7946acd75e734e8b70c5c1e77e1a9cc985d4b5c542093a22",
+      "git_blob": "4b1149226419d7045f942e6cf967182cf6ad63d8"
+    },
+    "wire5_intake": {
+      "path": "docs/release-control/evidence/plan6-first-wire5-7aa-20261209/root-original-intake.json",
+      "sha256": "b66814318ea65d05d615f54b7f55ea0babd4394ac36cc337b5f5a57b6bfeecee",
+      "git_blob": "f4c6588a3998c5d4c409664cebf92feb6c132709"
+    },
+    "two_new_contents_independently_hashed": true,
+    "prior_first_output_history": "Only the exact prior_wire5_first70 object is appended; all prior entries remain unchanged.",
+    "prior_wire5": {
+      "source_commit": "7aa886498bc7093987128554f21948fa9963c599",
+      "run_id": 48425583114,
+      "run_attempt": 1,
+      "status": "FAIL",
+      "requests": 70,
+      "responses": 70,
+      "automatic_passes": 68,
+      "independent_accepted": 59,
+      "meaning_failures": 11,
+      "saved_drafts": 70,
+      "protocol_rejections": 0,
+      "backup_restores": 7,
+      "archive_commit": "cb92c3dafbb9f9ee2bc43ed27ab4e1293c60e0f7",
+      "independent_review_sha256": "e26d21c7cf7ace6b7946acd75e734e8b70c5c1e77e1a9cc985d4b5c542093a22",
+      "outputs_replaced": false
+    }
+  },
+  "independent_service_review": {
+    "path": "docs/evidence/res11-local-research-answers-20261209/v10/independent-wire6-source-review.json",
+    "sha256": "6a7bc5ec93c40e5b5ba8f64a9e12a59195b6c0ac79c3e5384f4fb5b330504954",
+    "git_blob": "2cd1558fad7a4b48daa529bdfcd08a9b4c748887",
+    "service_commit": "0bc09f8ad4a2a1719583c5dd52c25381d6319055",
+    "readback_sha256": "6a7bc5ec93c40e5b5ba8f64a9e12a59195b6c0ac79c3e5384f4fb5b330504954",
+    "match": true
+  },
+  "invariants_unchanged": [
+    "Original policy",
+    "All seven exposed corpora and labels",
+    "Model/runtime hashes and source request budgets",
+    "Finite schedule and first-attempt behavior",
+    "Previous failure records and v7 provenance",
+    "Receiver/source composition history",
+    "No fresh cases or production acceptance"
+  ],
+  "reconstruction_limitations": {
+    "record": {
+      "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+      "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+    },
+    "manifest_state": {
+      "status": "FROZEN_SOURCE_REQUIRES_MANDATORY_CI_BEFORE_INFERENCE",
+      "reason": "The local executor disconnected before final pins and root campaign publication. The harness and pure auditor were reconstructed from immutable prior source; exact pre-outage byte equality is not claimed.",
+      "harness_commit": "1ac56229731d8807d2976d06ec7f83d6f05355ac",
+      "auditor_commit": "ebc0d868a8e450f2c4f129fdb037476eba67949b",
+      "final_frozen_local_execution": "NOT_RUN",
+      "source_and_native_jobs_required_before_model_acquisition": true,
+      "original_first_outputs_replaced": false
+    },
+    "final_frozen_local_python": "NOT_RUN",
+    "reconstructed_preoutage_byte_equivalence": "NOT_ASSERTED",
+    "mandatory_new_source_gate": "29 complete source suites including the 40-test independent wire6 auditor module",
+    "mandatory_native_gate": "Existing EN and UK synthetic source entrypoint checks",
+    "gate_before_inference": true
+  },
+  "quality_verdict": "NOT_ASSESSED",
+  "model_calls_by_reviewer": 0,
+  "native_execution_by_reviewer": "NOT_RUN",
+  "new_workflow_runs_by_reviewer": 0,
+  "candidate_readback_requirement": "Before branch publication, root must verify the final candidate tree contains the exact verified source components, both harness files, all31 first-wire5 archive files, service review, this review, manifest and workflow. Mandatory CI must then execute at that candidate; static review is not execution evidence.",
+  "plan6_done": false,
+  "production_activation": false,
+  "branch_updates_by_reviewer": false
+}

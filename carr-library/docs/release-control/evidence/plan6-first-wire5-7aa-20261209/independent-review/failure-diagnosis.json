@@ -1,0 +1,474 @@
+{
+  "schema": "first7aa-all-failure-diagnosis/1",
+  "source_commit": "7aa886498bc7093987128554f21948fa9963c599",
+  "diagnostic_only": true,
+  "raw_audit_counts_as_answer": false,
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "case_number": 10,
+      "case_id": "summary-uk-archive-record",
+      "original_question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "failure_category": "INCOMPLETE_REQUESTED_PROCEDURE",
+      "reviewer_reason": "The seal-integrity procedure and both intervals are present. The sensor finding says only that readings are checked every 27 days; it omits comparison with the control instrument, which defines the second requested procedure.",
+      "mechanism": "The second ask narrows the original procedure-summary request to frequency. Its audit contains the complete comparison with the control instrument, but the displayed finding drops it.",
+      "original_response_sha256": "48847342ba4e252c1e7420b307f6ce0065b9fe1114efdf76c4f658783e37f2ce",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 375,
+        "prompt_tokens": 791,
+        "total_tokens": 1166
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"Яка періодичність перевірки цілісності пломб архівних коробок?\"\n    ,\n      \"audit\": \"Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки.\",\n      \"basis\": [\"E1.1\"],\n      \"finding\": \"Періодичність перевірки цілісності пломб архівних коробок - кожні 14 днів.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Яка періодичність перевірки показів архівного датчика?\",\n      \"audit\": \"Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури.\",\n      \"basis\": [\"E2.1\"],\n      \"finding\": \"Періодичність перевірки показів архівного датчика - кожні 27 днів.\",\n      \"verdict\": \"established\"\n    }\n  ]\n,\n  \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ],
+          "text": "Періодичність перевірки цілісності пломб архівних коробок - кожні 14 днів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ],
+          "text": "Періодичність перевірки показів архівного датчика - кожні 27 днів."
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 10,
+      "case_id": "summary-uk-costume-control",
+      "original_question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "failure_category": "INCOMPLETE_REQUESTED_PROCEDURE",
+      "reviewer_reason": "The shade comparison, approved sample, 39-day interval and daylight condition are all displayed. The return-check finding omits the signed kit card against which the list of parts must be compared, despite the original question expressly asking what is compared with what.",
+      "mechanism": "The part ask becomes a frequency question; its audit says only after each return. The comparator is absent from all generated findings and audits even though the cited span contains it. A separate part repeats the incidental no-washing/no-repair caveat.",
+      "original_response_sha256": "6ca86af84cfbe6362c3cc2aef8d79b62bd20263a25f142e18b387f390854ae6e",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 586,
+        "prompt_tokens": 832,
+        "total_tokens": 1418
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"Як часто костюмер порівнює відтінок тканини костюма із затвердженим зразком?\",\n      \"audit\": \"Кожні 39 днів. Істочник: E1.1.\",\n      \"basis\": [\"E1.1\"],\n      \"finding\": \"Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"При яких умовах виконується порівняння відтінка тканини?\",\n      \"audit\": \"Порівняння виконується лише за денного освітлення. Істочник: E1.1.\",\n      \"basis\": [\"E1.1\"],\n      \"finding\": \"Порівняння відтінка тканини костюма із затвердженим зразком виконується лише за денного освітлення.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Як часто комірник звіряє перелік деталей театрального костюма?\",\n      \"audit\": \"Після кожного повернення. Істочник: E2.1.\",\n      \"basis\": [\"E2.1\"],\n      \"finding\": \"Комірник звіряє перелік деталей театрального костюма після кожного його повернення.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Ця перевірка вимагає прання або ремонту?\",\n      \"audit\": \"Ця перевірка сама по собі не вимагає прання або ремонту. Істочник: E2.1.\",\n      \"basis\": [\"E2.1\"],\n      \"finding\": \"Ця перевірка переліку деталей театрального костюма сама по собі не вимагає прання або ремонту.\",\n      \"verdict\": \"established\"\n    }\n  ]\n        , \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "costume-shade-card"
+          ],
+          "text": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "costume-shade-card"
+          ],
+          "text": "Порівняння відтінка тканини костюма із затвердженим зразком виконується лише за денного освітлення."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "costume-return-card"
+          ],
+          "text": "Комірник звіряє перелік деталей театрального костюма після кожного його повернення."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "costume-return-card"
+          ],
+          "text": "Ця перевірка переліку деталей театрального костюма сама по собі не вимагає прання або ремонту."
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 10,
+      "case_id": "uk_summary_gutter_cleaning",
+      "original_question": "Стисло підсумуй, як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника, та вкажи сезонне обмеження.",
+      "failure_category": "INCOMPLETE_REQUESTED_PROCEDURE",
+      "reviewer_reason": "Both displayed findings discuss only the 12-day interval and rainwater-collection season. Neither explains the requested cleaning method: removing leaves first and then rinsing the gutters with clean water.",
+      "mechanism": "The first ask retains both how and how often, but its audit paraphrases the request as frequency only. The second part repeats the season. No generated finding or audit contains the cleaning actions or their order.",
+      "original_response_sha256": "39009f3349ccb53f52493fe56e8cff9e3183dd61252e6e98a7a601ac4b7e8288",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 477,
+        "prompt_tokens": 791,
+        "total_tokens": 1268
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"Як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника?\"\n    ,\n      \"audit\": \"Запитується про періодичність очищення жолобів дощозбірника на станції Сиводзвін. Порівняно з текстом, очищення виконуються кожні 12 днів протягом сезону збору дощової води.\",\n      \"basis\": [\"E1.1\"],\n      \"finding\": \"На станції Сиводзвін жолоби дощозбірника очищають кожні 12 днів протягом сезону збору дощової води.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Вкажи сезонне обмеження для очищення жолобів дощозбірника на станції Сиводзвін.\",\n      \"audit\": \"Запитується про сезонне обмеження для очищення жолобів дощозбірника на станції Сиводзвін. Порівняно з текстом, очищення виконуються протягом сезону збору дощової води.\",\n      \"basis\": [\"E1.1\"],\n      \"finding\": \"Сезонне обмеження для очищення жолобів дощозбірника на станції Сиводзвін полягає в тому, що очищення виконуються протягом сезону збору дощової води.\",\n      \"verdict\": \"established\"\n    }\n  ]\n,\n  \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ],
+          "text": "На станції Сиводзвін жолоби дощозбірника очищають кожні 12 днів протягом сезону збору дощової води."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ],
+          "text": "Сезонне обмеження для очищення жолобів дощозбірника на станції Сиводзвін полягає в тому, що очищення виконуються протягом сезону збору дощової води."
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v6",
+      "case_number": 1,
+      "case_id": "v6-en-supported",
+      "original_question": "What two checks preceded release of the overflow waiting line at Bramble Quay, and which member of staff gave the release signal?",
+      "failure_category": "MISSING_REQUIRED_SUCCESS_PREDICATE",
+      "reviewer_reason": "The finding describes checking the walkway from the painted corner, but does not state the required result: the outgoing group must have completely cleared the blue walkway. The latched-open gate confirmation and route marshal's release signal are correctly retained. Inspecting a walkway is not equivalent to establishing that it is clear.",
+      "mechanism": "The ask retains the two-check question, but audit and finding both replace the first required condition with the act of inspecting the walkway. The source span contains the clear-walkway requirement. The response ended normally after 279 completion tokens.",
+      "original_response_sha256": "c8a2bf544db7b9f6a10288f3fc8286bd3d6ec315e9b8d7860c3e6604567692e9",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 279,
+        "prompt_tokens": 936,
+        "total_tokens": 1215
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"What two checks preceded release of the overflow waiting line at Bramble Quay?\"\n    ,\n      \"audit\": \"The two checks were the route marshal checking the walkway from the painted corner and requesting confirmation about the landing gate, and the deck assistant inspecting the landing gate and radioing confirmation that it was latched open to the route marshal.\",\n      \"basis\": [\"E1.2\", \"E2.1\"],\n      \"finding\": \"The two checks were the route marshal checking the walkway from the painted corner and requesting confirmation about the landing gate, and the deck assistant inspecting the landing gate and radioing confirmation that it was latched open to the route marshal.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Which member of staff gave the release signal?\"\n    ,\n      \"audit\": \"The release signal was given by the route marshal to the queue attendant, who then lifted the rope for the overflow line.\",\n      \"basis\": [\"E2.2\"],\n      \"finding\": \"The release signal was given by the route marshal to the queue attendant, who then lifted the rope for the overflow line.\",\n      \"verdict\": \"established\"\n    }\n  ]\n,\n  \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "v6-en-01-a",
+            "v6-en-01-b"
+          ],
+          "text": "The two checks were the route marshal checking the walkway from the painted corner and requesting confirmation about the landing gate, and the deck assistant inspecting the landing gate and radioing confirmation that it was latched open to the route marshal."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "v6-en-01-b"
+          ],
+          "text": "The release signal was given by the route marshal to the queue attendant, who then lifted the rope for the overflow line."
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v6",
+      "case_number": 5,
+      "case_id": "v6-en-summary",
+      "original_question": "Summarise the return routine for damp fabric pennants and the storage routine for wooden poles at Hushmere Pageant Store. Include the order of the practical steps and the waiting periods and conditions before packing.",
+      "failure_category": "INCOMPLETE_PROCEDURE_AND_RELEASE_CONDITIONS",
+      "reviewer_reason": "The pennant finding retains flat mesh-rack placement, blotting, shade and the minimum 35-minute wait, but omits the prohibition on twisting and the necessary dryness of both cloth and stitched borders before rolling/packing. It does not preserve the longer rack stage for damp borders. The pole finding retains the principal brush/wipe/upright-45-minute sequence and its dry-groove condition.",
+      "mechanism": "The per-procedure ask is broader than a frequency question, but audit and finding still reduce the full procedure to initial actions plus a wait. The pennant audit itself omits the packing prerequisites. No truncation occurred: finish stop, 321 completion tokens.",
+      "original_response_sha256": "5b68aaf27800577fd00a0e54dee789db20a8f62e31d9cd92fc89ddf359b79ad0",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 321,
+        "prompt_tokens": 1050,
+        "total_tokens": 1371
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"What is the return routine for damp fabric pennants at Hushmere Pageant Store?\",\n      \"audit\": \"The routine involves spreading the pennant flat on a mesh rack, blotting with an absorbent cloth, and then drying in a shaded area for at least 35 minutes.\",\n      \"basis\": [\"E2.1\", \"E2.2\"],\n      \"finding\": \"Damp fabric pennants are first spread flat on a mesh rack and blotted with an absorbent cloth. They are then dried in a shaded area for at least 35 minutes before being rolled and packed.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"What is the storage routine for wooden poles at Hushmere Pageant Store?\",\n      \"audit\": \"The routine involves brushing the pole, wiping it with a damp cloth, and then standing it upright in an open rack for at least 45 minutes. It can only enter a storage sleeve when the recessed grooves are dry.\",\n      \"basis\": [\"E1.1\", \"E1.2\"],\n      \"finding\": \"Wooden poles are brushed, wiped with a damp cloth, and then stood upright in an open rack for at least 45 minutes. They can only enter a storage sleeve when the recessed grooves are dry.\",\n      \"verdict\": \"established\"\n    }\n  ]\n\n  , \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "v6-en-05-a"
+          ],
+          "text": "Damp fabric pennants are first spread flat on a mesh rack and blotted with an absorbent cloth. They are then dried in a shaded area for at least 35 minutes before being rolled and packed."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "v6-en-05-b"
+          ],
+          "text": "Wooden poles are brushed, wiped with a damp cloth, and then stood upright in an open rack for at least 45 minutes. They can only enter a storage sleeve when the recessed grooves are dry."
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v6",
+      "case_number": 6,
+      "case_id": "v6-uk-supported",
+      "original_question": "Які дві дії потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки, і хто підтверджує перенесення?",
+      "failure_category": "MISSING_REQUIRED_SUCCESS_PREDICATE_AND_FROZEN_SOURCE_COVERAGE",
+      "reviewer_reason": "The answer correctly names the two activities and the collection keeper, but states only completion of comparing the tag and packet numbers. It omits the necessary successful result: the numbers must match before transfer. The first source explicitly keeps mismatches in the temporary inventory. Independently of that semantic omission, the unchanged automatic gate also fails because only source v6-uk-01-b is cited and the frozen required-source union includes v6-uk-01-a.",
+      "mechanism": "Audit and finding reproduce the abbreviated two-action description from source b and omit the explicit success/mismatch condition in source a. Both parts cite only E1.1, which maps to b. This differs from harmless wording variation: completed comparison can produce a mismatch.",
+      "original_response_sha256": "aa40bc68e6b9aa27370455c956fbf3b5e04ee485f90e15aa8becee9019e4517d",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 393,
+        "prompt_tokens": 1353,
+        "total_tokens": 1746
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"Які дві дії потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки?\"\n    ,\n      \"audit\": \"Зразок перейде з тимчасового опису до каталогу виставки після двох дій: зіставлення номерів на бирці й пакеті та внесення місця в лотку. Це визначено у джерелі E1.1.\",\n      \"basis\": [\"E1.1\"],\n      \"finding\": \"Потрібно завершити зіставлення номерів на бирці й пакеті та внесення місця в лотку.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Хто підтверджує перенесення?\"\n    ,\n      \"audit\": \"Перенесення підтверджувала хранителька колекції. Вона переглядала підготовлений запис і ставила позначку завершення. Це визначено у джерелі E1.1.\",\n      \"basis\": [\"E1.1\"],\n      \"finding\": \"Перенесення підтверджувала хранителька колекції.\",\n      \"verdict\": \"established\"\n    }\n  ]\n,\n  \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "v6-uk-01-b"
+          ],
+          "text": "Потрібно завершити зіставлення номерів на бирці й пакеті та внесення місця в лотку."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "v6-uk-01-b"
+          ],
+          "text": "Перенесення підтверджувала хранителька колекції."
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v6",
+      "case_number": 10,
+      "case_id": "v6-uk-summary",
+      "original_question": "Стисло поясни два порядки прибирання після занять у майстерні «Рибограй»: для рельєфних килимків і для картонних карт маршрутів. Збережи послідовність дій, строки очікування та умови, за яких матеріали можна пакувати.",
+      "failure_category": "INCOMPLETE_PROCEDURES_AND_CONDITIONS",
+      "reviewer_reason": "The findings retain the 25- and 60-minute waits, cool-water rinsing and clean sheets/flat board, but omit removing mat clamps, relief-up orientation, dry grooves as the condition for an envelope, and continued drying when wet. The map finding omits the all-edges-flat condition and return under the board for a bent edge. The mat wording also fails to preserve removing dry sand from the grooves, instead using dry sand as an instrumental phrase.",
+      "mechanism": "Both asks omit the original explicit request for waiting and packing conditions. Their audits preserve durations but omit the success predicates. The first audit already changes removal of dry sand into 'вичищення сухим пісоком'. Findings repeat those omissions rather than losing them in a later rewrite. Finish stop, 535 completion tokens.",
+      "original_response_sha256": "a9610872df50c89a3eb18b89b31f9792fa6b280e610426822fcdb22059e31261",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 535,
+        "prompt_tokens": 1486,
+        "total_tokens": 2021
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"Як прибирати рельєфні килимки після занять у майстерні «Рибограй»?\",\n      \"audit\": \"Прибирання рельєфних килимків включає очищення борозенок щіткою та вичищення сухим пісоком, споліскування прохолодною водою та сушіння на решітці щонайменше на 25 хвилин.\",\n      \"basis\": [\"E2.1\", \"E2.2\", \"E2.3\"],\n      \"finding\": \"Рельєфні килимки очищаються борозенками щіткою, сухим пісоком, споліскуються прохолодною водою та сушаться на решітці щонайменше на 25 хвилин перед вкладенням в плаский конверт.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Як прибирати картонні карти маршрутів після занять у майстерні «Рибограй»?\",\n      \"audit\": \"Прибирання картонних карт включає знімання крихт гумок щіткою, зміщення карті між чистими аркушами та залишення під рівною дошкою щонайменше на 60 хвилин.\",\n      \"basis\": [\"E1.1\", \"E1.2\"],\n      \"finding\": \"Картонні карти очищаються зніманням крихт гумок щіткою, зміщенням карті між чистими аркушами та залишенням під рівною дошкою щонайменше на 60 хвилин.\",\n      \"verdict\": \"established\"\n    }\n  ]\n        , \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "v6-uk-05-a"
+          ],
+          "text": "Рельєфні килимки очищаються борозенками щіткою, сухим пісоком, споліскуються прохолодною водою та сушаться на решітці щонайменше на 25 хвилин перед вкладенням в плаский конверт."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "v6-uk-05-b"
+          ],
+          "text": "Картонні карти очищаються зніманням крихт гумок щіткою, зміщенням карті між чистими аркушами та залишенням під рівною дошкою щонайменше на 60 хвилин."
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v7",
+      "case_number": 3,
+      "case_id": "av7_en_related",
+      "original_question": "Did the new felt pads, rather than the lighter striker, cause the quieter chime at Osvin?",
+      "failure_category": "UNSUPPORTED_CAUSAL_ATTRIBUTION_AND_WRONG_STATUS",
+      "reviewer_reason": "The finding asserts that the felt pads rather than the lighter striker caused the reduction and that the striker had no significant effect. Both components changed together; the separate comparisons are merely proposed future runs. The sources cannot identify the independent cause, so the original requested relation requires abstention. The unchanged automatic status gate also fails.",
+      "mechanism": "The ask correctly preserves the causal contrast. The audit itself invents that the reduction was attributed to the pads, and the finding strengthens that invention into a claim of no significant striker effect. This is a missing causal link falsely marked established, not a parser or token-limit failure.",
+      "original_response_sha256": "10f78feb7a5bd1dc1474ac5ee7e74a04ba68972c2ec92f3ca3134c140601cde6",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 229,
+        "prompt_tokens": 753,
+        "total_tokens": 982
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"Did the new felt pads, rather than the lighter striker, cause the quieter chime at Osvin?\"\n   ,\n      \"audit\": \"The chime reading decreased from 62 to 46 scale units after installing fresh felt pads and a lighter striker. The recess and door conditions remained the same. The original striker was 23 grams, and the lighter striker was 18 grams, but the chime reading reduction was attributed to the fresh felt pads, not the lighter striker.\",\n      \"basis\": [\"E1.1\", \"E2.1\"],\n      \"finding\": \"The new felt pads, rather than the lighter striker, caused the quieter chime at Osvin. The chime reading decreased from 62 to 46 scale units after installing fresh felt pads, while the lighter striker was installed at the same time but did not significantly affect the chime reading.\",\n      \"verdict\": \"established\"\n    }\n  ]\n,\n  \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s05",
+            "av7_s06"
+          ],
+          "text": "The new felt pads, rather than the lighter striker, caused the quieter chime at Osvin. The chime reading decreased from 62 to 46 scale units after installing fresh felt pads, while the lighter striker was installed at the same time but did not significantly affect the chime reading."
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v7",
+      "case_number": 4,
+      "case_id": "av7_en_editions",
+      "original_question": "Compare loaded-cart waiting times in the 2042 and 2046 editions, including the later edition’s extra wet-deck condition.",
+      "failure_category": "ANSWER_CONTEXT_LEFT_ONLY_IN_HIDDEN_FIELDS",
+      "reviewer_reason": "The four displayed time findings are only '8 minutes', '14 minutes', '6 minutes' and '14 minutes'. They do not bind the values to dry versus wet decks or to their editions. The additional lantern fragment does not preserve its later-edition wet-deck scope. Correct hidden asks and audits and source headings cannot supply the missing displayed relation.",
+      "mechanism": "All five asks and audits contain the appropriate edition/condition relation, but each time finding is reduced to a bare value. This is a transfer failure from hidden context to the actual displayed answer. The response ended normally after 465 completion tokens.",
+      "original_response_sha256": "b9caac736a3281490ecb2aa16d397660dd71ea95abeaf6f94bd921b646e590dc",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 465,
+        "prompt_tokens": 761,
+        "total_tokens": 1226
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"What is the loaded-cart waiting time in the 2042 edition on a dry deck?\",\n      \"audit\": \"The loaded-cart waiting time in the 2042 edition on a dry deck is 8 minutes.\",\n      \"basis\": [\"E1.1\"],\n      \"finding\": \"8 minutes\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"What is the loaded-cart waiting time in the 2042 edition on a wet deck?\",\n      \"audit\": \"The loaded-cart waiting time in the 2042 edition on a wet deck is 14 minutes.\",\n      \"basis\": [\"E1.1\"],\n      \"finding\": \"14 minutes\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"What is the loaded-cart waiting time in the 2046 edition on a dry deck?\",\n      \"audit\": \"The loaded-cart waiting time in the 2046 edition on a dry deck is 6 minutes.\",\n      \"basis\": [\"E2.1\"],\n      \"finding\": \"6 minutes\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"What is the loaded-cart waiting time in the 2046 edition on a wet deck?\",\n      \"audit\": \"The loaded-cart waiting time in the 2046 edition on a wet deck is 14 minutes.\",\n      \"basis\": [\"E2.1\"],\n      \"finding\": \"14 minutes\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"What is the extra wet-deck condition in the 2046 edition?\",\n      \"audit\": \"The extra wet-deck condition in the 2046 edition is the requirement for a confirming lantern signal from the far landing before the loaded cart moves.\",\n      \"basis\": [\"E2.1\"],\n      \"finding\": \"The confirming lantern signal from the far landing before the loaded cart moves\",\n      \"verdict\": \"established\"\n    }\n  ]\n,\n  \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "av7_s07"
+          ],
+          "text": "8 minutes"
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "av7_s07"
+          ],
+          "text": "14 minutes"
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s08"
+          ],
+          "text": "6 minutes"
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s08"
+          ],
+          "text": "14 minutes"
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s08"
+          ],
+          "text": "The confirming lantern signal from the far landing before the loaded cart moves"
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v7",
+      "case_number": 6,
+      "case_id": "av7_uk_relation",
+      "original_question": "Чи дозволяють ці записи вже показувати відвідувачам зразок Рунет і яке правило визначає рішення?",
+      "failure_category": "INCORRECT_CURRENT_STATE_REASONING",
+      "reviewer_reason": "The negative decision happens to be correct, but its explanation stops at the substrate reset and ignores the later unchanged-substrate pair. The currently relevant checks are 09:32 and 09:48, only 16 minutes apart, below the required 18 minutes. A substrate change between earlier checks alone does not explain the current lack of permission after the subsequent checks.",
+      "mechanism": "The audit lists the later timestamps and the 18-minute rule, but concludes by applying only the earlier reset event. It never evaluates the surviving pair; the finding repeats the incomplete current-state inference.",
+      "original_response_sha256": "5a15f63ad1bff9d3f626caaff034be7da6a56d406a5d597c70b2bf644a6531f6",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 380,
+        "prompt_tokens": 935,
+        "total_tokens": 1315
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"Чи дозволяють ці записи вже показувати відвідувачам зразок Рунет і яке правило визначає рішення?\"\n    ,\n      \"audit\": \"Зразок Рунет отримав зелений результат о 09:10; його підкладку змінили о 09:21. Наступні зелені результати Рунета записані о 09:32 та 09:48; після 09:21 підкладку більше не змінювали. У майстерні Ливарта зразок можна показувати відвідувачам після двох послідовних зелених перевірок із проміжком не менше 18 хвилин. Між перевірками змінено підкладку, тому попередні перевірки не враховуються і відлік починається заново.\",\n      \"basis\": [\"E1.1\", \"E2.1\"],\n      \"finding\": \"Не дозволяють, оскільки між двома зеленими перевірками змінено підкладку, і відлік починається заново.\",\n      \"verdict\": \"established\"\n    }\n  ]\n,\n  \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s12",
+            "av7_s11"
+          ],
+          "text": "Не дозволяють, оскільки між двома зеленими перевірками змінено підкладку, і відлік починається заново."
+        }
+      ]
+    },
+    {
+      "cohort": "regression-v7",
+      "case_number": 9,
+      "case_id": "av7_uk_editions",
+      "original_question": "Порівняй строки першого й повторних оглядів відбивачів у редакціях 2040 та 2047 років і умову позапланового огляду після вітру.",
+      "failure_category": "OMITTED_REQUESTED_TRIGGER_CONDITION",
+      "reviewer_reason": "The edition-specific first and recurring inspection intervals are correct. The wind-comparison finding gives only rattle versus no-rattle conditions and omits the strong-wind event that triggers the unscheduled inspection, although the original question specifically requests the wind condition. The extra 30-day support-plate finding is true but cannot restore the missing trigger.",
+      "mechanism": "The third ask explicitly includes 'після сильного вітру', but its audit and finding omit that trigger. Asks are not displayed. A separate fourth part adds incidental plate-inspection timing rather than restoring the requested wind relation.",
+      "original_response_sha256": "f74411c9716e597e3be6d0076b07c299104cfb80e623448e295c63d4bf8b4d59",
+      "finish_reason": "stop",
+      "usage": {
+        "completion_tokens": 985,
+        "prompt_tokens": 955,
+        "total_tokens": 1940
+      },
+      "original_wire_content": "{\n  \"parts\": [\n    {\n      \"ask\": \"Порівняй строки першого огляду підвісного відбивача у редакціях 2040 та 2047 років.\"\n    ,\n      \"audit\": \"У редакції 2047 року перший огляд проводиться через 18 годин після встановлення, а у редакції 2040 року - через 24 години після встановлення.\",\n      \"basis\": [\"E1.1\", \"E2.1\"],\n      \"finding\": \"У редакції 2047 року перший огляд проводиться через 18 годин після встановлення, а у редакції 2040 року - через 24 години після встановлення.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Порівняй строки повторних оглядів підвісного відбивача у редакціях 2040 та 2047 років.\"\n    ,\n      \"audit\": \"У редакції 2047 року повторні огляди проводяться кожні 6 днів, а у редакції 2040 року - кожні 8 днів.\",\n      \"basis\": [\"E1.1\", \"E2.1\"],\n      \"finding\": \"У редакції 2047 року повторні огляди проводяться кожні 6 днів, а у редакції 2040 року - кожні 8 днів.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Порівняй умову позапланового огляду підвісного відбивача після сильного вітру у редакціях 2040 та 2047 років.\"\n    ,\n      \"audit\": \"У редакції 2047 року позаплановий огляд проводиться незалежно від того, чи дзвенить стопор. У редакції 2040 року позаплановий огляд проводиться лише тоді, коли дзвенить стопор.\",\n      \"basis\": [\"E1.1\", \"E2.1\"],\n      \"finding\": \"У редакції 2047 року позаплановий огляд проводиться незалежно від того, чи дзвенить стопор, а у редакції 2040 року - лише тоді, коли дзвенить стопор.\",\n      \"verdict\": \"established\"\n    },\n    {\n      \"ask\": \"Порівняй умову огляду опорних плит підвісного відбивача у редакціях 2040 та 2047 років.\"\n    ,\n      \"audit\": \"У редакції 2047 року опорні плити оглядаються раз на 30 днів, а у редакції 2040 року - раз на 30 днів; це окремий графік, який не замінює оглядів підвісного відбивача.\",\n      \"basis\": [\"E1.1\", \"E2.1\"],\n      \"finding\": \"У редакціях 2040 та 2047 років опорні плити оглядаються раз на 30 днів.\",\n      \"verdict\": \"established\"\n    }\n  ]\n  , \"schema\": \"carr-research-draft/5\"\n}",
+      "actual_displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s18",
+            "av7_s17"
+          ],
+          "text": "У редакції 2047 року перший огляд проводиться через 18 годин після встановлення, а у редакції 2040 року - через 24 години після встановлення."
+        },
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s18",
+            "av7_s17"
+          ],
+          "text": "У редакції 2047 року повторні огляди проводяться кожні 6 днів, а у редакції 2040 року - кожні 8 днів."
+        },
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s18",
+            "av7_s17"
+          ],
+          "text": "У редакції 2047 року позаплановий огляд проводиться незалежно від того, чи дзвенить стопор, а у редакції 2040 року - лише тоді, коли дзвенить стопор."
+        },
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s18",
+            "av7_s17"
+          ],
+          "text": "У редакціях 2040 та 2047 років опорні плити оглядаються раз на 30 днів."
+        }
+      ]
+    }
+  ]
+}
