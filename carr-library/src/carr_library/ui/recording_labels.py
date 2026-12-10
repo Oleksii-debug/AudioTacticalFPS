@@ -43,7 +43,12 @@ RECORDING_UK = {
     "Recording operation cancelled; unfinished audio discarded.": "Операцію запису скасовано; незавершене аудіо відкинуто.",
     "Cancelled. Previous saved recordings are preserved.": "Скасовано. Попередні збережені записи не змінено.",
     "Recording operation failed": "Помилка операції запису",
-    "Windows could not open the selected microphone. Check microphone access for desktop apps in Windows settings. Choose Refresh microphones, then select the device again.": "Не вдалося відкрити вибраний мікрофон у Windows. У параметрах Windows перевірте доступ класичних програм до мікрофона. Натисніть «Оновити список мікрофонів» і знову виберіть пристрій.",
+    "Windows could not open the selected microphone. Check that your microphone is connected.\n"
+    "Check microphone access for desktop apps in Windows settings.\n"
+    "Choose Refresh microphones, then select the device again.": (
+        "Не вдалося відкрити вибраний мікрофон у Windows. Перевірте, чи мікрофон підключено.\n"
+        "У параметрах Windows перевірте доступ класичних програм до мікрофона.\n"
+        "Натисніть «Оновити список мікрофонів» і знову виберіть пристрій."),
     "No identifiable microphone was reported. Check Windows microphone permission, then refresh devices.": "Не знайдено доступних мікрофонів. Перевірте доступ до мікрофона в параметрах Windows і натисніть «Оновити список мікрофонів».",
     "The selected Windows microphone is no longer present. Refresh devices.": "Вибраний мікрофон більше недоступний. Натисніть «Оновити список мікрофонів» і знову виберіть пристрій.",
     "The Windows microphone inventory changed. Refresh devices.": "Список мікрофонів у Windows змінився. Натисніть «Оновити список мікрофонів» і знову виберіть пристрій.",
