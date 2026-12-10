@@ -192,10 +192,10 @@ jobs:
           Path("nvda-source-results/source-contracts.json").write_text(
               json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          # Receiver retains all 439 prior cases and adds 11 research continuation
-          # cases and two render-endpoint deadline cases (original run 48349014674).
-          # The receiver adds five owned-exit and ten speech-link tests.
-          assert result.testsRun == 467 and result.wasSuccessful()
+          # Exact 0e7dcb receiver inventory was independently collected before push:
+          # the same fourteen modules plus external sampler contain 486 cases.
+          # Preserve every existing case; no pre-outage result is inherited.
+          assert result.testsRun == 486 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object nvda-source-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
