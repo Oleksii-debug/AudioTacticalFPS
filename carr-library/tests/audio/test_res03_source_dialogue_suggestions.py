@@ -71,6 +71,18 @@ class DialogueSuggestionTests(unittest.TestCase):
             self.assertTrue(reopened.redo_preparation())
             self.assertEqual(reopened.plan(), plan)
 
+    def test_already_structured_spelling_still_has_reversible_approval(self):
+        with TemporaryDirectory() as root:
+            controller = StudioController(private_root=Path(root))
+            source = 'ALICE: Yes.\nBOB: No.'
+            controller.new(source)
+            controller.approve_dialogue_suggestions(controller.dialogue_suggestions(), ('ALICE', 'BOB'))
+            self.assertTrue(controller.draft.can_undo)
+            self.assertTrue(controller.undo_preparation())
+            self.assertEqual((controller.script, controller.input_kind), (source, 'narration'))
+            self.assertTrue(controller.redo_preparation())
+            self.assertEqual(controller.input_kind, 'script')
+
     def test_controller_rejects_edited_source(self):
         with TemporaryDirectory() as root:
             controller = StudioController(private_root=Path(root))

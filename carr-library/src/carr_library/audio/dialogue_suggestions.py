@@ -122,6 +122,11 @@ def approved_script(source, proposal, roles, *, title='Audio project',
         lines.append(role + ': ' + spoken + ending)
         expected.append((role, spoken))
     script = ''.join(lines)
+    # A source already in canonical speaker-label syntax still needs a
+    # reversible copy edit to bind the approved change of narration mode.
+    # An extra empty line has no production event or spoken payload.
+    if script == source:
+        script += '\n'
     plan = parse_script(script, title=title, voice=voice, language=language)
     actual = [(event.role, event.text) for scene in plan.scenes
               for event in scene.events if isinstance(event, Line)]
