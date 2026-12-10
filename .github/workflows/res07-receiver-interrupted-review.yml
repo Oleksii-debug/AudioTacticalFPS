@@ -1,7 +1,7 @@
-name: RES-07 interrupted archival review recovery
+name: RES-07 retained transcription review recovery
 on:
   push:
-    branches: [resonance/res07-receiver-interrupted-review-20261209]
+    branches: [resonance/res07-receiver-interrupted-review-20261209, resonance/res07-reading-copy-generation-20261210]
 permissions:
   contents: read
 jobs:
@@ -79,7 +79,7 @@ jobs:
               stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
           Path('asr-progress-quality-results/runtime.json').write_text(json.dumps({
               'python': sys.version, 'platform': platform.platform(), 'sqlite': sqlite3.sqlite_version,
-              'scope': 'interrupted archival review recovery and retained transcription source contracts',
+              'scope': 'generation-bound reading copy, interrupted archival review and retained transcription source contracts',
               'application_installation': 'NOT_RUN', 'nvda_speech': 'NOT_RUN',
               'model_inference': 'NOT_RUN', 'physical_power_cut': 'NOT_RUN'
           }, indent=2) + '\n', encoding='utf-8')
