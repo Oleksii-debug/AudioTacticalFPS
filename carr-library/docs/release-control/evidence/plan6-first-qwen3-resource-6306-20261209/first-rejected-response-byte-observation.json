@@ -1,0 +1,1296 @@
+{
+  "schema": "res11-qwen3-first-rejected-response-byte-observation/1",
+  "classification": "ORIGINAL_BYTES_ONLY_NO_PRODUCT_REPLAY_NO_SEMANTIC_VERDICT",
+  "original_source": "6306c0c4c623851c77384517ec185875508e3ff9",
+  "original_run": 48457470428,
+  "original_attempt": 1,
+  "cohort": "regression-v2",
+  "case_id": "summary-en-screen-battery",
+  "ordinal": 9,
+  "original_zip_sha256": "d9982d338a66fdda46147c9a924b8efb3b3183e43144572416de818730991455",
+  "member_bindings": [
+    {
+      "path": "actual/case-09/input.json",
+      "bytes": 2640,
+      "sha256": "558c311c3fccd4e299b586669f605d9987f98ededdbc85b19882c0c6644f0ff6",
+      "crc32": "0835cb4e"
+    },
+    {
+      "path": "actual/case-09/request.json",
+      "bytes": 8008,
+      "sha256": "14318072e4a57b398a1e7d8dcb82bf62e79a2fe70a58724c85d17c246f4bbdb0",
+      "crc32": "b8d3f97c"
+    },
+    {
+      "path": "actual/case-09/response.json",
+      "bytes": 1639,
+      "sha256": "34758c8505ee6286376b8d705e82b729567262f4bd6df9c2db198e95c4adc2cb",
+      "crc32": "f231646e"
+    },
+    {
+      "path": "actual/case-09/result.json",
+      "bytes": 440,
+      "sha256": "fc4fb324e433feae4132ebcc71c5fdb9db62955d7c38753e4327c2c4ca196849",
+      "crc32": "cfcf337f"
+    },
+    {
+      "path": "actual/case-09/source-metadata-binding.json",
+      "bytes": 1120,
+      "sha256": "7810d1231675f7a1a44d50301092de1dee5bc1fa75a58ed61737ee5bbb3f78cc",
+      "crc32": "f473f9f1"
+    }
+  ],
+  "original_response_envelope": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"audit\": {\n    \"evidence\": \"The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen. The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is re­\" ,\n    \"request_coverage\": {\n      \"action_method_order\": \"Yes\",\n      \"attributes_units_editions\": \"Yes\",\n      \"conditions_exceptions\": \"Yes\",\n      \"current_state_or_relation\": \"Yes\",\n      \"intervals\": \"Yes\"\n    },\n    \"unresolved\": []\n  },\n  \"findings\": [\n    {\n      \"basis\": [\"E1.1\"],\n      \"text\": \"The protective screen undergoes a visual inspection every 12 days. This inspection does not trigger a replacement of the screen.\"\n    },\n    {\n      \"basis\": [\"E2.1\"],\n      \"text\": \"The battery capacity is tested every 29 days. Replacement is not automatically scheduled and is only considered after the measured capacity is reviewed.\"\n    }\n  ]\n  ,\n  \"schema\": \"carr-research-draft/6\"\n}"
+        }
+      }
+    ],
+    "created": 1796870554,
+    "model": "qwen3-4b-instruct-2507-q8_0",
+    "system_fingerprint": "b6000-4762ad73",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 238,
+      "prompt_tokens": 909,
+      "total_tokens": 1147
+    },
+    "id": "chatcmpl-dA770JPiFsDOQzUIlac97WtVa3WF8n1l",
+    "timings": {
+      "prompt_n": 906,
+      "prompt_ms": 15887.778,
+      "prompt_per_token_ms": 17.53617880794702,
+      "prompt_per_second": 57.02496598328602,
+      "predicted_n": 238,
+      "predicted_ms": 38280.063,
+      "predicted_per_token_ms": 160.84060084033615,
+      "predicted_per_second": 6.217335640226088
+    }
+  },
+  "original_model_message_content": "{\n  \"audit\": {\n    \"evidence\": \"The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen. The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is re­\" ,\n    \"request_coverage\": {\n      \"action_method_order\": \"Yes\",\n      \"attributes_units_editions\": \"Yes\",\n      \"conditions_exceptions\": \"Yes\",\n      \"current_state_or_relation\": \"Yes\",\n      \"intervals\": \"Yes\"\n    },\n    \"unresolved\": []\n  },\n  \"findings\": [\n    {\n      \"basis\": [\"E1.1\"],\n      \"text\": \"The protective screen undergoes a visual inspection every 12 days. This inspection does not trigger a replacement of the screen.\"\n    },\n    {\n      \"basis\": [\"E2.1\"],\n      \"text\": \"The battery capacity is tested every 29 days. Replacement is not automatically scheduled and is only considered after the measured capacity is reviewed.\"\n    }\n  ]\n  ,\n  \"schema\": \"carr-research-draft/6\"\n}",
+  "audit_evidence_original_string": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen. The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is re­",
+  "audit_evidence_utf8_bytes": 241,
+  "audit_evidence_unicode_codepoints": 240,
+  "audit_evidence_utf16_code_units": 240,
+  "audit_evidence_codepoint_sequence": [
+    {
+      "index_zero_based": 0,
+      "codepoint": "U+0054",
+      "character": "T"
+    },
+    {
+      "index_zero_based": 1,
+      "codepoint": "U+0068",
+      "character": "h"
+    },
+    {
+      "index_zero_based": 2,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 3,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 4,
+      "codepoint": "U+0070",
+      "character": "p"
+    },
+    {
+      "index_zero_based": 5,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 6,
+      "codepoint": "U+006F",
+      "character": "o"
+    },
+    {
+      "index_zero_based": 7,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 8,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 9,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 10,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 11,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 12,
+      "codepoint": "U+0076",
+      "character": "v"
+    },
+    {
+      "index_zero_based": 13,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 14,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 15,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 16,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 17,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 18,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 19,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 20,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 21,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 22,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 23,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 24,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 25,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 26,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 27,
+      "codepoint": "U+0076",
+      "character": "v"
+    },
+    {
+      "index_zero_based": 28,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 29,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 30,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 31,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 32,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 33,
+      "codepoint": "U+0076",
+      "character": "v"
+    },
+    {
+      "index_zero_based": 34,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 35,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 36,
+      "codepoint": "U+0075",
+      "character": "u"
+    },
+    {
+      "index_zero_based": 37,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 38,
+      "codepoint": "U+006C",
+      "character": "l"
+    },
+    {
+      "index_zero_based": 39,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 40,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 41,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 42,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 43,
+      "codepoint": "U+0070",
+      "character": "p"
+    },
+    {
+      "index_zero_based": 44,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 45,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 46,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 47,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 48,
+      "codepoint": "U+006F",
+      "character": "o"
+    },
+    {
+      "index_zero_based": 49,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 50,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 51,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 52,
+      "codepoint": "U+0076",
+      "character": "v"
+    },
+    {
+      "index_zero_based": 53,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 54,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 55,
+      "codepoint": "U+0079",
+      "character": "y"
+    },
+    {
+      "index_zero_based": 56,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 57,
+      "codepoint": "U+0031",
+      "character": "1"
+    },
+    {
+      "index_zero_based": 58,
+      "codepoint": "U+0032",
+      "character": "2"
+    },
+    {
+      "index_zero_based": 59,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 60,
+      "codepoint": "U+0064",
+      "character": "d"
+    },
+    {
+      "index_zero_based": 61,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 62,
+      "codepoint": "U+0079",
+      "character": "y"
+    },
+    {
+      "index_zero_based": 63,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 64,
+      "codepoint": "U+002E",
+      "character": "."
+    },
+    {
+      "index_zero_based": 65,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 66,
+      "codepoint": "U+0041",
+      "character": "A"
+    },
+    {
+      "index_zero_based": 67,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 68,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 69,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 70,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 71,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 72,
+      "codepoint": "U+0070",
+      "character": "p"
+    },
+    {
+      "index_zero_based": 73,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 74,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 75,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 76,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 77,
+      "codepoint": "U+006F",
+      "character": "o"
+    },
+    {
+      "index_zero_based": 78,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 79,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 80,
+      "codepoint": "U+0064",
+      "character": "d"
+    },
+    {
+      "index_zero_based": 81,
+      "codepoint": "U+006F",
+      "character": "o"
+    },
+    {
+      "index_zero_based": 82,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 83,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 84,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 85,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 86,
+      "codepoint": "U+006F",
+      "character": "o"
+    },
+    {
+      "index_zero_based": 87,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 88,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 89,
+      "codepoint": "U+0062",
+      "character": "b"
+    },
+    {
+      "index_zero_based": 90,
+      "codepoint": "U+0079",
+      "character": "y"
+    },
+    {
+      "index_zero_based": 91,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 92,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 93,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 94,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 95,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 96,
+      "codepoint": "U+006C",
+      "character": "l"
+    },
+    {
+      "index_zero_based": 97,
+      "codepoint": "U+0066",
+      "character": "f"
+    },
+    {
+      "index_zero_based": 98,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 99,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 100,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 101,
+      "codepoint": "U+0071",
+      "character": "q"
+    },
+    {
+      "index_zero_based": 102,
+      "codepoint": "U+0075",
+      "character": "u"
+    },
+    {
+      "index_zero_based": 103,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 104,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 105,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 106,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 107,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 108,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 109,
+      "codepoint": "U+0070",
+      "character": "p"
+    },
+    {
+      "index_zero_based": 110,
+      "codepoint": "U+006C",
+      "character": "l"
+    },
+    {
+      "index_zero_based": 111,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 112,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 113,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 114,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 115,
+      "codepoint": "U+0067",
+      "character": "g"
+    },
+    {
+      "index_zero_based": 116,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 117,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 118,
+      "codepoint": "U+0068",
+      "character": "h"
+    },
+    {
+      "index_zero_based": 119,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 120,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 121,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 122,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 123,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 124,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 125,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 126,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 127,
+      "codepoint": "U+002E",
+      "character": "."
+    },
+    {
+      "index_zero_based": 128,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 129,
+      "codepoint": "U+0054",
+      "character": "T"
+    },
+    {
+      "index_zero_based": 130,
+      "codepoint": "U+0068",
+      "character": "h"
+    },
+    {
+      "index_zero_based": 131,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 132,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 133,
+      "codepoint": "U+0062",
+      "character": "b"
+    },
+    {
+      "index_zero_based": 134,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 135,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 136,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 137,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 138,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 139,
+      "codepoint": "U+0079",
+      "character": "y"
+    },
+    {
+      "index_zero_based": 140,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 141,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 142,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 143,
+      "codepoint": "U+0070",
+      "character": "p"
+    },
+    {
+      "index_zero_based": 144,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 145,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 146,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 147,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 148,
+      "codepoint": "U+0079",
+      "character": "y"
+    },
+    {
+      "index_zero_based": 149,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 150,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 151,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 152,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 153,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 154,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 155,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 156,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 157,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 158,
+      "codepoint": "U+0064",
+      "character": "d"
+    },
+    {
+      "index_zero_based": 159,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 160,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 161,
+      "codepoint": "U+0076",
+      "character": "v"
+    },
+    {
+      "index_zero_based": 162,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 163,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 164,
+      "codepoint": "U+0079",
+      "character": "y"
+    },
+    {
+      "index_zero_based": 165,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 166,
+      "codepoint": "U+0032",
+      "character": "2"
+    },
+    {
+      "index_zero_based": 167,
+      "codepoint": "U+0039",
+      "character": "9"
+    },
+    {
+      "index_zero_based": 168,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 169,
+      "codepoint": "U+0064",
+      "character": "d"
+    },
+    {
+      "index_zero_based": 170,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 171,
+      "codepoint": "U+0079",
+      "character": "y"
+    },
+    {
+      "index_zero_based": 172,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 173,
+      "codepoint": "U+002E",
+      "character": "."
+    },
+    {
+      "index_zero_based": 174,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 175,
+      "codepoint": "U+0052",
+      "character": "R"
+    },
+    {
+      "index_zero_based": 176,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 177,
+      "codepoint": "U+0070",
+      "character": "p"
+    },
+    {
+      "index_zero_based": 178,
+      "codepoint": "U+006C",
+      "character": "l"
+    },
+    {
+      "index_zero_based": 179,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 180,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 181,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 182,
+      "codepoint": "U+006D",
+      "character": "m"
+    },
+    {
+      "index_zero_based": 183,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 184,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 185,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 186,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 187,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 188,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 189,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 190,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 191,
+      "codepoint": "U+006F",
+      "character": "o"
+    },
+    {
+      "index_zero_based": 192,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 193,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 194,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 195,
+      "codepoint": "U+0064",
+      "character": "d"
+    },
+    {
+      "index_zero_based": 196,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 197,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 198,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 199,
+      "codepoint": "U+0064",
+      "character": "d"
+    },
+    {
+      "index_zero_based": 200,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 201,
+      "codepoint": "U+006F",
+      "character": "o"
+    },
+    {
+      "index_zero_based": 202,
+      "codepoint": "U+006E",
+      "character": "n"
+    },
+    {
+      "index_zero_based": 203,
+      "codepoint": "U+006C",
+      "character": "l"
+    },
+    {
+      "index_zero_based": 204,
+      "codepoint": "U+0079",
+      "character": "y"
+    },
+    {
+      "index_zero_based": 205,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 206,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 207,
+      "codepoint": "U+0066",
+      "character": "f"
+    },
+    {
+      "index_zero_based": 208,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 209,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 210,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 211,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 212,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 213,
+      "codepoint": "U+0068",
+      "character": "h"
+    },
+    {
+      "index_zero_based": 214,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 215,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 216,
+      "codepoint": "U+006D",
+      "character": "m"
+    },
+    {
+      "index_zero_based": 217,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 218,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 219,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 220,
+      "codepoint": "U+0075",
+      "character": "u"
+    },
+    {
+      "index_zero_based": 221,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 222,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 223,
+      "codepoint": "U+0064",
+      "character": "d"
+    },
+    {
+      "index_zero_based": 224,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 225,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 226,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 227,
+      "codepoint": "U+0070",
+      "character": "p"
+    },
+    {
+      "index_zero_based": 228,
+      "codepoint": "U+0061",
+      "character": "a"
+    },
+    {
+      "index_zero_based": 229,
+      "codepoint": "U+0063",
+      "character": "c"
+    },
+    {
+      "index_zero_based": 230,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 231,
+      "codepoint": "U+0074",
+      "character": "t"
+    },
+    {
+      "index_zero_based": 232,
+      "codepoint": "U+0079",
+      "character": "y"
+    },
+    {
+      "index_zero_based": 233,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 234,
+      "codepoint": "U+0069",
+      "character": "i"
+    },
+    {
+      "index_zero_based": 235,
+      "codepoint": "U+0073",
+      "character": "s"
+    },
+    {
+      "index_zero_based": 236,
+      "codepoint": "U+0020",
+      "character": " "
+    },
+    {
+      "index_zero_based": 237,
+      "codepoint": "U+0072",
+      "character": "r"
+    },
+    {
+      "index_zero_based": 238,
+      "codepoint": "U+0065",
+      "character": "e"
+    },
+    {
+      "index_zero_based": 239,
+      "codepoint": "U+00AD",
+      "character": "­"
+    }
+  ],
+  "audit_evidence_non_ascii": [
+    {
+      "index_zero_based": 239,
+      "codepoint": "U+00AD",
+      "character": "­"
+    }
+  ],
+  "original_finish_reason": "stop",
+  "original_error": "ValueError: Invalid factual research grounding audit.",
+  "original_saved_draft_present": false,
+  "diagnostic_limit": "This receipt preserves and counts the original audit string. It does not execute the product validator or establish its rejecting predicate.",
+  "model_calls": 0,
+  "evaluation_calls": 0,
+  "original_outputs_replaced": false
+}
