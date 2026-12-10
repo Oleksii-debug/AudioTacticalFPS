@@ -1,5 +1,6 @@
 """Manual original music and sound cues through the shared local studio worker."""
 from pathlib import Path
+from time import monotonic as _generation_clock
 from uuid import uuid4
 
 from ..audio.model_manifest import LocalModelManifest, MAX_MODEL_MANIFEST_BYTES, digest_file
@@ -164,6 +165,7 @@ def show_generation(studio):
         stopped = studio.cancelled.is_set
 
         def work():
+            started = _generation_clock()
             if stopped():
                 raise InterruptedError('Local audio generation cancelled.')
             manifest = (LocalModelManifest.load(manifest_path, engine=engine, expected_sha256=manifest_sha256)
@@ -172,29 +174,37 @@ def show_generation(studio):
                 raise InterruptedError('Local audio generation cancelled.')
             device = manifest.settings.get('device', 'cpu') if engine in ('musicgen', 'ace-step') else None
             broker = controller._resource_broker(cancelled=stopped)
-            if stopped():
+            # Apply the same saved whole-attempt allowance used by scene
+            # production to direct music/SFX generation. Count elapsed
+            # manifest/broker preflight, resume verification and admission,
+            # not a new allowance for each chunk or each resource lease.
+            seconds = broker.limits.production_seconds
+            deadline = started + seconds if seconds else None
+            cancelled = stopped if deadline is None else (
+                lambda: _generation_clock() >= deadline or stopped())
+            if cancelled():
                 raise InterruptedError('Local audio generation cancelled.')
             credit, chunks = 0, ()
             if not sound and engine == 'procedural':
                 credit, chunks = procedural_resume_admission(
-                    target, cancelled=stopped, **{key: value for key, value in settings.items()
+                    target, cancelled=cancelled, **{key: value for key, value in settings.items()
                                                   if key not in ('engine', 'description')})
             elif not sound and engine == 'fluidsynth':
                 credit, chunks = fluidsynth_resume_admission(
-                    target, manifest=manifest, cancelled=stopped,
+                    target, manifest=manifest, cancelled=cancelled,
                     **{key: value for key, value in settings.items()
                        if key not in ('engine', 'description')})
             elif not sound and engine in ('musicgen', 'ace-step'):
                 credit, chunks = neural_resume_admission(
-                    target, manifest=manifest, cancelled=stopped, **settings)
+                    target, manifest=manifest, cancelled=cancelled, **settings)
             credit_options = {'resume_pcm_bytes': credit} if credit else {}
             if credit and device is not None:
                 credit_options['resume_engine'] = engine
             request = generation_request(duration, target.parent, broker.limits, music_device=device,
                                          sound_cue=(name, seed) if sound else None, **credit_options)
-            if stopped():
+            if cancelled():
                 raise InterruptedError('Local audio generation cancelled.')
-            with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=stopped) as lease:
+            with broker.reserve(request, operation_id='studio-generation:' + uuid4().hex, cancelled=cancelled) as lease:
                 if lease.cancelled():
                     raise InterruptedError('Local audio generation cancelled.')
                 if sound:

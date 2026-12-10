@@ -113,6 +113,8 @@ jobs:
             tests/audio/test_span_voices.py \
             tests/audio/test_res03_source_dialogue_suggestions.py \
             tests/ui/test_audio_studio.py \
+            tests/audio/test_res03_dialogue_document_context.py \
+            tests/audio/test_res03_utf8_plan_admission.py \
             tests/audio/test_production.py \
             2>&1 | tee res04-selected-span-voice-core-results/strict-source.txt
       - if: always()

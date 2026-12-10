@@ -114,11 +114,18 @@ def test_long_completed_sentence_does_not_authorize_an_unassigned_next_language(
     assert ranked[-1] == second
 
 
-@pytest.mark.parametrize('ending', ['.”', '.”)', '。」', '。”)', '.' + '”' * 1300])
+@pytest.mark.parametrize('prefix, ending, separator', [
+    ('У' * 1199, ending, ' ')
+    for ending in ['.”', '.”)', '。」', '。”)', '.' + '”' * 1300]
+] + [
+    (prefix, ending, '')
+    for prefix in ['У' * 1199, 'У' * 1190 + '3.14' + 'У' * 5]
+    for ending in ['。!?', '?!。', '!?。!?', '。' + '!' * 1300]
+])
 def test_terminator_and_closers_crossing_reader_cap_keep_next_sentence_independent(
-        tmp_path, monkeypatch, ending):
-    first = 'У' * 1199 + ending
-    source = first + ' Yes.'
+        tmp_path, monkeypatch, prefix, ending, separator):
+    first = prefix + ending
+    source = first + separator + 'Yes.'
     session, engine, ranked = configured_session(tmp_path, monkeypatch, source, maximum=None)
     observed = []
     try:

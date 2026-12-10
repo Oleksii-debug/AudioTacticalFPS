@@ -16,6 +16,29 @@ _DASH = re.compile(r'^([—–])\s+(.+)$')
 _NON_SPEAKERS = frozenset(('note', 'notes', 'chapter', 'section', 'title', 'date',
     'time', 'warning', 'http', 'https', 'примітка', 'розділ', 'глава', 'дата',
     'час', 'назва', 'увага'))
+# Suppress distinct neighboring structural fields, not an isolated dramatic
+# character named Author, Editor, etc. Sentence-like values stay reviewable.
+_DOCUMENT_FIELDS = frozenset(('author', 'publisher', 'edition', 'isbn', 'editor', 'year', 'abstract',
+    'introduction', 'methods', 'results', 'conclusion', 'conclusions',
+    'contents', 'references', 'bibliography', 'appendix', 'summary',
+    'автор', 'видавництво', 'видання', 'редактор', 'рік', 'анотація',
+    'вступ', 'методи', 'результати', 'висновок', 'висновки',
+    'зміст', 'джерела', 'бібліографія', 'додаток', 'резюме'))
+# A contiguous dash run after an explicit list heading is likely a list,
+# not a conversation. Do not infer this for speech-introducing colons.
+_LIST_WORDS = frozenset(('list', 'checklist', 'items', 'supplies', 'documents',
+    'materials', 'ingredients', 'requirements', 'tasks', 'equipment',
+    'список', 'перелік', 'документи', 'матеріали', 'інгредієнти',
+    'вимоги', 'завдання', 'обладнання'))
+
+
+def _list_intro(line):
+    if not line.endswith(':'):
+        return False
+    # Match the entire heading's final lexical word, not substrings in prose.
+    words = re.findall(r'[^\W\d_]+', line[:-1].casefold())
+    return bool(words and len(words) <= 3 and (
+        words[-1] in _LIST_WORDS or words[0] in ('list', 'checklist', 'список', 'перелік')))
 
 
 @dataclass(frozen=True)
@@ -60,19 +83,32 @@ def _named(line):
 def suggest(source):
     lines = _lines(source)
     named = [_named(raw.strip()) for raw in lines]
+    # A sequence of different metadata/heading fields without sentence-final
+    # dialogue punctuation is structural context. A single field or repeated
+    # dramatic role remains a normal proposal candidate.
+    structural = set()
+    for index, (left, right) in enumerate(zip(named, named[1:])):
+        if (left and right and left[0].casefold() != right[0].casefold()
+                and all(v[0].casefold() in _DOCUMENT_FIELDS
+                        and not v[1].endswith(('.', '!', '?', '…')) for v in (left, right))):
+            structural.update((index, index + 1))
+    named = [None if index in structural else value for index, value in enumerate(named)]
     counts = {}
     for value in named:
         if value:
             counts[value[0]] = counts.get(value[0], 0) + 1
     turns, offset = [], 0
+    list_context = False
     for index, raw in enumerate(lines):
         body = raw.rstrip('\r\n')
         line = body.strip()
         value = named[index]
         dash = _DASH.fullmatch(line)
         if dash:
-            value = ('Dialogue', dash.group(2).strip())
-        elif value:
+            value = None if list_context else ('Dialogue', dash.group(2).strip())
+        else:
+            list_context = _list_intro(line)
+        if not dash and value:
             label = value[0]
             neighbors = named[max(0, index - 1):index] + named[index + 1:index + 2]
             if not (label.isupper() or counts[label] > 1 or any(
