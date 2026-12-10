@@ -1,0 +1,661 @@
+{
+  "schema": "res11-p6-final-runtime-qualifier-source-freeze-independent-review/1",
+  "status": "NO_SOURCE_REVIEW_BLOCKERS_PENDING_MANDATORY_SOURCE_CI",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "reviewer": "wire6_auditor_finish",
+  "reviewed_source": {
+    "commit": "772e7a0d674cc45f8b9147950a774b5f3a67f9f3",
+    "tree": "7dc1e4490572be4e51fe759135063b0455b919b9",
+    "parent": "9968daa1353f296b9d86d8f55ae88b218f6c239f"
+  },
+  "runtime_donor": {
+    "commit": "9968daa1353f296b9d86d8f55ae88b218f6c239f",
+    "tree": "843fb88a14472f80ff400377a6994976f42d0cb6",
+    "parent": "a31c82ba9ddbd1e76569f8cb49584a17251d280f",
+    "added": 5,
+    "modified": 3,
+    "deleted": 0,
+    "renamed": 0
+  },
+  "final_composition_delta": {
+    "added": 8,
+    "modified": 0,
+    "deleted": 0,
+    "renamed": 0,
+    "comparison_base_matches_runtime_donor": true
+  },
+  "scope": "Independent read-only review of the final ordinary P6 runtime, first384 replay, two-resource receipt bindings, sealed qualifier/protocol, workflow and inert tests. No acceptance-policy change, extra quality gate, publication or model execution.",
+  "inventory": [
+    {
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "status": "modified",
+      "git_blob": "6ab249392fd46a2c3dcd84676f00c375eb8bf72a",
+      "bytes": 40677,
+      "sha256": "dc72c637c3cd137690b467f961d044b15ecc5588bcffb7b09fade17cfd554ac8"
+    },
+    {
+      "path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "status": "modified",
+      "git_blob": "b5d5268cbcd3c60fe0238b7295779c1ac9ee6cac",
+      "bytes": 36918,
+      "sha256": "838685da954c3307b01cc4973a6936345edb695a2bb771a3bfab58a2ac4e2efa"
+    },
+    {
+      "path": "carr-library/scripts/replay_p6_selected_development.py",
+      "status": "added",
+      "git_blob": "19c57ef6586046a31fd26c22b4f7ca6aba8b0b85",
+      "bytes": 31140,
+      "sha256": "b999ecefd62f9fc7d2013fd46e09bb5be47ef48e4186f0d9792bde8feaea6b45"
+    },
+    {
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "status": "modified",
+      "git_blob": "0703ad282a4f2d060b2c93ed94286c2f52e118b6",
+      "bytes": 34006,
+      "sha256": "1e38b43bee470ff64cc4ceb20f21d00d7b39429c288f05bc5a729219434c2005"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic_p6_runtime.py",
+      "status": "added",
+      "git_blob": "9add274091a0215ada123ae300c716a4ae5bc5de",
+      "bytes": 5960,
+      "sha256": "93f38c25808a9f8d7ae7761955fd31ae12a3b5c01d78bff3cebe0105c42ab67e"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p6_candidate_receipts.py",
+      "status": "added",
+      "git_blob": "44443fcdac311da986df3ded1fb82d4e07bde09b",
+      "bytes": 16316,
+      "sha256": "ab18f7d04f0dd7d39565c4c247929b6502c4b987a03c1cce763e595ba88db6ed"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p6_product_replay.py",
+      "status": "added",
+      "git_blob": "3a5aeac56e5241d1db8e354b477218c79b18b25d",
+      "bytes": 17617,
+      "sha256": "23f107641a5b9e9b41648734509394672954a790b8795eba79db3e028589637f"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p6_runtime.py",
+      "status": "added",
+      "git_blob": "4b678742897221bd17ae0ea09d7d7621400da69c",
+      "bytes": 8026,
+      "sha256": "becb56f4c496b97ebf731836150ad361e285d69f551afc02574baa23fecf863a"
+    },
+    {
+      "path": ".github/workflows/res11-p6-ordinary-regression.yml",
+      "status": "added",
+      "git_blob": "2994cbf6e3b1568b98def0233b2b6e44a5a564f8",
+      "bytes": 33672,
+      "sha256": "4bf45b8a2032a019d8b340a0321e5bc8d04ae3ec08bd75ca78664ccb42512273"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-p6-runtime-20261209/INTEGRATION.json",
+      "status": "added",
+      "git_blob": "747a285ea27a4bc1bed89535b57e4ab0f8a018f3",
+      "bytes": 6625,
+      "sha256": "7547f9b12aa02f3309bf4fbbcfc3c2e1d128741089e3d518e117058a00512461"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/p6-regression-qualification-protocol.json",
+      "status": "added",
+      "git_blob": "a0e7778faec9081033a8fa1986004c4b0a8cad84",
+      "bytes": 10029,
+      "sha256": "0f906f2bd2163baed6312bc6e354a7cbb87f8856e842933f04ede5a20b462f78"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-p6-ordinary-preparation-20261209/legacy-profile-adapter-independent-review.json",
+      "status": "added",
+      "git_blob": "f7af7ba36d0690790fb26e155afecd68a606487a",
+      "role": "Previously durable independent review retained unchanged; not executable code."
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-p6-ordinary-preparation-20261209/ordinary-workflow-independent-review.json",
+      "status": "added",
+      "git_blob": "aec18429e94cdc96a385dcf434734861fc570f88",
+      "role": "Previously durable independent review retained unchanged; not executable code."
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-p6-ordinary-preparation-20261209/root-first-development-independent-review.json",
+      "status": "added",
+      "git_blob": "4a365b90f1ac0d4c3a2056441144db36a554e5fd",
+      "role": "Previously durable independent review retained unchanged; not executable code."
+    },
+    {
+      "path": "carr-library/scripts/qualify_p6_regressions.py",
+      "status": "added",
+      "git_blob": "8ecbf255fa98f07e642fed780d59719aebd07bc8",
+      "bytes": 31154,
+      "sha256": "a32e9f4893951d7ab75c7dee6c933877f1f1f958ab4a01fbbc66da3b5b402108"
+    },
+    {
+      "path": "carr-library/tests/search/test_p6_regression_qualification.py",
+      "status": "added",
+      "git_blob": "e8e3f235e89fd1346d83768e20ce2ec441db55a7",
+      "bytes": 37912,
+      "sha256": "a4a6833fb66a87663eda52a6620d80ea42d1acf9d8d5058baeb795a6a0f6107a"
+    }
+  ],
+  "first_development_bindings": {
+    "source": "95f4bad3972b6ada189cb73362de92863960ada5",
+    "run_id": 48443827886,
+    "attempt": 1,
+    "archive": "a31c82ba9ddbd1e76569f8cb49584a17251d280f",
+    "features": {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-development-20261209/first95f4/features.json",
+      "git_blob": "0b15ee086bb9770e416e6b06ae0616db153a0be3",
+      "bytes": 470505,
+      "sha256": "5eb5b11e237889dcf4fe4085f87af90eb21204477d15a95b64020bd2cc4b937b"
+    },
+    "selection": {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-development-20261209/first95f4/selection.json",
+      "git_blob": "f7227ea85fb7f7458d0bd8e50db6fd1ff0d7cb20",
+      "bytes": 4861,
+      "sha256": "ee84018f50f2abeb12e318156957ea23178c63283c6a331244a7df357f8d23c9"
+    },
+    "development_protocol_sha256": "e6256a7bd662c38484ca954b28cbc434dea20bf14d6c587781dc36f081686f23",
+    "pair_model_identity": "414d59cc51b912b1d36504a0632b3bc829b0672dd7db8ce6024e1a75fe75a2c0",
+    "independently_recomputed": {
+      "scopeCount": 384,
+      "orderedOrdinals": true,
+      "complete": true,
+      "min": -2.643500566482544,
+      "selected": -2.643500566482544,
+      "cutoffMatch": true,
+      "witnesses": [
+        155
+      ],
+      "predMismatch": [],
+      "admitted": 75,
+      "rejected": 309,
+      "counts": {
+        "overall": {
+          "positive": 36,
+          "retained_positive": 36,
+          "negative": 348,
+          "admitted_negative": 39
+        },
+        "uk": {
+          "positive": 12,
+          "retained_positive": 12,
+          "negative": 116,
+          "admitted_negative": 16
+        },
+        "en": {
+          "positive": 12,
+          "retained_positive": 12,
+          "negative": 116,
+          "admitted_negative": 15
+        },
+        "sk": {
+          "positive": 12,
+          "retained_positive": 12,
+          "negative": 116,
+          "admitted_negative": 8
+        }
+      },
+      "selectedCounts": {
+        "en": {
+          "admitted_negative": 15,
+          "negative": 116,
+          "positive": 12,
+          "retained_positive": 12
+        },
+        "overall": {
+          "admitted_negative": 39,
+          "negative": 348,
+          "positive": 36,
+          "retained_positive": 36
+        },
+        "sk": {
+          "admitted_negative": 8,
+          "negative": 116,
+          "positive": 12,
+          "retained_positive": 12
+        },
+        "uk": {
+          "admitted_negative": 16,
+          "negative": 116,
+          "positive": 12,
+          "retained_positive": 12
+        }
+      },
+      "negativeSubgroups": {
+        "original-negative": 24,
+        "wrong-edition": 15
+      },
+      "abi": {
+        "inputs": [
+          {
+            "name": "input_ids",
+            "shape": [
+              "batch_size",
+              "sequence_length"
+            ],
+            "type": "tensor(int64)"
+          },
+          {
+            "name": "attention_mask",
+            "shape": [
+              "batch_size",
+              "sequence_length"
+            ],
+            "type": "tensor(int64)"
+          },
+          {
+            "name": "token_type_ids",
+            "shape": [
+              "batch_size",
+              "sequence_length"
+            ],
+            "type": "tensor(int64)"
+          }
+        ],
+        "outputs": [
+          {
+            "name": "logits",
+            "shape": [
+              "batch_size",
+              1
+            ],
+            "type": "tensor(float)"
+          }
+        ],
+        "providers": [
+          "CPUExecutionProvider"
+        ]
+      },
+      "errors": []
+    },
+    "original_anchor_maxima": {
+      "eligibleMaxMismatches": [],
+      "positiveMaxAllFinite": true,
+      "lexicalScopes": 0
+    },
+    "profile_and_historical_deltas": {
+      "profiles": {
+        "catalog": {
+          "recorded": "fd4d6638ac29919a1930b8606bd780c1d20c5ee29f9cda7cb703ebbfc9f2fc65",
+          "computed": "fd4d6638ac29919a1930b8606bd780c1d20c5ee29f9cda7cb703ebbfc9f2fc65",
+          "match": true
+        },
+        "selected_edition": {
+          "recorded": "a6cceea5baf97255c47dce8158f2f15df9e2e8d03f227eb11a5b80af27bfd6f6",
+          "computed": "a6cceea5baf97255c47dce8158f2f15df9e2e8d03f227eb11a5b80af27bfd6f6",
+          "match": true
+        }
+      },
+      "history": {
+        "p3": {
+          "oldAdmitted": 89,
+          "newAdmitted": 75,
+          "delta": [
+            13,
+            45,
+            55,
+            88,
+            97,
+            100,
+            113,
+            115,
+            127,
+            132,
+            192,
+            221,
+            285,
+            293,
+            302,
+            313,
+            330,
+            331,
+            332,
+            336,
+            337,
+            338
+          ],
+          "selectionMatch": true,
+          "protocolMatch": true
+        },
+        "p4": {
+          "oldAdmitted": 88,
+          "newAdmitted": 75,
+          "delta": [
+            13,
+            45,
+            55,
+            88,
+            97,
+            100,
+            113,
+            115,
+            127,
+            132,
+            192,
+            221,
+            272,
+            285,
+            293,
+            302,
+            313,
+            330,
+            331,
+            332,
+            336,
+            337,
+            338
+          ],
+          "selectionMatch": true,
+          "protocolMatch": true
+        },
+        "p5": {
+          "oldAdmitted": 65,
+          "newAdmitted": 75,
+          "delta": [
+            13,
+            29,
+            45,
+            55,
+            72,
+            73,
+            78,
+            88,
+            113,
+            132,
+            176,
+            196,
+            199,
+            206,
+            209,
+            221,
+            266,
+            268,
+            272,
+            285,
+            292,
+            293,
+            294,
+            302,
+            337,
+            338,
+            339,
+            367
+          ],
+          "selectionMatch": true,
+          "protocolMatch": true
+        }
+      }
+    },
+    "cutoff_hex": "-0x1.525e3a0000000p+1",
+    "threshold_selection": "Exactly the minimum of all36 positive eligible scores from the first original output. Negative labels do not select the cutoff. All384 frozen Boolean decisions match independent recomputation.",
+    "quality_interpretation": "The75/309 development decisions and39 admitted negative scopes are not a quality pass. The39 negatives are10 more than the historical P5 development count29. No retuning, replay or replacement was performed.",
+    "original_graph_matches_runtime_integration": true,
+    "original_source_body_recovery": "Read exact archived JSON blobs and verified hashes. This reviewer did not rerun models or independently decompress the original ZIP in this task.",
+    "separate_root_original_binding_review": {
+      "git_blob": "4a365b90f1ac0d4c3a2056441144db36a554e5fd",
+      "sha256": "0afdc5f3dde99f06d76bed31717868e5882a6a3386c47d39b45b3406a3ff7348",
+      "bytes": 4027,
+      "role": "Additional original source/query/window binding review; its checks are not relabelled as checks performed by this reviewer."
+    }
+  },
+  "runtime_review": {
+    "candidate_class": "carr_library.semantic_p6_runtime.P6OfflineSemanticRanker",
+    "default_generation": "Historical P3 remains the application and evaluation default.",
+    "source_delta": "Only explicit P6 dispatch was added to evaluate_retrieval.py and qualify_independent_retrieval.py. verify_retrieval_receipt.py adds pure P6 resource/catalog validation and P6 compare-axes resource equality. Historical P3/P4/P5 modules and quality implementations are unchanged by both reviewed commits.",
+    "profile": "The candidate retains whole-query cosine floors0.435 for catalog and0.25 for selected edition, hit floor0.25, parent P5 profile identities, exact first-development selection/features/protocol pins, immutable profiles and one frozen inclusive raw-logit cutoff.",
+    "admission": "One source window with score at or above the frozen cutoff admits the existing same-scope result set. The same first four whole-query-eligible windows are used. No atomic/context gate, score cache, diagnostic override, source-label lookup, output-based threshold selection or extra rank call is added.",
+    "scorer": "Previously reviewed pinned GTE scorer bytes are unchanged. Complete original query and exact source window preserve order, numbers and negation. All input pairs are validated before a native call;512 tokens maximum, batch1, one to four windows, CPUExecutionProvider, sequential, intra2/inter1, finite raw logits and no truncation.",
+    "evaluator": "Explicit --admission-generation p6 requires the distinct local pair resource and exact ordinary class. Every existing diagnostic override is rejected before construction. Actual LibraryApp search, source reopening/copy checks, ranking arithmetic and passive one-rank-call measurement remain unchanged.",
+    "after_verification": "Whole-query and pair resources are authenticated again after actual evaluation. Receipts carry both manifest identities, both after-verification booleans, exact observed graph ABI, distinct absolute local paths, dependency versions, actual candidate class and module hashes."
+  },
+  "receipt_review": {
+    "pure_validation": true,
+    "flow": "verify(raw,report) dispatches to verify_p6_admission_catalog, which invokes verify_p6_resources. Independent source binding verifies the actual module/harness bytes and extends the same two-resource identity across quality axes. The final qualifier extends this identity to all19 primary reports and the ordinary384 replay.",
+    "graph": "Broad structural graph validation is followed by exact equality with the ABI observed from the first pinned graph execution.",
+    "resources": "Approved MiniLM and sealed GTE manifests and identities are independently required, both after-verifications must be Boolean true, resource paths must be distinct absolute unambiguous local paths in one syntax, and exact runtime versions are required.",
+    "forbidden_relabeling": "Old admission generation/catalog, retired context/atomic metadata, changed cutoff/hex, diagnostic observations, GPU or changed CPU claims, missing parent/P6 module identities and mismatched resource identities are rejected.",
+    "historical_profile_compatibility": "The P6 adapter replaces the retired legacy concept-coverage metadata requirement with the complete P6 catalog/resource checks. It retains the original five fixture hashes, MiniLM identity, k5, mode ordering, source status, diverse ranking, query floor, ordinary flags, CPU2, paired ordering and unchanged legacy.assess arithmetic."
+  },
+  "ordinary_replay_review": {
+    "slots": 384,
+    "attempts": 1,
+    "ranker_instances": 1,
+    "model_resources": 2,
+    "scope_timeout_seconds": 60,
+    "total_cooperative_seconds": 1200,
+    "hard_workflow_seconds": 1230,
+    "stop_confirmation_seconds": 10,
+    "frozen_inputs": "Exact first P6 selection, protocol, P3/P4/P5 original predictions and runtime integration are bound before construction. The driver consumes the selected Boolean vector; it does not refit a threshold.",
+    "method": "One ordinary selected-edition app.search for each original scope in original order, using actual LibraryApp import/search and reopened hit checks. No rank/score/model observer or extra rank call is installed.",
+    "source": "Preflight requires the exact committed source and inventory; before/after source hashes and all fixed input hashes are bound.",
+    "failure_preservation": "All384 slots exist before inference; each becomes INCOMPLETE before search and COMPLETE only after source verification. First constructor/search error persists, later slots remain NOT_RUN, partial initialization has UNKNOWN_PARTIAL resource count, and cleanup or final-binding/checkpoint deadline errors cannot promote FAIL to MATCH.",
+    "outputs": "Exclusive initial output reservation and checkpoint replacement are limited to the same first attempt. Ordinary replay remains DEVELOPMENT_REPLAY_NOT_INDEPENDENT_QUALITY."
+  },
+  "final_qualifier_seal": {
+    "prior_capsule": "7b095885371c57ae230c86a2293c1478b756a54d",
+    "prior_independent_review": "f7af7ba36d0690790fb26e155afecd68a606487a",
+    "exact_diff": {
+      "files": [
+        {
+          "path": "scripts/qualify_p6_regressions.py",
+          "oldLines": 561,
+          "newLines": 561,
+          "changed": [
+            {
+              "line": 33,
+              "old": "PROTOCOL_SHA256 = '0000000000000000000000000000000000000000000000000000000000000000'",
+              "new": "PROTOCOL_SHA256 = '0f906f2bd2163baed6312bc6e354a7cbb87f8856e842933f04ede5a20b462f78'"
+            }
+          ]
+        },
+        {
+          "path": "tests/search/test_p6_regression_qualification.py",
+          "oldLines": 747,
+          "newLines": 747,
+          "changed": [
+            {
+              "line": 106,
+              "old": "    assert protocol['ordinary_replay']['admitted'] == 65",
+              "new": "    assert protocol['ordinary_replay']['admitted'] == 75"
+            },
+            {
+              "line": 107,
+              "old": "    assert protocol['ordinary_replay']['admitted_negative_scopes'] == 29",
+              "new": "    assert protocol['ordinary_replay']['admitted_negative_scopes'] == 39"
+            }
+          ]
+        }
+      ],
+      "protocol": [
+        {
+          "path": "ordinary_replay.admitted",
+          "old": null,
+          "new": 75
+        },
+        {
+          "path": "ordinary_replay.rejected",
+          "old": null,
+          "new": 309
+        },
+        {
+          "path": "ordinary_replay.admitted_negative_scopes",
+          "old": null,
+          "new": 39
+        },
+        {
+          "path": "ordinary_replay.changed_p3_ordinals",
+          "old": null,
+          "new": [
+            13,
+            45,
+            55,
+            88,
+            97,
+            100,
+            113,
+            115,
+            127,
+            132,
+            192,
+            221,
+            285,
+            293,
+            302,
+            313,
+            330,
+            331,
+            332,
+            336,
+            337,
+            338
+          ]
+        },
+        {
+          "path": "ordinary_replay.changed_p4_ordinals",
+          "old": null,
+          "new": [
+            13,
+            45,
+            55,
+            88,
+            97,
+            100,
+            113,
+            115,
+            127,
+            132,
+            192,
+            221,
+            272,
+            285,
+            293,
+            302,
+            313,
+            330,
+            331,
+            332,
+            336,
+            337,
+            338
+          ]
+        },
+        {
+          "path": "ordinary_replay.changed_p5_ordinals",
+          "old": null,
+          "new": [
+            13,
+            29,
+            45,
+            55,
+            72,
+            73,
+            78,
+            88,
+            113,
+            132,
+            176,
+            196,
+            199,
+            206,
+            209,
+            221,
+            266,
+            268,
+            272,
+            285,
+            292,
+            293,
+            294,
+            302,
+            337,
+            338,
+            339,
+            367
+          ]
+        },
+        {
+          "path": "development_selection.archive_commit",
+          "old": null,
+          "new": "a31c82ba9ddbd1e76569f8cb49584a17251d280f"
+        },
+        {
+          "path": "development_selection.features_sha256",
+          "old": null,
+          "new": "5eb5b11e237889dcf4fe4085f87af90eb21204477d15a95b64020bd2cc4b937b"
+        },
+        {
+          "path": "development_selection.selection_sha256",
+          "old": null,
+          "new": "ee84018f50f2abeb12e318156957ea23178c63283c6a331244a7df357f8d23c9"
+        },
+        {
+          "path": "development_selection.cutoff",
+          "old": null,
+          "new": -2.643500566482544
+        },
+        {
+          "path": "development_selection.cutoff_hex",
+          "old": null,
+          "new": "-0x1.525e3a0000000p+1"
+        },
+        {
+          "path": "development_selection.cutoff_witness_ordinals",
+          "old": null,
+          "new": [
+            155
+          ]
+        },
+        {
+          "path": "preparation_status",
+          "old": "DRAFT_PENDING_FIRST_P6_DEVELOPMENT_AND_RUNTIME",
+          "new": "SEALED_FOR_FIRST_ORDINARY_REGRESSION"
+        }
+      ]
+    },
+    "interpretation": "The sole qualifier source change is replacing the zero placeholder with the actual protocol SHA256. The only two test changes bind the actual admitted75 and negative39 counts. Protocol changes fill prior null first-run fields and change draft preparation status to sealed. Quality arithmetic and quality limits are unchanged.",
+    "originals": "Reads original artifacts without rewriting them, requires five byte-identical aliases and all19 primary reports, checks all fixed inputs/source context and first workflow attempt, rechecks original bytes after assessment and creates one exclusive qualifier output.",
+    "failures": "An exposed regression failure remains FAIL; missing/invalid provenance remains INVALID. No model/evaluator/replay call or retry is available to the qualifier.",
+    "outcome_scope": "REGRESSION_ONLY; fresh_cohorts0; automatic pass remains pending independent execution review; Plan6/D12-B/product acceptance is not decided."
+  },
+  "workflow_review": {
+    "git_blob": "2994cbf6e3b1568b98def0233b2b6e44a5a564f8",
+    "sha256": "4bf45b8a2032a019d8b340a0321e5bc8d04ae3ec08bd75ca78664ccb42512273",
+    "bytes": 33672,
+    "byte_exact_previously_reviewed": true,
+    "prior_review": "aec18429e94cdc96a385dcf434734861fc570f88",
+    "source_suites": 49,
+    "original_suites_preserved": 42,
+    "new_p6_suites": 7,
+    "both_source_operating_systems": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "model_job_needs_source": true,
+    "inventory": "One ordinary384 replay, one calibration command, ten legacy evaluations over five axes and two rankings, eight exposed topic/selected evaluations and five exact original diverse aliases.",
+    "isolation": "Unchanged e719 native isolation, process bounds and CIM cleanup confirmation. Qualifier assess and artifact upload retain the existing always behavior. Failed first acquisition/replay/evaluation evidence remains preserved.",
+    "first_attempt_only": true,
+    "quality_or_timeout_changes": false
+  },
+  "source_tests_review": {
+    "executed_by_this_reviewer": false,
+    "reason": "Local execution environment is unavailable. Exact final files were read and reviewed; no claimed Python or pytest result is fabricated.",
+    "new_runtime_receipt_replay_controls": "Read all three new source-test files. They cover frozen profiles, inclusive cutoff/floors/first4 anchors, constructor-before-override rejection, actual application/evaluator paths with inert engines, all384 binding, mismatched resources and ABI, partial constructor/search failure and late cleanup/final-checkpoint deadlines.",
+    "qualifier_controls": "Previously reviewed adapter controls are byte-exact apart from the two factual sealed counts; they preserve the old coverage failure reproduction and actual legacy quality arithmetic checks.",
+    "mandatory_next_evidence": "Existing final composed both-OS49-suite CI must pass before the sole model job. This is the existing workflow gate, not a new qualification condition."
+  },
+  "blocking_findings": [],
+  "limitations": [
+    "Static source review and pure JavaScript checksum/arithmetic verification do not establish successful Python imports, pytest execution, native replay, latency, exposed-regression quality or fresh qualification.",
+    "The first384 features are development evidence only. Their selection is frozen and was not changed in this review.",
+    "Final publication and actual execution belong to the parent agent. No branch was changed by this reviewer."
+  ],
+  "acceptance_policy_changed": false,
+  "new_or_relaxed_quality_gates": false,
+  "source_edits_by_reviewer": false,
+  "branch_changes_by_reviewer": false,
+  "model_calls_by_reviewer": 0,
+  "evaluator_calls_by_reviewer": 0,
+  "production_activation": false,
+  "actual_ordinary_execution": "NOT_PERFORMED_BY_REVIEWER",
+  "fresh_qualification": "NOT_ASSESSED",
+  "plan6_acceptance": "NOT_DECIDED"
+}
