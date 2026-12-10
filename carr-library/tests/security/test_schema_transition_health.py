@@ -675,3 +675,64 @@ def test_cli_help_never_echoes_ambient_program_name(monkeypatch, capsys):
     assert _HEALTH_PRIVATE_PROG not in captured.out
     assert '--lease-handle' in captured.out
     assert captured.err == ''
+
+
+def test_staged_health_deadline_stops_actual_canonical_media_read(paired, tmp_path, monkeypatch):
+    """Content-phase unit: native/installed admission is not qualified here."""
+    from carr_library.library_backup import create_backup, verify_backup
+    from tests.storage.test_incremental_media_cancellation import (
+        add_completed_media, stop_during_content_read,
+    )
+    d = paired
+    app = application.open_existing_library(d.live, _maintenance_schema=5)
+    add_completed_media(app, tmp_path)
+    backup = d.work / 'backup-v5'
+    shutil.rmtree(backup)
+    checksum = create_backup(app, backup, source_schema_version=5)
+    manifest = verify_backup(backup, checksum)
+    assert manifest['schema_version'] == 5
+    # Bind this genuine media-bearing V5 backup into the existing pairing.
+    # The fixture remains private staged data, never an installed B claim.
+    shutil.copyfile(backup / 'library.sqlite', d.staged / 'library.sqlite')
+    prepared = json.loads((d.work / 'prepared.json').read_bytes())
+    prepared['backup']['manifest_sha256'] = checksum
+    prepared['staged'].update(database_sha256=manifest['database']['sha256'],
+        database_bytes=manifest['database']['size_bytes'])
+    prepared_sha = write_record(d.work / 'prepared.json', prepared)
+    pairing = json.loads(d.path.read_bytes())
+    pairing['prepared']['sha256'] = prepared_sha
+    pairing_sha = write_record(d.path, pairing)
+    assert records._inputs(d.program, d.path, pairing_sha)['backup_root'] == backup
+    before = files(d.live), files(d.work)
+    clock, errors = [100.0], []
+    monkeypatch.setattr(subject, 'monotonic', lambda: clock[0])
+    deadline = subject._deadline
+
+    def observed_deadline(timeout):
+        check = deadline(timeout)
+
+        def checked():
+            try:
+                check()
+            except TimeoutError as error:
+                errors.append(error)
+                raise
+
+        return checked
+
+    monkeypatch.setattr(subject, '_deadline', observed_deadline)
+    # Only the platform/installed-program boundaries are substituted. The
+    # paired records, real local lease, archive and content verifier run fully.
+    monkeypatch.setattr(subject, '_native_owner', lambda owner: None)
+    monkeypatch.setattr(subject, '_runtime_prefix', lambda program: None)
+    monkeypatch.setattr(subject, '_program', lambda program, inputs, check: {})
+    monkeypatch.setattr(subject, '_migrate_staged', lambda *args, **kwargs: pytest.fail(
+        'Expired media verification reached staged mutation.'))
+    _, visits, reads = stop_during_content_read(
+        monkeypatch, lambda: clock.__setitem__(0, 101.0))
+    with pytest.raises(TimeoutError, match='exceeded its deadline') as caught:
+        subject.run_staged_health(d.program, d.path, pairing_sha, owner=None, timeout=1)
+    assert len(errors) == 1 and caught.value is errors[0]
+    assert len(visits) == 1 and reads == [1024**2]
+    assert (files(d.live), files(d.work)) == before
+    assert not (d.work / subject.HEALTH_FILE).exists()
