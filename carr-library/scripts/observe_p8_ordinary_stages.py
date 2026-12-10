@@ -77,6 +77,11 @@ def trace_search(app, workspace, edition, query, *, timeout, semantic, joint, th
             raise ValueError('Incomplete bounded native pair receipt.')
         if any(not isfinite(item['score']) for item in row['results']):
             raise ValueError('Nonfinite observed pair score.')
-    stages['final'] = [{'edition_id': hit['edition_id'], 'revision_id': hit['revision_id'],
-                        'passage_id': hit['passage_id']} for hit in hits]
+    # LibraryApp.search returns immutable SearchResult objects, not the
+    # dictionaries used by thematic.search. The public result has no passage_id.
+    # Preserve stable edition/revision and exact quotation digest, not random
+    # selection refs, bibliographic metadata, or private source text.
+    stages['final'] = [{'edition_id': hit.edition_id, 'revision_id': hit.revision,
+                        'quote_sha256': digest(hit.quote), 'verified': hit.verified}
+                       for hit in hits]
     return hits, stages
