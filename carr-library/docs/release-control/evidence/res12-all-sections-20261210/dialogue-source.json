@@ -1,0 +1,188 @@
+{
+  "schema": "resonance-independent-source-receipt-v1",
+  "reviewed_at_utc": "2026-12-10T07:46:48.338354+00:00",
+  "reviewer": "D01-D06 delegated independent AI source/primary-proof reviewer",
+  "status": "DONE_SOURCE_INTEGRATED",
+  "pr": 3837,
+  "candidate_sha": "d611309127df9a7ec84417d4237e963a1baa275b",
+  "receiver_sha": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "new_done_ids": [],
+  "whole_plan_status": "IN_PROGRESS",
+  "source_run": 48497318160,
+  "native_run": 48497326773,
+  "primary_results": {
+    "windows": {
+      "passed": 144,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "path": "tests/audio/test_res03_dialogue_document_context.py",
+          "cases": 6
+        },
+        {
+          "path": "tests/audio/test_res03_dialogue_explicit_prose.py",
+          "cases": 7
+        },
+        {
+          "path": "tests/audio/test_res03_source_dialogue_suggestions.py",
+          "cases": 7
+        },
+        {
+          "path": "tests/ui/test_audio_studio.py",
+          "cases": 66
+        },
+        {
+          "path": "tests/ui/test_res13_studio_action_locale.py",
+          "cases": 23
+        },
+        {
+          "path": "tests/audio/test_production.py",
+          "cases": 35
+        }
+      ],
+      "source_tree": "4a3c78b8ce681abee218978f3c8058dbe2594b70"
+    },
+    "linux": {
+      "passed": 144,
+      "failed": 0,
+      "skipped": 0,
+      "modules": [
+        {
+          "path": "tests/audio/test_res03_dialogue_document_context.py",
+          "cases": 6
+        },
+        {
+          "path": "tests/audio/test_res03_dialogue_explicit_prose.py",
+          "cases": 7
+        },
+        {
+          "path": "tests/audio/test_res03_source_dialogue_suggestions.py",
+          "cases": 7
+        },
+        {
+          "path": "tests/ui/test_audio_studio.py",
+          "cases": 66
+        },
+        {
+          "path": "tests/ui/test_res13_studio_action_locale.py",
+          "cases": 23
+        },
+        {
+          "path": "tests/audio/test_production.py",
+          "cases": 35
+        }
+      ],
+      "source_tree": "4a3c78b8ce681abee218978f3c8058dbe2594b70"
+    }
+  },
+  "native_results": {
+    "en": {
+      "status": "PASS_BOUNDED_DIRECTOR_ROUTE",
+      "checks": 590,
+      "keyboard_events": 441,
+      "speech_events": 413,
+      "source_contracts": 510,
+      "original_artifact_hashes_independently_verified": true,
+      "native_dialogue_suggestions_or_span_voice_route": "NOT_RUN",
+      "manual_physical_listening": "NOT_RUN"
+    },
+    "uk": {
+      "status": "PASS_BOUNDED_DIRECTOR_ROUTE",
+      "checks": 590,
+      "keyboard_events": 441,
+      "speech_events": 417,
+      "source_contracts": 510,
+      "original_artifact_hashes_independently_verified": true,
+      "native_dialogue_suggestions_or_span_voice_route": "NOT_RUN",
+      "manual_physical_listening": "NOT_RUN"
+    }
+  },
+  "artifacts": [
+    {
+      "id": 16379335441,
+      "bytes": 11497,
+      "sha256": "4fd771f0de126df16b888a5a565b6eea649dab6f685673c56a74531acc4359ec",
+      "downloaded": true,
+      "crc": "PASS"
+    },
+    {
+      "id": 16378440243,
+      "bytes": 7489,
+      "sha256": "c71756feca60c94a8d65201f9c9e94324f6284064acd5481aa3ab16ffdfbe076",
+      "downloaded": true,
+      "crc": "PASS"
+    },
+    {
+      "id": 16379370282,
+      "bytes": 9257065,
+      "sha256": "df7d059a16ba059958c99a24bd7b8c96b0f8c9d0af90d887d7c59807e30d877e",
+      "downloaded": true,
+      "crc": "PASS"
+    },
+    {
+      "id": 16376409776,
+      "bytes": 8870938,
+      "sha256": "6008964c52b410194f5241bd6eb46aa870755d6e23c70a3c388864c265ff2591",
+      "downloaded": true,
+      "crc": "PASS"
+    }
+  ],
+  "permanent_postimages": [
+    {
+      "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+      "blob": "2af2f9da1eeadf97d33005edf26a5cb6ba72547e",
+      "sha256": "7950779f13a03f7717b3b9f502c8495dd81b13e91bad3646083b6e79b77b94b4"
+    },
+    {
+      "path": "carr-library/tests/audio/test_res03_dialogue_explicit_prose.py",
+      "blob": "1245b7e4db79eec0d66c1ac40ef6c532d642479d",
+      "sha256": "d232a71c61d1974d773d9261a1f774ac850a0ccdabc96565f22c496b42aebf45"
+    }
+  ],
+  "cleanup": {
+    "pr": 3837,
+    "expected_head": "d611309127df9a7ec84417d4237e963a1baa275b",
+    "changes": [
+      {
+        "path": ".github/workflows/res03-source-dialogue-review.yml",
+        "expected_blob": "9178aeac42f7b783397e542b2f8a1c517b589dab",
+        "blob": "720d22802cc08d32536af7c1d68486533333ab7f",
+        "sha256": "9e690061b3585f54bcf195280a0c6d52d445076d98d17731fb9d66549ddabbcf"
+      }
+    ],
+    "scope": "Restore only the temporary branch selector; keep the two added complete regression modules in the established source gate. Runtime and tests remain identical to accepted d611 head."
+  },
+  "verified_scope": [
+    "Local conservative explicitly attributed EN/UK curly-quote suggestions; before/after narration preserved in approved output order; original source bytes/offsets unchanged.",
+    "Review requires proposal equality against current source and explicit per-row role acceptance; rejected rows and source-looking directives remain literal narration.",
+    "At most one explicit quote per row; ambiguous/nested/unmarked quotations remain narration; separated explicit labels require bounded corroboration, no inferred speaker identity.",
+    "Source guards, MAX_SOURCE1MiB and MAX_SUGGESTIONS250 retained. Original detector corpus unchanged; added examples are regression cases, not independent human quality proof.",
+    "Complete source suites cover exact controller save/reopen/undo/redo and production event identity. Native inherited gate supports existing Director/Studio/favorites regression scope only, not the new dialogue review route."
+  ],
+  "historical_failure": {
+    "head": "79d5db0",
+    "run": 48494302306,
+    "reason": "Four missed Ukrainian comma-space-dash postquote attribution cases, fixed by punctuation whitespace matching only. Existing failure remains recorded in PR comment7578881263."
+  },
+  "compatibility": {
+    "base": "4aef24e4f2adb5af9466c9253f828d0a52f06cf1",
+    "receiver": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "ahead": 16,
+    "behind": 0,
+    "changed_paths": 13,
+    "own_path_overlap": [],
+    "dialogue_preimage_unchanged": true,
+    "related_span_voice_change": "#3821 adds guard_span_voice_edit before approval/text/mode changes and includes span_voices in modal freshness binding. Default None preserves the qualified dialogue route; existing overrides must be explicitly removed. Saved v5 is exclusive to literal narration; successful approved dialogue uses the existing structured-script route. No override/role mapping is silently overwritten.",
+    "other_carry": "OmniVoice registration boundary and source-only delivery/translation tests do not alter source dialogue suggestion/approval contracts.",
+    "not_claimed": "Whole receiver native route or new span controls acceptance; parent/root is handling native span qualification separately."
+  },
+  "material_findings": [],
+  "next_action": "Root applies exact one-line selector cleanup with expected d611 head, verifies permanent postimages, integrates via existing receiver rights and performs merge readback. No repeated unchanged source/native run required for selector-only cleanup. Preserve human/physical/quality/common-candidate obligations.",
+  "integration": {
+    "pr": 3837,
+    "cleanup_sha": "8f13c2267afbf92a2326636c91b701b1abcbb90d",
+    "merge_sha": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+    "new_native_route": "NOT_RUN_IN_INHERITED_NATIVE_PROOF; separate exact3849 now running"
+  }
+}

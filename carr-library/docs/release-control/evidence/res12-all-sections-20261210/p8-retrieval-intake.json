@@ -1,0 +1,162 @@
+{
+  "schema": "res12-p8-first-development-independent-intake/1",
+  "reviewed_utc": "2026-12-10T07:53:16.979027+00:00",
+  "candidate_sha": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+  "pr": 3652,
+  "run_id": 48492342637,
+  "job_id": 148966946288,
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48492342637",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48492342637/job/148966946288",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48492342637/artifacts/16375309140"
+  ],
+  "artifact": {
+    "id": 16375309140,
+    "bytes": 218528,
+    "sha256": "00ceccdc0eca079043ea9b76669eba84dab5c888615a88187661fcff0123cdd0",
+    "members": 36,
+    "crc": "PASS"
+  },
+  "verdict": "DEVELOPMENT_CANDIDATE_REQUIRES_ACTUAL_REPLAY",
+  "quality_acceptance": "NOT_ASSESSED",
+  "production_activation": false,
+  "new_done_ids": [],
+  "assertions": {
+    "source_committed_file_hashes_verified": 6,
+    "source_before_after_identical": 594,
+    "complete_scopes": 384,
+    "anchors": 384,
+    "raw_float32_and_binary64_margins_verified": 384,
+    "complete_template_token_budgets_verified": 384,
+    "scorer_calls_started": 384,
+    "model_initializations_attempted": 1,
+    "model_instances": 1,
+    "automatic_retry": false,
+    "source_unchanged": true,
+    "selector_model_calls": 0,
+    "full_raw_and_product_mask_equality": true,
+    "firewall_before": "PASS",
+    "firewall_after": "PASS",
+    "owned_firewall_cleanup": "PASS",
+    "owned_process_liveness": "QUIESCENT",
+    "runtime_released": true,
+    "model_after_verified": true
+  },
+  "frozen_selection": {
+    "counts": {
+      "overall": {
+        "positive": 36,
+        "retained_positive": 36,
+        "negative": 348,
+        "admitted_negative": 39
+      },
+      "uk": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 15
+      },
+      "en": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 9
+      },
+      "sk": {
+        "positive": 12,
+        "retained_positive": 12,
+        "negative": 116,
+        "admitted_negative": 15
+      }
+    },
+    "negative_by_subgroup": {
+      "original-negative": 22,
+      "wrong-edition": 17
+    },
+    "cutoff": -7.29570460319519,
+    "cutoff_hex": "-0x1.d2ecd30000000p+2",
+    "interval": {
+      "high": -7.295455455780029,
+      "high_hex": "-0x1.d2e8be0000000p+2",
+      "low": -7.295953750610352,
+      "low_hex": "-0x1.d2f0e80000000p+2",
+      "midpoint": -7.29570460319519,
+      "midpoint_hex": "-0x1.d2ecd30000000p+2",
+      "strict_interior": true
+    },
+    "high_witness_ordinals": [
+      70
+    ],
+    "low_witness_ordinals": [
+      367
+    ]
+  },
+  "timing": {
+    "elapsed_seconds": 239.70299999999997,
+    "load_seconds": 3.4220000000000255,
+    "scope": "DEVELOPMENT_NOT_PRODUCT_LATENCY"
+  },
+  "dependency_paths_and_blobs": [
+    {
+      "path": ".github/workflows/res11-p8-joint-development.yml",
+      "git_blob": "8ef601c67f3cd95944fadc3c615a591c6098c275",
+      "sha256": "9b31e5a011b5b7e1e78f882a99a54820e4651b84afa5e06c6f489b8cd3b03bda",
+      "bytes": 23093,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f4e0052574ac093ae83183fc533265a815c8dcd2/.github/workflows/res11-p8-joint-development.yml"
+    },
+    {
+      "path": "carr-library/scripts/plan6_p8_development.py",
+      "git_blob": "544aa600ed7a7a527c026e6541de6a9f0ac1c1b5",
+      "sha256": "ad27cd0f253720526721b4a732b10e0ae884f2d950a9b94a1de259978c46cb3c",
+      "bytes": 41950,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f4e0052574ac093ae83183fc533265a815c8dcd2/carr-library/scripts/plan6_p8_development.py"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-p8-development-20261209/PROTOCOL.json",
+      "git_blob": "ad518ce3855b17c177fd4ae018677b6cbc396dc8",
+      "sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330",
+      "bytes": 49227,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f4e0052574ac093ae83183fc533265a815c8dcd2/carr-library/docs/acceptance/res11-p8-development-20261209/PROTOCOL.json"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic_p8.py",
+      "git_blob": "51f67da9b218860292e8d4c49d661c2d2a2f73bf",
+      "sha256": "8519f3f5720988dccae601da8188208110180ecb6c96221efd3f1bb4f9c103e6",
+      "bytes": 17929,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f4e0052574ac093ae83183fc533265a815c8dcd2/carr-library/src/carr_library/semantic_p8.py"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic_p8_registry.py",
+      "git_blob": "0d5f26cac7d28b39a2c944da3978534d20e3834b",
+      "sha256": "3760fb79720f416a8422b9329665c03cae8b90a45adece83791b0e884bbaaa6c",
+      "bytes": 23611,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f4e0052574ac093ae83183fc533265a815c8dcd2/carr-library/src/carr_library/semantic_p8_registry.py"
+    },
+    {
+      "path": "carr-library/tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json",
+      "git_blob": "598e51aa8d067ccb369bcff47b013488164e8ba0",
+      "sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+      "bytes": 8296,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/f4e0052574ac093ae83183fc533265a815c8dcd2/carr-library/tests/search/fixtures/res11_threshold_calibration_uk_en_sk.json"
+    }
+  ],
+  "original_report_sha256": {
+    "p8-preflight.json": "5c40417559f0e4f3850088ddeb6094b4d4804b97c1aab8bdfc1b906b3c389329",
+    "features.json": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b",
+    "selection.json": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57",
+    "acquisition.json": "00239159dca4a532f1e13e0a1330b8dacbe9896985d6283f65c3179726f9ec8e",
+    "collection-process.json": "53a5aa56975b100dc5a240d9f21efbe4363713b30628e4ba56e95a66db96455d",
+    "firewall-cleanup.json": "7c1f8ac39d2a23ac445d861b29a255a29096df7649cf5e2dcc37384e2badf5dd",
+    "firewall-cleanup-liveness.json": "276b583401c15073eeab3a4c27ffa338dbc6399cb24a228e9f8daa601c9a5dec"
+  },
+  "limitations": [
+    "No model inference was performed by this independent intake.",
+    "The other 588 recorded source paths are before/after equality only; this intake independently refetched six key immutable source paths.",
+    "Development 36 positive /348 negative labels are exposed; they cannot establish fresh-corpus quality or default activation.",
+    "39 admitted negative development scopes remain; the frozen development feasibility condition is distinct from final quality acceptance.",
+    "No actual ordinary-product parity replay, cross-host numeric equivalence, permanent authenticated distribution, or fresh V6 qualification is established by this receipt.",
+    "Native outbound attempts were NOT_MEASURED; process firewall rules and cleanup were observed, not a measured zero-attempt claim.",
+    "This is independent AI review, not human or physical accessibility evidence."
+  ],
+  "next_action": "Existing P8 owner: consume this first frozen development result; perform the declared actual replay/parity and permanent-resource steps without repeating the 384-pair collection or changing the frozen selection. Preserve all prior FAIL evidence."
+}

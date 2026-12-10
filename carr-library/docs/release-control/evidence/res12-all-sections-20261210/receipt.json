@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "owner": "RES-12 / D15",
-  "updated_utc": "2026-12-10T07:48:01.018Z",
+  "updated_utc": "2026-12-10T08:01:40.126Z",
   "status": "IN_PROGRESS",
   "requested_scope": "Complete all 18 directions / 8 original plans, receiving each proven section sequentially.",
-  "candidate_sha": "ab78079fc1c843f7889e6b1feed9cf1ab83791ae",
+  "candidate_sha": "b8c4fee783dbac91afd64aeee80769adbbb75789",
   "release_candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
   "new_done_ceu_ids": [],
   "new_done_plan_ids": [],
@@ -44,12 +44,42 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3839#issuecomment-7579070458",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48497837365"
       ]
+    },
+    {
+      "id": "D03-original-explicit-dialogue-source",
+      "status": "DONE",
+      "pr": 3837,
+      "tested_sha": "d611309127df9a7ec84417d4237e963a1baa275b",
+      "integrated_sha": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+      "run": 48497318160,
+      "source_parent_cases_per_os": 144,
+      "failed": 0,
+      "skipped": 0,
+      "compatibility": "Exact source2af2f9da and test1245b7e4 preserved by receiver merge. Related3821 span guards preserve original/default dialogue semantics and require explicit removal of active word overrides. Inherited native run48497326773 covers only existing Director/Studio/favorites, not new dialogue/span UI.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3837",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48497318160",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/evidence/res12-all-sections-20261210/dialogue-source.json"
+      ]
     }
   ],
   "pending_pr": [
-    3837
+    3849,
+    3855
   ],
-  "pending_run": null,
+  "pending_run": [
+    48499915439,
+    48500359073
+  ],
   "blocker": "Whole release still depends on compatible original-plan/model quality, rights, physical/native evidence and D17-B; no fabricated promotion.",
-  "next_action": "Receive ready3837 source proof; qualify missing ordinary dialogue and selected-span voice controls in existing Windows EN/UK development harness. Delegated workers cover D01-D18 independently without duplicate model campaigns."
+  "next_action": "Accept required native3849 and source3855 outcomes. D01-D18 delegated scopes and primary P8 intake saved; current90 independent research answer review in progress, no extra inference or quality promotion. Preserve final release, rights and human/physical prerequisites.",
+  "material_files": [
+    "carr-library/docs/release-control/evidence/res12-all-sections-20261210/d01-d06.json",
+    "carr-library/docs/release-control/evidence/res12-all-sections-20261210/d07-d12.json",
+    "carr-library/docs/release-control/evidence/res12-all-sections-20261210/d13-d18.json",
+    "carr-library/docs/release-control/evidence/res12-all-sections-20261210/dialogue-source.json",
+    "carr-library/docs/release-control/evidence/res12-all-sections-20261210/p8-retrieval-intake.json",
+    "carr-library/docs/release-control/evidence/res12-all-sections-20261210/health-local.json",
+    "carr-library/docs/release-control/evidence/res12-all-sections-20261210/native-pending.json"
+  ]
 }

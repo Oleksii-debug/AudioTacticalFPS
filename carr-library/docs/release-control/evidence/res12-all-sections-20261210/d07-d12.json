@@ -1,0 +1,251 @@
+{
+  "schema": "res12-d07-d12-live-projection/1",
+  "observed_utc": "2026-12-10T07:54:51.434453+00:00",
+  "elected_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+  "receiver_observed": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "rules_blob": "0a3371bb163c8c2dcfc26300c60cd6843a5fb810",
+  "gates_blob": "7055864c8f01875aa13bb622278910cfa94ccb85",
+  "source": "GitHub live control plus primary runs, original requirements; next_action is scoped, not whole-plan completion",
+  "new_done_ids": [],
+  "directions": [
+    {
+      "direction": "D07",
+      "source_state_blob": "3dd78221ae01449079da76819a8407ff4dc72a82",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D07.json",
+      "states": [
+        {
+          "id": "D07-A",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "9f8a2e6878a1cc07109014470577bbaf135859c1",
+          "pending_pr": [],
+          "pending_run": [],
+          "updated_utc": "2026-12-10T06:15:54.342Z"
+        },
+        {
+          "id": "D07-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "e5f55c41cfe73a64f0d692f30452a94a3659b26c",
+          "pending_pr": [
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3575"
+          ],
+          "pending_run": [],
+          "updated_utc": "2026-12-10T07:29:30Z"
+        },
+        {
+          "id": "D07-C",
+          "status": "BLOCKED",
+          "candidate_sha": null,
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-10T02:17:00Z"
+        }
+      ],
+      "outcome": "IN_PROGRESS/BLOCKED: accepted source components retained; current ASR noise diagnostic rejected; authorized supplied private worker/diarization/physical route not requalified.",
+      "remaining": [
+        "D07-A exact supplied-worker combined local route and accessibility",
+        "D07-B original ASR/diarization quality",
+        "D07-C common candidate supplied-worker/native reopen and actual accessibility"
+      ],
+      "accepted_ready": "#3575 e5f55c41cfe73a64f0d692f30452a94a3659b26c /run48495107468 already independently reviewed in the07:36:35Z PR comment: execution succeeded but quality regression/negative findings retained; no repeat.",
+      "next_action": "Preserve e5f55 diagnostic, use original quality denominator; no unchanged private access retry before08:17Z; source-independent work continues."
+    },
+    {
+      "direction": "D08",
+      "source_state_blob": "c2556d40650e88d8caba9aecd6c19b661fc0bfc1",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D08.json",
+      "states": [
+        {
+          "id": "D08-A",
+          "status": "DONE",
+          "candidate_sha": "6ab637826daaa247ee77e81c775b656cb09a6f40",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-10T06:16:54Z"
+        },
+        {
+          "id": "D08-B",
+          "status": "DONE",
+          "candidate_sha": "10fdc98dc7242b8e5cd7027c5869db10e0a239ac",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-09T22:31:36Z"
+        },
+        {
+          "id": "D08-C",
+          "status": "BLOCKED",
+          "candidate_sha": "add5bb36d17c9b95f293625dbdc167f6dccc7f4c",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-10T07:19:34Z"
+        }
+      ],
+      "outcome": "2/3 DONE; C automated components accepted, physical evidence/common elected candidate carry remains BLOCKED.",
+      "remaining": [
+        "D08-C physical hearing/manual NVDA/physical keyboard evidence and materially changed common-candidate carry"
+      ],
+      "next_action": "Retain A/B and exact completed native component receipts; do not relabel synthetic/harness controls as physical acceptance."
+    },
+    {
+      "direction": "D09",
+      "source_state_blob": "4432b5d1dc5030280fb96ec9478616efc3135945",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D09.json",
+      "states": [
+        {
+          "id": "D09-A",
+          "status": "DONE",
+          "candidate_sha": "d290d057d003e06b48f910d5e10f73c542135cb7",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-10T07:15:54Z"
+        },
+        {
+          "id": "D09-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "118b17802539e0865c260f6bb6875a9a27b4605f",
+          "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3771",
+          "pending_run": null,
+          "updated_utc": "2026-12-10T01:13:11Z"
+        },
+        {
+          "id": "D09-C",
+          "status": "BLOCKED",
+          "candidate_sha": null,
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-09T22:43:50Z"
+        }
+      ],
+      "outcome": "A DONE; B quality IN_PROGRESS; C independent bilingual/physical long-document route BLOCKED.",
+      "remaining": [
+        "D09-B full balanced independent bilingual quality under original thresholds",
+        "D09-C original long-document Stop/Resume/changes/reading/export common-candidate proof"
+      ],
+      "next_action": "Keep #3771 diagnostic separate: assisted improvements do not qualify unassisted meaning; no repeat of exposed fixtures."
+    },
+    {
+      "direction": "D10",
+      "source_state_blob": "55c05c240c023a336a2a4f0bc8476f0483e19233",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D10.json",
+      "states": [
+        {
+          "id": "D10-A",
+          "status": "DONE",
+          "candidate_sha": "bac3b1243ad7fd1f44fcd85bec3fe9d60270709a",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-10T06:22:57.505Z"
+        },
+        {
+          "id": "D10-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "4fc2689a533cbba98ecb01f88496dcabc148af05",
+          "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/1944",
+          "pending_run": null,
+          "updated_utc": "2026-12-10T07:21:00Z"
+        },
+        {
+          "id": "D10-C",
+          "status": "DONE",
+          "candidate_sha": "bff3bd0f553e47bd6be92a22bccb7b04525f0985",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-10T03:23:45Z"
+        }
+      ],
+      "outcome": "A/C DONE preserved; B IN_PROGRESS because book-disjoint, rights-cleared original OCR quality remains unproved.",
+      "remaining": [
+        "D10-B rights-cleared book-disjoint glyph-rich material, independent validation and original quality thresholds"
+      ],
+      "accepted_ready": "#1944 4bb9a53/run48486638194 terminal FAIL with48raw observations already independently recovered twice; raw baselines646/914, not hardcoded632/888. No repeated model audit.",
+      "next_action": "Retain exposed-model improvements and false glyph insertions as diagnostic only; do not register/promote weights or relax required apostrophe/dash evidence."
+    },
+    {
+      "direction": "D11",
+      "source_state_blob": "7e684040a969b2c8d8985f05bc185700c17ea06b",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D11.json",
+      "states": [
+        {
+          "id": "D11-A",
+          "status": "DONE",
+          "candidate_sha": "4faea0e05a3d7b19aeddf247fb4666e041a08b35",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-09T23:19:46Z"
+        },
+        {
+          "id": "D11-B",
+          "status": "DONE",
+          "candidate_sha": "8522aaa04e69f183f8f4c2814b513611e74783a9",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-09T10:18:31Z"
+        },
+        {
+          "id": "D11-C",
+          "status": "DONE",
+          "candidate_sha": "bff3bd0f553e47bd6be92a22bccb7b04525f0985",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-09T13:40:54Z"
+        }
+      ],
+      "outcome": "3/3 DONE retained on their exact accepted scopes. Plan6 remains IN_PROGRESS through D12/resource/answer/native prerequisites.",
+      "remaining": [],
+      "next_action": "Only material dependency carry on elected successor; no re-run/reopen without proven regression."
+    },
+    {
+      "direction": "D12",
+      "source_state_blob": "f75ffd8d0bdd1679ca51511673654c205f749078",
+      "source_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/resonance/release-control-v1/carr-library/docs/release-control/state/D12.json",
+      "states": [
+        {
+          "id": "D12-A",
+          "status": "DONE",
+          "candidate_sha": "ed8aafc226642fdc4df876137b6d0e7aca92e13e",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-09T23:19:46Z"
+        },
+        {
+          "id": "D12-B",
+          "status": "IN_PROGRESS",
+          "candidate_sha": "b150ed467eb089052532aebd58e7695b360a7a9a",
+          "pending_pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668",
+          "pending_run": null,
+          "updated_utc": "2026-12-10T07:16:07Z"
+        },
+        {
+          "id": "D12-C",
+          "status": "DONE",
+          "candidate_sha": "bff3bd0f553e47bd6be92a22bccb7b04525f0985",
+          "pending_pr": null,
+          "pending_run": null,
+          "updated_utc": "2026-12-09T13:40:54Z"
+        }
+      ],
+      "outcome": "A/C DONE; B IN_PROGRESS. Fresh P8 development execution independently accepted as candidate requiring actual replay; current ordinary4B90first outputs terminal mixed FAIL require independent semantic adjudication.",
+      "remaining": [
+        "P8 actual ordinary-product replay/parity, permanent authenticated resource and fresh qualification",
+        "Current90 first-output semantic review and original answer quality",
+        "Current ordinary native route after owned archived-path repair"
+      ],
+      "next_action": "Review ccd236b/run48492143013 first90 current raw outputs without inference, untouchedfutureV10, alteredpolicy or duplicate active modelrun; root owns state/merge."
+    }
+  ],
+  "ready_evidence": {
+    "p8": {
+      "candidate_sha": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+      "run": 48492342637,
+      "job": 148966946288,
+      "receipt": "p8/receipt.json",
+      "verdict": "CANDIDATE_REQUIRES_ACTUAL_REPLAY; no CEU promotion"
+    },
+    "ordinary4b": {
+      "candidate_sha": "ccd236b46335faa05647689a0dedecb7b6124e36",
+      "run": 48492143013,
+      "aggregate_job": 148976339111,
+      "status": "FAIL",
+      "independent_review": "CLAIMED_BY_THIS_LANE_PENDING"
+    }
+  }
+}

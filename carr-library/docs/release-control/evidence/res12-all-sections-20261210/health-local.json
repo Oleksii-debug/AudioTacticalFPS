@@ -1,0 +1,73 @@
+{
+  "schema": "resonance-d17-canonical-health-reception-v1",
+  "updated_utc": "2026-12-10T07:56:30Z",
+  "status": "IN_PROGRESS_REQUIRED_SOURCE_CI",
+  "criterion": "D17-B",
+  "base_receiver": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+  "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "changed_paths": [
+    "carr-library/tests/security/test_schema_transition_health.py",
+    ".github/workflows/res12-schema-health-pairing-source.yml"
+  ],
+  "claim_overlap": "none; root explicitly assigned missing canonical real-pairing deadline scope; latest20 live open PRs checked07:50Z",
+  "problem": "Receiver omitted canonical test traversing real paired V5 records, media backup and real local lease. Existing short deadline test replaces _inputs and installation_lease with doubles.",
+  "change": "Append exact canonical function body; all33 existing receiver definitions AST unchanged. Existing short deadline scenario preserved.",
+  "restored_contracts": [
+    "real generated media-bearing V5 backup and paired checksums",
+    "real _inputs and local lease",
+    "same original deadline TimeoutError survives content verification",
+    "exactly one content visit and one1MiB read",
+    "no migration or health receipt",
+    "all live/work file bytes unchanged"
+  ],
+  "local": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "postimage_blob": "69ce8e3932f070c69a381959ee05dd4d08ddd418",
+    "sha256": "8e425c44b431bf5c7669837aba73428b1e9cc9acc16c71272380cf2002e851fa",
+    "original_receiver_nodes_preserved": 33,
+    "added_test_AST_equals_canonical": true,
+    "tests": 73,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_sha256": "9612f2a107bf0c61baa2abb5dd517506c8417a31fa77865c17a142dfd9fef366",
+    "receiver_preimage_exact_blob": "1624312ca9571a3e0b86a355d90032eb35120ab7",
+    "canonical_exact_blob": "92f1f2af68ee980bca9907238af8cc439dee1704",
+    "reconstructed_tested_postimage": "exact preimage + two newlines + exact canonical function lines + newline; same operations as original isolated test setup",
+    "module_counts": {
+      "tests.security.test_schema_transition_health": 58,
+      "tests.security.test_schema_health_content_deadline": 1,
+      "tests.storage.test_incremental_media_cancellation": 14
+    },
+    "workflow_blob": "a7768385b69617670e401eb905e83b3fcb62a7f3",
+    "workflow_sha256": "bc6e4ccef35f51ef508d0a99534dfc992d0c1f565485b4e5d3decfb2c9dddc41"
+  },
+  "limits": [
+    "Source doubles still used at outer native owner/runtime/program admission, exactly as original canonical.",
+    "No signed installed-B, physical/manual, final build/install or new wholeCEU claim.",
+    "Local qualification CPython3.12.16; required CPython3.11 Windows/Linux source CI pending.",
+    "Executor recovery cleared tmpfs after completed tests. JUnit survived; postimage deterministically reconstructed from exact checked preimage plus exact canonical function using original test setup concatenation."
+  ],
+  "source_ci": {
+    "status": "IN_PROGRESS",
+    "branch": "res12/d17-health-pairing-receiver-20261210",
+    "workflow": ".github/workflows/res12-schema-health-pairing-source.yml",
+    "platforms": [
+      "ubuntu-24.04/Python3.11",
+      "windows-2022/Python3.11"
+    ],
+    "runner": "unchanged scripts/ci_check.py --jobs2",
+    "suites": [
+      "tests/security/test_schema_transition_health.py",
+      "tests/security/test_schema_health_content_deadline.py",
+      "tests/storage/test_incremental_media_cancellation.py"
+    ],
+    "policy": "complete collected cases; no skip/xfail/deselection; offline source policy; tracked input SHA256 before/after; app remains uninstalled",
+    "version_basis": "Current res15-receiver-backup-content-stop source gate minor3.11; no exact final-runtime claim",
+    "pr": 3855,
+    "head_sha": "f068b77ac77d0b197978ac15720710e1b9e85dc4",
+    "run": 48500359073
+  },
+  "new_done_ids": [],
+  "next_action": "Root review2postimages, scoped receiver PR, one required primary source run bothOS, expected-head normal merge and state CAS. No rerun without material scope change."
+}
