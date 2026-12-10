@@ -575,7 +575,10 @@ def render(project, format, *, cancelled=lambda: False):
     number = 0
     for cue in project['cues']:
         check_cancelled(cancelled)
-        text = '\n'.join(line for line in cue['text'].splitlines() if line.strip())
+        # TXT has no cue-block grammar. Preserve the user's reviewed paragraph
+        # layout there; only timed formats require blank-line normalization.
+        text = cue['text'] if format == 'txt' else '\n'.join(
+            line for line in cue['text'].splitlines() if line.strip())
         if not text.strip():
             continue
         if cue['speakers']:
