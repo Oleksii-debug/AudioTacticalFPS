@@ -1,0 +1,133 @@
+{
+  "schema": "resfinish-source-qualification/1",
+  "status": "LOCAL_SOURCE_PASS_WINDOWS_PENDING",
+  "receiver_base": "c21f5a144cf78ee9db4777fb8c4243b98d89a775",
+  "peer_product_commit": "ec498f72bde925f4df69c04c8c6523b92abd9312",
+  "branch": "res-finish/material-export-followup-38fb-20261210",
+  "production_files_changed": [],
+  "source_tree": "6781185d86b5e367041de5ae4d8fa3650072e27b",
+  "received_export_runtime_blob": "9e83c9161d802129448ffc5e85ba59cf4d7d7a27",
+  "scope": "Consume received peer export authority fix unchanged; repair old real-lock reading-copy fixture and qualify complementary copy/commit behavior.",
+  "input_sha256": {
+    ".github/workflows/res07-reviewed-output-export.yml": "d368381835bc324b538730a0ced411e07d4a006360e2ad018cc34eee842a4b1e",
+    "carr-library/tests/test_res07_reading_copy_cancel.py": "9059972bb5ceecd8cdd691ce37aa07275cdbb5772206e466d204a434c952ed94",
+    "carr-library/tests/ui/test_transcription_verified_export.py": "e58d6e949c7d65f6348ca4f61b32ae432e82fc631a33eb1c9ab367b04b9e39cb"
+  },
+  "local_runtime": {
+    "python": "3.12.16",
+    "pytest": "9.0.2",
+    "os": "Linux",
+    "environment": "Existing read-only lane0712 environment; no environment changes"
+  },
+  "command": "python -B scripts/ci_check.py --jobs 2 tests/ui/test_transcription_verified_export.py tests/ui/test_transcription_dialog_language.py tests/ui/test_transcription_subtitle_editor.py tests/ui/test_transcription_dialog.py tests/test_res07_reading_copy_cancel.py tests/test_transcription_exports.py",
+  "modules": [
+    {
+      "path": "tests/ui/test_transcription_verified_export.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.29
+    },
+    {
+      "path": "tests/ui/test_transcription_dialog_language.py",
+      "passed": 25,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.45
+    },
+    {
+      "path": "tests/ui/test_transcription_subtitle_editor.py",
+      "passed": 76,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.79
+    },
+    {
+      "path": "tests/ui/test_transcription_dialog.py",
+      "passed": 86,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.94
+    },
+    {
+      "path": "tests/test_res07_reading_copy_cancel.py",
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.49
+    },
+    {
+      "path": "tests/test_transcription_exports.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.07
+    }
+  ],
+  "passed": 226,
+  "failed": 0,
+  "skipped": 0,
+  "required_suites": 6,
+  "exit_code": 0,
+  "fixture_correction": {
+    "unchanged_original_assertions": 8,
+    "baseline_base": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "baseline_failed": 12,
+    "baseline_passed": 1,
+    "now_passed": 13,
+    "change": "Use actual TranscriptionService, valid job identity and real namespace/job/worker lock directories. Original completion/definition test boundaries remain synthetic."
+  },
+  "received_product_review": {
+    "peer_receipt": "../../acceptance/transcription-export-authority-20261210/receipt.json",
+    "peer_source_cases": 128,
+    "peer_runtime": "Linux Python3.12.16",
+    "peer_native_windows": "NOT_RUN",
+    "new_model_native_or_quality_claims": false
+  },
+  "independent_development_probe": {
+    "file": "development-peer-probe.py.txt",
+    "result": "development-peer-probe.xml",
+    "passed": 46,
+    "failed": 3,
+    "interpretation": "Not a frozen acceptance gate. The original authority regressions pass. Three added development assumptions do not establish product regressions and are retained without forcing changes to accepted peer code.",
+    "excluded_assumptions": [
+      {
+        "case": "test_new_job_at_each_native_boundary_stops_the_old_export[name-construct]",
+        "reason": "The test injects an event into replacement NativeDialogs factory construction. The production class has no constructor or event pumping at that boundary. Actual native dialog boundaries are covered by peer regressions."
+      },
+      {
+        "cases": [
+          "test_changed_review_during_name_entry_cannot_submit[service-root]",
+          "test_copy_checkpoints_stop_when_the_review_is_replaced[service-root]"
+        ],
+        "reason": "The test mutates service.library_root directly. Production assigns it only during TranscriptionService construction; service replacement and actual frame/library changes remain guarded and tested."
+      }
+    ]
+  },
+  "complementary_cases": 9,
+  "original_duplicate_patch": "c38523437ffacfb655278f06ce385b33c5353df9 remains local/unpublished and was not integrated",
+  "not_run": [
+    "Windows source qualification",
+    "native wx/NVDA",
+    "physical keyboard",
+    "real Whisper inference",
+    "model/language quality",
+    "application build/install"
+  ],
+  "new_ceu_done": 0,
+  "new_original_plans_done": 0,
+  "evidence_sha256": {
+    "original-reading-fixture-failures.xml": "347e9c3c0b7f9862e024a5eb4b581448da25a52013bbef896e4aba863bdbd6ce",
+    "development-peer-probe.py.txt": "03229c9d82fe44c947b8c3b922f3c40c42d4ebb1d65594312bcbda0a5cae2671",
+    "original-reading-fixture-failures.txt": "2b1582dadd600e4d31b35e3f884313ec29939e257ee87b3a2ae451eaebf50cae",
+    "development-peer-probe.xml": "c177cc706b32d36bc380a418a326180b84511b4a72037da941aa17fba1cbf03b",
+    "local-strict-six-modules.txt": "128ac36946555fee6a0ec583978cd06ba8513d675d88af99caad0e238f8d3665",
+    "original-export-failures.txt": "aa3e2391b0ac7c4b9411c397bba806f177948e414b79db945c6d5825ac05a252"
+  }
+}
