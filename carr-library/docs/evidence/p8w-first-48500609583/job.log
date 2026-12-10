@@ -1,0 +1,1898 @@
+﻿2026-12-10T08:01:03.4216048Z Current runner version: '2.338.2'
+2026-12-10T08:01:03.4250120Z ##[group]Runner Image Provisioner
+2026-12-10T08:01:03.4251309Z Hosted Compute Agent
+2026-12-10T08:01:03.4252213Z Version: 20261111.635
+2026-12-10T08:01:03.4253233Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T08:01:03.4254401Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T08:01:03.4255625Z Worker ID: {5cc9f576-5c33-467d-bd74-a9188b936356}
+2026-12-10T08:01:03.4256804Z Region: northcentralus
+2026-12-10T08:01:03.4257786Z Cloud: Azure
+2026-12-10T08:01:03.4258607Z ##[endgroup]
+2026-12-10T08:01:03.4260748Z ##[group]Operating System
+2026-12-10T08:01:03.4261784Z Microsoft Windows Server 2022
+2026-12-10T08:01:03.4262779Z 10.0.20348
+2026-12-10T08:01:03.4263582Z Datacenter
+2026-12-10T08:01:03.4264338Z ##[endgroup]
+2026-12-10T08:01:03.4265101Z ##[group]Runner Image
+2026-12-10T08:01:03.4266002Z Image: windows-2022
+2026-12-10T08:01:03.4266858Z Version: 20261129.381.1
+2026-12-10T08:01:03.4270074Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-10T08:01:03.4272805Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-10T08:01:03.4274474Z ##[endgroup]
+2026-12-10T08:01:03.4276208Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T08:01:03.4278700Z Contents: read
+2026-12-10T08:01:03.4279573Z Metadata: read
+2026-12-10T08:01:03.4280435Z ##[endgroup]
+2026-12-10T08:01:03.4283206Z Secret source: Actions
+2026-12-10T08:01:03.4284688Z Cache mode: write
+2026-12-10T08:01:03.4285780Z Prepare workflow directory
+2026-12-10T08:01:03.4994118Z Prepare all required actions
+2026-12-10T08:01:03.5078421Z Getting action download info
+2026-12-10T08:01:03.8481128Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T08:01:03.9540600Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-10T08:01:04.0793803Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T08:01:04.3092004Z Complete job name: Source gates then one permanent-source P8 derivation; zero inference
+2026-12-10T08:01:04.4869840Z ##[group]Run git config --global core.autocrlf false
+2026-12-10T08:01:04.4871088Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-10T08:01:04.5013024Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:01:04.5014213Z env:
+2026-12-10T08:01:04.5014852Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:04.5015713Z   PYTHONPATH: src;.
+2026-12-10T08:01:04.5016225Z   PYTHONUTF8: 1
+2026-12-10T08:01:04.5016724Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:01:04.5017275Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:01:04.5017913Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:01:04.5018595Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:01:04.5019268Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:01:04.5019785Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:01:04.5020381Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:01:04.5020976Z   DO_NOT_TRACK: 1
+2026-12-10T08:01:04.5021468Z   OMP_NUM_THREADS: 2
+2026-12-10T08:01:04.5022042Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:01:04.5022611Z   MKL_NUM_THREADS: 1
+2026-12-10T08:01:04.5023113Z ##[endgroup]
+2026-12-10T08:01:05.3116556Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T08:01:05.3118126Z with:
+2026-12-10T08:01:05.3119048Z   ref: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:05.3120267Z   persist-credentials: false
+2026-12-10T08:01:05.3121423Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:01:05.3130192Z   token: ***
+2026-12-10T08:01:05.3131040Z   ssh-strict: true
+2026-12-10T08:01:05.3131897Z   ssh-user: git
+2026-12-10T08:01:05.3132738Z   clean: true
+2026-12-10T08:01:05.3133626Z   sparse-checkout-cone-mode: true
+2026-12-10T08:01:05.3136225Z   fetch-depth: 1
+2026-12-10T08:01:05.3137070Z   fetch-tags: false
+2026-12-10T08:01:05.3137933Z   show-progress: true
+2026-12-10T08:01:05.3138806Z   lfs: false
+2026-12-10T08:01:05.3139614Z   submodules: false
+2026-12-10T08:01:05.3140493Z   set-safe-directory: true
+2026-12-10T08:01:05.3141478Z   allow-unsafe-pr-checkout: false
+2026-12-10T08:01:05.3142486Z env:
+2026-12-10T08:01:05.3143535Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:05.3144830Z   PYTHONPATH: src;.
+2026-12-10T08:01:05.3145688Z   PYTHONUTF8: 1
+2026-12-10T08:01:05.3146530Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:01:05.3147451Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:01:05.3148474Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:01:05.3149546Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:01:05.3150566Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:01:05.3151435Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:01:05.3152373Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:01:05.3153336Z   DO_NOT_TRACK: 1
+2026-12-10T08:01:05.3154166Z   OMP_NUM_THREADS: 2
+2026-12-10T08:01:05.3155041Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:01:05.3155961Z   MKL_NUM_THREADS: 1
+2026-12-10T08:01:05.3156808Z ##[endgroup]
+2026-12-10T08:01:05.4568076Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:01:05.4570788Z ##[group]Getting Git version info
+2026-12-10T08:01:05.4572242Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-10T08:01:05.5442962Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T08:01:05.5718643Z git version 2.56.1.windows.1
+2026-12-10T08:01:05.5756463Z ##[endgroup]
+2026-12-10T08:01:05.5766342Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\7b174a00-3f76-427c-80c2-88291c97db39\.gitconfig'
+2026-12-10T08:01:05.5786792Z Temporarily overriding HOME='D:\a\_temp\7b174a00-3f76-427c-80c2-88291c97db39' before making global git config changes
+2026-12-10T08:01:05.5791068Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:01:05.5799410Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T08:01:05.6071733Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-10T08:01:05.6075579Z ##[group]Determining repository object format
+2026-12-10T08:01:05.6078716Z ##[endgroup]
+2026-12-10T08:01:05.6081067Z ##[group]Initializing the repository
+2026-12-10T08:01:05.6088351Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T08:01:05.6843969Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T08:01:05.6881833Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:01:05.7450146Z ##[endgroup]
+2026-12-10T08:01:05.7451735Z ##[group]Disabling automatic garbage collection
+2026-12-10T08:01:05.7456943Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-10T08:01:05.7734526Z ##[endgroup]
+2026-12-10T08:01:05.7735974Z ##[group]Setting up auth
+2026-12-10T08:01:05.7737009Z Removing SSH command configuration
+2026-12-10T08:01:05.7745951Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:01:05.8031596Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T08:01:07.0338771Z Removing HTTP extra header
+2026-12-10T08:01:07.0348668Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:01:07.0636397Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T08:01:07.5333471Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:01:07.5343492Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:01:07.5626635Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T08:01:08.0220647Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-10T08:01:08.0510271Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config
+2026-12-10T08:01:08.0792630Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config
+2026-12-10T08:01:08.1152632Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config
+2026-12-10T08:01:08.1458213Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config
+2026-12-10T08:01:08.1737920Z ##[endgroup]
+2026-12-10T08:01:08.1738322Z ##[group]Fetching the repository
+2026-12-10T08:01:08.1748704Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:21.0630388Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T08:01:21.0631832Z  * branch            329f51301edc32bcd9f1be19de7bf88117d7379a -> FETCH_HEAD
+2026-12-10T08:01:21.0674254Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 329f51301edc32bcd9f1be19de7bf88117d7379a^{object}
+2026-12-10T08:01:21.1001021Z 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:21.1025844Z ##[endgroup]
+2026-12-10T08:01:21.1026468Z ##[group]Determining the checkout info
+2026-12-10T08:01:21.1027268Z ##[endgroup]
+2026-12-10T08:01:21.1035646Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-10T08:01:21.1438512Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-10T08:01:21.1716408Z ##[group]Checking out the ref
+2026-12-10T08:01:21.1724588Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:22.2246349Z Updating files:  31% (2312/7358)
+2026-12-10T08:01:22.2403455Z Updating files:  32% (2355/7358)
+2026-12-10T08:01:22.2598187Z Updating files:  33% (2429/7358)
+2026-12-10T08:01:22.2845415Z Updating files:  34% (2502/7358)
+2026-12-10T08:01:22.3128471Z Updating files:  35% (2576/7358)
+2026-12-10T08:01:22.3292424Z Updating files:  36% (2649/7358)
+2026-12-10T08:01:22.3449455Z Updating files:  37% (2723/7358)
+2026-12-10T08:01:22.3648317Z Updating files:  38% (2797/7358)
+2026-12-10T08:01:22.3916543Z Updating files:  39% (2870/7358)
+2026-12-10T08:01:22.4080891Z Updating files:  40% (2944/7358)
+2026-12-10T08:01:22.4259183Z Updating files:  41% (3017/7358)
+2026-12-10T08:01:22.4435341Z Updating files:  42% (3091/7358)
+2026-12-10T08:01:22.4578911Z Updating files:  43% (3164/7358)
+2026-12-10T08:01:22.4920238Z Updating files:  44% (3238/7358)
+2026-12-10T08:01:22.5102297Z Updating files:  45% (3312/7358)
+2026-12-10T08:01:22.5254560Z Updating files:  46% (3385/7358)
+2026-12-10T08:01:22.5449104Z Updating files:  47% (3459/7358)
+2026-12-10T08:01:22.5697781Z Updating files:  48% (3532/7358)
+2026-12-10T08:01:22.6172295Z Updating files:  49% (3606/7358)
+2026-12-10T08:01:22.6442356Z Updating files:  50% (3679/7358)
+2026-12-10T08:01:22.6731830Z Updating files:  51% (3753/7358)
+2026-12-10T08:01:22.7036157Z Updating files:  52% (3827/7358)
+2026-12-10T08:01:22.7469156Z Updating files:  53% (3900/7358)
+2026-12-10T08:01:22.7660724Z Updating files:  54% (3974/7358)
+2026-12-10T08:01:22.8381024Z Updating files:  55% (4047/7358)
+2026-12-10T08:01:22.8685444Z Updating files:  56% (4121/7358)
+2026-12-10T08:01:22.8876750Z Updating files:  57% (4195/7358)
+2026-12-10T08:01:22.9125052Z Updating files:  58% (4268/7358)
+2026-12-10T08:01:22.9310649Z Updating files:  59% (4342/7358)
+2026-12-10T08:01:22.9465820Z Updating files:  60% (4415/7358)
+2026-12-10T08:01:22.9672972Z Updating files:  61% (4489/7358)
+2026-12-10T08:01:22.9853114Z Updating files:  62% (4562/7358)
+2026-12-10T08:01:23.0031002Z Updating files:  63% (4636/7358)
+2026-12-10T08:01:23.0215416Z Updating files:  64% (4710/7358)
+2026-12-10T08:01:23.0412762Z Updating files:  65% (4783/7358)
+2026-12-10T08:01:23.0572429Z Updating files:  66% (4857/7358)
+2026-12-10T08:01:23.0789294Z Updating files:  67% (4930/7358)
+2026-12-10T08:01:23.0947886Z Updating files:  68% (5004/7358)
+2026-12-10T08:01:23.1150669Z Updating files:  69% (5078/7358)
+2026-12-10T08:01:23.1331876Z Updating files:  70% (5151/7358)
+2026-12-10T08:01:23.1497383Z Updating files:  71% (5225/7358)
+2026-12-10T08:01:23.1650573Z Updating files:  72% (5298/7358)
+2026-12-10T08:01:23.1821041Z Updating files:  73% (5372/7358)
+2026-12-10T08:01:23.1989471Z Updating files:  74% (5445/7358)
+2026-12-10T08:01:23.2140213Z Updating files:  75% (5519/7358)
+2026-12-10T08:01:23.2166927Z Updating files:  76% (5593/7358)
+2026-12-10T08:01:23.2280824Z Updating files:  76% (5607/7358)
+2026-12-10T08:01:23.2416602Z Updating files:  77% (5666/7358)
+2026-12-10T08:01:23.2618964Z Updating files:  78% (5740/7358)
+2026-12-10T08:01:23.3035875Z Updating files:  79% (5813/7358)
+2026-12-10T08:01:23.3185179Z Updating files:  80% (5887/7358)
+2026-12-10T08:01:23.3339080Z Updating files:  81% (5960/7358)
+2026-12-10T08:01:23.3490738Z Updating files:  82% (6034/7358)
+2026-12-10T08:01:23.3637163Z Updating files:  83% (6108/7358)
+2026-12-10T08:01:23.3803509Z Updating files:  84% (6181/7358)
+2026-12-10T08:01:23.3975311Z Updating files:  85% (6255/7358)
+2026-12-10T08:01:23.4142370Z Updating files:  86% (6328/7358)
+2026-12-10T08:01:23.4296428Z Updating files:  87% (6402/7358)
+2026-12-10T08:01:23.4455985Z Updating files:  88% (6476/7358)
+2026-12-10T08:01:23.4608988Z Updating files:  89% (6549/7358)
+2026-12-10T08:01:23.4756192Z Updating files:  90% (6623/7358)
+2026-12-10T08:01:23.4904142Z Updating files:  91% (6696/7358)
+2026-12-10T08:01:23.5109167Z Updating files:  92% (6770/7358)
+2026-12-10T08:01:23.5260267Z Updating files:  93% (6843/7358)
+2026-12-10T08:01:23.5401502Z Updating files:  94% (6917/7358)
+2026-12-10T08:01:23.5596838Z Updating files:  95% (6991/7358)
+2026-12-10T08:01:23.5794502Z Updating files:  96% (7064/7358)
+2026-12-10T08:01:23.5985229Z Updating files:  97% (7138/7358)
+2026-12-10T08:01:23.6157763Z Updating files:  98% (7211/7358)
+2026-12-10T08:01:23.6354640Z Updating files:  99% (7285/7358)
+2026-12-10T08:01:23.6355604Z Updating files: 100% (7358/7358)
+2026-12-10T08:01:23.6356049Z Updating files: 100% (7358/7358), done.
+2026-12-10T08:01:23.6539889Z Note: switching to '329f51301edc32bcd9f1be19de7bf88117d7379a'.
+2026-12-10T08:01:23.6540486Z 
+2026-12-10T08:01:23.6541225Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T08:01:23.6542095Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T08:01:23.6542894Z state without impacting any branches by switching back to a branch.
+2026-12-10T08:01:23.6543382Z 
+2026-12-10T08:01:23.6543696Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T08:01:23.6544472Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T08:01:23.6544911Z 
+2026-12-10T08:01:23.6545106Z   git switch -c <new-branch-name>
+2026-12-10T08:01:23.6545398Z 
+2026-12-10T08:01:23.6545818Z Or undo this operation with:
+2026-12-10T08:01:23.6546089Z 
+2026-12-10T08:01:23.6546368Z   git switch -
+2026-12-10T08:01:23.6546571Z 
+2026-12-10T08:01:23.6547022Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T08:01:23.6547563Z 
+2026-12-10T08:01:23.6548214Z HEAD is now at 329f513 RES-11 verify first explicit Windows P8 resource preparation after independent source and CI review
+2026-12-10T08:01:23.6704228Z ##[endgroup]
+2026-12-10T08:01:23.7046164Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-10T08:01:23.7324775Z 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:23.7358226Z ##[group]Removing auth
+2026-12-10T08:01:23.7358528Z Removing SSH command configuration
+2026-12-10T08:01:23.7375672Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:01:23.7688219Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T08:01:24.2124696Z Removing HTTP extra header
+2026-12-10T08:01:24.2134664Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:01:24.2425646Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T08:01:24.7109819Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:01:24.7117768Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:01:24.7376814Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T08:01:24.7377894Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T08:01:24.7379307Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T08:01:24.7379922Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T08:01:24.7409469Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T08:01:24.7669477Z D:\a\_temp\git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config
+2026-12-10T08:01:24.7701896Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-e390caf1\-f8aa\-4fc5\-acf5\-a998c0d77059\.config
+2026-12-10T08:01:24.7989135Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T08:01:24.8239757Z D:\a\_temp\git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config
+2026-12-10T08:01:24.8271170Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-e390caf1\-f8aa\-4fc5\-acf5\-a998c0d77059\.config
+2026-12-10T08:01:24.8560778Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T08:01:24.8808733Z /github/runner_temp/git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config
+2026-12-10T08:01:24.8842025Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-e390caf1\-f8aa\-4fc5\-acf5\-a998c0d77059\.config
+2026-12-10T08:01:24.9126884Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T08:01:24.9380459Z /github/runner_temp/git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config
+2026-12-10T08:01:24.9411099Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-e390caf1\-f8aa\-4fc5\-acf5\-a998c0d77059\.config
+2026-12-10T08:01:24.9695708Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T08:01:25.4470115Z Removing credentials config 'D:\a\_temp\git-credentials-e390caf1-f8aa-4fc5-acf5-a998c0d77059.config'
+2026-12-10T08:01:25.4481538Z ##[endgroup]
+2026-12-10T08:01:25.4718995Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:01:25.4719422Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:01:25.4719909Z [36;1mNew-Item -ItemType Directory res11-p8-windows-preparation-results | Out-Null[0m
+2026-12-10T08:01:25.4720361Z [36;1m$sha = (git rev-parse HEAD).Trim()[0m
+2026-12-10T08:01:25.4720827Z [36;1mif ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout' }[0m
+2026-12-10T08:01:25.4721489Z [36;1mif ($env:GITHUB_RUN_ATTEMPT -cne '1') { throw 'Only the first source attempt is eligible' }[0m
+2026-12-10T08:01:25.4722056Z [36;1m$sha | Set-Content res11-p8-windows-preparation-results/source-commit.txt[0m
+2026-12-10T08:01:25.4760527Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:01:25.4760857Z env:
+2026-12-10T08:01:25.4761100Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:25.4761411Z   PYTHONPATH: src;.
+2026-12-10T08:01:25.4761643Z   PYTHONUTF8: 1
+2026-12-10T08:01:25.4761827Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:01:25.4762033Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:01:25.4762265Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:01:25.4762512Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:01:25.4762733Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:01:25.4762915Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:01:25.4763120Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:01:25.4763337Z   DO_NOT_TRACK: 1
+2026-12-10T08:01:25.4763520Z   OMP_NUM_THREADS: 2
+2026-12-10T08:01:25.4763718Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:01:25.4763920Z   MKL_NUM_THREADS: 1
+2026-12-10T08:01:25.4764102Z ##[endgroup]
+2026-12-10T08:01:25.8832966Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-10T08:01:25.8833414Z with:
+2026-12-10T08:01:25.8833602Z   python-version: 3.11.9
+2026-12-10T08:01:25.8833812Z   architecture: x64
+2026-12-10T08:01:25.8833996Z   check-latest: false
+2026-12-10T08:01:25.8836403Z   token: ***
+2026-12-10T08:01:25.8836716Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-10T08:01:25.8837097Z   update-environment: true
+2026-12-10T08:01:25.8837326Z   allow-prereleases: false
+2026-12-10T08:01:25.8837536Z   freethreaded: false
+2026-12-10T08:01:25.8837718Z env:
+2026-12-10T08:01:25.8837942Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:25.8838249Z   PYTHONPATH: src;.
+2026-12-10T08:01:25.8838428Z   PYTHONUTF8: 1
+2026-12-10T08:01:25.8838615Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:01:25.8838812Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:01:25.8839033Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:01:25.8839302Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:01:25.8839518Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:01:25.8839693Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:01:25.8839892Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:01:25.8840095Z   DO_NOT_TRACK: 1
+2026-12-10T08:01:25.8840265Z   OMP_NUM_THREADS: 2
+2026-12-10T08:01:25.8840449Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:01:25.8840638Z   MKL_NUM_THREADS: 1
+2026-12-10T08:01:25.8840814Z ##[endgroup]
+2026-12-10T08:01:26.0322918Z ##[group]Installed versions
+2026-12-10T08:01:26.0367800Z Successfully set up CPython (3.11.9)
+2026-12-10T08:01:26.0368531Z ##[endgroup]
+2026-12-10T08:01:26.0585055Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:01:26.0585490Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:01:26.0585817Z [36;1m$lockPath = 'packaging/windows-python.json'[0m
+2026-12-10T08:01:26.0586906Z [36;1mif ((Get-FileHash -LiteralPath $lockPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne '5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b') { throw 'Pinned Python source lock changed' }[0m
+2026-12-10T08:01:26.0587874Z [36;1m$lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json[0m
+2026-12-10T08:01:26.0588397Z [36;1m$archive = Join-Path $env:RUNNER_TEMP 'res11-p8w-source-python-3.11.18.tar.gz'[0m
+2026-12-10T08:01:26.0588927Z [36;1m$runtime = Join-Path $env:RUNNER_TEMP 'res11-p8w-source-python-3.11.18'[0m
+2026-12-10T08:01:26.0589689Z [36;1mif ((Test-Path -LiteralPath $archive) -or (Test-Path -LiteralPath $runtime)) { throw 'Pinned Python preparation refuses to reuse an existing target' }[0m
+2026-12-10T08:01:26.0590974Z [36;1mcurl.exe --fail --location --proto '=https' --proto-redir '=https' --max-redirs 4 --connect-timeout 30 --max-time 240 --max-filesize 25470122 --header 'Accept-Encoding: identity' --output $archive $lock.download.url[0m
+2026-12-10T08:01:26.0591883Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:01:26.0592158Z [36;1m@'[0m
+2026-12-10T08:01:26.0592373Z [36;1mimport hashlib, json, pathlib, sys, tarfile[0m
+2026-12-10T08:01:26.0592742Z [36;1marchive, target, evidence = map(pathlib.Path, sys.argv[1:4])[0m
+2026-12-10T08:01:26.0593103Z [36;1mif archive.stat().st_size != 25470122:[0m
+2026-12-10T08:01:26.0593484Z [36;1m    raise ValueError('Pinned standalone Python archive size changed.')[0m
+2026-12-10T08:01:26.0593868Z [36;1mwith archive.open('rb') as stream:[0m
+2026-12-10T08:01:26.0594208Z [36;1m    digest = hashlib.file_digest(stream, 'sha256').hexdigest()[0m
+2026-12-10T08:01:26.0594694Z [36;1mif digest != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':[0m
+2026-12-10T08:01:26.0595233Z [36;1m    raise ValueError('Pinned standalone Python archive checksum changed.')[0m
+2026-12-10T08:01:26.0595628Z [36;1mtarget.mkdir(exist_ok=False)[0m
+2026-12-10T08:01:26.0595924Z [36;1mwith tarfile.open(archive, 'r:gz') as payload:[0m
+2026-12-10T08:01:26.0596228Z [36;1m    members = payload.getmembers()[0m
+2026-12-10T08:01:26.0618864Z [36;1m    if len(members) > 50000 or sum(m.size for m in members) > 512 * 1024 * 1024:[0m
+2026-12-10T08:01:26.0619787Z [36;1m        raise ValueError('Python archive exceeds the existing packaging bounds.')[0m
+2026-12-10T08:01:26.0620461Z [36;1m    for member in members:[0m
+2026-12-10T08:01:26.0620934Z [36;1m        parts = pathlib.Path(member.name).parts[0m
+2026-12-10T08:01:26.0621427Z [36;1m        if not parts or parts[0] != 'python' or '..' in parts or not (member.isfile() or member.isdir()):[0m
+2026-12-10T08:01:26.0621986Z [36;1m            raise ValueError('Unexpected pinned Python archive member.')[0m
+2026-12-10T08:01:26.0622400Z [36;1m    payload.extractall(target, filter='data')[0m
+2026-12-10T08:01:26.0622818Z [36;1mresult = dict(schema='res11-source-python-preparation/1', status='PASS',[0m
+2026-12-10T08:01:26.0623370Z [36;1m    target='cpython-3.11.18-windows-x86_64-none', archive_bytes=archive.stat().st_size,[0m
+2026-12-10T08:01:26.0623965Z [36;1m    archive_sha256=digest, members=len(members), unpacked_bytes=sum(m.size for m in members),[0m
+2026-12-10T08:01:26.0624640Z [36;1m    python=str(target / 'python/python.exe'), application_built=False, application_installed=False,[0m
+2026-12-10T08:01:26.0625121Z [36;1m    model_calls=0, automatic_retry=False)[0m
+2026-12-10T08:01:26.0625499Z [36;1mraw = (json.dumps(result, sort_keys=True, indent=2) + '\n').encode('utf-8')[0m
+2026-12-10T08:01:26.0626001Z [36;1mwith (evidence / 'standalone-python-preparation.json').open('xb') as stream:[0m
+2026-12-10T08:01:26.0626393Z [36;1m    stream.write(raw)[0m
+2026-12-10T08:01:26.0628107Z [36;1mprint(raw.decode('utf-8'), end='')[0m
+2026-12-10T08:01:26.0628599Z [36;1m'@ | python -B - $archive $runtime 'res11-p8-windows-preparation-results'[0m
+2026-12-10T08:01:26.0629268Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:01:26.0629635Z [36;1m$pinnedPython = Join-Path $runtime 'python/python.exe'[0m
+2026-12-10T08:01:26.0630955Z [36;1m& $pinnedPython -B -c "import json,platform,struct,sys; assert sys.version_info[:3] == (3,11,18); assert sys.platform == 'win32' and struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version,executable=sys.executable,platform=platform.platform())))" | Tee-Object res11-p8-windows-preparation-results/standalone-python-runtime.json[0m
+2026-12-10T08:01:26.0632237Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:01:26.0633161Z [36;1m"CARR_PINNED_SOURCE_PYTHON=$pinnedPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-10T08:01:26.0735388Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:01:26.0735738Z env:
+2026-12-10T08:01:26.0735993Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:26.0736313Z   PYTHONPATH: src;.
+2026-12-10T08:01:26.0736506Z   PYTHONUTF8: 1
+2026-12-10T08:01:26.0736684Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:01:26.0736889Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:01:26.0737123Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:01:26.0737371Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:01:26.0737605Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:01:26.0737786Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:01:26.0737991Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:01:26.0738196Z   DO_NOT_TRACK: 1
+2026-12-10T08:01:26.0738371Z   OMP_NUM_THREADS: 2
+2026-12-10T08:01:26.0738558Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:01:26.0738757Z   MKL_NUM_THREADS: 1
+2026-12-10T08:01:26.0739033Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:26.0739494Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:01:26.0740009Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:26.0740422Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:26.0740815Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:26.0741118Z ##[endgroup]
+2026-12-10T08:01:26.5883127Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+2026-12-10T08:01:26.5883728Z                                  Dload  Upload  Total   Spent   Left   Speed
+2026-12-10T08:01:26.5884034Z 
+2026-12-10T08:01:26.7010632Z   0      0   0      0   0      0      0      0                              0
+2026-12-10T08:01:26.7011443Z   0      0   0      0   0      0      0      0                              0
+2026-12-10T08:01:26.7013628Z   0      0   0      0   0      0      0      0                              0
+2026-12-10T08:01:26.8086505Z 
+2026-12-10T08:01:26.9071969Z   0      0   0      0   0      0      0      0                              0
+2026-12-10T08:01:26.9072704Z 100 24.29M 100 24.29M   0      0 60.16M      0                              0
+2026-12-10T08:01:26.9073336Z 100 24.29M 100 24.29M   0      0 60.14M      0                              0
+2026-12-10T08:01:26.9073953Z 100 24.29M 100 24.29M   0      0 60.12M      0                              0
+2026-12-10T08:01:31.1545616Z {
+2026-12-10T08:01:31.1546058Z   "application_built": false,
+2026-12-10T08:01:31.1546420Z   "application_installed": false,
+2026-12-10T08:01:31.1546757Z   "archive_bytes": 25470122,
+2026-12-10T08:01:31.1547277Z   "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+2026-12-10T08:01:31.1547880Z   "automatic_retry": false,
+2026-12-10T08:01:31.1548196Z   "members": 4019,
+2026-12-10T08:01:31.1548425Z   "model_calls": 0,
+2026-12-10T08:01:31.1548812Z   "python": "D:\\a\\_temp\\res11-p8w-source-python-3.11.18\\python\\python.exe",
+2026-12-10T08:01:31.1550268Z   "schema": "res11-source-python-preparation/1",
+2026-12-10T08:01:31.1550705Z   "status": "PASS",
+2026-12-10T08:01:31.1550996Z   "target": "cpython-3.11.18-windows-x86_64-none",
+2026-12-10T08:01:31.1551503Z   "unpacked_bytes": 71734531
+2026-12-10T08:01:31.1551768Z }
+2026-12-10T08:01:31.3452472Z {"python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "executable": "D:\\a\\_temp\\res11-p8w-source-python-3.11.18\\python\\python.exe", "platform": "Windows-10-10.0.20348-SP0"}
+2026-12-10T08:01:31.3999802Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:01:31.4000242Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:01:31.4000586Z [36;1m$venv = Join-Path $env:RUNNER_TEMP 'p8w-contracts'[0m
+2026-12-10T08:01:31.4001104Z [36;1mif (Test-Path -LiteralPath $venv) { throw 'Source contracts refuse an existing environment' }[0m
+2026-12-10T08:01:31.4001606Z [36;1m& $env:CARR_PINNED_SOURCE_PYTHON -B -m venv $venv[0m
+2026-12-10T08:01:31.4001950Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:01:31.4002295Z [36;1m$python = Join-Path $venv 'Scripts/python.exe'[0m
+2026-12-10T08:01:31.4002912Z [36;1m& $python -B -m pip install --only-binary=:all: --require-hashes --retries 0 --timeout 20 -r packaging/windows-semantic-cp311.lock[0m
+2026-12-10T08:01:31.4003542Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:01:31.4004158Z [36;1m& $python -B -m pip install --only-binary=:all: --require-hashes --retries 0 --timeout 20 -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-10T08:01:31.4004755Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:01:31.4005049Z [36;1m& $python -B -m pip check[0m
+2026-12-10T08:01:31.4005331Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:01:31.4005604Z [36;1m@'[0m
+2026-12-10T08:01:31.4005877Z [36;1mimport importlib.metadata as m, json, pathlib, platform, sys[0m
+2026-12-10T08:01:31.4006224Z [36;1mimport carr_library[0m
+2026-12-10T08:01:31.4006457Z [36;1mroot = pathlib.Path(".").resolve()[0m
+2026-12-10T08:01:31.4006742Z [36;1massert sys.version_info[:3] == (3, 11, 18)[0m
+2026-12-10T08:01:31.4007162Z [36;1massert sys.platform == "win32" and platform.machine().upper() in ("AMD64", "X86_64")[0m
+2026-12-10T08:01:31.4007726Z [36;1massert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root / "src")[0m
+2026-12-10T08:01:31.4008251Z [36;1massert not list(m.distributions(name="universal-research-library"))[0m
+2026-12-10T08:01:31.4008640Z [36;1massert m.version("numpy") == "2.3.5"[0m
+2026-12-10T08:01:31.4008918Z [36;1massert m.version("protobuf") == "7.36.2"[0m
+2026-12-10T08:01:31.4009231Z [36;1massert m.version("typing_extensions") == "4.16.0"[0m
+2026-12-10T08:01:31.4009627Z [36;1mpackages = {d.metadata["Name"]: d.version for d in m.distributions()}[0m
+2026-12-10T08:01:31.4010139Z [36;1mreport = dict(schema="res11-p8-windows-source-environment/1", source=str(root),[0m
+2026-12-10T08:01:31.4010655Z [36;1m              python=sys.version, executable=sys.executable, packages=packages,[0m
+2026-12-10T08:01:31.4011071Z [36;1m              application_installed=False, model_calls=0)[0m
+2026-12-10T08:01:31.4011469Z [36;1mraw = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()[0m
+2026-12-10T08:01:31.4012061Z [36;1mpathlib.Path("res11-p8-windows-preparation-results/source-environment-before.json").write_bytes(raw)[0m
+2026-12-10T08:01:31.4012570Z [36;1mprint(raw.decode(), end="")[0m
+2026-12-10T08:01:31.4012817Z [36;1m'@ | & $python -B -[0m
+2026-12-10T08:01:31.4013094Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:01:31.4013557Z [36;1m"CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-10T08:01:31.4052298Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:01:31.4052627Z env:
+2026-12-10T08:01:31.4052865Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:31.4053179Z   PYTHONPATH: src;.
+2026-12-10T08:01:31.4053367Z   PYTHONUTF8: 1
+2026-12-10T08:01:31.4053546Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:01:31.4053749Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:01:31.4054676Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:01:31.4054940Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:01:31.4055173Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:01:31.4055374Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:01:31.4055587Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:01:31.4057246Z   DO_NOT_TRACK: 1
+2026-12-10T08:01:31.4057491Z   OMP_NUM_THREADS: 2
+2026-12-10T08:01:31.4057694Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:01:31.4057901Z   MKL_NUM_THREADS: 1
+2026-12-10T08:01:31.4058169Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:31.4058600Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:01:31.4059026Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:31.4059409Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:31.4059790Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:31.4060249Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-p8w-source-python-3.11.18\python\python.exe
+2026-12-10T08:01:31.4060649Z ##[endgroup]
+2026-12-10T08:01:37.9564658Z Collecting comtypes==1.5.0 (from -r packaging/windows-semantic-cp311.lock (line 2))
+2026-12-10T08:01:38.0062188Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-10T08:01:38.0765100Z Collecting defusedxml==0.7.1 (from -r packaging/windows-semantic-cp311.lock (line 5))
+2026-12-10T08:01:38.0814289Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-10T08:01:38.1137910Z Collecting annotated-doc==0.0.7 (from -r packaging/windows-semantic-cp311.lock (line 7))
+2026-12-10T08:01:38.1186074Z   Downloading annotated_doc-0.0.7-py3-none-any.whl (5.3 kB)
+2026-12-10T08:01:38.1526296Z Collecting annotated-types==0.8.0 (from -r packaging/windows-semantic-cp311.lock (line 10))
+2026-12-10T08:01:38.1578273Z   Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-10T08:01:38.2009333Z Collecting anyio==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 13))
+2026-12-10T08:01:38.2070377Z   Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-10T08:01:38.2460098Z Collecting certifi==2026.11.20 (from -r packaging/windows-semantic-cp311.lock (line 16))
+2026-12-10T08:01:38.2508019Z   Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+2026-12-10T08:01:38.4457121Z Collecting charset-normalizer==3.5.3 (from -r packaging/windows-semantic-cp311.lock (line 19))
+2026-12-10T08:01:38.4516811Z   Downloading charset_normalizer-3.5.3-cp311-cp311-win_amd64.whl (212 kB)
+2026-12-10T08:01:38.4908747Z Collecting colorama==0.4.6 (from -r packaging/windows-semantic-cp311.lock (line 192))
+2026-12-10T08:01:38.4956378Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-10T08:01:38.5335924Z Collecting fastembed==0.9.1 (from -r packaging/windows-semantic-cp311.lock (line 195))
+2026-12-10T08:01:38.5418756Z   Downloading fastembed-0.9.1-py3-none-any.whl (150 kB)
+2026-12-10T08:01:38.5869522Z Collecting filelock==3.29.0 (from -r packaging/windows-semantic-cp311.lock (line 198))
+2026-12-10T08:01:38.5914180Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-10T08:01:38.6240559Z Collecting flatbuffers==25.12.19 (from -r packaging/windows-semantic-cp311.lock (line 201))
+2026-12-10T08:01:38.6293392Z   Downloading flatbuffers-25.12.19-py2.py3-none-any.whl (26 kB)
+2026-12-10T08:01:38.6673033Z Collecting fsspec==2026.9.0 (from -r packaging/windows-semantic-cp311.lock (line 203))
+2026-12-10T08:01:38.6722981Z   Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+2026-12-10T08:01:38.7198356Z Collecting h11==0.16.0 (from -r packaging/windows-semantic-cp311.lock (line 206))
+2026-12-10T08:01:38.7246900Z   Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-10T08:01:38.7951224Z Collecting hf-xet==1.8.0 (from -r packaging/windows-semantic-cp311.lock (line 209))
+2026-12-10T08:01:38.8020324Z   Downloading hf_xet-1.8.0-cp38-abi3-win_amd64.whl (3.9 MB)
+2026-12-10T08:01:38.8562004Z      ---------------------------------------- 3.9/3.9 MB 77.6 MB/s  0:00:00
+2026-12-10T08:01:38.8837069Z Collecting httpcore==1.0.9 (from -r packaging/windows-semantic-cp311.lock (line 227))
+2026-12-10T08:01:38.8897362Z   Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+2026-12-10T08:01:38.9364732Z Collecting httpx==0.28.1 (from -r packaging/windows-semantic-cp311.lock (line 230))
+2026-12-10T08:01:38.9417303Z   Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+2026-12-10T08:01:39.0070244Z Collecting huggingface-hub==1.16.1 (from -r packaging/windows-semantic-cp311.lock (line 233))
+2026-12-10T08:01:39.0119366Z   Downloading huggingface_hub-1.16.1-py3-none-any.whl (668 kB)
+2026-12-10T08:01:39.0369221Z      ---------------------------------------- 668.2/668.2 kB 13.1 MB/s  0:00:00
+2026-12-10T08:01:39.0788571Z Collecting idna==3.20 (from -r packaging/windows-semantic-cp311.lock (line 236))
+2026-12-10T08:01:39.0840385Z   Downloading idna-3.20-py3-none-any.whl (69 kB)
+2026-12-10T08:01:39.1198973Z Collecting loguru==0.7.3 (from -r packaging/windows-semantic-cp311.lock (line 239))
+2026-12-10T08:01:39.1247846Z   Downloading loguru-0.7.3-py3-none-any.whl (61 kB)
+2026-12-10T08:01:39.3865255Z Collecting lxml==6.1.3 (from -r packaging/windows-semantic-cp311.lock (line 242))
+2026-12-10T08:01:39.3927080Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-10T08:01:39.4403133Z      ---------------------------------------- 4.0/4.0 MB 121.6 MB/s  0:00:00
+2026-12-10T08:01:39.4666140Z Collecting markdown-it-py==4.3.0 (from -r packaging/windows-semantic-cp311.lock (line 419))
+2026-12-10T08:01:39.4716454Z   Downloading markdown_it_py-4.3.0-py3-none-any.whl (96 kB)
+2026-12-10T08:01:39.5056224Z Collecting mdurl==0.1.2 (from -r packaging/windows-semantic-cp311.lock (line 422))
+2026-12-10T08:01:39.5143568Z   Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+2026-12-10T08:01:39.6034136Z Collecting mmh3==5.3.1 (from -r packaging/windows-semantic-cp311.lock (line 425))
+2026-12-10T08:01:39.6089714Z   Downloading mmh3-5.3.1-cp311-cp311-win_amd64.whl (41 kB)
+2026-12-10T08:01:39.8446199Z Collecting numpy==2.3.5 (from -r packaging/windows-semantic-cp311.lock (line 586))
+2026-12-10T08:01:39.8524921Z   Downloading numpy-2.3.5-cp311-cp311-win_amd64.whl (13.1 MB)
+2026-12-10T08:01:39.9270515Z      ---------------------------------------- 13.1/13.1 MB 164.3 MB/s  0:00:00
+2026-12-10T08:01:40.0280670Z Collecting onnxruntime==1.32.0 (from -r packaging/windows-semantic-cp311.lock (line 661))
+2026-12-10T08:01:40.0349149Z   Downloading onnxruntime-1.32.0-cp311-cp311-win_amd64.whl (16.7 MB)
+2026-12-10T08:01:40.1297180Z      ---------------------------------------- 16.7/16.7 MB 210.7 MB/s  0:00:00
+2026-12-10T08:01:40.1738382Z Collecting packaging==26.4 (from -r packaging/windows-semantic-cp311.lock (line 686))
+2026-12-10T08:01:40.1795377Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-10T08:01:40.3705224Z Collecting pillow==13.0.0 (from -r packaging/windows-semantic-cp311.lock (line 689))
+2026-12-10T08:01:40.3767778Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-10T08:01:40.4281467Z      ---------------------------------------- 7.3/7.3 MB 111.4 MB/s  0:00:00
+2026-12-10T08:01:40.4655700Z Collecting platformdirs==4.10.0 (from -r packaging/windows-semantic-cp311.lock (line 773))
+2026-12-10T08:01:40.4703161Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-10T08:01:40.6293171Z Collecting protobuf==7.36.2 (from -r packaging/windows-semantic-cp311.lock (line 776))
+2026-12-10T08:01:40.6365558Z   Downloading protobuf-7.36.2-cp310-abi3-win_amd64.whl (456 kB)
+2026-12-10T08:01:40.6920035Z Collecting py-rust-stemmers==0.1.8 (from -r packaging/windows-semantic-cp311.lock (line 785))
+2026-12-10T08:01:40.6976697Z   Downloading py_rust_stemmers-0.1.8-cp311-cp311-win_amd64.whl (208 kB)
+2026-12-10T08:01:40.8570538Z Collecting pydantic==2.14.4 (from -r packaging/windows-semantic-cp311.lock (line 841))
+2026-12-10T08:01:40.8623487Z   Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-10T08:01:41.6486497Z Collecting pydantic-core==2.50.5 (from -r packaging/windows-semantic-cp311.lock (line 844))
+2026-12-10T08:01:41.6560279Z   Downloading pydantic_core-2.50.5-cp311-cp311-win_amd64.whl (2.3 MB)
+2026-12-10T08:01:41.6845276Z      ---------------------------------------- 2.3/2.3 MB 64.8 MB/s  0:00:00
+2026-12-10T08:01:41.7158076Z Collecting pygments==2.21.0 (from -r packaging/windows-semantic-cp311.lock (line 985))
+2026-12-10T08:01:41.7204916Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-10T08:01:41.7494334Z      ---------------------------------------- 1.3/1.3 MB 31.9 MB/s  0:00:00
+2026-12-10T08:01:41.7836855Z Collecting pypdf==7.1.1 (from -r packaging/windows-semantic-cp311.lock (line 988))
+2026-12-10T08:01:41.7896357Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-10T08:01:41.9036176Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-semantic-cp311.lock (line 991))
+2026-12-10T08:01:41.9340456Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-10T08:01:41.9787254Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-10T08:01:42.0082921Z Collecting python-docx==1.2.0 (from -r packaging/windows-semantic-cp311.lock (line 1014))
+2026-12-10T08:01:42.0145823Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-10T08:01:42.0808266Z Collecting pyyaml==6.0.4 (from -r packaging/windows-semantic-cp311.lock (line 1017))
+2026-12-10T08:01:42.0859769Z   Downloading pyyaml-6.0.4-cp311-cp311-win_amd64.whl (161 kB)
+2026-12-10T08:01:42.1310821Z Collecting requests==2.34.2 (from -r packaging/windows-semantic-cp311.lock (line 1093))
+2026-12-10T08:01:42.1359401Z   Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+2026-12-10T08:01:42.1861761Z Collecting rich==15.0.0 (from -r packaging/windows-semantic-cp311.lock (line 1096))
+2026-12-10T08:01:42.1912315Z   Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+2026-12-10T08:01:42.2281462Z Collecting shellingham==1.5.4 (from -r packaging/windows-semantic-cp311.lock (line 1099))
+2026-12-10T08:01:42.2331638Z   Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+2026-12-10T08:01:42.4080364Z Collecting tokenizers==0.23.3 (from -r packaging/windows-semantic-cp311.lock (line 1102))
+2026-12-10T08:01:42.4132816Z   Downloading tokenizers-0.23.3-cp310-abi3-win_amd64.whl (2.9 MB)
+2026-12-10T08:01:42.4476100Z      ---------------------------------------- 2.9/2.9 MB 163.1 MB/s  0:00:00
+2026-12-10T08:01:42.4998156Z Collecting tqdm==4.70.1 (from -r packaging/windows-semantic-cp311.lock (line 1127))
+2026-12-10T08:01:42.5049194Z   Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+2026-12-10T08:01:42.5492059Z Collecting typer==0.29.3 (from -r packaging/windows-semantic-cp311.lock (line 1130))
+2026-12-10T08:01:42.5542185Z   Downloading typer-0.29.3-py3-none-any.whl (121 kB)
+2026-12-10T08:01:42.5966083Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-semantic-cp311.lock (line 1133))
+2026-12-10T08:01:42.6011233Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-10T08:01:42.6344798Z Collecting typing-inspection==0.4.5 (from -r packaging/windows-semantic-cp311.lock (line 1136))
+2026-12-10T08:01:42.6397162Z   Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-10T08:01:42.6820938Z Collecting urllib3==2.8.0 (from -r packaging/windows-semantic-cp311.lock (line 1139))
+2026-12-10T08:01:42.6867323Z   Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+2026-12-10T08:01:42.7234271Z Collecting win32-setctime==1.2.1 (from -r packaging/windows-semantic-cp311.lock (line 1142))
+2026-12-10T08:01:42.7284990Z   Downloading win32_setctime-1.2.1-py3-none-any.whl (4.2 kB)
+2026-12-10T08:01:42.7828474Z Collecting wxpython==4.2.4 (from -r packaging/windows-semantic-cp311.lock (line 1145))
+2026-12-10T08:01:42.7894800Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-10T08:01:42.8749611Z      ---------------------------------------- 16.5/16.5 MB 208.7 MB/s  0:00:00
+2026-12-10T08:01:42.9121600Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-semantic-cp311.lock (line 1175))
+2026-12-10T08:01:42.9176593Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-10T08:01:42.9564511Z Collecting pylatexenc==2.11 (from -r packaging/windows-semantic-cp311.lock (line 1177))
+2026-12-10T08:01:42.9612437Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-10T08:01:43.0144069Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1179))
+2026-12-10T08:01:43.0208804Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-10T08:01:43.2131690Z Collecting cryptography==50.0.2 (from -r packaging/windows-semantic-cp311.lock (line 1183))
+2026-12-10T08:01:43.2183235Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-10T08:01:43.2568383Z      ---------------------------------------- 3.8/3.8 MB 114.9 MB/s  0:00:00
+2026-12-10T08:01:43.3917678Z Collecting cffi==2.1.1 (from -r packaging/windows-semantic-cp311.lock (line 1185))
+2026-12-10T08:01:43.3976311Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-10T08:01:43.4456875Z Collecting pycparser==3.12 (from -r packaging/windows-semantic-cp311.lock (line 1187))
+2026-12-10T08:01:43.4508280Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-10T08:01:43.4994055Z Collecting py3langid==0.4.0 (from -r packaging/windows-semantic-cp311.lock (line 1191))
+2026-12-10T08:01:43.5107820Z   Downloading py3langid-0.4.0-py3-none-any.whl (4.6 MB)
+2026-12-10T08:01:43.5599354Z      ---------------------------------------- 4.6/4.6 MB 92.3 MB/s  0:00:00
+2026-12-10T08:01:43.7643621Z Installing collected packages: pylatexenc, flatbuffers, win32-setctime, urllib3, typing-extensions, shellingham, quickjs-ng, pyyaml, pypdfium2, pypdf, pygments, pycparser, py-rust-stemmers, protobuf, platformdirs, pillow, packaging, numpy, mmh3, mdurl, lxml, idna, hf-xet, h11, fsspec, filelock, defusedxml, comtypes, colorama, charset-normalizer, certifi, bibtexparser, annotated-types, annotated-doc, wxpython, typing-inspection, tqdm, requests, python-docx, pydantic-core, py3langid, onnxruntime, markdown-it-py, loguru, httpcore, cffi, anyio, rich, pydantic, httpx, cryptography, typer, huggingface-hub, tokenizers, fastembed
+2026-12-10T08:01:53.8495579Z 
+2026-12-10T08:01:53.8526638Z Successfully installed annotated-doc-0.0.7 annotated-types-0.8.0 anyio-4.16.0 bibtexparser-2.1.0 certifi-2026.11.20 cffi-2.1.1 charset-normalizer-3.5.3 colorama-0.4.6 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 fastembed-0.9.1 filelock-3.29.0 flatbuffers-25.12.19 fsspec-2026.9.0 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpx-0.28.1 huggingface-hub-1.16.1 idna-3.20 loguru-0.7.3 lxml-6.1.3 markdown-it-py-4.3.0 mdurl-0.1.2 mmh3-5.3.1 numpy-2.3.5 onnxruntime-1.32.0 packaging-26.4 pillow-13.0.0 platformdirs-4.10.0 protobuf-7.36.2 py-rust-stemmers-0.1.8 py3langid-0.4.0 pycparser-3.12 pydantic-2.14.4 pydantic-core-2.50.5 pygments-2.21.0 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 pyyaml-6.0.4 quickjs-ng-0.18.0.2 requests-2.34.2 rich-15.0.0 shellingham-1.5.4 tokenizers-0.23.3 tqdm-4.70.1 typer-0.29.3 typing-extensions-4.16.0 typing-inspection-0.4.5 urllib3-2.8.0 win32-setctime-1.2.1 wxpython-4.2.4
+2026-12-10T08:01:55.3815422Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-10T08:01:55.4181136Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-10T08:01:55.4816180Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-10T08:01:55.4861603Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-10T08:01:55.5191613Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-10T08:01:55.5236694Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-10T08:01:55.5423948Z Requirement already satisfied: Pygments==2.21.0 in D:\a\_temp\p8w-contracts\Lib\site-packages (from -r packaging/windows-sync-test-cp311.lock (line 9)) (2.21.0)
+2026-12-10T08:01:55.5428562Z Requirement already satisfied: colorama==0.4.6 in D:\a\_temp\p8w-contracts\Lib\site-packages (from -r packaging/windows-sync-test-cp311.lock (line 11)) (0.4.6)
+2026-12-10T08:01:55.6253887Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-10T08:01:55.6304962Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-10T08:01:55.6581423Z      ---------------------------------------- 876.3/876.3 kB 38.4 MB/s  0:00:00
+2026-12-10T08:01:55.6876187Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-10T08:01:55.6918967Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-10T08:01:55.7064746Z Requirement already satisfied: packaging==26.4 in D:\a\_temp\p8w-contracts\Lib\site-packages (from -r packaging/windows-sync-test-cp311.lock (line 17)) (26.4)
+2026-12-10T08:01:55.8119950Z Installing collected packages: wheel, setuptools, pluggy, iniconfig, pytest
+2026-12-10T08:01:55.8473676Z   Attempting uninstall: setuptools
+2026-12-10T08:01:55.8504293Z     Found existing installation: setuptools 79.0.1
+2026-12-10T08:01:55.9446164Z     Uninstalling setuptools-79.0.1:
+2026-12-10T08:01:56.0835503Z       Successfully uninstalled setuptools-79.0.1
+2026-12-10T08:01:57.0453318Z 
+2026-12-10T08:01:57.0477503Z Successfully installed iniconfig-2.3.1 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-10T08:01:57.8003192Z No broken requirements found.
+2026-12-10T08:01:58.2181340Z {
+2026-12-10T08:01:58.2182214Z   "application_installed": false,
+2026-12-10T08:01:58.2183417Z   "executable": "D:\\a\\_temp\\p8w-contracts\\Scripts\\python.exe",
+2026-12-10T08:01:58.2183945Z   "model_calls": 0,
+2026-12-10T08:01:58.2184230Z   "packages": {
+2026-12-10T08:01:58.2184500Z     "PyYAML": "6.0.4",
+2026-12-10T08:01:58.2184805Z     "Pygments": "2.21.0",
+2026-12-10T08:01:58.2185142Z     "annotated-doc": "0.0.7",
+2026-12-10T08:01:58.2185468Z     "annotated-types": "0.8.0",
+2026-12-10T08:01:58.2185801Z     "anyio": "4.16.0",
+2026-12-10T08:01:58.2186114Z     "bibtexparser": "2.1.0",
+2026-12-10T08:01:58.2186408Z     "certifi": "2026.11.20",
+2026-12-10T08:01:58.2186694Z     "cffi": "2.1.1",
+2026-12-10T08:01:58.2186997Z     "charset-normalizer": "3.5.3",
+2026-12-10T08:01:58.2187333Z     "colorama": "0.4.6",
+2026-12-10T08:01:58.2187633Z     "comtypes": "1.5.0",
+2026-12-10T08:01:58.2187931Z     "cryptography": "50.0.2",
+2026-12-10T08:01:58.2188255Z     "defusedxml": "0.7.1",
+2026-12-10T08:01:58.2188563Z     "fastembed": "0.9.1",
+2026-12-10T08:01:58.2188853Z     "filelock": "3.29.0",
+2026-12-10T08:01:58.2189148Z     "flatbuffers": "25.12.19",
+2026-12-10T08:01:58.2189443Z     "fsspec": "2026.9.0",
+2026-12-10T08:01:58.2189714Z     "h11": "0.16.0",
+2026-12-10T08:01:58.2189984Z     "hf-xet": "1.8.0",
+2026-12-10T08:01:58.2190254Z     "httpcore": "1.0.9",
+2026-12-10T08:01:58.2190533Z     "httpx": "0.28.1",
+2026-12-10T08:01:58.2190808Z     "huggingface_hub": "1.16.1",
+2026-12-10T08:01:58.2191116Z     "idna": "3.20",
+2026-12-10T08:01:58.2191387Z     "iniconfig": "2.3.1",
+2026-12-10T08:01:58.2191670Z     "loguru": "0.7.3",
+2026-12-10T08:01:58.2191947Z     "lxml": "6.1.3",
+2026-12-10T08:01:58.2192220Z     "markdown-it-py": "4.3.0",
+2026-12-10T08:01:58.2192533Z     "mdurl": "0.1.2",
+2026-12-10T08:01:58.2192789Z     "mmh3": "5.3.1",
+2026-12-10T08:01:58.2193048Z     "numpy": "2.3.5",
+2026-12-10T08:01:58.2193344Z     "onnxruntime": "1.32.0",
+2026-12-10T08:01:58.2193648Z     "packaging": "26.4",
+2026-12-10T08:01:58.2193932Z     "pillow": "13.0.0",
+2026-12-10T08:01:58.2194190Z     "pip": "26.3",
+2026-12-10T08:01:58.2194456Z     "platformdirs": "4.10.0",
+2026-12-10T08:01:58.2194765Z     "pluggy": "1.7.0",
+2026-12-10T08:01:58.2195050Z     "protobuf": "7.36.2",
+2026-12-10T08:01:58.2195352Z     "py3langid": "0.4.0",
+2026-12-10T08:01:58.2195654Z     "py_rust_stemmers": "0.1.8",
+2026-12-10T08:01:58.2195987Z     "pycparser": "3.12",
+2026-12-10T08:01:58.2196282Z     "pydantic": "2.14.4",
+2026-12-10T08:01:58.2196570Z     "pydantic_core": "2.50.5",
+2026-12-10T08:01:58.2197188Z     "pylatexenc": "2.11",
+2026-12-10T08:01:58.2197488Z     "pypdf": "7.1.1",
+2026-12-10T08:01:58.2197763Z     "pypdfium2": "5.13.0",
+2026-12-10T08:01:58.2198049Z     "pytest": "9.0.2",
+2026-12-10T08:01:58.2198332Z     "python-docx": "1.2.0",
+2026-12-10T08:01:58.2198804Z     "quickjs-ng": "0.18.0.2",
+2026-12-10T08:01:58.2199145Z     "requests": "2.34.2",
+2026-12-10T08:01:58.2199471Z     "rich": "15.0.0",
+2026-12-10T08:01:58.2199791Z     "setuptools": "84.2.1",
+2026-12-10T08:01:58.2200129Z     "shellingham": "1.5.4",
+2026-12-10T08:01:58.2200478Z     "tokenizers": "0.23.3",
+2026-12-10T08:01:58.2200814Z     "tqdm": "4.70.1",
+2026-12-10T08:01:58.2201116Z     "typer": "0.29.3",
+2026-12-10T08:01:58.2201459Z     "typing-inspection": "0.4.5",
+2026-12-10T08:01:58.2201855Z     "typing_extensions": "4.16.0",
+2026-12-10T08:01:58.2202230Z     "urllib3": "2.8.0",
+2026-12-10T08:01:58.2202543Z     "wheel": "0.48.0",
+2026-12-10T08:01:58.2202946Z     "win32_setctime": "1.2.1",
+2026-12-10T08:01:58.2203310Z     "wxPython": "4.2.4"
+2026-12-10T08:01:58.2203613Z   },
+2026-12-10T08:01:58.2204044Z   "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]",
+2026-12-10T08:01:58.2204709Z   "schema": "res11-p8-windows-source-environment/1",
+2026-12-10T08:01:58.2205353Z   "source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library"
+2026-12-10T08:01:58.2205875Z }
+2026-12-10T08:01:58.2649007Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:01:58.2649490Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:01:58.2649765Z [36;1m@'[0m
+2026-12-10T08:01:58.2650031Z [36;1mimport importlib.util, json, os, pathlib, sys, time[0m
+2026-12-10T08:01:58.2650393Z [36;1mroot = pathlib.Path(".").resolve()[0m
+2026-12-10T08:01:58.2650941Z [36;1mspec = importlib.util.spec_from_file_location("p8_windows_control_setup", root / "packaging/prepare_p8_windows.py")[0m
+2026-12-10T08:01:58.2651529Z [36;1msetup = importlib.util.module_from_spec(spec)[0m
+2026-12-10T08:01:58.2651849Z [36;1mspec.loader.exec_module(setup)[0m
+2026-12-10T08:01:58.2652114Z [36;1mlock, _ = setup.load_lock()[0m
+2026-12-10T08:01:58.2652538Z [36;1mif setup.LOCK_SHA256 != "7885065406bd061cb434471cd56aae47d21efa4cb18c06499c9ac11c85ea8f5f":[0m
+2026-12-10T08:01:58.2653084Z [36;1m    raise ValueError("The reviewed preparation lock changed.")[0m
+2026-12-10T08:01:58.2653470Z [36;1msetup.windows_python()[0m
+2026-12-10T08:01:58.2653767Z [36;1msetup.source_inventory(lock, time.monotonic() + 30)[0m
+2026-12-10T08:01:58.2654200Z [36;1mtarget = pathlib.Path(os.environ["RUNNER_TEMP"]) / "p8w-control-wheels"[0m
+2026-12-10T08:01:58.2654585Z [36;1mtarget.mkdir(exist_ok=False)[0m
+2026-12-10T08:01:58.2654908Z [36;1mevidence = root / "res11-p8-windows-preparation-results"[0m
+2026-12-10T08:01:58.2655422Z [36;1mreport = dict(schema="res11-p8-private-control-reader-acquisition/1", status="STARTED",[0m
+2026-12-10T08:01:58.2655976Z [36;1m              source=os.environ["EXPECTED_SOURCE"], model_resources_requested=0,[0m
+2026-12-10T08:01:58.2656455Z [36;1m              model_calls=0, first_error=None, files=[], budget={"bytes": 0})[0m
+2026-12-10T08:01:58.2656802Z [36;1mdef save():[0m
+2026-12-10T08:01:58.2657130Z [36;1m    setup.checkpoint(evidence / "control-reader-acquisition.json", report)[0m
+2026-12-10T08:01:58.2657503Z [36;1msave()[0m
+2026-12-10T08:01:58.2657704Z [36;1mdeadline = time.monotonic() + 180[0m
+2026-12-10T08:01:58.2657952Z [36;1mtry:[0m
+2026-12-10T08:01:58.2658134Z [36;1m    expanded = members = 0[0m
+2026-12-10T08:01:58.2658390Z [36;1m    for row in lock["reader"]["files"]:[0m
+2026-12-10T08:01:58.2658680Z [36;1m        item = dict(pin=row, receipt={})[0m
+2026-12-10T08:01:58.2658964Z [36;1m        report["files"].append(item)[0m
+2026-12-10T08:01:58.2659342Z [36;1m        setup.download(row, target / row["local"], deadline, item["receipt"],[0m
+2026-12-10T08:01:58.2659813Z [36;1m                       report["budget"], lock["reader"]["maximum_download_bytes"],[0m
+2026-12-10T08:01:58.2660386Z [36;1m                       reader=True, save=save)[0m
+2026-12-10T08:01:58.2660735Z [36;1m        inventory = setup.wheel_inventory(target / row["local"],[0m
+2026-12-10T08:01:58.2661134Z [36;1m            maximum_members=lock["reader"]["maximum_members"],[0m
+2026-12-10T08:01:58.2661540Z [36;1m            maximum_expanded=lock["reader"]["maximum_expanded_bytes"])[0m
+2026-12-10T08:01:58.2661932Z [36;1m        expanded += inventory["expanded_bytes"][0m
+2026-12-10T08:01:58.2662230Z [36;1m        members += inventory["members"][0m
+2026-12-10T08:01:58.2662708Z [36;1m        if expanded > lock["reader"]["maximum_expanded_bytes"] or members > lock["reader"]["maximum_members"]:[0m
+2026-12-10T08:01:58.2663341Z [36;1m            raise ValueError("Control reader expansion exceeds its fixed aggregate limit.")[0m
+2026-12-10T08:01:58.2663781Z [36;1m        item["zip_inventory"] = inventory[0m
+2026-12-10T08:01:58.2664042Z [36;1m        save()[0m
+2026-12-10T08:01:58.2664373Z [36;1m    lines = [(target / row["local"]).as_uri() + " --hash=sha256:" + row["sha256"][0m
+2026-12-10T08:01:58.2664813Z [36;1m             for row in lock["reader"]["files"]][0m
+2026-12-10T08:01:58.2665338Z [36;1m    (evidence / "control-reader-requirements.txt").write_bytes(("\n".join(lines) + "\n").encode())[0m
+2026-12-10T08:01:58.2667664Z [36;1m    report["status"] = "VERIFIED"[0m
+2026-12-10T08:01:58.2668137Z [36;1mexcept BaseException as exc:[0m
+2026-12-10T08:01:58.2668470Z [36;1m    report["status"] = "ERROR"[0m
+2026-12-10T08:01:58.2668843Z [36;1m    report["first_error"] = setup.safe_error(exc)[0m
+2026-12-10T08:01:58.2669195Z [36;1m    raise[0m
+2026-12-10T08:01:58.2669433Z [36;1mfinally:[0m
+2026-12-10T08:01:58.2669698Z [36;1m    save()[0m
+2026-12-10T08:01:58.2670103Z [36;1mprint(json.dumps({k: report[k] for k in ("schema", "status", "model_calls", "budget")}))[0m
+2026-12-10T08:01:58.2670905Z [36;1m'@ | & $env:CARR_PINNED_SOURCE_PYTHON -I -B - 2>&1 | Tee-Object res11-p8-windows-preparation-results/control-reader-acquisition.txt[0m
+2026-12-10T08:01:58.2671614Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:01:58.2722127Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:01:58.2722464Z env:
+2026-12-10T08:01:58.2722711Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:01:58.2723366Z   PYTHONPATH: src;.
+2026-12-10T08:01:58.2723695Z   PYTHONUTF8: 1
+2026-12-10T08:01:58.2723907Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:01:58.2724129Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:01:58.2724365Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:01:58.2724622Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:01:58.2724847Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:01:58.2725031Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:01:58.2725238Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:01:58.2725442Z   DO_NOT_TRACK: 1
+2026-12-10T08:01:58.2725616Z   OMP_NUM_THREADS: 2
+2026-12-10T08:01:58.2725808Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:01:58.2725998Z   MKL_NUM_THREADS: 1
+2026-12-10T08:01:58.2726268Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:58.2726714Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:01:58.2727145Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:58.2727531Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:58.2727928Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:01:58.2728399Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-p8w-source-python-3.11.18\python\python.exe
+2026-12-10T08:01:58.2728873Z   CARR_SOURCE_PYTHON: D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:01:58.2729182Z ##[endgroup]
+2026-12-10T08:02:00.4870308Z {"schema": "res11-p8-private-control-reader-acquisition/1", "status": "VERIFIED", "model_calls": 0, "budget": {"bytes": 30162848}}
+2026-12-10T08:02:00.5729410Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:02:00.5729851Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:02:00.5730220Z [36;1m$reader = Join-Path $env:RUNNER_TEMP 'p8w-control-reader'[0m
+2026-12-10T08:02:00.5730740Z [36;1mif (Test-Path -LiteralPath $reader) { throw 'Control reader refuses an existing target' }[0m
+2026-12-10T08:02:00.5732764Z [36;1m& $env:CARR_PINNED_SOURCE_PYTHON -I -B -m pip --isolated --disable-pip-version-check install --no-index --no-deps --no-cache-dir --no-compile --no-user --ignore-installed --no-warn-script-location --only-binary=:all: --require-hashes --target $reader --report res11-p8-windows-preparation-results/control-reader-install.json -r res11-p8-windows-preparation-results/control-reader-requirements.txt 2>&1 | Tee-Object res11-p8-windows-preparation-results/control-reader-install.txt[0m
+2026-12-10T08:02:00.5734678Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:00.5735214Z [36;1m"CARR_P8_CONTROL_READER=$reader" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-10T08:02:00.5774732Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:02:00.5775072Z env:
+2026-12-10T08:02:00.5775323Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:02:00.5775640Z   PYTHONPATH: src;.
+2026-12-10T08:02:00.5775824Z   PYTHONUTF8: 1
+2026-12-10T08:02:00.5776017Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:02:00.5776229Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:02:00.5776471Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:02:00.5776716Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:02:00.5776938Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:02:00.5777125Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:02:00.5777332Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:02:00.5777537Z   DO_NOT_TRACK: 1
+2026-12-10T08:02:00.5777710Z   OMP_NUM_THREADS: 2
+2026-12-10T08:02:00.5777896Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:02:00.5778100Z   MKL_NUM_THREADS: 1
+2026-12-10T08:02:00.5778375Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:00.5778800Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:02:00.5779220Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:00.5779596Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:00.5779970Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:00.5780419Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-p8w-source-python-3.11.18\python\python.exe
+2026-12-10T08:02:00.5780893Z   CARR_SOURCE_PYTHON: D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:02:00.5781208Z ##[endgroup]
+2026-12-10T08:02:02.6030219Z Processing D:\a\_temp\p8w-control-wheels\onnx-1.20.1-cp311-cp311-win_amd64.whl (from -r res11-p8-windows-preparation-results/control-reader-requirements.txt (line 1))
+2026-12-10T08:02:02.7073787Z Processing D:\a\_temp\p8w-control-wheels\numpy-2.3.5-cp311-cp311-win_amd64.whl (from -r res11-p8-windows-preparation-results/control-reader-requirements.txt (line 2))
+2026-12-10T08:02:02.7441849Z Processing D:\a\_temp\p8w-control-wheels\protobuf-6.33.2-cp310-abi3-win_amd64.whl (from -r res11-p8-windows-preparation-results/control-reader-requirements.txt (line 3))
+2026-12-10T08:02:02.7472575Z Processing D:\a\_temp\p8w-control-wheels\typing_extensions-4.15.0-py3-none-any.whl (from -r res11-p8-windows-preparation-results/control-reader-requirements.txt (line 4))
+2026-12-10T08:02:02.7503513Z Processing D:\a\_temp\p8w-control-wheels\ml_dtypes-0.5.4-cp311-cp311-win_amd64.whl (from -r res11-p8-windows-preparation-results/control-reader-requirements.txt (line 5))
+2026-12-10T08:02:02.8959527Z Installing collected packages: typing-extensions, protobuf, onnx, numpy, ml-dtypes
+2026-12-10T08:02:16.6136191Z 
+2026-12-10T08:02:16.6143813Z Successfully installed ml-dtypes-0.5.4 numpy-2.3.5 onnx-1.20.1 protobuf-6.33.2 typing-extensions-4.15.0
+2026-12-10T08:02:25.0927058Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:02:25.0928228Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:02:25.0928494Z [36;1m@'[0m
+2026-12-10T08:02:25.0928760Z [36;1mimport importlib.util, json, os, pathlib, sys, unittest[0m
+2026-12-10T08:02:25.0929125Z [36;1msys.dont_write_bytecode = True[0m
+2026-12-10T08:02:25.0929399Z [36;1mroot = pathlib.Path(".").resolve()[0m
+2026-12-10T08:02:25.0929745Z [36;1mreader = pathlib.Path(os.environ["CARR_P8_CONTROL_READER"])[0m
+2026-12-10T08:02:25.0930118Z [36;1msys.path.insert(0, str(root / "src"))[0m
+2026-12-10T08:02:25.0930676Z [36;1mspec = importlib.util.spec_from_file_location("p8_windows_control_setup", root / "packaging/prepare_p8_windows.py")[0m
+2026-12-10T08:02:25.0931298Z [36;1msetup = importlib.util.module_from_spec(spec)[0m
+2026-12-10T08:02:25.0931608Z [36;1mspec.loader.exec_module(setup)[0m
+2026-12-10T08:02:25.0931866Z [36;1msetup.windows_python()[0m
+2026-12-10T08:02:25.0932300Z [36;1mlock, _ = setup.load_lock()[0m
+2026-12-10T08:02:25.0932607Z [36;1m_, versions = setup.verify_reader(reader, lock)[0m
+2026-12-10T08:02:25.0932892Z [36;1msuites = [[0m
+2026-12-10T08:02:25.0933145Z [36;1m    "tests/packaging/test_p8_windows_preparation.py",[0m
+2026-12-10T08:02:25.0933505Z [36;1m    "tests/packaging/test_p8_resource_transform.py",[0m
+2026-12-10T08:02:25.0933836Z [36;1m    "tests/audio/test_windows_job_limits.py",[0m
+2026-12-10T08:02:25.0934106Z [36;1m][0m
+2026-12-10T08:02:25.0934284Z [36;1msuite = unittest.TestSuite()[0m
+2026-12-10T08:02:25.0934552Z [36;1mfor index, path in enumerate(suites):[0m
+2026-12-10T08:02:25.0935029Z [36;1m    module_spec = importlib.util.spec_from_file_location("p8_exact_controls_%d" % index, root / path)[0m
+2026-12-10T08:02:25.0935559Z [36;1m    module = importlib.util.module_from_spec(module_spec)[0m
+2026-12-10T08:02:25.0935911Z [36;1m    module_spec.loader.exec_module(module)[0m
+2026-12-10T08:02:25.0936335Z [36;1m    suite.addTests(unittest.defaultTestLoader.loadTestsFromModule(module))[0m
+2026-12-10T08:02:25.0936751Z [36;1mif suite.countTestCases() != 57:[0m
+2026-12-10T08:02:25.0937113Z [36;1m    raise ValueError("The exact57 reviewed controls are incomplete.")[0m
+2026-12-10T08:02:25.0937615Z [36;1mresult = unittest.TextTestRunner(stream=sys.stdout, verbosity=2).run(suite)[0m
+2026-12-10T08:02:25.0938108Z [36;1mreport = dict(schema="res11-p8-windows-preparation-controls/1",[0m
+2026-12-10T08:02:25.0938562Z [36;1m              source=os.environ["EXPECTED_SOURCE"], platform=sys.platform,[0m
+2026-12-10T08:02:25.0939005Z [36;1m              python=sys.version, reader_versions=versions, expected=57,[0m
+2026-12-10T08:02:25.0939434Z [36;1m              tests_run=result.testsRun, failures=len(result.failures),[0m
+2026-12-10T08:02:25.0939859Z [36;1m              errors=len(result.errors), skipped=len(result.skipped),[0m
+2026-12-10T08:02:25.0940229Z [36;1m              native_windows_child_required=True,[0m
+2026-12-10T08:02:25.0940575Z [36;1m              model_calls=0, inference_sessions_created=0,[0m
+2026-12-10T08:02:25.0941115Z [36;1m              status="PASS" if result.wasSuccessful() and not result.skipped and result.testsRun == 57 else "FAIL")[0m
+2026-12-10T08:02:25.0941744Z [36;1m(root / "res11-p8-windows-preparation-results/controls.json").write_bytes([0m
+2026-12-10T08:02:25.0942223Z [36;1m    (json.dumps(report, sort_keys=True, indent=2) + "\n").encode())[0m
+2026-12-10T08:02:25.0942594Z [36;1mprint(json.dumps(report, sort_keys=True))[0m
+2026-12-10T08:02:25.0942937Z [36;1mraise SystemExit(0 if report["status"] == "PASS" else 2)[0m
+2026-12-10T08:02:25.0943534Z [36;1m'@ | & $env:CARR_PINNED_SOURCE_PYTHON -I -S -B - 2>&1 | Tee-Object res11-p8-windows-preparation-results/exact57-controls.txt[0m
+2026-12-10T08:02:25.0944105Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:25.0986747Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:02:25.0988876Z env:
+2026-12-10T08:02:25.0989321Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:02:25.0989651Z   PYTHONPATH: src;.
+2026-12-10T08:02:25.0989843Z   PYTHONUTF8: 1
+2026-12-10T08:02:25.0990037Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:02:25.0990243Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:02:25.0990473Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:02:25.0990712Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:02:25.0990929Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:02:25.0991106Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:02:25.0991309Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:02:25.0991731Z   DO_NOT_TRACK: 1
+2026-12-10T08:02:25.0991997Z   OMP_NUM_THREADS: 2
+2026-12-10T08:02:25.0992186Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:02:25.0992380Z   MKL_NUM_THREADS: 1
+2026-12-10T08:02:25.0992671Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:25.0993105Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:02:25.0993528Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:25.0993910Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:25.0994287Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:25.0994737Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-p8w-source-python-3.11.18\python\python.exe
+2026-12-10T08:02:25.0995202Z   CARR_SOURCE_PYTHON: D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:02:25.0995567Z   CARR_P8_CONTROL_READER: D:\a\_temp\p8w-control-reader
+2026-12-10T08:02:25.0995842Z ##[endgroup]
+2026-12-10T08:02:26.3707490Z test_admission_requires_exact_two_file_inventory_and_each_hash (p8_exact_controls_0.PreparationControls.test_admission_requires_exact_two_file_inventory_and_each_hash) ... ok
+2026-12-10T08:02:26.3709992Z test_changed_lock_is_rejected_before_import_or_network (p8_exact_controls_0.PreparationControls.test_changed_lock_is_rejected_before_import_or_network) ... ok
+2026-12-10T08:02:26.4057219Z test_changed_source_prevents_publication_after_successful_worker (p8_exact_controls_0.PreparationControls.test_changed_source_prevents_publication_after_successful_worker) ... ok
+2026-12-10T08:02:26.4059705Z test_cleanup_first_failure_then_confirmation_is_recorded (p8_exact_controls_0.PreparationControls.test_cleanup_first_failure_then_confirmation_is_recorded) ... ok
+2026-12-10T08:02:26.4064932Z test_cleanup_is_two_bounded_attempts_and_does_not_erase_first_error (p8_exact_controls_0.PreparationControls.test_cleanup_is_two_bounded_attempts_and_does_not_erase_first_error) ... ok
+2026-12-10T08:02:26.4598578Z test_confirmed_worker_and_exact_bytes_publish_once (p8_exact_controls_0.PreparationControls.test_confirmed_worker_and_exact_bytes_publish_once) ... ok
+2026-12-10T08:02:26.4601819Z test_duplicate_nonfinite_and_invalid_utf8_metadata_are_rejected (p8_exact_controls_0.PreparationControls.test_duplicate_nonfinite_and_invalid_utf8_metadata_are_rejected) ... ok
+2026-12-10T08:02:26.4604900Z test_error_receipt_does_not_echo_signed_transport_urls (p8_exact_controls_0.PreparationControls.test_error_receipt_does_not_echo_signed_transport_urls) ... ok
+2026-12-10T08:02:26.4630605Z test_existing_original_and_partial_are_never_replaced (p8_exact_controls_0.PreparationControls.test_existing_original_and_partial_are_never_replaced) ... ok
+2026-12-10T08:02:26.5165317Z test_failed_checkpoint_preserves_previous_receipt (p8_exact_controls_0.PreparationControls.test_failed_checkpoint_preserves_previous_receipt) ... ok
+2026-12-10T08:02:26.5237661Z test_failed_hash_retains_exact_partial_and_first_error (p8_exact_controls_0.PreparationControls.test_failed_hash_retains_exact_partial_and_first_error) ... ok
+2026-12-10T08:02:26.5290704Z test_fixed_git_identity_is_checked_in_addition_to_sha256 (p8_exact_controls_0.PreparationControls.test_fixed_git_identity_is_checked_in_addition_to_sha256) ... ok
+2026-12-10T08:02:26.5326160Z test_fixed_plan_is_inert_and_api_response_bytes_are_not_refetched (p8_exact_controls_0.PreparationControls.test_fixed_plan_is_inert_and_api_response_bytes_are_not_refetched) ... ok
+2026-12-10T08:02:26.5329189Z test_foreign_redirect_is_rejected_before_second_get (p8_exact_controls_0.PreparationControls.test_foreign_redirect_is_rejected_before_second_get) ... ok
+2026-12-10T08:02:26.5368266Z test_helper_environment_strips_case_variant_proxy_and_python_settings (p8_exact_controls_0.PreparationControls.test_helper_environment_strips_case_variant_proxy_and_python_settings) ... ok
+2026-12-10T08:02:26.5423209Z test_one_exact_body_is_preserved_and_verified (p8_exact_controls_0.PreparationControls.test_one_exact_body_is_preserved_and_verified) ... ok
+2026-12-10T08:02:26.5795665Z test_original_worker_error_precedes_secondary_cleanup_failure (p8_exact_controls_0.PreparationControls.test_original_worker_error_precedes_secondary_cleanup_failure) ... ok
+2026-12-10T08:02:26.6209192Z test_original_worker_failure_preserves_stage_and_never_publishes (p8_exact_controls_0.PreparationControls.test_original_worker_failure_preserves_stage_and_never_publishes) ... ok
+2026-12-10T08:02:26.6265639Z test_reader_wheel_inventory_retains_all_member_sizes_and_crc (p8_exact_controls_0.PreparationControls.test_reader_wheel_inventory_retains_all_member_sizes_and_crc) ... ok
+2026-12-10T08:02:26.6308872Z test_reader_wheel_link_member_and_expansion_bounds_fail_closed (p8_exact_controls_0.PreparationControls.test_reader_wheel_link_member_and_expansion_bounds_fail_closed) ... ok
+2026-12-10T08:02:26.6413756Z test_reader_wheel_raw_names_and_windows_collisions_fail_closed (p8_exact_controls_0.PreparationControls.test_reader_wheel_raw_names_and_windows_collisions_fail_closed) ... ok
+2026-12-10T08:02:26.6418540Z test_redirect_chain_is_finite_and_sends_no_credentials (p8_exact_controls_0.PreparationControls.test_redirect_chain_is_finite_and_sends_no_credentials) ... ok
+2026-12-10T08:02:26.6429527Z test_relative_traversal_and_existing_destination_are_rejected (p8_exact_controls_0.PreparationControls.test_relative_traversal_and_existing_destination_are_rejected) ... ok
+2026-12-10T08:02:26.6456358Z test_resource_deadline_rejects_before_admission (p8_exact_controls_0.PreparationControls.test_resource_deadline_rejects_before_admission) ... ok
+2026-12-10T08:02:26.6637072Z test_size_hash_encoding_and_aggregate_errors_do_not_retry (p8_exact_controls_0.PreparationControls.test_size_hash_encoding_and_aggregate_errors_do_not_retry) ... ok
+2026-12-10T08:02:26.6998052Z test_unconfirmed_cleanup_prevents_publication_after_successful_worker (p8_exact_controls_0.PreparationControls.test_unconfirmed_cleanup_prevents_publication_after_successful_worker) ... ok
+2026-12-10T08:02:26.7000269Z test_url_userinfo_plaintext_foreign_host_and_fragment_are_rejected (p8_exact_controls_0.PreparationControls.test_url_userinfo_plaintext_foreign_host_and_fragment_are_rejected) ... ok
+2026-12-10T08:02:26.7048917Z test_bad_parameter_shape_dtype_and_scale_rejected (p8_exact_controls_1.PortableGraphControls.test_bad_parameter_shape_dtype_and_scale_rejected) ... ok
+2026-12-10T08:02:26.7066182Z test_changed_activation_quantizer_rejected (p8_exact_controls_1.PortableGraphControls.test_changed_activation_quantizer_rejected) ... ok
+2026-12-10T08:02:26.7398341Z test_channel_signed_head_arithmetic (p8_exact_controls_1.PortableGraphControls.test_channel_signed_head_arithmetic) ... ok
+2026-12-10T08:02:26.7408227Z test_channel_unsigned_head_arithmetic (p8_exact_controls_1.PortableGraphControls.test_channel_unsigned_head_arithmetic) ... ok
+2026-12-10T08:02:26.7418220Z test_duplicate_producer_initializer_and_reserved_names_rejected (p8_exact_controls_1.PortableGraphControls.test_duplicate_producer_initializer_and_reserved_names_rejected) ... ok
+2026-12-10T08:02:26.7424054Z test_external_data_and_nested_graph_rejected (p8_exact_controls_1.PortableGraphControls.test_external_data_and_nested_graph_rejected) ... ok
+2026-12-10T08:02:26.7431982Z test_float_or_implicit_integer_head_rejected (p8_exact_controls_1.PortableGraphControls.test_float_or_implicit_integer_head_rejected) ... ok
+2026-12-10T08:02:26.7441321Z test_gather_after_quantization_at_final_position (p8_exact_controls_1.PortableGraphControls.test_gather_after_quantization_at_final_position) ... ok
+2026-12-10T08:02:26.7448834Z test_head_attributes_and_custom_domain_rejected (p8_exact_controls_1.PortableGraphControls.test_head_attributes_and_custom_domain_rejected) ... ok
+2026-12-10T08:02:26.7457769Z test_missing_or_wrong_logits_abi_rejected (p8_exact_controls_1.PortableGraphControls.test_missing_or_wrong_logits_abi_rejected) ... ok
+2026-12-10T08:02:26.7466904Z test_moving_quantizer_before_whole_sequence_would_change_scale (p8_exact_controls_1.PortableGraphControls.test_moving_quantizer_before_whole_sequence_would_change_scale) ... ok
+2026-12-10T08:02:26.7476547Z test_no_yes_weight_order_and_orientation (p8_exact_controls_1.PortableGraphControls.test_no_yes_weight_order_and_orientation) ... ok
+2026-12-10T08:02:26.7483728Z test_nonfloat_cast_or_extra_tail_rejected (p8_exact_controls_1.PortableGraphControls.test_nonfloat_cast_or_extra_tail_rejected) ... ok
+2026-12-10T08:02:26.7489051Z test_observed_unsupported_tail_retains_original_protobuf (p8_exact_controls_1.PortableGraphControls.test_observed_unsupported_tail_retains_original_protobuf) ... ok
+2026-12-10T08:02:26.7494113Z test_opset_and_cooperative_deadline_rejected (p8_exact_controls_1.PortableGraphControls.test_opset_and_cooperative_deadline_rejected) ... ok
+2026-12-10T08:02:26.7503517Z test_other_outputs_removed_but_nodes_preserved (p8_exact_controls_1.PortableGraphControls.test_other_outputs_removed_but_nodes_preserved) ... ok
+2026-12-10T08:02:26.7512746Z test_preceding_nodes_and_quantizer_bytes_exact (p8_exact_controls_1.PortableGraphControls.test_preceding_nodes_and_quantizer_bytes_exact) ... ok
+2026-12-10T08:02:26.7523185Z test_scalar_signed_head_arithmetic (p8_exact_controls_1.PortableGraphControls.test_scalar_signed_head_arithmetic) ... ok
+2026-12-10T08:02:26.7533659Z test_scalar_unsigned_head_arithmetic (p8_exact_controls_1.PortableGraphControls.test_scalar_unsigned_head_arithmetic) ... ok
+2026-12-10T08:02:26.7549558Z test_shared_intermediates_rejected (p8_exact_controls_1.PortableGraphControls.test_shared_intermediates_rejected) ... ok
+2026-12-10T08:02:26.7553860Z test_shared_or_tied_weight_rejected (p8_exact_controls_1.PortableGraphControls.test_shared_or_tied_weight_rejected) ... ok
+2026-12-10T08:02:26.7563872Z test_shared_scale_and_zero_preserved (p8_exact_controls_1.PortableGraphControls.test_shared_scale_and_zero_preserved) ... ok
+2026-12-10T08:02:26.7568597Z test_wrong_weight_orientation_rejected (p8_exact_controls_1.PortableGraphControls.test_wrong_weight_orientation_rejected) ... ok
+2026-12-10T08:02:26.7570814Z test_default_does_not_request_affinity_or_memory (p8_exact_controls_2.JobLimitControls.test_default_does_not_request_affinity_or_memory) ... ok
+2026-12-10T08:02:26.7572872Z test_fixed_limits_use_only_two_available_cpus (p8_exact_controls_2.JobLimitControls.test_fixed_limits_use_only_two_available_cpus) ... ok
+2026-12-10T08:02:26.7576899Z test_insufficient_effective_cpu_affinity_fails_before_child_creation (p8_exact_controls_2.JobLimitControls.test_insufficient_effective_cpu_affinity_fails_before_child_creation) ... ok
+2026-12-10T08:02:26.7578938Z test_invalid_limits_are_rejected_without_any_os_process (p8_exact_controls_2.JobLimitControls.test_invalid_limits_are_rejected_without_any_os_process) ... ok
+2026-12-10T08:02:26.7581729Z test_memory_only_limit_does_not_restrict_existing_affinity (p8_exact_controls_2.JobLimitControls.test_memory_only_limit_does_not_restrict_existing_affinity) ... ok
+2026-12-10T08:02:26.8738783Z test_native_child_observes_limit_before_work_and_owned_cleanup (p8_exact_controls_2.JobLimitControls.test_native_child_observes_limit_before_work_and_owned_cleanup) ... ok
+2026-12-10T08:02:26.8741175Z test_query_requires_exact_flags_memory_and_affinity (p8_exact_controls_2.JobLimitControls.test_query_requires_exact_flags_memory_and_affinity) ... ok
+2026-12-10T08:02:26.8742227Z 
+2026-12-10T08:02:26.8744622Z ----------------------------------------------------------------------
+2026-12-10T08:02:26.8746254Z Ran 57 tests in 0.514s
+2026-12-10T08:02:26.8748479Z 
+2026-12-10T08:02:26.8750961Z OK
+2026-12-10T08:02:26.8755885Z {"errors": 0, "expected": 57, "failures": 0, "inference_sessions_created": 0, "model_calls": 0, "native_windows_child_required": true, "platform": "win32", "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "reader_versions": {"ml_dtypes": {"module": "ml_dtypes\\__init__.py", "version": "0.5.4"}, "numpy": {"module": "numpy\\__init__.py", "version": "2.3.5"}, "onnx": {"module": "onnx\\__init__.py", "version": "1.20.1"}, "protobuf": {"module": "google\\protobuf\\__init__.py", "version": "6.33.2"}, "typing_extensions": {"module": "typing_extensions.py", "version": "4.15.0"}}, "schema": "res11-p8-windows-preparation-controls/1", "skipped": 0, "source": "329f51301edc32bcd9f1be19de7bf88117d7379a", "status": "PASS", "tests_run": 57}
+2026-12-10T08:02:26.9840678Z ##[group]Run & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/audio/test_owned_audio_processes.py tests/packaging/test_local_model_setup.py tests/packaging/test_model_bundle.py 2>&1 | Tee-Object res11-p8-windows-preparation-results/existing-contracts.txt
+2026-12-10T08:02:26.9842616Z [36;1m& $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/audio/test_owned_audio_processes.py tests/packaging/test_local_model_setup.py tests/packaging/test_model_bundle.py 2>&1 | Tee-Object res11-p8-windows-preparation-results/existing-contracts.txt[0m
+2026-12-10T08:02:26.9843680Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:26.9883676Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:02:26.9884302Z env:
+2026-12-10T08:02:26.9884691Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:02:26.9885005Z   PYTHONPATH: src;.
+2026-12-10T08:02:26.9885194Z   PYTHONUTF8: 1
+2026-12-10T08:02:26.9885529Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:02:26.9885763Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:02:26.9886007Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:02:26.9886243Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:02:26.9886461Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:02:26.9886642Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:02:26.9886846Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:02:26.9887045Z   DO_NOT_TRACK: 1
+2026-12-10T08:02:26.9887215Z   OMP_NUM_THREADS: 2
+2026-12-10T08:02:26.9887398Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:02:26.9887585Z   MKL_NUM_THREADS: 1
+2026-12-10T08:02:26.9887837Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:26.9888267Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:02:26.9888721Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:26.9889096Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:26.9889472Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:26.9889925Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-p8w-source-python-3.11.18\python\python.exe
+2026-12-10T08:02:26.9890396Z   CARR_SOURCE_PYTHON: D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:02:26.9890749Z   CARR_P8_CONTROL_READER: D:\a\_temp\p8w-control-reader
+2026-12-10T08:02:26.9891028Z ##[endgroup]
+2026-12-10T08:02:27.4725707Z RUN: required suite: tests/audio/test_owned_audio_processes.py
+2026-12-10T08:02:31.4089942Z ============================= test session starts =============================
+2026-12-10T08:02:31.4093227Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:02:31.4096067Z cachedir: .pytest_cache
+2026-12-10T08:02:31.4099372Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-10T08:02:31.4101849Z configfile: pyproject.toml
+2026-12-10T08:02:31.4105207Z collecting ... collected 27 items
+2026-12-10T08:02:31.4107656Z 
+2026-12-10T08:02:31.4111391Z tests/audio/test_owned_audio_processes.py::test_process_liveness_probe_does_not_resurrect_a_reaped_child[before-open] PASSED [  3%]
+2026-12-10T08:02:31.4113306Z tests/audio/test_owned_audio_processes.py::test_process_liveness_probe_does_not_resurrect_a_reaped_child[during-read] PASSED [  7%]
+2026-12-10T08:02:31.4118951Z tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg] PASSED [ 11%]
+2026-12-10T08:02:31.4121679Z tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-identity] PASSED [ 14%]
+2026-12-10T08:02:31.4124122Z tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-speech] PASSED [ 18%]
+2026-12-10T08:02:31.4127658Z tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-stream] PASSED [ 22%]
+2026-12-10T08:02:31.4132789Z tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-ffmpeg] PASSED [ 25%]
+2026-12-10T08:02:31.4134336Z tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-identity] PASSED [ 29%]
+2026-12-10T08:02:31.4137535Z tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-speech] PASSED [ 33%]
+2026-12-10T08:02:31.4140713Z tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-stream] PASSED [ 37%]
+2026-12-10T08:02:31.4143344Z tests/audio/test_owned_audio_processes.py::test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible PASSED [ 40%]
+2026-12-10T08:02:31.4146357Z tests/audio/test_owned_audio_processes.py::test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock PASSED [ 44%]
+2026-12-10T08:02:31.4149827Z tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[KeyboardInterrupt] PASSED [ 48%]
+2026-12-10T08:02:31.4151945Z tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[SystemExit] PASSED [ 51%]
+2026-12-10T08:02:31.4155140Z tests/audio/test_owned_audio_processes.py::test_stop_defers_its_initial_interrupt_before_unwinding_native_resources[KeyboardInterrupt] PASSED [ 55%]
+2026-12-10T08:02:31.4157962Z tests/audio/test_owned_audio_processes.py::test_stop_defers_its_initial_interrupt_before_unwinding_native_resources[SystemExit] PASSED [ 59%]
+2026-12-10T08:02:31.4161588Z tests/audio/test_owned_audio_processes.py::test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early PASSED [ 62%]
+2026-12-10T08:02:31.4164266Z tests/audio/test_owned_audio_processes.py::test_stream_thread_admission_failure_reaps_actual_owned_child[construct] PASSED [ 66%]
+2026-12-10T08:02:31.4167075Z tests/audio/test_owned_audio_processes.py::test_stream_thread_admission_failure_reaps_actual_owned_child[start] PASSED [ 70%]
+2026-12-10T08:02:31.4169747Z tests/audio/test_owned_audio_processes.py::test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit[ffmpeg] PASSED [ 74%]
+2026-12-10T08:02:31.4172964Z tests/audio/test_owned_audio_processes.py::test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit[identity] PASSED [ 77%]
+2026-12-10T08:02:31.4176052Z tests/audio/test_owned_audio_processes.py::test_version_identity_keeps_combined_output_hash_and_failure_diagnostics PASSED [ 81%]
+2026-12-10T08:02:31.4178726Z tests/audio/test_owned_audio_processes.py::test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted PASSED [ 85%]
+2026-12-10T08:02:31.4181215Z tests/audio/test_owned_audio_processes.py::test_ffmpeg_duration_remains_owned_by_caller_cancellation PASSED [ 88%]
+2026-12-10T08:02:31.4184264Z tests/audio/test_owned_audio_processes.py::test_first_cleanup_status_interrupt_still_settles_an_event_only_owner[KeyboardInterrupt] PASSED [ 92%]
+2026-12-10T08:02:31.4187688Z tests/audio/test_owned_audio_processes.py::test_first_cleanup_status_interrupt_still_settles_an_event_only_owner[SystemExit] PASSED [ 96%]
+2026-12-10T08:02:31.4189812Z tests/audio/test_owned_audio_processes.py::test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid PASSED [100%]
+2026-12-10T08:02:31.4191862Z 
+2026-12-10T08:02:31.4195723Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-fuweovoi\junit.xml -
+2026-12-10T08:02:31.4198425Z ============================= slowest 5 durations =============================
+2026-12-10T08:02:31.4201555Z 0.33s call     tests/audio/test_owned_audio_processes.py::test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock
+2026-12-10T08:02:31.4204256Z 0.26s call     tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[SystemExit]
+2026-12-10T08:02:31.4207671Z 0.26s call     tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[KeyboardInterrupt]
+2026-12-10T08:02:31.4209307Z 0.26s call     tests/audio/test_owned_audio_processes.py::test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early
+2026-12-10T08:02:31.4212517Z 0.17s call     tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg]
+2026-12-10T08:02:31.4215161Z ============================= 27 passed in 3.05s ==============================
+2026-12-10T08:02:31.4219220Z PASS: tests/audio/test_owned_audio_processes.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.95
+2026-12-10T08:02:31.4222007Z RUN: required suite: tests/packaging/test_local_model_setup.py
+2026-12-10T08:02:35.0451256Z ============================= test session starts =============================
+2026-12-10T08:02:35.0452736Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:02:35.0453989Z cachedir: .pytest_cache
+2026-12-10T08:02:35.0455701Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-10T08:02:35.0457480Z configfile: pyproject.toml
+2026-12-10T08:02:35.0459328Z collecting ... collected 35 items
+2026-12-10T08:02:35.0461413Z 
+2026-12-10T08:02:35.0464099Z tests/packaging/test_local_model_setup.py::test_real_reviewed_plan_is_inert PASSED [  2%]
+2026-12-10T08:02:35.0465453Z tests/packaging/test_local_model_setup.py::test_old_windows_controller_is_refused_before_touching_assets PASSED [  5%]
+2026-12-10T08:02:35.0467795Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[] PASSED [  8%]
+2026-12-10T08:02:35.0469316Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[NO] PASSED [ 11%]
+2026-12-10T08:02:35.0471318Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[yes] PASSED [ 14%]
+2026-12-10T08:02:35.0472817Z tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[reply3] PASSED [ 17%]
+2026-12-10T08:02:35.0491897Z tests/packaging/test_local_model_setup.py::test_unattended_download_requires_license_consent PASSED [ 20%]
+2026-12-10T08:02:35.0493937Z tests/packaging/test_local_model_setup.py::test_actual_interactive_preparation_publishes_exact_verified_inventory PASSED [ 22%]
+2026-12-10T08:02:35.0495324Z tests/packaging/test_local_model_setup.py::test_existing_or_installation_target_is_preserved_before_consent PASSED [ 25%]
+2026-12-10T08:02:35.0497429Z tests/packaging/test_local_model_setup.py::test_bad_download_never_publishes_or_replaces_destination PASSED [ 28%]
+2026-12-10T08:02:35.0499036Z tests/packaging/test_local_model_setup.py::test_cancel_after_download_cleans_only_owned_stage PASSED [ 31%]
+2026-12-10T08:02:35.0499937Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[model] FAILED [ 34%]
+2026-12-10T08:02:35.0501718Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[archive] FAILED [ 37%]
+2026-12-10T08:02:35.0503512Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[lock] FAILED [ 40%]
+2026-12-10T08:02:35.0504632Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[notice] FAILED [ 42%]
+2026-12-10T08:02:35.0506112Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[extra] FAILED [ 45%]
+2026-12-10T08:02:35.0507643Z tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest] FAILED [ 48%]
+2026-12-10T08:02:35.0508997Z tests/packaging/test_local_model_setup.py::test_manifest_duplicate_fields_are_refused PASSED [ 51%]
+2026-12-10T08:02:35.0510171Z tests/packaging/test_local_model_setup.py::test_links_are_not_accepted_as_model_identity PASSED [ 54%]
+2026-12-10T08:02:35.0512507Z tests/packaging/test_local_model_setup.py::test_changed_license_blocks_plan_before_any_download PASSED [ 57%]
+2026-12-10T08:02:35.0513920Z tests/packaging/test_local_model_setup.py::test_start_decline_is_inert_and_does_not_hash_or_launch PASSED [ 60%]
+2026-12-10T08:02:35.0516006Z tests/packaging/test_local_model_setup.py::test_occupied_endpoint_refuses_without_verifying_or_adopting FAILED [ 62%]
+2026-12-10T08:02:35.0517697Z tests/packaging/test_local_model_setup.py::test_cancelled_start_never_creates_process FAILED [ 65%]
+2026-12-10T08:02:35.0519038Z tests/packaging/test_local_model_setup.py::test_fixed_argv_and_environment_never_inherit_model_or_credentials PASSED [ 68%]
+2026-12-10T08:02:35.0520572Z tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False] PASSED [ 71%]
+2026-12-10T08:02:35.0522479Z tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True] PASSED [ 74%]
+2026-12-10T08:02:35.0523949Z tests/packaging/test_local_model_setup.py::test_immediate_owned_process_exit_never_announces_ready PASSED [ 77%]
+2026-12-10T08:02:35.0525748Z tests/packaging/test_local_model_setup.py::test_exit_during_http_readiness_is_not_announced PASSED [ 80%]
+2026-12-10T08:02:35.0527047Z tests/packaging/test_local_model_setup.py::test_loading_http_server_is_not_a_ready_model FAILED [ 82%]
+2026-12-10T08:02:35.0529092Z tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[loading-status] FAILED [ 85%]
+2026-12-10T08:02:35.0531319Z tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[duplicate-status] FAILED [ 88%]
+2026-12-10T08:02:35.0533454Z tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[oversize-health] FAILED [ 91%]
+2026-12-10T08:02:35.0535344Z tests/packaging/test_local_model_setup.py::test_healthy_http_does_not_weaken_exact_model_admission FAILED [ 94%]
+2026-12-10T08:02:35.0537220Z tests/packaging/test_local_model_setup.py::test_output_capture_is_bounded_and_has_no_persistent_prompt_log PASSED [ 97%]
+2026-12-10T08:02:35.0538859Z tests/packaging/test_local_model_setup.py::test_pinned_archive_metadata_path_escape_is_refused PASSED [100%]
+2026-12-10T08:02:35.0539601Z 
+2026-12-10T08:02:35.0539829Z ================================== FAILURES ===================================
+2026-12-10T08:02:35.0540676Z __ test_changed_or_unlisted_asset_is_refused_before_process_creation[model] ___
+2026-12-10T08:02:35.0541212Z 
+2026-12-10T08:02:35.0541346Z     @contextmanager
+2026-12-10T08:02:35.0541693Z     def _reserve_endpoint():
+2026-12-10T08:02:35.0542345Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.0543711Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.0545014Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.0546163Z             try:
+2026-12-10T08:02:35.0547180Z >               reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.0547880Z E               OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.0548440Z 
+2026-12-10T08:02:35.0549562Z packaging\setup_local_model.py:337: OSError
+2026-12-10T08:02:35.0551396Z 
+2026-12-10T08:02:35.0553603Z The above exception was the direct cause of the following exception:
+2026-12-10T08:02:35.0555725Z 
+2026-12-10T08:02:35.0558764Z prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset0/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+2026-12-10T08:02:35.0561336Z which = 'model'
+2026-12-10T08:02:35.0561528Z 
+2026-12-10T08:02:35.0563675Z     @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+2026-12-10T08:02:35.0566489Z     def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+2026-12-10T08:02:35.0568029Z         root, _, _ = prepared
+2026-12-10T08:02:35.0569889Z         setup.prepare(root)
+2026-12-10T08:02:35.0571739Z         path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+2026-12-10T08:02:35.0573132Z                 'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+2026-12-10T08:02:35.0575416Z                 'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+2026-12-10T08:02:35.0577187Z         selected = root / path
+2026-12-10T08:02:35.0578771Z         if which == 'manifest':
+2026-12-10T08:02:35.0581051Z             value = json.loads(selected.read_bytes())
+2026-12-10T08:02:35.0582136Z             value['files']['../../arbitrary.exe'] = record(b'changed')
+2026-12-10T08:02:35.0584623Z             selected.write_text(json.dumps(value))
+2026-12-10T08:02:35.0586581Z         else:
+2026-12-10T08:02:35.0589244Z             selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+2026-12-10T08:02:35.0591555Z         with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+2026-12-10T08:02:35.0592985Z             with pytest.raises(ValueError):
+2026-12-10T08:02:35.0594427Z >               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+2026-12-10T08:02:35.0596411Z 
+2026-12-10T08:02:35.0598631Z tests\packaging\test_local_model_setup.py:180: 
+2026-12-10T08:02:35.0600854Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.0602591Z packaging\setup_local_model.py:458: in run
+2026-12-10T08:02:35.0603970Z     with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+2026-12-10T08:02:35.0605516Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.0607857Z     return next(self.gen)
+2026-12-10T08:02:35.0609363Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.0611104Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.0612809Z 
+2026-12-10T08:02:35.0615205Z     @contextmanager
+2026-12-10T08:02:35.0617373Z     def _reserve_endpoint():
+2026-12-10T08:02:35.0619117Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.0620931Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.0623710Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.0625203Z             try:
+2026-12-10T08:02:35.0627597Z                 reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.0628646Z             except OSError as error:
+2026-12-10T08:02:35.0631683Z >               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+2026-12-10T08:02:35.0633852Z E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.0635026Z 
+2026-12-10T08:02:35.0636856Z packaging\setup_local_model.py:339: RuntimeError
+2026-12-10T08:02:35.0639184Z _ test_changed_or_unlisted_asset_is_refused_before_process_creation[archive] __
+2026-12-10T08:02:35.0640735Z 
+2026-12-10T08:02:35.0642659Z     @contextmanager
+2026-12-10T08:02:35.0644456Z     def _reserve_endpoint():
+2026-12-10T08:02:35.0646824Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.0648032Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.0650145Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.0652701Z             try:
+2026-12-10T08:02:35.0653898Z >               reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.0656493Z E               OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.0658509Z 
+2026-12-10T08:02:35.0662181Z packaging\setup_local_model.py:337: OSError
+2026-12-10T08:02:35.0663256Z 
+2026-12-10T08:02:35.0664442Z The above exception was the direct cause of the following exception:
+2026-12-10T08:02:35.0666174Z 
+2026-12-10T08:02:35.0670661Z prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset1/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+2026-12-10T08:02:35.0671987Z which = 'archive'
+2026-12-10T08:02:35.0672114Z 
+2026-12-10T08:02:35.0673932Z     @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+2026-12-10T08:02:35.0676490Z     def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+2026-12-10T08:02:35.0678282Z         root, _, _ = prepared
+2026-12-10T08:02:35.0680557Z         setup.prepare(root)
+2026-12-10T08:02:35.0682814Z         path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+2026-12-10T08:02:35.0684591Z                 'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+2026-12-10T08:02:35.0686235Z                 'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+2026-12-10T08:02:35.0687329Z         selected = root / path
+2026-12-10T08:02:35.0690088Z         if which == 'manifest':
+2026-12-10T08:02:35.0691482Z             value = json.loads(selected.read_bytes())
+2026-12-10T08:02:35.0693570Z             value['files']['../../arbitrary.exe'] = record(b'changed')
+2026-12-10T08:02:35.0694711Z             selected.write_text(json.dumps(value))
+2026-12-10T08:02:35.0697291Z         else:
+2026-12-10T08:02:35.0699662Z             selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+2026-12-10T08:02:35.0701440Z         with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+2026-12-10T08:02:35.0703228Z             with pytest.raises(ValueError):
+2026-12-10T08:02:35.0704773Z >               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+2026-12-10T08:02:35.0706398Z 
+2026-12-10T08:02:35.0708714Z tests\packaging\test_local_model_setup.py:180: 
+2026-12-10T08:02:35.0710135Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.0712607Z packaging\setup_local_model.py:458: in run
+2026-12-10T08:02:35.0714672Z     with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+2026-12-10T08:02:35.0716464Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.0717888Z     return next(self.gen)
+2026-12-10T08:02:35.0719840Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.0721771Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.0724041Z 
+2026-12-10T08:02:35.0725756Z     @contextmanager
+2026-12-10T08:02:35.0727812Z     def _reserve_endpoint():
+2026-12-10T08:02:35.0730169Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.0732156Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.0733649Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.0735618Z             try:
+2026-12-10T08:02:35.0738081Z                 reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.0739724Z             except OSError as error:
+2026-12-10T08:02:35.0742738Z >               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+2026-12-10T08:02:35.0745517Z E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.0746278Z 
+2026-12-10T08:02:35.0747587Z packaging\setup_local_model.py:339: RuntimeError
+2026-12-10T08:02:35.0750245Z ___ test_changed_or_unlisted_asset_is_refused_before_process_creation[lock] ___
+2026-12-10T08:02:35.0751377Z 
+2026-12-10T08:02:35.0754092Z     @contextmanager
+2026-12-10T08:02:35.0756132Z     def _reserve_endpoint():
+2026-12-10T08:02:35.0758127Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.0759940Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.0762266Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.0763702Z             try:
+2026-12-10T08:02:35.0765390Z >               reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.0768553Z E               OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.0769379Z 
+2026-12-10T08:02:35.0771785Z packaging\setup_local_model.py:337: OSError
+2026-12-10T08:02:35.0772597Z 
+2026-12-10T08:02:35.0775488Z The above exception was the direct cause of the following exception:
+2026-12-10T08:02:35.0777446Z 
+2026-12-10T08:02:35.0780677Z prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset2/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+2026-12-10T08:02:35.0783229Z which = 'lock'
+2026-12-10T08:02:35.0783355Z 
+2026-12-10T08:02:35.0785159Z     @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+2026-12-10T08:02:35.0788042Z     def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+2026-12-10T08:02:35.0789473Z         root, _, _ = prepared
+2026-12-10T08:02:35.0791000Z         setup.prepare(root)
+2026-12-10T08:02:35.0792491Z         path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+2026-12-10T08:02:35.0794335Z                 'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+2026-12-10T08:02:35.0796943Z                 'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+2026-12-10T08:02:35.0798773Z         selected = root / path
+2026-12-10T08:02:35.0799855Z         if which == 'manifest':
+2026-12-10T08:02:35.0801555Z             value = json.loads(selected.read_bytes())
+2026-12-10T08:02:35.0804022Z             value['files']['../../arbitrary.exe'] = record(b'changed')
+2026-12-10T08:02:35.0805787Z             selected.write_text(json.dumps(value))
+2026-12-10T08:02:35.0807463Z         else:
+2026-12-10T08:02:35.0809815Z             selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+2026-12-10T08:02:35.0812036Z         with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+2026-12-10T08:02:35.0813680Z             with pytest.raises(ValueError):
+2026-12-10T08:02:35.0815499Z >               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+2026-12-10T08:02:35.0817484Z 
+2026-12-10T08:02:35.0819558Z tests\packaging\test_local_model_setup.py:180: 
+2026-12-10T08:02:35.0821874Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.0823489Z packaging\setup_local_model.py:458: in run
+2026-12-10T08:02:35.0826886Z     with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+2026-12-10T08:02:35.0828663Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.0829423Z     return next(self.gen)
+2026-12-10T08:02:35.0830729Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.0833348Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.0834847Z 
+2026-12-10T08:02:35.0837027Z     @contextmanager
+2026-12-10T08:02:35.0839162Z     def _reserve_endpoint():
+2026-12-10T08:02:35.0840932Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.0842026Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.0844522Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.0846651Z             try:
+2026-12-10T08:02:35.0848055Z                 reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.0850274Z             except OSError as error:
+2026-12-10T08:02:35.0853034Z >               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+2026-12-10T08:02:35.0855023Z E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.0856281Z 
+2026-12-10T08:02:35.0858983Z packaging\setup_local_model.py:339: RuntimeError
+2026-12-10T08:02:35.0860741Z __ test_changed_or_unlisted_asset_is_refused_before_process_creation[notice] __
+2026-12-10T08:02:35.0862764Z 
+2026-12-10T08:02:35.0865114Z     @contextmanager
+2026-12-10T08:02:35.0866831Z     def _reserve_endpoint():
+2026-12-10T08:02:35.0868989Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.0870880Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.0872558Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.0874228Z             try:
+2026-12-10T08:02:35.0876837Z >               reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.0879106Z E               OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.0880122Z 
+2026-12-10T08:02:35.0881941Z packaging\setup_local_model.py:337: OSError
+2026-12-10T08:02:35.0884094Z 
+2026-12-10T08:02:35.0886184Z The above exception was the direct cause of the following exception:
+2026-12-10T08:02:35.0888029Z 
+2026-12-10T08:02:35.0891465Z prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset3/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+2026-12-10T08:02:35.0893603Z which = 'notice'
+2026-12-10T08:02:35.0893836Z 
+2026-12-10T08:02:35.0895524Z     @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+2026-12-10T08:02:35.0897341Z     def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+2026-12-10T08:02:35.0900659Z         root, _, _ = prepared
+2026-12-10T08:02:35.0902262Z         setup.prepare(root)
+2026-12-10T08:02:35.0904946Z         path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+2026-12-10T08:02:35.0906254Z                 'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+2026-12-10T08:02:35.0908505Z                 'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+2026-12-10T08:02:35.0910739Z         selected = root / path
+2026-12-10T08:02:35.0912854Z         if which == 'manifest':
+2026-12-10T08:02:35.0914865Z             value = json.loads(selected.read_bytes())
+2026-12-10T08:02:35.0916391Z             value['files']['../../arbitrary.exe'] = record(b'changed')
+2026-12-10T08:02:35.0918447Z             selected.write_text(json.dumps(value))
+2026-12-10T08:02:35.0919731Z         else:
+2026-12-10T08:02:35.0922531Z             selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+2026-12-10T08:02:35.0924738Z         with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+2026-12-10T08:02:35.0926447Z             with pytest.raises(ValueError):
+2026-12-10T08:02:35.0927826Z >               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+2026-12-10T08:02:35.0929370Z 
+2026-12-10T08:02:35.0931405Z tests\packaging\test_local_model_setup.py:180: 
+2026-12-10T08:02:35.0933314Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.0935380Z packaging\setup_local_model.py:458: in run
+2026-12-10T08:02:35.0938113Z     with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+2026-12-10T08:02:35.0939496Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.0941643Z     return next(self.gen)
+2026-12-10T08:02:35.0943200Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.0944971Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.0946739Z 
+2026-12-10T08:02:35.0948465Z     @contextmanager
+2026-12-10T08:02:35.0950818Z     def _reserve_endpoint():
+2026-12-10T08:02:35.0953159Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.0954748Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.0957192Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.0959012Z             try:
+2026-12-10T08:02:35.0961198Z                 reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.0963037Z             except OSError as error:
+2026-12-10T08:02:35.0965487Z >               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+2026-12-10T08:02:35.0967451Z E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.0968328Z 
+2026-12-10T08:02:35.0970745Z packaging\setup_local_model.py:339: RuntimeError
+2026-12-10T08:02:35.0972935Z __ test_changed_or_unlisted_asset_is_refused_before_process_creation[extra] ___
+2026-12-10T08:02:35.0974353Z 
+2026-12-10T08:02:35.0976548Z     @contextmanager
+2026-12-10T08:02:35.0979269Z     def _reserve_endpoint():
+2026-12-10T08:02:35.0981470Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.0982466Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.0985016Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.0986815Z             try:
+2026-12-10T08:02:35.0988212Z >               reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.0990702Z E               OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.0992243Z 
+2026-12-10T08:02:35.0994623Z packaging\setup_local_model.py:337: OSError
+2026-12-10T08:02:35.0995666Z 
+2026-12-10T08:02:35.0997794Z The above exception was the direct cause of the following exception:
+2026-12-10T08:02:35.0999977Z 
+2026-12-10T08:02:35.1003323Z prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset4/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+2026-12-10T08:02:35.1005983Z which = 'extra'
+2026-12-10T08:02:35.1006111Z 
+2026-12-10T08:02:35.1007705Z     @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+2026-12-10T08:02:35.1010260Z     def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+2026-12-10T08:02:35.1012494Z         root, _, _ = prepared
+2026-12-10T08:02:35.1014064Z         setup.prepare(root)
+2026-12-10T08:02:35.1016499Z         path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+2026-12-10T08:02:35.1018592Z                 'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+2026-12-10T08:02:35.1020567Z                 'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+2026-12-10T08:02:35.1021634Z         selected = root / path
+2026-12-10T08:02:35.1024329Z         if which == 'manifest':
+2026-12-10T08:02:35.1026080Z             value = json.loads(selected.read_bytes())
+2026-12-10T08:02:35.1027966Z             value['files']['../../arbitrary.exe'] = record(b'changed')
+2026-12-10T08:02:35.1029632Z             selected.write_text(json.dumps(value))
+2026-12-10T08:02:35.1031445Z         else:
+2026-12-10T08:02:35.1034001Z             selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+2026-12-10T08:02:35.1037058Z         with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+2026-12-10T08:02:35.1038529Z             with pytest.raises(ValueError):
+2026-12-10T08:02:35.1039651Z >               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+2026-12-10T08:02:35.1040865Z 
+2026-12-10T08:02:35.1044071Z tests\packaging\test_local_model_setup.py:180: 
+2026-12-10T08:02:35.1044753Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1047632Z packaging\setup_local_model.py:458: in run
+2026-12-10T08:02:35.1050004Z     with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+2026-12-10T08:02:35.1052145Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.1053584Z     return next(self.gen)
+2026-12-10T08:02:35.1055849Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1057517Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1059315Z 
+2026-12-10T08:02:35.1061676Z     @contextmanager
+2026-12-10T08:02:35.1063136Z     def _reserve_endpoint():
+2026-12-10T08:02:35.1065233Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.1067387Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.1069834Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.1070984Z             try:
+2026-12-10T08:02:35.1073576Z                 reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.1075135Z             except OSError as error:
+2026-12-10T08:02:35.1077416Z >               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+2026-12-10T08:02:35.1078814Z E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1080703Z 
+2026-12-10T08:02:35.1082992Z packaging\setup_local_model.py:339: RuntimeError
+2026-12-10T08:02:35.1085228Z _ test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest] _
+2026-12-10T08:02:35.1086199Z 
+2026-12-10T08:02:35.1088686Z     @contextmanager
+2026-12-10T08:02:35.1090547Z     def _reserve_endpoint():
+2026-12-10T08:02:35.1092813Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.1094210Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.1096931Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.1098058Z             try:
+2026-12-10T08:02:35.1099984Z >               reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.1102396Z E               OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1103808Z 
+2026-12-10T08:02:35.1105731Z packaging\setup_local_model.py:337: OSError
+2026-12-10T08:02:35.1107324Z 
+2026-12-10T08:02:35.1109923Z The above exception was the direct cause of the following exception:
+2026-12-10T08:02:35.1111584Z 
+2026-12-10T08:02:35.1113585Z prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset5/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+2026-12-10T08:02:35.1116177Z which = 'manifest'
+2026-12-10T08:02:35.1116327Z 
+2026-12-10T08:02:35.1118597Z     @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+2026-12-10T08:02:35.1121189Z     def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+2026-12-10T08:02:35.1122982Z         root, _, _ = prepared
+2026-12-10T08:02:35.1124814Z         setup.prepare(root)
+2026-12-10T08:02:35.1126636Z         path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+2026-12-10T08:02:35.1129172Z                 'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+2026-12-10T08:02:35.1130286Z                 'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+2026-12-10T08:02:35.1132057Z         selected = root / path
+2026-12-10T08:02:35.1133973Z         if which == 'manifest':
+2026-12-10T08:02:35.1136460Z             value = json.loads(selected.read_bytes())
+2026-12-10T08:02:35.1137640Z             value['files']['../../arbitrary.exe'] = record(b'changed')
+2026-12-10T08:02:35.1139329Z             selected.write_text(json.dumps(value))
+2026-12-10T08:02:35.1141720Z         else:
+2026-12-10T08:02:35.1144031Z             selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+2026-12-10T08:02:35.1145495Z         with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+2026-12-10T08:02:35.1146524Z             with pytest.raises(ValueError):
+2026-12-10T08:02:35.1149141Z >               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+2026-12-10T08:02:35.1150879Z 
+2026-12-10T08:02:35.1153120Z tests\packaging\test_local_model_setup.py:180: 
+2026-12-10T08:02:35.1154608Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1156949Z packaging\setup_local_model.py:458: in run
+2026-12-10T08:02:35.1158974Z     with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+2026-12-10T08:02:35.1160282Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.1161897Z     return next(self.gen)
+2026-12-10T08:02:35.1163558Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1165554Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1167079Z 
+2026-12-10T08:02:35.1169365Z     @contextmanager
+2026-12-10T08:02:35.1171012Z     def _reserve_endpoint():
+2026-12-10T08:02:35.1173520Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.1174799Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.1176675Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.1178119Z             try:
+2026-12-10T08:02:35.1179804Z                 reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.1181505Z             except OSError as error:
+2026-12-10T08:02:35.1183710Z >               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+2026-12-10T08:02:35.1185133Z E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1186453Z 
+2026-12-10T08:02:35.1188350Z packaging\setup_local_model.py:339: RuntimeError
+2026-12-10T08:02:35.1190651Z ________ test_occupied_endpoint_refuses_without_verifying_or_adopting _________
+2026-12-10T08:02:35.1192137Z 
+2026-12-10T08:02:35.1195977Z prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_occupied_endpoint_refuses0/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+2026-12-10T08:02:35.1197849Z 
+2026-12-10T08:02:35.1198222Z     def test_occupied_endpoint_refuses_without_verifying_or_adopting(prepared):
+2026-12-10T08:02:35.1198950Z         root, _, _ = prepared
+2026-12-10T08:02:35.1201319Z         setup.prepare(root)
+2026-12-10T08:02:35.1203324Z         with socket.socket() as foreign:
+2026-12-10T08:02:35.1205163Z >           foreign.bind(('127.0.0.1', 0))
+2026-12-10T08:02:35.1206738Z 
+2026-12-10T08:02:35.1209324Z tests\packaging\test_local_model_setup.py:225: 
+2026-12-10T08:02:35.1211358Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1213206Z <string>:26: in checked_network
+2026-12-10T08:02:35.1215767Z     ???
+2026-12-10T08:02:35.1218426Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1219461Z 
+2026-12-10T08:02:35.1221907Z args = (), kwargs = {}
+2026-12-10T08:02:35.1223270Z 
+2026-12-10T08:02:35.1225142Z >   ???
+2026-12-10T08:02:35.1227092Z E   OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1228164Z 
+2026-12-10T08:02:35.1230674Z <string>:11: OSError
+2026-12-10T08:02:35.1232915Z _________________ test_cancelled_start_never_creates_process __________________
+2026-12-10T08:02:35.1234505Z 
+2026-12-10T08:02:35.1236857Z     @contextmanager
+2026-12-10T08:02:35.1238762Z     def _reserve_endpoint():
+2026-12-10T08:02:35.1240712Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.1242359Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.1244641Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.1246224Z             try:
+2026-12-10T08:02:35.1408222Z >               reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.1409485Z E               OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1411103Z 
+2026-12-10T08:02:35.1413527Z packaging\setup_local_model.py:337: OSError
+2026-12-10T08:02:35.1414603Z 
+2026-12-10T08:02:35.1417193Z The above exception was the direct cause of the following exception:
+2026-12-10T08:02:35.1418797Z 
+2026-12-10T08:02:35.1422714Z prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_cancelled_start_never_cre0/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+2026-12-10T08:02:35.1424706Z 
+2026-12-10T08:02:35.1426145Z     def test_cancelled_start_never_creates_process(prepared):
+2026-12-10T08:02:35.1426794Z         root, _, _ = prepared
+2026-12-10T08:02:35.1428005Z         setup.prepare(root)
+2026-12-10T08:02:35.1430682Z         with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Cancelled start executed')):
+2026-12-10T08:02:35.1432344Z             with pytest.raises(InterruptedError):
+2026-12-10T08:02:35.1434493Z >               setup.run(root / setup.MANIFEST, cancelled=lambda: True)
+2026-12-10T08:02:35.1435982Z 
+2026-12-10T08:02:35.1438196Z tests\packaging\test_local_model_setup.py:242: 
+2026-12-10T08:02:35.1440130Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1442247Z packaging\setup_local_model.py:458: in run
+2026-12-10T08:02:35.1444299Z     with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+2026-12-10T08:02:35.1446039Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.1447592Z     return next(self.gen)
+2026-12-10T08:02:35.1449939Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1452074Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1453527Z 
+2026-12-10T08:02:35.1456267Z     @contextmanager
+2026-12-10T08:02:35.1458148Z     def _reserve_endpoint():
+2026-12-10T08:02:35.1460098Z         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+2026-12-10T08:02:35.1461481Z             if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+2026-12-10T08:02:35.1464212Z                 reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+2026-12-10T08:02:35.1465316Z             try:
+2026-12-10T08:02:35.1467166Z                 reservation.bind((HOST, PORT))
+2026-12-10T08:02:35.1469326Z             except OSError as error:
+2026-12-10T08:02:35.1471761Z >               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+2026-12-10T08:02:35.1473060Z E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1474820Z 
+2026-12-10T08:02:35.1477131Z packaging\setup_local_model.py:339: RuntimeError
+2026-12-10T08:02:35.1478437Z ________________ test_loading_http_server_is_not_a_ready_model ________________
+2026-12-10T08:02:35.1479839Z 
+2026-12-10T08:02:35.1482431Z     def test_loading_http_server_is_not_a_ready_model():
+2026-12-10T08:02:35.1484091Z         # Actual b6000 serves /v1/models with meta:null during model loading.
+2026-12-10T08:02:35.1485746Z         # Its health middleware is the readiness boundary, even after HTTP binds.
+2026-12-10T08:02:35.1487823Z         health = [(503, b'{"error":{"message":"Loading model","code":503}}'),
+2026-12-10T08:02:35.1489539Z                   (200, b'{"status":"ok"}')]
+2026-12-10T08:02:35.1492294Z >       with readiness_server(health, model_meta={'vocab_type': 2, 'n_ctx_train': 131072}) as requests:
+2026-12-10T08:02:35.1493078Z 
+2026-12-10T08:02:35.1495539Z tests\packaging\test_local_model_setup.py:372: 
+2026-12-10T08:02:35.1497169Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1499097Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.1499975Z     return next(self.gen)
+2026-12-10T08:02:35.1502127Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1504151Z tests\packaging\test_local_model_setup.py:354: in readiness_server
+2026-12-10T08:02:35.1505698Z     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-10T08:02:35.1507275Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1509504Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+2026-12-10T08:02:35.1511135Z     self.server_bind()
+2026-12-10T08:02:35.1512892Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+2026-12-10T08:02:35.1514346Z     socketserver.TCPServer.server_bind(self)
+2026-12-10T08:02:35.1516604Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+2026-12-10T08:02:35.1517655Z     self.socket.bind(self.server_address)
+2026-12-10T08:02:35.1519934Z <string>:26: in checked_network
+2026-12-10T08:02:35.1521785Z     ???
+2026-12-10T08:02:35.1523826Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1525412Z 
+2026-12-10T08:02:35.1527514Z args = (), kwargs = {}
+2026-12-10T08:02:35.1529237Z 
+2026-12-10T08:02:35.1531095Z >   ???
+2026-12-10T08:02:35.1532990Z E   OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1534021Z 
+2026-12-10T08:02:35.1536580Z <string>:11: OSError
+2026-12-10T08:02:35.1538639Z _______ test_invalid_health_never_reads_or_admits_model[loading-status] _______
+2026-12-10T08:02:35.1539272Z 
+2026-12-10T08:02:35.1541640Z raw = b'{"status":"loading"}'
+2026-12-10T08:02:35.1543371Z 
+2026-12-10T08:02:35.1545541Z     @pytest.mark.parametrize('raw', [b'{"status":"loading"}',
+2026-12-10T08:02:35.1547541Z         b'{"status":"loading","status":"ok"}', b' ' * (setup.MAX_SMALL + 1)],
+2026-12-10T08:02:35.1549497Z         ids=['loading-status', 'duplicate-status', 'oversize-health'])
+2026-12-10T08:02:35.1551470Z     def test_invalid_health_never_reads_or_admits_model(raw):
+2026-12-10T08:02:35.1553199Z >       with readiness_server([(200, raw)]) as requests:
+2026-12-10T08:02:35.1554893Z 
+2026-12-10T08:02:35.1557043Z tests\packaging\test_local_model_setup.py:385: 
+2026-12-10T08:02:35.1559043Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1561172Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.1562946Z     return next(self.gen)
+2026-12-10T08:02:35.1564728Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1566814Z tests\packaging\test_local_model_setup.py:354: in readiness_server
+2026-12-10T08:02:35.1568621Z     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-10T08:02:35.1570427Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1573558Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+2026-12-10T08:02:35.1574683Z     self.server_bind()
+2026-12-10T08:02:35.1576712Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+2026-12-10T08:02:35.1578442Z     socketserver.TCPServer.server_bind(self)
+2026-12-10T08:02:35.1580505Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+2026-12-10T08:02:35.1582341Z     self.socket.bind(self.server_address)
+2026-12-10T08:02:35.1584070Z <string>:26: in checked_network
+2026-12-10T08:02:35.1586045Z     ???
+2026-12-10T08:02:35.1588121Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1589327Z 
+2026-12-10T08:02:35.1591656Z args = (), kwargs = {}
+2026-12-10T08:02:35.1593481Z 
+2026-12-10T08:02:35.1595403Z >   ???
+2026-12-10T08:02:35.1597529Z E   OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1599057Z 
+2026-12-10T08:02:35.1601079Z <string>:11: OSError
+2026-12-10T08:02:35.1603252Z ______ test_invalid_health_never_reads_or_admits_model[duplicate-status] ______
+2026-12-10T08:02:35.1604505Z 
+2026-12-10T08:02:35.1606795Z raw = b'{"status":"loading","status":"ok"}'
+2026-12-10T08:02:35.1608460Z 
+2026-12-10T08:02:35.1610556Z     @pytest.mark.parametrize('raw', [b'{"status":"loading"}',
+2026-12-10T08:02:35.1612501Z         b'{"status":"loading","status":"ok"}', b' ' * (setup.MAX_SMALL + 1)],
+2026-12-10T08:02:35.1614438Z         ids=['loading-status', 'duplicate-status', 'oversize-health'])
+2026-12-10T08:02:35.1616427Z     def test_invalid_health_never_reads_or_admits_model(raw):
+2026-12-10T08:02:35.1618356Z >       with readiness_server([(200, raw)]) as requests:
+2026-12-10T08:02:35.1619953Z 
+2026-12-10T08:02:35.1622096Z tests\packaging\test_local_model_setup.py:385: 
+2026-12-10T08:02:35.1624220Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1626141Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.1627896Z     return next(self.gen)
+2026-12-10T08:02:35.1630030Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1631112Z tests\packaging\test_local_model_setup.py:354: in readiness_server
+2026-12-10T08:02:35.1633895Z     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-10T08:02:35.1636000Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1638140Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+2026-12-10T08:02:35.1639901Z     self.server_bind()
+2026-12-10T08:02:35.1641934Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+2026-12-10T08:02:35.1643715Z     socketserver.TCPServer.server_bind(self)
+2026-12-10T08:02:35.1645832Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+2026-12-10T08:02:35.1646791Z     self.socket.bind(self.server_address)
+2026-12-10T08:02:35.1648942Z <string>:26: in checked_network
+2026-12-10T08:02:35.1650796Z     ???
+2026-12-10T08:02:35.1652941Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1654641Z 
+2026-12-10T08:02:35.1656662Z args = (), kwargs = {}
+2026-12-10T08:02:35.1658586Z 
+2026-12-10T08:02:35.1660164Z >   ???
+2026-12-10T08:02:35.1662336Z E   OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1663905Z 
+2026-12-10T08:02:35.1665890Z <string>:11: OSError
+2026-12-10T08:02:35.1668035Z ______ test_invalid_health_never_reads_or_admits_model[oversize-health] _______
+2026-12-10T08:02:35.1669213Z 
+2026-12-10T08:02:35.1671953Z raw = b'                                                                                                                    ...                                                                                                                      '
+2026-12-10T08:02:35.1672776Z 
+2026-12-10T08:02:35.1675432Z     @pytest.mark.parametrize('raw', [b'{"status":"loading"}',
+2026-12-10T08:02:35.1677231Z         b'{"status":"loading","status":"ok"}', b' ' * (setup.MAX_SMALL + 1)],
+2026-12-10T08:02:35.1678562Z         ids=['loading-status', 'duplicate-status', 'oversize-health'])
+2026-12-10T08:02:35.1680567Z     def test_invalid_health_never_reads_or_admits_model(raw):
+2026-12-10T08:02:35.1682852Z >       with readiness_server([(200, raw)]) as requests:
+2026-12-10T08:02:35.1684144Z 
+2026-12-10T08:02:35.1686521Z tests\packaging\test_local_model_setup.py:385: 
+2026-12-10T08:02:35.1688535Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1690679Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.1692366Z     return next(self.gen)
+2026-12-10T08:02:35.1694245Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1696181Z tests\packaging\test_local_model_setup.py:354: in readiness_server
+2026-12-10T08:02:35.1698240Z     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-10T08:02:35.1700097Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1701917Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+2026-12-10T08:02:35.1703265Z     self.server_bind()
+2026-12-10T08:02:35.1705510Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+2026-12-10T08:02:35.1707199Z     socketserver.TCPServer.server_bind(self)
+2026-12-10T08:02:35.1708894Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+2026-12-10T08:02:35.1710613Z     self.socket.bind(self.server_address)
+2026-12-10T08:02:35.1712169Z <string>:26: in checked_network
+2026-12-10T08:02:35.1714101Z     ???
+2026-12-10T08:02:35.1716163Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1717405Z 
+2026-12-10T08:02:35.1719748Z args = (), kwargs = {}
+2026-12-10T08:02:35.1721071Z 
+2026-12-10T08:02:35.1723215Z >   ???
+2026-12-10T08:02:35.1725304Z E   OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1726571Z 
+2026-12-10T08:02:35.1728783Z <string>:11: OSError
+2026-12-10T08:02:35.1730901Z ___________ test_healthy_http_does_not_weaken_exact_model_admission ___________
+2026-12-10T08:02:35.1732085Z 
+2026-12-10T08:02:35.1734453Z     def test_healthy_http_does_not_weaken_exact_model_admission():
+2026-12-10T08:02:35.1736444Z >       with readiness_server([(200, b'{"status":"ok"}')], model_meta=None) as requests:
+2026-12-10T08:02:35.1737638Z 
+2026-12-10T08:02:35.1739994Z tests\packaging\test_local_model_setup.py:392: 
+2026-12-10T08:02:35.1741922Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1744016Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+2026-12-10T08:02:35.1745669Z     return next(self.gen)
+2026-12-10T08:02:35.1747485Z            ^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1749553Z tests\packaging\test_local_model_setup.py:354: in readiness_server
+2026-12-10T08:02:35.1751388Z     server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+2026-12-10T08:02:35.1753157Z              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-10T08:02:35.1755297Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+2026-12-10T08:02:35.1756620Z     self.server_bind()
+2026-12-10T08:02:35.1759035Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+2026-12-10T08:02:35.1760334Z     socketserver.TCPServer.server_bind(self)
+2026-12-10T08:02:35.1762792Z D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+2026-12-10T08:02:35.1763785Z     self.socket.bind(self.server_address)
+2026-12-10T08:02:35.1766085Z <string>:26: in checked_network
+2026-12-10T08:02:35.1767965Z     ???
+2026-12-10T08:02:35.1770099Z _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+2026-12-10T08:02:35.1771516Z 
+2026-12-10T08:02:35.1773486Z args = (), kwargs = {}
+2026-12-10T08:02:35.1774869Z 
+2026-12-10T08:02:35.1777067Z >   ???
+2026-12-10T08:02:35.1779300Z E   OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1780848Z 
+2026-12-10T08:02:35.1782936Z <string>:11: OSError
+2026-12-10T08:02:35.1785174Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-4l2t286f\junit.xml -
+2026-12-10T08:02:35.1787131Z ============================= slowest 5 durations =============================
+2026-12-10T08:02:35.1788942Z 0.36s call     tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False]
+2026-12-10T08:02:35.1791431Z 0.26s call     tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True]
+2026-12-10T08:02:35.1792782Z 0.15s call     tests/packaging/test_local_model_setup.py::test_actual_interactive_preparation_publishes_exact_verified_inventory
+2026-12-10T08:02:35.1795495Z 0.10s call     tests/packaging/test_local_model_setup.py::test_immediate_owned_process_exit_never_announces_ready
+2026-12-10T08:02:35.1796856Z 0.10s call     tests/packaging/test_local_model_setup.py::test_manifest_duplicate_fields_are_refused
+2026-12-10T08:02:35.1799033Z =========================== short test summary info ===========================
+2026-12-10T08:02:35.1801974Z FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[model] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1804966Z FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[archive] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1807485Z FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[lock] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1809304Z FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[notice] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1811900Z FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[extra] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1813732Z FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1816157Z FAILED tests/packaging/test_local_model_setup.py::test_occupied_endpoint_refuses_without_verifying_or_adopting - OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1817768Z FAILED tests/packaging/test_local_model_setup.py::test_cancelled_start_never_creates_process - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+2026-12-10T08:02:35.1819980Z FAILED tests/packaging/test_local_model_setup.py::test_loading_http_server_is_not_a_ready_model - OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1821169Z FAILED tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[loading-status] - OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1823469Z FAILED tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[duplicate-status] - OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1824969Z FAILED tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[oversize-health] - OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1827274Z FAILED tests/packaging/test_local_model_setup.py::test_healthy_http_does_not_weaken_exact_model_admission - OSError: Network access is disabled during offline verification
+2026-12-10T08:02:35.1828249Z ======================== 13 failed, 22 passed in 2.91s ========================
+2026-12-10T08:02:35.1828769Z FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+2026-12-10T08:02:35.1830301Z FAIL: tests/packaging/test_local_model_setup.py: junit_passed=22, failed=13, skipped=0, pytest_exit=1, elapsed_seconds=3.69
+2026-12-10T08:02:35.1831963Z RUN: required suite: tests/packaging/test_model_bundle.py
+2026-12-10T08:02:36.4318419Z ============================= test session starts =============================
+2026-12-10T08:02:36.4319461Z platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:02:36.4320264Z cachedir: .pytest_cache
+2026-12-10T08:02:36.4320782Z rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+2026-12-10T08:02:36.4321351Z configfile: pyproject.toml
+2026-12-10T08:02:36.4321736Z collecting ... collected 12 items
+2026-12-10T08:02:36.4322088Z 
+2026-12-10T08:02:36.4324044Z tests/packaging/test_model_bundle.py::test_native_verifier_and_manifest PASSED [  8%]
+2026-12-10T08:02:36.4325333Z tests/packaging/test_model_bundle.py::test_corruption[model_optimized.onnx] PASSED [ 16%]
+2026-12-10T08:02:36.4326352Z tests/packaging/test_model_bundle.py::test_corruption[config.json] PASSED [ 25%]
+2026-12-10T08:02:36.4327285Z tests/packaging/test_model_bundle.py::test_file_set[missing] PASSED      [ 33%]
+2026-12-10T08:02:36.4328202Z tests/packaging/test_model_bundle.py::test_file_set[extra] PASSED        [ 41%]
+2026-12-10T08:02:36.4329481Z tests/packaging/test_model_bundle.py::test_file_set[remote_missing] PASSED [ 50%]
+2026-12-10T08:02:36.4330730Z tests/packaging/test_model_bundle.py::test_file_set[remote_extra] PASSED [ 58%]
+2026-12-10T08:02:36.4331900Z tests/packaging/test_model_bundle.py::test_link PASSED                   [ 66%]
+2026-12-10T08:02:36.4332809Z tests/packaging/test_model_bundle.py::test_drift PASSED                  [ 75%]
+2026-12-10T08:02:36.4333747Z tests/packaging/test_model_bundle.py::test_hardlink_to_external_file PASSED [ 83%]
+2026-12-10T08:02:36.4334711Z tests/packaging/test_model_bundle.py::test_linked_ancestor PASSED        [ 91%]
+2026-12-10T08:02:36.4335601Z tests/packaging/test_model_bundle.py::test_reparse_attribute PASSED      [100%]
+2026-12-10T08:02:36.4336153Z 
+2026-12-10T08:02:36.4336561Z - generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-e7b_ea_y\junit.xml -
+2026-12-10T08:02:36.4337378Z ============================= slowest 5 durations =============================
+2026-12-10T08:02:36.4338204Z 0.01s call     tests/packaging/test_model_bundle.py::test_native_verifier_and_manifest
+2026-12-10T08:02:36.4339096Z 0.01s setup    tests/packaging/test_model_bundle.py::test_file_set[missing]
+2026-12-10T08:02:36.4340120Z 0.01s call     tests/packaging/test_model_bundle.py::test_drift
+2026-12-10T08:02:36.4340929Z 0.01s setup    tests/packaging/test_model_bundle.py::test_native_verifier_and_manifest
+2026-12-10T08:02:36.4341848Z 0.01s setup    tests/packaging/test_model_bundle.py::test_file_set[remote_extra]
+2026-12-10T08:02:36.4342601Z ============================= 12 passed in 0.57s ==============================
+2026-12-10T08:02:36.4502257Z PASS: tests/packaging/test_model_bundle.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.33
+2026-12-10T08:02:36.4503366Z Required suites complete: 3; passed=2; failed=1
+2026-12-10T08:02:36.5172765Z ##[error]Process completed with exit code 1.
+2026-12-10T08:02:36.5326550Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:02:36.5327027Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:02:36.5327742Z [36;1mif (!(Test-Path -LiteralPath res11-p8-windows-preparation-results)) { New-Item -ItemType Directory res11-p8-windows-preparation-results | Out-Null }[0m
+2026-12-10T08:02:36.5328426Z [36;1m@'[0m
+2026-12-10T08:02:36.5328609Z [36;1mfrom hashlib import sha256[0m
+2026-12-10T08:02:36.5328896Z [36;1mimport json, os, pathlib, shutil, stat, time[0m
+2026-12-10T08:02:36.5329204Z [36;1mroot = pathlib.Path(".").resolve()[0m
+2026-12-10T08:02:36.5329541Z [36;1moutput = root / "res11-p8-windows-preparation-results"[0m
+2026-12-10T08:02:36.5329977Z [36;1moriginal = pathlib.Path(os.environ["RUNNER_TEMP"]) / "p8w-evidence"[0m
+2026-12-10T08:02:36.5330470Z [36;1mpair = pathlib.Path(os.environ["RUNNER_TEMP"]) / "p8w-pair"[0m
+2026-12-10T08:02:36.5330836Z [36;1mtarget = output / "original-preparation"[0m
+2026-12-10T08:02:36.5331269Z [36;1mreport = dict(schema="res11-p8-first-windows-preparation-evidence/1",[0m
+2026-12-10T08:02:36.5331797Z [36;1m              source=os.environ["EXPECTED_SOURCE"], original_exists=original.exists(),[0m
+2026-12-10T08:02:36.5332311Z [36;1m              pair_exists=pair.exists(), copied=[], binary_files_not_uploaded=[],[0m
+2026-12-10T08:02:36.5332754Z [36;1m              model_calls=0, quality_acceptance="NOT_ASSESSED")[0m
+2026-12-10T08:02:36.5333082Z [36;1mdeadline = time.monotonic() + 150[0m
+2026-12-10T08:02:36.5333332Z [36;1mmaximum = 16 * 1024 * 1024[0m
+2026-12-10T08:02:36.5333564Z [36;1mdef digest(path):[0m
+2026-12-10T08:02:36.5333775Z [36;1m    info = path.lstat()[0m
+2026-12-10T08:02:36.5334153Z [36;1m    if (not stat.S_ISREG(info.st_mode) or stat.S_ISLNK(info.st_mode) or info.st_nlink != 1[0m
+2026-12-10T08:02:36.5334695Z [36;1m            or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):[0m
+2026-12-10T08:02:36.5335223Z [36;1m        raise ValueError("Preparation evidence must be regular and unlinked.")[0m
+2026-12-10T08:02:36.5335611Z [36;1m    value = sha256()[0m
+2026-12-10T08:02:36.5335847Z [36;1m    with path.open("rb") as stream:[0m
+2026-12-10T08:02:36.5336099Z [36;1m        while True:[0m
+2026-12-10T08:02:36.5336346Z [36;1m            if time.monotonic() >= deadline:[0m
+2026-12-10T08:02:36.5336716Z [36;1m                raise TimeoutError("Preparation evidence identity deadline.")[0m
+2026-12-10T08:02:36.5337099Z [36;1m            block = stream.read(1024 * 1024)[0m
+2026-12-10T08:02:36.5337353Z [36;1m            if not block:[0m
+2026-12-10T08:02:36.5337570Z [36;1m                break[0m
+2026-12-10T08:02:36.5337790Z [36;1m            value.update(block)[0m
+2026-12-10T08:02:36.5338028Z [36;1m    after = path.stat()[0m
+2026-12-10T08:02:36.5338359Z [36;1m    if (info.st_size, info.st_mtime_ns) != (after.st_size, after.st_mtime_ns):[0m
+2026-12-10T08:02:36.5338835Z [36;1m        raise ValueError("Preparation evidence changed while reading.")[0m
+2026-12-10T08:02:36.5339271Z [36;1m    return dict(bytes=info.st_size, sha256=value.hexdigest())[0m
+2026-12-10T08:02:36.5339602Z [36;1mreport["first_error"] = None[0m
+2026-12-10T08:02:36.5339832Z [36;1mdef save():[0m
+2026-12-10T08:02:36.5340314Z [36;1m    raw = (json.dumps(report, sort_keys=True, indent=2) + "\n").encode()[0m
+2026-12-10T08:02:36.5340722Z [36;1m    (output / "evidence-intake.json").write_bytes(raw)[0m
+2026-12-10T08:02:36.5341013Z [36;1msave()[0m
+2026-12-10T08:02:36.5341184Z [36;1mtry:[0m
+2026-12-10T08:02:36.5341370Z [36;1m    if original.exists():[0m
+2026-12-10T08:02:36.5341615Z [36;1m        target.mkdir(exist_ok=False)[0m
+2026-12-10T08:02:36.5341861Z [36;1m        fixed = [[0m
+2026-12-10T08:02:36.5342214Z [36;1m            "preparation-receipt.json", "worker-request.json", "worker-receipt.json",[0m
+2026-12-10T08:02:36.5344135Z [36;1m            "source-lock.json", "resource-manifest.json", "worker.stdout", "worker.stderr",[0m
+2026-12-10T08:02:36.5344728Z [36;1m            "work/reader-requirements.txt", "work/reader-install.json",[0m
+2026-12-10T08:02:36.5345190Z [36;1m            "work/reader-install.stdout", "work/reader-install.stderr",[0m
+2026-12-10T08:02:36.5345523Z [36;1m        ][0m
+2026-12-10T08:02:36.5345769Z [36;1m        paths = [original / name for name in fixed][0m
+2026-12-10T08:02:36.5346123Z [36;1m        paths += [original / (name + ".next") for name in fixed][0m
+2026-12-10T08:02:36.5346470Z [36;1m        for folder in ("metadata", "notices"):[0m
+2026-12-10T08:02:36.5346759Z [36;1m            base = original / folder[0m
+2026-12-10T08:02:36.5347016Z [36;1m            if base.exists():[0m
+2026-12-10T08:02:36.5347341Z [36;1m                paths += sorted(p for p in base.rglob("*") if p.is_file())[0m
+2026-12-10T08:02:36.5347682Z [36;1m        for source in paths:[0m
+2026-12-10T08:02:36.5347929Z [36;1m            if not source.exists():[0m
+2026-12-10T08:02:36.5348188Z [36;1m                continue[0m
+2026-12-10T08:02:36.5348412Z [36;1m            row = digest(source)[0m
+2026-12-10T08:02:36.5348667Z [36;1m            if row["bytes"] > maximum:[0m
+2026-12-10T08:02:36.5349040Z [36;1m                raise ValueError("A non-model preparation receipt exceeds16MiB.")[0m
+2026-12-10T08:02:36.5349456Z [36;1m            relative = source.relative_to(original)[0m
+2026-12-10T08:02:36.5349759Z [36;1m            destination = target / relative[0m
+2026-12-10T08:02:36.5350101Z [36;1m            destination.parent.mkdir(parents=True, exist_ok=True)[0m
+2026-12-10T08:02:36.5350542Z [36;1m            with destination.open("xb") as sink, source.open("rb") as stream:[0m
+2026-12-10T08:02:36.5350959Z [36;1m                shutil.copyfileobj(stream, sink, 1024 * 1024)[0m
+2026-12-10T08:02:36.5351282Z [36;1m            if digest(destination) != row:[0m
+2026-12-10T08:02:36.5351621Z [36;1m                raise ValueError("Preparation evidence copy differs.")[0m
+2026-12-10T08:02:36.5352049Z [36;1m            report["copied"].append(dict(path=relative.as_posix(), **row))[0m
+2026-12-10T08:02:36.5352394Z [36;1m        save()[0m
+2026-12-10T08:02:36.5352585Z [36;1m        binaries = [[0m
+2026-12-10T08:02:36.5352862Z [36;1m            original / "work/source-model_quantized.onnx",[0m
+2026-12-10T08:02:36.5353256Z [36;1m            original / "work/source-model_quantized.onnx.partial",[0m
+2026-12-10T08:02:36.5353577Z [36;1m        ][0m
+2026-12-10T08:02:36.5353877Z [36;1m        # Failed staged outputs remain in the exact original helper location.[0m
+2026-12-10T08:02:36.5354306Z [36;1m        receipt = original / "preparation-receipt.json"[0m
+2026-12-10T08:02:36.5354686Z [36;1m        if receipt.exists() and receipt.stat().st_size <= maximum:[0m
+2026-12-10T08:02:36.5355052Z [36;1m            state = json.loads(receipt.read_bytes())[0m
+2026-12-10T08:02:36.5355420Z [36;1m            private_stage = pathlib.Path(state["private_stage"])[0m
+2026-12-10T08:02:36.5355800Z [36;1m            binaries += [private_stage / name for name in ([0m
+2026-12-10T08:02:36.5356309Z [36;1m                "model_no_yes.onnx", "model_no_yes.onnx.partial", "tokenizer.json", "tokenizer.json.partial")][0m
+2026-12-10T08:02:36.5356890Z [36;1m        binaries += [pair / name for name in ("model_no_yes.onnx", "tokenizer.json")][0m
+2026-12-10T08:02:36.5357382Z [36;1m        for path in binaries:[0m
+2026-12-10T08:02:36.5357623Z [36;1m            if path.exists():[0m
+2026-12-10T08:02:36.5358029Z [36;1m                report["binary_files_not_uploaded"].append(dict(path=str(path), **digest(path)))[0m
+2026-12-10T08:02:36.5358464Z [36;1mexcept BaseException as exc:[0m
+2026-12-10T08:02:36.5358765Z [36;1m    report["first_error"] = dict(type=type(exc).__name__)[0m
+2026-12-10T08:02:36.5359071Z [36;1m    raise[0m
+2026-12-10T08:02:36.5359249Z [36;1mfinally:[0m
+2026-12-10T08:02:36.5359418Z [36;1m    save()[0m
+2026-12-10T08:02:36.5360158Z [36;1m    print(json.dumps(report, sort_keys=True, indent=2))[0m
+2026-12-10T08:02:36.5360501Z [36;1m'@ | python -B -[0m
+2026-12-10T08:02:36.5360761Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T08:02:36.5399614Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:02:36.5399967Z env:
+2026-12-10T08:02:36.5400206Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:02:36.5400513Z   PYTHONPATH: src;.
+2026-12-10T08:02:36.5400697Z   PYTHONUTF8: 1
+2026-12-10T08:02:36.5400876Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:02:36.5401082Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:02:36.5401316Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:02:36.5401561Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:02:36.5401776Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:02:36.5401960Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:02:36.5402166Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:02:36.5402377Z   DO_NOT_TRACK: 1
+2026-12-10T08:02:36.5402551Z   OMP_NUM_THREADS: 2
+2026-12-10T08:02:36.5402743Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:02:36.5402939Z   MKL_NUM_THREADS: 1
+2026-12-10T08:02:36.5403199Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:36.5403633Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:02:36.5404077Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:36.5404462Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:36.5404847Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:36.5405302Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-p8w-source-python-3.11.18\python\python.exe
+2026-12-10T08:02:36.5405769Z   CARR_SOURCE_PYTHON: D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:02:36.5406139Z   CARR_P8_CONTROL_READER: D:\a\_temp\p8w-control-reader
+2026-12-10T08:02:36.5406426Z ##[endgroup]
+2026-12-10T08:02:36.8783004Z {
+2026-12-10T08:02:36.8783493Z   "binary_files_not_uploaded": [],
+2026-12-10T08:02:36.8784056Z   "copied": [],
+2026-12-10T08:02:36.8784416Z   "first_error": null,
+2026-12-10T08:02:36.8785045Z   "model_calls": 0,
+2026-12-10T08:02:36.8785421Z   "original_exists": false,
+2026-12-10T08:02:36.8785837Z   "pair_exists": false,
+2026-12-10T08:02:36.8786236Z   "quality_acceptance": "NOT_ASSESSED",
+2026-12-10T08:02:36.8786664Z   "schema": "res11-p8-first-windows-preparation-evidence/1",
+2026-12-10T08:02:36.8787121Z   "source": "329f51301edc32bcd9f1be19de7bf88117d7379a"
+2026-12-10T08:02:36.8787452Z }
+2026-12-10T08:02:36.9349826Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T08:02:36.9350531Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T08:02:36.9352189Z [36;1mif (!(Test-Path -LiteralPath res11-p8-windows-preparation-results)) { New-Item -ItemType Directory res11-p8-windows-preparation-results | Out-Null }[0m
+2026-12-10T08:02:36.9354139Z [36;1mgit rev-parse HEAD | Tee-Object res11-p8-windows-preparation-results/source-after.txt[0m
+2026-12-10T08:02:36.9355550Z [36;1mgit diff --exit-code HEAD -- 2>&1 | Tee-Object res11-p8-windows-preparation-results/source-after-diff.txt[0m
+2026-12-10T08:02:36.9356365Z [36;1m$code = $LASTEXITCODE[0m
+2026-12-10T08:02:36.9358968Z [36;1m[ordered]@{source=$env:EXPECTED_SOURCE;run=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;maximum_explicit_preparations=1;model_calls=0;quality_evaluations=0;quality_acceptance='NOT_ASSESSED';automatic_retry=$false;application_built=$false;application_installed=$false;production_activation=$false;large_model_upload=$false} | ConvertTo-Json -Depth 5 | Set-Content res11-p8-windows-preparation-results/preparation-scope.json[0m
+2026-12-10T08:02:36.9361884Z [36;1mif ($code -ne 0) { exit $code }[0m
+2026-12-10T08:02:36.9401022Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T08:02:36.9401359Z env:
+2026-12-10T08:02:36.9401602Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:02:36.9401916Z   PYTHONPATH: src;.
+2026-12-10T08:02:36.9402101Z   PYTHONUTF8: 1
+2026-12-10T08:02:36.9402281Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:02:36.9402487Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:02:36.9402725Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:02:36.9402975Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:02:36.9403232Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:02:36.9403420Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:02:36.9403636Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:02:36.9403838Z   DO_NOT_TRACK: 1
+2026-12-10T08:02:36.9404005Z   OMP_NUM_THREADS: 2
+2026-12-10T08:02:36.9404197Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:02:36.9404387Z   MKL_NUM_THREADS: 1
+2026-12-10T08:02:36.9404645Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:36.9405077Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:02:36.9405504Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:36.9405880Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:36.9406333Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:36.9406794Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-p8w-source-python-3.11.18\python\python.exe
+2026-12-10T08:02:36.9407262Z   CARR_SOURCE_PYTHON: D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:02:36.9407626Z   CARR_P8_CONTROL_READER: D:\a\_temp\p8w-control-reader
+2026-12-10T08:02:36.9407901Z ##[endgroup]
+2026-12-10T08:02:37.2852182Z 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:02:37.5849634Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T08:02:37.5850107Z with:
+2026-12-10T08:02:37.5850520Z   name: res11-p8-first-windows-permanent-preparation-329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:02:37.5851096Z   path: carr-library/res11-p8-windows-preparation-results/
+2026-12-10T08:02:37.5851430Z   if-no-files-found: error
+2026-12-10T08:02:37.5851636Z   retention-days: 14
+2026-12-10T08:02:37.5851834Z   compression-level: 6
+2026-12-10T08:02:37.5852041Z   overwrite: false
+2026-12-10T08:02:37.5852234Z   include-hidden-files: false
+2026-12-10T08:02:37.5852449Z   archive: true
+2026-12-10T08:02:37.5852614Z env:
+2026-12-10T08:02:37.5852842Z   EXPECTED_SOURCE: 329f51301edc32bcd9f1be19de7bf88117d7379a
+2026-12-10T08:02:37.5853166Z   PYTHONPATH: src;.
+2026-12-10T08:02:37.5853353Z   PYTHONUTF8: 1
+2026-12-10T08:02:37.5853528Z   PYTHONUNBUFFERED: 1
+2026-12-10T08:02:37.5853734Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T08:02:37.5853994Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T08:02:37.5854240Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T08:02:37.5854460Z   HF_HUB_OFFLINE: 1
+2026-12-10T08:02:37.5854642Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T08:02:37.5854841Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T08:02:37.5855039Z   DO_NOT_TRACK: 1
+2026-12-10T08:02:37.5855210Z   OMP_NUM_THREADS: 2
+2026-12-10T08:02:37.5855397Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T08:02:37.5855594Z   MKL_NUM_THREADS: 1
+2026-12-10T08:02:37.5855851Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:37.5856285Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T08:02:37.5856704Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:37.5857283Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:37.5857665Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T08:02:37.5858130Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-p8w-source-python-3.11.18\python\python.exe
+2026-12-10T08:02:37.5858606Z   CARR_SOURCE_PYTHON: D:\a\_temp\p8w-contracts\Scripts\python.exe
+2026-12-10T08:02:37.5858982Z   CARR_P8_CONTROL_READER: D:\a\_temp\p8w-control-reader
+2026-12-10T08:02:37.5859278Z ##[endgroup]
+2026-12-10T08:02:37.7553845Z With the provided path, there will be 15 files uploaded
+2026-12-10T08:02:37.7559050Z Artifact name is valid!
+2026-12-10T08:02:37.7560736Z Root directory input is valid!
+2026-12-10T08:02:38.0174812Z Uploading artifact: res11-p8-first-windows-permanent-preparation-329f51301edc32bcd9f1be19de7bf88117d7379a.zip
+2026-12-10T08:02:38.0213990Z Beginning upload of artifact content to blob storage
+2026-12-10T08:02:38.2822639Z Uploaded bytes 153125
+2026-12-10T08:02:38.3124020Z Finished uploading artifact content to blob storage!
+2026-12-10T08:02:38.3125942Z SHA256 digest of uploaded artifact is d9e79745fd0dcf96834f0d954f640a919a155d9b5d3c428b1e1d8d0b350f87e4
+2026-12-10T08:02:38.3126952Z Finalizing artifact upload
+2026-12-10T08:02:38.7164188Z Artifact res11-p8-first-windows-permanent-preparation-329f51301edc32bcd9f1be19de7bf88117d7379a successfully finalized. Artifact ID 16379428335
+2026-12-10T08:02:38.7166642Z Artifact res11-p8-first-windows-permanent-preparation-329f51301edc32bcd9f1be19de7bf88117d7379a has been successfully uploaded! Final size is 153125 bytes. Artifact ID is 16379428335
+2026-12-10T08:02:38.7174270Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500609583/artifacts/16379428335
+2026-12-10T08:02:38.7487676Z Post job cleanup.
+2026-12-10T08:02:38.9360024Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T08:02:38.9635805Z git version 2.56.1.windows.1
+2026-12-10T08:02:38.9688499Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\390d036f-0eec-4837-801f-1fb800a1e681\.gitconfig'
+2026-12-10T08:02:38.9708629Z Temporarily overriding HOME='D:\a\_temp\390d036f-0eec-4837-801f-1fb800a1e681' before making global git config changes
+2026-12-10T08:02:38.9709831Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T08:02:38.9720786Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T08:02:38.9994533Z Removing SSH command configuration
+2026-12-10T08:02:39.0003952Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T08:02:39.0281402Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T08:02:39.4975853Z Removing HTTP extra header
+2026-12-10T08:02:39.4990902Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T08:02:39.5315735Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T08:02:39.9939741Z Removing includeIf entries pointing to credentials config files
+2026-12-10T08:02:39.9950685Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T08:02:40.0229985Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T08:02:40.4805288Z Cleaning up orphan processes

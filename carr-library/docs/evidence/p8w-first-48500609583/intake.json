@@ -1,0 +1,81 @@
+{
+  "schema": "res11-p8-windows-first-source-failure-intake/1",
+  "status": "ORIGINAL_FAIL_PRESERVED",
+  "source": "329f51301edc32bcd9f1be19de7bf88117d7379a",
+  "tree": "02b51b3e6f90d434657f3cdfc1b5ec6ff52ec7ba",
+  "run": 48500609583,
+  "attempt": 1,
+  "job": 148993707277,
+  "observed": {
+    "standalone": "Exact approved Windows3.11.18 acquired and verified.",
+    "fixed_private_wheels": "All5 acquired, verified and imported at exact private versions.",
+    "new_controls": {
+      "passed": 57,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "native_child": true
+    },
+    "retained": {
+      "owned_audio": {
+        "passed": 27,
+        "failed": 0
+      },
+      "local_model_setup": {
+        "passed": 22,
+        "failed": 13
+      },
+      "model_bundle": {
+        "passed": 12,
+        "failed": 0
+      }
+    },
+    "failure": "Existing offline verification socket blocker rejects loopback binds/HTTP used by local_model_setup; subsequent controller message reports occupied local endpoint.",
+    "actual_preparation": "SKIPPED_BY_FAILED_SOURCE_GATE",
+    "resource_bodies_acquired": 0,
+    "model_calls": 0,
+    "first_failure_replaced": false
+  },
+  "original_artifact": {
+    "id": 16379428335,
+    "bytes": 153125,
+    "sha256": "d9e79745fd0dcf96834f0d954f640a919a155d9b5d3c428b1e1d8d0b350f87e4",
+    "members_reported": 15,
+    "body_custody": "PENDING_FIXED_ORIGINAL_TRANSFER; no complete artifact-member claim yet"
+  },
+  "files": [
+    {
+      "path": "carr-library/docs/evidence/p8w-first-48500609583/job.log",
+      "blob": "cceac9512bc8b02855b4a8614fce927ae1007172",
+      "bytes": 176004,
+      "sha256": "aa887919ef2561cb81c57991b5eca0272d498a6c6372b7fa528f5c34fd865c66"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8w-first-48500609583/run.json",
+      "blob": "07e81d09345dea521ea0c4dd72c16e67d9e00d0c",
+      "bytes": 13634,
+      "sha256": "9cd9920eecbd5944031d564e31df397877a089f9f413b267bfc420bc278adc76"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8w-first-48500609583/jobs.json",
+      "blob": "77e0628a66221fe1650c5699c20d0f263272b7bd",
+      "bytes": 4959,
+      "sha256": "67954963b0fa7a4d984820bca7c9d6c50cdbf7fdd6167b51c46d42bc867ec7b0"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8w-first-48500609583/artifacts.json",
+      "blob": "fef8de424b575f30cc24aaffe6a558f05446bfff",
+      "bytes": 853,
+      "sha256": "1656b2ee970d3d94085821403a765aa9cc1b64694e131808e7d1207e2f3aea84"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8w-first-48500609583/source-commit.json",
+      "blob": "6a2437c92415254c1a0c8af0e96bda9baf48aa9f",
+      "bytes": 1252,
+      "sha256": "2f2ace43f4457486ffb7771c1ccd901b24020c5663d15c0adfc820c81f2df91d"
+    }
+  ],
+  "next": "Inspect existing loopback-only test runner capability, preserve every existing suite and external-network denial; new source required before any next preparation run.",
+  "quality": "NOT_ASSESSED",
+  "plan6": "IN_PROGRESS"
+}
