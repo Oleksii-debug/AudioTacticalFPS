@@ -55,6 +55,163 @@ FAVORITE_SPEECH = ("favorite save action", "favorite rights field", "favorite so
                    "favorite use action", "favorite rights review", "favorite explicit use",
                    "favorite remove action", "favorite remove choice")
 
+SPAN_VOICE_SOURCE = "Before 🌿 selected after.\r\nUnchanged source stays exact.\r\n"
+SPAN_VOICE_TEXT = "selected"
+SPAN_VOICE_SPEECH = ("selected-span editable source", "selected-span assignment action",
+                     "selected-span concrete local voice", "selected-span explicit language choice",
+                     "selected-span manage action",
+                     "selected-span reopened assignment", "selected-span removal survives reopen")
+SPAN_VOICE_CHOICE_SPEECH = ("selected-span concrete local voice", "selected-span explicit language choice",
+                           "selected-span reopened assignment")
+
+
+def director_span_choice_speech(events, boundary, expected, *, control_handle, product_pid, nvda_pid):
+    """Bind an exact native choice to its synth call, allowing only whitespace.
+
+    NVDA inserts whitespace into alphanumeric voice identifiers. The original
+    native/generated label remains byte-exact; no punctuation, case, character
+    or ordering change is admitted in the linked synthesizer observation.
+    """
+    assert type(boundary) is int and 0 <= boundary <= len(events)
+    assert type(expected) is str and expected and not expected.isspace()
+    assert all(type(value) is int and value > 0 for value in (control_handle, product_pid, nvda_pid))
+    previous = events[boundary - 1] if boundary else {"sequence": 0, "perf_counter_ns": 0}
+    floor = dict(event_index=boundary, sequence=previous["sequence"],
+                 perf_counter_ns=previous["perf_counter_ns"])
+    assert all(type(value) is int and value >= 0 for value in floor.values())
+    fresh = events[boundary:]
+    sequences = [row.get("sequence") for row in fresh]
+    if any(type(value) is not int for value in sequences) or len(set(sequences)) != len(sequences):
+        return None
+
+    def owned(row, kind):
+        focus = row.get("focus", {})
+        return (row.get("kind") == kind and row.get("pid") == nvda_pid
+                and row.get("synth") == "espeak" and focus.get("process_id") == product_pid
+                and focus.get("window_handle") == control_handle and focus.get("name") == expected
+                and focus.get("role") == "LISTITEM"
+                and {"FOCUSED", "SELECTED"}.issubset(focus.get("states", ()))
+                and type(row.get("sequence")) is int and row["sequence"] > floor["sequence"]
+                and type(row.get("perf_counter_ns")) is int and row["perf_counter_ns"] > floor["perf_counter_ns"]
+                and type(row.get("text")) is str and bool(row["text"].strip()))
+
+    generated = {row["sequence"]: (position, row) for position, row in enumerate(fresh)
+                 if owned(row, "generated_speech") and row["text"] == expected
+                 and row.get("commands") == ["FocusLossCancellableSpeechCommand"]}
+    for position, row in enumerate(fresh):
+        if not owned(row, "synth_speech"):
+            continue
+        link, indices, commands = row.get("speech_link"), row.get("speech_indices"), row.get("commands")
+        if (type(link) is not dict or set(link) != {"schema", "generated_sequence", "utterance_index"}
+                or link["schema"] != "nvda-generated-synth-link/1"
+                or type(link["generated_sequence"]) is not int
+                or type(link["utterance_index"]) is not int or not 1 <= link["utterance_index"] <= 9999
+                or type(indices) is not list or not indices
+                or any(type(index) is not int or not 1 <= index <= 9999 for index in indices)
+                or len(set(indices)) != len(indices) or link["utterance_index"] not in indices
+                or type(commands) is not list or commands.count("IndexCommand") != len(indices)):
+            continue
+        source = generated.get(link["generated_sequence"])
+        if source is None:
+            continue
+        source_position, raw = source
+        if (source_position >= position or raw["sequence"] >= row["sequence"]
+                or raw["perf_counter_ns"] >= row["perf_counter_ns"] or raw["focus"] != row["focus"]
+                or "".join(row["text"].split()) != "".join(expected.split())):
+            continue
+        return dict(schema="native-span-choice-speech/1", boundary=floor,
+                    control_handle=control_handle, expected_native_label=expected,
+                    generated_sequence=raw["sequence"], synth_sequence=row["sequence"],
+                    utterance_index=link["utterance_index"])
+    return None
+
+
+def verify_director_span_choice_speech(events, assertion, expected, *, product_pid, nvda_pid):
+    """Recompute the native/generated/synth binding from the retained transcript."""
+    assert assertion["name"] in SPAN_VOICE_CHOICE_SPEECH
+    assert assertion["required_text"] == [expected]
+    receipt = assertion["native_choice_speech"]
+    actual = director_span_choice_speech(events, receipt["boundary"]["event_index"], expected,
+        control_handle=receipt["control_handle"], product_pid=product_pid, nvda_pid=nvda_pid)
+    assert actual is not None and receipt == actual
+    assert assertion["sequences"] == [actual["synth_sequence"]]
+    row, = [row for row in events if row["sequence"] == actual["synth_sequence"]]
+    assert assertion["actual_text"] == [row["text"]]
+    return True
+
+
+def director_span_voice_fixture(library):
+    """Prepare a saved literal source without applying any voice annotation."""
+    from carr_library.ui.audio_studio import StudioController
+    studio = StudioController(private_root=library.root)
+    studio.new(SPAN_VOICE_SOURCE, title="NVDA selected-span source", input_kind="narration")
+    studio.save_in_library()
+    assert studio.span_voices is None and not studio.dirty and not studio.draft.edits
+    return studio
+
+
+def verify_director_span_voices(directory, evidence):
+    """Verify native saved postimages independently of favorable report flags."""
+    from carr_library.audio.span_voices import SpanVoices
+    from carr_library.audio.studio_document import document_output_settings
+    from carr_library.reader.narration_text import NarrationDraft
+    stages = ("baseline", "cancelled", "language-cancelled", "assigned", "reopened", "removed", "removed-reopened")
+    expected = {"span-" + stage + ".json" for stage in stages}
+    assert evidence["status"] == "PASS" and evidence["fixture"] == "owned literal source; no synthesis"
+    assert evidence["routes"] == ["select", "cancel", "assign", "save", "reopen", "remove", "reopen"]
+    assert evidence["language_routes"] == ["cancel", "choose_fixed", "save", "reopen", "remove"]
+    assert evidence["source_preserved"] is True and evidence["reopened_by_keyboard"] is True
+    assert evidence["production_synthesis"] == "NOT_RUN"
+    assert set(evidence["artifacts"]) == expected
+    voice = evidence["selected_voice"]
+    assert type(voice) is str and voice.startswith("sapi5:") and voice != "sapi5:default"
+    choice = evidence["voice_choice"]
+    assert choice.endswith(" — " + voice)
+    choices = evidence["voice_choices"]
+    assert type(choices) is list and 0 < len(choices) <= 512 and choices.count(choice) == 1
+    language = evidence["selected_language"]
+    declared = list(dict.fromkeys(value.strip() for value in choice.rsplit(" — ", 2)[1].split(",") if value.strip()))
+    assert type(language) is str and language in declared
+    language_choices = evidence["language_choices"]
+    assert type(language_choices) is list and language_choices[1:] == declared
+    assert language_choices.count(language) == 1
+    start = SPAN_VOICE_SOURCE.index(SPAN_VOICE_TEXT)
+    end = start + len(SPAN_VOICE_TEXT)
+    selection = evidence["selection"]
+    assert selection["source_start"] == start and selection["source_end"] == end
+    assert selection["text"] == SPAN_VOICE_TEXT
+    assert (type(selection["native_start"]) is int and type(selection["native_end"]) is int
+            and 0 <= selection["native_start"] < selection["native_end"])
+    assert evidence["reopened_assignment"] == f"{start}–{end}: {SPAN_VOICE_TEXT} — {voice} — {language}"
+    artifacts, projects = {}, {}
+    for stage in stages:
+        leaf = "span-" + stage + ".json"
+        data = (Path(directory) / leaf).read_bytes()
+        assert 0 < len(data) <= 1024 * 1024
+        assert sha256(data).hexdigest() == evidence["artifacts"][leaf]
+        project = json.loads(data)
+        document_output_settings(project, invalid_message="Invalid native span voice artifact")
+        assert project["project_id"] == evidence["project_id"]
+        assert project["input_kind"] == "narration" and project["voice"] == "sapi5:default"
+        draft = NarrationDraft.from_dict(project["draft"])
+        assert draft.source_text == draft.text == SPAN_VOICE_SOURCE and not draft.edits
+        assert draft.source_sha256 == evidence["source_sha256"]
+        artifacts[stage], projects[stage] = data, project
+    assert (artifacts["baseline"] == artifacts["cancelled"] == artifacts["language-cancelled"]
+            == artifacts["removed"] == artifacts["removed-reopened"])
+    assert artifacts["assigned"] == artifacts["reopened"]
+    baseline, assigned = projects["baseline"], projects["assigned"]
+    assert baseline["version"] == 2 and "span_voices" not in baseline
+    draft = NarrationDraft.from_dict(baseline["draft"])
+    record = SpanVoices.from_dict(assigned["span_voices"], draft)
+    selected, = record.selections
+    assert assigned["span_voices"]["version"] == 2 and selected.language == language
+    assert (selected.start, selected.end, selected.source_start, selected.source_end,
+            selected.voice) == (start, end, start, end, voice)
+    assert assigned == dict(baseline, version=5, output_settings={}, asset_favorites=[],
+                            span_voices=record.to_dict())
+    return True
+
 
 def director_favorite_fixture(library, root):
     """Prepare one owned PCM project, with no favorite or UI action pre-applied."""
@@ -610,11 +767,15 @@ def main():
                         help="text observes actual NVDA-generated text with its bundled No speech driver; it does not qualify audio")
     parser.add_argument("--journey", choices=("research", "director"), default="research",
                         help="Opt-in director acceptance on owned uninstalled source and real eSpeak.")
+    parser.add_argument("--span-voices", action="store_true",
+                        help="Add native literal selected-span voice assignment/removal to the director journey.")
     parser.add_argument("--restored-library", action="store_true",
                         help="Use a physically restored 520-edition synthetic library in the owned native journey.")
     parser.add_argument("--ocr-restored-library", action="store_true",
                         help="Use a real scanned PDF as the searched/restored source instead of the TXT fixture.")
     args = parser.parse_args()
+    if args.span_voices and args.journey != "director":
+        parser.error("--span-voices requires the owned director journey")
     if args.journey == "director" and args.restored_library:
         parser.error("Director acceptance uses its own independent public fixture.")
     if args.ocr_restored_library and not args.restored_library:
@@ -1590,6 +1751,263 @@ def main():
                     check("retained native favorite artifacts independently prove exact save reuse removal and source notices",
                           verify_director_favorites(output, report["studio_favorites"]))
 
+                def span_voice_sequence():
+                    # The saved fixture has no annotation. All selection,
+                    # assignment, cancellation, save, reopen and removal actions
+                    # below are ordinary native controls driven by owned keys.
+                    from carr_library.ui.live_reading import selected_source_offsets
+                    fixture = director_span_voice_fixture(library)
+                    artifacts = {}
+                    evidence = report["studio_span_voices"] = dict(status="IN_PROGRESS",
+                        fixture="owned literal source; no synthesis", project_id=fixture.project_id,
+                        source_sha256=fixture.draft.source_sha256, artifacts=artifacts,
+                        production_synthesis="NOT_RUN")
+
+                    def retain(stage):
+                        data = fixture.project_path.read_bytes()
+                        leaf = "span-" + stage + ".json"
+                        (output / leaf).write_bytes(data)
+                        artifacts[leaf] = sha256(data).hexdigest()
+                        return data
+
+                    baseline = retain("baseline")
+                    translations = {
+                        "Saved library projects": "Збережені проєкти бібліотеки",
+                        "Library audio projects": "Аудіопроєкти бібліотеки",
+                        "Audio Studio status and render progress": "Стан аудіостудії та перебіг рендерингу",
+                        "Voice for selected text...": "Голос для виділеного тексту...",
+                        "Voice for selected text": "Голос для виділеного тексту",
+                        "Language for selected text": "Мова виділеного тексту",
+                        "Project language ({code})": "Мова проєкту ({code})",
+                        "Manage selected-text voices...": "Керувати голосами виділеного тексту...",
+                        "Manage selected-text voices": "Керування голосами виділеного тексту",
+                        "Selected-text voice and language assigned. Save the project to retain them.":
+                            "Голос і мову виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.",
+                        "Selected-text voice assignment removed. Save the project.":
+                            "Призначення голосу виділеного тексту видалено. Збережіть проєкт.",
+                        "No selected-text voice overrides are saved.":
+                            "Окремі голоси для виділеного тексту не призначено.",
+                        "Library audio project opened. Its output stays with this library.":
+                            "Аудіопроєкт бібліотеки відкрито. Його результати залишаються в цій бібліотеці.",
+                        "Project saved, including the original and current reading copy.":
+                            "Проєкт збережено разом з оригіналом і поточною копією для читання.",
+                    }
+                    text = lambda value: value if en else translations[value]
+                    visible = lambda value: value.replace("\r\n", "\n").replace("\r", "\n")
+
+                    def descendants(window):
+                        pending = list(window.GetChildren())
+                        while pending:
+                            child = pending.pop()
+                            yield child
+                            pending.extend(child.GetChildren())
+
+                    def activate(caption, stage, assertion=None):
+                        button = named(studio, text(caption))
+                        check(stage + " native action enabled", button.IsEnabled())
+                        yield from walk(button, stage)
+                        if assertion:
+                            yield from speech(stage, [text(caption)], assertion)
+                        press(wx.WXK_SPACE)
+
+                    def chooser(caption, stage):
+                        yield from wait(lambda: modal(text(caption)), stage + " actual chooser")
+                        dialog = modal(text(caption))
+                        lists = [child for child in descendants(dialog) if isinstance(child, wx.ListBox)]
+                        check(stage + " actual bounded native choices",
+                              len(lists) == 1 and 0 < lists[0].GetCount() <= 512)
+                        return dialog, lists[0]
+
+                    def accept_choice(dialog, control, index, stage, assertion=None, cancel=False):
+                        yield from walk(control, stage)
+                        if control.GetSelection() != index:
+                            press(wx.WXK_HOME)
+                            for _ in range(index):
+                                press(wx.WXK_DOWN)
+                        yield from wait(lambda: control.GetSelection() == index, stage + " native selection")
+                        value = control.GetString(index)
+                        if assertion:
+                            observed = {}
+
+                            def actual_choice_speech():
+                                receipt = director_span_choice_speech(event_reader(events_path), marks[stage], value,
+                                    control_handle=control.GetHandle(), product_pid=os.getpid(), nvda_pid=identity["pid"])
+                                if receipt is not None:
+                                    observed["receipt"] = receipt
+                                return receipt
+
+                            yield from wait(actual_choice_speech, "NVDA speech: " + assertion, 12)
+                            receipt = observed["receipt"]
+                            events = event_reader(events_path)
+                            actual, = [row for row in events if row["sequence"] == receipt["synth_sequence"]]
+                            entry = dict(name=assertion, required_text=[value],
+                                sequences=[actual["sequence"]], actual_text=[actual["text"]],
+                                native_choice_speech=receipt)
+                            check(assertion + " exact native/generated/synth binding",
+                                  verify_director_span_choice_speech(events, entry, value,
+                                      product_pid=os.getpid(), nvda_pid=identity["pid"]))
+                            report["speech_assertions"].append(entry)
+                        press(wx.WXK_ESCAPE if cancel else wx.WXK_RETURN)
+                        yield from wait(lambda: not dialog or not dialog.IsShown(), stage + " chooser returned")
+                        return value
+
+                    def open_saved(stage):
+                        yield from activate("Saved library projects", stage)
+                        dialog, control = yield from chooser("Library audio projects", stage)
+                        matches = [i for i in range(control.GetCount())
+                                   if control.GetString(i).startswith(fixture.title + " — ")]
+                        check(stage + " exact saved fixture", len(matches) == 1)
+                        yield from accept_choice(dialog, control, matches[0], stage + "_choice")
+                        yield from wait(lambda: visible(script.GetValue()) == visible(SPAN_VOICE_SOURCE)
+                                        and script.IsEnabled() and status.GetValue() == text(
+                                            "Library audio project opened. Its output stays with this library."),
+                                        stage + " source reopened by native controls", 30)
+
+                    def select_text(stage, assertion=None):
+                        yield from walk(script, stage)
+                        if assertion:
+                            yield from speech(stage, [label("script")], assertion)
+                        press(wx.WXK_HOME, wx.MOD_CONTROL)
+                        start = SPAN_VOICE_SOURCE.index(SPAN_VOICE_TEXT)
+                        # The prefix deliberately contains a supplementary
+                        # character. Native keys select characters; the product
+                        # then maps native UTF-16 offsets back to the source.
+                        for _ in range(start):
+                            press(wx.WXK_RIGHT)
+                        for _ in SPAN_VOICE_TEXT:
+                            press(wx.WXK_RIGHT, wx.MOD_SHIFT)
+                        yield from wait(lambda: script.GetStringSelection() == SPAN_VOICE_TEXT,
+                                        stage + " exact word selected by native keys")
+                        offsets = selected_source_offsets(script, SPAN_VOICE_SOURCE)
+                        check(stage + " source offsets follow emoji exactly",
+                              offsets == (start, start + len(SPAN_VOICE_TEXT)))
+                        first, last = script.GetSelection()
+                        evidence["selection"] = dict(source_start=offsets[0], source_end=offsets[1],
+                            native_start=first, native_end=last, text=script.GetStringSelection())
+
+                    def save(stage, before):
+                        press(ord("S"), wx.MOD_CONTROL)
+                        yield from wait(lambda: fixture.project_path.read_bytes() != before,
+                                        stage + " ordinary Ctrl+S committed", 30)
+                        return retain(stage)
+
+                    def choose_language(stage, *, cancel=False, assertion=None):
+                        dialog, control = yield from chooser("Language for selected text", stage)
+                        choices = [control.GetString(index) for index in range(control.GetCount())]
+                        inherited = text("Project language ({code})").format(code=fixture.language)
+                        check(stage + " native languages exactly match the actual selected voice",
+                              choices == [inherited, *declared_languages])
+                        language = declared_languages[0]
+                        evidence.update(selected_language=language, language_choices=choices)
+                        yield from accept_choice(dialog, control, choices.index(language), stage + "_choice",
+                                                 assertion, cancel=cancel)
+
+                    press(ord("A"), wx.MOD_CONTROL | wx.MOD_ALT)
+                    yield from wait(studio_window, "selected-span Studio opened by native accelerator", 30)
+                    studio = studio_window()
+                    state["director_modal_stack"] = [studio]
+                    script = named(studio, label("script"))
+                    discovery_cancel = named(studio, label("studio_cancel"))
+                    state["director_voice_discovery_control"] = discovery_cancel
+                    yield from wait(lambda: script.IsEnabled() and not discovery_cancel.IsEnabled(),
+                                    "Studio voice discovery settled", 30)
+                    state.pop("director_voice_discovery_control", None)
+                    status = named(studio, text("Audio Studio status and render progress"))
+                    yield from open_saved("span_open")
+                    yield from select_text("span_source", "selected-span editable source")
+                    yield from activate("Voice for selected text...", "span_assign",
+                                        "selected-span assignment action")
+                    dialog, control = yield from chooser("Voice for selected text", "span_cancel")
+                    choices = [control.GetString(i) for i in range(control.GetCount())]
+                    eligible = [i for i, value in enumerate(choices)
+                                if " — sapi5:" in value and not value.endswith(" — sapi5:default")]
+                    check("selected-span chooser exposes a concrete installed SAPI5 voice", bool(eligible))
+                    selected_index = eligible[0]
+                    selected_label = choices[selected_index]
+                    voice = selected_label.rsplit(" — ", 1)[1]
+                    declared_languages = list(dict.fromkeys(value.strip()
+                        for value in selected_label.rsplit(" — ", 2)[1].split(",") if value.strip()))
+                    check("selected concrete voice declares an explicit local language", bool(declared_languages))
+                    evidence.update(selected_voice=voice, voice_choice=selected_label, voice_choices=choices)
+                    yield from accept_choice(dialog, control, selected_index, "span_cancel_voice", cancel=True)
+                    saved_message = text("Project saved, including the original and current reading copy.")
+                    check("cancelled selected-span save awaits a fresh completion status",
+                          status.GetValue() != saved_message)
+                    press(ord("S"), wx.MOD_CONTROL)
+                    yield from wait(lambda: script.IsEnabled() and status.GetValue() == saved_message,
+                                    "cancelled selected-span ordinary Ctrl+S completed", 30)
+                    check("cancelled selected-span choice preserves saved bytes", retain("cancelled") == baseline)
+                    # Reopening supplies a fresh ordinary status before the
+                    # second cancellation's Save, avoiding reuse of the first
+                    # Save-completed status as proof of another save.
+                    yield from open_saved("span_after_voice_cancel")
+                    yield from select_text("span_language_cancel_source")
+                    yield from activate("Voice for selected text...", "span_language_cancel_voice")
+                    dialog, control = yield from chooser("Voice for selected text", "span_language_cancel_voice")
+                    matches = [i for i in range(control.GetCount()) if control.GetString(i) == selected_label]
+                    check("language cancellation begins with the exact selected voice", len(matches) == 1)
+                    yield from accept_choice(dialog, control, matches[0], "span_language_cancel_voice_choice")
+                    yield from choose_language("span_language_cancel", cancel=True)
+                    check("cancelled language save awaits a fresh completion status", status.GetValue() != saved_message)
+                    press(ord("S"), wx.MOD_CONTROL)
+                    yield from wait(lambda: script.IsEnabled() and status.GetValue() == saved_message,
+                                    "cancelled language ordinary Ctrl+S completed", 30)
+                    check("cancelled language choice creates no partial annotation",
+                          retain("language-cancelled") == baseline)
+                    yield from select_text("span_source_again")
+                    yield from activate("Voice for selected text...", "span_assign_again")
+                    dialog, control = yield from chooser("Voice for selected text", "span_voice")
+                    matches = [i for i in range(control.GetCount()) if control.GetString(i) == selected_label]
+                    check("same exact local voice remains available for approval", len(matches) == 1)
+                    yield from accept_choice(dialog, control, matches[0], "span_voice_choice",
+                                             "selected-span concrete local voice")
+                    yield from choose_language("span_language", assertion="selected-span explicit language choice")
+                    yield from wait(lambda: status.GetValue() == text(
+                        "Selected-text voice and language assigned. Save the project to retain them."), "span assignment accepted")
+                    assigned = yield from save("assigned", baseline)
+                    reopened = StudioController(private_root=library.root).open(fixture.project_path)
+                    selected, = reopened.span_voices.selections
+                    check("native assignment persists exact source and concrete voice",
+                          reopened.draft.source_text == reopened.script == SPAN_VOICE_SOURCE
+                          and reopened.voice == "sapi5:default" and reopened.language == fixture.language
+                          and selected.voice == voice and selected.language == evidence["selected_language"]
+                          and selected.start == SPAN_VOICE_SOURCE.index(SPAN_VOICE_TEXT)
+                          and selected.end - selected.start == len(SPAN_VOICE_TEXT))
+                    yield from open_saved("span_reopen")
+                    check("native reopen retains assigned project bytes", retain("reopened") == assigned)
+                    yield from activate("Manage selected-text voices...", "span_manage",
+                                        "selected-span manage action")
+                    dialog, control = yield from chooser("Manage selected-text voices", "span_remove")
+                    expected = f"{selected.start}–{selected.end}: {SPAN_VOICE_TEXT} — {voice} — {selected.language}"
+                    matches = [i for i in range(control.GetCount()) if control.GetString(i) == expected]
+                    check("reopened native manager exposes exactly the approved source span", len(matches) == 1)
+                    evidence["reopened_assignment"] = expected
+                    yield from accept_choice(dialog, control, matches[0], "span_remove_choice",
+                                             "selected-span reopened assignment")
+                    yield from wait(lambda: status.GetValue() == text(
+                        "Selected-text voice assignment removed. Save the project."), "span removal accepted")
+                    removed = yield from save("removed", assigned)
+                    check("native removal preserves every baseline source byte", removed == baseline)
+                    yield from open_saved("span_removed_reopen")
+                    yield from activate("Manage selected-text voices...", "span_empty")
+                    message = text("No selected-text voice overrides are saved.")
+                    yield from wait(lambda: modal(text("Manage selected-text voices")) is None
+                                    and status.GetValue() == message and wx.Window.FindFocus() == status,
+                                    "removed assignment absent after native reopen")
+                    mark("span_empty_read")
+                    yield from read_source(status, message, "span_empty_read", [message],
+                                           "selected-span removal survives reopen")
+                    check("reopened removal retains exact baseline bytes", retain("removed-reopened") == baseline)
+                    yield from walk(named(studio, label("studio_close")), "span_close")
+                    press(wx.WXK_SPACE)
+                    yield from wait(lambda: studio_window() is None, "clean span project closes without discard")
+                    state["director_modal_stack"] = []
+                    evidence.update(status="PASS", source_preserved=True, reopened_by_keyboard=True,
+                        routes=["select", "cancel", "assign", "save", "reopen", "remove", "reopen"],
+                        language_routes=["cancel", "choose_fixed", "save", "reopen", "remove"])
+                    check("native span project artifacts independently prove exact approval and removal",
+                          verify_director_span_voices(output, evidence))
+
                 yield from wait(lambda: not frame.working and frame.evidence is not None
                                 and frame.evidence.displayed is not None
                                 and frame.evidence.displayed.evidence_id == evidence_id, "director initial desktop")
@@ -1752,6 +2170,8 @@ def main():
                 yield from wait(lambda: modal(label("assistant")) is None, "assistant closes by keyboard")
                 state["director_modal_stack"] = []
                 yield from favorite_sequence()
+                if args.span_voices:
+                    yield from span_voice_sequence()
                 check("original research source and evidence unchanged",
                       library.assets.resolve(imported["asset"]).read_bytes() == before_source
                       and library.evidence(workspace, topic) == before_evidence)
