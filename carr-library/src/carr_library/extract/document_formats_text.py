@@ -326,6 +326,38 @@ class _HTMLPreview(HTMLParser):
             return self.stack[-1][0]
         return None
 
+    def _close_optional_siblings(self, tag):
+        # HTML permits mixed dt/dd and th/td siblings, plus omitted cells,
+        # rows and row groups at their next sibling. A predecessor's hidden
+        # state must not become the next visible sibling's inherited state.
+        # Work only inside the nearest real container, so nested tables and
+        # definition lists cannot close or expose their outer parent.
+        if tag in ('dt', 'dd'):
+            targets, boundaries = ('dt', 'dd'), ('dl',)
+        elif tag in ('td', 'th'):
+            targets, boundaries = ('td', 'th'), ('tr', 'table')
+        elif tag == 'tr':
+            targets, boundaries = ('tr', 'colgroup'), ('table', 'thead', 'tbody', 'tfoot')
+        elif tag in ('thead', 'tbody', 'tfoot'):
+            targets, boundaries = ('thead', 'tbody', 'tfoot', 'tr', 'colgroup'), ('table',)
+        else:
+            return
+        boundary = next((i for i in range(len(self.stack) - 1, -1, -1)
+                         if self.stack[i][0] in boundaries), -1)
+        positions = [i for i in range(boundary + 1, len(self.stack))
+                     if self.stack[i][0] in targets]
+        if not positions:
+            return
+        position = positions[0]
+        previous = self.stack[position][0]
+        if (self.allow_nonvoid_self_closing
+                or any(name not in _OPTIONAL_END for name, _ in self.stack[position + 1:])
+                or previous == 'tfoot' and tag in ('thead', 'tbody', 'tfoot')
+                or tag == 'thead' and previous != 'colgroup'):
+            raise ValueError('HTML implicit element closure requires review.')
+        self._flush()
+        del self.stack[position:]
+
     def handle_starttag(self, tag, attrs):
         self.budget.node()
         self.has_markup = True
@@ -365,6 +397,7 @@ class _HTMLPreview(HTMLParser):
                     raise ValueError('HTML implicit element closure requires review.')
                 self._flush()
                 del self.stack[position:]
+        self._close_optional_siblings(tag)
         if tag == 'meta':
             for expected in _meta_charsets(values):
                 _check_declared_encoding(self.encoding, expected)
@@ -801,6 +834,7 @@ def extract_text_document(data: bytes, suffix: str, *, max_bytes=64 * 1024 * 102
         provenance['html_named_reference_revision'] = 1
         provenance['html_charset_admission_revision'] = 4
         provenance['html_text_context_revision'] = 1
+        provenance['html_optional_end_revision'] = 1
     if suffix == '.eml':
         provenance['mime_charset_admission_revision'] = 1
         provenance['mime_parameter_admission_revision'] = 1

@@ -1,0 +1,135 @@
+{
+  "schema": "res11-selected-reference-export/1",
+  "scope": "explicit bibliography export metadata budget",
+  "source_commit": "8dd3c6ae911e91b6b06708d52eff9a4859aaa667",
+  "parent_commit": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "source_postimages": [
+    {
+      "path": "carr-library/src/carr_library/research/academic_library.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "6027cc7e434b95084b1fda5a1fe2799fc27f67f3"
+    },
+    {
+      "path": "carr-library/tests/research/test_academic_library.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "57d1acab6087728a07863b27ad454b6ffc4c3e5f"
+    },
+    {
+      "path": "carr-library/tests/ui/test_academic_export_handler.py",
+      "mode": "100644",
+      "type": "blob",
+      "sha": "98f597e055b77c1602eae4ed8260e4fd78f9ecc3"
+    }
+  ],
+  "status": "LOCAL_SOURCE_PASS",
+  "change": "Apply the existing 64 MiB stored-metadata input budget to the complete explicit selection before any row decoding, in the caller's authorized SQLite snapshot. Batches of 256 IDs preserve scope, caller order, empty/duplicate handling, explicitly selected archived references and note opt-in.",
+  "source_identity_checks": {
+    "source_change_only_twenty_line_insertion_in_export": true,
+    "all_previous_academic_test_bytes_retained": true,
+    "fixture_change_only_real_module_package_context": true,
+    "all_three_public_postimages_readback_exact": true
+  },
+  "qualification": {
+    "platform": "linux",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "complete_modules": [
+      "tests/research/test_academic_library.py",
+      "tests/research/test_academic_editions.py",
+      "tests/ui/test_academic_export_handler.py",
+      "tests/ui/test_academic_library_dialog.py",
+      "tests/e2e/test_academic_workflows.py",
+      "tests/storage/test_academic_edition_backup.py"
+    ],
+    "passed": 298,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 8.95,
+    "primary_observation": "exec_command session8196 completion, chunk42bf1d: 298 passed in8.95s; complete six-module command captured in conversation tool record",
+    "original_final_junit": "LOST: temporary filesystem cleared before durable publication",
+    "source_tests_added": 9,
+    "original_academic_cases_preserved": 177
+  },
+  "unchanged_receiver_handler_reproduction": {
+    "parent": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+    "tests": 42,
+    "failures": 42,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 6.514,
+    "primary_observation": "exec_command session17347 completion, chunkbbba74: parsed original testsuite summary with42 failures; original JUnit was subsequently lost with /tmp",
+    "cause": "The AST-extracted production handler needs actual __name__ and __package__ for its existing relative localization import."
+  },
+  "retained_original_xml": [
+    {
+      "file": "selected-export-before.xml.gz",
+      "original_file": "selected-export-before.xml",
+      "original_bytes": 13740,
+      "original_sha256": "3368ef17993ba9095bf83d3cdf7798325a7ad38150482d18e0ab1620d2a57bec",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "8",
+          "skipped": "0",
+          "tests": "9",
+          "time": "1.014",
+          "timestamp": "2026-12-10T07:48:36.903760+00:00",
+          "hostname": "406030158929"
+        }
+      ]
+    },
+    {
+      "file": "selected-export-missing-dependencies.xml.gz",
+      "original_file": "selected-export-missing-dependencies.xml",
+      "original_bytes": 40516,
+      "original_sha256": "b5e51616d14bf7a92752a47133d1e22e950f908ac31734861ebd10908cf3ec42",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "2",
+          "skipped": "0",
+          "tests": "186",
+          "time": "3.106",
+          "timestamp": "2026-12-10T07:49:10.458830+00:00",
+          "hostname": "406030158929"
+        }
+      ]
+    },
+    {
+      "file": "selected-export-original-handler-failure.xml.gz",
+      "original_file": "selected-export-original-handler-failure.xml",
+      "original_bytes": 123887,
+      "original_sha256": "c29137dc0fe671b26fe399749c0bf7b590cbafd66a186f977fd5908b3d18e497",
+      "suites": [
+        {
+          "name": "pytest",
+          "errors": "0",
+          "failures": "42",
+          "skipped": "0",
+          "tests": "298",
+          "time": "12.637",
+          "timestamp": "2026-12-10T07:50:03.352722+00:00",
+          "hostname": "406030158929"
+        }
+      ]
+    }
+  ],
+  "retention_note": "Three exact XML payloads are stored in lossless gzip containers, mtime0; original byte lengths and SHA256 are recorded. They preserve the real eight budget failures, two missing declared-dependency failures and42 original-handler failures. These are not substituted for the lost successful JUnit.",
+  "environment_events": [
+    "Repeated workspace ENOSPC interrupted one redundant baseline attempt and later restoration; no partial attempt is counted as PASS.",
+    "Recovered full source into isolated /tmp checkout and completed all298 cases. /tmp and /home were then cleared externally; three exact source postimages were reconstructed from immutable parent and the captured patches and published through GitHub APIs."
+  ],
+  "scope_limits": {
+    "new_workflows": 0,
+    "model_calls": 0,
+    "actual_windows": "NOT_RUN",
+    "human_nvda": "NOT_RUN",
+    "whole_direction_promoted": false,
+    "whole_plan_promoted": false,
+    "common_candidate_elected": false
+  }
+}
