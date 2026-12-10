@@ -106,6 +106,38 @@ def test_empty_cue_is_retained_in_project_and_omitted_from_display_exports(proje
     assert srt.count(' --> ') == 2 and '\n\n2\n00:00:04,000' in srt
 
 
+def test_plain_text_keeps_reviewed_cue_layout_after_save_reopen_export(project, tmp_path):
+    text = 'Перший абзац.\n\n \t\nДругий <&> абзац.\u2028Line EN.\u2029Кінець.\n'
+    revised = edits.revise_cue(project, 0, text=text,
+        start_ms=100, end_ms=1500, speakers=['Олена'])
+    before = deepcopy(revised)
+    root = tmp_path / 'library'
+    root.mkdir()
+    path = tmp_path / 'subtitle-project.json'
+    saved = edits.save_project(revised, path, private_root=root)
+    loaded, digest = edits.load_project(path)
+    assert loaded == before and digest == saved['sha256']
+
+    destination = tmp_path / 'exported'
+    result = edits.export_project(loaded, destination, private_root=root)
+    assert result['status'] == 'complete'
+    expected = '[Олена] ' + text + '\nHello world.\nЩе одна репліка.\n'
+    assert (destination / 'transcript.txt').read_bytes() == expected.encode('utf-8')
+    assert json.loads((destination / 'subtitle-project.json').read_bytes()) == before
+    assert loaded == before and revised == before
+
+    # Timed formats still need unambiguous cue boundaries and literal markup.
+    for format, separators in (('srt', 3), ('vtt', 4)):
+        timed = (destination / ('transcript.' + format)).read_text('utf-8')
+        assert timed.count('\n\n') == separators
+        assert 'Другий &lt;&amp;&gt; абзац.\nLine EN.\nКінець.' in timed
+    receipt = json.loads((destination / 'edited-export.json').read_bytes())
+    assert receipt['inference_performed'] is False
+    for output in receipt['outputs']:
+        raw = (destination / output['path']).read_bytes()
+        assert len(raw) == output['bytes'] and sha256(raw).hexdigest() == output['sha256']
+
+
 def observation(project, rows):
     return dict(schema='res07-observation-v1', role='hypothesis', origin='observed_output',
         media_sha256=project['source']['input_sha256'], duration_ms=project['duration_ms'],

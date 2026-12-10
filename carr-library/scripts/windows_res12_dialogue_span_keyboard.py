@@ -43,16 +43,31 @@ def run(language, output):
         checks.append(label)
         print('PASS: ' + label, flush=True)
 
+    def failure():
+        error = traceback.format_exc()
+        failures.append(error)
+        print('FAIL: ' + error, flush=True)
+        (output / 'failure-partial.json').write_text(json.dumps({
+            'status':'FAIL','language':language,'checks':checks,'keyboard_events':actions,
+            'errors':failures,'saved_projects':saved},ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+
     def dismiss():
+        # Unwind one currently running modal loop per callback. Ending the
+        # parent while its child still owns the loop raises wxAssertionError.
         for window in reversed(wx.GetTopLevelWindows()):
             if isinstance(window, wx.Dialog) and window.IsModal():
-                window.EndModal(wx.ID_CANCEL)
+                try:
+                    window.EndModal(wx.ID_CANCEL)
+                except BaseException:
+                    failure()
+                timers.append(wx.CallLater(40, dismiss))
+                return
 
     class ProbeApp(wx.App):
         def OnExceptionInMainLoop(self):
-            failures.append(traceback.format_exc())
+            failure()
             dismiss()
-            return False
+            return True
 
     gui = ProbeApp(False)
     frame = wx.Frame(None, title='Synthetic dialogue and selected-text voice keyboard fixture')
@@ -144,7 +159,7 @@ def run(language, output):
             def text(dialog, value):
                 assert owned(dialog), 'Refuse typing outside the owned foreground dialog.'
                 assert value.isascii(), 'The keyboard fixture types only ASCII role names.'
-                assert simulator.Text(value), 'Windows refused typed role text.'
+                assert simulator.Text(value.encode('ascii')), 'Windows refused typed role text.'
                 actions.append({'text': value, 'before': focus_name()})
 
             def press(button, label):
@@ -182,7 +197,7 @@ def run(language, output):
                 check('actual keyboard selection is exactly the original first word',
                       source[slice(*selected_source_offsets(studio.script, source))] == 'Олена')
 
-            def choose_voice(cancel=False):
+            def choose_voice(cancel=False, cancel_language=False):
                 yield from select_first_word()
                 button = controls['Voice for selected text...']
                 yield from press(button, 'Tab reaches selected-text voice action')
@@ -206,17 +221,39 @@ def run(language, output):
                                     'Escape cancels voice choice and restores originating focus')
                 else:
                     yield from accept_choice(dialog, candidates[0])
+                    yield from wait(lambda: len(modals()) == 1 and owned(modals()[0])
+                                    and isinstance(modals()[0], wx.SingleChoiceDialog)
+                                    and modals()[0].GetName() == tr('Language for selected text'),
+                                    'voice choice opens separate explicit language approval')
+                    language_dialog = modals()[0]
+                    languages = tuple(dict.fromkeys(rows[candidates[0]].get('languages') or ()))
+                    lists = [item for item in descendants(language_dialog) if isinstance(item, wx.ListBox)]
+                    check('language choices retain inheritance and only actually declared languages',
+                          bool(languages) and len(lists) == 1 and tuple(lists[0].GetStrings()) ==
+                          (tr('Project language ({code})', code=controller.language), *languages))
+                    if cancel_language:
+                        key(language_dialog, wx.WXK_ESCAPE)
+                        yield from wait(lambda: not modals() and owned(studio.dialog) and focused(button),
+                                        'Escape cancels second approval and restores originating focus')
+                        check('cancelled language approval never commits a partial voice assignment',
+                              controller.span_voices is None and controller.voice == 'sapi5:default'
+                              and controller.language == 'en' and controller.script == source)
+                        return
+                    state['selected_language'] = languages[0]
+                    yield from accept_choice(language_dialog, 1)
                     yield from wait(lambda: not modals() and owned(studio.dialog)
                                     and focused(studio.status) and studio.status.GetValue() ==
-                                    tr('Selected-text voice assigned. Save the project to retain it.'),
-                                    'voice assignment confirms localized status and focus')
+                                    tr('Selected-text voice and language assigned. Save the project to retain them.'),
+                                    'voice and language assignment confirm localized status and focus')
                     record = controller.span_voices
-                    check('only the exact selected word receives the concrete local voice',
+                    check('only the exact selected word receives concrete voice and declared language',
                           record is not None and len(record.selections) == 1
                           and (record.selections[0].start, record.selections[0].end,
-                               record.selections[0].voice) == (0, 5, selected_voice)
-                          and controller.voice == 'sapi5:default' and controller.script == source
-                          and controller.draft.source_text == source)
+                               record.selections[0].voice, record.selections[0].language) ==
+                              (0, 5, selected_voice, state['selected_language'])
+                          and record.to_dict()['version'] == 2
+                          and controller.voice == 'sapi5:default' and controller.language == 'en'
+                          and controller.script == source and controller.draft.source_text == source)
 
             def save_and_reopen(label):
                 key(studio.dialog, ord('S'), wx.MOD_CONTROL)
@@ -296,7 +333,8 @@ print(json.dumps({'status':'PASS','input_kind':c.input_kind,
                       and lists[0].GetCount() == 2
                       and lists[0].GetString(0) == tr('Remove all selected-text voices')
                       and 'Олена' in lists[0].GetString(1)
-                      and state['selected_voice'] in lists[0].GetString(1))
+                      and state['selected_voice'] in lists[0].GetString(1)
+                      and state['selected_language'] in lists[0].GetString(1))
                 if cancel:
                     key(dialog, wx.WXK_ESCAPE)
                     yield from wait(lambda: not modals() and owned(studio.dialog) and focused(button),
@@ -394,6 +432,7 @@ print(json.dumps({'status':'PASS','input_kind':c.input_kind,
                 yield from choose_voice(cancel=True)
                 check('cancel creates no override and preserves exact original',
                       controller.span_voices is None and controller.script == source)
+                yield from choose_voice(cancel_language=True)
                 yield from choose_voice()
                 yield from save_and_reopen('word-voice-assigned')
                 yield from remove_voice(cancel=True)
@@ -430,7 +469,7 @@ print(json.dumps({'status':'PASS','input_kind':c.input_kind,
                 except StopIteration:
                     return
                 except BaseException:
-                    failures.append(traceback.format_exc())
+                    failure()
                     dismiss()
                     return
                 timers.append(wx.CallLater(40, poll))
@@ -438,7 +477,7 @@ print(json.dumps({'status':'PASS','input_kind':c.input_kind,
             studio.show()
             check('ordinary Escape closes completed Studio', state['complete'] and studio.closed and not failures)
     except BaseException:
-        failures.append(traceback.format_exc())
+        failure()
     finally:
         state['active'] = False
         for timer in timers:
@@ -454,6 +493,7 @@ print(json.dumps({'status':'PASS','input_kind':c.input_kind,
     report = {'status':'FAIL' if failures else 'PASS','language':language,
               'checks':checks,'keyboard_events':actions,'errors':failures,'saved_projects':saved,
               'actual_selected_voice':state.get('selected_voice'),
+              'actual_selected_language':state.get('selected_language'),
               'runtime_module_sha256':imported,'probe_sha256':hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               'physical_keyboard':'NOT_RUN','uia_msaa':'NOT_RUN','nvda':'NOT_RUN',
               'signal_rendering':'NOT_RUN','reopen':'ORDINARY_NATIVE_SAVED_LIBRARY_AND_FRESH_PROCESS_CONTROLLER',
