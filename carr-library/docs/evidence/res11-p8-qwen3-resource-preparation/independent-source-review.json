@@ -1,0 +1,180 @@
+{
+  "schema": "res11-independent-p8-zero-inference-source-review/1",
+  "verdict": "APPROVED_FOR_BOUNDED_ZERO_INFERENCE_PREPARATION",
+  "scope": "Independent source review only. No Python tests, resource acquisition, native graph execution, model inference, quality evaluation, installation, build, branch publication or workflow dispatch performed by this reviewer.",
+  "reviewer": "/root/wire6_harness_recovery",
+  "author": "/root/wire6_auditor_finish",
+  "candidate": {
+    "commit": "a38c8ee928acec38a6309e712b451e67be962e62",
+    "tree": "23baaa48070a6247823b80e7589a9249a04fdfe9",
+    "parent": "6bd6e8d53cf2b7424557fc0fb74a004026cf5829",
+    "base": "8812860db7ba03cc9dc9fe213017eabbeba1bf50"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/prepare_p8_qwen3_scoring_head.py",
+      "blob": "6dee373a226a003edb8da22ddad1474d333a2c7e",
+      "bytes": 80559,
+      "sha256": "bd20785d27b70747ded597fa12ebf12c1a6ab49ad61f7772f23f83fa5a3d2df4"
+    },
+    {
+      "path": ".github/workflows/res11-p8-qwen3-resource-preparation.yml",
+      "blob": "dd03ca182cd04ec62bf7d0ff2691bb03220079a0",
+      "bytes": 4441,
+      "sha256": "dc31ddd4a823378d26e6ef79378eb1da6d2a0bd823272094f2806438a7c23ee6"
+    }
+  ],
+  "author_freeze": {
+    "blob": "f22de7094865109e5bc0bb9b8e8bfe5c3116e735",
+    "bytes": 5476,
+    "sha256": "705eb555c1748b26c19f1efd545d22180216190c37157c5b6aaa02442d69884a"
+  },
+  "verification": {
+    "complete_source_read": true,
+    "remote_exact_hash_readbacks": true,
+    "total_reviewed_source_bytes": 85000,
+    "git_compare": "Exactly two added paths over8812860; zero existing paths modified.",
+    "unique_inert_control_functions": 37,
+    "control_names": [
+      "test_scalar_signed_head_arithmetic",
+      "test_scalar_unsigned_head_arithmetic",
+      "test_channel_signed_head_arithmetic",
+      "test_channel_unsigned_head_arithmetic",
+      "test_preceding_nodes_and_quantizer_bytes_exact",
+      "test_gather_after_quantization_at_final_position",
+      "test_moving_quantizer_before_whole_sequence_would_change_scale",
+      "test_no_yes_weight_order_and_orientation",
+      "test_wrong_weight_orientation_rejected",
+      "test_shared_or_tied_weight_rejected",
+      "test_shared_scale_and_zero_preserved",
+      "test_float_or_implicit_integer_head_rejected",
+      "test_head_attributes_and_custom_domain_rejected",
+      "test_changed_activation_quantizer_rejected",
+      "test_nonfloat_cast_or_extra_tail_rejected",
+      "test_shared_intermediates_rejected",
+      "test_bad_parameter_shape_dtype_and_scale_rejected",
+      "test_missing_or_wrong_logits_abi_rejected",
+      "test_other_outputs_removed_but_nodes_preserved",
+      "test_external_data_and_nested_graph_rejected",
+      "test_duplicate_producer_initializer_and_reserved_names_rejected",
+      "test_opset_and_cooperative_deadline_rejected",
+      "test_observed_unsupported_tail_retains_original_protobuf",
+      "test_midpoint_preserves_inclusive_mask_without_observed_boundary",
+      "test_midpoint_uses_positive_minimum_and_adjacent_score",
+      "test_no_midpoint_or_nonfinite_values_fail_closed",
+      "test_official_token_ids_and_no_hidden_truncation",
+      "test_wrong_tokenizer_ids_rejected",
+      "test_fixed_budgets_and_no_resource_choice",
+      "test_url_and_redirect_boundaries",
+      "test_inert_exact_single_body_and_git_pin",
+      "test_inert_body_hash_size_and_git_mismatches",
+      "test_inert_body_header_and_aggregate_bound",
+      "test_lfs_pointer_is_exact_and_metadata_json_is_strict",
+      "test_receipt_framing_preserves_full_unicode_and_multiple_chunks",
+      "test_receipt_limit_and_error_url_redaction",
+      "test_regular_empty_file_is_a_valid_identity"
+    ],
+    "control_execution": "NOT_RUN_BY_REVIEWER",
+    "independent_source_edits": 0,
+    "resource_gets_by_reviewer": 0,
+    "model_calls_by_reviewer": 0
+  },
+  "checks": [
+    {
+      "id": "one_fixed_resource",
+      "result": "PASS_SOURCE",
+      "evidence": "One fixed officialQwen revision and one fixed ONNX-community revision. The only large acquired bodies are the exact1,219,344,796B graph c9428382bb48bb31e01a6034647c86d6270761781735cafbf6d5cb4a396d0450 and11,422,654B official tokenizer aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4. The official1,191,588,280B safetensors object is checked as metadata only and is never acquired."
+    },
+    {
+      "id": "metadata_and_license_gates",
+      "result": "PASS_SOURCE",
+      "evidence": "Both pinned HF API responses must name the expected public, ungated repository and fullrevision. Source-graph and official/derivative tokenizer LFS sizes andSHA match fixed constants. Five official small-file Git IDs and sizes are fixed; derivative README/config are bound to the pinned API Git IDs. Both original README license declarations must be apache-2.0, with derivative base_model exactlyQwen/Qwen3-Reranker-0.6B. Config and official1_LogitScore mapping must match. This approves the checking mechanism; it does not claim the upcoming bodies were already acquired or the actual metadata gate passed."
+    },
+    {
+      "id": "finite_single_attempt_acquisition",
+      "result": "PASS_SOURCE",
+      "evidence": "One GET attempt per body, at most5allowlisted HTTPS redirects with fresh public-only requestheaders, no retry/resume/fallback. Exact per-file length/hash/Git-ID checks and2MiB aggregate metadata/1,232,864,602B total caps. First partial files and original metadata/receipt/error states remain; signed URL messages are redacted. No resource selector or alternate graph exists."
+    },
+    {
+      "id": "whole_hidden_quantizer_preserved",
+      "result": "PASS_SOURCE",
+      "evidence": "The original DynamicQuantizeLinear node and its complete hidden input remain byte-exact. Gather(axis1,[-1]) consumes the original quantized activation output afterward. Original activation scale and zero-point continue into the same head arithmetic. This avoids changing the tensor-wide minimum/maximum that set dynamic quantization."
+    },
+    {
+      "id": "head_column_algebra",
+      "result": "PASS_SOURCE",
+      "evidence": "Only the standard explicit MatMulInteger/Cast/Mul tail with integer B shape[1024,151669] is accepted. Ordered columns[2152,9693] select no/yes with the corresponding original scalar or per-output scales and zero-points. Original Cast-to-FLOAT and final Mul bytes are retained; scale Mul changes only its weight-scale input. The conservative1024*255*255 accumulation bound is66,585,600, below signedint32 capacity. No weights are newly quantized."
+    },
+    {
+      "id": "narrow_rewrite_and_abi",
+      "result": "PASS_SOURCE",
+      "evidence": "Every preceding/unchanged node and every retained original initializer is hash-compared with its original protobuf. Shared/tied output weight, ambiguous/extra/shared tails, unsupported attributes/dtypes/orientation, duplicate producers, unknown names and unsuitable opsets fail. Original graph inputs remain byte-exact. The intended batch1 output is one FLOAT[1,2] no/yes tensor; the proposed scalar is float64(yes)-float64(no). The actual publisher ABI remains unobserved until preparation, and no native equality is implied."
+    },
+    {
+      "id": "original_metadata_before_refusal",
+      "result": "PASS_SOURCE",
+      "evidence": "The complete original graph inventory and bounded output-tail protobuf are checkpointed before compact_head. Unsupported tails preserve this original observation and return an ERROR. Original graph file hashes are checked before/after. The graph is read with load_external_data=False; final hardening rejects external initializer and tensor-attribute data, sparse/nested/training graphs and local functions before derived structural checking."
+    },
+    {
+      "id": "zero_native_inference",
+      "result": "PASS_SOURCE",
+      "evidence": "Only the pinned ONNX protobuf reader, NumPy array operations and structural checker are used. No torch or onnxruntime import/session/call exists; verify_reader refuses those imported packages. Self-tests use tiny fabricated protobufs, direct arithmetic and an inert patched opener. Actual acquisition/transform status remains PREPARATION_ONLY and quality remains NOT_ASSESSED."
+    },
+    {
+      "id": "finite_process_and_resources",
+      "result": "PASS_SOURCE",
+      "evidence": "Child applies8GiB RLIMIT_AS,6GiB single-file limit,2CPU affinity and aggregate scratch checks. Acquisition deadline420s and transform deadline240s are cooperative; parent imposes a900s child wait and process-group TERM/KILL with10s grace waits. The workflow preserves the approved20minute outer job and16minute preparation step. Source before/after, exitcode, timeout and direct-child termination observations are retained. Successful preparation must not be inferred from a timeout or missing final receipt."
+    },
+    {
+      "id": "mandatory_first_controls_and_receipts",
+      "result": "PASS_SOURCE",
+      "evidence": "Exactly37distinct self-test methods are present. The pinned reader installation and successful no-skip self-test command precede acquisition under set-euo-pipefail. Workflow and CLI require attempt1; no retry is offered. The original preparation JSON is fully framed with byte count, SHA256 and ordered base64 chunks; receipt cap16MiB. Artifact upload is unconditional after completed steps and keeps metadata, compact resource, logs and process state."
+    },
+    {
+      "id": "approved_prospective_midpoint",
+      "result": "PASS_WITH_EXPLICIT_SCOPE",
+      "evidence": "Root confirmed this rule was prospectively approved before resource acquisition or development scoring: first take the inclusive minimum-positive prediction mask, then choose the strict midpoint between its lowest positive score and the immediately lower distinct development score. That lower score is negative by construction. This is not a positive-score-only numerical cutoff. It uses the frozen384development pool, must preserve the entire384mask exactly, and uses no exposed regression or future holdout scores. No midpoint/finite interval means no candidate. No actual threshold is chosen in preparation."
+    },
+    {
+      "id": "p7_originals_remain_fail",
+      "result": "PASS_SOURCE",
+      "evidence": "The previous P7 source/run/attempt/archive/intake SHA remain explicitly FAIL, with prior_results_replacedFalse. The two-file additive tree has no edits to P7 runtime, predicates, cutoff, fixtures, qualifier or first outputs. Preparation carries no new acceptance or fresh-data credit."
+    }
+  ],
+  "blockers": [],
+  "execution_prerequisites": [
+    "Root may publish only the independently reviewed exact two-file composition.",
+    "The first workflow must pass its37inert controls before any graph/tokenizer body acquisition.",
+    "Actual successful preparation requires complete fixed metadata/resource identity, supported observed tail, bounded process completion, unchanged original graph/source and a retained derived identity."
+  ],
+  "limits": [
+    "This source review does not establish that the selected publisher graph has the accepted tail. An unsupported graph must remain an original failed preparation.",
+    "Reduced head width can change later native kernel choice. Structural integer-head restriction is not native or cross-host parity evidence.",
+    "The output removes full-vocabulary scoring work, but preserves the original embedding/transformer and potentially its full input ABI. Resource fit, latency and retrieval quality remain unmeasured.",
+    "The retained model cards establish license declarations; no product redistribution or installed resource package is accepted by this review.",
+    "The source graph body resides in the separate temporary acquisition directory; the uploaded artifact contains derived resource and original metadata/identities, not an asserted archive copy of the full original1.219GB body.",
+    "The hard process record confirms direct-child exit and uses process-group termination on timeout; it must not be relabelled as a native-model lifecycle or quality test."
+  ],
+  "primary_operator_references": [
+    {
+      "url": "https://onnx.ai/onnx/operators/onnx__DynamicQuantizeLinear.html",
+      "operator_version": 11,
+      "review_use": "Tensor-wide dynamic scale and scalar activation zero-point justify gathering after the original quantizer."
+    },
+    {
+      "url": "https://onnx.ai/onnx/operators/onnx__MatMulInteger.html",
+      "operator_version": 10,
+      "review_use": "B zero-points may be scalar or per-column; output accumulation uses int32."
+    },
+    {
+      "url": "https://onnx.ai/onnx/operators/onnx__Gather.html",
+      "operator_version": 13,
+      "review_use": "Index-1 is the last sequence element and a length1 index preserves the sequence dimension."
+    },
+    {
+      "url": "https://onnx.ai/onnx/operators/onnx__Squeeze.html",
+      "operator_version": 13,
+      "review_use": "Explicit axes input removes only the selected singleton sequence axis."
+    }
+  ]
+}

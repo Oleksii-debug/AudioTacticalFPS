@@ -1,0 +1,120 @@
+{
+  "schema": "res11-p8-qwen3-preparation-source-freeze/1",
+  "status": "PREPARATION_ONLY",
+  "donor": "a38c8ee928acec38a6309e712b451e67be962e62",
+  "tree": "23baaa48070a6247823b80e7589a9249a04fdfe9",
+  "base": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+  "previous_preparation_donor": "6bd6e8d53cf2b7424557fc0fb74a004026cf5829",
+  "paths": [
+    {
+      "path": "carr-library/scripts/prepare_p8_qwen3_scoring_head.py",
+      "git_blob": "6dee373a226a003edb8da22ddad1474d333a2c7e",
+      "bytes": 80559,
+      "sha256": "bd20785d27b70747ded597fa12ebf12c1a6ab49ad61f7772f23f83fa5a3d2df4"
+    },
+    {
+      "path": ".github/workflows/res11-p8-qwen3-resource-preparation.yml",
+      "git_blob": "dd03ca182cd04ec62bf7d0ff2691bb03220079a0",
+      "bytes": 4441,
+      "sha256": "dc31ddd4a823378d26e6ef79378eb1da6d2a0bd823272094f2806438a7c23ee6"
+    }
+  ],
+  "change_scope": "Exactly two added paths; all P7 source and first outputs unchanged.",
+  "official": {
+    "repo": "Qwen/Qwen3-Reranker-0.6B",
+    "revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "license": "apache-2.0",
+    "yes_token": 9693,
+    "no_token": 2152
+  },
+  "source_graph": {
+    "repo": "onnx-community/Qwen3-Reranker-0.6B-ONNX",
+    "revision": "1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6",
+    "path": "onnx/model_quantized.onnx",
+    "bytes": 1219344796,
+    "sha256": "c9428382bb48bb31e01a6034647c86d6270761781735cafbf6d5cb4a396d0450"
+  },
+  "tokenizer": {
+    "bytes": 11422654,
+    "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "source": "Pinned official Qwen repository; derivative LFS identity must match."
+  },
+  "acquisition": {
+    "each_body_attempts": 1,
+    "graph_bodies": 1,
+    "tokenizer_bodies": 1,
+    "metadata_maximum_bytes": 2097152,
+    "aggregate_maximum_bytes": 1232864602,
+    "seconds": 420,
+    "redirects_per_request": 5,
+    "public_allowlisted_https_only": true,
+    "authorization_or_cookie_forwarding": false,
+    "retry": false
+  },
+  "preparation": {
+    "transform_seconds": 240,
+    "child_hard_seconds": 900,
+    "termination_seconds": 10,
+    "job_minutes": 20,
+    "address_space_bytes": 8589934592,
+    "scratch_bytes": 6442450944,
+    "cpu_affinity_count": 2
+  },
+  "graph_rule": [
+    "Only one original standard-domain explicit MatMulInteger/Cast/Mul output head with [hidden,vocabulary] integer B weights and scalar/per-output original parameters.",
+    "Preserve original whole-hidden DynamicQuantizeLinear byte-exact; Gather final quantized activation only after its original whole-input scaling.",
+    "Select original no/yes B columns, same ordered scale/zero-point entries; preserve original dequantization arithmetic.",
+    "All preceding/unrelated node and initializer protobuf hashes and original graph input ABI must remain unchanged.",
+    "Inline initializer and attribute tensors only; no external, sparse, nested, local-function or training graph execution.",
+    "Reject unsupported/shared/tied/ambiguous output tails; preserve complete original graph inventory and bounded tail protobuf before rejection.",
+    "Expose float32 [1,2] no/yes logits; prospective score float64(yes)-float64(no), not calibrated probability."
+  ],
+  "inert_controls": {
+    "count": 37,
+    "scope": "Tiny synthetic graph arithmetic/weight orientation/scale/zero-point/order/whole-quantizer placement/unsupported tails, metadata no truncation, strict midpoint, single-attempt bounded transport and framing.",
+    "local_execution": "NOT_RUN: executor unavailable",
+    "required_before_any_acquisition": true
+  },
+  "prospective_runtime": {
+    "batch": 1,
+    "threads": 2,
+    "maximum_complete_pair_tokens": 512,
+    "maximum_windows": 4,
+    "token_budget_includes_template": true,
+    "truncation": false,
+    "generation": false,
+    "scope_and_quality_policy": "UNCHANGED"
+  },
+  "development_selection": {
+    "rule": "Keep inclusive minimum-positive development mask; select strict midpoint to immediately lower distinct score. No negative-label optimization; no observed score on cutoff; no representable interval means no candidate.",
+    "data": "Only existing frozen first384 development scopes, preserving all36 positives.",
+    "ordinary_parity": "EXACT_REQUIRED",
+    "epsilon": null,
+    "actual_cutoff": null,
+    "exposed_regressions_used": false
+  },
+  "previous_failure": {
+    "source": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+    "run": 48468655819,
+    "attempt": 1,
+    "status": "FAIL",
+    "archive": "6c5e713dcf567663058710e290bcd0b77c02aaaf",
+    "root_intake_sha256": "bd89f9e17e21f91b2f30f316eac8b657fc14ac29cab358999ea0f072c6922aaf",
+    "replaced": false
+  },
+  "execution": {
+    "publisher_downloads": 0,
+    "model_calls": 0,
+    "native_operator_executions": 0,
+    "quality_evaluations": 0,
+    "quality_acceptance": "NOT_ASSESSED",
+    "production_activation": false,
+    "branch_published": false
+  },
+  "limitations": [
+    "Actual published graph has not been acquired or parsed. Successful compaction and its exact derived identity remain unobserved until mandatory first preparation.",
+    "Structural arithmetic preservation does not establish native cross-host equality, resource feasibility, latency or retrieval quality.",
+    "The original embedding and transformer remain; removing full vocabulary output logits does not make the entire model small.",
+    "CPU kernel/quantization hypotheses from P6/P7 were not established and are not used as a quality claim."
+  ]
+}

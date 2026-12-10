@@ -1,0 +1,58 @@
+{
+  "schema": "res11-p8-root-preparation-review/1",
+  "decision": "APPROVED_FIRST_BOUNDED_ZERO_INFERENCE_PREPARATION",
+  "source_donor": "a38c8ee928acec38a6309e712b451e67be962e62",
+  "source_tree": "23baaa48070a6247823b80e7589a9249a04fdfe9",
+  "base_p7": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+  "source_files": [
+    {
+      "path": "carr-library/scripts/prepare_p8_qwen3_scoring_head.py",
+      "git_blob": "6dee373a226a003edb8da22ddad1474d333a2c7e",
+      "bytes": 80559,
+      "sha256": "bd20785d27b70747ded597fa12ebf12c1a6ab49ad61f7772f23f83fa5a3d2df4"
+    },
+    {
+      "path": ".github/workflows/res11-p8-qwen3-resource-preparation.yml",
+      "git_blob": "dd03ca182cd04ec62bf7d0ff2691bb03220079a0",
+      "bytes": 4441,
+      "sha256": "dc31ddd4a823378d26e6ef79378eb1da6d2a0bd823272094f2806438a7c23ee6"
+    }
+  ],
+  "freeze": {
+    "blob": "f22de7094865109e5bc0bb9b8e8bfe5c3116e735",
+    "sha256": "705eb555c1748b26c19f1efd545d22180216190c37157c5b6aaa02442d69884a"
+  },
+  "independent_review": {
+    "blob": "26c85e76ecaec12b33301e7d52d1931cb0e8d847",
+    "sha256": "e9352ce2a648f5e964f16effee3b73a802c3fbfd5c6cfdcbac8f47db257ba35e",
+    "decision": "APPROVED_FOR_BOUNDED_ZERO_INFERENCE_PREPARATION"
+  },
+  "root_review": {
+    "source_hashes": "EXACT",
+    "rewrite": "Original whole-hidden DynamicQuantizeLinear unchanged; gather last alreadyquantized row, preserve original no/yes weight columns and scale/zero-point order, unchanged cast/dequantization math. Declaredoutputfloat32[1,2]; no native equivalence claim.",
+    "arithmetic_bound": {
+      "maximum_int32_dot_absolute": 66585600,
+      "int32_positive_limit": 2147483648
+    },
+    "transport": "One approved original graph+officialtokenizer, boundedpinnedmetadata, oneattempt/no retry/publicHTTPSallowlist; no auth/cookies forwarded.",
+    "process": "420sacquisition/240stransform/900schild/10stermination/20minjob,8GiBaddress/6GiBscratch,CPU2,37inertcontrols beforeacquisition.",
+    "first_failure": "Unsupported actualgraph/tail remains firstFAIL with originalinventory/tail/pins; no alternate resource or guessed rewrite.",
+    "midpoint_scope": "Predeclareddevelopment-only mask retaining allpositives; midpoint with immediatelylower observeddevelopment score. This uses a lowernegative score byconstruction, not positive-score-only values. Exact384predictions must remain identical; no epsilon, no exposed/fresh scoring used forcutoff.",
+    "original_failure": {
+      "archive": "6c5e713dcf567663058710e290bcd0b77c02aaaf",
+      "run": 48468655819,
+      "status": "FAIL unchanged"
+    }
+  },
+  "limits": {
+    "model_inference_calls": 0,
+    "ORT_sessions": 0,
+    "Torch": 0,
+    "quality_evaluations": 0,
+    "production_activation": false,
+    "actual_graph_compatibility": "UNOBSERVED_BEFORE_THIS_PREPARATION",
+    "model_weights_not_assumed_equivalent_or_faster": true,
+    "plan6": "NOT_DONE",
+    "build_or_application_install": false
+  }
+}
