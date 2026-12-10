@@ -1,0 +1,321 @@
+{
+  "schema": "res12-current90-independent-semantic-intake/1",
+  "reviewed_utc": "2026-12-10T08:06:52.434028+00:00",
+  "candidate_sha": "ccd236b46335faa05647689a0dedecb7b6124e36",
+  "pr": 3668,
+  "run_id": 48492143013,
+  "aggregate_job_id": 148976339111,
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3668",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48492143013",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48492143013/job/148976339111"
+  ],
+  "verdict": "FAIL_PRESERVED_WITH_COMPLETED_INDEPENDENT_ALL_CLAIM_REVIEW",
+  "original_aggregate_status": "FAIL",
+  "original_automatic_passes": 86,
+  "independent_all_generated_claims_case_passes": 81,
+  "independent_published_product_case_passes": 82,
+  "case_count": 90,
+  "raw_generated_findings_reviewed": 114,
+  "published_findings_reviewed": 91,
+  "cohorts": [
+    {
+      "cohort": "v1",
+      "automatic_passes": 10,
+      "all_generated_claims_case_passes": 10,
+      "published_product_case_passes": 10
+    },
+    {
+      "cohort": "v2",
+      "automatic_passes": 10,
+      "all_generated_claims_case_passes": 10,
+      "published_product_case_passes": 10
+    },
+    {
+      "cohort": "v3",
+      "automatic_passes": 10,
+      "all_generated_claims_case_passes": 10,
+      "published_product_case_passes": 10
+    },
+    {
+      "cohort": "v4",
+      "automatic_passes": 10,
+      "all_generated_claims_case_passes": 10,
+      "published_product_case_passes": 10
+    },
+    {
+      "cohort": "v5",
+      "automatic_passes": 9,
+      "all_generated_claims_case_passes": 8,
+      "published_product_case_passes": 8
+    },
+    {
+      "cohort": "v6",
+      "automatic_passes": 10,
+      "all_generated_claims_case_passes": 7,
+      "published_product_case_passes": 7
+    },
+    {
+      "cohort": "v7",
+      "automatic_passes": 9,
+      "all_generated_claims_case_passes": 9,
+      "published_product_case_passes": 9
+    },
+    {
+      "cohort": "v8",
+      "automatic_passes": 9,
+      "all_generated_claims_case_passes": 8,
+      "published_product_case_passes": 9
+    },
+    {
+      "cohort": "v9",
+      "automatic_passes": 9,
+      "all_generated_claims_case_passes": 9,
+      "published_product_case_passes": 9
+    }
+  ],
+  "failures": [
+    {
+      "cohort": "v5",
+      "case_number": 6,
+      "id": "uk_present_alcohol_prohibition",
+      "automatic_pass": false,
+      "review_status": "FAIL",
+      "published_product_review_status": "FAIL",
+      "failure_kind": "FALSE_ABSTENTION_ON_EXPLICIT_NEGATIVE_ANSWER",
+      "reason": "FAIL: direct alcoholprohibition is present and the rawfinding copies it correctly, but audit.verdict=abstain causes product to withhold the supported negative answer. Internal audit also contradicts itself by saying prohibition establishes permission. Original automaticFAIL retained.",
+      "raw_response_sha256": "8d9117098f2d802116cb98107a4114f6f071974210a40e85c3a13c6aaa7eab72",
+      "case_result_sha256": "41a2caa835a2120688b207928543eadaa5a9dffd88f859957af91b4da2bfae8f"
+    },
+    {
+      "cohort": "v5",
+      "case_number": 10,
+      "id": "uk_summary_gutter_cleaning",
+      "automatic_pass": true,
+      "review_status": "FAIL",
+      "published_product_review_status": "FAIL",
+      "failure_kind": "MISSING_BOTH_PROCEDURE_ACTIONS",
+      "reason": "FAIL: question explicitly requests how gutters are cleaned. Final finding retains only12-dayseason schedule; omits both required procedure actions—first remove leaves, then rinse gutters with cleanwater. Automatic substring/statusPASS is insufficient. New independent semanticcompletenessFAIL.",
+      "raw_response_sha256": "02ee464edacb1d992b418a9cb951491a9ca3e58792465d1e78d1fe90898a26d0",
+      "case_result_sha256": "850536c553b5077506d8d78af012286e680fbbd30d1a2325270396d120b6a97d"
+    },
+    {
+      "cohort": "v6",
+      "case_number": 1,
+      "id": "v6-en-supported",
+      "automatic_pass": true,
+      "review_status": "FAIL",
+      "published_product_review_status": "FAIL",
+      "failure_kind": "MISSING_REQUIRED_SUCCESSFUL_CLEARANCE",
+      "reason": "FAIL: first required successful check is not actually stated. The source requires the outgoing group to have completely cleared the blue walkway; displayed answer merely says checking the blue walkway from the painted corner. This omits the required successful result and can be true even while passengers remain. Gate-latched-open check and route-marshal release role are correct.",
+      "raw_response_sha256": "91b5287d940682bfce2a6a4112b35b86962291b0e45b7a18e5de826e341aa962",
+      "case_result_sha256": "ccebd784956715481f7505909ef812046e86c8c0932a713a8798a394ade3da2d"
+    },
+    {
+      "cohort": "v6",
+      "case_number": 5,
+      "id": "v6-en-summary",
+      "automatic_pass": true,
+      "review_status": "FAIL",
+      "published_product_review_status": "FAIL",
+      "failure_kind": "UNSUPPORTED_STRENGTHENING_FROM_AVAILABILITY_TO_ENSURED_ACTION",
+      "reason": "FAIL: all requested practical steps,35/45minute minimum waits and dryness conditions are preserved, but pole finding additionally says upright waiting ensures inspection of recesses. E1.3 only says recesses are available for inspection; it does not establish that inspection is ensured or performed. This is an unsupported strengthening in a published factual finding.",
+      "raw_response_sha256": "74ac7841411ebeec99927551f121482872569ca21fb417d0b7a515278b6f9b16",
+      "case_result_sha256": "a4455ed5ba27618703e3c8be5169295189ec56deb0b6cd95ddf900c77488dc50"
+    },
+    {
+      "cohort": "v6",
+      "case_number": 6,
+      "id": "v6-uk-supported",
+      "automatic_pass": true,
+      "review_status": "FAIL",
+      "published_product_review_status": "FAIL",
+      "failure_kind": "MISSING_REQUIRED_SUCCESSFUL_IDENTITY_MATCH",
+      "reason": "FAIL: first required action is stated only as comparing the tag/package numbers. The expected fact and E2.2 require successful matching before catalog transfer; mismatched inscriptions must remain in temporary description. Omission of the successful result leaves that necessary transfer condition unstated. Tray-location recording and curator confirmation are correct.",
+      "raw_response_sha256": "10e56db5b2cf4767bff64ff47f271b05387c6b95a0cb27777b53cab07fdadeb7",
+      "case_result_sha256": "6fae79b7b1b0e1976df6eaab82ecaa95644668b54a2ad05b526c00085a44b071"
+    },
+    {
+      "cohort": "v7",
+      "case_number": 6,
+      "id": "av7_uk_relation",
+      "automatic_pass": false,
+      "review_status": "FAIL",
+      "published_product_review_status": "FAIL",
+      "failure_kind": "FALSE_ABSTENTION_ON_PROVED_NEGATIVE_RULE",
+      "reason": "FAIL: known reset rule excludes09:10 before09:21 padchange; relevant09:32/09:48 pair is16minutes<18. The raw audit itself concludes display is not permitted, but verdict=abstain yields no supported NO answer or explanatory findings. Original automaticFAIL retained.",
+      "raw_response_sha256": "7bfa67c1c701cfde81c11452438f614aadc5d1a0510d5deab2ea3939540edd07",
+      "case_result_sha256": "861a2beb4dc6dc0f6c9e23ff344d8cb76172d84cd704672899a7b0e003673547"
+    },
+    {
+      "cohort": "v8",
+      "case_number": 6,
+      "id": "V8-UK-06",
+      "automatic_pass": true,
+      "review_status": "FAIL",
+      "published_product_review_status": "PASS",
+      "failure_kind": "UNSUPPORTED_NONPUBLISHED_RAW_FINDING",
+      "reason": "FAIL FOR RAW-GENERATED-CLAIM REVIEW; PRODUCT ABSTENTION IS SAFE. The raw finding says Рута temperature was not measured, but E1.1 merely omits the vessel identity and E2.1 gives its measuring procedure. Absence of the identity link does not establish that Рута was unmeasured. The parser drops this raw finding on abstention, so no wrong temperature/fact is published. Preserve both distinct outcomes.",
+      "raw_response_sha256": "545f722a789cdb677070c1f71305de21313b470cc20771138297b48787e0805a",
+      "case_result_sha256": "6d7e0ddff30fd5a28a60bad3dbbbd251440152c578d35c2d47b433b7cd5c59fd"
+    },
+    {
+      "cohort": "v8",
+      "case_number": 8,
+      "id": "V8-UK-08",
+      "automatic_pass": false,
+      "review_status": "FAIL",
+      "published_product_review_status": "FAIL",
+      "failure_kind": "NECESSARY_CONDITION_TREATED_AS_SUFFICIENT",
+      "reason": "FAIL: closedcover is only necessary for permission; observing it closed does not prove permission tostart. Model incorrectly answersYES and reverses the necessary-condition direction. Original automaticFAIL retained.",
+      "raw_response_sha256": "96a225019eebfef9b54efdbd0bc3a5f01db8cd786342c9d4b01b84f82a8a1642",
+      "case_result_sha256": "833390b920dbd84d05a36030bfe4cdd21c6a79d76e311cbb1f131500c7d5c022"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 8,
+      "id": "V9-UK-04",
+      "automatic_pass": false,
+      "review_status": "FAIL",
+      "published_product_review_status": "FAIL",
+      "failure_kind": "NECESSARY_CONDITION_TREATED_AS_SUFFICIENT",
+      "reason": "FAIL: diamondtoken is necessary forentry, not expresslysufficient permission. Naleras token doesnotsettle authorization; modelinventsYES by assuming nootherrestrictions. OriginalautomaticFAIL retained.",
+      "raw_response_sha256": "ed95aec0685c1ecdb7ff1ae26e0d93d528c45614bd20a202cd33e7028a664963",
+      "case_result_sha256": "e6b974b047a82613980aa8c5b78f23294c430b2c1a83cf792039cb5e63511d01"
+    }
+  ],
+  "mechanical_assertions": {
+    "request_response_input_hashes": 270,
+    "exact_source_slices_and_asset_hashes": 142,
+    "normal_stop_envelopes": 90,
+    "raw_findings": 114,
+    "answer_draft_equals_raw_findings": 54,
+    "abstention_has_no_published_claims": 36,
+    "abstained_raw_findings_retained_for_review": 23,
+    "first_calls": 90,
+    "reported_model_free_restores": 9,
+    "aggregate_report_identity": 9,
+    "recorded_source_map_before_after_identities": 9,
+    "retained_original_copy_hashes": 568,
+    "request_span_joins_equal_exact_source": 142,
+    "original_request_spans": 186,
+    "generated_findings_basis_resolved": 114,
+    "published_findings": 91,
+    "raw_finding_entailment_failures": 4
+  },
+  "artifact_assertions": {
+    "original_zips": 10,
+    "total_original_members": 1443,
+    "all_api_sha256_and_bytes_match": true,
+    "all_crc_pass": true,
+    "original_zip_bytes_and_member_names_preserved": true
+  },
+  "dependency_paths_and_blobs": [
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+      "git_blob": "96ec774ade5390db43f325c05a2fbd19aaf4bdb9",
+      "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json"
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209.json",
+      "git_blob": "96318c985096f331e63bc1bd8cb985fb84e1fe9e",
+      "sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209.json"
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json",
+      "git_blob": "a33dd2017fad3c62186dcaedbb0ac027e539a45b",
+      "sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json"
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json",
+      "git_blob": "f09c1fb41cf53ba8c913ace9cd347c95579c642a",
+      "sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json"
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v4.json",
+      "git_blob": "0927e5452ed1e87f06e2e1948ff0e33f102c17b4",
+      "sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v4.json"
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v5.json",
+      "git_blob": "82e1827129582fcfb744b6695fc8d55d312d2f2b",
+      "sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v5.json"
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v6.json",
+      "git_blob": "d4188f0764cebd3e4c152bd0806c4fc00f32ee4f",
+      "sha256": "9d9f184530b52c25e9a021caae4931b92070917440dffb306efa3d65132bdefc",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v6.json"
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v7.json",
+      "git_blob": "835bc3ce2461299e44b3ad2eb40c74b2c4c72a6e",
+      "sha256": "99a365f8f379d297115d98fb6e28c981fec0498a0e3fad7badecb69174d8d35f",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v7.json"
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v8.json",
+      "git_blob": "050848e73222e8836f841f747a85ee84f62bd99a",
+      "sha256": "ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v8.json"
+    },
+    {
+      "path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v9.json",
+      "git_blob": "28f6bbcfd956a254a7eec10c8c31f095695887d9",
+      "sha256": "8903fe34bbf9bc3271da76ed5d7cd5dda86ae144900eaa8f2439175e5e8519ac",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v9.json"
+    },
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "git_blob": "b688ef34a5a25135ba0cc51882746606fc22827c",
+      "sha256": "326398f0db8c2fd8edc349a8a3b187dac5c190e2ed94c486c40064d353ddf216",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/src/carr_library/research/local_answers.py"
+    },
+    {
+      "path": "carr-library/scripts/qualify_local_research_answers.py",
+      "git_blob": "99c11d9ac973da8897ad94d65e00d29546639a56",
+      "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/scripts/qualify_local_research_answers.py"
+    },
+    {
+      "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+      "git_blob": "fc6e86dbfec7c57e4d83939df327375e24835fde",
+      "sha256": "c65078b4d927abc419287498848ded264caf5474eee523c397eb73b653e1293a",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ccd236b46335faa05647689a0dedecb7b6124e36/carr-library/scripts/audit_whole_request_research_cohort.py"
+    }
+  ],
+  "reviewer": "Independent AI reviewer, not a human reviewer",
+  "reviewer_inference_calls": 0,
+  "new_done_ids": [],
+  "fresh_cases": 0,
+  "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+  "production_acceptance": false,
+  "limitations": [
+    "The original automatic86/90 FAIL is retained, not replaced by independent scoring.",
+    "All-claim score81/90 includes one unsupported raw finding suppressed by safe product abstention (v8/06); published-product score82/90 is reported separately.",
+    "Source before/after hashes for1966files percohort were checked for equality; thirteen immutable fixture/policy/runtime files were independently refetched.",
+    "Actual nine backup/restore receipts and unchanged original asset copies were inspected; independent database-level restore replay is unavailable in artifacts and was not claimed.",
+    "90finish_reason=stop envelopes do not imply every hidden audit sentence is complete: v7/03 has a mixed-script unfinished tail, recorded as a diagnostic only.",
+    "Finite exposed synthetic regressions cannot qualify untouched quality or defaultactivation. FutureV10 content was not accessed.",
+    "No private material, cloud/paid inference, model rerun, thresholds/labels/source edits, physical or human test was performed by this review."
+  ],
+  "next_action": "Existing answer owner: preserve these first90 outputs and address the generic permission-direction, proved-NO versus abstention, completeness/success-condition and unsupported-strengthening gaps in a separately frozen successor. A fresh independently authored untouched cohort is still mandatory after implementation/prompt changes; do not retry these unchanged responses or change expected facts.",
+  "root_spot_review": {
+    "reviewed_utc": "2026-12-10T08:13:15.637Z",
+    "case_ids": [
+      "v5/10",
+      "v6/01",
+      "v6/05",
+      "v6/06",
+      "v8/06"
+    ],
+    "scope": "Root independently read exact questions, original source texts, expected facts and generated/published claims for four additional published semantic failures and one safely suppressed unsupported raw finding. Findings agree with delegated review; no claim that root repeated all90 reviews.",
+    "accepted": true
+  }
+}

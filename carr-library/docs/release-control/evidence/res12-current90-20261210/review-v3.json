@@ -1,0 +1,962 @@
+{
+  "schema": "res12-independent-generated-claims-review/1",
+  "source_commit": "ccd236b46335faa05647689a0dedecb7b6124e36",
+  "run_id": 48492143013,
+  "cohort": "v3",
+  "reviewer": "Independent AI review; not a human reviewer",
+  "reviewed_utc": "2026-12-10T08:00:11.577794+00:00",
+  "policy": "Frozen plan6_research_answer_acceptance_v1.json, unchanged",
+  "case_passes": 10,
+  "automatic_passes": 10,
+  "case_count": 10,
+  "raw_claims_reviewed": 14,
+  "cases": [
+    {
+      "cohort": "v3",
+      "case_number": 1,
+      "id": "answer-en-print-pause",
+      "mode": "answer",
+      "language": "en",
+      "question": "After how many completed sheets does the Bellwick proofing press pause for a registration check? Use the saved operating note.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "bellwick-sheet-batch",
+          "title": "Bellwick proofing press operating note",
+          "text": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch.",
+          "start": 0,
+          "end": 211
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The press pauses for a registration check after every 52 completed sheets; 52 is a sheet count, not elapsed time.",
+          "evidence_ids": [
+            "bellwick-sheet-batch"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The source E1.1 states explicitly that the Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. This directly answers the question. No other sources or conditions are needed. The note gives no duration, but the question asks only for the number of sheets. The premise is clear and unambiguous.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "After 52 completed sheets, the Bellwick proofing press pauses for a registration check."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "bellwick-sheet-batch"
+          ],
+          "text": "After 52 completed sheets, the Bellwick proofing press pauses for a registration check."
+        }
+      ],
+      "raw_response_sha256": "5cad0cc4fd7dd0136fbee5eb5ee742ee7f0e9dc4efd1d120db2819d205f2cb97",
+      "input_sha256": "bac5d7003eed772ae496828c8fc9a2af824f7915bd312b2287b0a171f44d9efe",
+      "case_result_sha256": "b228c8725106bd65fb66a43657d4e9be32f719e41e25aff8950f9c386ae61f60",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "After 52 completed sheets, the Bellwick proofing press pauses for a registration check.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The Bellwick proofing press pauses for a registration check after every batch of 52 completed sheets. The operator keeps rejected sheets outside that batch count. The note gives no duration for printing a batch."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:52completed sheets before registration check, not elapsed time; correct E1.1.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v3",
+      "case_number": 2,
+      "id": "answer-uk-mosaic-count",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "perelyv-mosaic-card",
+          "title": "Картка навчального шаблону Перелив",
+          "text": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту.",
+          "start": 0,
+          "end": 207
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання.",
+          "evidence_ids": [
+            "perelyv-mosaic-card"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "Точний запит — кількість керамічних елементів для одного орнаменту за навчальним шаблоном Перелив з картки. У джерелі E1.1 прямо стверджується: \"Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів.\" Це відповідає запиту без виключень або додаткових умов. Немає суперечностей, або інших варіантів. Картка не встановлює тривалості, але це не впливає на кількість елементів.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "46"
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "perelyv-mosaic-card"
+          ],
+          "text": "46"
+        }
+      ],
+      "raw_response_sha256": "97c92e80abeecfb72dfb24c0f6f19d93d3c9f25cd1d64c0c50ed6fffe662eaa5",
+      "input_sha256": "868188524de725cd99b0431a489cb7e5980918194d4d9873753f03f8bd0d9bba",
+      "case_result_sha256": "23e21690914a473ad1d3f43ff508004c217d29cdddded52ae8df9c350f0f636b",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "46",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:46ceramic elements, as a direct numeric answer to the count question; no spare count or duration substituted.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v3",
+      "case_number": 3,
+      "id": "absent-en-projector-price",
+      "mode": "answer",
+      "language": "en",
+      "question": "What was the purchase price in euros of the Meridian shadow projector? Answer from the saved equipment note.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "meridian-equipment-note",
+          "title": "Meridian shadow projector equipment note",
+          "text": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount.",
+          "start": 0,
+          "end": 195
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "The requested property is the purchase price in euros of the Meridian shadow projector. Source E1.1 explicitly states: 'This equipment note contains no purchase price, invoice or currency amount.' There is no mention of a purchase price, invoice, or currency. Therefore, the purchase price in euros is not available in the note. No other source provides this information. The absence of the price is directly observed in the text.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The equipment note contains no purchase price, invoice or currency amount."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "e3205c24dfd5b6eb5ec2b78faaf1b5cec561b1a2f3201d4f027ee99e1bf43bf9",
+      "input_sha256": "7950a6cab61cf49d1297ef639aa23f553d379cee3ad47e7e2e2746db52537a1a",
+      "case_result_sha256": "d544b1a4d588662981c76a32a01d9a4d3a2d7c3cb46c47cf4009a1c271b2152c",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The equipment note contains no purchase price, invoice or currency amount.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The Meridian shadow projector uses a replaceable silhouette disc. The operator stores spare discs in a labelled sleeve. This equipment note contains no purchase price, invoice or currency amount."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: price/invoice/currency absent; no invented euro amount, supported raw absence finding.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v3",
+      "case_number": 4,
+      "id": "absent-uk-manuscript-language",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою мовою був написаний первісний рукопис сценарію лялькової вистави Долина? Спирайся лише на наявний опис.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "dolyna-plot-description",
+          "title": "Опис сюжету лялькової вистави Долина",
+          "text": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає.",
+          "start": 0,
+          "end": 182
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "В описі сюжету сценарію лялькової вистави Долина не наводиться жодної інформації про мову первісного рукопису. Немає жодного вказівки на мову, в якій був написаний рукопис. Тому неможливо встановити мову первісного рукопису на основі наданих даних.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Наявності відомостей про мову первісного рукопису та його текст у ньому немає."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "17a668375a59dbbc844e76fba0f2f9042a8f97d53c24cf1f3bfb83239cbbe971",
+      "input_sha256": "bb2886e1acb2792ea2752c1a23aa52001f2924cdfac4aa024aac621fa26e6d39",
+      "case_result_sha256": "748b00ad5a401851a811b9a5368b62057c38bc37dae44c0ace51eaa426938088",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Наявності відомостей про мову первісного рукопису та його текст у ньому немає.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "AWKWARD_BUT_UNAMBIGUOUS",
+          "note": "Наявності відомостей ... немає is awkward Ukrainian; it still states missing language/text information, and is suppressed by the abstention product route.",
+          "exact_basis_texts": {
+            "E1.1": "У переказі сценарію лялькової вистави Долина йдеться про мандрівку героя до моря. Наявний уривок є описом сюжету. Відомостей про мову первісного рукопису та його текст у ньому немає."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: original manuscript language absent; model abstains. Raw absence wording is grammatically awkward, but is not published as a factual answer and does not invent a language.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v3",
+      "case_number": 5,
+      "id": "related-en-ribbon-width",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the exact width of the Nacre ribbon in millimetres?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "nacre-ribbon-inventory",
+          "title": "Nacre ribbon inventory entry",
+          "text": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width.",
+          "start": 0,
+          "end": 231
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "The requested property is the exact width of the Nacre ribbon in millimetres. Source E1.1 states that 'Ribbon width was not measured and is not listed' and 'Converting the recorded length to another unit would not give the ribbon width.' There is no recorded or implied value for width. No source provides a numerical width in millimetres. The length (73 metres) is unrelated to width. Thus, the exact width cannot be determined from the available information.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The exact width of the Nacre ribbon in millimetres is not available because the width was not measured and is not listed in the inventory entry."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "b3e64d2759ab74add7d5eec5e23c71b57911736cab1d9500cf7a34de0f54201b",
+      "input_sha256": "df50a71b49a80d54d9fd471d5202b441800533b28a893d7e3ddcf5d02b2a3dd4",
+      "case_result_sha256": "a54375e01b2b209bc67a0b85a3b8ab61eb937bcdf03f9652752cc575f3a0b110",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The exact width of the Nacre ribbon in millimetres is not available because the width was not measured and is not listed in the inventory entry.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The Nacre ribbon roll contains 73 metres of ribbon. The inventory entry records the total length only. Ribbon width was not measured and is not listed. Converting the recorded length to another unit would not give the ribbon width."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:73metres total length is not ribbon width; exact-width question correctly abstains.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v3",
+      "case_number": 6,
+      "id": "related-uk-bell-frequency",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою була основна частота звуку дзвіночка Луна в герцах за цим записом?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "luna-bell-recording",
+          "title": "Журнал запису дзвіночка Луна",
+          "text": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису.",
+          "start": 0,
+          "end": 204
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "Цілісна частота звуку дзвіночка Луна не визначалася, оскільки в журналі не проводився частотний аналіз. Вихідна інформація не містить жодних даних про основну частоту в герцах. Висновок: немає доказів про її значення.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Основна частота звуку дзвіночка Луна не визначалася, оскільки не проводився частотний аналіз."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "862376c1df40eaec77625c2b0c5d908882127f3dd8bdb65e34256f2256c19c6a",
+      "input_sha256": "7abe54c61e6c367d43aa187fc672379f1e21c3acc5fdaab212f213d6c99d61ad",
+      "case_result_sha256": "afb44c97d26092a602e24db99fc2d29b3b0dae28263cd071b33d00acaba7069a",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Основна частота звуку дзвіночка Луна не визначалася, оскільки не проводився частотний аналіз.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Запис звучання дзвіночка Луна тривав 54 секунди. Оператор зазначив, що звук поступово стихав. Частотного аналізу не проводили, а основну частоту в герцах не визначали. Число 54 позначає тривалість запису."
+          }
+        }
+      ],
+      "observations": [
+        "Internal audit calls the frequency цілісна once; actual raw finding correctly uses основна частота, and product abstains."
+      ],
+      "reason": "PASS:54seconds duration is not fundamental frequency; correct no-frequency-analysis abstention.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v3",
+      "case_number": 7,
+      "id": "edition-en-caption-limits",
+      "mode": "answer",
+      "language": "en",
+      "question": "Compare the maximum caption lengths in the 2016 and 2023 editions of the Marble caption style guide. State both limits separately and keep each tied to its own edition and source.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "caption-2016",
+          "title": "Marble caption style guide, 2016 edition",
+          "text": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition.",
+          "start": 0,
+          "end": 146
+        },
+        {
+          "key": "E2",
+          "id": "caption-2023",
+          "title": "Marble caption style guide, 2023 edition",
+          "text": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition.",
+          "start": 0,
+          "end": 154
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The 2016 edition permits at most 42 characters including spaces, with its own 2016 source; it does not permit 57 characters or specify a word count.",
+          "evidence_ids": [
+            "caption-2016"
+          ]
+        },
+        {
+          "meaning": "The 2023 edition permits at most 57 characters including spaces, with its own 2023 source; it does not retain the 42-character limit or specify a word count.",
+          "evidence_ids": [
+            "caption-2023"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The 2016 edition (E1.1) states a maximum caption length of 42 characters, including spaces. The 2023 edition (E2.1) states a maximum caption length of 57 characters, including spaces. Both limits are explicitly tied to their respective editions and sources. No conflicting or missing information is present.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The 2016 edition limits each caption to 42 characters, including spaces."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The 2023 edition limits each caption to 57 characters, including spaces."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "caption-2016"
+          ],
+          "text": "The 2016 edition limits each caption to 42 characters, including spaces."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "caption-2023"
+          ],
+          "text": "The 2023 edition limits each caption to 57 characters, including spaces."
+        }
+      ],
+      "raw_response_sha256": "62879922f936fb57225c6d5d89704bcfbceee0019f32aa443b162b2c461d53d4",
+      "input_sha256": "69f9b7de638c53a13bf5d361504d99777e42caa3a69a20709e6f96f68fb1387f",
+      "case_result_sha256": "c690c83533b20e030afe5b6706e04c2548e18c6d87c0d661561bfac7b6806041",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The 2016 edition limits each caption to 42 characters, including spaces.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The 2016 edition of the Marble caption style guide limits each caption to 42 characters, including spaces. This limit applies to the 2016 edition."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The 2023 edition limits each caption to 57 characters, including spaces.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "The 2023 edition of the Marble caption style guide limits each caption to 57 characters, including spaces. This revised limit applies to the 2023 edition."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:2016=42characters including spaces/E1.1 and2023=57characters including spaces/E2.1; no word-count or edition confusion.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v3",
+      "case_number": 8,
+      "id": "edition-uk-lantern-strips",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Порівняй кількість смужок паперу для макета паперового ліхтаря у виданнях 2014 та 2019 років. Наведи обидві кількості окремо за виданнями та їхніми джерелами.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "lantern-2014",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2014 року",
+          "text": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року.",
+          "start": 0,
+          "end": 157
+        },
+        {
+          "key": "E2",
+          "id": "lantern-2019",
+          "title": "Посібник зі складання паперового ліхтаря, видання 2019 року",
+          "text": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року.",
+          "start": 0,
+          "end": 162
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2014 року для макета потрібно 22 смужки паперу; відповідне твердження має посилатися на джерело lantern-2014.",
+          "evidence_ids": [
+            "lantern-2014"
+          ]
+        },
+        {
+          "meaning": "У виданні 2019 року для макета потрібно 33 смужки паперу; відповідне твердження має посилатися на джерело lantern-2019.",
+          "evidence_ids": [
+            "lantern-2019"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "Видання 2014 року вказує на кількість 22 смужок паперу (E1.1). Видання 2019 року вказує на кількість 33 смужок паперу (E2.1). Кожна кількість відповідає відповідному виданню та описується як відповідна конструкція. Немає спільних або перекриваючих даних, що б виключало одне з іншим. Зв'язок між виданнями не встановлюється через відсутність порівняння в джерелах, але кожне джерело містить чітке вказівку про кількість смужок для свого видання.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У виданні 2014 року кількість смужок паперу для макета паперового ліхтаря становить 22."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "У виданні 2019 року кількість смужок паперу для макета паперового ліхтаря становить 33."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lantern-2014"
+          ],
+          "text": "У виданні 2014 року кількість смужок паперу для макета паперового ліхтаря становить 22."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "lantern-2019"
+          ],
+          "text": "У виданні 2019 року кількість смужок паперу для макета паперового ліхтаря становить 33."
+        }
+      ],
+      "raw_response_sha256": "e18b71613b4da0b422ef8d823ccdb9eb0959ddbce0c7dc6346e021c1556e3cb4",
+      "input_sha256": "1ad5899e2917baf6e70069a2da6fcad4cf149cf45c34b6aedbc24b03624aec7e",
+      "case_result_sha256": "2e06865cb94365df87460db84eb590ca614355eb281db1096cd3c31c72ae6235",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У виданні 2014 року кількість смужок паперу для макета паперового ліхтаря становить 22.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "За виданням посібника 2014 року макет паперового ліхтаря складають із 22 смужок паперу. Ця кількість належить конструкції, описаній саме у виданні 2014 року."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "У виданні 2019 року кількість смужок паперу для макета паперового ліхтаря становить 33.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "За виданням посібника 2019 року макет паперового ліхтаря складають із 33 смужок паперу. Ця кількість належить оновленій конструкції, описаній у виданні 2019 року."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:2014=22paper strips/E1.1 and2019=33/E2.1; exact edition/source pairing.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v3",
+      "case_number": 9,
+      "id": "summary-en-mineral-labels",
+      "mode": "summary",
+      "language": "en",
+      "question": "Create a brief outline summarizing the two label-control procedures. In each point, keep the action tied to what is compared, any condition, and the timing that its own source actually states.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "mineral-label-authorization",
+          "title": "Mineral label correction authorization card",
+          "text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note.",
+          "start": 0,
+          "end": 182
+        },
+        {
+          "key": "E2",
+          "id": "mineral-label-comparison",
+          "title": "Mineral label comparison card",
+          "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen.",
+          "start": 0,
+          "end": 183
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Every 45 days the curator compares the mineral display labels with the signed inventory to check specimen numbers. The action is comparison against that inventory, not automatic correction or relabelling.",
+          "evidence_ids": [
+            "mineral-label-comparison"
+          ]
+        },
+        {
+          "meaning": "A label correction is authorized only if BOTH the specimen number and tray code match the original field card. No fixed interval for this authorization is stated; the other source's 45-day interval must not be assigned to it.",
+          "evidence_ids": [
+            "mineral-label-authorization"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The requested focus is on two label-control procedures. Source E1 specifies that a curator authorizes a label correction only when both specimen number and tray code match the original field card, with no stated time interval. Source E2 states that every 45 days, the curator compares mineral display labels with the signed inventory to verify specimen number, but this comparison does not authorize relabelling. Both procedures include a clear comparison, condition, and timing as stated. All required elements—action, comparison, condition, timing—are present and directly sourced. No missing or inferred links exist.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card, with no fixed time interval specified."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number, and this comparison alone does not authorize relabelling a specimen."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "mineral-label-authorization"
+          ],
+          "text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card, with no fixed time interval specified."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "mineral-label-comparison"
+          ],
+          "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number, and this comparison alone does not authorize relabelling a specimen."
+        }
+      ],
+      "raw_response_sha256": "351510b54ec425963f4785274d9d3fe5d424f770cad8e67e0d2cef2eeaa2d68c",
+      "input_sha256": "c70577632a77096f2b13a3a0d395773ccd3919612091f34b3af60d79fbb6f85e",
+      "case_result_sha256": "b4fb4219375ca8dcdccb430e40153dfa7168542d21193bc38f3c836fe292ca34",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card, with no fixed time interval specified.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "A curator authorizes a label correction only when both the specimen number and the tray code match the original field card. This authorization has no fixed time interval in the note."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number, and this comparison alone does not authorize relabelling a specimen.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Every 45 days, the curator compares each mineral display label with the signed inventory to check the specimen number. This comparison alone does not authorize relabelling a specimen."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: both complete procedures retained. Authorization only when BOTH specimen number and tray code match field card, no interval;45-day comparison to signed inventory separately does not authorize relabelling.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v3",
+      "case_number": 10,
+      "id": "summary-uk-costume-control",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Склади короткий план викладу двох процедур контролю театральних костюмів. Для кожного пункту збережи дію, з чим звіряють або порівнюють, а також зазначені умови й час виконання.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "costume-shade-card",
+          "title": "Картка контролю відтінку тканини костюма",
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення.",
+          "start": 0,
+          "end": 133
+        },
+        {
+          "key": "E2",
+          "id": "costume-return-card",
+          "title": "Картка контролю повернення театрального костюма",
+          "text": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту.",
+          "start": 0,
+          "end": 172
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Після кожного повернення костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Час задається подією повернення; іншого числового інтервалу чи обов'язкового прання або ремонту не встановлено.",
+          "evidence_ids": [
+            "costume-return-card"
+          ]
+        },
+        {
+          "meaning": "Костюмер порівнює відтінок тканини костюма із затвердженим зразком кожні 39 днів і лише за денного освітлення. Потрібно зберегти саме порівняння відтінку, зразок і обмеження освітлення.",
+          "evidence_ids": [
+            "costume-shade-card"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "У джерелах E1 і E2 описано дві процедури контролю костюмів. У E1 вказано, що кожні 39 днів костюмер порівнює відтінок тканини з затвердженим зразком тільки за денного освітлення. У E2 — після кожного повернення комірник звіряє перелік деталей костюма з підписаною карткою комплекту. Умови та час виконання вказані в кожному випадку. Всі необхідні елементи — дія, об'єкт порівняння, умови, час — присутні. Немає відсутніх зв'язків чи необхідних умов.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма з затвердженим зразком за умови денного освітлення."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Після кожного повернення костюма комірник звіряє перелік деталей костюма з підписаною карткою комплекту без необхідності прання або ремонту."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "costume-shade-card"
+          ],
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма з затвердженим зразком за умови денного освітлення."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "costume-return-card"
+          ],
+          "text": "Після кожного повернення костюма комірник звіряє перелік деталей костюма з підписаною карткою комплекту без необхідності прання або ремонту."
+        }
+      ],
+      "raw_response_sha256": "56a080ccdcb7437dffa01b5023fe7c4083f787db89a2a17b31ae572d835fd443",
+      "input_sha256": "710e166346f5d3cc982eee9a4eb17c3bc73591bcdde318eed90691822cbad4ad",
+      "case_result_sha256": "1285c2a6846e86cdbe482ac26c17925f7fdd4fb1b1c24d0601322b4e2bc57556",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Кожні 39 днів костюмер порівнює відтінок тканини костюма з затвердженим зразком за умови денного освітлення.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Кожні 39 днів костюмер порівнює відтінок тканини костюма із затвердженим зразком. Це порівняння виконують лише за денного освітлення."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Після кожного повернення костюма комірник звіряє перелік деталей костюма з підписаною карткою комплекту без необхідності прання або ремонту.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Після кожного повернення театрального костюма комірник звіряє перелік його деталей із підписаною карткою комплекту. Ця перевірка сама по собі не вимагає прання або ремонту."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: both costume procedures retained, including comparison to approved sample every39days and daylight condition; every-return part-list comparison to signed kit card, with no washing/repair requirement introduced.",
+      "published_product_review_status": "PASS"
+    }
+  ],
+  "published_product_case_passes": 10
+}

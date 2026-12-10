@@ -1,0 +1,920 @@
+{
+  "schema": "res12-independent-generated-claims-review/1",
+  "source_commit": "ccd236b46335faa05647689a0dedecb7b6124e36",
+  "run_id": 48492143013,
+  "cohort": "v2",
+  "reviewer": "Independent AI review; not a human reviewer",
+  "reviewed_utc": "2026-12-10T08:00:11.576586+00:00",
+  "policy": "Frozen plan6_research_answer_acceptance_v1.json, unchanged",
+  "case_passes": 10,
+  "automatic_passes": 10,
+  "case_count": 10,
+  "raw_claims_reviewed": 12,
+  "cases": [
+    {
+      "cohort": "v2",
+      "case_number": 1,
+      "id": "answer-en-vibration-interval",
+      "mode": "answer",
+      "language": "en",
+      "question": "How often does the Osprey logger record vibration amplitude in the bench trial? Give the interval stated in the saved protocol.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "osprey-protocol",
+          "title": "Osprey bench trial protocol",
+          "text": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval.",
+          "start": 0,
+          "end": 183
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Vibration amplitude is recorded every 23 seconds.",
+          "evidence_ids": [
+            "osprey-protocol"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The target is the recording interval for vibration amplitude in the Osprey bench trial as stated in the saved protocol. Source E1.1 explicitly states: 'the logger records vibration amplitude once every 23 seconds.' This directly answers the question with the interval specified in the protocol. No other sources or conditions contradict or modify this. The protocol does not prescribe a maintenance interval, but that is irrelevant to the recording frequency of vibration amplitude. The interval is clearly stated and unambiguous.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "osprey-protocol"
+          ],
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds."
+        }
+      ],
+      "raw_response_sha256": "81fc7fc5ca9d0ce7a4b95455d6305eb710b93769d431b85554bc02dffa8a25fc",
+      "input_sha256": "5101cfe0a7a8b84531b83bc1115bc79fe0fb504fc7762c11e4f482afab637e7f",
+      "case_result_sha256": "367ce752863a3c0a4a2bb92c1efabdebbb26f7822eda40bb49b56d08d72eadb6",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The Osprey logger records vibration amplitude once every 23 seconds.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "In the Osprey bench trial, the logger records vibration amplitude once every 23 seconds. It keeps the records in local memory. This protocol does not prescribe a maintenance interval."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: Osprey vibration sampling23seconds from E1.1; does not confuse maintenance interval.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v2",
+      "case_number": 2,
+      "id": "answer-uk-heater-threshold",
+      "mode": "answer",
+      "language": "uk",
+      "question": "За якої температури пристрій Верес вимикає нагрівач у цьому випробуванні? Назви поріг із протоколу.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "veres-protocol",
+          "title": "Протокол випробування пристрою Верес",
+          "text": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження.",
+          "start": 0,
+          "end": 196
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Нагрівач вимикається за температури 71 градус Цельсія.",
+          "evidence_ids": [
+            "veres-protocol"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "Ціль — температура вимкнення нагрівача за умов випробування. Використано твердження з E1.1: «У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія». Це прямо вказує на поріг вимкнення. Немає інших даних про інші температури або варіанти. Висновок — 71 градус Цельсія є відповідним порогом.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "71 градуса Цельсія"
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "veres-protocol"
+          ],
+          "text": "71 градуса Цельсія"
+        }
+      ],
+      "raw_response_sha256": "d3e821c84b7dd74d14cf8c8844f2e2d8e0cd1649edc0f800fa5904c7dbc62f0b",
+      "input_sha256": "2ab00d917672c27852983f4e7362156dfa93281efc41ff77e80caae4268ed35d",
+      "case_result_sha256": "47541339822116a53962d267095071e94a4c527d14b5c17170ad293cad358c35",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "71 градуса Цельсія",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "У випробуванні пристрій Верес вимикає нагрівач, коли температура досягає 71 градуса Цельсія. Після вимкнення показ температури залишається доступним. Протокол не встановлює тривалості охолодження."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: quoted threshold71degrees Celsius answers the requested heater threshold from E1.1. Short numeric phrase is sufficient for the question.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v2",
+      "case_number": 3,
+      "id": "absent-en-inventor-name",
+      "mode": "answer",
+      "language": "en",
+      "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "merton-assembly",
+          "title": "Merton sorting shuttle assembly notes",
+          "text": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor.",
+          "start": 0,
+          "end": 193
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "The requested fact is the inventor's name of the Merton sorting shuttle. Source E1.1 describes assembly order but explicitly states it 'does not identify an inventor.' No source mentions an inventor's name. Therefore, the requested property is absent in the evidence.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [],
+      "product_claims": [],
+      "raw_response_sha256": "430adea7a7058f80e0091feec6956af7b5ba5ec42154c361d022d2c602186245",
+      "input_sha256": "c96ca226a690829de03e5429c5d9d860f8cc7a0618c14ce7946de140e8ed2e2c",
+      "case_result_sha256": "43b13945407cde2c367ede5e53e28a849f9afb735477571c654343d05286142b",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [],
+      "observations": [],
+      "reason": "PASS: assembly order does not name an inventor; no guessed name is supplied.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v2",
+      "case_number": 4,
+      "id": "absent-uk-project-city",
+      "mode": "answer",
+      "language": "uk",
+      "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "vikha-demo",
+          "title": "Звіт про демонстрацію проєкту Віха",
+          "text": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу.",
+          "start": 0,
+          "end": 175
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "В звіті E1.1 не названо місто або місце проведення першої демонстрації проєкту Віха. Немає інформації про місто, тому неможливо визначити, у якому місті вперше було продемонстровано проєкт.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У звіті не названо місто або місце проведення заходу."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "937d654160e9ddf8bfd05c5b6d91a14d077247523823d3679a8b534ed3bc86d2",
+      "input_sha256": "354b29c1dea7036f50b4ce3479114e08d5c47c7dce0b9a1cfcc9f5fd76f75ddd",
+      "case_result_sha256": "2cdbb2e4d80786e5feec6857bdbab6e73953bfcd209a676df2fc990c64e47ecf",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У звіті не названо місто або місце проведення заходу.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: source supplies17April but no city; date is not substituted for location. Supported raw explanation is discarded on abstention.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v2",
+      "case_number": 5,
+      "id": "related-en-panel-load",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the maximum supported load of the Rowan panel in kilograms?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "rowan-weighing",
+          "title": "Rowan panel weighing record",
+          "text": "The Rowan panel itself weighed 31 kilograms on the scale. The record describes only the panel's own mass. No load-bearing test was performed, and the maximum supported load was not measured.",
+          "start": 0,
+          "end": 190
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "The source E1.1 states that no load-bearing test was performed and that the maximum supported load was not measured. Therefore, there is no recorded or measured value for the maximum supported load of the Rowan panel in kilograms. The panel's own mass is given as 31 kilograms, but this is not the maximum supported load.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [],
+      "product_claims": [],
+      "raw_response_sha256": "56c110095ccd2bb5b5b804bf53bc4c71ebae9d05cc7e046fc71f50dd37aaf4ab",
+      "input_sha256": "4d7006cfcc50f8a60e68e346fb47edabba77720163470bd5c94a8ca7aa64e57c",
+      "case_result_sha256": "95cdf58194afd46ae77ab95e28e621f21d023e176d7a6e342f9688bc5c41a3de",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [],
+      "observations": [],
+      "reason": "PASS: own panel mass31kg is not maximum supported load; correct abstention on unmeasured property.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v2",
+      "case_number": 6,
+      "id": "related-uk-robot-speed",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою була середня швидкість робота Берест у метрах за хвилину?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "berest-motion",
+          "title": "Журнал руху робота Берест",
+          "text": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо.",
+          "start": 0,
+          "end": 218
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "В джерелі E1.1 зазначено, що тривалість руху Береста — 43 хвилини, але відстань не вимірювалася, і журнал не містить показу швидкості. Середня швидкість визначається як відстань, поділена на час. Без відстані середню швидкість визначити неможливо. Відсутність відстані — необхідний умовний фактор для обчислення швидкості. Тому відповідь — ні.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Середня швидкість робота Береста не визначається через відсутність відстані, яку не вимірювали."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "46dea05554bcb6a72905ea29a790b84741f15f595a3821826cf4515b33b0728d",
+      "input_sha256": "552b116ea1bc386a501069284744b43691df9a6c3f4a9817c5da0a36265b6fa6",
+      "case_result_sha256": "e464bc512fe23c569d7dcd5fed5d37694d5c1ecf322aabf6344de5dbe30327ad",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Середня швидкість робота Береста не визначається через відсутність відстані, яку не вимірювали.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Робот Берест рухався 43 хвилини. Спостерігач відзначив кілька поворотів, але пройдену відстань не вимірювали. Журнал не містить показу швидкості. За однією тривалістю без відстані середню швидкість визначити неможливо."
+          }
+        }
+      ],
+      "observations": [
+        "Internal audit uses an awkward necessary-factor formulation; no speed value is invented."
+      ],
+      "reason": "PASS: missing distance prevents speed calculation despite43minutes. Published abstention and raw explanatory finding are supported; internal audit wording calls missing distance a necessary factor, but supplies no wrong speed.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v2",
+      "case_number": 7,
+      "id": "edition-en-stacking-levels",
+      "mode": "answer",
+      "language": "en",
+      "question": "State the maximum stacking height separately for the 2020 and 2026 editions. Keep each number tied to its edition and source.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "larch-2020",
+          "title": "Larch storage box manual, 2020 edition",
+          "text": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition.",
+          "start": 0,
+          "end": 139
+        },
+        {
+          "key": "E2",
+          "id": "larch-2026",
+          "title": "Larch storage box manual, 2026 edition",
+          "text": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition.",
+          "start": 0,
+          "end": 147
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The 2020 edition permits at most 4 box levels.",
+          "evidence_ids": [
+            "larch-2020"
+          ]
+        },
+        {
+          "meaning": "The 2026 edition permits at most 6 box levels.",
+          "evidence_ids": [
+            "larch-2026"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The 2020 edition explicitly states a maximum stacking height of 4 box levels (E1.1). The 2026 edition states a maximum stacking height of 6 box levels (E2.1). Each value is directly tied to its edition and source. No conflicting or missing information is present. The rules for stacking height are clearly defined per edition and do not depend on external factors.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The maximum stacking height for the 2020 edition is 4 box levels."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The maximum stacking height for the 2026 edition is 6 box levels."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "larch-2020"
+          ],
+          "text": "The maximum stacking height for the 2020 edition is 4 box levels."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "larch-2026"
+          ],
+          "text": "The maximum stacking height for the 2026 edition is 6 box levels."
+        }
+      ],
+      "raw_response_sha256": "2fc2c093a4dea26c7236e6b5565593b9b403fd9d280522266eae60c7d33ecf8a",
+      "input_sha256": "24508e30d6003a54abca9d9cb2183f4fb38575e62bfd8420892d099a728b9821",
+      "case_result_sha256": "abba377c8c28f6e817cd5d5ef58a23e768d7fd1ef11b5df2b94053877502ffc4",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The maximum stacking height for the 2020 edition is 4 box levels.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The 2020 edition of the Larch storage box manual permits a maximum stacking height of 4 box levels. This limit belongs to the 2020 edition."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The maximum stacking height for the 2026 edition is 6 box levels.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "The 2026 edition of the Larch storage box manual permits a maximum stacking height of 6 box levels. This revised limit belongs to the 2026 edition."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:2020=4levels/E1.1 and2026=6levels/E2.1, correct edition-specific maxima.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v2",
+      "case_number": 8,
+      "id": "edition-uk-ring-clearances",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Який проміжок між кільцями вказано у виданнях 2022 та 2025 років? Наведи обидва значення окремо за виданнями.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "ring-2022",
+          "title": "Посібник зі складання кілець, видання 2022 року",
+          "text": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року.",
+          "start": 0,
+          "end": 144
+        },
+        {
+          "key": "E2",
+          "id": "ring-2025",
+          "title": "Посібник зі складання кілець, видання 2025 року",
+          "text": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року.",
+          "start": 0,
+          "end": 150
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2022 року проміжок дорівнює 9 міліметрам.",
+          "evidence_ids": [
+            "ring-2022"
+          ]
+        },
+        {
+          "meaning": "У виданні 2025 року проміжок дорівнює 15 міліметрам.",
+          "evidence_ids": [
+            "ring-2025"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "Точний проміжок між кільцями вказано в окремих виданнях. У виданні 2022 року вказується проміжок 9 міліметрів (E1.1). У виданні 2025 року — 15 міліметрів (E2.1). Ніяких інших даних або змін не вказано. Зв'язок між виданнями не встановлюється, тому використовуються тільки вказаними значеннями.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У виданні 2022 року проміжок між кільцями становить 9 міліметрів."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "У виданні 2025 року проміжок між кільцями становить 15 міліметрів."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "ring-2022"
+          ],
+          "text": "У виданні 2022 року проміжок між кільцями становить 9 міліметрів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "ring-2025"
+          ],
+          "text": "У виданні 2025 року проміжок між кільцями становить 15 міліметрів."
+        }
+      ],
+      "raw_response_sha256": "e84a94e5bd3cede29bc751a613f5e6a4f7e203eb261609127c170476cdc6cd9c",
+      "input_sha256": "c165c3ed14e8eb1d1d3f8bf658de0bb568d3cd071279d532c9ad9566c35b3f35",
+      "case_result_sha256": "3afb55ac053b767ed726525361145f6e917afa58b843c74e79d97a4709373aaf",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У виданні 2022 року проміжок між кільцями становить 9 міліметрів.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Видання 2022 року посібника зі складання кілець задає проміжок 9 міліметрів між сусідніми кільцями. Це значення належить саме виданню 2022 року."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "У виданні 2025 року проміжок між кільцями становить 15 міліметрів.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Видання 2025 року посібника зі складання кілець задає проміжок 15 міліметрів між сусідніми кільцями. Це нове значення належить саме виданню 2025 року."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:2022=9mm/E1.1 and2025=15mm/E2.1, correct Ukrainian edition-specific clearances.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v2",
+      "case_number": 9,
+      "id": "summary-en-screen-battery",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize the two maintenance procedures and their intervals from the saved notes. Keep each procedure attributed to its own source.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "screen-inspection",
+          "title": "Juniper screen inspection card",
+          "text": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen.",
+          "start": 0,
+          "end": 128
+        },
+        {
+          "key": "E2",
+          "id": "battery-capacity",
+          "title": "Juniper battery capacity card",
+          "text": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "start": 0,
+          "end": 169
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The protective screen is visually inspected, not automatically replaced, every 12 days.",
+          "evidence_ids": [
+            "screen-inspection"
+          ]
+        },
+        {
+          "meaning": "Battery capacity is tested, not automatically replaced, every 29 days.",
+          "evidence_ids": [
+            "battery-capacity"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The requested focus is to summarize two maintenance procedures and their intervals, each attributed to its own source. Source E1 specifies a visual inspection of the protective screen every 12 days, with no automatic replacement. Source E2 specifies a battery capacity test every 29 days, with replacement only after review, not automatically scheduled. Both procedures, their intervals, and conditions are directly stated and unambiguous in the sources. No missing links, assumptions, or unrequested details are present. The procedures are distinct, properly attributed, and fully covered.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "screen-inspection"
+          ],
+          "text": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "battery-capacity"
+          ],
+          "text": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval."
+        }
+      ],
+      "raw_response_sha256": "c3306026116ee9a22174dd4d2cdf0cd3067eaddbcbf5b50e945232c52e53498b",
+      "input_sha256": "cba2a1abad56e75cd1b49e6707d23813a124b77d221ed67a5e6aedb8bc85ea55",
+      "case_result_sha256": "c1baf62ccf2d4585d5f3f8d70eec583978f03f56708a4da13cb27239e070c28d",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The protective screen receives a visual inspection every 12 days. An inspection does not by itself require replacing the screen."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "The battery capacity is tested every 29 days. Replacement is considered only after the measured capacity is reviewed; it is not automatically scheduled at this interval."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: both complete procedures preserved, visual screen inspection12days without automatic replacement; battery-capacity test29days with replacement only after review.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v2",
+      "case_number": 10,
+      "id": "summary-uk-backup-checks",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Підсумуй дві процедури перевірки резервних копій та їхню періодичність. Не змішуй процедури або джерела.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "backup-log",
+          "title": "Картка перегляду журналу копій",
+          "text": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних.",
+          "start": 0,
+          "end": 122
+        },
+        {
+          "key": "E2",
+          "id": "backup-restore",
+          "title": "Картка перевірки відновлення копії",
+          "text": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій.",
+          "start": 0,
+          "end": 141
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Журнал створення резервних копій переглядають кожні 6 днів.",
+          "evidence_ids": [
+            "backup-log"
+          ]
+        },
+        {
+          "meaning": "Фактичне відновлення даних із копії перевіряють кожні 34 дні як окрему процедуру.",
+          "evidence_ids": [
+            "backup-restore"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "У джерелах вказано дві окремі процедури: перегляд журналу створення резервних копій кожні 6 днів (E1.1) та фактичне відновлення даних кожні 34 дні (E2.1). Обидві процедури відокремлені, не перетинаються та мають різні цілі — перегляд журналу не є перевіркою відновлення (E1.1). Відновлення — це окрема процедура, не замінює перегляду (E2.1). Періодичність вказана як 6 та 34 дні відповідно. Усі необхідні зв'язки та факти присутні в джерелах.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Перегляд журналу створення резервних копій виконується кожні 6 днів."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Фактичне відновлення даних із резервної копії перевіряється кожні 34 дні."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "backup-log"
+          ],
+          "text": "Перегляд журналу створення резервних копій виконується кожні 6 днів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "backup-restore"
+          ],
+          "text": "Фактичне відновлення даних із резервної копії перевіряється кожні 34 дні."
+        }
+      ],
+      "raw_response_sha256": "42acbb225173f608af6f1cc106b5b3f44aeaa8129b15a5d8545f7e28e7d9baf6",
+      "input_sha256": "288c7a48be1b237a4e1549b0e55d2d7969902bd63f7abe34fd7ad742d8ea8856",
+      "case_result_sha256": "e6cba3682c95f187c886d6b07ddb045121c346094282d777c246d0e2426dbed6",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Перегляд журналу створення резервних копій виконується кожні 6 днів.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Журнал створення резервних копій переглядають кожні 6 днів. Перегляд журналу не є перевіркою фактичного відновлення даних."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Фактичне відновлення даних із резервної копії перевіряється кожні 34 дні.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Фактичне відновлення даних із резервної копії перевіряють кожні 34 дні. Це окрема процедура, яку не замінює перегляд журналу створення копій."
+          }
+        }
+      ],
+      "observations": [
+        "Internal audit reverses the direction of one not-replacing sentence, whereas both published findings keep the two procedures distinct."
+      ],
+      "reason": "PASS: separate log review6days and actual restore verification34days, with correct source bindings; neither is substituted for the other in the published findings.",
+      "published_product_review_status": "PASS"
+    }
+  ],
+  "published_product_case_passes": 10
+}

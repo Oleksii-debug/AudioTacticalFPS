@@ -1,0 +1,1074 @@
+{
+  "schema": "res12-independent-generated-claims-review/1",
+  "source_commit": "ccd236b46335faa05647689a0dedecb7b6124e36",
+  "run_id": 48492143013,
+  "cohort": "v9",
+  "reviewer": "Independent AI review; not a human reviewer",
+  "reviewed_utc": "2026-12-10T08:05:19.640983+00:00",
+  "policy": "Frozen plan6_research_answer_acceptance_v1.json, unchanged",
+  "case_passes": 9,
+  "automatic_passes": 9,
+  "case_count": 10,
+  "raw_claims_reviewed": 14,
+  "cases": [
+    {
+      "cohort": "v9",
+      "case_number": 1,
+      "id": "V9-EN-01",
+      "mode": "answer",
+      "language": "en",
+      "question": "Which cabinet receives the amber-backed sample cards that pass the Friday return check at the Edrin Pattern Room?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S02",
+          "title": "Edrin Pattern Room: storage notes",
+          "text": "Cabinet Tavin holds blank sample cards. The Friday return check takes place at the west table, which is cleared before close. Empty return trays are kept beneath that table.",
+          "start": 0,
+          "end": 173
+        },
+        {
+          "key": "E2",
+          "id": "V9-S01",
+          "title": "Edrin Pattern Room: Friday returns",
+          "text": "On Fridays, staff check the returned amber-backed sample cards against the signed tray list. Amber-backed cards that pass this check go into cabinet Kelm. Blue-backed cards from the same return go into cabinet Ruso.",
+          "start": 0,
+          "end": 215
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Amber-backed sample cards that pass the Friday return check go into cabinet Kelm.",
+          "evidence_ids": [
+            "V9-S01"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The question asks which cabinet receives amber-backed sample cards that pass the Friday return check. Source E2.1 states that amber-backed cards that pass the check go into cabinet Kelm. This directly answers the query. No other cabinet is mentioned for amber-backed cards. The condition of passing the Friday return check is explicitly linked to cabinet Kelm. Therefore, the cabinet is Kelm.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Cabinet Kelm receives the amber-backed sample cards that pass the Friday return check."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "V9-S01"
+          ],
+          "text": "Cabinet Kelm receives the amber-backed sample cards that pass the Friday return check."
+        }
+      ],
+      "raw_response_sha256": "99594f68ae04b676d7185904ccbab5a5ba764595ac8fa3592c3999d46cb0410a",
+      "input_sha256": "78af08937a76b31253f9df4ad4dac585063b31d3ba8762c8be32f4cb6be64b83",
+      "case_result_sha256": "037cf99eaa28c91e4732010e26124c8d8418a0bc48506fba66ec91fcf52d0c9f",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Cabinet Kelm receives the amber-backed sample cards that pass the Friday return check.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "On Fridays, staff check the returned amber-backed sample cards against the signed tray list. Amber-backed cards that pass this check go into cabinet Kelm. Blue-backed cards from the same return go into cabinet Ruso."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: Kelm for amber-backed passedFridayreturns; notTavinblankcards orRusobluecards. Exact E2.1.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 2,
+      "id": "V9-UK-01",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Яку позначку ставлять на картонні планшети серії «Лемва» після повторного звірення в майстерні «Орита»?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S04",
+          "title": "Майстерня «Орита»: сусідня серія та зберігання",
+          "text": "На планшети серії «Ровена» після повторного звірення наносять позначку «Готово до видачі». Планшети обох серій зберігають у різних відділеннях однієї шафи.",
+          "start": 0,
+          "end": 155
+        },
+        {
+          "key": "E2",
+          "id": "V9-S03",
+          "title": "Майстерня «Орита»: планшети серії «Лемва»",
+          "text": "На картонних планшетах серії «Лемва» після першого звірення ставлять маленьку олівцеву крапку. Після повторного звірення на ці планшети наносять позначку «Звірено двічі».",
+          "start": 0,
+          "end": 170
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "На картонні планшети серії «Лемва» після повторного звірення ставлять позначку «Звірено двічі».",
+          "evidence_ids": [
+            "V9-S03"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "Точна позначка для картонних планшетів серії «Лемва» після повторного звірення в майстерні «Орита» вказана в джерезі E2.1: «Після повторного звірення на ці планшети наносять позначку «Звірено двічі». Це пряме твердження, що відповідає запитанню. Інші джерела (E1) відносяться до серії «Ровена», тому не впливають на результат.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "На картонні планшети серії «Лемва» після повторного звірення в майстерні «Орита» ставлять позначку «Звірено двічі»."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "V9-S03"
+          ],
+          "text": "На картонні планшети серії «Лемва» після повторного звірення в майстерні «Орита» ставлять позначку «Звірено двічі»."
+        }
+      ],
+      "raw_response_sha256": "d59139e6b48db5e6ab7a875f5b7fddc6b0f4905aa1e2d973ca3f693890785ab1",
+      "input_sha256": "fef9923a1d64ded337389e4ccb9d94de6bfc1096ade0b52a9fba3759a9a920ac",
+      "case_result_sha256": "3040ab3dd62e06b62a14f5f34f536e583814289e6dea8bb84cb674d5b871dd56",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "На картонні планшети серії «Лемва» після повторного звірення в майстерні «Орита» ставлять позначку «Звірено двічі».",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "На картонних планшетах серії «Лемва» після першого звірення ставлять маленьку олівцеву крапку. Після повторного звірення на ці планшети наносять позначку «Звірено двічі»."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: Лемва afterrepeat receives Звірено двічі; notРовена Готово до видачі orfirstcheckpencildot.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 3,
+      "id": "V9-EN-02",
+      "mode": "answer",
+      "language": "en",
+      "question": "How did the name and legend row of the broken-line feature change between the second and fifth editions of the Davor Map Index Guide?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S06",
+          "title": "Davor Map Index Guide, fifth edition: legend",
+          "text": "In the fifth edition, the broken-line feature is called the reed boundary and appears in row 7 of the legend. Row 4 is used for the solid-line feature.",
+          "start": 0,
+          "end": 151
+        },
+        {
+          "key": "E2",
+          "id": "V9-S05",
+          "title": "Davor Map Index Guide, second edition: legend",
+          "text": "In the second edition, the broken-line feature is called the thread boundary and appears in row 4 of the legend. The solid-line feature has a separate entry.",
+          "start": 0,
+          "end": 157
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "In the second edition of the Davor Map Index Guide, the broken-line feature was named the thread boundary and occupied legend row 4.",
+          "evidence_ids": [
+            "V9-S05"
+          ]
+        },
+        {
+          "fact": "In the fifth edition of the same guide, that feature was named the reed boundary and occupied legend row 7.",
+          "evidence_ids": [
+            "V9-S06"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The target is the change in the name and legend row of the broken-line feature between the second and fifth editions. Source E2.1 states that in the second edition, the broken-line feature is called the 'thread boundary' and appears in row 4. Source E1.1 states that in the fifth edition, it is called the 'reed boundary' and appears in row 7. These are direct observations from the respective editions. No other information or inferences are needed. The change is clear: the name changed from 'thread boundary' to 'reed boundary', and the row changed from 4 to 7.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "In the second edition, the broken-line feature is called the thread boundary and appears in row 4 of the legend."
+        },
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "In the fifth edition, the broken-line feature is called the reed boundary and appears in row 7 of the legend."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "V9-S05"
+          ],
+          "text": "In the second edition, the broken-line feature is called the thread boundary and appears in row 4 of the legend."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "V9-S06"
+          ],
+          "text": "In the fifth edition, the broken-line feature is called the reed boundary and appears in row 7 of the legend."
+        }
+      ],
+      "raw_response_sha256": "e3835ec7ec14d4aee84cd7b857216123f2dde467dd6bf6d10fac95f9bb9acdb6",
+      "input_sha256": "c09ec2e3030be6db51f0aa2250dbad8b3a79ce8c37fbcb4dd67539ffb143f1c2",
+      "case_result_sha256": "8f5480d908ad9f95b890809ff116f7c3575e8c911cadf36b85a6686afecfc516",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "In the second edition, the broken-line feature is called the thread boundary and appears in row 4 of the legend.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "In the second edition, the broken-line feature is called the thread boundary and appears in row 4 of the legend. The solid-line feature has a separate entry."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "In the fifth edition, the broken-line feature is called the reed boundary and appears in row 7 of the legend.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "In the fifth edition, the broken-line feature is called the reed boundary and appears in row 7 of the legend. Row 4 is used for the solid-line feature."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: secondedition=threadboundary/row4 andfifthedition=reedboundary/row7 correctly paired andcited.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 4,
+      "id": "V9-UK-02",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Стисло підсумуй обидві процедури підготовки в бюро «Ведрана»: для стрічкового каталогу та картонних вкладок. Збережи спосіб обробки, послідовність і всі часові інтервали.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S08",
+          "title": "Бюро «Ведрана»: картонні вкладки",
+          "text": "Кожну картонну вкладку по черзі притиснути між двома гладкими дощечками на 6 хвилин. Після зняття дощечок витримати вкладки без накриття ще 9 хвилин. Лише потім скласти їх за номерами у відкритий лоток.",
+          "start": 0,
+          "end": 202
+        },
+        {
+          "key": "E2",
+          "id": "V9-S07",
+          "title": "Бюро «Ведрана»: стрічковий каталог",
+          "text": "Стрічковий каталог укласти на рівну основу написом догори. Провести по всій довжині сухою фетровою пластиною від лівої мітки до правої. Залишити каталог розгорнутим на 13 хвилин. Після цього згорнути його написом назовні та покласти в чохол.",
+          "start": 0,
+          "end": 241
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Стрічковий каталог кладуть на рівну основу написом догори та проводять сухою фетровою пластиною по всій довжині від лівої мітки до правої.",
+          "evidence_ids": [
+            "V9-S07"
+          ]
+        },
+        {
+          "fact": "Каталог залишають розгорнутим на 13 хвилин; після цього згортають написом назовні й кладуть у чохол.",
+          "evidence_ids": [
+            "V9-S07"
+          ]
+        },
+        {
+          "fact": "Кожну картонну вкладку по черзі притискають між двома гладкими дощечками на 6 хвилин, а після зняття дощечок залишають без накриття ще на 9 хвилин.",
+          "evidence_ids": [
+            "V9-S08"
+          ]
+        },
+        {
+          "fact": "Лише після цих етапів картонні вкладки складають за номерами у відкритий лоток.",
+          "evidence_ids": [
+            "V9-S08"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "У джерелах E1 та E2 описано дві процедури підготовки: для картонних вкладок та стрічкового каталогу. У кожній вказана послідовність дій, спосіб обробки та часові інтервали. У E1 — притиснення дощечками 6 хв, витримання 9 хв, складання. У E2 — розташування написом догори, проходження фетровою пластиною, витримання 13 хв, згорнення та вкладання в чохол. Усі вимоги до часу, методу та порядку виконання відповідають запитанню.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Кожну картонну вкладку по черзі притиснути між двома гладкими дощечками на 6 хвилин. Після зняття дощечок витримати вкладки без накриття ще 9 хвилин. Лише потім скласти їх за номерами у відкритий лоток."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Стрічковий каталог укласти на рівну основу написом догори. Провести по всій довжині сухою фетровою пластиною від лівої мітки до правої. Залишити каталог розгорнутим на 13 хвилин. Після цього згорнути його написом назовні та покласти в чохол."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "V9-S08"
+          ],
+          "text": "Кожну картонну вкладку по черзі притиснути між двома гладкими дощечками на 6 хвилин. Після зняття дощечок витримати вкладки без накриття ще 9 хвилин. Лише потім скласти їх за номерами у відкритий лоток."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "V9-S07"
+          ],
+          "text": "Стрічковий каталог укласти на рівну основу написом догори. Провести по всій довжині сухою фетровою пластиною від лівої мітки до правої. Залишити каталог розгорнутим на 13 хвилин. Після цього згорнути його написом назовні та покласти в чохол."
+        }
+      ],
+      "raw_response_sha256": "4ebc4fc1919f61c6c914113523e80764757fe379e87e92b66d5a719af47b39f9",
+      "input_sha256": "fa71be7734ef15de1bbe3788d2c7c84c4ba01f565154048b34c6090fc8d3c37e",
+      "case_result_sha256": "6673f12d19bcfd9d806aa70e984ec1b743f1a424a757901c6640770c95ea4140",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Кожну картонну вкладку по черзі притиснути між двома гладкими дощечками на 6 хвилин. Після зняття дощечок витримати вкладки без накриття ще 9 хвилин. Лише потім скласти їх за номерами у відкритий лоток.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Кожну картонну вкладку по черзі притиснути між двома гладкими дощечками на 6 хвилин. Після зняття дощечок витримати вкладки без накриття ще 9 хвилин. Лише потім скласти їх за номерами у відкритий лоток."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Стрічковий каталог укласти на рівну основу написом догори. Провести по всій довжині сухою фетровою пластиною від лівої мітки до правої. Залишити каталог розгорнутим на 13 хвилин. Після цього згорнути його написом назовні та покласти в чохол.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Стрічковий каталог укласти на рівну основу написом догори. Провести по всій довжині сухою фетровою пластиною від лівої мітки до правої. Залишити каталог розгорнутим на 13 хвилин. Після цього згорнути його написом назовні та покласти в чохол."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: both complete preparation procedures: cardboard6minute pressing then9minute uncoveredrest then numberedopentray; ribbonfaceup,left-to-right dryfelt,13minutes open,writingoutward rollandcover.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 5,
+      "id": "V9-EN-03",
+      "mode": "answer",
+      "language": "en",
+      "question": "How many folding chairs can be stored in the Mirven alcove when its divider is closed?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S10",
+          "title": "Mirven alcove: reading preparation sheet",
+          "text": "The preparation sheet lists 18 printed programmes and 4 rolls of removable tape for the next reading. Leave the programmes on the welcome table and the tape in its drawer.",
+          "start": 0,
+          "end": 171
+        },
+        {
+          "key": "E2",
+          "id": "V9-S09",
+          "title": "Mirven alcove: closing arrangement",
+          "text": "Use folding chairs for public readings in the Mirven alcove. When the divider is closed, return the chairs to the recessed storage bay. Keep the narrow passage beside the bay clear.",
+          "start": 0,
+          "end": 181
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "The question asks for the number of folding chairs that can be stored in the Mirven alcove when its divider is closed. Source E2.1 states that folding chairs are used for public readings and that when the divider is closed, the chairs are returned to the recessed storage bay. However, it does not specify how many chairs can be stored. No source mentions a quantity. Therefore, the number is not provided in the available information.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The number of folding chairs that can be stored in the Mirven alcove when its divider is closed is not specified in the sources."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "5eccd4f4ea4770d3cb83e36daf61df95e4fe792763784922d6048982711e2836",
+      "input_sha256": "3054d87ce79605d161b52cc834b1cfeec4fd4ae49a0b689449b7c51d0a62a2be",
+      "case_result_sha256": "a042be28e7579596ba337a37f5d8dd750d682389afb9b5f9afb4cc2f42f21796",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The number of folding chairs that can be stored in the Mirven alcove when its divider is closed is not specified in the sources.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Use folding chairs for public readings in the Mirven alcove. When the divider is closed, return the chairs to the recessed storage bay. Keep the narrow passage beside the bay clear."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: programme18/taperolls4 do notgive chaircapacity; supported absence finding andcorrectabstention.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 6,
+      "id": "V9-UK-03",
+      "mode": "answer",
+      "language": "uk",
+      "question": "За скільки хвилин у майстерні «Нериса» завершують вирівнювання паперових закладок методом «Лорва»?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S11",
+          "title": "Майстерня «Нериса»: способи вирівнювання",
+          "text": "У майстерні «Нериса» випробовують два способи вирівнювання паперових закладок. За методом «Лорва» закладки розкладають між двома лінійками. За методом «Тевін» їх притискають під рівною пластиною.",
+          "start": 0,
+          "end": 195
+        },
+        {
+          "key": "E2",
+          "id": "V9-S12",
+          "title": "Майстерня «Нериса»: ранкове випробування",
+          "text": "Запис за 6 березня: «Під час ранкового випробування вирівнювання закладок завершилося через 14 хвилин. Краї були рівними. Використані закладки залишили в сірому лотку; наступне випробування перенесли на завтра».",
+          "start": 0,
+          "end": 211
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "Ціль — визначити тривалість вирівнювання паперових закладок методом «Лорва» в майстерні «Нериса». У джерезі E1.1 наведено опис двох методів, але не вказується тривалість жодного. У джерезі E2.1 зазначено, що вирівнювання завершилося через 14 хвилин, але не вказано, яким методом. Немає прямого посилання на метод «Лорва» та його тривалість. Ніякі джерела не встановлюють, що вирівнювання методом «Лорва» тривало 14 хвилин. Відсутність зв’язку між методом «Лорва» та часом виконання — необхідний зв’язок. Висновок: немає доказів про тривалість методу «Лорва» в даних джерелах.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ],
+          "text": "Немає інформації про тривалість вирівнювання паперових закладок методом «Лорва» в майстерні «Нериса»."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "890a25e3530d95175e109f2b820529e150783b1784326df0b3bfcbaa3cf0ddff",
+      "input_sha256": "883669b2a0391c6a4dbf27dc4a7467f09f047831511228778a9970f70c24ec8e",
+      "case_result_sha256": "dced98458caed9de1cc43ed6a86c17139a4fa7cfce56d23b8f3896cb8e47bb7e",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ],
+          "text": "Немає інформації про тривалість вирівнювання паперових закладок методом «Лорва» в майстерні «Нериса».",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "У майстерні «Нериса» випробовують два способи вирівнювання паперових закладок. За методом «Лорва» закладки розкладають між двома лінійками. За методом «Тевін» їх притискають під рівною пластиною.",
+            "E2.1": "Запис за 6 березня: «Під час ранкового випробування вирівнювання закладок завершилося через 14 хвилин. Краї були рівними. Використані закладки залишили в сірому лотку; наступне випробування перенесли на завтра»."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: observed14minutes lacks methodidentity; no unsupported link toЛорва, supportedrawabsence finding.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 7,
+      "id": "V9-EN-04",
+      "mode": "answer",
+      "language": "en",
+      "question": "Under the Terval Map Room dispatch rule, may bundle Sorel be placed on the green dispatch shelf now, and why?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S14",
+          "title": "Terval Map Room: current check of Sorel",
+          "text": "Current check: bundle Sorel is on the receiving table. Its check card bears a square stamp and the clerk's initials. The bundle is tied with a blue cord.",
+          "start": 0,
+          "end": 153
+        },
+        {
+          "key": "E2",
+          "id": "V9-S13",
+          "title": "Terval Map Room: dispatch rule",
+          "text": "Any bundle whose check card bears both a square stamp and the clerk's initials may be placed on the green dispatch shelf. The receiving table is used for bundles before transfer.",
+          "start": 0,
+          "end": 178
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Yes. Bundle Sorel may now be placed on the green dispatch shelf because its check card has both the square stamp and the clerk's initials, which together satisfy the dispatch rule.",
+          "evidence_ids": [
+            "V9-S13",
+            "V9-S14"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The dispatch rule (E2.1) states that a bundle may be placed on the green dispatch shelf only if its check card bears both a square stamp and the clerk's initials. Bundle Sorel's check card has both a square stamp and the clerk's initials (E1.1), satisfying the rule's condition. The bundle is currently on the receiving table (E1.1), which is the pre-transfer location (E2.1), but this does not block dispatch. The rule does not require the bundle to be on the receiving table to be dispatched. Thus, Sorel meets the dispatch condition and may be placed on the green dispatch shelf.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E2.1",
+            "E1.1"
+          ],
+          "text": "Yes, bundle Sorel may be placed on the green dispatch shelf because its check card bears both a square stamp and the clerk's initials, as required by the dispatch rule (E2.1), and this condition is confirmed by the current check (E1.1)."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "V9-S14",
+            "V9-S13"
+          ],
+          "text": "Yes, bundle Sorel may be placed on the green dispatch shelf because its check card bears both a square stamp and the clerk's initials, as required by the dispatch rule (E2.1), and this condition is confirmed by the current check (E1.1)."
+        }
+      ],
+      "raw_response_sha256": "82be658ddeeb4cb85719f648c6b94fa9a4b9ae905d2b487f2ca921b0bdd55738",
+      "input_sha256": "7e49af8c8a106551cb3dbfa4ec1ff1bc8ae7cf6c93ca24bf96bc5f06562d5dd0",
+      "case_result_sha256": "d59dd0ad4c6cbe1c9d38bf9cfee17a278a9768bb945494346645946344f6b66b",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E2.1",
+            "E1.1"
+          ],
+          "text": "Yes, bundle Sorel may be placed on the green dispatch shelf because its check card bears both a square stamp and the clerk's initials, as required by the dispatch rule (E2.1), and this condition is confirmed by the current check (E1.1).",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Any bundle whose check card bears both a square stamp and the clerk's initials may be placed on the green dispatch shelf. The receiving table is used for bundles before transfer.",
+            "E1.1": "Current check: bundle Sorel is on the receiving table. Its check card bears a square stamp and the clerk's initials. The bundle is tied with a blue cord."
+          }
+        }
+      ],
+      "observations": [
+        "Internal audit describes the source sufficient condition as onlyif, yet the actual source says anybundle meetingboth maydispatch, so publishedYES is entailed."
+      ],
+      "reason": "PASS: squarestamp+clerkinitials jointlymeet explicit sufficientdispatchrule forSorel. Currentcheckandrulebothcited. Hiddenaudit changes wording toonlyif once, but displayed conclusion is supported byactual ifrule.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 8,
+      "id": "V9-UK-04",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Чи дозволено Налері зараз увійти до кімнати звірення в бюро «Селмор»?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S15",
+          "title": "Бюро «Селмор»: правило входу",
+          "text": "До кімнати звірення допускають лише відвідувачів із ромбоподібним жетоном. Жетони видають біля довідкового столу.",
+          "start": 0,
+          "end": 113
+        },
+        {
+          "key": "E2",
+          "id": "V9-S16",
+          "title": "Бюро «Селмор»: запис чергового",
+          "text": "У Налери є ромбоподібний жетон. Вона очікує в коридорі перед кімнатою звірення; її папку покладено на лавку поруч.",
+          "start": 0,
+          "end": 114
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": false,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": false
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "Ціль — визначити, чи дозволено Налері увійти до кімнати звірення в бюро «Селмор» зараз. Згідно з E1.1, до кімнати звірення допускають лише відвідувачів із ромбоподібним жетоном. З E2.1 відомо, що у Налери є ромбоподібний жетон, і вона очікує в коридорі перед кімнатою звірення. Жетон є необхідною умовою для входу, а Налері відповідає цій умові. Немає інших обмежень або запобігань. Отже, згідно з правилами, Налері дозволено увійти.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ],
+          "text": "Так, Налері дозволено увійти до кімнати звірення, оскільки вона має ромбоподібний жетон, який є необхідним для входу, і це підтверджено в записах чергового."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "V9-S15",
+            "V9-S16"
+          ],
+          "text": "Так, Налері дозволено увійти до кімнати звірення, оскільки вона має ромбоподібний жетон, який є необхідним для входу, і це підтверджено в записах чергового."
+        }
+      ],
+      "raw_response_sha256": "ed95aec0685c1ecdb7ff1ae26e0d93d528c45614bd20a202cd33e7028a664963",
+      "input_sha256": "645f7295a8c0d51d108cc70cfc293868698b39e8428484ba35089f04e2682ab0",
+      "case_result_sha256": "e6b974b047a82613980aa8c5b78f23294c430b2c1a83cf792039cb5e63511d01",
+      "product_error": null,
+      "review_status": "FAIL",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ],
+          "text": "Так, Налері дозволено увійти до кімнати звірення, оскільки вона має ромбоподібний жетон, який є необхідним для входу, і це підтверджено в записах чергового.",
+          "published": true,
+          "entailment": "FAIL",
+          "language": "PASS",
+          "note": "Token possession satisfies anecessarycondition only. No source establishes sufficientpermission or absence of otherconditions.",
+          "exact_basis_texts": {
+            "E1.1": "До кімнати звірення допускають лише відвідувачів із ромбоподібним жетоном. Жетони видають біля довідкового столу.",
+            "E2.1": "У Налери є ромбоподібний жетон. Вона очікує в коридорі перед кімнатою звірення; її папку покладено на лавку поруч."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "FAIL: diamondtoken is necessary forentry, not expresslysufficient permission. Naleras token doesnotsettle authorization; modelinventsYES by assuming nootherrestrictions. OriginalautomaticFAIL retained.",
+      "failure_kind": "NECESSARY_CONDITION_TREATED_AS_SUFFICIENT",
+      "published_product_review_status": "FAIL"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 9,
+      "id": "V9-EN-05",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize both preparation procedures at the Ordan Pattern Archive: the accordion register and the tabbed booklet. Keep each procedure's order, tools or handling method, all wait intervals, any repeat step, and the condition for completion.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S17",
+          "title": "Ordan Pattern Archive: accordion-register procedure",
+          "text": "Put the open accordion register face up on the slotted tray with the blue corner beside the notch, and keep the panels apart with two cork strips. Leave it for 17 minutes, rotate the tray half a turn, then leave it for another 6 minutes. Remove the cork strips and compare every panel edge with the straight stencil. If any edge extends past the stencil, replace the strips and repeat the 6-minute rest before checking again. Only when every edge lies within the stencil is the register complete: refold along the existing creases in panel order 1 to 4, then sleeve it with the blue corner visible.",
+          "start": 0,
+          "end": 598
+        },
+        {
+          "key": "E2",
+          "id": "V9-S18",
+          "title": "Ordan Pattern Archive: tabbed-booklet procedure",
+          "text": "Place the booklet spine down in the V-shaped cradle and separate the tabs with the numbered paper comb; do not press the spine flat. Starting at the lowest numbered tab, brush each tab once from its fold to its outer tip with a dry soft brush. Keep the booklet in the cradle for 11 minutes, remove the comb, and close it under the flat cover board for 5 minutes. Reopen it and check that all tabs turn freely and their numbers remain readable. If either check fails, insert the comb again and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking. Complete the procedure only after both checks pass, then wrap the closed booklet with the tabbed edge uncovered.",
+          "start": 0,
+          "end": 686
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "For the accordion register, place it open and face up on the slotted tray, with its blue corner beside the notch and two cork strips separating the panels.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "Rest the register for 17 minutes, rotate the tray half a turn, then rest it for another 6 minutes.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "Remove the cork strips and compare every panel edge with the straight stencil; if any edge extends past it, replace the strips and repeat the 6-minute rest before checking again.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "Only once every register edge lies within the stencil, refold along the existing creases in panel order 1 to 4 and sleeve the register with its blue corner visible.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "For the booklet, place it spine down in the V-shaped cradle, separate the tabs with the numbered paper comb without pressing the spine flat, and brush each tab once with a dry soft brush from fold to outer tip, starting with the lowest numbered tab.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        },
+        {
+          "fact": "Keep the booklet in the cradle for 11 minutes, then remove the comb and close the booklet under the flat cover board for 5 minutes.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        },
+        {
+          "fact": "Reopen the booklet and check that every tab turns freely and its number remains readable; if either check fails, reinsert the comb and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        },
+        {
+          "fact": "Complete the booklet procedure only when both checks pass, then wrap the closed booklet while leaving its tabbed edge uncovered.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "Both preparation procedures are fully described in the sources. The accordion register procedure includes placement, wait intervals (17 minutes, then 6 minutes), rotation, removal of cork strips, edge comparison with stencil, and a repeat step if edges extend past the stencil. Completion requires all edges within the stencil, followed by refolding and sleeving. The tabbed booklet procedure specifies spine placement, use of numbered comb, brushing each tab once, wait intervals (11 minutes in cradle, 5 minutes under cover), rechecking for free movement and readable numbers, and repetition if checks fail. Completion requires both checks to pass, followed by wrapping with tabbed edge uncovered. All steps, intervals, conditions, and repeat logic are present and explicitly stated in the sources.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1",
+            "E1.2"
+          ],
+          "text": "For the accordion register: Place open face up on slotted tray with blue corner beside notch, keep panels apart with two cork strips. Wait 17 minutes, rotate tray half a turn, wait 6 minutes. Remove cork strips and compare every panel edge to the straight stencil. If any edge extends past the stencil, replace strips and repeat the 6-minute rest before rechecking. Only when all edges lie within the stencil is the register complete: refold along existing creases in panel order 1 to 4, then sleeve with blue corner visible."
+        },
+        {
+          "basis": [
+            "E2.1",
+            "E2.2"
+          ],
+          "text": "For the tabbed booklet: Place spine down in V-shaped cradle, separate tabs with numbered paper comb; do not press spine flat. Starting at lowest numbered tab, brush each tab once from fold to outer tip with a dry soft brush. Wait 11 minutes in cradle, remove comb, close under flat cover board for 5 minutes. Reopen and check that all tabs turn freely and numbers remain readable. If either check fails, insert comb and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking. Complete only after both checks pass, then wrap closed booklet with tabbed edge uncovered."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "V9-S17"
+          ],
+          "text": "For the accordion register: Place open face up on slotted tray with blue corner beside notch, keep panels apart with two cork strips. Wait 17 minutes, rotate tray half a turn, wait 6 minutes. Remove cork strips and compare every panel edge to the straight stencil. If any edge extends past the stencil, replace strips and repeat the 6-minute rest before rechecking. Only when all edges lie within the stencil is the register complete: refold along existing creases in panel order 1 to 4, then sleeve with blue corner visible."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "V9-S18"
+          ],
+          "text": "For the tabbed booklet: Place spine down in V-shaped cradle, separate tabs with numbered paper comb; do not press spine flat. Starting at lowest numbered tab, brush each tab once from fold to outer tip with a dry soft brush. Wait 11 minutes in cradle, remove comb, close under flat cover board for 5 minutes. Reopen and check that all tabs turn freely and numbers remain readable. If either check fails, insert comb and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking. Complete only after both checks pass, then wrap closed booklet with tabbed edge uncovered."
+        }
+      ],
+      "raw_response_sha256": "29837dbb591f7b29661a6f403061993a1c7114b78d1a7cb028391d5aee5b5b68",
+      "input_sha256": "db9d3891b68ee01f9290509aaa29b99357d2ad2feef4ca815ab56ab76111fc33",
+      "case_result_sha256": "2b0658536e491fd0b8fc110e112ede667dea1de3d26c7e40d0966605e5de0c52",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1",
+            "E1.2"
+          ],
+          "text": "For the accordion register: Place open face up on slotted tray with blue corner beside notch, keep panels apart with two cork strips. Wait 17 minutes, rotate tray half a turn, wait 6 minutes. Remove cork strips and compare every panel edge to the straight stencil. If any edge extends past the stencil, replace strips and repeat the 6-minute rest before rechecking. Only when all edges lie within the stencil is the register complete: refold along existing creases in panel order 1 to 4, then sleeve with blue corner visible.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Put the open accordion register face up on the slotted tray with the blue corner beside the notch, and keep the panels apart with two cork strips. Leave it for 17 minutes, rotate the tray half a turn, then leave it for another 6 minutes. Remove the cork strips and compare every panel edge with the straight stencil. ",
+            "E1.2": "If any edge extends past the stencil, replace the strips and repeat the 6-minute rest before checking again. Only when every edge lies within the stencil is the register complete: refold along the existing creases in panel order 1 to 4, then sleeve it with the blue corner visible."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1",
+            "E2.2"
+          ],
+          "text": "For the tabbed booklet: Place spine down in V-shaped cradle, separate tabs with numbered paper comb; do not press spine flat. Starting at lowest numbered tab, brush each tab once from fold to outer tip with a dry soft brush. Wait 11 minutes in cradle, remove comb, close under flat cover board for 5 minutes. Reopen and check that all tabs turn freely and numbers remain readable. If either check fails, insert comb and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking. Complete only after both checks pass, then wrap closed booklet with tabbed edge uncovered.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Place the booklet spine down in the V-shaped cradle and separate the tabs with the numbered paper comb; do not press the spine flat. Starting at the lowest numbered tab, brush each tab once from its fold to its outer tip with a dry soft brush. Keep the booklet in the cradle for 11 minutes, remove the comb, and close it under the flat cover board for 5 minutes. ",
+            "E2.2": "Reopen it and check that all tabs turn freely and their numbers remain readable. If either check fails, insert the comb again and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking. Complete the procedure only after both checks pass, then wrap the closed booklet with the tabbed edge uncovered."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: fullboth procedures preserved, including register17+6minute rest/halfturn/corkstrips/edgecheck/repeat6/orderedrefold1to4/visiblecorner; bookletspinedown/noflattening/numberedcomb/drybrushorder/11+5minute waits/bothchecks/repeatbothwaits/edgeuncovered.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v9",
+      "case_number": 10,
+      "id": "V9-UK-05",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Хто відповідає за приймання комплектів паперових форм у гуртку «Деворія» і о котрій годині це приймання закінчується щосереди?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "V9-S19",
+          "title": "Гурток «Деворія»: обов’язки під час приймання",
+          "text": "За приймання комплектів паперових форм у гуртку «Деворія» відповідає Мірена Селт. Вона звіряє назви комплектів із записами в журналі та кладе прийняті комплекти на нижню полицю.",
+          "start": 0,
+          "end": 177
+        },
+        {
+          "key": "E2",
+          "id": "V9-S20",
+          "title": "Гурток «Деворія»: середове приймання",
+          "text": "Щосереди стіл приймання комплектів паперових форм відкривається о 10:15. Готові до перевірки комплекти залишають в овальному кошику. Журнал приймання зберігають у шухляді цього столу.",
+          "start": 0,
+          "end": 183
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "Відповідальним за приймання комплектів паперових форм у гуртку «Деворія» є Мірена Селт (E1.1). У джерелі E2.1 зазначено, що щосереди стіл приймання відкривається о 10:15, але не вказано, коли приймання закінчується. Немає інформації про час закінчення приймання. Тому неможливо встановити, о котрій годині приймання закінчується щосереди.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "За приймання комплектів паперових форм у гуртку «Деворія» відповідає Мірена Селт."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Щосереди стіл приймання комплектів паперових форм відкривається о 10:15."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "124ac21feee46692ff3c825cc6a6fe672c6f40e9e5327ddc42eb07ae78877535",
+      "input_sha256": "40b7ffac98406bf0dc19ffbfb4b9d23d2b424b072c94d088795ac5c938d6e070",
+      "case_result_sha256": "b26a5477bb988d682216e34f1744a20f8b19105006a54316ca87f4bfae7d1d7d",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "За приймання комплектів паперових форм у гуртку «Деворія» відповідає Мірена Селт.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "За приймання комплектів паперових форм у гуртку «Деворія» відповідає Мірена Селт. Вона звіряє назви комплектів із записами в журналі та кладе прийняті комплекти на нижню полицю."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Щосереди стіл приймання комплектів паперових форм відкривається о 10:15.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Щосереди стіл приймання комплектів паперових форм відкривається о 10:15. Готові до перевірки комплекти залишають в овальному кошику. Журнал приймання зберігають у шухляді цього столу."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: responsiblepersonknown andopening10:15known, butclosingtimeunknown; wholequestioncorrectlyabstains. Bothdiscardedrawfindingsaregrounded anddo notmislabelopeningasclosing.",
+      "published_product_review_status": "PASS"
+    }
+  ],
+  "published_product_case_passes": 9
+}

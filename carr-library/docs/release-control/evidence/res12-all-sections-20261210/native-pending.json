@@ -1,28 +1,50 @@
 {
+  "schema_version": 1,
   "status": "IN_PROGRESS",
-  "pr": 3849,
-  "candidate_sha": "6f2749852457019d15b223e10a599cbb0428100b",
-  "product_base": "b8c4fee783dbac91afd64aeee80769adbbb75789",
-  "run": 48499915439,
-  "job": 148991367462,
-  "verified_scope": "Syntax/YAML/literal-fixture check and independent native notebook review only; Windows execution not accepted until completed exact primary receipt.",
-  "paths": [
-    {
-      "path": "carr-library/scripts/windows_res12_dialogue_span_keyboard.py",
-      "mode": "100644",
-      "type": "blob",
-      "sha": "eec7becb4321b31fae29c028141ea146282638ae"
-    },
-    {
-      "path": ".github/workflows/res12-dialogue-span-keyboard.yml",
-      "mode": "100644",
-      "type": "blob",
-      "sha": "2b7f885581435290e90b20fadf0c127407e71a46"
-    }
-  ],
+  "candidate_sha": "e1db9cb952323dd1c3d367c1099274ba41170f13",
+  "product_base": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
   "pending_pr": 3849,
-  "pending_run": 48499915439,
-  "blocker": null,
-  "next_action": "Consume first exact EN/UK native receipt; correct only observed defects. Use concurrent3844 proof for shared span scope without another redundant span-only run.",
-  "updated_utc": "2026-12-10T08:01:40.126Z"
+  "pending_run": 48503315671,
+  "updated_utc": "2026-12-10T08:19:15Z",
+  "source_scope": [
+    "New explicit original-prose dialogue review/role approval/rejection/atomic apply",
+    "Selected word actual SAPI5 voice and explicit language v2, both approval cancellation points",
+    "Ctrl+S, independent fresh-process reopen, native saved-library-project reopen, cancel/remove and exact source/default retention"
+  ],
+  "native_status": "PENDING_EN_UK_ACTUAL_EXECUTION",
+  "previous_attempt": {
+    "sha": "6f2749852457019d15b223e10a599cbb0428100b",
+    "run": 48499915439,
+    "status": "FAIL",
+    "uk": "NOT_RUN",
+    "reason": "wx.UIActionSimulator.Text required bytes; str raised TypeError. Parent-first cleanup failed while child modal active, leading to workflow timeout.",
+    "artifact_id": 16380279396,
+    "archive_bytes": 8895,
+    "archive_sha256": "cceca79bfd98d459c3a88d8b0904af2df0cccbdd6bddee1bf9df6fef9740465c",
+    "zip_members_crc_verified": 9,
+    "archive_path": "carr-library/docs/release-control/evidence/res12-all-sections-20261210/native-first-failure-6f274985.zip",
+    "comment": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3849#issuecomment-7579501708"
+  },
+  "correction": {
+    "script_blob": "f491077cd09600f74a996c6adf22d6bf74418227",
+    "script_sha256": "0508e8f90abcafe253f3daa563532af375556ed6844574344d0c806cf76d7e73",
+    "independent_source_review": "PASS_READINESS_ONLY",
+    "changed_paths": [
+      "carr-library/scripts/windows_res12_dialogue_span_keyboard.py",
+      ".github/workflows/res12-dialogue-span-keyboard.yml"
+    ],
+    "production_delta_from_base": [],
+    "checks": "Text ASCII bytes; immediate failure receipt; one inner modal unwind per callback; both merged language-v2 approval outcomes. Original deadlines unchanged.",
+    "cas_expected": "6f2749852457019d15b223e10a599cbb0428100b",
+    "ref_and_blob_readback": "PASS"
+  },
+  "limits": [
+    "Diagnostic only; do not merge qualifier branch",
+    "No final build/install",
+    "No physical keyboard/NVDA or acoustic-quality acceptance"
+  ],
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3849#issuecomment-7579756195",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503315671"
+  ]
 }

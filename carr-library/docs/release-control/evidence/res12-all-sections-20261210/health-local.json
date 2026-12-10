@@ -1,7 +1,7 @@
 {
   "schema": "resonance-d17-canonical-health-reception-v1",
-  "updated_utc": "2026-12-10T07:56:30Z",
-  "status": "IN_PROGRESS_REQUIRED_SOURCE_CI",
+  "updated_utc": "2026-12-10T08:19:15Z",
+  "status": "INTEGRATED_SCOPED_SOURCE",
   "criterion": "D17-B",
   "base_receiver": "b8c4fee783dbac91afd64aeee80769adbbb75789",
   "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
@@ -49,7 +49,7 @@
     "Executor recovery cleared tmpfs after completed tests. JUnit survived; postimage deterministically reconstructed from exact checked preimage plus exact canonical function using original test setup concatenation."
   ],
   "source_ci": {
-    "status": "IN_PROGRESS",
+    "status": "SUCCESS",
     "branch": "res12/d17-health-pairing-receiver-20261210",
     "workflow": ".github/workflows/res12-schema-health-pairing-source.yml",
     "platforms": [
@@ -64,10 +64,26 @@
     ],
     "policy": "complete collected cases; no skip/xfail/deselection; offline source policy; tracked input SHA256 before/after; app remains uninstalled",
     "version_basis": "Current res15-receiver-backup-content-stop source gate minor3.11; no exact final-runtime claim",
-    "pr": 3855,
-    "head_sha": "f068b77ac77d0b197978ac15720710e1b9e85dc4",
-    "run": 48500359073
+    "candidate_sha": "f068b77ac77d0b197978ac15720710e1b9e85dc4",
+    "run": 48500359073,
+    "jobs": [
+      148992881808,
+      148992882181
+    ],
+    "passed_per_os": 73,
+    "failed": 0,
+    "skipped": 0,
+    "input_hashes_unchanged": 3126,
+    "artifact_status": "Both workflow artifacts uploaded; archive bytes not independently rehashed by this reviewer."
   },
   "new_done_ids": [],
-  "next_action": "Root review2postimages, scoped receiver PR, one required primary source run bothOS, expected-head normal merge and state CAS. No rerun without material scope change."
+  "next_action": "Preserve integrated scoped source acceptance, do not repeat unchanged suites. Whole D17-B retains remaining prerequisites.",
+  "candidate_sha": "f068b77ac77d0b197978ac15720710e1b9e85dc4",
+  "merge_sha": "bf527c4b2223d6e4fb6a3e636162cb31d5e595be",
+  "pr": 3855,
+  "run": 48500359073,
+  "root_primary_acceptance": "73PASS eachOS, root message2026-12-10; test postimage69ce8e3 readback exact; no rerun",
+  "postimages": {
+    "carr-library/tests/security/test_schema_transition_health.py": "69ce8e3932f070c69a381959ee05dd4d08ddd418"
+  }
 }

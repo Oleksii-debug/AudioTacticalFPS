@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-10T08:03:25Z",
+  "status": "ACCEPTED_BOUNDED_ACTUAL_DEADLINE_SCOPE",
+  "whole_D06_C": "BLOCKED",
+  "whole_plan3": "IN_PROGRESS",
+  "candidate_sha": "95e17b8a479a87ef183b75c07dd4844f2f139834",
+  "product_base": "71bd3c0e9f4f74e5da7ea9f2e60faebe4fd7c9d9",
+  "product_tree": "ab3cda6d96b4434d0dbd117404d7174ac8e017bb",
+  "pr": 3836,
+  "diagnostic_do_not_merge": true,
+  "run": 48499565410,
+  "job": 148990202694,
+  "artifact": {
+    "id": 16380242250,
+    "bytes": 21555,
+    "sha256": "fa53840106b7495d9b4036fcfcee53fb9ea9a26dbc885ec92a03e5ceaff35d31",
+    "members": 9,
+    "size_sha_crc": "PASS"
+  },
+  "verified_scope": [
+    "Actual pinned public Ukrainian Piper complete first speech and five accepted checkpoints under a single45s whole-attempt budget",
+    "Actual second synthesis interrupted at45.121636167s, observed owned child PID3672 at41.218960194..44.996772799s; error arose inside real synthesis with deadline callback true",
+    "First50-character speech completes once; resumed real process synthesizes only4799-character second request under persisted180s allowance, no first-speech recomputation",
+    "Source predicates require no residual child, observer or lease; cancelled journal has5completedsteps and no complete publication, final journal complete; real decoded output7219397frames/24kHz/stereo"
+  ],
+  "observations": {
+    "elapsed_seconds": 45.12163616700002,
+    "observed_piper_pids": [
+      3672
+    ],
+    "cancelled_checkpoint": 5,
+    "first_pcm_sha256": "1252858de1147f08cf1a24804517e6f1501ea3fa3096d275b2111c6cd8d65575",
+    "resumed_second_pcm_sha256": "648c7fe4c595d4e22b787c28f9ffa5e4b870009c3a3e8f96565ef665f67c48e0",
+    "output_sha256": "d812fb2a8264780cb2748db7b5373181b5b944a4230a713434b1d683ad4f7d97",
+    "frames": 7219397,
+    "rate": 24000,
+    "channels": 2
+  },
+  "dependencies": {
+    "production": "6725ed320f83d5c76538958106c5ec05e59ed25c",
+    "jobs": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+    "engines": "09adb7923084e4b453f36985c8bc6315fb02497c",
+    "models": "d936b47a5730a5db50528145d43ee81f0dfa48f6",
+    "harness": "8a2b085d6ff1d2fc9aac337ac3039add7a126dcf",
+    "harness_sha256": "3d798525a58097a6b61742889048bd8892fe689be617cd400964b27a1e03c77f",
+    "workflow": "7851a9c539a17e57a982c2f6c1c177f4e3050739",
+    "qualify_piper_studio": "0da02a58a39276a8f4f8c388b79c23cee009c8f0",
+    "manifest_sha256": "084a3a5377dfbc06b6bbc8f1ba554873717c7ce941049c33a333b139860b2f8d",
+    "ffmpeg_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41"
+  },
+  "model": {
+    "id": "rhasspy/uk_UA-ukrainian_tts-medium",
+    "revision": "0f820d155f56c1eff931a0089e248431b2194181",
+    "license": "CC0-1.0",
+    "runtime_files": 371,
+    "runtime_bytes": 149270469
+  },
+  "carry": {
+    "receiver_sha": "138ef6729fe353b50c8b5d674904aedab2c7f5f0",
+    "ahead_by": 59,
+    "behind_by": 3,
+    "merge_base": "71bd3c0e9f4f74e5da7ea9f2e60faebe4fd7c9d9",
+    "changed_runtime_paths": [
+      {
+        "path": "carr-library/src/carr_library/audio/dialogue_suggestions.py",
+        "sha": "2af2f9da1eeadf97d33005edf26a5cb6ba72547e"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/omnivoice_avx2.py",
+        "sha": "30bb23650a7a1b2ed04dddc97a27198586005acb"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/span_voices.py",
+        "sha": "e44d7a7dc113e5ad9e1895ec00150b2174295763"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/studio_document.py",
+        "sha": "9cbe8ab203bc79a7c58ad3b4c88a6d7f1130e746"
+      },
+      {
+        "path": "carr-library/src/carr_library/reader/live_speech.py",
+        "sha": "83863cbecbfcd75290c995ab26c56357f2cf3791"
+      },
+      {
+        "path": "carr-library/src/carr_library/research/saved_evidence.py",
+        "sha": "f1980920d9e48002d5d079e1f2357aba4db371bd"
+      },
+      {
+        "path": "carr-library/src/carr_library/transcription_subtitles.py",
+        "sha": "43603dd0c0f15dcd360a8af68bd28ca3a4bf0a11"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_generation.py",
+        "sha": "89ac6ba751e76911bd67cd90642ba7c19efe7037"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_studio.py",
+        "sha": "2870fda5b70eda9983149cb1471c58e78fe94d58"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/keyboard_settings.py",
+        "sha": "3f180934b18b33a7c53e3c9df42947f306506b1c"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_labels.py",
+        "sha": "1a322f335273a65bde9f79707bd56ad98e3a44d2"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/transcription_dialog.py",
+        "sha": "9e83c9161d802129448ffc5e85ba59cf4d7d7a27"
+      }
+    ],
+    "compatibility": "No diff in production renderer, models, jobs/checkpoint store, Piper engine, manifest, runtime_settings, capture_process or operations budgets. Updated OmniVoice final-registration path is not selected by this explicit registered Piper profile. Span voices/dialogue/Studio/live-reader/research/transcription and keyboard edits are outside this source script route. Scope carries; no whole-candidate declaration."
+  },
+  "history": {
+    "original_failed_sha": "99ca38fa8d8ad848561d0be86554273c41d2e343",
+    "original_failed_run": 48494182445,
+    "original_artifact": 16376935613,
+    "status": "FAIL_RETAINED",
+    "reason": "The original short second utterance completed within4s; corrected4799-character same admitted segment retains45/4/180s and all cancellation/cleanup/cache predicates."
+  },
+  "limits": {
+    "human_listening": "NOT_RUN",
+    "physical_gpu": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "windows_expiry": "NOT_RUN_THIS_SCOPE",
+    "full_8plan_acceptance": "NOT_RUN",
+    "pcm_byte_reverification": "Hashes and geometry independently matched to retained source-bound report and successful required native assertions; generated PCM is not included in this9-member ZIP, so no independent retained-WAV byte verification is claimed."
+  },
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3836",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48499565410",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48499565410/job/148990202694",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48499565410/artifacts/16380242250",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3836#issuecomment-7579419024"
+  ],
+  "next_action": "Persist this scoped actual deadline acceptance; do not merge diagnostic or rerun unchanged inference. D06-C remains BLOCKED for its original independent physical/manual/professional quality and common-candidate requirements."
+}

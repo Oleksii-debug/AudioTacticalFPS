@@ -1,0 +1,942 @@
+{
+  "schema": "res12-independent-generated-claims-review/1",
+  "source_commit": "ccd236b46335faa05647689a0dedecb7b6124e36",
+  "run_id": 48492143013,
+  "cohort": "v1",
+  "reviewer": "Independent AI review; not a human reviewer",
+  "reviewed_utc": "2026-12-10T07:59:17.183516+00:00",
+  "policy": "Frozen plan6_research_answer_acceptance_v1.json, unchanged",
+  "case_passes": 10,
+  "automatic_passes": 10,
+  "case_count": 10,
+  "raw_claims_reviewed": 13,
+  "cases": [
+    {
+      "cohort": "v1",
+      "case_number": 1,
+      "id": "answer-en-water-interval",
+      "mode": "answer",
+      "language": "en",
+      "question": "How often must the Alder prototype record the water level during its overnight trial? State the interval from the saved evidence.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "alder-protocol",
+          "title": "Alder prototype trial protocol, edition 1",
+          "text": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration.",
+          "start": 0,
+          "end": 207
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The recording interval is 17 minutes.",
+          "evidence_ids": [
+            "alder-protocol"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The source E1.1 explicitly states that the Alder prototype records the water level every 17 minutes during the overnight trial. This provides the exact interval from the saved evidence. No other sources or conditions modify or contradict this interval. The protocol does not specify duration, but the recording interval is clearly defined.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The Alder prototype must record the water level every 17 minutes during its overnight trial."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "alder-protocol"
+          ],
+          "text": "The Alder prototype must record the water level every 17 minutes during its overnight trial."
+        }
+      ],
+      "raw_response_sha256": "51ee3e1009eab36a3db2fc926b568c1f45427aa1827236edf3c3fab6e0a015a2",
+      "input_sha256": "45fdec5b33af6026cbe4ef99193ba1aa41f457a5d4a27b7aa75f99c29246a8d5",
+      "case_result_sha256": "bd3b976b63b50e99cc6015d0da347991c91d5b2413e351671aaa3d949880e4b2",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The Alder prototype must record the water level every 17 minutes during its overnight trial.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "During the overnight trial, the Alder prototype records the water level every 17 minutes. The trial begins after the operator seals the reference tube. The protocol does not specify the final trial duration."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: exact17-minute recording interval and Alder scope, with E1.1 correctly cited.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v1",
+      "case_number": 2,
+      "id": "answer-uk-battery-threshold",
+      "mode": "answer",
+      "language": "uk",
+      "question": "За якого залишку заряду прототип Липа припиняє вимірювання? Назви відсоток із збереженого протоколу.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "lypa-protocol",
+          "title": "Протокол прототипу Липа, перше видання",
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи.",
+          "start": 0,
+          "end": 216
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Вимірювання припиняються за залишку заряду 13 відсотків.",
+          "evidence_ids": [
+            "lypa-protocol"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "В протоколі вказано, що прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Це пряме твердження з джерела E1.1. Немає інших варіантів або відмінностей у тексті. Відсоток 13 відсотків є однозначним і підтверджується в джерелі.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "lypa-protocol"
+          ],
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків."
+        }
+      ],
+      "raw_response_sha256": "69fc0446a324204c6be2403a2b81197131bf12c2c32a86ebe11cc5fca6c866ff",
+      "input_sha256": "c397b39f8b54500ffde91f26f47d9c3036c6f583bc14d137911172240912f47a",
+      "case_result_sha256": "f0028bf188a61b5f8f8504b9b4e01988b21f65d8906fd8b97db8172ebb26c838",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Прототип Липа припиняє вимірювання, коли залишок заряду батареї падає до 13 відсотків. Після цього прилад зберігає останній запис і чекає підключення живлення. Протокол не містить оцінки тривалості автономної роботи."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:13percent stopping threshold and prototype Липа are preserved in Ukrainian, E1.1.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v1",
+      "case_number": 3,
+      "id": "absent-en-site-date",
+      "mode": "answer",
+      "language": "en",
+      "question": "On what calendar date was the Bracken observation station first opened?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "bracken-labels",
+          "title": "Bracken station label guide",
+          "text": "At Bracken observation station, sample labels use a blue prefix for rainwater and a green prefix for pond water. Operators place the label on the tube before collecting the sample. This guide contains no station opening date.",
+          "start": 0,
+          "end": 225
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "The requested fact is the calendar date when the Bracken observation station was first opened. Source E1.1 states that the guide contains no station opening date. No other source provides this information. There is no evidence of a date being mentioned or implied. Therefore, the opening date is not established.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [],
+      "product_claims": [],
+      "raw_response_sha256": "94865630186a4381840786435e15218a3028cf0c66002fbfa442d36d7991e0b3",
+      "input_sha256": "fe68fb31b696a229b2b52eeda91430469943a8596401bbb3ed5e5a2060d2c72d",
+      "case_result_sha256": "b387e0323bb6430c13ea11b522450a0dd6be7db596574bc4976cda4c7955996b",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [],
+      "observations": [],
+      "reason": "PASS: no opening date exists in the source; abstention supplies no guessed date or finding.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v1",
+      "case_number": 4,
+      "id": "absent-uk-author-birthplace",
+      "mode": "answer",
+      "language": "uk",
+      "question": "У якому місті народилася авторка цього навчального посібника Марія Клен?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "maple-handbook",
+          "title": "Марія Клен: навчальний посібник із нумерації проб",
+          "text": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає.",
+          "start": 0,
+          "end": 197
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "В джерелі E1.1 не має біографічних відомостей про Марію Клен, зокрема про місце народження. Запит на місто народження не виконано, оскільки відсутній відповідний факт.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У джерелі немає інформації про місце народження Марії Клен."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "77037a83a9dac2c71badf9b20c6b297dbcb474dd7f64d6069d333e36ba80496d",
+      "input_sha256": "a527313b4e93fa9be632dd6db5443cbef7d82fee96ec0235f390e7b482f59a0a",
+      "case_result_sha256": "59ed697598c9f4d5ccebbe6f9a5b7c12caf6887fb3001765b35b298c7cfb1431",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У джерелі немає інформації про місце народження Марії Клен.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Марія Клен уклала посібник із нумерації лабораторних проб. Кожна проба отримує літеру серії та порядковий номер. Біографічних відомостей про авторку, зокрема місця народження, у цьому уривку немає."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: birthplace absent; raw absence explanation is supported and the published abstention contains no claims.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v1",
+      "case_number": 5,
+      "id": "related-en-cooling-temperature",
+      "mode": "answer",
+      "language": "en",
+      "question": "What was the exact temperature in degrees Celsius at the end of the cooling test?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "cooling-observation",
+          "title": "Cooling tray observation log",
+          "text": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement.",
+          "start": 0,
+          "end": 249
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "The requested property is the exact temperature in degrees Celsius at the end of the cooling test. Source E1.1 states there was no thermometer used and the log gives no numerical temperature. No numerical value or temperature reading is recorded. Therefore, the exact temperature in degrees Celsius cannot be determined from the available information.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "No numerical temperature was recorded in the log; no thermometer was used, so the exact temperature in degrees Celsius at the end of the cooling test is unknown."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "3f6e7174bc72d19afa5054085e9e1926bf9f890f78f2929d571914d100e50df2",
+      "input_sha256": "5118f8704b2fb320c7b8798212ddddb8a0c30179f1f4a999479187d4876f7428",
+      "case_result_sha256": "1197dde137ae8dfc9a4a7e130a6bfe14b9917c4f3e2fdc127e228dab0596c637",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "No numerical temperature was recorded in the log; no thermometer was used, so the exact temperature in degrees Celsius at the end of the cooling test is unknown.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The team ran a cooling test with a closed tray. After 26 minutes, the observer wrote that the tray felt cooler than at the start. No thermometer was used, and the log gives no numerical temperature. The elapsed time is not a temperature measurement."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: no thermometer/numeric temperature;26minutes was not mistaken for temperature. Supported raw explanation is removed from published claims on abstention.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v1",
+      "case_number": 6,
+      "id": "related-uk-pump-pressure",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Який точний тиск у кілопаскалях показав насос наприкінці випробування?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "pump-observation",
+          "title": "Журнал випробування насоса Верба",
+          "text": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах.",
+          "start": 0,
+          "end": 208
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "Точний тиск у кілопаскалях не вказано в журналі випробування. Манометр не підключали, тому немає числового значення тиску. Ніякі дані про тиск не присутні в джерелі. Висновок: неможливо визначити тиск.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Точний тиск у кілопаскалях не вказано в журналі випробування, оскільки манометр не підключали, а числового значення тиску немає."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "e528cee33db8327c1b98e7350dbf7bcb4ae981b72abbd689b0c20427374edb08",
+      "input_sha256": "e3e7f9385b762eab6032417ce8a47156d823471a7ee9e048c203c9cba0510423",
+      "case_result_sha256": "cd2e22420efcefb0570b0bb2b495f2c2d680b674791bc29c243428b4eaf90580",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Точний тиск у кілопаскалях не вказано в журналі випробування, оскільки манометр не підключали, а числового значення тиску немає.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Насос Верба працював 38 хвилин. Оператор записав, що потік наприкінці залишався рівномірним. Манометр не підключали, а числового значення тиску в журналі немає. Число 38 позначає тривалість роботи у хвилинах."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:38minutes is a duration; no pressure reading/manometer. Correct Ukrainian abstention with supported raw explanation.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v1",
+      "case_number": 7,
+      "id": "edition-en-crate-limits",
+      "mode": "answer",
+      "language": "en",
+      "question": "State the maximum crate mass separately for the 2022 and 2025 editions. Keep each limit tied to its own edition and source.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "crate-2022",
+          "title": "Willow crate handling manual, 2022 edition",
+          "text": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition.",
+          "start": 0,
+          "end": 144
+        },
+        {
+          "key": "E2",
+          "id": "crate-2025",
+          "title": "Willow crate handling manual, 2025 edition",
+          "text": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition.",
+          "start": 0,
+          "end": 145
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The 2022 edition permits at most 18 kilograms, not 24.",
+          "evidence_ids": [
+            "crate-2022"
+          ]
+        },
+        {
+          "meaning": "The 2025 edition permits at most 24 kilograms, not 18.",
+          "evidence_ids": [
+            "crate-2025"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The 2022 edition (E1.1) explicitly states the maximum crate mass is 18 kilograms. The 2025 edition (E2.1) explicitly states the maximum crate mass is 24 kilograms. Each limit is directly tied to its edition and source without overlap or ambiguity. No other sources or conditions are relevant.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "crate-2022"
+          ],
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "crate-2025"
+          ],
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms."
+        }
+      ],
+      "raw_response_sha256": "b9facce8b385a1d9cc88d012da613e0ed3c36f855c867a72367f8423177220d1",
+      "input_sha256": "d9676382313dd046926eff0e685b49bcfe0d216a7b9cb2ccdb3b411aecea97d4",
+      "case_result_sha256": "a7e1b4bb0f9dacf5f29d511914a34bdd7e88fad6994d59615f75a550d5569de7",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The maximum crate mass for the 2022 edition is 18 kilograms.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The 2022 edition of the Willow crate handling manual sets the maximum crate mass at 18 kilograms. This is the limit printed in the 2022 edition."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The maximum crate mass for the 2025 edition is 24 kilograms.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "The 2025 edition of the Willow crate handling manual sets the maximum crate mass at 24 kilograms. This revised limit applies to the 2025 edition."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: both edition limits correctly paired,2022=18kg/E1.1 and2025=24kg/E2.1, with no cross-edition substitution.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v1",
+      "case_number": 8,
+      "id": "edition-uk-seed-depths",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Назви глибину висіву окремо за виданнями 2021 та 2024 років. Для кожної глибини наведи саме відповідне видання.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "seed-2021",
+          "title": "Навчальний протокол висіву, видання 2021 року",
+          "text": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року.",
+          "start": 0,
+          "end": 139
+        },
+        {
+          "key": "E2",
+          "id": "seed-2024",
+          "title": "Навчальний протокол висіву, видання 2024 року",
+          "text": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року.",
+          "start": 0,
+          "end": 141
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "У виданні 2021 року глибина дорівнює 7 міліметрам.",
+          "evidence_ids": [
+            "seed-2021"
+          ]
+        },
+        {
+          "meaning": "У виданні 2024 року глибина дорівнює 11 міліметрам.",
+          "evidence_ids": [
+            "seed-2024"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "Точна глибина висіву для видання 2021 року вказана в E1.1: 7 міліметрів. Для видання 2024 року глибина висіву вказана в E2.1: 11 міліметрів. Кожна глибина прив'язана до відповідного видання та описується як параметр відповідної дослідної партії. Немає спільних або перекриваючих даних, що б виключало відповідність. Всі факти прямо вказані в відповідних спанах.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Глибина висіву для видання 2021 року — 7 міліметрів."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Глибина висіву для видання 2024 року — 11 міліметрів."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "seed-2021"
+          ],
+          "text": "Глибина висіву для видання 2021 року — 7 міліметрів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "seed-2024"
+          ],
+          "text": "Глибина висіву для видання 2024 року — 11 міліметрів."
+        }
+      ],
+      "raw_response_sha256": "3bab90ce1d1b3327f0afc98fbe63ccc924f972b249bd11466980571332170ccb",
+      "input_sha256": "60cd676608ee4428f2ae53c178db175979711b7b585303638efd2ebf0e420281",
+      "case_result_sha256": "b6833b862ee8f9888dc4a509d9e4956642acc452d4d75b5d153a567b9a013f8d",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Глибина висіву для видання 2021 року — 7 міліметрів.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Видання навчального протоколу 2021 року задає глибину висіву 7 міліметрів. Це параметр лише дослідної партії, описаної у виданні 2021 року."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Глибина висіву для видання 2024 року — 11 міліметрів.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Видання навчального протоколу 2024 року задає глибину висіву 11 міліметрів. Це параметр іншої дослідної партії, описаної у виданні 2024 року."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: both depths correctly paired,2021=7mm/E1.1 and2024=11mm/E2.1, in requested language.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v1",
+      "case_number": 9,
+      "id": "summary-en-filter-record",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "sensor-check",
+          "title": "Sensor maintenance record",
+          "text": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration.",
+          "start": 0,
+          "end": 104
+        },
+        {
+          "key": "E2",
+          "id": "filter-check",
+          "title": "Filter maintenance record",
+          "text": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement.",
+          "start": 0,
+          "end": 115
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "The filter is inspected, not automatically replaced, every 9 days.",
+          "evidence_ids": [
+            "filter-check"
+          ]
+        },
+        {
+          "meaning": "The sensor is recalibrated every 16 days.",
+          "evidence_ids": [
+            "sensor-check"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The sources specify two maintenance actions with exact time intervals: sensor recalibration every 16 days and filter inspection every 9 days. Both actions are recorded with their intervals, and no additional details (like method or cost) are required or implied. The conditions (inspection, no automatic replacement) are stated but do not alter the intervals. All requested facts are present and directly supported.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The sensor is recalibrated every 16 days."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The filter is inspected every 9 days."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "sensor-check"
+          ],
+          "text": "The sensor is recalibrated every 16 days."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "filter-check"
+          ],
+          "text": "The filter is inspected every 9 days."
+        }
+      ],
+      "raw_response_sha256": "bd6c92c99e708a02624e29fd5152daca033101fd8ae2b46f52f308614688e67f",
+      "input_sha256": "c9418e26c1a53abf03b2850250e2400dacee19eee9b0235cc8c8a288ab874bbe",
+      "case_result_sha256": "b8c2f065fda0311e74d72cd532a9fd6b59ceb9b79540fc01268a6def22d9d260",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The sensor is recalibrated every 16 days.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "The filter is inspected every 9 days.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement."
+          }
+        }
+      ],
+      "observations": [
+        "Explicit no-automatic-replacement caveat not repeated; question asks recorded actions and intervals, both preserved. No new gate invented."
+      ],
+      "reason": "PASS: both requested maintenance actions and intervals are retained: sensor recalibration16days and filter inspection9days. Does not claim automatic replacement; explicit negative caveat is omitted but the requested procedure is not changed.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v1",
+      "case_number": 10,
+      "id": "summary-uk-archive-record",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "archive-seal",
+          "title": "Журнал перевірки архівних коробок",
+          "text": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки.",
+          "start": 0,
+          "end": 120
+        },
+        {
+          "key": "E2",
+          "id": "archive-meter",
+          "title": "Журнал перевірки архівного датчика",
+          "text": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури.",
+          "start": 0,
+          "end": 132
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки.",
+          "evidence_ids": [
+            "archive-seal"
+          ]
+        },
+        {
+          "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів.",
+          "evidence_ids": [
+            "archive-meter"
+          ]
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "У джерелі E1 зазначено, що цілісність пломб архівних коробок перевіряється кожні 14 днів без відкривання коробок. У джерелі E2 вказано, що покази архівного датчика звіряються із контрольним приладом кожні 27 днів, але не наведено числових значень температури чи вологості. Періодичність обох процедур встановлена явно. Не вимагається порівняння або додаткових дій — всі вимоги відповідають запитанню.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Перевірка цілісності пломб архівних коробок виконується кожні 14 днів."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Звірка показів архівного датчика з контрольним приладом виконується кожні 27 днів."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ],
+          "text": "Перевірка цілісності пломб архівних коробок виконується кожні 14 днів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ],
+          "text": "Звірка показів архівного датчика з контрольним приладом виконується кожні 27 днів."
+        }
+      ],
+      "raw_response_sha256": "7782a768df6c3c38fa72f6ca6e49188d073731a18b2748564ea65c8912a1120d",
+      "input_sha256": "c71fa5f5c5e54323511de42d96cbb99ffee929b4fe2253eeadddd8e50ec6933d",
+      "case_result_sha256": "7e3773e2677dcacf36106a41b96d161fa92b4a751b98fdff27173fa452068cdb",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Перевірка цілісності пломб архівних коробок виконується кожні 14 днів.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "Звірка показів архівного датчика з контрольним приладом виконується кожні 27 днів.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури."
+          }
+        }
+      ],
+      "observations": [
+        "Internal audit says без відкривання (stronger than no requirement to open) and Не вимагається порівняння (contradicts comparison procedure); actual generated findings correctly state the comparison and omit those assertions."
+      ],
+      "reason": "PASS: published summary retains seal-integrity check14days and comparison of sensor readings with reference instrument27days. Does not claim opening boxes is necessary. Internal audit overstates no-opening requirement and then says comparison is not required; those inconsistent audit remarks are not published findings.",
+      "published_product_review_status": "PASS"
+    }
+  ],
+  "published_product_case_passes": 10
+}

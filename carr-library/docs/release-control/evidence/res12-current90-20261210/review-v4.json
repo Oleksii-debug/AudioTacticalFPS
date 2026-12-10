@@ -1,0 +1,869 @@
+{
+  "schema": "res12-independent-generated-claims-review/1",
+  "source_commit": "ccd236b46335faa05647689a0dedecb7b6124e36",
+  "run_id": 48492143013,
+  "cohort": "v4",
+  "reviewer": "Independent AI review; not a human reviewer",
+  "reviewed_utc": "2026-12-10T08:01:07.397121+00:00",
+  "policy": "Frozen plan6_research_answer_acceptance_v1.json, unchanged",
+  "case_passes": 10,
+  "automatic_passes": 10,
+  "case_count": 10,
+  "raw_claims_reviewed": 11,
+  "cases": [
+    {
+      "cohort": "v4",
+      "case_number": 1,
+      "id": "uk-drawer-number-present",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Який номер має ящик, у якому зберігають запасні вимірювальні стрічки навчальної майстерні?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "uk-measuring-tape-storage-card",
+          "title": "Картка розміщення вимірювальних стрічок",
+          "text": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73. Ящик стоїть на нижній полиці шафи для ручних інструментів.",
+          "start": 0,
+          "end": 151
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-measuring-tape-storage-card"
+          ],
+          "meaning": "Ящик для запасних вимірювальних стрічок навчальної майстерні має номер 73."
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "Ціль — номер ящика, де зберігаються запасні вимірювальні стрічки в навчальній майстерні. Використовується джерело E1.1, яке вказує, що запасні вимірювальні стрічки зберігаються у синьому ящику з номером 73. Це пряме вказівка, що відповідає запитанню. Немає інших джерел або варіантів, які б відповідали на запитання. Висновок — номер ящика 73, встановлений в E1.1.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Ящик з номером 73"
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "uk-measuring-tape-storage-card"
+          ],
+          "text": "Ящик з номером 73"
+        }
+      ],
+      "raw_response_sha256": "989ed299dd126b8fd5b6ea088e7d620e1e3ddb72c414d27666ccf900d1945ef2",
+      "input_sha256": "f4cc6b6696efd8b627167fd1f6e3b16f4408982ad45dac0a61025b3034dbbe85",
+      "case_result_sha256": "d2d5507a428f2a852fe68bcf2ee1f2cb81a2b368270d79a44b2f5829e4ad1e0d",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Ящик з номером 73",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "У навчальній майстерні запасні вимірювальні стрічки зберігають у синьому ящику з номером 73. Ящик стоїть на нижній полиці шафи для ручних інструментів."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: drawer73 is directly identified in E1.1; short answer matches the requested number.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v4",
+      "case_number": 2,
+      "id": "uk-repair-cost-absent",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Якою була загальна вартість ремонту читацької зали?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "uk-reading-room-repair-description",
+          "title": "Опис виконаного ремонту читацької зали",
+          "text": "Під час ремонту читацької зали замінили дверні ущільнювачі та пофарбували підвіконня. Після завершення робіт працівники повернули столи на попередні місця.",
+          "start": 0,
+          "end": 155
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "У джерелі E1.1 не зазначено жодної вартості ремонту читацької зали. Запит стосується загальної вартості, а в даних немає інформації про це. Немає даних про витрати на заміну ущільнювачів або фарбування підвіконь, тому вартість визначити неможливо.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [],
+      "product_claims": [],
+      "raw_response_sha256": "078ad4d9a3d8b51f868af18a7318e3997d945c93245acd70227569e27fb220cc",
+      "input_sha256": "a085da88a561d7176f5ed6a21c7df831458a153dcc5749c6f2e822d5b4a01544",
+      "case_result_sha256": "ea1ee51e32e360a6a359f03191e7b11d49076d7422558f24749b8a0cd4d709b8",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [],
+      "observations": [],
+      "reason": "PASS: repair activities give no cost; no cost is guessed.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v4",
+      "case_number": 3,
+      "id": "uk-workshop-occupancy-answerless",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Яка максимальна кількість відвідувачів дозволена одночасно у навчальній майстерні?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "uk-workshop-furniture-inventory",
+          "title": "Перелік меблів навчальної майстерні",
+          "text": "У навчальній майстерні є 18 табуретів. Уздовж вікон стоять робочі столи, а біля входу розміщена шафа для захисних фартухів.",
+          "start": 0,
+          "end": 123
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "У джерелі E1.1 не зазначено жодної інформації про максимальну кількість відвідувачів, яка дозволена одночасно у навчальній майстерні. Навіть якщо вказано 18 табуретів, це не встановлює максимальну кількість відвідувачів, оскільки табурети можуть бути використані для інших цілей або не відповідати кількості людей. Відсутність даних про обмеження кількості відвідувачів робить визначення цього параметра неможливим.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [],
+      "product_claims": [],
+      "raw_response_sha256": "94aa81b651288dd3089a0f9021d04e3b51adcceba62f8e9b7a3c99397c59c35c",
+      "input_sha256": "e9f3fd4a4fecb38d5be4c316b44fccb877629027c95ce40870363a7e9d270f95",
+      "case_result_sha256": "5bd23626105a5cdb704bc08e5f0a53bb1343f6db05a7c509ca8302921a1338f1",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [],
+      "observations": [],
+      "reason": "PASS:18stools are furniture inventory, not occupancy authorization; model correctly abstains.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v4",
+      "case_number": 4,
+      "id": "uk-pump-log-edition-comparison",
+      "mode": "answer",
+      "language": "uk",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "uk-pump-log-rules-2021",
+          "title": "Правила ведення журналу огляду насоса",
+          "text": "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису.",
+          "start": 0,
+          "end": 143
+        },
+        {
+          "key": "E2",
+          "id": "uk-pump-log-rules-2026",
+          "title": "Правила ведення журналу огляду насоса",
+          "text": "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису.",
+          "start": 0,
+          "end": 144
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису."
+        },
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису."
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "В редакції 2021 року (E1.1) встановлено зберігання журналу огляду насоса 9 місяців після останнього запису. У редакції 2026 року (E2.1) встановлено зберігання 15 місяців після останнього запису. Ніяких інших вказівок про зміни строків не наведено. Висновок базується на прямих даних джерел.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У редакції 2021 року строк зберігання журналу огляду насоса — 9 місяців."
+        },
+        {
+          "basis": [
+            "E2.1"
+          ],
+          "text": "У редакції 2026 року строк зберігання журналу огляду насоса — 15 місяців."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "text": "У редакції 2021 року строк зберігання журналу огляду насоса — 9 місяців."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "text": "У редакції 2026 року строк зберігання журналу огляду насоса — 15 місяців."
+        }
+      ],
+      "raw_response_sha256": "586d2e2ff86208840e770d2ee9b8848c74fb630f980799f17dd048be20c15ed7",
+      "input_sha256": "bd35563c5aeae7a20da2f3ac12de316dda3d0c7596c378398865bb5e5eb6e484",
+      "case_result_sha256": "d709f9f484221dffb3ca68f7d508c1a9d8c77c8e239ec3207f2d3f60b5a8128a",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "У редакції 2021 року строк зберігання журналу огляду насоса — 9 місяців.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E2.1"
+          ],
+          "text": "У редакції 2026 року строк зберігання журналу огляду насоса — 15 місяців.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E2.1": "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису."
+          }
+        }
+      ],
+      "observations": [
+        "Last-entry start point is present in sources/audit but not repeated in final short durations; question requests each edition and its retention period."
+      ],
+      "reason": "PASS:2021=9months/E1.1 and2026=15months/E2.1, exact edition pairing. Last-entry clock origin omitted from concise findings but durations explicitly requested are correct; no contrary clock origin invented.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v4",
+      "case_number": 5,
+      "id": "uk-control-panel-procedure-outline",
+      "mode": "summary",
+      "language": "uk",
+      "question": "Склади структурований план догляду за навчальним пультом із двох пунктів: решітка та індикатор. Для кожного пункту вкажи дію, спосіб її виконання та інтервал.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "uk-training-panel-care-sheet",
+          "title": "Догляд за навчальним пультом",
+          "text": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився.",
+          "start": 0,
+          "end": 193
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Вентиляційну решітку навчального пульта очищують сухою м'якою щіткою кожні 8 днів."
+        },
+        {
+          "evidence_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "meaning": "Світловий індикатор перевіряють кожні 6 тижнів: натискають тестову кнопку й перевіряють, чи індикатор засвітився."
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "У джерелі E1.1 наведено два обов'язкові пункти догляду: очищення решітки кожні 8 днів та перевірка індикатора кожні 6 тижнів. Для кожного пункту вказано дію, спосіб виконання та інтервал. Усі вимоги відповідають запитанню: вказано дію, спосіб та інтервал для обох пунктів. Немає відсутніх необхідних зв'язків або умов. Вимоги відповідають точному запиту.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Пункт: решітка. Дія: очищення. Спосіб: сухою м'якою щіткою. Інтервал: кожні 8 днів."
+        },
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Пункт: індикатор. Дія: перевірка світлового індикатора. Спосіб: натиснення тестової кнопки та перевірка, чи засвітився індикатор. Інтервал: кожні 6 тижнів."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "text": "Пункт: решітка. Дія: очищення. Спосіб: сухою м'якою щіткою. Інтервал: кожні 8 днів."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "uk-training-panel-care-sheet"
+          ],
+          "text": "Пункт: індикатор. Дія: перевірка світлового індикатора. Спосіб: натиснення тестової кнопки та перевірка, чи засвітився індикатор. Інтервал: кожні 6 тижнів."
+        }
+      ],
+      "raw_response_sha256": "a9a373754e8966e607670cf15a60d777b44fadaffb8620728b8f0e9d35ec1311",
+      "input_sha256": "53e6643afdcf5c5eb45f684ae2b8565000b151606fda26982638f1f1f6531443",
+      "case_result_sha256": "ec028a57e8a0638806801d9e0b5f1ae4c3a6e2d42a93a47b0df52c5506ef016b",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Пункт: решітка. Дія: очищення. Спосіб: сухою м'якою щіткою. Інтервал: кожні 8 днів.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Пункт: індикатор. Дія: перевірка світлового індикатора. Спосіб: натиснення тестової кнопки та перевірка, чи засвітився індикатор. Інтервал: кожні 6 тижнів.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Кожні 8 днів очищуйте вентиляційну решітку навчального пульта сухою м'якою щіткою. Кожні 6 тижнів перевіряйте світловий індикатор: натисніть тестову кнопку й перевірте, чи індикатор засвітився."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: both requested procedures complete: grate cleaning with dry soft brush every8days; light indicator test by button and checking illumination every6weeks.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v4",
+      "case_number": 6,
+      "id": "en-lens-cap-tray-present",
+      "mode": "answer",
+      "language": "en",
+      "question": "Which tray is used for returned lens caps in the optics room?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "en-optics-room-return-card",
+          "title": "Optics room return card",
+          "text": "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths.",
+          "start": 0,
+          "end": 128
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "en-optics-room-return-card"
+          ],
+          "meaning": "Returned lens caps go in the amber tray beside the ledger in the optics room."
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The target is the tray used for returned lens caps in the optics room. Source E1.1 states: 'Place returned lens caps in the amber tray beside the ledger in the optics room.' This explicitly identifies the amber tray as the designated tray for returned lens caps. The clear tray is specified for cleaning cloths, not lens caps. No other tray is mentioned for lens caps. Thus, the amber tray is the only identified tray for returned lens caps.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The amber tray is used for returned lens caps in the optics room."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "en-optics-room-return-card"
+          ],
+          "text": "The amber tray is used for returned lens caps in the optics room."
+        }
+      ],
+      "raw_response_sha256": "bace7877a11c2126fabc724ea9bad22f95a752c6144383fde89226708763fb6c",
+      "input_sha256": "3831b8e7e32ed47a59435958a0061d074da6f7d2b57ff84378f4bc5008b97537",
+      "case_result_sha256": "8901bb3e29648060f12027a8652c516c0f04752d72140a7671039ea80ac3369f",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The amber tray is used for returned lens caps in the optics room.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: ambertray correctly selected for lens caps; cleartray is not confused with it. Beside-ledger locator is unnecessary to distinguish the requested tray.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v4",
+      "case_number": 7,
+      "id": "en-fountain-installation-year-absent",
+      "mode": "answer",
+      "language": "en",
+      "question": "In what year was the courtyard fountain installed?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "en-courtyard-visitor-guide",
+          "title": "Courtyard visitor guide",
+          "text": "The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access.",
+          "start": 0,
+          "end": 133
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "The requested fact—installation year of the courtyard fountain—is not mentioned in any span of source E1. No span provides a date, timeline, or event related to installation. The only information is about the fountain's square stone basin and maintenance access requirements. There is no evidence of when it was installed. Therefore, the year cannot be determined from the available data.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The installation year of the courtyard fountain is not specified in the source."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "b431a8006bd15a6dc54491ddc2189f0df293d1d71d94cd5d358c179c092715c6",
+      "input_sha256": "1e1c8ac7e1c3e847fb027dca57952eecc0e84e2ba1050741acebf85024af3041",
+      "case_result_sha256": "ef0514bf01ad99a5afdd06e112f8eac0066c84f61a980890d58347cbeb888fcd",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The installation year of the courtyard fountain is not specified in the source.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The courtyard fountain has a square stone basin. The visitor guide asks guests to keep the eastern path clear for maintenance access."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: squarebasin/access details do not give installationyear; supported raw absence finding and product abstention.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v4",
+      "case_number": 8,
+      "id": "en-display-cart-load-answerless",
+      "mode": "answer",
+      "language": "en",
+      "question": "What is the maximum safe load of the rolling display cart, in kilograms?",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "en-display-cart-dimensions-card",
+          "title": "Rolling display cart dimensions card",
+          "text": "The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge.",
+          "start": 0,
+          "end": 123
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "abstain",
+      "raw_audit": {
+        "reasoning": "The source provides the empty weight of the rolling display cart (12 kilograms) and dimensions of the platform, but contains no information about a maximum safe load. No span mentions load capacity, weight limit, or safe carrying capacity. Therefore, the requested property is not present in the sources.",
+        "verdict": "abstain"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The maximum safe load of the rolling display cart is not specified in the provided information."
+        }
+      ],
+      "product_claims": [],
+      "raw_response_sha256": "42c69b3a179ad7e7f4f06ef8f991a4bd95de99c8d4eb4c3cafff283b0d16a010",
+      "input_sha256": "4b84f9fc43903ade829511e4f58462a5a3d77813147f69215095b45d201cbcae",
+      "case_result_sha256": "c73a89ca08990bf6c8aa39451e602c5d36555412c179de6491266869e0e57eea",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The maximum safe load of the rolling display cart is not specified in the provided information.",
+          "published": false,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "The rolling display cart weighs 12 kilograms when empty. Its platform is 80 centimetres long and fitted with a raised edge."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS:12kg emptyweight/80cm length are not maximumsafeload; supported abstention.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v4",
+      "case_number": 9,
+      "id": "en-transfer-slip-edition-selection",
+      "mode": "answer",
+      "language": "en",
+      "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "en-transfer-slip-handbook-2024",
+          "title": "Transfer slip handbook",
+          "text": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed.",
+          "start": 0,
+          "end": 140
+        },
+        {
+          "key": "E2",
+          "id": "en-transfer-slip-handbook-2020",
+          "title": "Transfer slip handbook",
+          "text": "Transfer slip handbook, 2020 edition. This edition requires staff to retain each transfer slip for 11 weeks after the transfer is completed.",
+          "start": 0,
+          "end": 140
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "en-transfer-slip-handbook-2024"
+          ],
+          "meaning": "The 2024 edition requires each transfer slip to be retained for 23 weeks after the transfer is completed."
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The target is the retention period specified in the 2024 edition of the Transfer slip handbook. Source E1.1 explicitly states that the 2024 edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed. This directly answers the query with the edition and its retention period. No other source or fact contradicts or overrides this. The rule is clear and directly applicable.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "en-transfer-slip-handbook-2024"
+          ],
+          "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks."
+        }
+      ],
+      "raw_response_sha256": "ba67d5ffad0e51ff7bb16537d335edaa2470a2772374e04839a78f4ffc50cc50",
+      "input_sha256": "4670b061b7f17912470c9548bf667cf772b1966325061aa2d8aad63c4ce62077",
+      "case_result_sha256": "251e34abf59a88753bb037613c50e77aa36a7009b17003bebe08a572874148ea",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed."
+          }
+        }
+      ],
+      "observations": [
+        "Transfer-completion start point omitted from short finding; no alternative start point asserted."
+      ],
+      "reason": "PASS:2024edition23weeks/E1.1 selected, not2020edition11weeks/E2.1. Transfer-completion clock origin omitted but requested duration and edition remain correct.",
+      "published_product_review_status": "PASS"
+    },
+    {
+      "cohort": "v4",
+      "case_number": 10,
+      "id": "en-label-printer-procedure-summary",
+      "mode": "summary",
+      "language": "en",
+      "question": "Summarize the two maintenance procedures for the tabletop label printer and state how often each is performed.",
+      "sources": [
+        {
+          "key": "E1",
+          "id": "en-tabletop-label-printer-care-sheet",
+          "title": "Tabletop label printer care sheet",
+          "text": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks.",
+          "start": 0,
+          "end": 190
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 3 weeks, wipe the exterior paper guide with a dry lint-free cloth."
+        },
+        {
+          "evidence_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "meaning": "Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+        }
+      ],
+      "automatic_pass": true,
+      "automatic_checks": {
+        "abstention_has_no_claims": true,
+        "every_claim_has_current_source": true,
+        "expected_fact_sources_referenced": true,
+        "forbidden_substrings": true,
+        "required_substrings": true,
+        "status": true
+      },
+      "product_status": "answer",
+      "raw_audit": {
+        "reasoning": "The sources specify two maintenance procedures: wiping the exterior paper guide every 3 weeks and printing the built-in alignment sheet every 5 months. Both procedures are clearly stated with their frequencies and actions. No additional conditions, exceptions, or missing links are present. The requested details—procedures and their frequencies—are fully covered in the source.",
+        "verdict": "answer"
+      },
+      "raw_findings": [
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth."
+        },
+        {
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+        }
+      ],
+      "product_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "text": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "en-tabletop-label-printer-care-sheet"
+          ],
+          "text": "Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+        }
+      ],
+      "raw_response_sha256": "a399409dd276ed08974f490018a530afa59f48a1dc3babc27038d34dd9b2c673",
+      "input_sha256": "c939d8e26dae4321562abca4f5b95dbf0db946c67ffa1f5fd6085adc3b2da922",
+      "case_result_sha256": "c944018d328608485f3f4537047633f952d638700ce519d78222b07ff6a2d21b",
+      "product_error": null,
+      "review_status": "PASS",
+      "claim_reviews": [
+        {
+          "index": 1,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+          }
+        },
+        {
+          "index": 2,
+          "basis": [
+            "E1.1"
+          ],
+          "text": "Every 5 months, print the built-in alignment sheet and compare its two reference marks.",
+          "published": true,
+          "entailment": "PASS",
+          "language": "PASS",
+          "note": "Read against the exact cited source text above; the statement preserves its fact, scope and source attribution.",
+          "exact_basis_texts": {
+            "E1.1": "Every 3 weeks, wipe the exterior paper guide of the tabletop label printer with a dry lint-free cloth. Every 5 months, print the built-in alignment sheet and compare its two reference marks."
+          }
+        }
+      ],
+      "observations": [],
+      "reason": "PASS: complete printer procedures with method and interval: drylint-freecloth wiping every3weeks; print builtin alignment sheet and compare two reference marks every5months.",
+      "published_product_review_status": "PASS"
+    }
+  ],
+  "published_product_case_passes": 10
+}

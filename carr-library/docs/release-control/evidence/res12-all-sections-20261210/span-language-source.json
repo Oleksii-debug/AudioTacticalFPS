@@ -1,0 +1,106 @@
+{
+  "schema": "res12-pr3854-independent-readiness/1",
+  "reviewed_utc": "2026-12-10T08:10:38.157192+00:00",
+  "pr": 3854,
+  "candidate_sha": "07e2408b62670125e4c960d4138d62e426834225",
+  "tested_sha": "1a8d6be5b12018a4b8c291c1d387afe10e529fdd",
+  "receiver_base_observed": "138ef6729fe353b50c8b5d674904aedab2c7f5f0",
+  "original_parent": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "verdict": "READY_FOR_EXPECTED_HEAD_SOURCE_MERGE_THEN_ONE_CORRECTED_NATIVE_COMPOSITION",
+  "mergeable_observed": true,
+  "jobs": [
+    {
+      "job_id": 148992667606,
+      "os": "ubuntu-24.04",
+      "log_sha256": "9ee7d6dde95cab2c58df907f18c6f1a8e3bdf95283f443fda5fdac72f8d451e0",
+      "log_bytes": 212552,
+      "complete_modules": 9,
+      "unique_passed": 522,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_nonzero": 0
+    },
+    {
+      "job_id": 148992668399,
+      "os": "windows-2022",
+      "log_sha256": "2e9fb5dc4ead4d35d4d4f82ac89c450ba6330c4af9dad9a57755552e65c07d03",
+      "log_bytes": 164829,
+      "complete_modules": 9,
+      "unique_passed": 522,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_nonzero": 0
+    }
+  ],
+  "dependency_paths_and_blobs": [
+    {
+      "path": "carr-library/src/carr_library/audio/span_voices.py",
+      "git_blob": "4aa28942607710e59e8f6018d5b5c2523765c25a",
+      "sha256": "5636cecfe2371ef825ad9f3b0bb76b1400f5f60377a37ee5470fb7df60dce33a",
+      "bytes": 10084,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/07e2408b62670125e4c960d4138d62e426834225/carr-library/src/carr_library/audio/span_voices.py"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/audio_studio.py",
+      "git_blob": "ababb91e072b4204cdf8a5d35ff7d73157b67da2",
+      "sha256": "476c3b7e3169202161656cfb3a23e48fad340454c27f8f9d018c464a8840951a",
+      "bytes": 187753,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/07e2408b62670125e4c960d4138d62e426834225/carr-library/src/carr_library/ui/audio_studio.py"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/studio_labels.py",
+      "git_blob": "e8e74116af37ad2bfa491a7f0ebeba2b30d92ec2",
+      "sha256": "a498b6e166879b4a81f68789c968b001c3f8aaaabb50eefb5e025d98c4be38a6",
+      "bytes": 84902,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/07e2408b62670125e4c960d4138d62e426834225/carr-library/src/carr_library/ui/studio_labels.py"
+    },
+    {
+      "path": "carr-library/tests/audio/test_span_voice_languages.py",
+      "git_blob": "8f0a64dc27a81a1cee6240e0af22942b2f19f520",
+      "sha256": "fd79d5fd001e75edf330d8192e1589d4ad21743bd2021789075b338cd6301926",
+      "bytes": 14545,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/07e2408b62670125e4c960d4138d62e426834225/carr-library/tests/audio/test_span_voice_languages.py"
+    },
+    {
+      "path": "carr-library/docs/AUDIO_STUDIO_V3.md",
+      "git_blob": "a595f3d0802129621c336ced7714f0f78cd10a31",
+      "sha256": "abab3505fc730fa7e997753a276fe4f01e1412ab5ae2f54bed88ce82b33a67b1",
+      "bytes": 18459,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/07e2408b62670125e4c960d4138d62e426834225/carr-library/docs/AUDIO_STUDIO_V3.md"
+    }
+  ],
+  "cleanup_changed_paths": [
+    ".github/workflows/res04-selected-span-language.yml",
+    "carr-library/docs/acceptance/res04-selected-span-language-20261210/README_UK.md",
+    "carr-library/docs/acceptance/res04-selected-span-language-20261210/source-ci-receipt.json",
+    "carr-library/docs/acceptance/res04-selected-span-language-20261210/source-linux-job.txt",
+    "carr-library/docs/acceptance/res04-selected-span-language-20261210/source-windows-job.txt"
+  ],
+  "receiver_commits_since_test_parent": 22,
+  "receiver_touched_candidate_paths": [],
+  "contracts_reviewed": [
+    "Legacy v1 exact serialization without language key and inherited effective language preserved.",
+    "Nested span-voice v2 requires explicit language key on every item; null inherits project language; explicit validated language survives defaults and save/recovery/backup/restore.",
+    "Same voice with distinct effective languages receives distinct typed roles while unchanged legacy roles preserve identity.",
+    "Source exact offsets and digests, overlap/unicode/role bounds and outer Studio document v5 remain guarded.",
+    "Voice and language chooser each cancel without mutation; source/draft/inventory/default-language/voice/generation are revalidated after each modal.",
+    "14 new cases include actual FFmpeg with authored PCM: only changed-language fragment synthesized; unchanged accepted bytes and repeat cache preserved.",
+    "Existing backup34 and document319 controls pass on both operating systems."
+  ],
+  "evidence_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3854",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500297098",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500297098/job/148992667606",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500297098/job/148992668399",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3854#issuecomment-7579453667"
+  ],
+  "required_next_action": "Root recheck live expected head07e2408b and merge by rights; compose resulting receiver into existing corrected#3849 native route, select both voice and language dialogs and update localized confirmation expectations. Include source-body hashes for the received composition. No duplicate native producer/run.",
+  "limitations": [
+    "Source CI is accepted, not native chooser/NVDA/manual/hearing/neural quality or whole Plan2 acceptance.",
+    "No tests/inference/CI were run by this independent reviewer.",
+    "Artifacts metadata and decoded primary logs are verified; ZIP bytes not independently downloaded because primary complete logs already establish required source results.",
+    "The first#3849 UIActionSimulator.Text str-to-bytes harnessFAIL remains immutable.",
+    "A newer receiver after the observed138ef base requires a bounded overlap check before expected-head merge."
+  ],
+  "new_done_ids": []
+}
