@@ -93,6 +93,12 @@ directive FIRST on its own line, using the requested values, not defaults:
 Do not omit it in a structured scene when output settings were requested. Declare roles before they speak. Put chapter music before the first event.
 Delivery profiles are statement, question, exclamation, dry and ironic.
 Music moods are calm, suspense, bright, sad, neutral, energetic and dark.
+For an explicitly selected reviewed ACE-Step or MusicGen music profile, use its
+exact engine and model_manifest reference in the music directive. Preserve the
+requested instrumental description as a quoted description="..." option, with
+at most 8,000 characters on one script line. This description is supported only
+by those two local neural engines. Procedural and FluidSynth music use typed
+composition settings instead. Never invent or substitute a music profile.
 Pause durations are seconds. A delivery or language directive applies to the
 next spoken line, not a pause, sound or chapter. For example, the following
 is script text, to encode as a JSON string in arguments.text, with input_kind
