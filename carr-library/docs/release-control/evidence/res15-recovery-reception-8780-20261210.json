@@ -1,9 +1,9 @@
 {
   "schema": "res15-recovery-reception/1",
-  "reviewed_utc": "2026-12-10T08:32:03Z",
+  "reviewed_utc": "2026-12-10T08:34:51Z",
   "scope": "Two existing bounded source/recovery fixes received into current product; historical D15/Plan7 DONE unchanged.",
   "canonical_json_parent": {
-    "status": "DONE_SOURCE",
+    "status": "DONE_SOURCE_WINDOWS_ALIAS",
     "source": "bdf8dc8312faca9e2ee463feb2a3533ab907cb00",
     "merge": "67c3ee4b8fc8bf64dac78b651f08f7f5a1fc6044",
     "pr": 3880,
@@ -23,12 +23,60 @@
       "skipped": 0
     },
     "actual_windows_alias": {
-      "status": "PENDING",
+      "status": "PASS_EXACT_SOURCE",
       "run": 48502749249,
       "windows_job": 149000879233,
-      "linux_job": 149000879739,
-      "last_observed": "QUEUED",
-      "contract": "Unchanged7054 baseline must produce precisely2mutableFAIL/2immutablePASS on actualGetShortPathNameW aliases; exact candidate must pass all4cases plus356regressions. Source integration does not claim that result."
+      "source": "bdf8dc8312faca9e2ee463feb2a3533ab907cb00",
+      "baseline_source": "7054c8fb84c08aecd39bd0a783721e78953a51bb",
+      "baseline": {
+        "status": "FAIL_REPRODUCED",
+        "mutable_failures": [
+          "new",
+          "replace"
+        ],
+        "immutable_passes": [
+          "create-only",
+          "create-only-existing"
+        ],
+        "passed": 2,
+        "failed": 2,
+        "skipped": 0,
+        "actual_native_directory_identity": true,
+        "baseline_writer_restored_exactly": true
+      },
+      "candidate": {
+        "status": "PASS",
+        "native_cases": [
+          "new",
+          "replace",
+          "create-only",
+          "create-only-existing"
+        ],
+        "native_passed": 4,
+        "native_failed": 0,
+        "native_skipped": 0,
+        "regression_modules": 12,
+        "regression_passed": 356,
+        "regression_failed": 0,
+        "regression_skipped": 0,
+        "git_source_test_script_workflow_diff_exit": 0
+      },
+      "primary_log_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502749249/job/149000879233",
+      "primary_log_retrieved_characters": 135795,
+      "primary_case_and_summary_lines_reviewed": true,
+      "artifact": {
+        "id": 16383185194,
+        "bytes": 10519,
+        "digest": "sha256:588c6b37cd223084d3b6f8d56b94b5a2a83d2401b492f95e28503e5366d8ebc1",
+        "api_matches_upload_log": true,
+        "zip_redownloaded": false
+      },
+      "linux_regression": {
+        "job": 149000879739,
+        "status": "QUEUED_AT_REVIEW",
+        "new_pass_claim": false
+      },
+      "contract": "The unchanged 7054 baseline must produce precisely two mutable failures and two immutable passes on actual GetShortPathNameW aliases. The exact candidate must pass all four actual alias cases and all 356 regressions. Original cases, assertions and limits are unchanged."
     }
   },
   "canonical_stop_v1_receipts": {
@@ -176,8 +224,9 @@
   "whole_plan_promoted": false,
   "common_release_candidate_promoted": false,
   "limitations": [
-    "Distinct Windows8.3 alias gate remains queued at read time.",
+    "Windows actual 8.3 alias proof is accepted for exact bdf8 source; Linux job 149000879739 remains queued at read time.",
     "No new installed-final, physical keyboard/audio, NVDA or model-quality evidence.",
     "Original historical D15/Plan7 DONE applies to its elected source; these are explicitly bounded successors."
-  ]
+  ],
+  "previous_review_commit": "c8728b2cd67d9b2c5ac2af0231e243ecb8bc0de5"
 }
