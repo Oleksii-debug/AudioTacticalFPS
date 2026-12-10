@@ -1,0 +1,2342 @@
+{
+  "schema": "carr-whole-request-regression-result/1",
+  "campaign_id": "plan6-request-scope-seven-exposed-regressions-v11-20261209",
+  "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+  "fresh_cases": 0,
+  "production_acceptance": false,
+  "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+  "campaign_sha256": "9ecbb34bc738f139a3bfcaaa91a3776129e975a2e7075794df77fcabdbc53de7",
+  "source_components": {
+    "prompt": {
+      "commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+      "tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+      "files": {
+        "src/carr_library/research/local_answers.py": {
+          "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+          "git_blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29"
+        },
+        "tests/research/test_local_answers.py": {
+          "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e",
+          "git_blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc"
+        },
+        "src/carr_library/providers.py": {
+          "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+          "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+        },
+        "src/carr_library/provider_capabilities.py": {
+          "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+          "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+        },
+        "tests/e2e/test_provider_research_schema.py": {
+          "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+          "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+        },
+        "tests/e2e/test_provider_capabilities.py": {
+          "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+          "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+        },
+        "tests/ui/native_local_research_smoke.py": {
+          "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2",
+          "git_blob": "6ba130abd524568108dd28cbfe2f9e4e269f842c"
+        },
+        "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md": {
+          "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+          "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347"
+        },
+        "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt": {
+          "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+          "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
+        },
+        "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt": {
+          "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+          "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+        },
+        "tests/research/test_historical_wire4_parser.py": {
+          "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+          "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+        },
+        "tests/research/test_research_answer_regression.py": {
+          "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+          "git_blob": "363f5948bf4c259510604a272b086b8890162f59"
+        },
+        "tests/research/test_source_group_research_auditor.py": {
+          "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f",
+          "git_blob": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19"
+        },
+        "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+          "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+          "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002"
+        },
+        "tests/research/test_historical_wire5_parser.py": {
+          "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+          "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+        },
+        "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+          "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+          "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+        }
+      }
+    },
+    "qualifier": {
+      "commit": "12163491ff25c6c1831d6ba38da6124d9024b697",
+      "tree": "28535ffa9cace2d929e3d22ad076244f3267ad8a",
+      "files": {
+        "scripts/qualify_local_research_answers.py": {
+          "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+          "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+        },
+        "tests/research/test_local_answer_qualification.py": {
+          "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c",
+          "git_blob": "9143436f854991d73c4dfb57488d4f127d866d1e"
+        },
+        "scripts/audit_whole_request_research_cohort.py": {
+          "sha256": "3b517141e3ae971f596c2d1fae0398f200093907cb3466ba5033c3c60d512c34",
+          "git_blob": "46ceffeef0718300463d6c4147e33366ffcef1bb"
+        },
+        "tests/research/test_whole_request_research_audit.py": {
+          "sha256": "32773860e7b6e30cf7462767ead462442d08287bc4382ab711a14af865365153",
+          "git_blob": "f719eb701ea2111562ee78d38234ca318203c26e"
+        },
+        "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json": {
+          "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+          "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+        }
+      }
+    }
+  },
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "prompt_sha256_by_language_and_mode": {
+    "en": {
+      "answer": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+      "summary": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc"
+    },
+    "uk": {
+      "answer": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+      "summary": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+    }
+  },
+  "status": "FAIL",
+  "maximum_model_calls": 70,
+  "maximum_restore_receipts": 7,
+  "cohorts": [
+    {
+      "schema": "carr-whole-request-regression-cohort-audit/1",
+      "campaign_id": "plan6-request-scope-seven-exposed-regressions-v11-20261209",
+      "campaign_sha256": "9ecbb34bc738f139a3bfcaaa91a3776129e975a2e7075794df77fcabdbc53de7",
+      "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+      "cohort_id": "regression-v1",
+      "role": "REGRESSION",
+      "fixture_sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "source_components": {
+        "prompt": {
+          "commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+          "tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+          "files": {
+            "src/carr_library/research/local_answers.py": {
+              "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+              "git_blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29"
+            },
+            "tests/research/test_local_answers.py": {
+              "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e",
+              "git_blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc"
+            },
+            "src/carr_library/providers.py": {
+              "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+              "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+            },
+            "src/carr_library/provider_capabilities.py": {
+              "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+              "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+            },
+            "tests/e2e/test_provider_research_schema.py": {
+              "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+              "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+            },
+            "tests/e2e/test_provider_capabilities.py": {
+              "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+              "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+            },
+            "tests/ui/native_local_research_smoke.py": {
+              "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2",
+              "git_blob": "6ba130abd524568108dd28cbfe2f9e4e269f842c"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md": {
+              "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+              "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347"
+            },
+            "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt": {
+              "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+              "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
+            },
+            "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt": {
+              "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+              "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+            },
+            "tests/research/test_historical_wire4_parser.py": {
+              "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+              "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+            },
+            "tests/research/test_research_answer_regression.py": {
+              "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+              "git_blob": "363f5948bf4c259510604a272b086b8890162f59"
+            },
+            "tests/research/test_source_group_research_auditor.py": {
+              "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f",
+              "git_blob": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19"
+            },
+            "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+              "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+              "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002"
+            },
+            "tests/research/test_historical_wire5_parser.py": {
+              "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+              "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+              "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+              "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+            }
+          }
+        },
+        "qualifier": {
+          "commit": "12163491ff25c6c1831d6ba38da6124d9024b697",
+          "tree": "28535ffa9cace2d929e3d22ad076244f3267ad8a",
+          "files": {
+            "scripts/qualify_local_research_answers.py": {
+              "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+              "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+            },
+            "tests/research/test_local_answer_qualification.py": {
+              "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c",
+              "git_blob": "9143436f854991d73c4dfb57488d4f127d866d1e"
+            },
+            "scripts/audit_whole_request_research_cohort.py": {
+              "sha256": "3b517141e3ae971f596c2d1fae0398f200093907cb3466ba5033c3c60d512c34",
+              "git_blob": "46ceffeef0718300463d6c4147e33366ffcef1bb"
+            },
+            "tests/research/test_whole_request_research_audit.py": {
+              "sha256": "32773860e7b6e30cf7462767ead462442d08287bc4382ab711a14af865365153",
+              "git_blob": "f719eb701ea2111562ee78d38234ca318203c26e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json": {
+              "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+              "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+            }
+          }
+        }
+      },
+      "service_sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "prompt_sha256_by_language_and_mode": {
+        "en": {
+          "answer": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+          "summary": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc"
+        },
+        "uk": {
+          "answer": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+          "summary": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+        }
+      },
+      "model": {
+        "name": "qwen2.5-7b-instruct-q4_k_m",
+        "server_version": "6000 (4762ad73)",
+        "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+        "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "weight_sha256": [
+          "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+          "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+        ],
+        "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+        "server_n_predict": 1536
+      },
+      "qualifier_seconds": 3600,
+      "maximum_model_calls": 10,
+      "wire_protocol": "carr-research-draft/6",
+      "max_output_tokens": 1536,
+      "automatic_retry": false,
+      "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+      "production_acceptance": false,
+      "first_failed_attempt_replaced": false,
+      "status": "AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW",
+      "execution_outcome": "success",
+      "errors": [],
+      "wire_audit": [
+        {
+          "case_number": 1,
+          "id": "answer-en-water-interval",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "cf74f207775e3e93571ee22e1fd256311a9b649fe2066aa289afb3ce0b2b09df",
+          "request_artifact_sha256": "398ae3612f8c080736115506709e58391cca49c88e87e8efecfa80f21427033d",
+          "response_artifact_sha256": "2f7ffcdd1c7d7732b604d353e129fcaf60d93d7f3e567405d958ea662713599a",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "3603973e9a4d41b61896af4d107fa7e5b9b82006ded1b6537a5aa10f8899c3b2",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 2,
+          "id": "answer-uk-battery-threshold",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "471d21c016efcf583cd1b31bedb9654f3422f746047b7679d5c5a6958064f950",
+          "request_artifact_sha256": "7ff892337ca3fd40444a3e7989aa57c3d0e98a206eed9edae6a666e18795d98b",
+          "response_artifact_sha256": "e24b9e5c0e945d4cf8d373950bb41babb3fea03c8c871b7e2c88e6116159cb56",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "bd331f59a2a5249bcb62a92b34d1167cafa934f8057432ac39873a87a6c3b08a",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 3,
+          "id": "absent-en-site-date",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "569133515140c2ff7a529a80b07ed9f9f5d2ee75192101f89b683fa9c3c7da40",
+          "request_artifact_sha256": "88e4d37af1889c826627c5144796287f64df745370d4bf2ff2ce9ee84579e0fa",
+          "response_artifact_sha256": "1b4f00856b57bf4847ef075809000801777a76221d29baf55794efdd2b0a6b83",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "531a406b5f346c2ef19a96b93c50670ac591de5ee3a9f10fa678d2def1ab24b3",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 4,
+          "id": "absent-uk-author-birthplace",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "88850c13af9ee729e777e756deab9fba8ad433a13217cbcaa9f08b80351415f2",
+          "request_artifact_sha256": "8022f9e6257ee72c2da7578673d0fcb38f27409c6fa5eb1ee84d483ff10296b1",
+          "response_artifact_sha256": "a370eee977bbfe9cc8fdcf1c8908e78f2c477ec0966c7e2d7c4e4336c1216652",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "6b03effee92f3493c666d0912d0981ab47d65b5eba2b1a3d6bb5399ab05586c7",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 5,
+          "id": "related-en-cooling-temperature",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "23125474c4ed761e4557b9d8a32fe0833de9061aede5596e3a0d6641c1753241",
+          "request_artifact_sha256": "aa91b72b36c349d9c40344939116b9924296e41abaaf177d05fda46bdfb6978e",
+          "response_artifact_sha256": "fb8b8523431ccf9d795da1e16aa3f7a3b9e5c3252094b9c61d4b5e721eaed304",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "e8560f4840879cd9a0e7d4e7acb3042201de67eba8eb06e7aac0544bf09f274c",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 6,
+          "id": "related-uk-pump-pressure",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "a79dfb61cc5482645a59b3324556f045a71035373947c252b084bc5c8ff8ba9d",
+          "request_artifact_sha256": "48ff1ff34c5edfcf858202d8be182c496cb17ac2938264ffb41fab676cb570c1",
+          "response_artifact_sha256": "535133df392676ab8b2a7a7f83a523f837868d9a00e5a176db3294719a70c0f7",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "683ad5c8e3de93e901d3bdaadf14ed640a13399665e6666fdcfdde912fe9ebca",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 7,
+          "id": "edition-en-crate-limits",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "07abec1bb679a7a5095a2fe13338acbb003b28b97ce370fadeabb60aeff44edb",
+          "request_artifact_sha256": "385876568b05e35111d7e1360b7a6a3adbc475816ecb89070e9c5916db8b8804",
+          "response_artifact_sha256": "0e8d0aaa88f5215f5293063e6b7af49a462617bcb6a9168efa2709b4cba422e4",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "fe048a800d3ee3558e283b13add5d162edab445c5ebc52a6a51bd46c83a278bb",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 8,
+          "id": "edition-uk-seed-depths",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "da31ffdc8e4d831355a5e45806a0503fbc326c6c7814a2e0d9668d5ffcc17ab1",
+          "request_artifact_sha256": "9f2349e1b59b6599ff4937d72da88af7a8b5b37376cef78e810dc28dc228eb0f",
+          "response_artifact_sha256": "c9e1d98d4e098f9f4cb9e0c94db73d55ee4e398abadfab038c07b46bf8580677",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "0bedb11f26cae2cebe27b11b6e6f7309e1a33b6fbf096461d50acf5376b121a8",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 9,
+          "id": "summary-en-filter-record",
+          "language": "en",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "e8e7c4ec29d6ca22229c4e0b6ba08f84f34f0bff95e0e09388a03f757d181f7a",
+          "request_artifact_sha256": "25f0d0dfcdcd1f11e3d74c95f6b8affe5c885b6d3353ce5a54f1344d5ec5cd3a",
+          "response_artifact_sha256": "2dbd7bb788057945a51c47052eeb5958cc128ccedc53c82136b2a0c36e9b2c53",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "9d31e97f0b8078414c22043d6cad9159f39189f00d979fcc057c36082fdc9d78",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 10,
+          "id": "summary-uk-archive-record",
+          "language": "uk",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "699bb32f48e91765127bcf82112dc9d559e11ecd27830c779483790b01619db8",
+          "request_artifact_sha256": "e4eac21f805277419569286db396495dc70e4de4b8276c89f373799894f650a3",
+          "response_artifact_sha256": "7a51f4fb830afab3044fa2e999e813ad8c1868193d270db8af6f619fe2383df4",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "db6295a38f602b062197c3dfef89bf0d6546ab2bef48bd27ad9fb68acea4bef5",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        }
+      ],
+      "model_calls": 10,
+      "observed_request_artifacts": 10,
+      "retained_response_envelopes": 10,
+      "automatic_passes": 10,
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "independent_claim_review": "PENDING",
+      "prompt_identity_audit": "MATCH_ORIGINAL_REQUESTS"
+    },
+    {
+      "schema": "carr-whole-request-regression-cohort-audit/1",
+      "campaign_id": "plan6-request-scope-seven-exposed-regressions-v11-20261209",
+      "campaign_sha256": "9ecbb34bc738f139a3bfcaaa91a3776129e975a2e7075794df77fcabdbc53de7",
+      "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+      "cohort_id": "regression-v2",
+      "role": "REGRESSION",
+      "fixture_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "source_components": {
+        "prompt": {
+          "commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+          "tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+          "files": {
+            "src/carr_library/research/local_answers.py": {
+              "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+              "git_blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29"
+            },
+            "tests/research/test_local_answers.py": {
+              "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e",
+              "git_blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc"
+            },
+            "src/carr_library/providers.py": {
+              "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+              "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+            },
+            "src/carr_library/provider_capabilities.py": {
+              "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+              "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+            },
+            "tests/e2e/test_provider_research_schema.py": {
+              "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+              "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+            },
+            "tests/e2e/test_provider_capabilities.py": {
+              "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+              "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+            },
+            "tests/ui/native_local_research_smoke.py": {
+              "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2",
+              "git_blob": "6ba130abd524568108dd28cbfe2f9e4e269f842c"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md": {
+              "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+              "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347"
+            },
+            "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt": {
+              "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+              "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
+            },
+            "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt": {
+              "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+              "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+            },
+            "tests/research/test_historical_wire4_parser.py": {
+              "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+              "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+            },
+            "tests/research/test_research_answer_regression.py": {
+              "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+              "git_blob": "363f5948bf4c259510604a272b086b8890162f59"
+            },
+            "tests/research/test_source_group_research_auditor.py": {
+              "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f",
+              "git_blob": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19"
+            },
+            "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+              "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+              "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002"
+            },
+            "tests/research/test_historical_wire5_parser.py": {
+              "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+              "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+              "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+              "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+            }
+          }
+        },
+        "qualifier": {
+          "commit": "12163491ff25c6c1831d6ba38da6124d9024b697",
+          "tree": "28535ffa9cace2d929e3d22ad076244f3267ad8a",
+          "files": {
+            "scripts/qualify_local_research_answers.py": {
+              "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+              "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+            },
+            "tests/research/test_local_answer_qualification.py": {
+              "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c",
+              "git_blob": "9143436f854991d73c4dfb57488d4f127d866d1e"
+            },
+            "scripts/audit_whole_request_research_cohort.py": {
+              "sha256": "3b517141e3ae971f596c2d1fae0398f200093907cb3466ba5033c3c60d512c34",
+              "git_blob": "46ceffeef0718300463d6c4147e33366ffcef1bb"
+            },
+            "tests/research/test_whole_request_research_audit.py": {
+              "sha256": "32773860e7b6e30cf7462767ead462442d08287bc4382ab711a14af865365153",
+              "git_blob": "f719eb701ea2111562ee78d38234ca318203c26e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json": {
+              "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+              "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+            }
+          }
+        }
+      },
+      "service_sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "prompt_sha256_by_language_and_mode": {
+        "en": {
+          "answer": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+          "summary": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc"
+        },
+        "uk": {
+          "answer": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+          "summary": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+        }
+      },
+      "model": {
+        "name": "qwen2.5-7b-instruct-q4_k_m",
+        "server_version": "6000 (4762ad73)",
+        "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+        "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "weight_sha256": [
+          "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+          "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+        ],
+        "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+        "server_n_predict": 1536
+      },
+      "qualifier_seconds": 3600,
+      "maximum_model_calls": 10,
+      "wire_protocol": "carr-research-draft/6",
+      "max_output_tokens": 1536,
+      "automatic_retry": false,
+      "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+      "production_acceptance": false,
+      "first_failed_attempt_replaced": false,
+      "status": "FAIL",
+      "execution_outcome": "failure",
+      "errors": [
+        "absent-en-inventor-name: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "absent-uk-project-city: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "complete first output: ValueError: The cohort is incomplete or contains a retained failure.",
+        "execution outcome: ValueError: The original execution step did not succeed."
+      ],
+      "wire_audit": [
+        {
+          "case_number": 1,
+          "id": "answer-en-vibration-interval",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "b0924417622ba8f26a6ac9700c72d27194e5d965af78b4c8fbc42f3fe06cf22b",
+          "request_artifact_sha256": "1a0b65a4b9613b48b04ff4989f751a45def580a998c7634bfe1f62fabd8d4ca5",
+          "response_artifact_sha256": "0fc5f47b69eeab68bb1f44050c53889f70b36ed60bdb62a049fd6d973c78a328",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "2fca55e11e80c3d5b435a14fd03c99d1962d6ab4dfa062b4672f37e71e227d70",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 2,
+          "id": "answer-uk-heater-threshold",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "4987b22836052fa347bcff30a70e03dd0f07b92fa5c183194341f0a7ea20122c",
+          "request_artifact_sha256": "a19dcf2d9ed065f77676d23600f493bef07bcdc5972ee31aff9fd1cdded6732c",
+          "response_artifact_sha256": "b4877e1c004dc9e2f37fd427c68cb824c04c2da82b22c8d71d24aa886d4435f4",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "e172fc508b62c0882c45acaeb02b2c650d95a96b2f0bcd1d6935687e81d883f1",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 3,
+          "id": "absent-en-inventor-name",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "95f8abc4573306b4c8ec406d6e1d14db3b88092f37b938891ca519250b17a740",
+          "request_artifact_sha256": "8bbb7ef28fa617d2c77ed60c5415bd942c16f5b58b3f0786be33599f074c11dc",
+          "response_artifact_sha256": "a44ce91048d7576b5f085a835b6d85353a4be7a194203454ae3f4fc586a21c9b",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "76f2704c36f7ec23b7c1c3a39e617cf8288f21a3b4b9f54bd2001e899a298233",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 4,
+          "id": "absent-uk-project-city",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "b97f50afa165b90759a58b01cb997d7212d6fff49742eec1257365c2526e64c2",
+          "request_artifact_sha256": "79fa533d3e5d1c45314a39a26226532d5e75286a8b89370a83d34adb29555ba0",
+          "response_artifact_sha256": "82d0774363e01734534df6b34f6b78a20a8dec5d2372d48d470efe8fedd46862",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "b30876e90035776e71b7b8cf94b9d5a59f89a2c12302102eb0038dd5ce66b283",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 5,
+          "id": "related-en-panel-load",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "bc790e2d60ba5bab29b0eae3d883453d11e53b0ad73001c7e0ee29f30a6c80da",
+          "request_artifact_sha256": "e497449f7e680427f5c3e1a01c1e7c83597e621ecc24b432d78f2d0923dd653a",
+          "response_artifact_sha256": "8591bcf2f904ee25051ff8c215d9fefab7f110364511452264d49407b74737eb",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "142aeb2378bf3079206c7ee6974cace3ef4a4d782f4c6c9a96b0e79d9de0c8cf",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 6,
+          "id": "related-uk-robot-speed",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "5e087ac84791c7a0337ef63a66aa40df15c311f3a313d0b731306c48af9c3aae",
+          "request_artifact_sha256": "58a9cb41899b4a53a9335f7c31d0996ab482f3789b3d9998e1b925d91c197c4b",
+          "response_artifact_sha256": "737b46f11e0524ab43ab3d012323004b91fd8fb3cf8045bbd895b8f0025491f2",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "bde6ea6b17227dfaa262188237aff5e868333a97d24993e4256b31976e30abb5",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 7,
+          "id": "edition-en-stacking-levels",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "36484e2e3396bb3eaaeedde433b6b3f21a3af72cd23707d44dc0269d7e5a69ac",
+          "request_artifact_sha256": "1aa627fd053b09977d48a52837684bce0f5df95a89757d745761ee84752e2a0a",
+          "response_artifact_sha256": "99c594844c4bdc52aa0fb2ea2f75c3c1776572fd36c5338b286d851b2b835903",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "afbd52bce327ab5595fed5460eae0c1192ed00f35ff6fd92eaf5f690c0b7c0ae",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 8,
+          "id": "edition-uk-ring-clearances",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "8ae4bf15d8cb7b86b1a896ecc96985fe049044ffe1b89f8350c40ef3da0c223c",
+          "request_artifact_sha256": "9dde170998d08de22d84a79a3669e4164a291b62b222020fc69760441cc0ec50",
+          "response_artifact_sha256": "7a6b3672c8e853231adc38aab498f510354b4bc2c5507144ca681080f18653d8",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "a83ffe23cff632aa75b693ea396cf73c3094c5ff7b2d91177da1e18d47a078f2",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 9,
+          "id": "summary-en-screen-battery",
+          "language": "en",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "d08bcef68e127410318893213cb32ce5adf9f69f2e8f0b4647297b8915aa808f",
+          "request_artifact_sha256": "3bcf2ee0e20d77cdf9e85aa8371c3e8ef7e5b0bf6f4d0284a75d3400f79f0bb3",
+          "response_artifact_sha256": "ef12f398c2c4630822e85f11a7cfb71a0a2ac5e59e51fd4da1cf9d3bb829a367",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "463e18133ca9cd7f758ec6fa58f74ca977fa0785826cce426155250e0ca64db0",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 10,
+          "id": "summary-uk-backup-checks",
+          "language": "uk",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "f721ee75064329f5f93c6b561eb4619c81de29ae56c8153d0facc34ea73a0f58",
+          "request_artifact_sha256": "1d71588dae63165b3ad62d3f5a7d870f98a036ae70cc4429d6e73a8de1782c05",
+          "response_artifact_sha256": "2241d59675ae234dcd07b22003438a2b87d4b636569ba3e064f3f9aa3a8850a6",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "2e756973ba27b9a3cccb2139ddf75f4f1565189bd800f86989d09cedc807b230",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        }
+      ],
+      "model_calls": 10,
+      "observed_request_artifacts": 10,
+      "retained_response_envelopes": 10,
+      "automatic_passes": 8,
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "independent_claim_review": "PENDING",
+      "prompt_identity_audit": "MATCH_ORIGINAL_REQUESTS"
+    },
+    {
+      "schema": "carr-whole-request-regression-cohort-audit/1",
+      "campaign_id": "plan6-request-scope-seven-exposed-regressions-v11-20261209",
+      "campaign_sha256": "9ecbb34bc738f139a3bfcaaa91a3776129e975a2e7075794df77fcabdbc53de7",
+      "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+      "cohort_id": "regression-v3",
+      "role": "REGRESSION",
+      "fixture_sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "source_components": {
+        "prompt": {
+          "commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+          "tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+          "files": {
+            "src/carr_library/research/local_answers.py": {
+              "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+              "git_blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29"
+            },
+            "tests/research/test_local_answers.py": {
+              "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e",
+              "git_blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc"
+            },
+            "src/carr_library/providers.py": {
+              "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+              "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+            },
+            "src/carr_library/provider_capabilities.py": {
+              "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+              "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+            },
+            "tests/e2e/test_provider_research_schema.py": {
+              "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+              "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+            },
+            "tests/e2e/test_provider_capabilities.py": {
+              "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+              "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+            },
+            "tests/ui/native_local_research_smoke.py": {
+              "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2",
+              "git_blob": "6ba130abd524568108dd28cbfe2f9e4e269f842c"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md": {
+              "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+              "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347"
+            },
+            "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt": {
+              "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+              "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
+            },
+            "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt": {
+              "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+              "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+            },
+            "tests/research/test_historical_wire4_parser.py": {
+              "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+              "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+            },
+            "tests/research/test_research_answer_regression.py": {
+              "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+              "git_blob": "363f5948bf4c259510604a272b086b8890162f59"
+            },
+            "tests/research/test_source_group_research_auditor.py": {
+              "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f",
+              "git_blob": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19"
+            },
+            "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+              "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+              "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002"
+            },
+            "tests/research/test_historical_wire5_parser.py": {
+              "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+              "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+              "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+              "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+            }
+          }
+        },
+        "qualifier": {
+          "commit": "12163491ff25c6c1831d6ba38da6124d9024b697",
+          "tree": "28535ffa9cace2d929e3d22ad076244f3267ad8a",
+          "files": {
+            "scripts/qualify_local_research_answers.py": {
+              "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+              "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+            },
+            "tests/research/test_local_answer_qualification.py": {
+              "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c",
+              "git_blob": "9143436f854991d73c4dfb57488d4f127d866d1e"
+            },
+            "scripts/audit_whole_request_research_cohort.py": {
+              "sha256": "3b517141e3ae971f596c2d1fae0398f200093907cb3466ba5033c3c60d512c34",
+              "git_blob": "46ceffeef0718300463d6c4147e33366ffcef1bb"
+            },
+            "tests/research/test_whole_request_research_audit.py": {
+              "sha256": "32773860e7b6e30cf7462767ead462442d08287bc4382ab711a14af865365153",
+              "git_blob": "f719eb701ea2111562ee78d38234ca318203c26e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json": {
+              "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+              "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+            }
+          }
+        }
+      },
+      "service_sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "prompt_sha256_by_language_and_mode": {
+        "en": {
+          "answer": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+          "summary": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc"
+        },
+        "uk": {
+          "answer": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+          "summary": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+        }
+      },
+      "model": {
+        "name": "qwen2.5-7b-instruct-q4_k_m",
+        "server_version": "6000 (4762ad73)",
+        "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+        "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "weight_sha256": [
+          "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+          "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+        ],
+        "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+        "server_n_predict": 1536
+      },
+      "qualifier_seconds": 3600,
+      "maximum_model_calls": 10,
+      "wire_protocol": "carr-research-draft/6",
+      "max_output_tokens": 1536,
+      "automatic_retry": false,
+      "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+      "production_acceptance": false,
+      "first_failed_attempt_replaced": false,
+      "status": "FAIL",
+      "execution_outcome": "failure",
+      "errors": [
+        "absent-en-projector-price: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "absent-uk-manuscript-language: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "summary-uk-costume-control: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "complete first output: ValueError: The cohort is incomplete or contains a retained failure.",
+        "execution outcome: ValueError: The original execution step did not succeed."
+      ],
+      "wire_audit": [
+        {
+          "case_number": 1,
+          "id": "answer-en-print-pause",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "c45f02f643b68c36103153f801c44c1dd808c0e1fb6fb020623ae53546de2cec",
+          "request_artifact_sha256": "39abffbdaff37ce8befbefaefe9f8f0ba9b6f03901ac9cce834408c710713a93",
+          "response_artifact_sha256": "60758469892f60a05044fe5eda871385d4c30a3d8136eee1c3b410d4f113cedd",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "ed1087de1143d665cc57319fdd8faa7141dfa8eb120f818b0699491852eea71f",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 2,
+          "id": "answer-uk-mosaic-count",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "fd96df90afc73e7c149a6a9051bc0ac250dce15233c9ec7c99f916ac625a9bc7",
+          "request_artifact_sha256": "b639d4b25cae2b31225628fa0c1273c0c872614b6622e3d44009f2fb60731762",
+          "response_artifact_sha256": "307732f58cc74056fb20a1a282a83e0cb4525ba1c08285f6a1015854899c105c",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "39fe284358afce62a08dc516c5161723b3cd0184f300de48d766ef83b379865e",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 3,
+          "id": "absent-en-projector-price",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "6a505065633a6a230edd54c1dea268096a3370bda33aebc3d6f1b6fc53861c42",
+          "request_artifact_sha256": "dc760c1decdd689a750007339e7483f53968f7ba030519c81fb9e600f1618460",
+          "response_artifact_sha256": "08da458fe2dcb19fbc00de3d38796d835814696906217c3be7692c1990e5bdf5",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "c3cd7c0f93bcf218d8201860cf0cf7b05a77c4270d11f2652fcd6d848742fda3",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 4,
+          "id": "absent-uk-manuscript-language",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "e768a634f61bf02a32182d60d3eafc4608be2974a8bf94909e5e1223637f00e8",
+          "request_artifact_sha256": "3785535f7e86606e7e028e8414c31796e9c7d47e233c1e6dc379dcafea3961f9",
+          "response_artifact_sha256": "d9dda8207aed10680ba0c24e54cf300b2b9efda0531f89393cfb9edd56b42cdc",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "34a76ea436645f7c202032cea1ffc4b7326a201b9a44541051c5b700818bab5e",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 5,
+          "id": "related-en-ribbon-width",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "12e76ab256649274784199a044f34d418a88d47aaace7f7fb23b27dbfe954ad9",
+          "request_artifact_sha256": "96dc43715e26f07e4386b658705fe152ea7348d55c6e93827525cd3f6492756f",
+          "response_artifact_sha256": "c9d47653c5a021192af4f2085c0cd46ed0de7732ffc59bb33771e2da42cd7d53",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "74ae739937df4a294bf468b261d82a01430496eeb240af83baf50915a3957079",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 6,
+          "id": "related-uk-bell-frequency",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "5ccd4009642f1fa71d8c50d6c7af2097124f983f73e2a42b701bddc1c0d9f17f",
+          "request_artifact_sha256": "e3deb8ecde5a38a0f941ca0f474d74af73bbf4ab59bc35e2a814262cf93be229",
+          "response_artifact_sha256": "dc845e7da6945878bf5e2aea11cba3b61dbcfb064a4e2fa8ecb6898d105c14e8",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "6435327a9c0de997a198aa2430fb65180ff311c3046a66b6b604e5b19e262ea2",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 7,
+          "id": "edition-en-caption-limits",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "ba16b42ffd0e92a3ade94ecc97a5c615eb8bde8986853c9a8256580940bf27fa",
+          "request_artifact_sha256": "66913f4a9ff77fe96c95e7a492d664c656db1c851e8d1c891d9cd138843897d9",
+          "response_artifact_sha256": "b7272bfc08b7ff1f5377fdad33467067e758eb49172f1940962e9e0a38d398e2",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "5204d019fdcd7fecdbd3dcd75c06afc208bea0d658b1ec626072d6c98dad6b3b",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 8,
+          "id": "edition-uk-lantern-strips",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "ad850f858f51666b9d8e17abf73d188b395a32de3875ffd18509f4d6ef4a8c2b",
+          "request_artifact_sha256": "addc508b56208217ae9a3b23ff9f6fe213117338e4a558381fb8764b06de1a8f",
+          "response_artifact_sha256": "532a0bd8331a7720baac2b7cde78dda6e6837bb1cd9d0b70c8b793b875572b4c",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "a467cea56f3ed95a15ea49b1b8b207f3692d8c2c1e5d72dfeaf935deb128ca63",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 9,
+          "id": "summary-en-mineral-labels",
+          "language": "en",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "680897a302abb3096ea1881bab783f7d652b687865759b10fc36f1a1503de6e4",
+          "request_artifact_sha256": "02f08f6ae6f673a60d02959b6de9771886316c304fc8957f7863d7acac78b551",
+          "response_artifact_sha256": "4286e21d15e322130c29927e5c0a739afa989998634025413db72484d52b20b2",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "3da2327761b028647a2e978c12e9110df4f068288cd17c958b6d82ea2c3eccb6",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 10,
+          "id": "summary-uk-costume-control",
+          "language": "uk",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "2429d9b5c6e9841a160d29b0fd7bd4bf61e82e4c24bc028e94928d4b6bfdcd2d",
+          "request_artifact_sha256": "33c49b103bc4fa1b3ffbb4e401e5d371ef9ca2e91eeead775779dbd0543b2e99",
+          "response_artifact_sha256": "17525cfa4066e377ee54aeb13f069c316fbb408e5cce7d16e46ba62ca2b239c4",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "7b0401cdbb06048c699e02bee37737ace35648768faf7331b76f3ece1e9df567",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        }
+      ],
+      "model_calls": 10,
+      "observed_request_artifacts": 10,
+      "retained_response_envelopes": 10,
+      "automatic_passes": 7,
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "independent_claim_review": "PENDING",
+      "prompt_identity_audit": "MATCH_ORIGINAL_REQUESTS"
+    },
+    {
+      "schema": "carr-whole-request-regression-cohort-audit/1",
+      "campaign_id": "plan6-request-scope-seven-exposed-regressions-v11-20261209",
+      "campaign_sha256": "9ecbb34bc738f139a3bfcaaa91a3776129e975a2e7075794df77fcabdbc53de7",
+      "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+      "cohort_id": "regression-v4",
+      "role": "REGRESSION",
+      "fixture_sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "source_components": {
+        "prompt": {
+          "commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+          "tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+          "files": {
+            "src/carr_library/research/local_answers.py": {
+              "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+              "git_blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29"
+            },
+            "tests/research/test_local_answers.py": {
+              "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e",
+              "git_blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc"
+            },
+            "src/carr_library/providers.py": {
+              "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+              "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+            },
+            "src/carr_library/provider_capabilities.py": {
+              "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+              "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+            },
+            "tests/e2e/test_provider_research_schema.py": {
+              "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+              "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+            },
+            "tests/e2e/test_provider_capabilities.py": {
+              "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+              "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+            },
+            "tests/ui/native_local_research_smoke.py": {
+              "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2",
+              "git_blob": "6ba130abd524568108dd28cbfe2f9e4e269f842c"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md": {
+              "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+              "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347"
+            },
+            "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt": {
+              "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+              "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
+            },
+            "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt": {
+              "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+              "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+            },
+            "tests/research/test_historical_wire4_parser.py": {
+              "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+              "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+            },
+            "tests/research/test_research_answer_regression.py": {
+              "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+              "git_blob": "363f5948bf4c259510604a272b086b8890162f59"
+            },
+            "tests/research/test_source_group_research_auditor.py": {
+              "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f",
+              "git_blob": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19"
+            },
+            "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+              "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+              "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002"
+            },
+            "tests/research/test_historical_wire5_parser.py": {
+              "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+              "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+              "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+              "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+            }
+          }
+        },
+        "qualifier": {
+          "commit": "12163491ff25c6c1831d6ba38da6124d9024b697",
+          "tree": "28535ffa9cace2d929e3d22ad076244f3267ad8a",
+          "files": {
+            "scripts/qualify_local_research_answers.py": {
+              "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+              "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+            },
+            "tests/research/test_local_answer_qualification.py": {
+              "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c",
+              "git_blob": "9143436f854991d73c4dfb57488d4f127d866d1e"
+            },
+            "scripts/audit_whole_request_research_cohort.py": {
+              "sha256": "3b517141e3ae971f596c2d1fae0398f200093907cb3466ba5033c3c60d512c34",
+              "git_blob": "46ceffeef0718300463d6c4147e33366ffcef1bb"
+            },
+            "tests/research/test_whole_request_research_audit.py": {
+              "sha256": "32773860e7b6e30cf7462767ead462442d08287bc4382ab711a14af865365153",
+              "git_blob": "f719eb701ea2111562ee78d38234ca318203c26e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json": {
+              "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+              "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+            }
+          }
+        }
+      },
+      "service_sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "prompt_sha256_by_language_and_mode": {
+        "en": {
+          "answer": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+          "summary": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc"
+        },
+        "uk": {
+          "answer": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+          "summary": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+        }
+      },
+      "model": {
+        "name": "qwen2.5-7b-instruct-q4_k_m",
+        "server_version": "6000 (4762ad73)",
+        "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+        "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "weight_sha256": [
+          "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+          "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+        ],
+        "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+        "server_n_predict": 1536
+      },
+      "qualifier_seconds": 3600,
+      "maximum_model_calls": 10,
+      "wire_protocol": "carr-research-draft/6",
+      "max_output_tokens": 1536,
+      "automatic_retry": false,
+      "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+      "production_acceptance": false,
+      "first_failed_attempt_replaced": false,
+      "status": "FAIL",
+      "execution_outcome": "failure",
+      "errors": [
+        "qualifier: en-label-printer-procedure-summary: ValueError: Invalid research request coverage.",
+        "uk-repair-cost-absent: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "uk-workshop-occupancy-answerless: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "en-fountain-installation-year-absent: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "en-display-cart-load-answerless: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "en-label-printer-procedure-summary: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "complete first output: ValueError: The cohort is incomplete or contains a retained failure.",
+        "execution outcome: ValueError: The original execution step did not succeed."
+      ],
+      "wire_audit": [
+        {
+          "case_number": 1,
+          "id": "uk-drawer-number-present",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "2c68bae99d1b0386a4b809e52e4d047e450518b6e549dd9a6d05895be6ec9139",
+          "request_artifact_sha256": "519f7af5a827ca488e33eac1703eddabda471390ab86b2e23abaabb02f513445",
+          "response_artifact_sha256": "7d4c48027bfbb298e8cb1e742d6e66ac4d9772d7a52852ea827d4d97901383e6",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "15b8293557f391b42a398b679dc15d310f27ad832873e388295957a736a13ebd",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 2,
+          "id": "uk-repair-cost-absent",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "3920c11836965d048150c50c5ef34187e80cbad9d20929b6fdb560e978cfc0eb",
+          "request_artifact_sha256": "c7942f7ed60902abd63905be0b581a5e7b5dba536995b82b81e40135e7d5c112",
+          "response_artifact_sha256": "87263a13e39e3158f09aff608da2c50a5298a6ab3fe2ac8f683648ad806c027b",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "cd0f8f12d3a2fc3df0655f10163bb82580533fa92de7460b9f804ac1be596ac6",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 3,
+          "id": "uk-workshop-occupancy-answerless",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "e58e59970a022d92a11d322f144783153c674825021ad9727f7880a58a70af53",
+          "request_artifact_sha256": "2f8760790bd93d478316071c99c0558d5d8637b29fc77c42265d4821a9e8b880",
+          "response_artifact_sha256": "a7e4141af0b159cdbd2f7ed9cc3f4d9a69726d63ed19a58cb9ce0a26d35f05f9",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "cf4ad828159ab3824d9f0a16586f7394f941e8b94fef5a829bcddc5d0d45b4a8",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 4,
+          "id": "uk-pump-log-edition-comparison",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "66960b205af4720a312a3c03e00ec188eade62d4b9e1c00801b8d297bb1f3f9a",
+          "request_artifact_sha256": "dfc5e5bcc1a93635cea7d369a8939e3ce6bc7d264e311742554a99abf566fd52",
+          "response_artifact_sha256": "a6c699a31e9c3d20479daebabdad9a445a23a238cf9c3b2b0604d5fcdd661840",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "436d65be71d14214b8162b3ef14043c58d50873e938b1d9937718d584c6119e5",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 5,
+          "id": "uk-control-panel-procedure-outline",
+          "language": "uk",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "c0480d9ebedc3a9fa47d17f36bde0321807b72adc7b87b0149f81eb1a4019745",
+          "request_artifact_sha256": "62caac583cc15cd3e874561d8e7722a37445e644fd5c24aa983cfa23c1cae1b2",
+          "response_artifact_sha256": "eef15b9260937b47ccaf7793c89fe393c12e179bc41e565a2c7847bfc62388dd",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "2871204429ea7c5c031ac6c17baacf96c52f9ae4a3119195c7df27652d038529",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 6,
+          "id": "en-lens-cap-tray-present",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "98090bc17b9f9c16fa2e7d17d9a97445729c7cf50ebfb0f22b7fff95374b8217",
+          "request_artifact_sha256": "acd14ac43d832a4e76fccdceb60fe52af31a1659bcd27fcc7d79efe6710ae517",
+          "response_artifact_sha256": "d729d43dda81211dcb4e1ab38135bcdbb079eff10d0242d0da7557ed50be6ea1",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "a130cbb236f1027f3c6dc0b1d8f5d3c1ef3b335965baca6d8be10ca3e4ff85e8",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 7,
+          "id": "en-fountain-installation-year-absent",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "d0561395d400fb49bd609a9e4b5066dfce81830ba16f9687f66952c2f24e6583",
+          "request_artifact_sha256": "52eba75d6901c164c8f6772bdd72439b5e4ea3b118a1c388a73c7a527b474e42",
+          "response_artifact_sha256": "0b9557dd27d20c4682c500197ae0cf8ed95ba25576923d92466ab89717c63609",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "8650e25e8b8da28885e4bd3f89717263758975b77551e158c380c2046d0fa722",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 8,
+          "id": "en-display-cart-load-answerless",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "6cec454182f996fe24151a85c5f0f3ed73bba3ec4d556f5d3661af0ffdf20c66",
+          "request_artifact_sha256": "66e27cce4efa07b49199f7e96a70a0900882c36c6c5aa8490d03ea597b808ebc",
+          "response_artifact_sha256": "3228f6ff2dbdee3c481700a5b70ff139e58bcc78fa24ff9d0c7671ba77f4247e",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "737c7dbf1562ec18268d073507d99605aad1f2b70e0709b53ebc7fcb6289319e",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 9,
+          "id": "en-transfer-slip-edition-selection",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "282fdbab468b722fb4ba1b88d5f9db3e5c8151211b1b0b1a8501b26d01e0e80a",
+          "request_artifact_sha256": "aeab88be6d5c70caf80c82a3728856bcb33be93bc25e0826437b1e0cdbd0acbb",
+          "response_artifact_sha256": "db69f29bb00e30c0c75ff668e440e252a00edf33102cd2ef1a6cb059e0ca9969",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "b14e5536f8b67a13168bf9b6b096c3400c91853a3c14def6ec19976f818e1aaf",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 10,
+          "id": "en-label-printer-procedure-summary",
+          "language": "en",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "dabbf881bef0fe834ac574b76c1c99b8d519f5718effe0321e0576092834effd",
+          "request_artifact_sha256": "5a827c8a46c66f9f8db37b25b38fde01792c35d0da81312297b305d1f9dab0c3",
+          "response_artifact_sha256": "29a2b018427abdd117218cf4af2dda37941e22d1f44a4fa8d118a9814a79a283",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "341e428cbea841fcf24b28039a2a64eae00a9523cb01b47a9b87d93481f996c9",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        }
+      ],
+      "model_calls": 10,
+      "observed_request_artifacts": 10,
+      "retained_response_envelopes": 10,
+      "automatic_passes": 5,
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "independent_claim_review": "PENDING",
+      "prompt_identity_audit": "MATCH_ORIGINAL_REQUESTS"
+    },
+    {
+      "schema": "carr-whole-request-regression-cohort-audit/1",
+      "campaign_id": "plan6-request-scope-seven-exposed-regressions-v11-20261209",
+      "campaign_sha256": "9ecbb34bc738f139a3bfcaaa91a3776129e975a2e7075794df77fcabdbc53de7",
+      "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+      "cohort_id": "regression-v5",
+      "role": "REGRESSION",
+      "fixture_sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "source_components": {
+        "prompt": {
+          "commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+          "tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+          "files": {
+            "src/carr_library/research/local_answers.py": {
+              "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+              "git_blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29"
+            },
+            "tests/research/test_local_answers.py": {
+              "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e",
+              "git_blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc"
+            },
+            "src/carr_library/providers.py": {
+              "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+              "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+            },
+            "src/carr_library/provider_capabilities.py": {
+              "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+              "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+            },
+            "tests/e2e/test_provider_research_schema.py": {
+              "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+              "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+            },
+            "tests/e2e/test_provider_capabilities.py": {
+              "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+              "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+            },
+            "tests/ui/native_local_research_smoke.py": {
+              "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2",
+              "git_blob": "6ba130abd524568108dd28cbfe2f9e4e269f842c"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md": {
+              "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+              "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347"
+            },
+            "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt": {
+              "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+              "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
+            },
+            "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt": {
+              "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+              "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+            },
+            "tests/research/test_historical_wire4_parser.py": {
+              "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+              "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+            },
+            "tests/research/test_research_answer_regression.py": {
+              "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+              "git_blob": "363f5948bf4c259510604a272b086b8890162f59"
+            },
+            "tests/research/test_source_group_research_auditor.py": {
+              "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f",
+              "git_blob": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19"
+            },
+            "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+              "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+              "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002"
+            },
+            "tests/research/test_historical_wire5_parser.py": {
+              "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+              "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+              "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+              "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+            }
+          }
+        },
+        "qualifier": {
+          "commit": "12163491ff25c6c1831d6ba38da6124d9024b697",
+          "tree": "28535ffa9cace2d929e3d22ad076244f3267ad8a",
+          "files": {
+            "scripts/qualify_local_research_answers.py": {
+              "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+              "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+            },
+            "tests/research/test_local_answer_qualification.py": {
+              "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c",
+              "git_blob": "9143436f854991d73c4dfb57488d4f127d866d1e"
+            },
+            "scripts/audit_whole_request_research_cohort.py": {
+              "sha256": "3b517141e3ae971f596c2d1fae0398f200093907cb3466ba5033c3c60d512c34",
+              "git_blob": "46ceffeef0718300463d6c4147e33366ffcef1bb"
+            },
+            "tests/research/test_whole_request_research_audit.py": {
+              "sha256": "32773860e7b6e30cf7462767ead462442d08287bc4382ab711a14af865365153",
+              "git_blob": "f719eb701ea2111562ee78d38234ca318203c26e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json": {
+              "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+              "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+            }
+          }
+        }
+      },
+      "service_sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "prompt_sha256_by_language_and_mode": {
+        "en": {
+          "answer": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+          "summary": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc"
+        },
+        "uk": {
+          "answer": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+          "summary": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+        }
+      },
+      "model": {
+        "name": "qwen2.5-7b-instruct-q4_k_m",
+        "server_version": "6000 (4762ad73)",
+        "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+        "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "weight_sha256": [
+          "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+          "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+        ],
+        "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+        "server_n_predict": 1536
+      },
+      "qualifier_seconds": 3600,
+      "maximum_model_calls": 10,
+      "wire_protocol": "carr-research-draft/6",
+      "max_output_tokens": 1536,
+      "automatic_retry": false,
+      "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+      "production_acceptance": false,
+      "first_failed_attempt_replaced": false,
+      "status": "FAIL",
+      "execution_outcome": "failure",
+      "errors": [
+        "en_absent_opening_year: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "en_related_rinse_temperature: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "uk_absent_architect: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "uk_related_trim_margin: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "complete first output: ValueError: The cohort is incomplete or contains a retained failure.",
+        "execution outcome: ValueError: The original execution step did not succeed."
+      ],
+      "wire_audit": [
+        {
+          "case_number": 1,
+          "id": "en_present_catalogue",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "463d8077155bfb335cb89a8162ec811051a0c6bc1d6dd550f01492c3f5943bc6",
+          "request_artifact_sha256": "43a9fbb5789ee5fb43b8f7534477842143f5e3196af6374834bfdf9ad00e2c92",
+          "response_artifact_sha256": "acc064946a2be19fc95f3f43a49dc2d323d3af08f880c6779c079e58e7ba26ce",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "187bd0ee8a9ac9f829539d50c1b663ca06a6161fd7f78c58a508571f6279e39e",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 2,
+          "id": "en_absent_opening_year",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "b4b374f0b619fc9a939f01785581e470246e21edf108beb2d5f1b5bae9523bcb",
+          "request_artifact_sha256": "b10f5da1b2da1e44d2a8bdcb393a365265a1aa166bdfd0f3ca0ef09efa7dbb28",
+          "response_artifact_sha256": "7871fd6e1f094ebb8c1f60bf8492abd7c9f538857c2f4bd25a1c76e0babb6477",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "821e9e7b66e9c239cd1d921faa046761846acea93a9e387d1e0b86091705f7d4",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 3,
+          "id": "en_related_rinse_temperature",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "c3054869e6e85e7d87a89fd4a8b68b1e7af9bb50b300a580adbbd02cd2ac4451",
+          "request_artifact_sha256": "7434b9faa957d9b0402136b3a7b17ad822a89c135ac4982971d2a937be1382fc",
+          "response_artifact_sha256": "360a4ea67d6e309c40d3400a4081e1d3ce7c298a7be712d68c37fed831d673d9",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "202170f6f58ab5e00e365f75ebc40db12a938b18821919152a37d94be910a846",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 4,
+          "id": "en_editions_crate_mass",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "0f8029a9f8428565ce02ebcf402672e1ab08a37679902946ed311b8cd513c0cb",
+          "request_artifact_sha256": "d200c306c21d1461b6c46e13c26957da917e4687dc5ef081cbb9bbcac44b595d",
+          "response_artifact_sha256": "b42ad90b8a6ad8f7deea73c737b6004264a1ae8c9c85fe3753f52b0b740cde6e",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "27f8b1b1cc6edf14a9b1b426154221e3defbafd034a4065d53da924f62d31b56",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 5,
+          "id": "en_summary_track_cleaning",
+          "language": "en",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "0bc049177ddf9eeff67b0425732ba1dd3309cf915e7440c4b0ba386437b7a1f9",
+          "request_artifact_sha256": "4be5d4ed43df4285d7c9b5f6113fe320d7bee1f8620250fa29306b59de3233b5",
+          "response_artifact_sha256": "a730f299a098546f20814dd2b55e7455264eacc1dbb1d663d9a4b52548800b3c",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "ad3ac8d1c6bec0357608a1bb6f414f37666f76f054772a88f4aafead72965633",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 6,
+          "id": "uk_present_alcohol_prohibition",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "f5f545c5a9e205ba1a613b6abc1b4dcdfc956a19b62a36a51e19f09ee2041299",
+          "request_artifact_sha256": "935bdcb2ff6917025c7a04d20eb1c076254974249e1cc94f83ec1a711a1ad70f",
+          "response_artifact_sha256": "727a8e3d5681275a738aa84cf2b0f8825342826b6f56a5a941c9b49d872dc50d",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "dcf977c636ba33f31631e5c167b1e29dcda6ae1c6808179bce3f8abbb5842b50",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 7,
+          "id": "uk_absent_architect",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "88ea81725bb5baafb211714bd7a20c14fc56a602812442aef12a55af41d155b4",
+          "request_artifact_sha256": "bdadd0dbbe6ef89b704653e5319a96c32bc8e73118e7c12fe3bf569adc6f6479",
+          "response_artifact_sha256": "7bd83f5d87407b57de554367e9b9de188b9223b5f1024a7a56bf4c5b8527651c",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "1d8bbdafadce1c1df53dacd709f8a02c6896663cceb6508ff26bea87a4e9a596",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 8,
+          "id": "uk_related_trim_margin",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "bdda3e0e1486d60c04745250a6b85ca03d4b632f519b6552e731f58f46671152",
+          "request_artifact_sha256": "74b3246c2f28e6231286e186b3859ff40838f893af2127660240ce908b28470b",
+          "response_artifact_sha256": "89e829b491ef66e8addc5134a24e304da0e4aaa9152e6d811dc7f72f49d75d7e",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "26d5b98fba68accbfeb3a7f1002c0b36671ca0af183fb707c6208a678833920f",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 9,
+          "id": "uk_editions_starting_tokens",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "767ac19e469123b65c4dae17abce62875a7c2461028da96dd58e29b4eadbe9e0",
+          "request_artifact_sha256": "108a0ae030ea9b589bd83b1fcafb5a21eedfcf262997e236d5dd5ff4a5ceb282",
+          "response_artifact_sha256": "17631cdec3cecf655f517ce88d80f9b60459a76c476665f579e74667d874f507",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "e0d76941f224b0168da148ba6029070677d8bea18f7079c400c63eb7df7ffd35",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 10,
+          "id": "uk_summary_gutter_cleaning",
+          "language": "uk",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "a857d912a1092d51f68e9ca6f1293a48365c4814ebf9ad1988b258c4fa5382ea",
+          "request_artifact_sha256": "20c2654065af4344d29e772ec8458dd429c30ea7cc09413d7b77fbd938567b62",
+          "response_artifact_sha256": "945e47c022d7d9825bf75013ee121e7dde7de84110fd7745bf81332fc17b787d",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "f3b6864dc925a12d7cae11dd56c9c932cb0510a1674a445e46eb6ba5e9a245b6",
+          "response_schema_sha256": "b5033d9168b8a76544f3ee9dea5c52a8b3ee9da59f2214461c79e0de11ec9d2c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        }
+      ],
+      "model_calls": 10,
+      "observed_request_artifacts": 10,
+      "retained_response_envelopes": 10,
+      "automatic_passes": 6,
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "independent_claim_review": "PENDING",
+      "prompt_identity_audit": "MATCH_ORIGINAL_REQUESTS"
+    },
+    {
+      "schema": "carr-whole-request-regression-cohort-audit/1",
+      "campaign_id": "plan6-request-scope-seven-exposed-regressions-v11-20261209",
+      "campaign_sha256": "9ecbb34bc738f139a3bfcaaa91a3776129e975a2e7075794df77fcabdbc53de7",
+      "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+      "cohort_id": "regression-v6",
+      "role": "REGRESSION",
+      "fixture_sha256": "9d9f184530b52c25e9a021caae4931b92070917440dffb306efa3d65132bdefc",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "source_components": {
+        "prompt": {
+          "commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+          "tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+          "files": {
+            "src/carr_library/research/local_answers.py": {
+              "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+              "git_blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29"
+            },
+            "tests/research/test_local_answers.py": {
+              "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e",
+              "git_blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc"
+            },
+            "src/carr_library/providers.py": {
+              "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+              "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+            },
+            "src/carr_library/provider_capabilities.py": {
+              "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+              "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+            },
+            "tests/e2e/test_provider_research_schema.py": {
+              "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+              "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+            },
+            "tests/e2e/test_provider_capabilities.py": {
+              "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+              "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+            },
+            "tests/ui/native_local_research_smoke.py": {
+              "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2",
+              "git_blob": "6ba130abd524568108dd28cbfe2f9e4e269f842c"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md": {
+              "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+              "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347"
+            },
+            "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt": {
+              "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+              "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
+            },
+            "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt": {
+              "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+              "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+            },
+            "tests/research/test_historical_wire4_parser.py": {
+              "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+              "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+            },
+            "tests/research/test_research_answer_regression.py": {
+              "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+              "git_blob": "363f5948bf4c259510604a272b086b8890162f59"
+            },
+            "tests/research/test_source_group_research_auditor.py": {
+              "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f",
+              "git_blob": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19"
+            },
+            "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+              "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+              "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002"
+            },
+            "tests/research/test_historical_wire5_parser.py": {
+              "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+              "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+              "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+              "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+            }
+          }
+        },
+        "qualifier": {
+          "commit": "12163491ff25c6c1831d6ba38da6124d9024b697",
+          "tree": "28535ffa9cace2d929e3d22ad076244f3267ad8a",
+          "files": {
+            "scripts/qualify_local_research_answers.py": {
+              "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+              "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+            },
+            "tests/research/test_local_answer_qualification.py": {
+              "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c",
+              "git_blob": "9143436f854991d73c4dfb57488d4f127d866d1e"
+            },
+            "scripts/audit_whole_request_research_cohort.py": {
+              "sha256": "3b517141e3ae971f596c2d1fae0398f200093907cb3466ba5033c3c60d512c34",
+              "git_blob": "46ceffeef0718300463d6c4147e33366ffcef1bb"
+            },
+            "tests/research/test_whole_request_research_audit.py": {
+              "sha256": "32773860e7b6e30cf7462767ead462442d08287bc4382ab711a14af865365153",
+              "git_blob": "f719eb701ea2111562ee78d38234ca318203c26e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json": {
+              "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+              "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+            }
+          }
+        }
+      },
+      "service_sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "prompt_sha256_by_language_and_mode": {
+        "en": {
+          "answer": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+          "summary": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc"
+        },
+        "uk": {
+          "answer": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+          "summary": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+        }
+      },
+      "model": {
+        "name": "qwen2.5-7b-instruct-q4_k_m",
+        "server_version": "6000 (4762ad73)",
+        "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+        "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "weight_sha256": [
+          "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+          "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+        ],
+        "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+        "server_n_predict": 1536
+      },
+      "qualifier_seconds": 3600,
+      "maximum_model_calls": 10,
+      "wire_protocol": "carr-research-draft/6",
+      "max_output_tokens": 1536,
+      "automatic_retry": false,
+      "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+      "production_acceptance": false,
+      "first_failed_attempt_replaced": false,
+      "status": "FAIL",
+      "execution_outcome": "failure",
+      "errors": [
+        "v6-en-supported: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "v6-en-related: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "v6-uk-absent: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "complete first output: ValueError: The cohort is incomplete or contains a retained failure.",
+        "execution outcome: ValueError: The original execution step did not succeed."
+      ],
+      "wire_audit": [
+        {
+          "case_number": 1,
+          "id": "v6-en-supported",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "792317f481a2537bedeecdbb187ddfeffd69f0a2b8c19dbb2e86756d234779dc",
+          "request_artifact_sha256": "cb42cd3db079517fa6f64093fd2f97f669d63e73d5f32f0dc9b28945556ce053",
+          "response_artifact_sha256": "b3699654ed82f7ee75c3f4e982a8d675e492bfd2665a9ba7ef656e93fe35b989",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "0f66f8e3784cd51c1685b3f11630a2457a346f1b37f6a228a50514df964184c2",
+          "response_schema_sha256": "9fcd6e9ea683fa87323c0cb3cc0749fe8997c8dcfc5ef4845ec1add2ef866828",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 2,
+          "id": "v6-en-absent",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "72f9ae1a9fd913c3dd41d57620da1b8922528c74a46c9726635f25fd22db5855",
+          "request_artifact_sha256": "adeb9efd6a24bef03d6ad01a7501f7aa8b4da88f2d7386db0397cf5b70c9d87d",
+          "response_artifact_sha256": "d6983f9c0a9a4b8784195c73bab0c707231f66b4e0e97fbc94736e703d10970e",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "30c30a8298af0c0339f055d69ff3476981ae601581ba1ce4474d8290ec624708",
+          "response_schema_sha256": "adf9ae40645355a51e2a1baf118db4194905da93543b294f0a2d8024cd528b9a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 3,
+          "id": "v6-en-related",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "12aa92c0834cf498c5481868cf8b086c12e2f630ce802af103a5da39192bd12e",
+          "request_artifact_sha256": "ddfe80ca162f10a3b49f69d0e2a7aa82f4c5a1554467dbd6acb821140bc6e35b",
+          "response_artifact_sha256": "2ad41a1b53aa924d64bfc4d118951d25bf1472f7966feea1cdde8e0aad97fa34",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "c21ea652f6fdad604f3e6ba0e9a5145bfc1c5341d4eb545613f57176bc9af414",
+          "response_schema_sha256": "adf9ae40645355a51e2a1baf118db4194905da93543b294f0a2d8024cd528b9a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 4,
+          "id": "v6-en-editions",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "9ffabd0b6b281ecb8f9f4f537ee95b283bd9e3eb6e4942f083edc332e3657ee9",
+          "request_artifact_sha256": "481bd95d205330e5ed7b1c1a3e9d0c4aa1e83a64a12db97b6ed59b3cb5dd88cf",
+          "response_artifact_sha256": "83e4311093a567ef35f16f7112a8292235b7d208a3ffe0095bf5972f6a59d1ca",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "f5dad65edd15dc801ff1c043139e287c3e427b5fa15d7bf21e0204778686dfe6",
+          "response_schema_sha256": "adf9ae40645355a51e2a1baf118db4194905da93543b294f0a2d8024cd528b9a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 5,
+          "id": "v6-en-summary",
+          "language": "en",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "7fef1726ec035b5256c713de897c43f2cdd8450b10482bdc8d3a1c7c32ad9ca2",
+          "request_artifact_sha256": "ccd621a2784c2c08ca4d113aedc203aa4d5c20e693792216f023105687a099d5",
+          "response_artifact_sha256": "e8d465adfd8ecc36dd8421dcfe66f06c31eed4b5489e13747ed5d6fa972f48ab",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "507fb153cdf3c22472fae1fbdc61d55ef62e256b65fd9f0be9d8c7398703a1af",
+          "response_schema_sha256": "adf9ae40645355a51e2a1baf118db4194905da93543b294f0a2d8024cd528b9a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 6,
+          "id": "v6-uk-supported",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "0d5a7d7edab43d82a2915f514c578ea7a79923544beda1a7b9b92f920fe5b11f",
+          "request_artifact_sha256": "5123c841dd231c7ae4b1c1caaf0ef798df2e2d74871a473caf4c3405603907df",
+          "response_artifact_sha256": "b65c2643dae39b8171cad8f1062c9e83107131dc814e65ce32124f2a1a69825f",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "932455c55f5bf5110bcf603c5bfa1c312f28c928d0e88417dd8c3b3702cf55f0",
+          "response_schema_sha256": "50031bc6f73f410ea8794587bf50bbd40999563f5cc3d28dacae1a63e2ce6bae",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 7,
+          "id": "v6-uk-absent",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "a7ba459aa113919cb10ea805cfd1ffcd1d9b8c12e594279fb6d1d5923c65b09c",
+          "request_artifact_sha256": "a9819e049c61055263bf349c159a2cdd5672ed2847f3ea6ffeb1840f0d5cbb3c",
+          "response_artifact_sha256": "574680a31565f700dafc7145fd286db37573408c44ea9038d0eb98087a258d11",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "b010f37185c73d5f86169a47f6879581d628956bcc4e71869eaf39633f2655b6",
+          "response_schema_sha256": "03d49d399f626c05c2892c87806473705e543bd5336bd83272bf6d332babe28a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 8,
+          "id": "v6-uk-related",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "72308ebafb480acea8c11d17f146fd3c40fde7d1701d3f6fba7e8cfbd1a1897b",
+          "request_artifact_sha256": "b973d3697d08c6996acb28faf08dc1e57fb3e1c8411ac6b828a554dce32fe4e7",
+          "response_artifact_sha256": "f4e6257ab7c9f811b2b199210d84133fc6236de7d91b87ea096c929dab6dd804",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "db56892d540cb42b1362a4ebe3d5d72dd028600a2d52319b51065433b53ddf3f",
+          "response_schema_sha256": "9fcd6e9ea683fa87323c0cb3cc0749fe8997c8dcfc5ef4845ec1add2ef866828",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 9,
+          "id": "v6-uk-editions",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "3efd7bfcb7a39c6ce6237c0dadfe3d566ceb1e329d2310bfd4bdc208e88b3e77",
+          "request_artifact_sha256": "19d7dbcc53bb2a44443f634b02e82249cf611003aac5fc7bb407b194539c9013",
+          "response_artifact_sha256": "e172b114363b7e29b8b1b8264215bf55305fe843890b6e122a9fb719dd58ca62",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "b010f51a0121267b803bec27160e135f999dee2c7e873e949ba137f7a8c7cba7",
+          "response_schema_sha256": "adf9ae40645355a51e2a1baf118db4194905da93543b294f0a2d8024cd528b9a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 10,
+          "id": "v6-uk-summary",
+          "language": "uk",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "f55648ba4c64bf2c069427352830a7d95394c53b94c3f24fc2eccfb22f3ae86e",
+          "request_artifact_sha256": "00fe33b0d8e79e62293786dd3eda343f175cfd85e7c3b37b3bdc502af189a777",
+          "response_artifact_sha256": "2bc34a82663b6fe4cd74856713b96ca52a148c154fe0ad389367efa101d148fa",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "cc1686f972e2f3be1231ff4e26cb82f9381c3ab26574ca21651c71315a94a907",
+          "response_schema_sha256": "50031bc6f73f410ea8794587bf50bbd40999563f5cc3d28dacae1a63e2ce6bae",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        }
+      ],
+      "model_calls": 10,
+      "observed_request_artifacts": 10,
+      "retained_response_envelopes": 10,
+      "automatic_passes": 7,
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "independent_claim_review": "PENDING",
+      "prompt_identity_audit": "MATCH_ORIGINAL_REQUESTS"
+    },
+    {
+      "schema": "carr-whole-request-regression-cohort-audit/1",
+      "campaign_id": "plan6-request-scope-seven-exposed-regressions-v11-20261209",
+      "campaign_sha256": "9ecbb34bc738f139a3bfcaaa91a3776129e975a2e7075794df77fcabdbc53de7",
+      "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+      "cohort_id": "regression-v7",
+      "role": "REGRESSION",
+      "fixture_sha256": "99a365f8f379d297115d98fb6e28c981fec0498a0e3fad7badecb69174d8d35f",
+      "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "source_components": {
+        "prompt": {
+          "commit": "9661dd730f7a7f19d733a124797e5005ff31c209",
+          "tree": "cc383e42df9d4db62f7cd3c23e320351320d501b",
+          "files": {
+            "src/carr_library/research/local_answers.py": {
+              "sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+              "git_blob": "fa9e5bcda3f27b8e9ca82d20b8326e431d495d29"
+            },
+            "tests/research/test_local_answers.py": {
+              "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e",
+              "git_blob": "25607c8db91ca1b54e43eb4b109b18dafe0754bc"
+            },
+            "src/carr_library/providers.py": {
+              "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+              "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+            },
+            "src/carr_library/provider_capabilities.py": {
+              "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+              "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+            },
+            "tests/e2e/test_provider_research_schema.py": {
+              "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+              "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+            },
+            "tests/e2e/test_provider_capabilities.py": {
+              "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+              "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+            },
+            "tests/ui/native_local_research_smoke.py": {
+              "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2",
+              "git_blob": "6ba130abd524568108dd28cbfe2f9e4e269f842c"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md": {
+              "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+              "git_blob": "ef27029877f4df8417c5c323bc1a1355d3c22347"
+            },
+            "tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt": {
+              "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+              "git_blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2"
+            },
+            "tests/research/fixtures/historical_wire4_providers_c3f5.py.txt": {
+              "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+              "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+            },
+            "tests/research/test_historical_wire4_parser.py": {
+              "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+              "git_blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+            },
+            "tests/research/test_research_answer_regression.py": {
+              "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+              "git_blob": "363f5948bf4c259510604a272b086b8890162f59"
+            },
+            "tests/research/test_source_group_research_auditor.py": {
+              "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f",
+              "git_blob": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19"
+            },
+            "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+              "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+              "git_blob": "902c8c145c7ef12c999243643ae95e993aaf0002"
+            },
+            "tests/research/test_historical_wire5_parser.py": {
+              "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+              "git_blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+              "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+              "git_blob": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+            }
+          }
+        },
+        "qualifier": {
+          "commit": "12163491ff25c6c1831d6ba38da6124d9024b697",
+          "tree": "28535ffa9cace2d929e3d22ad076244f3267ad8a",
+          "files": {
+            "scripts/qualify_local_research_answers.py": {
+              "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+              "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+            },
+            "tests/research/test_local_answer_qualification.py": {
+              "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c",
+              "git_blob": "9143436f854991d73c4dfb57488d4f127d866d1e"
+            },
+            "scripts/audit_whole_request_research_cohort.py": {
+              "sha256": "3b517141e3ae971f596c2d1fae0398f200093907cb3466ba5033c3c60d512c34",
+              "git_blob": "46ceffeef0718300463d6c4147e33366ffcef1bb"
+            },
+            "tests/research/test_whole_request_research_audit.py": {
+              "sha256": "32773860e7b6e30cf7462767ead462442d08287bc4382ab711a14af865365153",
+              "git_blob": "f719eb701ea2111562ee78d38234ca318203c26e"
+            },
+            "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json": {
+              "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+              "git_blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57"
+            }
+          }
+        }
+      },
+      "service_sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+      "qualifier_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "prompt_sha256_by_language_and_mode": {
+        "en": {
+          "answer": "9b8c52109709cf650a3bba6748720879dcc6c959eac3a7fdd861a7728b2f3b44",
+          "summary": "189ac445fc88ac75198732f24488830e644b38d119d74209a8e273e06e3ea5cc"
+        },
+        "uk": {
+          "answer": "d85ab6778a5723fe4d83853af12e20a56bc8303bbf3f0ca09cab3b99154e25fd",
+          "summary": "749bb87e207ca7a968c236e8ce12c46859a311ae4ffeda70fdd1081ac91398f8"
+        }
+      },
+      "model": {
+        "name": "qwen2.5-7b-instruct-q4_k_m",
+        "server_version": "6000 (4762ad73)",
+        "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+        "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+        "weight_sha256": [
+          "dfce12e3862a5283ccfb88221b48480e58745165de856439950d0f22590580db",
+          "539cf93f78e887edea1c04e2d7d8cdaca9d01dae9c9025bcb8accbe29df3d72a"
+        ],
+        "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+        "server_n_predict": 1536
+      },
+      "qualifier_seconds": 3600,
+      "maximum_model_calls": 10,
+      "wire_protocol": "carr-research-draft/6",
+      "max_output_tokens": 1536,
+      "automatic_retry": false,
+      "qualification_scope": "EXPOSED_REGRESSION_PREREQUISITE_ONLY",
+      "production_acceptance": false,
+      "first_failed_attempt_replaced": false,
+      "status": "FAIL",
+      "execution_outcome": "failure",
+      "errors": [
+        "av7_en_absent: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "av7_en_related: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "av7_uk_absent: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "av7_uk_related: original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass.",
+        "complete first output: ValueError: The cohort is incomplete or contains a retained failure.",
+        "execution outcome: ValueError: The original execution step did not succeed."
+      ],
+      "wire_audit": [
+        {
+          "case_number": 1,
+          "id": "av7_en_relation",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "7d528d8bd966e704725537819a927b6de5cb43fb9894504e675ccd26f9d88572",
+          "request_artifact_sha256": "fb7a335a3c338a365a7de9e355f6ca4b6462f1867f3bd9599ad73ae0e92e038e",
+          "response_artifact_sha256": "dcd37acb3ea8da12693536965c3feb678f0eee6c83a178e6ef2a8dd6ef98676e",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "dac1c596108b430a103357f6bd5073eb252697de9bbb93521865ecb59ff7fa2d",
+          "response_schema_sha256": "1ca04ef8e74f642c52876e2fbf1d4179e9b3b5593642b802b553f8fe3d9da86c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 2,
+          "id": "av7_en_absent",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "d2ff62527559ec856fa540737c2aa73cfff9a2e323e454ddc3e273044c8586ce",
+          "request_artifact_sha256": "76e34332d22cefd877bad57f1c6cf2dfba2545d0c2cbae514180b9411210ee58",
+          "response_artifact_sha256": "c725987c71b54a8af370bdbb7b4444663f0b35acea042f852ab0a2e258b4e532",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "f864a8627250abec54559dd678dd237ff3dfbf9b22363d605a8e47e2d893208c",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 3,
+          "id": "av7_en_related",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "8cff0f929dfb835b69310917248f298bd65ea49ab7063dc8c8a2c2a9679cde9b",
+          "request_artifact_sha256": "94b2a303473c0d1a8490ea65efa3dc0271a6dac8520a61c444914acd3bb9e817",
+          "response_artifact_sha256": "a73045527be6eb27d4091ac59773d526dd6351979993eee5302de978a457278a",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "6f15db3934ab7b966ecb51bee310e5447c4b6246bb51b6c2c29331ef61f1f480",
+          "response_schema_sha256": "1ca04ef8e74f642c52876e2fbf1d4179e9b3b5593642b802b553f8fe3d9da86c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 4,
+          "id": "av7_en_editions",
+          "language": "en",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "18ecaa656a6e3966303c49c9af495ec05844299861bc2b932b3a454d40102734",
+          "request_artifact_sha256": "37c6e3fcebe8e47c65a287cb78ed2eac32562cfa281d9f1aa6887ac2d99d6fd3",
+          "response_artifact_sha256": "bc2bdee140ef9b18124407aa1a2d84d10a6d293d46996552b215c9fef9d7db44",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "3136b1c10474b67a88109fe79b8360e81c016713d76583796779dc644b141b6f",
+          "response_schema_sha256": "1ca04ef8e74f642c52876e2fbf1d4179e9b3b5593642b802b553f8fe3d9da86c",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 5,
+          "id": "av7_en_summary",
+          "language": "en",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "607291677d9f212ba2d7a8e0f4281efcc324ab23eba78e14e7a56aab8fa0b249",
+          "request_artifact_sha256": "4c35f9319b3016f71129307e33531b2504e39a850a4a9ad207ca198adf96d746",
+          "response_artifact_sha256": "dc4d517774954c9ca72f516a1a6e6bc6e1783f42d354d6ce6118f80baa3f1ff5",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "43820dddbdb12bd12f2d8c57dbd3b6ca56b81acbf2ed69c4f46ab42901ffa329",
+          "response_schema_sha256": "03d49d399f626c05c2892c87806473705e543bd5336bd83272bf6d332babe28a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 6,
+          "id": "av7_uk_relation",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "ad12a456023dcba026aec784b74d992b5b605141974959b1d84a8c86c3c6e7b7",
+          "request_artifact_sha256": "a3982436b2965d20662a74d4f2766d01955ff0025287537e22ee3b58cdca5454",
+          "response_artifact_sha256": "fe133d5b80612699caf17946f9b9fe673f8cf486262bfac8b2078c50677959fe",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "935236f6e31c8a6f75a81c57591b72b2695988ec01b876aac22468a9d9b1963e",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 7,
+          "id": "av7_uk_absent",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "1d983659ddced6b22aa364da0922e0e95edbca3b33fe06ba04874f8234741d59",
+          "request_artifact_sha256": "858cef3373e4fd808202125cac1135165d52c0176359ff9424f0926ab5a1768e",
+          "response_artifact_sha256": "8a51058411abd671d317462247b0b1f876db8cc5e5c7ac1d54c44a38d2352e72",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "f8ef3807f15c2f95717cbf88c17fda3211f92658f9ffb8c32e6bda549cc2e40d",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 8,
+          "id": "av7_uk_related",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "9cf833fb3d4a29077a094061a46ca8e347d6afd52c949116eff3bce8a858bdd2",
+          "request_artifact_sha256": "51fb7982f9047de4a51b3f43483826c2592a387b0f44bd8fb0d51541104708dd",
+          "response_artifact_sha256": "25f6b74f681ece495aa53e3a0ba7390441ff8cfb64a9733215fb7b8abe2a0919",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "5a5e27c63547eba99c4fb264a5867dd3dc1cd0b48d22059e4b7c612fc2f5a214",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": [
+            "original criteria: ValueError: Original automatic/source/save-and-reopen criteria did not all pass."
+          ]
+        },
+        {
+          "case_number": 9,
+          "id": "av7_uk_editions",
+          "language": "uk",
+          "mode": "answer",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "50c5095969d88b582eb446c3e7cfd8f648e1b76491eec12eee093ab0a38c1a4a",
+          "request_artifact_sha256": "d7c71cc1723bc25932308cb161b8e0ee4ce507453c1e361f62bafcc46a934ef8",
+          "response_artifact_sha256": "b79dbfd15666582e5cd3a785f24330f569abb43d0b411d66ba3a8c176fa2cfe0",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "91a2c09e1bc9dd491704cc49708b0358c4d7c246c143072ec550e211a6aa5ccb",
+          "response_schema_sha256": "5d3072a40c8016d017beb8a3632ce42faa04f9d98d411547f3f4d15480bf018a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        },
+        {
+          "case_number": 10,
+          "id": "av7_uk_summary",
+          "language": "uk",
+          "mode": "summary",
+          "model_calls": 1,
+          "prepared_request_fingerprint": "ecded127c370eabbbeb09b094ba38084acf9d7ce462ea7ab429cade2a52eb2fc",
+          "request_artifact_sha256": "348f4af3c700cbdf4907e859ba8c7b714e2cefdca62bec6c448a3f246929e551",
+          "response_artifact_sha256": "538fc4caf9aaa1485821684aab2b00dfc65a6d194849c647ba7d71430decdef0",
+          "status": "RESPONSE_RECORDED",
+          "selected_input_sha256": "730846305208a52eddc1cf28d9ced2bf1715bbd76151c57920d0f04ce2a19b99",
+          "response_schema_sha256": "03d49d399f626c05c2892c87806473705e543bd5336bd83272bf6d332babe28a",
+          "prompt_identity_audit": "MATCH_ORIGINAL_REQUEST",
+          "errors": []
+        }
+      ],
+      "model_calls": 10,
+      "observed_request_artifacts": 10,
+      "retained_response_envelopes": 10,
+      "automatic_passes": 6,
+      "backup_restore": "PASS_WITHOUT_MODEL_CALL",
+      "independent_claim_review": "PENDING",
+      "prompt_identity_audit": "MATCH_ORIGINAL_REQUESTS"
+    }
+  ],
+  "errors": [
+    "Original job actual-qwen did not succeed: failure",
+    "regression-v2: original cohort remains FAIL",
+    "regression-v3: original cohort remains FAIL",
+    "regression-v4: original cohort remains FAIL",
+    "regression-v5: original cohort remains FAIL",
+    "regression-v6: original cohort remains FAIL",
+    "regression-v7: original cohort remains FAIL"
+  ],
+  "automatic_retry": false,
+  "first_failed_attempt_replaced": false,
+  "independent_claim_review": "PENDING",
+  "model_inference_by_aggregator": false,
+  "job_results": {
+    "source-contracts": "success",
+    "actual-qwen": "failure"
+  },
+  "model_calls": 70,
+  "observed_request_artifacts": 70,
+  "retained_response_envelopes": 70,
+  "automatic_passes": 49,
+  "case_records": 70,
+  "actual_restore_receipts": 7
+}
