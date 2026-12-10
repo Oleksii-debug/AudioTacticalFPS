@@ -684,19 +684,30 @@ class ManagedVoiceEngine:
             identity = self.registry.cache_identity(binding['voice_id'], cancelled=cancelled)
             if _identity(identity) != binding['engine_sha256']:
                 raise EngineUnavailable('The installed voice changed; review its current identity and bind again.')
+            def final_authority():
+                # No caller-supplied observer may run between these checks
+                # and the publication fence. Revalidate actual reference bytes
+                # as well as the current installed carrier and consent records.
+                if _identity(self.registry.cache_identity(
+                        binding['voice_id'], cancelled=lambda: False)) != binding['engine_sha256']:
+                    raise EngineUnavailable('The installed voice changed during use.')
+                if sha256_file(review.path, expected_identity=review.identity) != review.sha256:
+                    raise EngineUnavailable('The managed voice reference changed during use.')
+                if (self.store.snapshot().sha256 != snapshot.sha256
+                        or self.store._bindings().get(profile['id']) != binding):
+                    raise EngineUnavailable('The managed voice authority changed during use.')
+
             with verified_reader(review.path, expected_identity=review.identity):
                 _cancel(cancelled)
                 yield profile, row, binding, installed, identity
-                if _identity(self.registry.cache_identity(
-                        binding['voice_id'], cancelled=cancelled)) != binding['engine_sha256']:
-                    raise EngineUnavailable('The installed voice changed during use.')
-            _cancel(cancelled)
-            if (self.store.snapshot().sha256 != snapshot.sha256
-                    or self.store._bindings().get(profile['id']) != binding):
-                raise EngineUnavailable('The managed voice authority changed during use.')
-            _cancel(cancelled)
+                _cancel(cancelled)
+                if publish is None:
+                    final_authority()
             if publish is not None:
-                publish()
+                # The shared publisher invokes the same fence before its
+                # writable flush and immediately before the atomic rename.
+                # Keep the writer lock held through both observations.
+                publish(final_authority)
 
     def voices(self, *, cancelled=lambda: False):
         result = []
@@ -760,17 +771,19 @@ class ManagedVoiceEngine:
             output_digest = None
             output_change_time = None
 
-            def publication_cancelled():
-                # Native metadata alone cannot bind bytes once the read fence
-                # is closed for the shared publisher's writable flush.
-                _cancel(cancelled)
-                with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
-                    if (stream_change_time(stream) != output_change_time
-                            or sha256_file(ready, expected_identity=output_identity[:5]) != output_digest):
-                        raise ValueError('Managed voice output changed after validation.')
-                return False
+            def publish(final_authority):
+                def publication_cancelled():
+                    # Stop observers can alter consent, reference or carrier
+                    # after the admission context yielded the private PCM.
+                    _cancel(cancelled)
+                    final_authority()
+                    # Check output last: carrier review may itself do work.
+                    with verified_reader(ready, expected_identity=output_identity[:5]) as stream:
+                        if (stream_change_time(stream) != output_change_time
+                                or sha256_file(ready, expected_identity=output_identity[:5]) != output_digest):
+                            raise ValueError('Managed voice output changed after validation.')
+                    return False
 
-            def publish():
                 # Publish only the exact stage admitted by the PCM check,
                 # not a replacement supplied during final voice review or Stop.
                 if output_identity is None or output_digest is None:
