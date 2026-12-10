@@ -249,6 +249,10 @@ def app_child(args, report):
     native.GetMenuStringW.restype = ctypes.c_int
     native.GetMenuState.argtypes = [wintypes.HANDLE, wintypes.UINT, wintypes.UINT]
     native.GetMenuState.restype = wintypes.UINT
+    native.GetSubMenu.argtypes = [wintypes.HANDLE, ctypes.c_int]
+    native.GetSubMenu.restype = wintypes.HANDLE
+    native.keybd_event.argtypes = [wintypes.BYTE, wintypes.BYTE, wintypes.DWORD, ctypes.c_size_t]
+    native.keybd_event.restype = None
 
     class GuiThreadInfo(ctypes.Structure):
         _fields_ = [('cbSize', wintypes.DWORD), ('flags', wintypes.DWORD),
@@ -259,6 +263,86 @@ def app_child(args, report):
 
     native.GetGUIThreadInfo.argtypes = [wintypes.DWORD, ctypes.POINTER(GuiThreadInfo)]
     native.GetGUIThreadInfo.restype = wintypes.BOOL
+
+    def drive_transcription_popup(record, submenu, commands, unique_mnemonic, deadline, cursor):
+        """Continue real keyboard input while Windows owns its modal menu loop.
+
+        wx timers may stop dispatching while Char('T') is inside the native
+        menu loop. This thread never calls wx or an application handler; it
+        checks the actual owned Win32 menu and delivers ordinary keystrokes.
+        """
+        hwnd = state['hwnd']
+        thread_id = native.GetWindowThreadProcessId(hwnd, None)
+
+        def owned_popup():
+            info = GuiThreadInfo()
+            info.cbSize = ctypes.sizeof(info)
+            return (native.GetForegroundWindow() == hwnd and thread_id
+                    and native.GetGUIThreadInfo(thread_id, ctypes.byref(info))
+                    and info.hwndMenuOwner == hwnd and info.flags & 0x4
+                    and info.flags & 0x10 and not info.flags & 0x8)
+
+        def native_key(code):
+            require(not stop.is_set() and owned_popup(),
+                    'Refusing popup keyboard input outside the owned native menu.')
+            native.keybd_event(code, 0, 0, 0)
+            native.keybd_event(code, 0, 0x2, 0)
+            report['keyboard'].append(dict(key=code, modifiers=0))
+            print('TRANSCRIPTION_POPUP_KEY ' + str(code), flush=True)
+
+        try:
+            require(thread_id and submenu, 'The actual native Tools popup is absent.')
+            while monotonic() < deadline and not stop.is_set():
+                if record['menu_opened'] and owned_popup():
+                    events = read_events(events_path)
+                    if any(row['sequence'] > cursor and row['kind'] == 'focus'
+                           and row.get('target_pid') == os.getpid()
+                           and row.get('nvda_pid') == nvda_pid
+                           and isinstance(row.get('focus'), dict)
+                           and row['focus'].get('process_id') == os.getpid()
+                           and row['focus'].get('role') == 'MENUITEM'
+                           and row['focus'].get('window_handle') != hwnd
+                           for row in events):
+                        break
+                sleep(.05)
+            else:
+                raise AssertionError('The real Tools popup and fresh NVDA menu-item focus were not observed.')
+            record['native_popup_observed'] = True
+            print('TRANSCRIPTION_POPUP_OBSERVED', flush=True)
+            if unique_mnemonic:
+                # The wx/native menu inventory and unique enabled target
+                # mnemonic have already been checked on the GUI thread.
+                native_key(ord('T'))
+                return
+            visited = set()
+            previous = None
+            while monotonic() < deadline and not stop.is_set():
+                require(owned_popup(), 'Tools popup closed before the exact command was selected.')
+                highlighted = []
+                for command in commands:
+                    flags = native.GetMenuState(submenu, command, 0)
+                    require(flags != 0xffffffff, 'A verified native menu command disappeared.')
+                    if flags & 0x80:
+                        require(not flags & 0x3, 'A disabled native command is highlighted.')
+                        highlighted.append(command)
+                require(len(highlighted) <= 1, 'Multiple native menu commands are highlighted.')
+                if highlighted and highlighted[0] != previous:
+                    previous = highlighted[0]
+                    if previous == record['target_command']:
+                        native_key(0x0d)  # Return on the exact highlighted command.
+                        return
+                    require(previous not in visited, 'Native menu traversal wrapped before the target.')
+                    visited.add(previous)
+                    native_key(0x28)  # Down, then require a fresh actual highlight.
+                sleep(.05)
+            raise AssertionError('Native menu traversal did not reach the exact target in time.')
+        except Exception:
+            record['menu_driver_error'] = traceback.format_exc()
+            print('TRANSCRIPTION_POPUP_FAILURE ' + record['menu_driver_error'], flush=True)
+            # Unwind an owned native menu on failure so the original FAIL
+            # reaches the parent. Never dismiss another process's window.
+            if not stop.is_set() and owned_popup():
+                native_key(0x1b)
 
     def tick():
         import wx
@@ -512,6 +596,8 @@ def app_child(args, report):
                 mnemonic = [item.GetId() for item in items if item.IsEnabled()
                             and re.search(r'(?<!&)&[Tt](?!&)', item.GetItemLabel().split('\t', 1)[0])]
                 state['transcription_unique_mnemonic'] = mnemonic == [record['target_command']]
+                state['transcription_submenu'] = native.GetSubMenu(handle, targets_at[0])
+                require(state['transcription_submenu'], 'Tools has no actual native submenu.')
                 state['transcription_highlight'] = None
                 state['transcription_visited'] = []
 
@@ -591,33 +677,23 @@ def app_child(args, report):
                         'F10 did not activate the owned application menu bar.')
                 require(not record['observed_menu_open_commands'],
                         'F10 opened an unexpected dropdown before mnemonic selection.')
-                advance('transcription_menu_open')
+                # The previous actual trace reached the Tools dropdown and
+                # spoke its first item, but the main-thread Char remained in
+                # Windows' modal menu loop until the process watchdog. Start
+                # the independent native-key continuation before entering it.
+                advance('transcription_dialog')
+                driver = threading.Thread(target=drive_transcription_popup, args=(
+                    record, state['transcription_submenu'], tuple(record['command_ids']),
+                    state['transcription_unique_mnemonic'], state['since'] + 25,
+                    state['cursor']), daemon=True)
+                state['transcription_driver'] = driver
+                driver.start()
                 wx.CallLater(100, tick)
                 key(ord('T'))
                 return
-            elif phase == 'transcription_menu_open' and report['transcription']['menu_opened']:
-                require(not dialogs(), 'Tools unexpectedly opened a dialog.')
-                if state['transcription_unique_mnemonic']:
-                    advance('transcription_dialog')
-                    wx.CallLater(100, tick)
-                    key(ord('T'))
-                    return
-                advance('transcription_menu_seek')
-                state['transcription_highlight'] = None
-                key(wx.WXK_HOME)
-            elif phase == 'transcription_menu_seek':
-                highlighted = state['transcription_highlight']
-                if highlighted == report['transcription']['target_command']:
-                    advance('transcription_dialog')
-                    wx.CallLater(100, tick)
-                    key(wx.WXK_RETURN)
-                    return
-                if highlighted is not None and highlighted not in state['transcription_visited']:
-                    state['transcription_visited'].append(highlighted)
-                    require(len(state['transcription_visited']) < len(report['transcription']['command_ids']),
-                            'The actual keyboard menu traversal did not reach transcription.')
-                    key(wx.WXK_DOWN)
             elif phase == 'transcription_dialog':
+                require(not report['transcription'].get('menu_driver_error'),
+                        report['transcription'].get('menu_driver_error', ''))
                 observed = transcription_control()
                 if observed is not None and observed[1].GetValue() == transcription['listed']:
                     report['transcription']['dialog_name'] = observed[0].GetName()
@@ -650,6 +726,8 @@ def app_child(args, report):
             elif phase == 'transcription_closed' and not dialogs():
                 record = report['transcription']
                 require(record['menu_opened'] and record['menu_closed']
+                        and record.get('native_popup_observed') is True
+                        and not record.get('menu_driver_error')
                         and {row['kind'] for row in record['speech_checks']} ==
                             {'listed_name', 'listed_value', 'error_name', 'error_value'}
                         and len(record['speech_checks']) == 4,
@@ -704,6 +782,9 @@ def app_child(args, report):
     finally:
         stop.set()
         observer.join(timeout=2)
+        driver = state.get('transcription_driver')
+        if driver is not None:
+            driver.join(timeout=2)
         preferences.preference_file = original_preference_file
 
 
