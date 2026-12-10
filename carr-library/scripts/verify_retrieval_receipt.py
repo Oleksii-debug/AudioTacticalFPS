@@ -91,6 +91,8 @@ def verify_admission_catalog(report):
     """Validate new policy evidence while retaining explicitly historical shapes."""
     runtime = report.get('runtime_profile')
     if type(runtime) is dict and 'admission_generation' in runtime:
+        if runtime['admission_generation'] == 'p6':
+            return verify_p6_admission_catalog(report)
         if runtime['admission_generation'] == 'p5':
             return verify_p5_admission_catalog(report)
         return verify_p4_admission_catalog(report)
@@ -263,6 +265,101 @@ def verify_p5_admission_catalog(report):
     return expected
 
 
+def verify_p6_resources(report):
+    """Pure shared binding of BOTH ordinary resources, with no model access.
+
+    Paths document the actual call and never authorize a source or replace the
+    two immutable manifests. Their equality across reports is checked by the
+    qualification orchestrator, independently of the temporary library paths.
+    """
+    from carr_library.semantic import APPROVED_MANIFEST
+    from carr_library.semantic_cache import model_identity
+    from carr_library import semantic_p6 as joint, semantic_p6_registry as registry
+
+    require(type(report) is dict
+            and same_execution_identity(report.get('model'), APPROVED_MANIFEST)
+            and report.get('model_identity') == model_identity(APPROVED_MANIFEST)
+            and report.get('model_after_verified') is True
+            and same_execution_identity(report.get('pair_model'), registry.manifest())
+            and report.get('pair_model_identity') == registry.manifest_identity()
+            and report.get('pair_model_after_verified') is True,
+            'P6 receipt must authenticate both exact model resources before and after execution.')
+    from carr_library.semantic_p6_runtime import pair_graph_contract
+    graph = joint.validate_graph_contract(report.get('pair_graph_contract'))
+    require(same_execution_identity(graph, pair_graph_contract()),
+            'P6 graph ABI differs from the first hash-pinned publisher execution.')
+    paths = report.get('model_resource_paths')
+    require(type(paths) is dict and set(paths) == {'whole_query', 'joint_pair'},
+            'P6 requires two explicitly identified local resource paths.')
+    for value in paths.values():
+        require(type(value) is str and 0 < len(value) <= 4096
+                and all(character.isprintable() for character in value)
+                and not value.startswith(('\\\\', '//'))
+                and (PureWindowsPath(value).is_absolute() or PurePosixPath(value).is_absolute())
+                and '..' not in PureWindowsPath(value).parts and '..' not in PurePosixPath(value).parts,
+                'P6 resource path is missing or not an absolute unambiguous local path.')
+    windows = [PureWindowsPath(value).is_absolute() for value in paths.values()]
+    require(windows[0] == windows[1], 'P6 resource directories must belong to one local path syntax.')
+    path_type = PureWindowsPath if windows[0] else PurePosixPath
+    require(path_type(paths['whole_query']) != path_type(paths['joint_pair']),
+            'P6 model roles cannot share one resource directory.')
+    versions = report.get('versions')
+    require(type(versions) is dict and set(versions) == {'fastembed', *joint.RUNTIME_VERSIONS}
+            and versions.get('fastembed') == '0.9.1'
+            and all(versions.get(name) == value for name, value in joint.RUNTIME_VERSIONS.items()),
+            'P6 two-resource runtime versions changed.')
+    return {name: report[name] for name in ('model', 'model_identity', 'model_after_verified',
+        'pair_model', 'pair_model_identity', 'pair_model_after_verified', 'pair_graph_contract', 'model_resource_paths')}
+
+
+def verify_p6_admission_catalog(report):
+    from carr_library.semantic_p6_runtime import (
+        PAIR_SCORE_CUTOFF, PAIR_SCORE_CUTOFF_HEX, admission_policy_catalog, joint_runtime_protocol)
+
+    runtime = report.get('runtime_profile')
+    expected = admission_policy_catalog()
+    require(type(runtime) is dict and runtime.get('admission_generation') == 'p6'
+            and report.get('candidate_class') == 'carr_library.semantic_p6_runtime.P6OfflineSemanticRanker'
+            and report.get('semantic_status') == 'EXECUTED'
+            and runtime.get('requested_provider') == 'CPUExecutionProvider'
+            and type(runtime.get('threads')) is int and runtime['threads'] == 2
+            and runtime.get('gpu_qualification') == 'NOT_RUN'
+            and same_execution_identity(runtime.get('admission_policy_catalog'), expected),
+            'P6 actual class or complete frozen admission catalog changed.')
+    global_profile = expected['catalog']['profile']
+    require(all(same_execution_identity(global_profile[name], runtime.get(name))
+                for name in ('minimum_similarity', 'minimum_query_similarity'))
+            and same_execution_identity(runtime.get('minimum_pair_score'), PAIR_SCORE_CUTOFF)
+            and runtime.get('minimum_pair_score_hex') == PAIR_SCORE_CUTOFF_HEX
+            and same_execution_identity(runtime.get('joint_pair_protocol'), joint_runtime_protocol())
+            and not {'minimum_concept_coverage', 'concept_coverage_protocol',
+                     'diagnostic_concept_coverage_override', 'minimum_atomic_coverage',
+                     'atomic_coverage_protocol'}.intersection(runtime),
+            'P6 replaced admission must not claim an executed atom/context gate.')
+    require(all(runtime.get(name) is False for name in ('diagnostic_threshold_override',
+                'diagnostic_query_similarity_override', 'diagnostic_numeric_evidence'))
+            and runtime.get('diagnostic_score_observation', False) is False
+            and runtime.get('minimum_prominence') is None and runtime.get('diagnostic_numeric_cutoff') is None,
+            'P6 receipt contains a diagnostic override.')
+    require(same_execution_identity(report.get('passive_rank_measurement'), {
+        'mechanism': 'existing-patch.object-wraps-rank',
+        'purpose': 'call-count-and-explicit-edition-intent-only',
+        'rank_calls_per_semantic_case': 1, 'score_observers': 0,
+        'behavior_replacement': False, 'included_in_search_timing': True}),
+        'P6 receipt must disclose the unchanged passive ordinary rank measurement.')
+    hashes = report.get('module_sha256')
+    required = ('carr_library.semantic_p6_runtime', 'carr_library.semantic_p6',
+                'carr_library.semantic_p6_registry', 'carr_library.semantic_p5_runtime',
+                'carr_library.semantic_p5', 'carr_library.semantic_p5_registry',
+                'carr_library.semantic_p4',
+                'carr_library.search.semantic_atomic_coverage')
+    require(type(hashes) is dict and all(type(hashes.get(name)) is str
+            and len(hashes[name]) == 64 and all(character in '0123456789abcdef' for character in hashes[name])
+            for name in required), 'P6 runtime/resource module identity is missing.')
+    verify_p6_resources(report)
+    return expected
+
+
 def verify(raw, report, *, selection_raw=None):
     require(type(report) is dict, 'Invalid receipt object.')
     # Historical receipts were produced before ordering became selectable.
@@ -411,6 +508,9 @@ def compare_axes(first_raw, first, second_raw, second, *,
     if first.get('runtime_profile', {}).get('admission_generation') == 'p5':
         require(same_execution_identity(verify_p5_resources(first), verify_p5_resources(second)),
                 'Axes have different P5 two-resource execution identity.')
+    elif first.get('runtime_profile', {}).get('admission_generation') == 'p6':
+        require(same_execution_identity(verify_p6_resources(first), verify_p6_resources(second)),
+                'Axes have different P6 two-resource execution identity.')
     for mode in a:
         require(same_execution_identity(
                     [row.get('admission_policy') for row in first['modes'][mode]['cases']],

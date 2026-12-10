@@ -266,11 +266,11 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
         validate_query_similarity(minimum_query_similarity)
         if thematic_only:
             raise ValueError('Diagnostic query similarity requires a model.')
-    if type(admission_generation) is not str or admission_generation not in ('p3', 'p4', 'p5'):
+    if type(admission_generation) is not str or admission_generation not in ('p3', 'p4', 'p5', 'p6'):
         raise ValueError('Unknown committed semantic admission generation.')
-    if (admission_generation == 'p5') != (pair_model_dir is not None):
-        raise ValueError('Only P5 requires its explicit second local model resource directory.')
-    if admission_generation in ('p4', 'p5') and (
+    if (admission_generation in ('p5', 'p6')) != (pair_model_dir is not None):
+        raise ValueError('P5 and P6 require their explicit second local model resource directory.')
+    if admission_generation in ('p4', 'p5', 'p6') and (
             thematic_only or minimum_similarity is not None or minimum_prominence is not None
             or minimum_query_similarity is not None or minimum_concept_coverage is not None
             or disable_concept_coverage or diagnostic_numeric_evidence or diagnostic_scores):
@@ -314,6 +314,13 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             from carr_library.search import semantic_atomic_coverage
             modules.extend((semantic_p5_runtime, semantic_p5, semantic_p5_registry,
                             semantic_p4, semantic_atomic_coverage))
+        elif admission_generation == 'p6':
+            from carr_library import semantic_p6_runtime, semantic_p6, semantic_p6_registry
+            from carr_library import semantic_p5_runtime, semantic_p5, semantic_p5_registry, semantic_p4
+            from carr_library.search import semantic_atomic_coverage
+            modules.extend((semantic_p6_runtime, semantic_p6, semantic_p6_registry,
+                            semantic_p5_runtime, semantic_p5, semantic_p5_registry,
+                            semantic_p4, semantic_atomic_coverage))
     # Actual production app; no synthetic ranker or alternate BM25.
     # An explicit thematic-only run never imports or constructs a model here.
     blocked = AssertionError('Network is forbidden during evaluation.')
@@ -333,6 +340,10 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                 ranker = semantic_p5_runtime.P5OfflineSemanticRanker(model_dir, pair_model_dir=pair_model_dir)
                 if type(ranker) is not semantic_p5_runtime.P5OfflineSemanticRanker:
                     raise RuntimeError('P5 evaluation requires the exact ordinary two-resource candidate.')
+            elif admission_generation == 'p6':
+                ranker = semantic_p6_runtime.P6OfflineSemanticRanker(model_dir, pair_model_dir=pair_model_dir)
+                if type(ranker) is not semantic_p6_runtime.P6OfflineSemanticRanker:
+                    raise RuntimeError('P6 evaluation requires the exact ordinary two-resource candidate.')
             else:
                 ranker = (semantic.OfflineSemanticRanker(model_dir) if minimum_similarity is None
                           else semantic.OfflineSemanticRanker(model_dir, minimum_similarity=minimum_similarity))
@@ -449,6 +460,17 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
                     'model_resource_paths': {'whole_query': str(ranker.directory),
                                              'joint_pair': str(ranker.pair_scorer.directory)},
                 }
+            elif admission_generation == 'p6':
+                semantic_p6.verify_bundle(ranker.pair_scorer.directory)
+                pair_resources = {
+                    'model_after_verified': True,
+                    'pair_model': semantic_p6_registry.manifest(),
+                    'pair_model_identity': semantic_p6_registry.manifest_identity(),
+                    'pair_model_after_verified': True,
+                    'pair_graph_contract': ranker.pair_scorer.graph_contract,
+                    'model_resource_paths': {'whole_query': str(ranker.directory),
+                                             'joint_pair': str(ranker.pair_scorer.directory)},
+                }
     languages = sorted({q[0] for q in queries})
     source_evidence = {mode: source_summary(rows) for mode, rows in cases.items()}
     source_status = ('PASS' if all(v['status'] == 'PASS' for v in source_evidence.values())
@@ -529,6 +551,18 @@ def evaluate(raw, model_dir, k, *, thematic_only=False, minimum_similarity=None,
             'purpose': 'call-count-and-explicit-edition-intent-only',
             'rank_calls_per_semantic_case': 1, 'score_observers': 0,
             'behavior_replacement': False, 'included_in_search_timing': True}
+    elif admission_generation == 'p6':
+        report.update(pair_resources)
+        report['candidate_class'] = type(ranker).__module__ + '.' + type(ranker).__qualname__
+        report['runtime_profile'].update(admission_generation='p6',
+            minimum_pair_score=semantic_p6_runtime.PAIR_SCORE_CUTOFF,
+            minimum_pair_score_hex=semantic_p6_runtime.PAIR_SCORE_CUTOFF_HEX,
+            joint_pair_protocol=semantic_p6_runtime.joint_runtime_protocol())
+        report['passive_rank_measurement'] = {
+            'mechanism': 'existing-patch.object-wraps-rank',
+            'purpose': 'call-count-and-explicit-edition-intent-only',
+            'rank_calls_per_semantic_case': 1, 'score_observers': 0,
+            'behavior_replacement': False, 'included_in_search_timing': True}
     return report
 
 
@@ -539,10 +573,10 @@ def main():
     mode.add_argument('--model-dir', type=Path)
     mode.add_argument('--thematic-only', action='store_true')
     parser.add_argument('--k', type=int, default=5, choices=range(1, 21))
-    parser.add_argument('--admission-generation', choices=('p3', 'p4', 'p5'), default='p3',
+    parser.add_argument('--admission-generation', choices=('p3', 'p4', 'p5', 'p6'), default='p3',
                         help='Explicit frozen candidate class; P3 remains the application default')
     parser.add_argument('--pair-model-dir', type=Path,
-                        help='P5 only: separately sealed publisher joint query/window bundle')
+                        help='P5/P6: separately sealed publisher joint query/window bundle')
     parser.add_argument('--ranking', choices=('diverse', 'relevance'), default='diverse',
                         help='Production ordering: work diversity first (default) or relevance first')
     parser.add_argument('--minimum-similarity', type=float,
@@ -588,7 +622,7 @@ def main():
         if args.thematic_only or not 0 <= args.minimum_query_similarity <= 1:
             parser.error('--minimum-query-similarity requires --model-dir and a finite number from 0 to 1')
         diagnostic['minimum_query_similarity'] = args.minimum_query_similarity
-    if args.admission_generation in ('p4', 'p5'):
+    if args.admission_generation in ('p4', 'p5', 'p6'):
         diagnostic['admission_generation'] = args.admission_generation
     if args.pair_model_dir is not None:
         diagnostic['pair_model_dir'] = args.pair_model_dir
