@@ -59,10 +59,11 @@ def frozen(tmp_path):
         preserved_evidence=[copy_file(item['path']) for item in
             (campaign.FIRST70_REVIEW, campaign.WIRE5_REVIEW, campaign.WIRE5_INTAKE,
              campaign.WIRE6_REVIEW, campaign.WIRE6_INTAKE,
-             campaign.WIRE4_INTAKE, campaign.WIRE4_REVIEW)],
+             campaign.WIRE7_INTAKE, campaign.WIRE4_INTAKE, campaign.WIRE4_REVIEW)],
         prior_wire4_first70=dict(campaign.PRIOR_WIRE4),
         prior_wire5_first70=dict(campaign.PRIOR_WIRE5),
         prior_wire6_first70=dict(campaign.PRIOR_WIRE6),
+        prior_wire7_first70=dict(campaign.PRIOR_WIRE7),
         research_wire=dict(campaign.RESEARCH_WIRE),
         preserved_product_bounds=dict(local_llm_total_seconds=600,io_seconds=30,
             parsed_output_bytes=24000,claims=33),
@@ -71,8 +72,7 @@ def frozen(tmp_path):
             maximum_restore_receipts=7,qualifier_seconds_per_cohort=3600,
             process_wrapper_seconds_per_cohort=3630,kill_grace_seconds=30,
             inference_step_minutes=65,job_minutes=90,maximum_sum_of_qualifier_seconds=25200),
-        model=dict(name='synthetic-no-inference',server_parameters=campaign.SERVER_PARAMETERS,
-            server_n_predict=1536),
+        model=deepcopy(campaign.MODEL_IDENTITY),
         prior_first70=dict(source_commit='0aabd47d669eb08b510648dc3fe7056c9815f007',
             run_id=48391975356,status='FAIL',independent_accepted=51,automatic_passes=58,
             requests=70,responses=70,
@@ -94,7 +94,7 @@ def test_all_seven_exact_original_labels_remain_exposed(frozen):
     assert {c['id']:c['sha256'] for c in spec['cohorts']}==campaign.KNOWN_CORPORA
     assert sum(len(v) for v in fixtures.values())==70
     assert spec['schedule']['max_parallel']==7
-    assert campaign.artifact_name(SOURCE, 'regression-v1') == 'res11-request-scope-cohort-' + SOURCE + '-regression-v1'
+    assert campaign.artifact_name(SOURCE, 'regression-v1') == 'res11-qwen3-resource-cohort-' + SOURCE + '-regression-v1'
     assert spec['fresh_cases']==0 and spec['production_acceptance'] is False
 
 @pytest.mark.parametrize('mutate',[
@@ -136,6 +136,16 @@ def test_all_seven_exact_original_labels_remain_exposed(frozen):
     lambda s:s['preserved_evidence'].__delitem__(4),
     lambda s:s['preserved_evidence'].__delitem__(1),
     lambda s:s['preserved_evidence'].pop(),
+    lambda s:s['prior_wire7_first70'].update(status='PASS'),
+    lambda s:s['prior_wire7_first70'].update(outputs_replaced=True),
+    lambda s:s['prior_wire7_first70'].update(automatic_passes=70),
+    lambda s:s['prior_wire7_first70'].update(independent_semantic_verdict='PASS'),
+    lambda s:s['preserved_evidence'].__setitem__(slice(None),
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.WIRE7_INTAKE['path']]),
+    lambda s:s['model'].update(name='qwen2.5-7b-instruct-q4_k_m'),
+    lambda s:s['model'].update(runtime_sha256='0'*64),
+    lambda s:s['model']['weight_sha256'].append('0'*64),
+    lambda s:s['model']['weight_sha256'].__setitem__(0, '0'*64),
     lambda s:s['policy'].update(sha256='0'*64),
 ])
 def test_exposure_bounds_previous_failure_and_policy_cannot_be_relabelled(frozen,mutate):
@@ -208,3 +218,41 @@ def test_empty_aggregate_preserves_incomplete_failure_and_no_product_acceptance(
     assert len(report['cohorts'])==7 and report['model_inference_by_aggregator'] is False
     assert report['production_acceptance'] is False and report['fresh_cases']==0
     assert report['errors'] and all(c['status']=='MISSING_ARTIFACT' for c in report['cohorts'])
+
+def _inert_runtime_receipts(root):
+    """Only small fabricated receipt files; no runtime or weights are loaded."""
+    model = deepcopy(campaign.MODEL_IDENTITY)
+    (root/'server-parameters.txt').write_text(model['server_parameters']+'\n', encoding='utf-8')
+    (root/'server-executable.sha256').write_text(
+        model['server_executable_sha256']+'  llama-server\n', encoding='utf-8')
+    (root/'model-before.sha256').write_text(
+        model['runtime_sha256']+'  runtime.zip\n'
+        + model['weight_sha256'][0]+'  '+campaign.MODEL_FILENAME+'\n', encoding='utf-8')
+    (root/'model-after.txt').write_text(
+        'runtime.zip: OK\n'+campaign.MODEL_FILENAME+': OK\n', encoding='utf-8')
+    (root/'network-namespace.txt').write_text('namespace=net:[1], host=net:[2]\n', encoding='utf-8')
+    return {'model': model}
+
+def test_fixed_one_file_resource_receipt_preserves_the_runtime_and_namespace_audits(tmp_path):
+    spec = _inert_runtime_receipts(tmp_path)
+    assert len(spec['model']['weight_sha256']) == 1
+    assert spec['model']['name'] == 'qwen3-4b-instruct-2507-q8_0'
+    campaign.audit_runtime(tmp_path, spec)
+
+@pytest.mark.parametrize('mutation', ['retired-extra-shard', 'retired-filename', 'wrong-digest', 'missing-after'])
+def test_one_file_runtime_audit_rejects_partial_or_relabelled_model_receipts(tmp_path, mutation):
+    spec = _inert_runtime_receipts(tmp_path)
+    before = tmp_path/'model-before.sha256'
+    if mutation == 'retired-extra-shard':
+        before.write_text(before.read_text(encoding='utf-8')
+            + '0'*64+'  model-00002-of-00002.gguf\n', encoding='utf-8')
+    elif mutation == 'retired-filename':
+        before.write_text(before.read_text(encoding='utf-8').replace(
+            campaign.MODEL_FILENAME, 'model-00001-of-00002.gguf'), encoding='utf-8')
+    elif mutation == 'wrong-digest':
+        before.write_text(before.read_text(encoding='utf-8').replace(
+            spec['model']['weight_sha256'][0], '0'*64), encoding='utf-8')
+    else:
+        (tmp_path/'model-after.txt').write_text('runtime.zip: OK\n', encoding='utf-8')
+    with pytest.raises(ValueError, match='model input|Model inputs'):
+        campaign.audit_runtime(tmp_path, spec)

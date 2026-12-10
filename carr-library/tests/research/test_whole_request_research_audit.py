@@ -726,5 +726,33 @@ class WholeRequestAuditorTests(unittest.TestCase):
                 self.assertIn('retained product draft differ',report['cases'][0]['errors'][0])
 
 
+    def test_resource_successor_alias_changes_only_the_model_and_approval_identity(self):
+        from unittest.mock import patch
+        self.assertEqual(audit.MODEL, 'qwen3-4b-instruct-2507-q8_0')
+        wire, spans, document, prompt, schema = audit.expected_request(self.selected, self.frozen)
+        fingerprint = audit.request_fingerprint(prompt, document, schema)
+        with patch.object(audit, 'MODEL', 'qwen2.5-7b-instruct-q4_k_m'):
+            prior, prior_spans, prior_document, prior_prompt, prior_schema = audit.expected_request(
+                self.selected, self.frozen)
+            prior_fingerprint = audit.request_fingerprint(prior_prompt, prior_document, prior_schema)
+        self.assertEqual(dict(wire, model='qwen2.5-7b-instruct-q4_k_m'), prior)
+        self.assertEqual((document, prompt, schema), (prior_document, prior_prompt, prior_schema))
+        self.assertEqual(list(spans), list(prior_spans))
+        self.assertNotEqual(fingerprint, prior_fingerprint)
+        self.assertEqual(wire['max_tokens'], 1536)
+
+    def test_retired_model_alias_cannot_be_relabelled_as_the_new_original_request(self):
+        with tempfile.TemporaryDirectory(prefix='qwen3-alias-inert-') as tmp:
+            root = Path(tmp)
+            args = inert_cohort(root, self.frozen)
+            request = audit.read(root/'case-01/request.json')
+            request['model'] = 'qwen2.5-7b-instruct-q4_k_m'
+            write(root/'case-01/request.json', request)
+            report = audit.audit(args)
+            self.assertEqual(report['mechanical_verdict'], 'FAIL')
+            self.assertTrue(any('Original wire differs' in error
+                                for error in report['cases'][0]['errors']))
+
+
 if __name__=='__main__':
     unittest.main(verbosity=2)
