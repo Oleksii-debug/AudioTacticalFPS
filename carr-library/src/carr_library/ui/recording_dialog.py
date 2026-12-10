@@ -3,7 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 import threading
 import time
 
-from ..audio.capture_types import AudioCancelled, AudioCleanupPending
+from ..audio.capture_types import AudioCancelled, AudioCleanupPending, AudioUnavailable
 from ..audio.recording import RecordingOptions, RecordingService, RecordingState, unverified_recording_files
 from ..audio.player import WavePlayer
 from .operation_progress import operation_progress_for
@@ -61,7 +61,8 @@ def show_recording(frame, *, on_selected=None):
     saved = field(tr('Saved recordings'), wx.Choice, choices=[])
     details = field(tr('Recording result and retained input path'), wx.TextCtrl,
                     value='', style=wx.TE_MULTILINE | wx.TE_READONLY)
-    status = field(tr('Recording status'), wx.TextCtrl, value=tr('No microphone selected.'), style=wx.TE_READONLY)
+    status = field(tr('Recording status'), wx.TextCtrl, value=tr('No microphone selected.'),
+                   style=wx.TE_READONLY | wx.TE_MULTILINE)
     gauge = wx.Gauge(body, range=100)
     gauge.SetName(tr('Recording operation progress'))
     progress_label = wx.StaticText(body, label=tr('Ready'))
@@ -292,7 +293,13 @@ def show_recording(frame, *, on_selected=None):
                 except Exception as exc:
                     if token is not None:
                         observe('fail', tr('Recording operation failed'), token=token)
-                    status.SetValue(tr(str(exc)))
+                    if measured and isinstance(exc, AudioUnavailable):
+                        status.SetValue(tr('Recording is unavailable. Check that your microphone is connected.\n'
+                            'In Windows privacy settings, check microphone access for desktop apps.\n'
+                            'Choose “Refresh microphones”, then select your microphone again.\n'
+                            'Details: {details}', details=str(exc)))
+                    else:
+                        status.SetValue(tr(str(exc)))
                 controls()
                 if closing and not busy:
                     dialog.EndModal(wx.ID_CANCEL)

@@ -9,7 +9,7 @@ from unittest.mock import Mock
 
 import pytest
 
-from carr_library.audio.capture_types import AudioCancelled, AudioCleanupPending
+from carr_library.audio.capture_types import AudioCancelled, AudioCleanupPending, AudioUnavailable
 from carr_library.audio.recording import RecordingOptions, RecordingState
 from carr_library.audio.playback_devices import PlaybackDevice
 from carr_library.ui.recording_labels import RECORDING_UK
@@ -87,7 +87,7 @@ def handlers(values):
     factory = ast.parse('def build(' + ', '.join(values) + '):\n    return {' + result + '}\n')
     factory.body[0].body[:0] = definitions + ast.parse('def detach():\n    nonlocal alive\n    alive = False\n').body
     namespace = {'RecordingOptions': RecordingOptions, 'RecordingState': RecordingState, 'AudioCancelled': AudioCancelled, 'AudioCleanupPending': AudioCleanupPending, 'time': time, 'threading': threading,
-                 'tr': dialog_translator(values['frame'], RECORDING_UK)}
+                 'AudioUnavailable': AudioUnavailable, 'tr': dialog_translator(values['frame'], RECORDING_UK)}
     exec(compile(ast.fix_missing_locations(factory), str(source), 'exec'), namespace)
     return SimpleNamespace(**namespace['build'](**values))
 
@@ -701,6 +701,42 @@ def test_recording_language_preserves_explicit_device_and_saved_title(view, lang
     assert view.captures[0][1]['title'] == 'My recording'
     assert '/private/retained.wav' in view.values['details'].value
     assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+
+
+@pytest.mark.parametrize('language, fragments', [
+    ('en', ('microphone is connected', 'desktop apps', 'Refresh microphones', 'select your microphone again')),
+    ('uk', ('мікрофон підключено', 'класичних програм', 'Оновити список мікрофонів', 'знову виберіть мікрофон')),
+])
+def test_unavailable_capture_offers_recovery_without_changing_selection_or_saved_take(view, language, fragments):
+    # Exact WinMM error from the owned native attempt; the cause was not established.
+    detail = 'Opening the selected Windows microphone failed (1): Undefined external error.'
+    view.values['frame'].ui_language = language
+    view.handlers = handlers(view.values)
+    view.handlers.show_records((view.result,), view.result['id'])
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.service.capture = Mock(side_effect=AudioUnavailable(detail))
+    view.handlers.start()
+    view.executor.finish()
+    text = view.values['status'].GetValue()
+    assert all(fragment in text for fragment in fragments), text
+    assert text.endswith(detail)
+    assert view.progress.events[-1] == 'failed'
+    assert view.progress.holds[0].closed and view.parent.holds[0].closed
+    assert view.values['buttons']['refresh'].enabled and view.values['buttons']['start'].enabled
+    assert view.values['microphone'].GetSelection() == 0 and view.service.devices.call_count == 1
+    assert view.values['saved'].GetSelection() == 0 and len(view.values['saved'].items) == 1
+    assert view.service.capture.call_count == 1 and not view.executor.pending
+    view.values['dialog'].EndModal.assert_not_called()
+    view.values['player'].play.assert_not_called()
+
+
+def test_monitor_inventory_failure_does_not_offer_microphone_access_steps(view):
+    view.service.monitoring_outputs.side_effect = AudioUnavailable('Monitoring output unavailable.')
+    view.handlers.refresh_outputs()
+    view.executor.finish()
+    assert view.values['status'].GetValue() == 'Monitoring output unavailable.'
+    assert view.progress.events[-1] == 'failed' and not view.captures
 
 
 def test_recording_translation_catalog_and_format_fields():

@@ -43,6 +43,14 @@ RECORDING_UK = {
     "Recording operation cancelled; unfinished audio discarded.": "Операцію запису скасовано; незавершене аудіо відкинуто.",
     "Cancelled. Previous saved recordings are preserved.": "Скасовано. Попередні збережені записи не змінено.",
     "Recording operation failed": "Помилка операції запису",
+    "Recording is unavailable. Check that your microphone is connected.\n"
+    "In Windows privacy settings, check microphone access for desktop apps.\n"
+    "Choose “Refresh microphones”, then select your microphone again.\n"
+    "Details: {details}": (
+        "Запис недоступний. Перевірте, чи мікрофон підключено.\n"
+        "У параметрах конфіденційності Windows перевірте доступ класичних програм до мікрофона.\n"
+        "Натисніть «Оновити список мікрофонів» і знову виберіть мікрофон.\n"
+        "Подробиці: {details}"),
     "Select the installed local FFmpeg executable": "Виберіть установлений локальний виконуваний файл FFmpeg",
     "Windows executable (*.exe)|*.exe|All files|*": "Виконуваний файл Windows (*.exe)|*.exe|Усі файли|*",
     "Local FFmpeg selected. Refresh microphones, then explicitly choose a device.": "Локальний FFmpeg вибрано. Оновіть список мікрофонів, потім явно виберіть пристрій.",
