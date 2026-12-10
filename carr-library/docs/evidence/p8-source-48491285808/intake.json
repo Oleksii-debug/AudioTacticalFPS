@@ -1,0 +1,1075 @@
+{
+  "schema": "res11-first-p8-source-originals-complete-intake/1",
+  "status": "COMPLETE_ORIGINAL_FIRST_SOURCE_FAILURE_CUSTODY",
+  "original": {
+    "schema": "res11-fixed-p8-source-original-receipts/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48491285808,
+      "attempt": 1,
+      "source": "c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+      "branch": "res11/plan6-p8-joint-development-20261209",
+      "workflow_path": ".github/workflows/res11-p8-joint-development.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "id": 148962529046,
+        "name": "source (windows-2022)",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 148962529492,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148963394406,
+        "name": "windows-development",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "ubuntu-source",
+        "id": 16374283228,
+        "name": "res11-p8-development-source-ubuntu-24.04-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+        "bytes": 48135,
+        "sha256": "0e5a5998b5344f85e88e8efaab17c315b9a3c05ab9863242882992dfb17e924f",
+        "job_id": 148962529492,
+        "job_name": "source (ubuntu-24.04)",
+        "job_conclusion": "success",
+        "expected_files": 5
+      },
+      {
+        "role": "windows-source",
+        "id": 16373548891,
+        "name": "res11-p8-development-source-windows-2022-c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+        "bytes": 48065,
+        "sha256": "a24e9bdac1e6ebc4e69846b4e269ce7ce2d58a5f55a1122e587a552676739a20",
+        "job_id": 148962529046,
+        "job_name": "source (windows-2022)",
+        "job_conclusion": "failure",
+        "expected_files": 5
+      }
+    ],
+    "frozen_metadata_source": "Exact archived terminal attempt1 APIs and both complete original job logs; one fixed GET per source artifact, at most two total. No source or model retry.",
+    "original_archive": {
+      "commit": "240d57850cd99875beec916d025a6b870e251424",
+      "tree": "2c51c5e3126db9c3e0005ff895529ef0fa7d497e",
+      "intake": {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/root-intake.json",
+        "blob_sha": "c67375e718812cbba4be7bd9b7453fdd7cd47a29",
+        "bytes": 13278,
+        "sha256": "a2e27ac038a28e40a3cd5a9b8f4ecf91dfca83718fa96fcbc3e6f64ebf4236b3"
+      }
+    },
+    "original_api_sha256": {
+      "run": "cade2ecfae6361a593dc7d399bd7a98d65859fe5e88c1346e315a09bd07e3516",
+      "jobs": "b2308afa34d6e73243fabb0b3db5708beca80ef8d8c12693cd2f013602e42d13",
+      "artifacts": "a043f826ced9f741e508f5c022be00ecb5050f3c58791706318a85229365da16",
+      "source-commit": "21dad66b399bf09a36c4404524d2d8da308529a283ff87f0bc48062eb3daabb8"
+    },
+    "original_full_job_logs": [
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-ubuntu-source.log",
+        "blob_sha": "fbcb9082aab311cf21b53fc68ffd92327ce9cb25",
+        "bytes": 245989,
+        "sha256": "8fba6bebae9517a62dcf741eb08120fdfdd54c6c8353da2fdb5db15247d965fe"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-source-c67bb-20261210/original-windows-source.log",
+        "blob_sha": "c8a5888535822f368a6f493e7869794a6724d803",
+        "bytes": 240419,
+        "sha256": "ab53027d00d5cb0ebc4792bae11cb2687826a509ca8d3b7248d476d6d4489765"
+      }
+    ],
+    "original_product_result": "First source gate FAIL: Windows acquisition path fixture1failure, Ubuntu808pass, actual development skipped; zero model sessions, inference calls, threshold selection or quality scores. These original results remain unchanged."
+  },
+  "archive_product_base": {
+    "commit": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+    "tree": "1d05b7d0f2519ac738489f55f50af8bd3280fd0b",
+    "scope": "Add only original evidence on the corrected P8 product source. This archive does not revert to the older relay product tree, rerun the first failed source, or evaluate the corrected candidate."
+  },
+  "relay": {
+    "source": "18c5acf0246bf0179f7baf7a5352c410f7df8d9c",
+    "tree": "f6703af7f4da5cea856252f7b1cac0a169edbcec",
+    "run": 48493038627,
+    "attempt": 1,
+    "job": 148968395663,
+    "conclusion": "success",
+    "wrapper_blob": "f70524f921d74f34c2b4da0aaca3952ff47e7049",
+    "workflow_blob": "e7bb77cf95df5b5d2e1a2044057b3b98b65e99b7",
+    "author_freeze": {
+      "blob_sha": "52fab5e6ca936085048fbdcfd55690185da7e0ac",
+      "bytes": 9744,
+      "sha256": "707f0774c46b4159d7d6f6d58dd662c356d846fbe5752bb3a3229f051b844606"
+    },
+    "artifact_gets": 2,
+    "automatic_retry": false,
+    "model_calls": 0,
+    "evaluation_calls": 0,
+    "product_source_executed": false
+  },
+  "originals": [
+    {
+      "role": "ubuntu-source",
+      "zip_bytes": 48135,
+      "sha256": "0e5a5998b5344f85e88e8efaab17c315b9a3c05ab9863242882992dfb17e924f",
+      "members": [
+        {
+          "path": "ubuntu-source/originals/dependencies.json",
+          "role": "ubuntu-source",
+          "kind": "original-member",
+          "original_path": "dependencies.json",
+          "blob_sha": "f3ebab86d8e1cd00150eddb86655ae893470b798",
+          "bytes": 3025,
+          "sha256": "b71495636a7fbde013b8a769e1f9e3743c35c8e93cfdc1da7359d4aa0d3fc189",
+          "crc32": "3678024d",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "ubuntu-source/originals/p8-preflight.json",
+          "role": "ubuntu-source",
+          "kind": "original-member",
+          "original_path": "p8-preflight.json",
+          "blob_sha": "2b400e86abf970cca791d8b0a54317f4a5f62d91",
+          "bytes": 95203,
+          "sha256": "bcbb4b52530bbfa74fa60dc8638bce41f1f3eae80a76f899936938fb4b846869",
+          "crc32": "fe5d952b",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "ubuntu-source/originals/source-tree.txt",
+          "role": "ubuntu-source",
+          "kind": "original-member",
+          "original_path": "source-tree.txt",
+          "blob_sha": "452c76e2bf8b8e208101d803b7d18f02a2d705b5",
+          "bytes": 41,
+          "sha256": "b2562c9a14a92d2657384f6632e314850fdff9da2df6d8d92237b3d92c203724",
+          "crc32": "88bd6b08",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "ubuntu-source/originals/strict-source.txt",
+          "role": "ubuntu-source",
+          "kind": "original-member",
+          "original_path": "strict-source.txt",
+          "blob_sha": "bfe09319945133f15ecc4a26d7d5f4028268ab69",
+          "bytes": 152581,
+          "sha256": "c20a46f9747eeb4d75e30652df85a0ce7f935eb7043bf65ee2ae7bb24fa2b345",
+          "crc32": "3af65cba",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "ubuntu-source/originals/tested-commit.txt",
+          "role": "ubuntu-source",
+          "kind": "original-member",
+          "original_path": "tested-commit.txt",
+          "blob_sha": "8052cbf4a02a1916402cb6cda3cb645693d7157e",
+          "bytes": 41,
+          "sha256": "d203e3c430788e2c03137376bfb8a2c51e90b14e7ab231da5d79d103603c6b21",
+          "crc32": "bdfaa456",
+          "encoding": "utf-8"
+        }
+      ],
+      "total_uncompressed_bytes": 250891,
+      "all_crc32_and_sha256_match": true,
+      "all_selected_member_streams_match": true,
+      "zip_local_and_central_names_match": true,
+      "streams": 7,
+      "selected_members": [
+        "dependencies.json",
+        "p8-preflight.json",
+        "source-tree.txt",
+        "strict-source.txt",
+        "tested-commit.txt"
+      ],
+      "selected_missing": [],
+      "zip_file": {
+        "path": "ubuntu-source/original.zip",
+        "role": "ubuntu-source",
+        "kind": "zip",
+        "blob_sha": "d2616839d04ddb5907716377a8fedc84b280c49d",
+        "bytes": 48135,
+        "sha256": "0e5a5998b5344f85e88e8efaab17c315b9a3c05ab9863242882992dfb17e924f",
+        "encoding": "base64"
+      },
+      "summary_file": {
+        "path": "ubuntu-source/receipt-summary.json",
+        "role": "ubuntu-source",
+        "kind": "metadata",
+        "blob_sha": "0724eb4aeea22213fc10b0b504753f3a4a518cd3",
+        "bytes": 6297,
+        "sha256": "e2f28674b4873d995f5d618ac72e64abd46a7cd089d000fb3b29d895cf7d3d80",
+        "encoding": "utf-8"
+      }
+    },
+    {
+      "role": "windows-source",
+      "zip_bytes": 48065,
+      "sha256": "a24e9bdac1e6ebc4e69846b4e269ce7ce2d58a5f55a1122e587a552676739a20",
+      "members": [
+        {
+          "path": "windows-source/originals/dependencies.json",
+          "role": "windows-source",
+          "kind": "original-member",
+          "original_path": "dependencies.json",
+          "blob_sha": "e86b8d18c72a2b0cb4bec096506c9687259c9a71",
+          "bytes": 3116,
+          "sha256": "f4b7a9470387b50e799ec52a841e4b561e5efefb3374ac51d9cdb7d89406862f",
+          "crc32": "54b1909d",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "windows-source/originals/p8-preflight.json",
+          "role": "windows-source",
+          "kind": "original-member",
+          "original_path": "p8-preflight.json",
+          "blob_sha": "2b400e86abf970cca791d8b0a54317f4a5f62d91",
+          "bytes": 95203,
+          "sha256": "bcbb4b52530bbfa74fa60dc8638bce41f1f3eae80a76f899936938fb4b846869",
+          "crc32": "fe5d952b",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "windows-source/originals/source-tree.txt",
+          "role": "windows-source",
+          "kind": "original-member",
+          "original_path": "source-tree.txt",
+          "blob_sha": "452c76e2bf8b8e208101d803b7d18f02a2d705b5",
+          "bytes": 41,
+          "sha256": "b2562c9a14a92d2657384f6632e314850fdff9da2df6d8d92237b3d92c203724",
+          "crc32": "88bd6b08",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "windows-source/originals/strict-source.txt",
+          "role": "windows-source",
+          "kind": "original-member",
+          "original_path": "strict-source.txt",
+          "blob_sha": "d5830e521880a42f696a313a77bca41f2cac98f1",
+          "bytes": 147206,
+          "sha256": "7807b25afdaa536cc09e580701804b5dc9912f5e9017e297117c516695a528f7",
+          "crc32": "d62de4ec",
+          "encoding": "utf-8"
+        },
+        {
+          "path": "windows-source/originals/tested-commit.txt",
+          "role": "windows-source",
+          "kind": "original-member",
+          "original_path": "tested-commit.txt",
+          "blob_sha": "8052cbf4a02a1916402cb6cda3cb645693d7157e",
+          "bytes": 41,
+          "sha256": "d203e3c430788e2c03137376bfb8a2c51e90b14e7ab231da5d79d103603c6b21",
+          "crc32": "bdfaa456",
+          "encoding": "utf-8"
+        }
+      ],
+      "total_uncompressed_bytes": 245607,
+      "all_crc32_and_sha256_match": true,
+      "all_selected_member_streams_match": true,
+      "zip_local_and_central_names_match": true,
+      "streams": 7,
+      "selected_members": [
+        "dependencies.json",
+        "p8-preflight.json",
+        "source-tree.txt",
+        "strict-source.txt",
+        "tested-commit.txt"
+      ],
+      "selected_missing": [],
+      "zip_file": {
+        "path": "windows-source/original.zip",
+        "role": "windows-source",
+        "kind": "zip",
+        "blob_sha": "e8765c124bd577cbd38bcdb46482e9a752a0da6a",
+        "bytes": 48065,
+        "sha256": "a24e9bdac1e6ebc4e69846b4e269ce7ce2d58a5f55a1122e587a552676739a20",
+        "encoding": "base64"
+      },
+      "summary_file": {
+        "path": "windows-source/receipt-summary.json",
+        "role": "windows-source",
+        "kind": "metadata",
+        "blob_sha": "9a8ec64d0c06e99968b3a9c6595c16bd171fa5cf",
+        "bytes": 6300,
+        "sha256": "1875b1a2df01534a3135aa33dbbbaa58d3eb0159f652ab452774182604442264",
+        "encoding": "utf-8"
+      }
+    }
+  ],
+  "independent_transport_checks": {
+    "complete_streams": 14,
+    "original_zip_streams": 2,
+    "original_summary_streams": 2,
+    "original_member_streams": 10,
+    "total_original_zip_bytes": 96200,
+    "total_uncompressed_bytes": 496498,
+    "every_stream_index_base64_length_sha256_verified": true,
+    "every_zip_central_local_member_name_size_crc32_sha256_verified": true,
+    "selected_streams_match_independently_inflated_members": true,
+    "every19_archival_blob_read_back_exact": true,
+    "readback_staging_commit": "824408ca3536b32012f1008df1e344829308cc87",
+    "helper_blobs": {
+      "base64_utf8_sha256_crc32": "37ebe0d1c26e94e380deb25574c5ffa26eb891a9",
+      "raw_deflate": "99b078109cb209a222e0932c5bf59b43f8e62cd0",
+      "p8_frame_zip_decoder": "513a54c3f4dea22027036108ce8694026223b1b7"
+    },
+    "original_bytes_normalized": false
+  },
+  "original_source_receipt_checks": [
+    {
+      "role": "ubuntu-source",
+      "tested_commit": "c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+      "source_tree": "af3c24e215e0b7801efa5aa85988e2b8be18a868",
+      "source_bindings_exact": true,
+      "preflight_status": "PASS_PRE_MODEL",
+      "preflight_schema": "plan6-p8-preflight/1",
+      "preflight_keys": [
+        "candidate",
+        "fixture_sha256",
+        "graph_inspection_receipt_sha256",
+        "model_identity",
+        "model_initializations_attempted",
+        "model_instances",
+        "model_manifest",
+        "old_features_sha256",
+        "old_selection_sha256",
+        "preparation_index_sha256",
+        "preparation_intake_sha256",
+        "prior_p5_features_sha256",
+        "prior_p5_model_identity",
+        "prior_p5_selection_sha256",
+        "prior_p6_features_sha256",
+        "prior_p6_model_identity",
+        "prior_p6_native_diagnostic_sha256",
+        "prior_p6_qualification_sha256",
+        "prior_p6_replay_sha256",
+        "prior_p6_selection_sha256",
+        "prior_p7_features_sha256",
+        "prior_p7_intake_sha256",
+        "prior_p7_model_identity",
+        "prior_p7_selection_sha256",
+        "production_activation",
+        "projection_sha256",
+        "prospective_selection_sha256",
+        "protocol_sha256",
+        "quality_acceptance",
+        "schema",
+        "source_commit",
+        "source_sha256",
+        "status"
+      ],
+      "dependencies": 70,
+      "suites": 20,
+      "passed": 808,
+      "failed": 0,
+      "skipped": 0,
+      "all_archived_source_intake_rows_match": true,
+      "failures": [],
+      "suite_rows": [
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p8_pair_scorer.py",
+          "passed": 58,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p8_acquisition.py",
+          "passed": 62,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p7_pair_scorer.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p7_development.py",
+          "passed": 74,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p7_acquisition.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p6_pair_scorer.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p8_development.py",
+          "passed": 103,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p6_acquisition.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p5_pair_scorer.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p6_development.py",
+          "passed": 57,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p5_acquisition.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p4_runtime.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p4_atomic_coverage.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p5_development.py",
+          "passed": 50,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p4_candidate_receipts.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_semantic_bundle_integrity.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_res11_semantic_source_id.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_res11_semantic_token_admission.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_semantic_cache_boundary.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/packaging/test_model_bundle.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ]
+    },
+    {
+      "role": "windows-source",
+      "tested_commit": "c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+      "source_tree": "af3c24e215e0b7801efa5aa85988e2b8be18a868",
+      "source_bindings_exact": true,
+      "preflight_status": "PASS_PRE_MODEL",
+      "preflight_schema": "plan6-p8-preflight/1",
+      "preflight_keys": [
+        "candidate",
+        "fixture_sha256",
+        "graph_inspection_receipt_sha256",
+        "model_identity",
+        "model_initializations_attempted",
+        "model_instances",
+        "model_manifest",
+        "old_features_sha256",
+        "old_selection_sha256",
+        "preparation_index_sha256",
+        "preparation_intake_sha256",
+        "prior_p5_features_sha256",
+        "prior_p5_model_identity",
+        "prior_p5_selection_sha256",
+        "prior_p6_features_sha256",
+        "prior_p6_model_identity",
+        "prior_p6_native_diagnostic_sha256",
+        "prior_p6_qualification_sha256",
+        "prior_p6_replay_sha256",
+        "prior_p6_selection_sha256",
+        "prior_p7_features_sha256",
+        "prior_p7_intake_sha256",
+        "prior_p7_model_identity",
+        "prior_p7_selection_sha256",
+        "production_activation",
+        "projection_sha256",
+        "prospective_selection_sha256",
+        "protocol_sha256",
+        "quality_acceptance",
+        "schema",
+        "source_commit",
+        "source_sha256",
+        "status"
+      ],
+      "dependencies": 72,
+      "suites": 20,
+      "passed": 807,
+      "failed": 1,
+      "skipped": 0,
+      "all_archived_source_intake_rows_match": true,
+      "failures": [
+        {
+          "status": "FAIL",
+          "suite": "tests/search/test_plan6_p8_acquisition.py",
+          "passed": 61,
+          "failed": 1,
+          "skipped": 0,
+          "pytest_exit": 1
+        }
+      ],
+      "suite_rows": [
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p8_pair_scorer.py",
+          "passed": 58,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "FAIL",
+          "suite": "tests/search/test_plan6_p8_acquisition.py",
+          "passed": 61,
+          "failed": 1,
+          "skipped": 0,
+          "pytest_exit": 1
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p7_pair_scorer.py",
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p7_development.py",
+          "passed": 74,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p7_acquisition.py",
+          "passed": 27,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p6_pair_scorer.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p8_development.py",
+          "passed": 103,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p6_acquisition.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p5_pair_scorer.py",
+          "passed": 41,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p6_development.py",
+          "passed": 57,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p5_acquisition.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p5_development.py",
+          "passed": 50,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p4_atomic_coverage.py",
+          "passed": 23,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p4_runtime.py",
+          "passed": 35,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_semantic_bundle_integrity.py",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_plan6_p4_candidate_receipts.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_res11_semantic_source_id.py",
+          "passed": 44,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_res11_semantic_token_admission.py",
+          "passed": 22,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/packaging/test_model_bundle.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        },
+        {
+          "status": "PASS",
+          "suite": "tests/search/test_semantic_cache_boundary.py",
+          "passed": 29,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0
+        }
+      ]
+    }
+  ],
+  "original_preflight": {
+    "same_bytes_both_platforms": true,
+    "bytes": 95203,
+    "sha256": "bcbb4b52530bbfa74fa60dc8638bce41f1f3eae80a76f899936938fb4b846869",
+    "schema": "plan6-p8-preflight/1",
+    "status": "PASS_PRE_MODEL",
+    "source_commit": "c67bbcadb4dcf5c4a60960309c2deabba2ef5ca1",
+    "recorded_source_file_hashes": 594,
+    "model_instances": 0,
+    "model_initializations_attempted": 0,
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED",
+    "scope": "Consume and bind the exact first reported preflight; do not recompute594 source hashes or invoke its product source."
+  },
+  "original_conclusions": {
+    "ubuntu_source": "PASS;808 passed,0 failed,0 skipped across20 required suites",
+    "windows_source": "FAIL;807 passed,1 failed,0 skipped across20 required suites",
+    "windows_failure": "test_plan6_p8_acquisition.py::test_unsafe_zip_paths_are_rejected_before_any_extraction[a\\\\b] did not raise AcquisitionError",
+    "actual_development_job": 148963394406,
+    "actual_development_conclusion": "skipped",
+    "real_resource_acquisition": 0,
+    "real_model_sessions": 0,
+    "real_inference_calls": 0,
+    "threshold_selected": false,
+    "quality_scores": 0,
+    "original_run": "FAIL"
+  },
+  "storage_path_check": {
+    "actual_windows_workspace": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS",
+    "files": 20,
+    "max_absolute_length": 130,
+    "all_below260": true,
+    "paths": [
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/ubuntu-source/original.zip",
+        "absolute_length": 114
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/ubuntu-source/receipt-summary.json",
+        "absolute_length": 122
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/ubuntu-source/originals/dependencies.json",
+        "absolute_length": 129
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/ubuntu-source/originals/p8-preflight.json",
+        "absolute_length": 129
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/ubuntu-source/originals/source-tree.txt",
+        "absolute_length": 127
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/ubuntu-source/originals/strict-source.txt",
+        "absolute_length": 129
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/ubuntu-source/originals/tested-commit.txt",
+        "absolute_length": 129
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/windows-source/original.zip",
+        "absolute_length": 115
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/windows-source/receipt-summary.json",
+        "absolute_length": 123
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/windows-source/originals/dependencies.json",
+        "absolute_length": 130
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/windows-source/originals/p8-preflight.json",
+        "absolute_length": 130
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/windows-source/originals/source-tree.txt",
+        "absolute_length": 128
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/windows-source/originals/strict-source.txt",
+        "absolute_length": 130
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/windows-source/originals/tested-commit.txt",
+        "absolute_length": 130
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/relay-first-job.log",
+        "absolute_length": 107
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/relay-run-attempt1.json",
+        "absolute_length": 111
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/relay-jobs-attempt1.json",
+        "absolute_length": 112
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/relay-artifacts.json",
+        "absolute_length": 108
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/v8-original-receipt-decoder.js",
+        "absolute_length": 118
+      },
+      {
+        "path": "carr-library/docs/evidence/p8-source-48491285808/intake.json",
+        "absolute_length": 99
+      }
+    ]
+  },
+  "all_archival_files": [
+    {
+      "path": "ubuntu-source/original.zip",
+      "role": "ubuntu-source",
+      "kind": "zip",
+      "blob_sha": "d2616839d04ddb5907716377a8fedc84b280c49d",
+      "bytes": 48135,
+      "sha256": "0e5a5998b5344f85e88e8efaab17c315b9a3c05ab9863242882992dfb17e924f",
+      "encoding": "base64"
+    },
+    {
+      "path": "ubuntu-source/receipt-summary.json",
+      "role": "ubuntu-source",
+      "kind": "metadata",
+      "blob_sha": "0724eb4aeea22213fc10b0b504753f3a4a518cd3",
+      "bytes": 6297,
+      "sha256": "e2f28674b4873d995f5d618ac72e64abd46a7cd089d000fb3b29d895cf7d3d80",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "ubuntu-source/originals/dependencies.json",
+      "role": "ubuntu-source",
+      "kind": "original-member",
+      "original_path": "dependencies.json",
+      "blob_sha": "f3ebab86d8e1cd00150eddb86655ae893470b798",
+      "bytes": 3025,
+      "sha256": "b71495636a7fbde013b8a769e1f9e3743c35c8e93cfdc1da7359d4aa0d3fc189",
+      "crc32": "3678024d",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "ubuntu-source/originals/p8-preflight.json",
+      "role": "ubuntu-source",
+      "kind": "original-member",
+      "original_path": "p8-preflight.json",
+      "blob_sha": "2b400e86abf970cca791d8b0a54317f4a5f62d91",
+      "bytes": 95203,
+      "sha256": "bcbb4b52530bbfa74fa60dc8638bce41f1f3eae80a76f899936938fb4b846869",
+      "crc32": "fe5d952b",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "ubuntu-source/originals/source-tree.txt",
+      "role": "ubuntu-source",
+      "kind": "original-member",
+      "original_path": "source-tree.txt",
+      "blob_sha": "452c76e2bf8b8e208101d803b7d18f02a2d705b5",
+      "bytes": 41,
+      "sha256": "b2562c9a14a92d2657384f6632e314850fdff9da2df6d8d92237b3d92c203724",
+      "crc32": "88bd6b08",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "ubuntu-source/originals/strict-source.txt",
+      "role": "ubuntu-source",
+      "kind": "original-member",
+      "original_path": "strict-source.txt",
+      "blob_sha": "bfe09319945133f15ecc4a26d7d5f4028268ab69",
+      "bytes": 152581,
+      "sha256": "c20a46f9747eeb4d75e30652df85a0ce7f935eb7043bf65ee2ae7bb24fa2b345",
+      "crc32": "3af65cba",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "ubuntu-source/originals/tested-commit.txt",
+      "role": "ubuntu-source",
+      "kind": "original-member",
+      "original_path": "tested-commit.txt",
+      "blob_sha": "8052cbf4a02a1916402cb6cda3cb645693d7157e",
+      "bytes": 41,
+      "sha256": "d203e3c430788e2c03137376bfb8a2c51e90b14e7ab231da5d79d103603c6b21",
+      "crc32": "bdfaa456",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "windows-source/original.zip",
+      "role": "windows-source",
+      "kind": "zip",
+      "blob_sha": "e8765c124bd577cbd38bcdb46482e9a752a0da6a",
+      "bytes": 48065,
+      "sha256": "a24e9bdac1e6ebc4e69846b4e269ce7ce2d58a5f55a1122e587a552676739a20",
+      "encoding": "base64"
+    },
+    {
+      "path": "windows-source/receipt-summary.json",
+      "role": "windows-source",
+      "kind": "metadata",
+      "blob_sha": "9a8ec64d0c06e99968b3a9c6595c16bd171fa5cf",
+      "bytes": 6300,
+      "sha256": "1875b1a2df01534a3135aa33dbbbaa58d3eb0159f652ab452774182604442264",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "windows-source/originals/dependencies.json",
+      "role": "windows-source",
+      "kind": "original-member",
+      "original_path": "dependencies.json",
+      "blob_sha": "e86b8d18c72a2b0cb4bec096506c9687259c9a71",
+      "bytes": 3116,
+      "sha256": "f4b7a9470387b50e799ec52a841e4b561e5efefb3374ac51d9cdb7d89406862f",
+      "crc32": "54b1909d",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "windows-source/originals/p8-preflight.json",
+      "role": "windows-source",
+      "kind": "original-member",
+      "original_path": "p8-preflight.json",
+      "blob_sha": "2b400e86abf970cca791d8b0a54317f4a5f62d91",
+      "bytes": 95203,
+      "sha256": "bcbb4b52530bbfa74fa60dc8638bce41f1f3eae80a76f899936938fb4b846869",
+      "crc32": "fe5d952b",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "windows-source/originals/source-tree.txt",
+      "role": "windows-source",
+      "kind": "original-member",
+      "original_path": "source-tree.txt",
+      "blob_sha": "452c76e2bf8b8e208101d803b7d18f02a2d705b5",
+      "bytes": 41,
+      "sha256": "b2562c9a14a92d2657384f6632e314850fdff9da2df6d8d92237b3d92c203724",
+      "crc32": "88bd6b08",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "windows-source/originals/strict-source.txt",
+      "role": "windows-source",
+      "kind": "original-member",
+      "original_path": "strict-source.txt",
+      "blob_sha": "d5830e521880a42f696a313a77bca41f2cac98f1",
+      "bytes": 147206,
+      "sha256": "7807b25afdaa536cc09e580701804b5dc9912f5e9017e297117c516695a528f7",
+      "crc32": "d62de4ec",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "windows-source/originals/tested-commit.txt",
+      "role": "windows-source",
+      "kind": "original-member",
+      "original_path": "tested-commit.txt",
+      "blob_sha": "8052cbf4a02a1916402cb6cda3cb645693d7157e",
+      "bytes": 41,
+      "sha256": "d203e3c430788e2c03137376bfb8a2c51e90b14e7ab231da5d79d103603c6b21",
+      "crc32": "bdfaa456",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "relay-first-job.log",
+      "kind": "relay-original",
+      "blob_sha": "0f4e55e02b3d8f6f8d7a3be71bd8446b17cff0c6",
+      "bytes": 854975,
+      "sha256": "313a20b6a87a97f52512374ac9031981a57785ea10dbc07a510e36510aa5ed7d",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "relay-run-attempt1.json",
+      "kind": "relay-original",
+      "blob_sha": "5d263dfb2f1bcafc79c6d584d36e57151a8a9c8d",
+      "bytes": 13595,
+      "sha256": "74b67032a48c87c558c7fda76cb2cc7993059297cf9ac50b47c8c0b873b0d045",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "relay-jobs-attempt1.json",
+      "kind": "relay-original",
+      "blob_sha": "e64147d663d6249b71d5d3c30692c467a5ff8e46",
+      "bytes": 2568,
+      "sha256": "f7de011d070b3f92a3ef5b067764cd638c664d60c52ca9975d2b16a01630bb5b",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "relay-artifacts.json",
+      "kind": "relay-original",
+      "blob_sha": "d65cdbab4288e885ab2e112c5783c772d1895528",
+      "bytes": 838,
+      "sha256": "31fc697a6f13c3c3faf7185ea913a0d2a6e24c13ea68c074a33dc24bf5678457",
+      "encoding": "utf-8"
+    },
+    {
+      "path": "v8-original-receipt-decoder.js",
+      "kind": "byte-decoder",
+      "blob_sha": "513a54c3f4dea22027036108ce8694026223b1b7",
+      "bytes": 8208,
+      "sha256": "fd7cedbfebbbaf1e0bae3939bbb56d88ad557c9e4aa5df1b8f58e02519f7217e",
+      "encoding": "utf-8"
+    }
+  ],
+  "changes": {
+    "product_source": 0,
+    "quality_policy": 0,
+    "thresholds": 0,
+    "tests": 0,
+    "workflows": 0,
+    "new_gates": 0,
+    "original_outputs_replaced": 0,
+    "model_or_source_reruns": 0
+  },
+  "acceptance": "This completes custody of the first failed source run only. Later corrected P8 development/ordinary acceptance remains a separate first result owned by root; no fresh quality credit is claimed here."
+}
