@@ -59,11 +59,14 @@ def frozen(tmp_path):
         preserved_evidence=[copy_file(item['path']) for item in
             (campaign.FIRST70_REVIEW, campaign.WIRE5_REVIEW, campaign.WIRE5_INTAKE,
              campaign.WIRE6_REVIEW, campaign.WIRE6_INTAKE,
-             campaign.WIRE7_INTAKE, campaign.WIRE4_INTAKE, campaign.WIRE4_REVIEW)],
+             campaign.WIRE7_INTAKE, campaign.WIRE4_INTAKE, campaign.WIRE4_REVIEW,
+             campaign.QWEN3_INTAKE, campaign.QWEN3_REVIEW)],
         prior_wire4_first70=dict(campaign.PRIOR_WIRE4),
         prior_wire5_first70=dict(campaign.PRIOR_WIRE5),
         prior_wire6_first70=dict(campaign.PRIOR_WIRE6),
         prior_wire7_first70=dict(campaign.PRIOR_WIRE7),
+        prior_qwen3_first70=dict(campaign.PRIOR_QWEN3),
+        protocol_change=deepcopy(campaign.PROTOCOL_CHANGE),
         research_wire=dict(campaign.RESEARCH_WIRE),
         preserved_product_bounds=dict(local_llm_total_seconds=600,io_seconds=30,
             parsed_output_bytes=24000,claims=33),
@@ -94,7 +97,7 @@ def test_all_seven_exact_original_labels_remain_exposed(frozen):
     assert {c['id']:c['sha256'] for c in spec['cohorts']}==campaign.KNOWN_CORPORA
     assert sum(len(v) for v in fixtures.values())==70
     assert spec['schedule']['max_parallel']==7
-    assert campaign.artifact_name(SOURCE, 'regression-v1') == 'res11-qwen3-resource-cohort-' + SOURCE + '-regression-v1'
+    assert campaign.artifact_name(SOURCE, 'regression-v1') == 'res11-reasoned-cohort-' + SOURCE + '-regression-v1'
     assert spec['fresh_cases']==0 and spec['production_acceptance'] is False
 
 @pytest.mark.parametrize('mutate',[
@@ -146,6 +149,19 @@ def test_all_seven_exact_original_labels_remain_exposed(frozen):
     lambda s:s['model'].update(runtime_sha256='0'*64),
     lambda s:s['model']['weight_sha256'].append('0'*64),
     lambda s:s['model']['weight_sha256'].__setitem__(0, '0'*64),
+    lambda s:s['prior_qwen3_first70'].update(status='PASS'),
+    lambda s:s['prior_qwen3_first70'].update(outputs_replaced=True),
+    lambda s:s['prior_qwen3_first70'].update(independent_accepted=64),
+    lambda s:s['prior_qwen3_first70'].update(meaning_failures=0),
+    lambda s:s['prior_qwen3_first70'].update(protocol_rejections=0),
+    lambda s:s['preserved_evidence'].__setitem__(slice(None),
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.QWEN3_INTAKE['path']]),
+    lambda s:s['preserved_evidence'].__setitem__(slice(None),
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.QWEN3_REVIEW['path']]),
+    lambda s:s['protocol_change'].update(reasoning_max_chars=801),
+    lambda s:s['protocol_change'].update(whole_response_validation_before_verdict=False),
+    lambda s:s['protocol_change'].update(strict_text_validation_unchanged=False),
+    lambda s:s['protocol_change']['verdicts'].append('partial'),
     lambda s:s['policy'].update(sha256='0'*64),
 ])
 def test_exposure_bounds_previous_failure_and_policy_cannot_be_relabelled(frozen,mutate):

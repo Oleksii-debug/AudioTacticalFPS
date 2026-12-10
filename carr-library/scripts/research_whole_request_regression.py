@@ -1,4 +1,4 @@
-"""Frozen seven exposed prerequisites for the Qwen3 resource-only research successor.
+"""Frozen seven exposed prerequisites for the reasoned-verdict research successor.
 
 The existing qualifier owns every product operation and model attempt. This
 module only binds inputs, invokes one unchanged ten-case run, and audits first
@@ -73,13 +73,17 @@ PRIOR_WIRE7 = dict(source_commit='983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6',
     backup_restores=7,
     archive_commit='050d4d26762746964d370c14029d680ab868af5c',
     original_intake_sha256=WIRE7_INTAKE['sha256'], outputs_replaced=False)
+QWEN3_INTAKE = {"path": "docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/root-intake.json", "sha256": "b616b4f14646a3bed166f23db9d8b55cfa93f052013b78d7b3e91646c6e76e58"}
+QWEN3_REVIEW = {"path": "docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/semantic-review-summary.json", "sha256": "91453eba59b29b85aa605f86aaec6eb776acfa801c2ca9f421218d149369e9fb"}
+PRIOR_QWEN3 = {"source_commit": "6306c0c4c623851c77384517ec185875508e3ff9", "run_id": 48457470428, "run_attempt": 1, "status": "FAIL", "requests": 70, "responses": 70, "automatic_passes": 64, "independent_accepted": 61, "meaning_failures": 8, "saved_drafts": 69, "protocol_rejections": 1, "backup_restores": 7, "archive_commit": "e135aec288f2da611245e23caf6c9614f92a443a", "independent_review_sha256": "91453eba59b29b85aa605f86aaec6eb776acfa801c2ca9f421218d149369e9fb", "outputs_replaced": False}
+PROTOCOL_CHANGE = {"previous_draft_schema": "carr-research-draft/6", "draft_schema": "carr-research-draft/7", "audit_fields": ["reasoning", "verdict"], "reasoning_max_chars": 800, "verdicts": ["answer", "abstain"], "whole_response_validation_before_verdict": True, "stored_draft_schema": "carr-research-draft/1", "provider_model_runtime_unchanged": True, "strict_text_validation_unchanged": True, "findings_and_source_bounds_unchanged": True}
 RESOURCE_CHANGE = dict(previous_claims=33, claims=33, max_sources=32,
     max_output_tokens=1536, parsed_output_bytes=24000,
     reason='At most 33 directly displayed findings after a bounded whole-original-request audit; no second inference or rewritten question.')
 PENDING = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
 POLICY_SHA256 = 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
-RESEARCH_WIRE = dict(draft_schema='carr-research-draft/6',
-                     assessment_reference='whole_original_request_grounding', max_output_tokens=1536)
+RESEARCH_WIRE = dict(draft_schema='carr-research-draft/7',
+                     assessment_reference='whole_original_request_reasoned_verdict', max_output_tokens=1536)
 SERVER_PARAMETERS = ('--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 '
                      '--n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536')
 MODEL_FILENAME = 'Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf'
@@ -105,7 +109,8 @@ INVENTORY_PATHS = ('src', 'bootstrap', 'scripts', 'tests/research', 'tests/reade
     '../.github/workflows/res11-part-grounded-research.yml',
     '../.github/workflows/res11-whole-request-research.yml',
     '../.github/workflows/res11-request-scope-research.yml',
-    '../.github/workflows/res11-qwen3-research-regression.yml')
+    '../.github/workflows/res11-qwen3-research-regression.yml',
+    '../.github/workflows/res11-reasoned-research-regression.yml')
 
 
 def require(condition, message):
@@ -244,6 +249,14 @@ def load_campaign(root, path, digest):
             'The complete original wire7 failure and intake must remain bound.')
     require(campaign['prior_wire7_first70'] == PRIOR_WIRE7,
             'The original wire7 first70 failure may not be replaced or relabelled.')
+    for required in (QWEN3_INTAKE, QWEN3_REVIEW):
+        require(any(item['path'] == required['path'] and item['sha256'] == required['sha256']
+                    for item in preserved),
+                'The complete first Qwen3 original failure and independent review must remain bound.')
+    require(campaign['prior_qwen3_first70'] == PRIOR_QWEN3,
+            'The original Qwen3 first70 failure may not be replaced or relabelled.')
+    require(campaign['protocol_change'] == PROTOCOL_CHANGE,
+            'The reasoned-verdict wire change must retain its fixed scope and bounds.')
     for item in preserved:
         bound_file(root, item)
     require(campaign['qualification_scope'] == QUALIFICATION_SCOPE
@@ -288,7 +301,7 @@ def binding(campaign, digest, source, cohort):
         qualifier_sha256=campaign['source_components']['qualifier']['files']['scripts/qualify_local_research_answers.py']['sha256'],
         prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
         model=campaign['model'], qualifier_seconds=3600, maximum_model_calls=10,
-        wire_protocol='carr-research-draft/6', max_output_tokens=1536, automatic_retry=False,
+        wire_protocol='carr-research-draft/7', max_output_tokens=1536, automatic_retry=False,
         qualification_scope=QUALIFICATION_SCOPE, production_acceptance=False, first_failed_attempt_replaced=False)
 
 
@@ -631,7 +644,7 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
 
 
 def artifact_name(source, cohort_id):
-    return 'res11-qwen3-resource-cohort-' + source + '-' + cohort_id
+    return 'res11-reasoned-cohort-' + source + '-' + cohort_id
 
 
 def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, source_job_result, matrix_job_result):
