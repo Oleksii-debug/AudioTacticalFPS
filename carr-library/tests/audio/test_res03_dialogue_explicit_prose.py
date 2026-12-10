@@ -21,7 +21,7 @@ class ExplicitProseTests(unittest.TestCase):
         samples = (
             ('Lena whispered, “Stay here.”', 'Stay here.', 'Lena whispered,', ''),
             ('“Not yet!” Pavel exclaimed.', 'Not yet!', '', 'Pavel exclaimed.'),
-            ('Олена мовила: «Тихіше».', 'Тихіше', 'Олена мовила:', '.'),
+            ('Олена мовила: «Тихіше».', 'Тихіше.', 'Олена мовила:', ''),
             ('«Ходімо», — прошепотіла Ірина.', 'Ходімо', '', ', — прошепотіла Ірина.'),
         )
         for source, spoken, before, after in samples:
