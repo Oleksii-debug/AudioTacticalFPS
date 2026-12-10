@@ -1,0 +1,28 @@
+RUN: required suite: tests/search/test_semantic_window_page_ranking.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-model-eval-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/search/test_semantic_window_page_ranking.py::test_lexical_match_crossing_windows_keeps_original_parent_span[railway bridge] PASSED [ 11%]
+tests/search/test_semantic_window_page_ranking.py::test_lexical_match_crossing_windows_keeps_original_parent_span["railway bridge"] PASSED [ 22%]
+tests/search/test_semantic_window_page_ranking.py::test_matching_bounded_tail_is_preferred_to_the_whole_parent PASSED [ 33%]
+tests/search/test_semantic_window_page_ranking.py::test_semantic_windows_are_deduplicated_before_limiting_parent_pages PASSED [ 44%]
+tests/search/test_semantic_window_page_ranking.py::test_model_window_keys_remain_authorized[foreign] PASSED [ 55%]
+tests/search/test_semantic_window_page_ranking.py::test_model_window_keys_remain_authorized[revision] PASSED [ 66%]
+tests/search/test_semantic_window_page_ranking.py::test_model_window_keys_remain_authorized[duplicate] PASSED [ 77%]
+tests/search/test_semantic_window_page_ranking.py::test_cancel_after_model_never_returns_lexical_fallback PASSED [ 88%]
+tests/search/test_semantic_window_page_ranking.py::test_actual_pinned_tokenizer_boundary_preserves_lexical_match PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-274bbskf\junit.xml -
+============================= slowest 5 durations =============================
+0.96s call     tests/search/test_semantic_window_page_ranking.py::test_actual_pinned_tokenizer_boundary_preserves_lexical_match
+0.10s call     tests/search/test_semantic_window_page_ranking.py::test_semantic_windows_are_deduplicated_before_limiting_parent_pages
+0.09s call     tests/search/test_semantic_window_page_ranking.py::test_lexical_match_crossing_windows_keeps_original_parent_span[railway bridge]
+0.00s call     tests/search/test_semantic_window_page_ranking.py::test_matching_bounded_tail_is_preferred_to_the_whole_parent
+0.00s call     tests/search/test_semantic_window_page_ranking.py::test_lexical_match_crossing_windows_keeps_original_parent_span["railway bridge"]
+============================== 9 passed in 1.24s ==============================
+PASS: tests/search/test_semantic_window_page_ranking.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.67
+Required suites complete: 1; passed=1; failed=0

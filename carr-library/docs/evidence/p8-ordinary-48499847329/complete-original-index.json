@@ -1,0 +1,1547 @@
+{
+  "schema": "res11-p8-ordinary-complete-original-index/1",
+  "scope": "FIRST_ORIGINAL_RECEIPTS_ONLY",
+  "base": {
+    "commit": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+    "tree": "019872012629542c023f19bb5fcd322e81383368"
+  },
+  "original": {
+    "id": 48499847329,
+    "attempt": 1,
+    "source": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+    "branch": "res11/plan6-p8-ordinary-regression-20261210",
+    "workflow_path": ".github/workflows/res11-p8-ordinary-regression.yml",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure"
+  },
+  "custody": {
+    "source": "b080cd8dedd6c029723ff4e3da618d4eebee1bd6",
+    "tree": "c35e327208aac38dff5b68a2cfe3b36bbcce946b",
+    "branch": "res11/plan6-p8-ordinary-originals-20261210",
+    "workflow": ".github/workflows/res11-p8-ordinary-original-receipts.yml",
+    "run": 48504529029,
+    "attempt": 1,
+    "conclusion": "success",
+    "job": 149006896192,
+    "first_artifact_gets": 3,
+    "automatic_retry": false,
+    "model_calls": 0,
+    "evaluation_calls": 0,
+    "product_source_executed": false,
+    "relay_log": {
+      "bytes": 1084716,
+      "sha256": "d7064137aacfde1d2f97e02d952535c093492c4533a4067a91c102d8669e27dc",
+      "parts": [
+        "carr-library/docs/evidence/p8-ordinary-48499847329/custody/receipt-job.01.log",
+        "carr-library/docs/evidence/p8-ordinary-48499847329/custody/receipt-job.02.log"
+      ],
+      "reconstruct": "Concatenate the two raw UTF-8 parts in listed order without adding separators."
+    },
+    "relay_output_api_record_only": {
+      "id": 16384955771,
+      "name": "res11-p8-ordinary-original-receipts-b080cd8dedd6c029723ff4e3da618d4eebee1bd6",
+      "bytes": 1282414,
+      "digest": "sha256:7a798fa2dcacc8e1b8ed27f32068a72e8fe7060eb1574814b8335693ff794f29",
+      "relay_artifact_zip_downloaded": false
+    }
+  },
+  "original_artifacts": [
+    {
+      "role": "ubuntu-source",
+      "artifact": {
+        "bytes": 98249,
+        "id": 16379227665,
+        "job_conclusion": "success",
+        "job_id": 148991136570,
+        "job_name": "source (ubuntu-24.04)",
+        "name": "res11-p8-source-ubuntu-24.04-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "role": "ubuntu-source",
+        "sha256": "e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8"
+      },
+      "verified": {
+        "zip_bytes": 98249,
+        "sha256": "e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8",
+        "members": 5,
+        "total_uncompressed_bytes": 723464,
+        "all_crc32_and_sha256_match": true,
+        "all_selected_member_streams_match": true,
+        "zip_local_and_central_names_match": true
+      },
+      "streams": [
+        {
+          "schema": "res11-p8-ordinary-receipt-payload/1",
+          "kind": "zip",
+          "path": "original.zip",
+          "bytes": 98249,
+          "sha256": "e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8",
+          "chunks": 8,
+          "crc32": "d408e145"
+        },
+        {
+          "schema": "res11-p8-ordinary-receipt-payload/1",
+          "kind": "metadata",
+          "path": "receipt-summary.json",
+          "bytes": 5606,
+          "sha256": "0ab4765301c62391345dd401912cc90cb6d2e0aeb4bc5bfbd6d0a0275142d9a8",
+          "chunks": 1,
+          "crc32": "f3c8b38c"
+        }
+      ],
+      "archive_path": "carr-library/docs/evidence/p8-ordinary-48499847329/zip/ubuntu-source.zip.base64",
+      "summary_path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/ubuntu-source-metadata.json"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "artifact": {
+        "bytes": 545122,
+        "id": 16381300840,
+        "job_conclusion": "failure",
+        "job_id": 148993198049,
+        "job_name": "windows-model-evaluation",
+        "name": "res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "role": "windows-model-evaluation",
+        "sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e"
+      },
+      "verified": {
+        "zip_bytes": 545122,
+        "sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e",
+        "members": 92,
+        "total_uncompressed_bytes": 6336173,
+        "all_crc32_and_sha256_match": true,
+        "all_selected_member_streams_match": true,
+        "zip_local_and_central_names_match": true
+      },
+      "streams": [
+        {
+          "schema": "res11-p8-ordinary-receipt-payload/1",
+          "kind": "zip",
+          "path": "original.zip",
+          "bytes": 545122,
+          "sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e",
+          "chunks": 45,
+          "crc32": "d10eecdd"
+        },
+        {
+          "schema": "res11-p8-ordinary-receipt-payload/1",
+          "kind": "metadata",
+          "path": "receipt-summary.json",
+          "bytes": 31911,
+          "sha256": "a1340050bce469f4fe652fbfc85551142c88714655f9ff65f77b8ddd1890c722",
+          "chunks": 3,
+          "crc32": "89bb4903"
+        }
+      ],
+      "archive_path": "carr-library/docs/evidence/p8-ordinary-48499847329/zip/windows-model-evaluation.zip.base64",
+      "summary_path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/windows-model-evaluation-metadata.json"
+    },
+    {
+      "role": "windows-source",
+      "artifact": {
+        "bytes": 96983,
+        "id": 16380782457,
+        "job_conclusion": "success",
+        "job_id": 148991137213,
+        "job_name": "source (windows-2022)",
+        "name": "res11-p8-source-windows-2022-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "role": "windows-source",
+        "sha256": "2b6ffb61ee2207889fe14dca3c6b4fb0aa29681a896d0db1a863c8d9a0f4697a"
+      },
+      "verified": {
+        "zip_bytes": 96983,
+        "sha256": "2b6ffb61ee2207889fe14dca3c6b4fb0aa29681a896d0db1a863c8d9a0f4697a",
+        "members": 5,
+        "total_uncompressed_bytes": 704831,
+        "all_crc32_and_sha256_match": true,
+        "all_selected_member_streams_match": true,
+        "zip_local_and_central_names_match": true
+      },
+      "streams": [
+        {
+          "schema": "res11-p8-ordinary-receipt-payload/1",
+          "kind": "zip",
+          "path": "original.zip",
+          "bytes": 96983,
+          "sha256": "2b6ffb61ee2207889fe14dca3c6b4fb0aa29681a896d0db1a863c8d9a0f4697a",
+          "chunks": 8,
+          "crc32": "4b2718a8"
+        },
+        {
+          "schema": "res11-p8-ordinary-receipt-payload/1",
+          "kind": "metadata",
+          "path": "receipt-summary.json",
+          "bytes": 5608,
+          "sha256": "8333eb93b8a50b2a88c7fb37697f26086dffcfad9fa3635d904942b8fb165952",
+          "chunks": 1,
+          "crc32": "44e30532"
+        }
+      ],
+      "archive_path": "carr-library/docs/evidence/p8-ordinary-48499847329/zip/windows-source.zip.base64",
+      "summary_path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/windows-source-metadata.json"
+    }
+  ],
+  "tally": {
+    "original_zips": 3,
+    "original_zip_bytes": 740354,
+    "streams": 6,
+    "selected_member_streams": 0,
+    "original_members": 102,
+    "expanded_bytes": 7764468,
+    "original_utf8_members": 102,
+    "member_crc32_sha256_and_sizes_verified": true,
+    "member_paths_mapped": true,
+    "qualifier_original_artifact_hashes_verified": 31,
+    "archive_files_before_index_and_intake": 128,
+    "unique_readback_blobs": 101
+  },
+  "preservation": {
+    "zip_encoding": "Canonical base64 without trailing newline; decode to recover original ZIP bytes.",
+    "original_member_names": "Every ORIGINAL_MEMBER row maps member_path from its original archive to the short archive path. Member bytes are not changed.",
+    "source_archives": "The original model job log and terminal API documents were included in the fixed custody source. Its exact previously sealed blobs are retained here.",
+    "scope": "No model replay, evaluator rerun, repaired outputs or replaced originals. The diagnosis written from the log predates the full receipt; the independent arithmetic review uses the received member originals.",
+    "windows_checkout_root": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\",
+    "max_path_chars_including_index_and_intake": 149
+  },
+  "files": [
+    {
+      "role": "ubuntu-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/ubuntu-source/dependencies.json",
+      "member_path": "dependencies.json",
+      "bytes": 3025,
+      "sha256": "b71495636a7fbde013b8a769e1f9e3743c35c8e93cfdc1da7359d4aa0d3fc189",
+      "crc32": "3678024d",
+      "blob": "f3ebab86d8e1cd00150eddb86655ae893470b798",
+      "readback": "EXACT"
+    },
+    {
+      "role": "ubuntu-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/ubuntu-source/p8-frozen-preflight.json",
+      "member_path": "p8-frozen-preflight.json",
+      "bytes": 100325,
+      "sha256": "b5126bfc8e28da9060753a25b9839b2eb3c93832b40e043ea1dca752c1585a31",
+      "crc32": "5445bdca",
+      "blob": "aa740a5abfb67608596f74145c430c9ab4e8d1d4",
+      "readback": "EXACT"
+    },
+    {
+      "role": "ubuntu-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/ubuntu-source/source-tree.txt",
+      "member_path": "source-tree.txt",
+      "bytes": 41,
+      "sha256": "0fb69cd99ae7017d37fb0f8725e5b4c2a0674b65755356ccf1f6717d02636d72",
+      "crc32": "00c28a49",
+      "blob": "63c89c168d2e2d58c444f9dcf9386ac7e3cbb42f",
+      "readback": "EXACT"
+    },
+    {
+      "role": "ubuntu-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/ubuntu-source/strict-source.txt",
+      "member_path": "strict-source.txt",
+      "bytes": 620032,
+      "sha256": "8fa917af2284f0341e853f7e809b2b5df4a5fc0c9b611bceff41f401a225174d",
+      "crc32": "12aae4ff",
+      "blob": "7001f4e0e6c54e9d4a6fc9aab175c6231c3770e4",
+      "readback": "EXACT"
+    },
+    {
+      "role": "ubuntu-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/ubuntu-source/tested-commit.txt",
+      "member_path": "tested-commit.txt",
+      "bytes": 41,
+      "sha256": "c1e1ecee8c39b708e69215040c520d1885a572cdaa92c6383f5447642999bcee",
+      "crc32": "2e9c004a",
+      "blob": "4995311087ea33813db40de48c6be3b129374f33",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/evaluation-run-receipt.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/evaluation-run-receipt.json",
+      "bytes": 3320,
+      "sha256": "cc94d5d17623a204a53c474afad55c28aa5769b9e383701c6ac19123e484bcca",
+      "crc32": "d4605f27",
+      "blob": "2cdb1732c87c92a0404510eab46701c93e95c003",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/concept-calibration-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/concept-calibration-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "97a595e9b07cec19ff0aeb338348be6d70fb89046c9a70b35e002003b11d4025",
+      "crc32": "57003fab",
+      "blob": "cdc49118181b25914b27f882d31c01fff6627040",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/dependencies.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/dependencies.json",
+      "bytes": 2636,
+      "sha256": "db21f5b19a09607e31fb14f1892ef1284b08f15f591ef5e7cab7c79072ae68bb",
+      "crc32": "dec6e782",
+      "blob": "0c56fef56707fbaeff6aaf7597c3ba509f49a979",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/firewall-after.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/firewall-after.json",
+      "bytes": 425,
+      "sha256": "e08d662fa05e5d02053cdd55d61a1898fccc77682d0115d2d28dded9528a95ab",
+      "crc32": "ba2a5c5c",
+      "blob": "401785b7bea81d18dcca706b4d76ebc9628a0d84",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/firewall-before.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/firewall-before.json",
+      "bytes": 425,
+      "sha256": "fa0a417985a0ef0aaf002283662fc649c6732408eea690478672a8cbb744e7ba",
+      "crc32": "a0f86b7b",
+      "blob": "f6d93e980acb08dac996d49167cee21fbb6833e3",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/firewall-cleanup.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/firewall-cleanup.json",
+      "bytes": 26,
+      "sha256": "7c1f8ac39d2a23ac445d861b29a255a29096df7649cf5e2dcc37384e2badf5dd",
+      "crc32": "8fdba249",
+      "blob": "47eb569a82d5a16dcec120d59fde804765a4ce0c",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/firewall-cleanup-liveness.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/firewall-cleanup-liveness.json",
+      "bytes": 69,
+      "sha256": "276b583401c15073eeab3a4c27ffa338dbc6399cb24a228e9f8daa601c9a5dec",
+      "crc32": "5eedd3ab",
+      "blob": "8c5c1a7b6a75a3969e44cbe7832f2790752fd93f",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/firewall-owned.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/firewall-owned.json",
+      "bytes": 121,
+      "sha256": "84c167f49123ae7462dca73107cc53c3c04092c34109e46a9d68a29199cef60a",
+      "crc32": "45f02c30",
+      "blob": "1de619396b05a54119c8abd92d57da3db9941639",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/firewall-profiles-before.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/firewall-profiles-before.json",
+      "bytes": 162,
+      "sha256": "419851b69d8da41829d3efa4068062b4cb37a4686933b52d386d9735b849ea8e",
+      "crc32": "3f754fa0",
+      "blob": "80f6259772bff2faf17c1122fedd18067257cec9",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/firewall-programs.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/firewall-programs.json",
+      "bytes": 136,
+      "sha256": "ab26fb8c7a9958d783628ec86bc3fead9fb69e0d689bda0f49270312b36ca5b5",
+      "crc32": "1b1950ff",
+      "blob": "e8444c8134256f91f3cc09992082238a54e7b44a",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/holdout-answer.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/holdout-answer.json",
+      "bytes": 8568,
+      "sha256": "c3f17c96ebe76780e11d301d6a96109fc4cbe209bd2f295c7862856196571e2f",
+      "crc32": "3c652ab6",
+      "blob": "ac9e56d8b72e79beec5fd585becaeea8d9d8c195",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/holdout-topic.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/holdout-topic.json",
+      "bytes": 9991,
+      "sha256": "38105e6d93062767fea9efd87e5668a0c7f3055ddb2963bfc1846f6ea791b287",
+      "crc32": "38ff367b",
+      "blob": "8c2e86ce9c8af3d11cee595c4c05eec73a536db5",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/independent-execution-receipt.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/independent-execution-receipt.json",
+      "bytes": 3356,
+      "sha256": "42026359c85f324171d7d370dda22db74b9e08cd28b3426f4d366675a788d23b",
+      "crc32": "b81a233f",
+      "blob": "6d7060b6f7117b7f292965fde6bf3666cf196a8b",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/independent-selected-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/independent-selected-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/independent-topic-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/independent-topic-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/model-acquisition.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/model-acquisition.json",
+      "bytes": 945,
+      "sha256": "18385df4a919e0997543c11c4968c461ba395f3366a051ff50d5e34dea71b895",
+      "crc32": "0fd97901",
+      "blob": "ca1b204d6ea0f66197dc0e8be80ae6d4dc256dd1",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/model-verification.txt",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/model-verification.txt",
+      "bytes": 34,
+      "sha256": "2e78f96ea9944440d23dcf19179b92b82cfa405d692d2244a2ecba67e069801b",
+      "crc32": "f6497424",
+      "blob": "d91a4bbf39a43b38f66dd4cb924a057b85860013",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/p8-acquisition-process.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/p8-acquisition-process.json",
+      "bytes": 371,
+      "sha256": "ac279c08314876e7dd472a4576adacaa9e09b4c1fbba7bf2b65b47feb22962b3",
+      "crc32": "d440d53b",
+      "blob": "2dc6f8a63629a877d8f1d17e380ad7ebc89d3779",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/p8-acquisition-stderr.txt",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/p8-acquisition-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "crc32": "00000000",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/p8-acquisition-stdout.txt",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/p8-acquisition-stdout.txt",
+      "bytes": 168,
+      "sha256": "8aab900b51e5cbd6fc312428edf273b5e6d08a5d42e7f5d5cb02d8426e8cd060",
+      "crc32": "a2bf6b88",
+      "blob": "57e5c23b332382ad6e4506d20a64298eda58eff9",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/p8-acquisition.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/p8-acquisition.json",
+      "bytes": 115776,
+      "sha256": "9c496de0c65ea4f8d7e42b5bbd1154c15ce5ab613b8b05c54944cb22b5107dd6",
+      "crc32": "0770ab26",
+      "blob": "761adc17722fa4c5e4eaae33ef325024d6e10aca",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/p8-frozen-preflight.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/p8-frozen-preflight.json",
+      "bytes": 100343,
+      "sha256": "1b456f0cf230d29798f7ae97e78725f3cb1c1be0f666f2af3062c19176bb7105",
+      "crc32": "7f07ab39",
+      "blob": "9fc4c4999037dcd333291a8d8ce7f3bdc11ffae2",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/p8-regression-qualification.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/p8-regression-qualification.json",
+      "bytes": 1190067,
+      "sha256": "1c3cc2ce544cb5d9cf8db0abc504031b077062823d83d15100010f10bd09c57c",
+      "crc32": "d68d38f1",
+      "blob": "164b59dbc11cefe968d181bda3365a83676796b1",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/projection-answer-receipt.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/projection-answer-receipt.json",
+      "bytes": 397,
+      "sha256": "136d3ab8d648197a76073cd6080b5e86f34b8ca2818eff2ddef8a7552e2a6a5b",
+      "crc32": "f440a146",
+      "blob": "f819454e38951d2a5ade80175e1d64f8f6338bf7",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/regression-selected-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/regression-selected-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/projection-topic-receipt.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/projection-topic-receipt.json",
+      "bytes": 396,
+      "sha256": "73db87bc54b8b8fde8b16079ef584d06648f6c6efcac7ccbd65b8c9b0f401a83",
+      "crc32": "a16d9bdf",
+      "blob": "9c858392ca20ec139c2820491a35b921e9e2c95e",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/regression-topic-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/regression-topic-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/regression-v2-topic-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/regression-v2-topic-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/regression-v3-selected-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/regression-v3-selected-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/regression-v2-selected-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/regression-v2-selected-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/regression-v3-topic-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/regression-v3-topic-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/regression-v5-selected-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/regression-v5-selected-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-concept-calibration.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-concept-calibration.json",
+      "bytes": 144026,
+      "sha256": "fbdd72245f18fc0544799accf2f823fcc3de2ef4a57419a67292d51551d3ef21",
+      "crc32": "0e598498",
+      "blob": "71c8da4ac703bbff0e639043ef80e414fbe1033b",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/regression-v5-topic-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/regression-v5-topic-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "f2179e3aa4759658175fdafd26d21734fb70c2f78b42583c60a912bcf3ce9907",
+      "crc32": "0e03168d",
+      "blob": "a38e626e0aadb29d31e5bc3644886f20e284441d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-answer-diverse-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-answer-diverse-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "97a595e9b07cec19ff0aeb338348be6d70fb89046c9a70b35e002003b11d4025",
+      "crc32": "57003fab",
+      "blob": "cdc49118181b25914b27f882d31c01fff6627040",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-answer-diverse.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-answer-diverse.json",
+      "bytes": 144224,
+      "sha256": "d68cd98d398eda5721415fb1e6ed4bf619dac5e5754308efc908be2d9b583791",
+      "crc32": "6c824733",
+      "blob": "cc5532a78a3736d416ac85cdc4c59c06b769ff90",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-answer-relevance-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-answer-relevance-receipt-audit.json",
+      "bytes": 173,
+      "sha256": "962f324f16fb972925edee9a0f676ed0c3bcbbe55f2e1824cefc3a47c2380eea",
+      "crc32": "11535c6a",
+      "blob": "87616c6c563efdfd33e736f8e517f43c899d5377",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-answer-relevance.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-answer-relevance.json",
+      "bytes": 144225,
+      "sha256": "e352eceb9b850947b8a28f340d5a267152ab3677adf9a1e72e2bf84775fe857a",
+      "crc32": "4e1aa2c8",
+      "blob": "b820f57dc90cceef899d9cb3594f9a368c723571",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-answer.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-answer.json",
+      "bytes": 144224,
+      "sha256": "d68cd98d398eda5721415fb1e6ed4bf619dac5e5754308efc908be2d9b583791",
+      "crc32": "6c824733",
+      "blob": "cc5532a78a3736d416ac85cdc4c59c06b769ff90",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-topic-diverse.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-topic-diverse.json",
+      "bytes": 144838,
+      "sha256": "3a1d5b3d17e0b0545fb9656ada574af4f634f5f4fa99f90b29175eed546ca7b0",
+      "crc32": "cdcc18d5",
+      "blob": "54fce6359df47ebc12a38bb8ac716c9bf12a5a9e",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-topic-relevance-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-topic-relevance-receipt-audit.json",
+      "bytes": 173,
+      "sha256": "962f324f16fb972925edee9a0f676ed0c3bcbbe55f2e1824cefc3a47c2380eea",
+      "crc32": "11535c6a",
+      "blob": "87616c6c563efdfd33e736f8e517f43c899d5377",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-topic-diverse-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-topic-diverse-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "97a595e9b07cec19ff0aeb338348be6d70fb89046c9a70b35e002003b11d4025",
+      "crc32": "57003fab",
+      "blob": "cdc49118181b25914b27f882d31c01fff6627040",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-topic-relevance.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-topic-relevance.json",
+      "bytes": 144608,
+      "sha256": "5fe2e5a0a6e2f0e3c4030551d8e7dd1aa425b5ccac3640977c50db5f20366716",
+      "crc32": "d9876a6c",
+      "blob": "62939c25ace52ba9e2b4dc2a7ac7c6f0baa8528e",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-frozen-topic.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-frozen-topic.json",
+      "bytes": 144838,
+      "sha256": "3a1d5b3d17e0b0545fb9656ada574af4f634f5f4fa99f90b29175eed546ca7b0",
+      "crc32": "cdcc18d5",
+      "blob": "54fce6359df47ebc12a38bb8ac716c9bf12a5a9e",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-gold-diverse-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-gold-diverse-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "97a595e9b07cec19ff0aeb338348be6d70fb89046c9a70b35e002003b11d4025",
+      "crc32": "57003fab",
+      "blob": "cdc49118181b25914b27f882d31c01fff6627040",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-gold-diverse.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-gold-diverse.json",
+      "bytes": 144155,
+      "sha256": "63b7bac1c04a52fea5b0a5f15bee9fd886acd0142dbf27d19c4f41dd3c1ba54d",
+      "crc32": "49215bb3",
+      "blob": "1e813ed9ddfc16f292457d0fb0bbdbdde568ac14",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-gold-relevance-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-gold-relevance-receipt-audit.json",
+      "bytes": 173,
+      "sha256": "962f324f16fb972925edee9a0f676ed0c3bcbbe55f2e1824cefc3a47c2380eea",
+      "crc32": "11535c6a",
+      "blob": "87616c6c563efdfd33e736f8e517f43c899d5377",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-gold-relevance.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-gold-relevance.json",
+      "bytes": 144151,
+      "sha256": "6b4fcbb42fe05bc3e966e0b4260c44f1bd553c154922ecd4598840dca22b1460",
+      "crc32": "c368953e",
+      "blob": "adbf96922351ba82f73472dd78f6c6208b28181a",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-answer-diverse-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-answer-diverse-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "97a595e9b07cec19ff0aeb338348be6d70fb89046c9a70b35e002003b11d4025",
+      "crc32": "57003fab",
+      "blob": "cdc49118181b25914b27f882d31c01fff6627040",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-gold.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-gold.json",
+      "bytes": 144155,
+      "sha256": "63b7bac1c04a52fea5b0a5f15bee9fd886acd0142dbf27d19c4f41dd3c1ba54d",
+      "crc32": "49215bb3",
+      "blob": "1e813ed9ddfc16f292457d0fb0bbdbdde568ac14",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-answer-diverse.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-answer-diverse.json",
+      "bytes": 144167,
+      "sha256": "329408a677e1a18b85dff1f9886e69f0c8f5b6a0fc3bc0e896d7a1d26cd40f3e",
+      "crc32": "a0f760cf",
+      "blob": "afc080819d1083f818f2f41543bf254ebcb0b512",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-answer-relevance-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-answer-relevance-receipt-audit.json",
+      "bytes": 173,
+      "sha256": "962f324f16fb972925edee9a0f676ed0c3bcbbe55f2e1824cefc3a47c2380eea",
+      "crc32": "11535c6a",
+      "blob": "87616c6c563efdfd33e736f8e517f43c899d5377",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-answer-relevance.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-answer-relevance.json",
+      "bytes": 144182,
+      "sha256": "1ec75aa1b05c2c83f9933faa227fb08830095ec2fc80ee82f50e1585062df6ec",
+      "crc32": "a98ca90c",
+      "blob": "fbc51889877cfaa8ed8b1c2e0a4c8f5e6771dcdd",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-answer.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-answer.json",
+      "bytes": 144167,
+      "sha256": "329408a677e1a18b85dff1f9886e69f0c8f5b6a0fc3bc0e896d7a1d26cd40f3e",
+      "crc32": "a0f760cf",
+      "blob": "afc080819d1083f818f2f41543bf254ebcb0b512",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-topic-diverse-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-topic-diverse-receipt-audit.json",
+      "bytes": 171,
+      "sha256": "97a595e9b07cec19ff0aeb338348be6d70fb89046c9a70b35e002003b11d4025",
+      "crc32": "57003fab",
+      "blob": "cdc49118181b25914b27f882d31c01fff6627040",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-topic-relevance-receipt-audit.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-topic-relevance-receipt-audit.json",
+      "bytes": 173,
+      "sha256": "962f324f16fb972925edee9a0f676ed0c3bcbbe55f2e1824cefc3a47c2380eea",
+      "crc32": "11535c6a",
+      "blob": "87616c6c563efdfd33e736f8e517f43c899d5377",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-topic-diverse.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-topic-diverse.json",
+      "bytes": 144240,
+      "sha256": "5877f5ed3fd69af31e72b3229e7278d362935a68024004d755fa07ca850c8ceb",
+      "crc32": "7a85348c",
+      "blob": "b4ac89858de5e77b879c036bcaa02c0e0b8242fe",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-topic-relevance.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-topic-relevance.json",
+      "bytes": 144249,
+      "sha256": "c715381afd721c26eea5a2ddc0b9c86f81a15a0fdc203edc64a128e5cc82e260",
+      "crc32": "36c11fb8",
+      "blob": "c4435b17b9112ca3e9bcc181ff6e7930fd4e851d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-holdout-topic.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-holdout-topic.json",
+      "bytes": 144240,
+      "sha256": "5877f5ed3fd69af31e72b3229e7278d362935a68024004d755fa07ca850c8ceb",
+      "crc32": "7a85348c",
+      "blob": "b4ac89858de5e77b879c036bcaa02c0e0b8242fe",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-independent-selected.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-independent-selected.json",
+      "bytes": 195190,
+      "sha256": "09357a6e7869e77ebeae18e672843087e7964c15d9e5c8ee73d6df2928357076",
+      "crc32": "20c770a1",
+      "blob": "c610987f7a8a1c4c354097b0ef800ca92c729255",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-regression-topic.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-regression-topic.json",
+      "bytes": 195641,
+      "sha256": "5bf150b3766f5c8cde165ed95639d8e37b5174464a4325f4cdddc69afeb37bb1",
+      "crc32": "3dfab90a",
+      "blob": "7f80b40d538d321e1efc9cb8b113a4e2ba6977f5",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-independent-topic.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-independent-topic.json",
+      "bytes": 197127,
+      "sha256": "d4289d8057f5a978301e8b879c4fa7ba2611da2a574980a1e5d6ef229cecf053",
+      "crc32": "9ae693c0",
+      "blob": "fcb79e9903e4e7eb2c35668282b5c6f54ef9dffb",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-regression-selected.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-regression-selected.json",
+      "bytes": 195224,
+      "sha256": "5f8b691957777dce77dc52d137871be3b1336ad1d4c6d1905ce69c0e9a9629e7",
+      "crc32": "c54e0e9f",
+      "blob": "e9b1d3213f67734c17056c119ca88834a7eb4133",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-regression-v2-selected.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-regression-v2-selected.json",
+      "bytes": 195172,
+      "sha256": "497c3eddd31b6cfe9f40cd6de65ad35de492672770cad2b144a8de1a1d373e0e",
+      "crc32": "118b5413",
+      "blob": "f0691818bd75e1261978a77a33b49273b030993b",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-regression-v3-selected.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-regression-v3-selected.json",
+      "bytes": 195235,
+      "sha256": "5080521c99d1a7a4b14f5f710fdd10c3ce95904f5f4fe5e276e5f0cb753ad09d",
+      "crc32": "406b5ed9",
+      "blob": "a5fabbe8af067b36879543a03da77615fd4a1c27",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-regression-v3-topic.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-regression-v3-topic.json",
+      "bytes": 196488,
+      "sha256": "036c7b1f3e98c83a15ba80cc67991b6d2eaad5bb67d2f4d331f487cbcaedc86e",
+      "crc32": "8eda8545",
+      "blob": "67e5b625b5df52a91c446b303cba238ebcf2089d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-regression-v2-topic.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-regression-v2-topic.json",
+      "bytes": 195800,
+      "sha256": "95ad7dc8dbc08e7a9289fa4438d271ce8c38aaa478ad730bf9663b0666a08205",
+      "crc32": "08e1b389",
+      "blob": "480c452eaf21e5478befcb7dc47f2b85d912dc31",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-regression-v5-selected.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-regression-v5-selected.json",
+      "bytes": 195195,
+      "sha256": "56faf009b1f2bd39b08f5011a13479563de489bdca9f7db084e91b779f21aeae",
+      "crc32": "e60a1f6a",
+      "blob": "2e79a602632512e3f96d5783f65925d711318528",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/retrieval-regression-v5-topic.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/retrieval-regression-v5-topic.json",
+      "bytes": 195783,
+      "sha256": "f05584960a4106d1be9f8255cce8187047b983cbca8f2df377dad7c37dcd7548",
+      "crc32": "c2e7dcc0",
+      "blob": "9f5f83327b15134952d1c6b9c89f9ba809562274",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/selected-product-replay-summary.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-product-replay-summary.json",
+      "bytes": 2232,
+      "sha256": "21b5b1752f36cd04d8f46787d1ab3314c6075a2176bfbd7c4f947d212c4dda6e",
+      "crc32": "41c69195",
+      "blob": "a0b3797cd156e644dc8ffb546d19d0af6e52dd1c",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/selected-product-replay-stderr.txt",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-product-replay-stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "crc32": "00000000",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/selected-product-replay.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-product-replay.json",
+      "bytes": 518183,
+      "sha256": "c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c",
+      "crc32": "2489f78f",
+      "blob": "5ab941ed5d274a80487caf6fccf35a08a4dcdfaa",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/selected-replay-continuation.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-replay-continuation.json",
+      "bytes": 35858,
+      "sha256": "0a9c2d74eb945376ca8d9595b0f8109911481827278e24eab86372f16b278f0b",
+      "crc32": "87b57e04",
+      "blob": "75239102b8aa7581ca8e8b6543845cf981965507",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/selected-replay-process.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-replay-process.json",
+      "bytes": 414,
+      "sha256": "f03bbb7802ef07242ad3ce6734a8fc009e57f4330044cf5d72560c809836297e",
+      "crc32": "8f14d2d3",
+      "blob": "0b9c1a9f9e35d6818c370c683096a33d4f1f992c",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/tested-commit.txt",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/tested-commit.txt",
+      "bytes": 42,
+      "sha256": "5a682337731ba609049282c78947e232d5b8b1bf7d87e991ddae5001b6b32ea5",
+      "crc32": "ebb1a4da",
+      "blob": "8262928da62ee60479fe00696f3a1983d5c48245",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/source-path.txt",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/source-path.txt",
+      "bytes": 50,
+      "sha256": "15e98d88960ef48a1c3c528032585a0edcbccc2a68ed1ef0a67df66bcd5d2482",
+      "crc32": "bf0bd35b",
+      "blob": "9db13e2c0028dc9f6106bda471b158f44c41707f",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/tokenizer-boundary-contracts.txt",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/tokenizer-boundary-contracts.txt",
+      "bytes": 2690,
+      "sha256": "12fec3d4598a8a5a3d95bb45b875e94c733f984fd11c34b07da658166dc9b5f0",
+      "crc32": "267774e4",
+      "blob": "4066395874c051494a309af3e43d9a59cc6c1b85",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/official-api.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/official-api.json",
+      "bytes": 9408,
+      "sha256": "37a8ae20554cf1660f24c3b590a9b7b7e7f0b37ee3744bd01859bc3a9d7cc03c",
+      "crc32": "1816c182",
+      "blob": "c2c5df7312e8b923aa83d4c0c8d5abe321323d9b",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/official-chat_template.jinja",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/official-chat_template.jinja",
+      "bytes": 741,
+      "sha256": "6f682162495ec5b39fd9005c01b6aa2a74669379fe967039f1e2cbbe8752369d",
+      "crc32": "e91d0e4a",
+      "blob": "63b97f268a9ddb9c6b34e6d7d8ef531d1fee9cf4",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/official-config.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/official-config.json",
+      "bytes": 727,
+      "sha256": "d479c427a9ca5295218063d4f9aca4f297ab4ac27487cca7af42c84643d51ef0",
+      "crc32": "a6e87ad1",
+      "blob": "39784456e9de7a06590f8a4a38760ac1fb38d65e",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/official-logit-config.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/official-logit-config.json",
+      "bytes": 57,
+      "sha256": "73e3156450564d8a98b7e47bcf5aace0f29600828b51937da545571e84db3ff3",
+      "crc32": "f53dec23",
+      "blob": "d2c77fa4fc4e2bdba0fbd2caa97f7272f7c9e967",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/official-README.md",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/official-README.md",
+      "bytes": 14742,
+      "sha256": "5bba8c734f6dd3ae48317b4139317e45a7fce48fc55e15670b23a0dd15492ab6",
+      "crc32": "6f6ca15e",
+      "blob": "b8bfdef6c3cd9297bf8f5965c87edbee65a444aa",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/official-tokenizer.lfs",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/official-tokenizer.lfs",
+      "bytes": 133,
+      "sha256": "9ec507f98e2a5da7ea342682b833d7283b4f0d7661692075ecb048aa083ee203",
+      "crc32": "d9d2bde7",
+      "blob": "cd71f61a15a522601badb3dc960d800d9cb3766c",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/official-tokenizer_config.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/official-tokenizer_config.json",
+      "bytes": 9706,
+      "sha256": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0",
+      "crc32": "fe0d6b5d",
+      "blob": "7345216a0785dc7086e8c245b2a9d3896ce2b756",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/publisher-api.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/publisher-api.json",
+      "bytes": 7557,
+      "sha256": "a39e00bbb637c02ce8d474b9b16020b6bd9928611b44854987fe02e3a8a1827b",
+      "crc32": "d8563b4b",
+      "blob": "d503d1862a1060c13ee4cae0a452437072013f41",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/publisher-README.md",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/publisher-README.md",
+      "bytes": 4321,
+      "sha256": "47f3712414f5b0419ce47d26443bc3956eafee75d77146e30e0ba417cff68a9c",
+      "crc32": "c7b1da8a",
+      "blob": "7a35042f3eef9d88c96a13acfedf2575f05a763a",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/source-graph.lfs",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/source-graph.lfs",
+      "bytes": 135,
+      "sha256": "a2426d96e22c1b724510aaa9f72870d3fc4840af2ef3a259690295aa93ee841b",
+      "crc32": "99565220",
+      "blob": "b4450a1e1da286ca630c6a5b59dc1f756ba754d5",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/metadata/publisher-config.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/metadata/publisher-config.json",
+      "bytes": 1359,
+      "sha256": "ea7e71d263350d75f8fd0ad710328e96453be8ce2aa9dfe296000ee1366bb869",
+      "crc32": "a1e80c7b",
+      "blob": "c49f84be43e56d554bb361ec202c66cb092110a9",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/acquisition/original-artifacts-api.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/original-artifacts-api.json",
+      "bytes": 846,
+      "sha256": "c664efb234891bfeaf6a5f2af472d4fcf125a6a48c4e8f288bba140008392a4c",
+      "crc32": "12dd61fb",
+      "blob": "325f3eb8c7c3b21d8c0ff8c69350c7be9801c846",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/acquisition/original-jobs-api.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/original-jobs-api.json",
+      "bytes": 3290,
+      "sha256": "1b3e9520d7be37b441fc75dd0c0bfd80bb559340bc88444c5de2121538c9e102",
+      "crc32": "47b382bd",
+      "blob": "ef7ae19f1f9cf64103a8751829f3e1a132d11887",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/acquisition/zip-inventory.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/zip-inventory.json",
+      "bytes": 3164,
+      "sha256": "b135bd2d05f301f24190ee53c8054372ddebf1daef3186903371b4242d00453d",
+      "crc32": "069ea88d",
+      "blob": "c997d86d29f7afb55dbea0beecd36691c8e738c5",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/acquisition/original-run-api.json",
+      "member_path": "_temp/res11-p8-ordinary-acquisition-evidence/original-run-api.json",
+      "bytes": 13641,
+      "sha256": "7d8fabd1597a786e9de9266f0312ce260958f15aa1a87346573c3660349b30de",
+      "crc32": "1a676495",
+      "blob": "1906928791c238c75cadfb6e3e078d113ae5b91d",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/windows-source/dependencies.json",
+      "member_path": "dependencies.json",
+      "bytes": 3116,
+      "sha256": "f4b7a9470387b50e799ec52a841e4b561e5efefb3374ac51d9cdb7d89406862f",
+      "crc32": "54b1909d",
+      "blob": "e86b8d18c72a2b0cb4bec096506c9687259c9a71",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/windows-source/p8-frozen-preflight.json",
+      "member_path": "p8-frozen-preflight.json",
+      "bytes": 100325,
+      "sha256": "b5126bfc8e28da9060753a25b9839b2eb3c93832b40e043ea1dca752c1585a31",
+      "crc32": "5445bdca",
+      "blob": "aa740a5abfb67608596f74145c430c9ab4e8d1d4",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/windows-source/source-tree.txt",
+      "member_path": "source-tree.txt",
+      "bytes": 41,
+      "sha256": "0fb69cd99ae7017d37fb0f8725e5b4c2a0674b65755356ccf1f6717d02636d72",
+      "crc32": "00c28a49",
+      "blob": "63c89c168d2e2d58c444f9dcf9386ac7e3cbb42f",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/windows-source/strict-source.txt",
+      "member_path": "strict-source.txt",
+      "bytes": 601308,
+      "sha256": "ffa4481138a8b43a7a8a0828a518bfed6dcf49cfc30aa885430702c6ec881df5",
+      "crc32": "5886f3ee",
+      "blob": "618e05d0473e83eaf14dc8b9fcd4522d15b402fa",
+      "readback": "EXACT"
+    },
+    {
+      "role": "windows-source",
+      "kind": "ORIGINAL_MEMBER",
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/windows-source/tested-commit.txt",
+      "member_path": "tested-commit.txt",
+      "bytes": 41,
+      "sha256": "c1e1ecee8c39b708e69215040c520d1885a572cdaa92c6383f5447642999bcee",
+      "crc32": "2e9c004a",
+      "blob": "4995311087ea33813db40de48c6be3b129374f33",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/zip/ubuntu-source.zip.base64",
+      "kind": "EXACT_ORIGINAL_ZIP_BASE64",
+      "bytes": 131000,
+      "sha256": "598a9a78b512441a128753e4b99c5f40be9113226968c91798ea2f43c678b3e0",
+      "blob": "48f58ff650a047b9d3d04033ea737e38d593d5e8",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/ubuntu-source-metadata.json",
+      "kind": "ORIGINAL_RECEIPT_SUMMARY",
+      "bytes": 5606,
+      "sha256": "0ab4765301c62391345dd401912cc90cb6d2e0aeb4bc5bfbd6d0a0275142d9a8",
+      "blob": "09f74e3b4d4aaacc3f32cf43c4d1dd653688f04e",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/zip/windows-model-evaluation.zip.base64",
+      "kind": "EXACT_ORIGINAL_ZIP_BASE64",
+      "bytes": 726832,
+      "sha256": "eede1d4a99377701c598831397242a7a04d495b44f1f3e97db98eaaf76b751b0",
+      "blob": "deaf98675172c6ac5e9d6c32df6bd7e5f9f47a8b",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/windows-model-evaluation-metadata.json",
+      "kind": "ORIGINAL_RECEIPT_SUMMARY",
+      "bytes": 31911,
+      "sha256": "a1340050bce469f4fe652fbfc85551142c88714655f9ff65f77b8ddd1890c722",
+      "blob": "b4aef46f7fc05c2a300a1d97a519b1e65d101951",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/zip/windows-source.zip.base64",
+      "kind": "EXACT_ORIGINAL_ZIP_BASE64",
+      "bytes": 129312,
+      "sha256": "06990b088d5cf8f9f59e029c42f4ea36c6719c9c849a1b0fd7d7c11d2e400bbd",
+      "blob": "9f1101884861f11f4961c70123da89cc9e9fe73f",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/windows-source-metadata.json",
+      "kind": "ORIGINAL_RECEIPT_SUMMARY",
+      "bytes": 5608,
+      "sha256": "8333eb93b8a50b2a88c7fb37697f26086dffcfad9fa3635d904942b8fb165952",
+      "blob": "9de3690287edf59a8b6eac4c8ce9f1dafdaf8285",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/receipt-job.01.log",
+      "kind": "EXACT_CUSTODY_LOG_PART",
+      "bytes": 600002,
+      "sha256": "90a8ce28e1351cdbf0f4f7a67301997e028da7b596b3e0bc767a59fbf6995082",
+      "blob": "d55ccc426be1db2677e85217def21325a91d245c",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/receipt-job.02.log",
+      "kind": "EXACT_CUSTODY_LOG_PART",
+      "bytes": 484714,
+      "sha256": "6ec5df40aa94f566dd7673edf28b82e710681651cd040fac68014d87963186f7",
+      "blob": "8cf63b10b1274c45fb4c75fe09fbf4670a59550b",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/relay-run-api.json",
+      "kind": "CUSTODY_API",
+      "bytes": 13600,
+      "sha256": "bd7e4741138a8849f43b4252088eadbb2188d5ca071cb332dd75545b24a5dc08",
+      "blob": "7e14de21cde661f463f2355034a87b4babcc7558",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/relay-jobs-api.json",
+      "kind": "CUSTODY_API",
+      "bytes": 2577,
+      "sha256": "0c86872f4a265580bf4a9ae487ebf3b1ff2db4161b4b33ccf3d8f2b66c19b189",
+      "blob": "2ac3572abdf984fee7af97c4e59657dbb5810617",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/relay-artifacts-api.json",
+      "kind": "CUSTODY_API",
+      "bytes": 835,
+      "sha256": "1a3b7db4565f9e6d41fde67cbb4b79cc2519e0ef37a311e68bcb9e99ee9a85b1",
+      "blob": "00cce0609f3b2395a8d6e39a5ea33fdb24bdca5b",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/receipt-decoder.js",
+      "kind": "CUSTODY_SOURCE_OR_REVIEW",
+      "bytes": 8494,
+      "sha256": "9a978bae54b9c3fe169baf60f755462e48dc9dc932e0e3dfc9a8de183e9c78cd",
+      "blob": "af43f54ded1953c6a3779e6aaf8e7ca1da08e29f",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/binary-helpers.cjs",
+      "kind": "CUSTODY_SOURCE_OR_REVIEW",
+      "bytes": 21040,
+      "sha256": "b826e9be9b36f6b0a99376374647d179daa02f900c0aed7c8133aabf4280d165",
+      "blob": "ac1401a0bad320e557f8e88a123aa914b60f7143",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/inflate-bounded.js",
+      "kind": "CUSTODY_SOURCE_OR_REVIEW",
+      "bytes": 3936,
+      "sha256": "1dc0219302dac1e14fa80f11720154b4b3b4633fba77f863631e2c2753f1a45c",
+      "blob": "99b078109cb209a222e0932c5bf59b43f8e62cd0",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/receipt-wrapper.py",
+      "kind": "CUSTODY_SOURCE_OR_REVIEW",
+      "bytes": 10600,
+      "sha256": "7e86dfaeb95bab2d5e290a6f7d08ee7a86be5f78db4b61b15cd2167b6efa7fea",
+      "blob": "b3523cbbf6744b0c02c21d24a8476cfc72470e70",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/frozen-source.json",
+      "kind": "CUSTODY_SOURCE_OR_REVIEW",
+      "bytes": 20158,
+      "sha256": "d55dec72191898c3806675d4c7349f351d8b5a6b1db897cf656cb6bdf25f9f84",
+      "blob": "46f16a9083a09eb474e64fd291ade0d5cbf16247",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/source-review.json",
+      "kind": "CUSTODY_SOURCE_OR_REVIEW",
+      "bytes": 6954,
+      "sha256": "61b0bcbbb7fc00d591cc594c160aba9f1ddb5b84ca34b65ee25cf08196eeed9e",
+      "blob": "62c491a7177fe6bf51942b8e708f1b6f220b4ea1",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/primary-report-pins.json",
+      "kind": "PRIMARY_MEMBER_BINDINGS",
+      "bytes": 16277,
+      "sha256": "348dc7db7c41371235f7686044489aa052efff184a2572f80a053ea7b2f97028",
+      "blob": "f4c695d6363d799f0ae2c74dfe7a2ffa8ff3cbb3",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/receipt-workflow.yml",
+      "kind": "CUSTODY_SOURCE_OR_REVIEW",
+      "bytes": 1786,
+      "sha256": "998b1b185dc9a01db16e3745684b4e86b5c631495a9df2f129404f4f5e5b015c",
+      "blob": "aa3d5c00f6e48097677e398a094a024870c685b4",
+      "source_path": ".github/workflows/res11-p8-ordinary-original-receipts.yml",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/custody/receipt-reader.py",
+      "kind": "CUSTODY_SOURCE_OR_REVIEW",
+      "bytes": 41920,
+      "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d",
+      "blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+      "source_path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/original/original-run-api.json",
+      "kind": "ORIGINAL_API_OR_JOB_LOG",
+      "bytes": 13614,
+      "sha256": "2e167c59c3f4d57fff761ee2d79c5ee89e593cd8ffcd35a1f91e0a752cad9823",
+      "blob": "6750e9f0573f0696d1d856c7ae83a480f6803e5b",
+      "source_path": "carr-library/docs/evidence/p8-ordinary-originals-source/original-run-api.json",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/original/original-jobs-api.json",
+      "kind": "ORIGINAL_API_OR_JOB_LOG",
+      "bytes": 12006,
+      "sha256": "6d6b6a777693c08ffec7d00d2b0398dd2cedcff6dd07c08908f923e2cc52c85e",
+      "blob": "2a9c493621c202c4f863c412a925d56662c3b6d0",
+      "source_path": "carr-library/docs/evidence/p8-ordinary-originals-source/original-jobs-api.json",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/original/original-artifacts-api.json",
+      "kind": "ORIGINAL_API_OR_JOB_LOG",
+      "bytes": 2417,
+      "sha256": "b76e83544be3796fa3e6f9a1d953dbb71c6618aa153a50dbba54452a087ef831",
+      "blob": "381469a81d67542f729a9f02aa141cc0abc73373",
+      "source_path": "carr-library/docs/evidence/p8-ordinary-originals-source/original-artifacts-api.json",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/original/original-model-job.log",
+      "kind": "ORIGINAL_API_OR_JOB_LOG",
+      "bytes": 3667792,
+      "sha256": "408ea0121ea8d576cf5a3ead308e2646c2dc288a6a33c47750252beb4a1b1de9",
+      "blob": "655680a707b5d7f0f35bc14328d73343e6292fa4",
+      "source_path": "carr-library/docs/evidence/p8-ordinary-originals-source/original-model-job.log",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/reviews/root-independent-arithmetic.json",
+      "kind": "INDEPENDENT_ORIGINAL_ARITHMETIC",
+      "bytes": 12836,
+      "sha256": "4274a2602cc00567142f64f114e1d67561a3bb798594424a1e1397a82d99e4fb",
+      "blob": "b2648b1f09e64ba6e4d606986d95e64051cd4d8d",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/reviews/independent-original-log-diagnosis.json",
+      "kind": "INDEPENDENT_ORIGINAL_LOG_DIAGNOSIS_BEFORE_RECEIPT",
+      "bytes": 163330,
+      "sha256": "aaa1f1369c534c683c4191ca5ee0acb8c365b7351e6d64430c4048c656b903af",
+      "blob": "3fae9ace2a07a708ac8be009a788a0fd5663404f",
+      "readback": "EXACT"
+    }
+  ],
+  "original_status": "FAIL",
+  "scope_acceptance": "NOT_GRANTED",
+  "fresh_cohorts": 0,
+  "production_activation": false
+}

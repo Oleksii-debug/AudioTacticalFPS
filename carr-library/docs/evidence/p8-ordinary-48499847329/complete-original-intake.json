@@ -1,0 +1,329 @@
+{
+  "schema": "res11-p8-ordinary-complete-original-intake/1",
+  "status": "COMPLETE",
+  "original_status": "FAIL",
+  "source_commit": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+  "run_id": 48499847329,
+  "run_attempt": 1,
+  "original_job": 148993198049,
+  "original_source_jobs": [
+    {
+      "id": 148991136570,
+      "name": "source (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success"
+    },
+    {
+      "id": 148991137213,
+      "name": "source (windows-2022)",
+      "status": "completed",
+      "conclusion": "success"
+    }
+  ],
+  "original_artifacts": [
+    {
+      "role": "ubuntu-source",
+      "id": 16379227665,
+      "name": "res11-p8-source-ubuntu-24.04-2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "bytes": 98249,
+      "sha256": "e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8",
+      "job_id": 148991136570,
+      "job_name": "source (ubuntu-24.04)",
+      "job_conclusion": "success"
+    },
+    {
+      "role": "windows-model-evaluation",
+      "id": 16381300840,
+      "name": "res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "bytes": 545122,
+      "sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e",
+      "job_id": 148993198049,
+      "job_name": "windows-model-evaluation",
+      "job_conclusion": "failure"
+    },
+    {
+      "role": "windows-source",
+      "id": 16380782457,
+      "name": "res11-p8-source-windows-2022-2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "bytes": 96983,
+      "sha256": "2b6ffb61ee2207889fe14dca3c6b4fb0aa29681a896d0db1a863c8d9a0f4697a",
+      "job_id": 148991137213,
+      "job_name": "source (windows-2022)",
+      "job_conclusion": "success"
+    }
+  ],
+  "original_full_model_log": {
+    "bytes": 3667792,
+    "sha256": "408ea0121ea8d576cf5a3ead308e2646c2dc288a6a33c47750252beb4a1b1de9"
+  },
+  "custody": {
+    "source": "b080cd8dedd6c029723ff4e3da618d4eebee1bd6",
+    "run_id": 48504529029,
+    "run_attempt": 1,
+    "job_id": 149006896192,
+    "status": "success",
+    "first_artifact_gets": 3,
+    "artifact_retries": 0,
+    "model_calls": 0,
+    "evaluation_calls": 0,
+    "relay_log_sha256": "d7064137aacfde1d2f97e02d952535c093492c4533a4067a91c102d8669e27dc"
+  },
+  "index": {
+    "path": "carr-library/docs/evidence/p8-ordinary-48499847329/complete-original-index.json",
+    "blob": "8cad4a9d5323f23a7d478775eab7c34dfe01f1ee",
+    "bytes": 71105,
+    "sha256": "227d71c7166340a330150bdd4ef806eff357b96d4345c27b34678130d00f122a",
+    "readback": "EXACT"
+  },
+  "inventory": {
+    "original_zips": 3,
+    "original_zip_bytes": 740354,
+    "streams": 6,
+    "selected_member_streams": 0,
+    "original_members": 102,
+    "expanded_bytes": 7764468,
+    "original_utf8_members": 102,
+    "member_crc32_sha256_and_sizes_verified": true,
+    "member_paths_mapped": true,
+    "qualifier_original_artifact_hashes_verified": 31,
+    "archive_files_before_index_and_intake": 128,
+    "unique_readback_blobs": 101
+  },
+  "core_originals": [
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/p8-regression-qualification.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/p8-regression-qualification.json",
+      "blob": "164b59dbc11cefe968d181bda3365a83676796b1",
+      "bytes": 1190067,
+      "sha256": "1c3cc2ce544cb5d9cf8db0abc504031b077062823d83d15100010f10bd09c57c",
+      "crc32": "d68d38f1"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/selected-product-replay-summary.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-product-replay-summary.json",
+      "blob": "a0b3797cd156e644dc8ffb546d19d0af6e52dd1c",
+      "bytes": 2232,
+      "sha256": "21b5b1752f36cd04d8f46787d1ab3314c6075a2176bfbd7c4f947d212c4dda6e",
+      "crc32": "41c69195"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/selected-product-replay.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-product-replay.json",
+      "blob": "5ab941ed5d274a80487caf6fccf35a08a4dcdfaa",
+      "bytes": 518183,
+      "sha256": "c51ca5b6c017109f6215b89525c4c2b3942217f361b304fbd43db5eadd55579c",
+      "crc32": "2489f78f"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/selected-replay-continuation.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-replay-continuation.json",
+      "blob": "75239102b8aa7581ca8e8b6543845cf981965507",
+      "bytes": 35858,
+      "sha256": "0a9c2d74eb945376ca8d9595b0f8109911481827278e24eab86372f16b278f0b",
+      "crc32": "87b57e04"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/model/selected-replay-process.json",
+      "member_path": "AudioTacticalFPS/AudioTacticalFPS/carr-library/res11-model-results/selected-replay-process.json",
+      "blob": "0b9c1a9f9e35d6818c370c683096a33d4f1f992c",
+      "bytes": 414,
+      "sha256": "f03bbb7802ef07242ad3ce6734a8fc009e57f4330044cf5d72560c809836297e",
+      "crc32": "8f14d2d3"
+    }
+  ],
+  "ordinary_replay": {
+    "status": "FAIL",
+    "complete_scopes": 384,
+    "fully_evaluated_queries": 24,
+    "counts": {
+      "en": {
+        "admitted_negative": 7,
+        "negative": 116,
+        "negative_false_positive_rate": 0.0603448275862069,
+        "positive": 12,
+        "retained_positive": 8
+      },
+      "overall": {
+        "admitted_negative": 30,
+        "negative": 348,
+        "negative_false_positive_rate": 0.08620689655172414,
+        "positive": 36,
+        "retained_positive": 30
+      },
+      "sk": {
+        "admitted_negative": 14,
+        "negative": 116,
+        "negative_false_positive_rate": 0.1206896551724138,
+        "positive": 12,
+        "retained_positive": 11
+      },
+      "uk": {
+        "admitted_negative": 9,
+        "negative": 116,
+        "negative_false_positive_rate": 0.07758620689655173,
+        "positive": 12,
+        "retained_positive": 11
+      }
+    },
+    "mismatches": [
+      19,
+      34,
+      53,
+      55,
+      70,
+      73,
+      78,
+      88,
+      100,
+      111,
+      121,
+      172,
+      176,
+      197,
+      210,
+      221,
+      266,
+      292,
+      302,
+      338,
+      339,
+      359,
+      367
+    ],
+    "exit_code": 2,
+    "stop_confirmed": true,
+    "completed_before_deadline": true,
+    "retry": false,
+    "continuation": "DIAGNOSTIC_CONTINUATION_PARITY_FAIL",
+    "qualification_must_fail": true
+  },
+  "qualification": {
+    "status": "FAIL",
+    "scope": "REGRESSION_ONLY",
+    "primary_reports": 21,
+    "quality_scopes": 15,
+    "failures": [
+      {
+        "actual": 0.8333333333333334,
+        "metric": "selected_edition_recall_at_5",
+        "minimum": 1,
+        "scope": "exposed-v1/selected/positive"
+      },
+      {
+        "actual": 0.7916666666666666,
+        "metric": "selected_edition_recall_at_5",
+        "minimum": 1,
+        "scope": "exposed-v2/selected/positive"
+      },
+      {
+        "actual": 0.4166666666666667,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v3/topic/overall"
+      },
+      {
+        "actual": 0.8333333333333334,
+        "metric": "selected_edition_recall_at_5",
+        "minimum": 1,
+        "scope": "exposed-v3/selected/positive"
+      },
+      {
+        "actual": 0.16666666666666666,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v3/selected/overall"
+      },
+      {
+        "actual": 0.3333333333333333,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v4/topic/overall"
+      },
+      {
+        "actual": 0.6666666666666666,
+        "metric": "selected_edition_recall_at_5",
+        "minimum": 1,
+        "scope": "exposed-v4/selected/positive"
+      },
+      {
+        "actual": 0.25,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v4/selected/overall"
+      },
+      {
+        "actual": 0.16666666666666666,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v5/topic/overall"
+      },
+      {
+        "actual": 0.3333333333333333,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v5/selected/overall"
+      },
+      {
+        "actual": "FAIL",
+        "metric": "frozen_calibration_gate",
+        "scope": "calibration"
+      },
+      {
+        "actual": [
+          19,
+          34,
+          53,
+          55,
+          70,
+          73,
+          78,
+          88,
+          100,
+          111,
+          121,
+          172,
+          176,
+          197,
+          210,
+          221,
+          266,
+          292,
+          302,
+          338,
+          339,
+          359,
+          367
+        ],
+        "expected": [],
+        "metric": "exact_prediction_parity",
+        "scope": "ordinary-replay"
+      }
+    ],
+    "fresh_cohorts": 0,
+    "production_activation": false,
+    "d12_b_acceptance": "NOT_DECIDED",
+    "whole_plan_acceptance": "NOT_DECIDED"
+  },
+  "reviews": [
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/reviews/root-independent-arithmetic.json",
+      "kind": "INDEPENDENT_ORIGINAL_ARITHMETIC",
+      "bytes": 12836,
+      "sha256": "4274a2602cc00567142f64f114e1d67561a3bb798594424a1e1397a82d99e4fb",
+      "blob": "b2648b1f09e64ba6e4d606986d95e64051cd4d8d",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/p8-ordinary-48499847329/reviews/independent-original-log-diagnosis.json",
+      "kind": "INDEPENDENT_ORIGINAL_LOG_DIAGNOSIS_BEFORE_RECEIPT",
+      "bytes": 163330,
+      "sha256": "aaa1f1369c534c683c4191ca5ee0acb8c365b7351e6d64430c4048c656b903af",
+      "blob": "3fae9ace2a07a708ac8be009a788a0fd5663404f",
+      "readback": "EXACT"
+    }
+  ],
+  "first_outputs_replaced": false,
+  "original_failure_preserved": true,
+  "quality_accepted": false,
+  "limitation": "The original replay did not record pair scores. The first outcomes do not by themselves identify which admission stage or numerical difference caused each changed prediction. No repair, retuning, or new quality claim is made here."
+}

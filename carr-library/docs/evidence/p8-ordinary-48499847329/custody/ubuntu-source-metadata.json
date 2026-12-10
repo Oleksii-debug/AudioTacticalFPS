@@ -1,0 +1,153 @@
+{
+  "artifact": {
+    "bytes": 98249,
+    "id": 16379227665,
+    "job_conclusion": "success",
+    "job_id": 148991136570,
+    "job_name": "source (ubuntu-24.04)",
+    "name": "res11-p8-source-ubuntu-24.04-2e855b2d8e508af237b3d2542f870d8b8510292a",
+    "role": "ubuntu-source",
+    "sha256": "e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8"
+  },
+  "artifact_fetches": 1,
+  "artifact_fetches_total_limit": 3,
+  "automatic_retry": false,
+  "elapsed_seconds": 0.634716,
+  "evaluation_calls": 0,
+  "inventory": {
+    "files": [
+      {
+        "bytes": 3025,
+        "crc32": "3678024d",
+        "directory": false,
+        "name": "dependencies.json",
+        "sha256": "b71495636a7fbde013b8a769e1f9e3743c35c8e93cfdc1da7359d4aa0d3fc189"
+      },
+      {
+        "bytes": 100325,
+        "crc32": "5445bdca",
+        "directory": false,
+        "name": "p8-frozen-preflight.json",
+        "sha256": "b5126bfc8e28da9060753a25b9839b2eb3c93832b40e043ea1dca752c1585a31"
+      },
+      {
+        "bytes": 41,
+        "crc32": "00c28a49",
+        "directory": false,
+        "name": "source-tree.txt",
+        "sha256": "0fb69cd99ae7017d37fb0f8725e5b4c2a0674b65755356ccf1f6717d02636d72"
+      },
+      {
+        "bytes": 620032,
+        "crc32": "12aae4ff",
+        "directory": false,
+        "name": "strict-source.txt",
+        "sha256": "8fa917af2284f0341e853f7e809b2b5df4a5fc0c9b611bceff41f401a225174d"
+      },
+      {
+        "bytes": 41,
+        "crc32": "2e9c004a",
+        "directory": false,
+        "name": "tested-commit.txt",
+        "sha256": "c1e1ecee8c39b708e69215040c520d1885a572cdaa92c6383f5447642999bcee"
+      }
+    ],
+    "members": 5,
+    "uncompressed_bytes": 723464
+  },
+  "model_calls": 0,
+  "original": {
+    "artifacts": [
+      {
+        "bytes": 98249,
+        "id": 16379227665,
+        "job_conclusion": "success",
+        "job_id": 148991136570,
+        "job_name": "source (ubuntu-24.04)",
+        "name": "res11-p8-source-ubuntu-24.04-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "role": "ubuntu-source",
+        "sha256": "e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8"
+      },
+      {
+        "bytes": 545122,
+        "id": 16381300840,
+        "job_conclusion": "failure",
+        "job_id": 148993198049,
+        "job_name": "windows-model-evaluation",
+        "name": "res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "role": "windows-model-evaluation",
+        "sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e"
+      },
+      {
+        "bytes": 96983,
+        "id": 16380782457,
+        "job_conclusion": "success",
+        "job_id": 148991137213,
+        "job_name": "source (windows-2022)",
+        "name": "res11-p8-source-windows-2022-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "role": "windows-source",
+        "sha256": "2b6ffb61ee2207889fe14dca3c6b4fb0aa29681a896d0db1a863c8d9a0f4697a"
+      }
+    ],
+    "jobs": [
+      {
+        "conclusion": "success",
+        "id": 148991136570,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed"
+      },
+      {
+        "conclusion": "success",
+        "id": 148991137213,
+        "name": "source (windows-2022)",
+        "status": "completed"
+      },
+      {
+        "conclusion": "failure",
+        "id": 148993198049,
+        "name": "windows-model-evaluation",
+        "status": "completed"
+      }
+    ],
+    "original_api_sha256": {
+      "artifacts": "b76e83544be3796fa3e6f9a1d953dbb71c6618aa153a50dbba54452a087ef831",
+      "jobs": "6d6b6a777693c08ffec7d00d2b0398dd2cedcff6dd07c08908f923e2cc52c85e",
+      "run": "2e167c59c3f4d57fff761ee2d79c5ee89e593cd8ffcd35a1f91e0a752cad9823"
+    },
+    "original_full_model_log": {
+      "bytes": 3667792,
+      "sha256": "408ea0121ea8d576cf5a3ead308e2646c2dc288a6a33c47750252beb4a1b1de9"
+    },
+    "original_product_result": "Both source gates (63 suites per OS) passed. The first ordinary campaign ended FAIL; terminal qualifier reports 12 failures with 21 primary reports and 15 quality scopes. Original replay and all detailed quality outcomes await independent review of the authenticated original artifact members; no quality or default acceptance is inferred.",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "attempt": 1,
+      "branch": "res11/plan6-p8-ordinary-regression-20261210",
+      "conclusion": "failure",
+      "event": "push",
+      "id": 48499847329,
+      "source": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "status": "completed",
+      "workflow_path": ".github/workflows/res11-p8-ordinary-regression.yml"
+    },
+    "schema": "res11-fixed-p8-ordinary-original-receipts/1",
+    "transport": "Exactly one GET for each of the three fixed original artifacts. Frame every complete ZIP and full validated inventory; independently decode original members from those ZIP bytes. No source/model rerun, regenerated report, substituted cutoff or acceptance relabelling."
+  },
+  "original_conclusion": "failure",
+  "original_outputs_replaced": false,
+  "product_source_executed": false,
+  "reader_sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d",
+  "relay_attempt": 1,
+  "relay_run": "48504529029",
+  "relay_source": "b080cd8dedd6c029723ff4e3da618d4eebee1bd6",
+  "role": "ubuntu-source",
+  "schema": "res11-p8-ordinary-original-receipt/1",
+  "scope": "ORIGINAL_ARTIFACT_TRANSPORT_ONLY",
+  "selected_members": [],
+  "selected_members_absent": [],
+  "status": "PASS",
+  "zip": {
+    "bytes": 98249,
+    "sha256": "e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8"
+  }
+}

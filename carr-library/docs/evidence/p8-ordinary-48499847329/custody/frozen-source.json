@@ -1,0 +1,321 @@
+{
+  "schema": "RES11_P8_FIRST_ORDINARY_ORIGINAL_RECEIPT_SOURCE_V1",
+  "status": "SOURCE_FROZEN_PENDING_ROOT_REVIEW",
+  "candidate": {
+    "commit": "ebfe2077070791929bb54463d4e0cc7a3292f61c",
+    "tree": "5f67d6bc80b4636ba419c534fe75c86a37733e42",
+    "parent": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+    "parent_tree": "019872012629542c023f19bb5fcd322e81383368"
+  },
+  "baseline": {
+    "commit": "a6df3a4bd2707b5b069c02556a0115adb5cee5d7",
+    "tree": "adedddf03d3e3e383b2e75efc2009f7238cff399",
+    "freeze": "ea07de8f1246c19afcb4aa04752f7023a3c29125",
+    "wrapper": "7ce83464c6d7c9e2d589cf4954f15d9fa65df664",
+    "workflow": "140d6db84d3a97d724738773db7b801b64942648",
+    "prior_use": "Successful first development receipt: three original ZIPs/six framed streams were independently decoded and preserved in the existing complete P8 development archive."
+  },
+  "files": [
+    {
+      "key": "wrapper",
+      "path": "carr-library/scripts/read_p8_ordinary_original_receipts.py",
+      "blob": "b3523cbbf6744b0c02c21d24a8476cfc72470e70",
+      "bytes": 10600,
+      "sha256": "7e86dfaeb95bab2d5e290a6f7d08ee7a86be5f78db4b61b15cd2167b6efa7fea",
+      "status": "added",
+      "unchanged_existing_blob": false
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/res11-p8-ordinary-original-receipts.yml",
+      "blob": "aa3d5c00f6e48097677e398a094a024870c685b4",
+      "bytes": 1786,
+      "sha256": "998b1b185dc9a01db16e3745684b4e86b5c631495a9df2f129404f4f5e5b015c",
+      "status": "added",
+      "unchanged_existing_blob": false
+    },
+    {
+      "key": "shared_reader",
+      "path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+      "blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+      "bytes": 41920,
+      "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d",
+      "status": "added",
+      "unchanged_existing_blob": true
+    },
+    {
+      "key": "run_api",
+      "path": "carr-library/docs/evidence/p8-ordinary-originals-source/original-run-api.json",
+      "blob": "6750e9f0573f0696d1d856c7ae83a480f6803e5b",
+      "bytes": 13614,
+      "sha256": "2e167c59c3f4d57fff761ee2d79c5ee89e593cd8ffcd35a1f91e0a752cad9823",
+      "status": "added",
+      "unchanged_existing_blob": false
+    },
+    {
+      "key": "jobs_api",
+      "path": "carr-library/docs/evidence/p8-ordinary-originals-source/original-jobs-api.json",
+      "blob": "2a9c493621c202c4f863c412a925d56662c3b6d0",
+      "bytes": 12006,
+      "sha256": "6d6b6a777693c08ffec7d00d2b0398dd2cedcff6dd07c08908f923e2cc52c85e",
+      "status": "added",
+      "unchanged_existing_blob": false
+    },
+    {
+      "key": "artifacts_api",
+      "path": "carr-library/docs/evidence/p8-ordinary-originals-source/original-artifacts-api.json",
+      "blob": "381469a81d67542f729a9f02aa141cc0abc73373",
+      "bytes": 2417,
+      "sha256": "b76e83544be3796fa3e6f9a1d953dbb71c6618aa153a50dbba54452a087ef831",
+      "status": "added",
+      "unchanged_existing_blob": false
+    },
+    {
+      "key": "actual_log",
+      "path": "carr-library/docs/evidence/p8-ordinary-originals-source/original-model-job.log",
+      "blob": "655680a707b5d7f0f35bc14328d73343e6292fa4",
+      "bytes": 3667792,
+      "sha256": "408ea0121ea8d576cf5a3ead308e2646c2dc288a6a33c47750252beb4a1b1de9",
+      "status": "added",
+      "unchanged_existing_blob": true
+    }
+  ],
+  "original": {
+    "schema": "res11-fixed-p8-ordinary-original-receipts/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48499847329,
+      "attempt": 1,
+      "source": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "branch": "res11/plan6-p8-ordinary-regression-20261210",
+      "workflow_path": ".github/workflows/res11-p8-ordinary-regression.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "id": 148991136570,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148991137213,
+        "name": "source (windows-2022)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148993198049,
+        "name": "windows-model-evaluation",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "ubuntu-source",
+        "id": 16379227665,
+        "name": "res11-p8-source-ubuntu-24.04-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "bytes": 98249,
+        "sha256": "e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8",
+        "job_id": 148991136570,
+        "job_name": "source (ubuntu-24.04)",
+        "job_conclusion": "success"
+      },
+      {
+        "role": "windows-model-evaluation",
+        "id": 16381300840,
+        "name": "res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "bytes": 545122,
+        "sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e",
+        "job_id": 148993198049,
+        "job_name": "windows-model-evaluation",
+        "job_conclusion": "failure"
+      },
+      {
+        "role": "windows-source",
+        "id": 16380782457,
+        "name": "res11-p8-source-windows-2022-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "bytes": 96983,
+        "sha256": "2b6ffb61ee2207889fe14dca3c6b4fb0aa29681a896d0db1a863c8d9a0f4697a",
+        "job_id": 148991137213,
+        "job_name": "source (windows-2022)",
+        "job_conclusion": "success"
+      }
+    ],
+    "original_api_sha256": {
+      "run": "2e167c59c3f4d57fff761ee2d79c5ee89e593cd8ffcd35a1f91e0a752cad9823",
+      "jobs": "6d6b6a777693c08ffec7d00d2b0398dd2cedcff6dd07c08908f923e2cc52c85e",
+      "artifacts": "b76e83544be3796fa3e6f9a1d953dbb71c6618aa153a50dbba54452a087ef831"
+    },
+    "original_full_model_log": {
+      "bytes": 3667792,
+      "sha256": "408ea0121ea8d576cf5a3ead308e2646c2dc288a6a33c47750252beb4a1b1de9"
+    },
+    "original_product_result": "Both source gates (63 suites per OS) passed. The first ordinary campaign ended FAIL; terminal qualifier reports 12 failures with 21 primary reports and 15 quality scopes. Original replay and all detailed quality outcomes await independent review of the authenticated original artifact members; no quality or default acceptance is inferred.",
+    "transport": "Exactly one GET for each of the three fixed original artifacts. Frame every complete ZIP and full validated inventory; independently decode original members from those ZIP bytes. No source/model rerun, regenerated report, substituted cutoff or acceptance relabelling."
+  },
+  "delta": {
+    "wrapper_exact_ordered_replacements": [
+      {
+        "before": "\"\"\"Read the complete first P8 development artifacts; never rerun source or models.\"\"\"",
+        "after": "\"\"\"Read the complete first P8 ordinary artifacts; never rerun source or models.\"\"\"",
+        "count": 1
+      },
+      {
+        "before": "res11/plan6-p8-development-original-receipts-20261210",
+        "after": "res11/plan6-p8-ordinary-originals-20261210",
+        "count": 1
+      },
+      {
+        "before": "FROZEN = json.loads(r'''{\n  \"schema\": \"res11-fixed-p8-development-original-receipts/1\",\n  \"repository\": \"Oleksii-debug/AudioTacticalFPS\",\n  \"run\": {\n    \"id\": 48492342637,\n    \"attempt\": 1,\n    \"source\": \"f4e0052574ac093ae83183fc533265a815c8dcd2\",\n    \"branch\": \"res11/plan6-p8-joint-development-20261209\",\n    \"workflow_path\": \".github/workflows/res11-p8-joint-development.yml\",\n    \"event\": \"push\",\n    \"status\": \"completed\",\n    \"conclusion\": \"success\"\n  },\n  \"jobs\": [\n    {\n      \"id\": 148966055021,\n      \"name\": \"source (ubuntu-24.04)\",\n      \"status\": \"completed\",\n      \"conclusion\": \"success\"\n    },\n    {\n      \"id\": 148966055237,\n      \"name\": \"source (windows-2022)\",\n      \"status\": \"completed\",\n      \"conclusion\": \"success\"\n    },\n    {\n      \"id\": 148966946288,\n      \"name\": \"windows-development\",\n      \"status\": \"completed\",\n      \"conclusion\": \"success\"\n    }\n  ],\n  \"artifacts\": [\n    {\n      \"role\": \"ubuntu-source\",\n      \"id\": 16375526873,\n      \"name\": \"res11-p8-development-source-ubuntu-24.04-f4e0052574ac093ae83183fc533265a815c8dcd2\",\n      \"bytes\": 48193,\n      \"sha256\": \"64680b7326bb154f43854fe1f970005af733b4528cd00b99165e6177814dec9f\",\n      \"job_id\": 148966055021,\n      \"job_name\": \"source (ubuntu-24.04)\",\n      \"job_conclusion\": \"success\"\n    },\n    {\n      \"role\": \"windows-development\",\n      \"id\": 16375309140,\n      \"name\": \"res11-p8-first-development-f4e0052574ac093ae83183fc533265a815c8dcd2\",\n      \"bytes\": 218528,\n      \"sha256\": \"00ceccdc0eca079043ea9b76669eba84dab5c888615a88187661fcff0123cdd0\",\n      \"job_id\": 148966946288,\n      \"job_name\": \"windows-development\",\n      \"job_conclusion\": \"success\"\n    },\n    {\n      \"role\": \"windows-source\",\n      \"id\": 16374239535,\n      \"name\": \"res11-p8-development-source-windows-2022-f4e0052574ac093ae83183fc533265a815c8dcd2\",\n      \"bytes\": 47730,\n      \"sha256\": \"d2e86eb731fb612e78389832c508ecea535e2734a12c83624ce0f55dc36d94e8\",\n      \"job_id\": 148966055237,\n      \"job_name\": \"source (windows-2022)\",\n      \"job_conclusion\": \"success\"\n    }\n  ],\n  \"original_api_sha256\": {\n    \"run\": \"7c10e021fa1f04db7ad9c73ad94774ac05041ec2098d71703e96132805067d2c\",\n    \"jobs\": \"e0c9706fe8fbdc060443eba70801afd46a5a61c3a0ff71c7643065db0ac132f7\",\n    \"artifacts\": \"0804e692dd8c92f73c108cc4eb2869d1b585cde006ff5ed3a15e234ccdb2d4b5\"\n  },\n  \"original_full_development_log\": {\n    \"bytes\": 86435,\n    \"sha256\": \"72d25f44951647c3b07fc94695032b098b3d57974f3780569f3e0c6dfe7811ca\"\n  },\n  \"original_product_result\": \"Both existing source gates and first actual development completed successfully. Observed selection status CANDIDATE_REQUIRES_ACTUAL_REPLAY; ordinary quality and default activation remain unassessed.\",\n  \"transport\": \"Exactly one GET for each of the three fixed original artifacts. Frame every complete ZIP and full validated inventory; root separately decodes original members from those ZIP bytes. No source/model rerun, regenerated feature, substituted cutoff or acceptance relabelling.\"\n}''')",
+        "after": "FROZEN = json.loads(r'''{\n  \"schema\": \"res11-fixed-p8-ordinary-original-receipts/1\",\n  \"repository\": \"Oleksii-debug/AudioTacticalFPS\",\n  \"run\": {\n    \"id\": 48499847329,\n    \"attempt\": 1,\n    \"source\": \"2e855b2d8e508af237b3d2542f870d8b8510292a\",\n    \"branch\": \"res11/plan6-p8-ordinary-regression-20261210\",\n    \"workflow_path\": \".github/workflows/res11-p8-ordinary-regression.yml\",\n    \"event\": \"push\",\n    \"status\": \"completed\",\n    \"conclusion\": \"failure\"\n  },\n  \"jobs\": [\n    {\n      \"id\": 148991136570,\n      \"name\": \"source (ubuntu-24.04)\",\n      \"status\": \"completed\",\n      \"conclusion\": \"success\"\n    },\n    {\n      \"id\": 148991137213,\n      \"name\": \"source (windows-2022)\",\n      \"status\": \"completed\",\n      \"conclusion\": \"success\"\n    },\n    {\n      \"id\": 148993198049,\n      \"name\": \"windows-model-evaluation\",\n      \"status\": \"completed\",\n      \"conclusion\": \"failure\"\n    }\n  ],\n  \"artifacts\": [\n    {\n      \"role\": \"ubuntu-source\",\n      \"id\": 16379227665,\n      \"name\": \"res11-p8-source-ubuntu-24.04-2e855b2d8e508af237b3d2542f870d8b8510292a\",\n      \"bytes\": 98249,\n      \"sha256\": \"e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8\",\n      \"job_id\": 148991136570,\n      \"job_name\": \"source (ubuntu-24.04)\",\n      \"job_conclusion\": \"success\"\n    },\n    {\n      \"role\": \"windows-model-evaluation\",\n      \"id\": 16381300840,\n      \"name\": \"res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a\",\n      \"bytes\": 545122,\n      \"sha256\": \"32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e\",\n      \"job_id\": 148993198049,\n      \"job_name\": \"windows-model-evaluation\",\n      \"job_conclusion\": \"failure\"\n    },\n    {\n      \"role\": \"windows-source\",\n      \"id\": 16380782457,\n      \"name\": \"res11-p8-source-windows-2022-2e855b2d8e508af237b3d2542f870d8b8510292a\",\n      \"bytes\": 96983,\n      \"sha256\": \"2b6ffb61ee2207889fe14dca3c6b4fb0aa29681a896d0db1a863c8d9a0f4697a\",\n      \"job_id\": 148991137213,\n      \"job_name\": \"source (windows-2022)\",\n      \"job_conclusion\": \"success\"\n    }\n  ],\n  \"original_api_sha256\": {\n    \"run\": \"2e167c59c3f4d57fff761ee2d79c5ee89e593cd8ffcd35a1f91e0a752cad9823\",\n    \"jobs\": \"6d6b6a777693c08ffec7d00d2b0398dd2cedcff6dd07c08908f923e2cc52c85e\",\n    \"artifacts\": \"b76e83544be3796fa3e6f9a1d953dbb71c6618aa153a50dbba54452a087ef831\"\n  },\n  \"original_full_model_log\": {\n    \"bytes\": 3667792,\n    \"sha256\": \"408ea0121ea8d576cf5a3ead308e2646c2dc288a6a33c47750252beb4a1b1de9\"\n  },\n  \"original_product_result\": \"Both source gates (63 suites per OS) passed. The first ordinary campaign ended FAIL; terminal qualifier reports 12 failures with 21 primary reports and 15 quality scopes. Original replay and all detailed quality outcomes await independent review of the authenticated original artifact members; no quality or default acceptance is inferred.\",\n  \"transport\": \"Exactly one GET for each of the three fixed original artifacts. Frame every complete ZIP and full validated inventory; independently decode original members from those ZIP bytes. No source/model rerun, regenerated report, substituted cutoff or acceptance relabelling.\"\n}''')",
+        "count": 1
+      },
+      {
+        "before": "res11-p8-development-originals-48492342637",
+        "after": "res11-p8-ordinary-originals-48499847329",
+        "count": 1
+      },
+      {
+        "before": "P8_DEVELOPMENT_RECEIPT",
+        "after": "P8_ORDINARY_RECEIPT",
+        "count": 5
+      },
+      {
+        "before": "res11-p8-development-original-receipt/1",
+        "after": "res11-p8-ordinary-original-receipt/1",
+        "count": 1
+      },
+      {
+        "before": "res11-p8-development-receipt-payload/1",
+        "after": "res11-p8-ordinary-receipt-payload/1",
+        "count": 1
+      },
+      {
+        "before": "'original_conclusion': 'success'",
+        "after": "'original_conclusion': 'failure'",
+        "count": 1
+      }
+    ],
+    "workflow_exact_ordered_replacements": [
+      {
+        "before": "RES-11 read first P8 development original receipts",
+        "after": "RES-11 read first P8 ordinary original receipts",
+        "count": 1
+      },
+      {
+        "before": "res11/plan6-p8-development-original-receipts-20261210",
+        "after": "res11/plan6-p8-ordinary-originals-20261210",
+        "count": 1
+      },
+      {
+        "before": "read_p8_development_original_receipts.py",
+        "after": "read_p8_ordinary_original_receipts.py",
+        "count": 2
+      },
+      {
+        "before": "res11-p8-development-original-receipts",
+        "after": "res11-p8-ordinary-original-receipts",
+        "count": 3
+      },
+      {
+        "before": "Read three fixed original development run ZIPs with bounded transport",
+        "after": "Read three fixed original ordinary run ZIPs with bounded transport",
+        "count": 1
+      },
+      {
+        "before": "P8_DEVELOPMENT_RECEIPT_GITHUB_TOKEN",
+        "after": "P8_ORDINARY_RECEIPT_GITHUB_TOKEN",
+        "count": 1
+      },
+      {
+        "before": "res11-p8-development-originals-48492342637",
+        "after": "res11-p8-ordinary-originals-48499847329",
+        "count": 1
+      }
+    ],
+    "full_inverse_to_proven_wrapper_and_workflow": true,
+    "main_control_flow_changed": false,
+    "shared_reader": {
+      "path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+      "blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+      "bytes": 41920,
+      "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d",
+      "change": "Exact existing proven blob added because the actual ordinary product parent lacks this transport-only helper (independently observed404). No parser or reader-body change."
+    },
+    "selected_members": "SELECTED remains frozenset(); complete ZIP and inventory only, two streams per artifact, six streams total.",
+    "artifacts": 3,
+    "compressed_bytes": 740354,
+    "whole_original_GETs_maximum": 3,
+    "source_or_quality_evaluation_calls": 0,
+    "new_labels_or_selection": false
+  },
+  "bounds": {
+    "cooperative_seconds": 240,
+    "external_hard_seconds": 250,
+    "kill_grace_seconds": 10,
+    "workflow_job_minutes": 7,
+    "workflow_step_minutes": 5,
+    "zip_bytes_max": 4194304,
+    "member_bytes_max": 8388608,
+    "combined_uncompressed_bytes_max": 33554432,
+    "combined_members_max": 4096,
+    "stdout_bytes_max": 6291456,
+    "base64_chunk_characters": 16384,
+    "unchanged": true,
+    "token_handling": "Existing exact shared HTTPS allowlist, scoped token header, signed-location redirect handling, token-content prohibition, first partial bytes and bounded error codes remain unchanged.",
+    "original_member_names": "The shared reader inspects complete ZIP contents in memory; it never writes archive-controlled member paths. Later durable archive copies may use compact aliases with exact original-name/hash mapping."
+  },
+  "metadata_validation": {
+    "terminal_API_snapshots_acquired_once_each": true,
+    "run_attempt": 1,
+    "run_source_branch_workflow_event_status_conclusion_exact": true,
+    "exactly_three_terminal_jobs": true,
+    "exactly_three_unexpired_artifacts": true,
+    "all_artifact_ID_name_size_digest_source_run_pins_exact": true,
+    "original_source_tree_verified": true,
+    "actual_job_log_GETs": 1,
+    "actual_job_log_matches_root_sealed_blob_by_computed_Git_SHA1": true,
+    "actual_job_log_blob": "655680a707b5d7f0f35bc14328d73343e6292fa4",
+    "no_duplicate_job_log_GET": true,
+    "actual_members_before_transport": "NOT_RECEIVED;92 actual files is the original upload log declaration, not an independently received ZIP claim."
+  },
+  "publication": {
+    "branch": "res11/plan6-p8-ordinary-originals-20261210",
+    "workflow": ".github/workflows/res11-p8-ordinary-original-receipts.yml",
+    "trigger": "Dedicated push branch and only new wrapper/workflow paths; first run_attempt only.",
+    "existing_product_branch": "res11/plan6-p8-ordinary-regression-20261210",
+    "product_branch_mutated": false,
+    "separate_transport_tree": true,
+    "no_product_tree_promotion": true,
+    "permissions": {
+      "contents": "read",
+      "actions": "read"
+    },
+    "inference_or_model_resource_acquisition": false,
+    "original_artifact_custody_is_not_quality_acceptance": true
+  },
+  "verification": {
+    "new_postimage_and_API_blob_readbacks_exact": true,
+    "existing_reader_body_fetched_and_sha256_verified": true,
+    "existing_original_log_independent_action_bytes_match_root_Git_blob": true,
+    "compare": "Exactly seven additions and zero modifications/deletions on actual ordinary source2e855.",
+    "windows_new_path_max_characters": 122,
+    "full_file_literal_inverse_wrapper": true,
+    "full_file_literal_inverse_workflow": true,
+    "Python_or_native_execution": "NOT_RUN",
+    "original_artifact_body_GETs_before_review": 0,
+    "model_calls": 0,
+    "qualifier_calls": 0,
+    "workflow_dispatches": 0,
+    "branch_updates": 0
+  },
+  "next": {
+    "root": "Review literal substitutions and fixed original pins, append review, publish only the separate receipt branch.",
+    "custody_author": "Decode the first six exact streams; verify all three ZIP identities and every member CRC/size/SHA; preserve complete originals in an additive product evidence archive with compact path aliases as needed.",
+    "quality_reviewer": "Send replay and qualification originals and failed-scope report blob pins promptly to /root/wire6_auditor_finish for independent quality diagnosis; preserve FAIL and no default activation."
+  }
+}

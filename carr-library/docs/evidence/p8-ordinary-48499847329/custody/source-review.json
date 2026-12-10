@@ -1,0 +1,148 @@
+{
+  "schema": "res11-p8-first-ordinary-original-custody-root-review/1",
+  "status": "APPROVED_FIXED_CUSTODY_ONLY",
+  "candidate": {
+    "commit": "ebfe2077070791929bb54463d4e0cc7a3292f61c",
+    "tree": "5f67d6bc80b4636ba419c534fe75c86a37733e42",
+    "parent": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+    "parent_tree": "019872012629542c023f19bb5fcd322e81383368"
+  },
+  "author_freeze": {
+    "blob": "46f16a9083a09eb474e64fd291ade0d5cbf16247",
+    "bytes": 20158,
+    "sha256": "d55dec72191898c3806675d4c7349f351d8b5a6b1db897cf656cb6bdf25f9f84"
+  },
+  "executed_root_v8_checks": {
+    "wrapper_inverse": true,
+    "workflow_inverse": true,
+    "frozen_metadata": true,
+    "wrapper_sha": true,
+    "workflow_sha": true,
+    "freeze_sha": true,
+    "artifact_pins": true
+  },
+  "remote_diff": "Exactly7additions,0modifications/deletions on actual2e855 original source; all7 path/blob identities agree with freeze.",
+  "baseline": {
+    "commit": "a6df3a4bd2707b5b069c02556a0115adb5cee5d7",
+    "tree": "adedddf03d3e3e383b2e75efc2009f7238cff399",
+    "freeze": "ea07de8f1246c19afcb4aa04752f7023a3c29125",
+    "wrapper": "7ce83464c6d7c9e2d589cf4954f15d9fa65df664",
+    "workflow": "140d6db84d3a97d724738773db7b801b64942648",
+    "prior_use": "Successful first development receipt: three original ZIPs/six framed streams were independently decoded and preserved in the existing complete P8 development archive."
+  },
+  "unchanged_reader": {
+    "blob": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+    "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d"
+  },
+  "original": {
+    "schema": "res11-fixed-p8-ordinary-original-receipts/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48499847329,
+      "attempt": 1,
+      "source": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+      "branch": "res11/plan6-p8-ordinary-regression-20261210",
+      "workflow_path": ".github/workflows/res11-p8-ordinary-regression.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "id": 148991136570,
+        "name": "source (ubuntu-24.04)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148991137213,
+        "name": "source (windows-2022)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148993198049,
+        "name": "windows-model-evaluation",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "ubuntu-source",
+        "id": 16379227665,
+        "name": "res11-p8-source-ubuntu-24.04-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "bytes": 98249,
+        "sha256": "e649b67f7b0e3a8d60f89046bea47b3d0437358290dbe336dbac099a179ba4d8",
+        "job_id": 148991136570,
+        "job_name": "source (ubuntu-24.04)",
+        "job_conclusion": "success"
+      },
+      {
+        "role": "windows-model-evaluation",
+        "id": 16381300840,
+        "name": "res11-p8-model-evaluation-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "bytes": 545122,
+        "sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e",
+        "job_id": 148993198049,
+        "job_name": "windows-model-evaluation",
+        "job_conclusion": "failure"
+      },
+      {
+        "role": "windows-source",
+        "id": 16380782457,
+        "name": "res11-p8-source-windows-2022-2e855b2d8e508af237b3d2542f870d8b8510292a",
+        "bytes": 96983,
+        "sha256": "2b6ffb61ee2207889fe14dca3c6b4fb0aa29681a896d0db1a863c8d9a0f4697a",
+        "job_id": 148991137213,
+        "job_name": "source (windows-2022)",
+        "job_conclusion": "success"
+      }
+    ],
+    "original_api_sha256": {
+      "run": "2e167c59c3f4d57fff761ee2d79c5ee89e593cd8ffcd35a1f91e0a752cad9823",
+      "jobs": "6d6b6a777693c08ffec7d00d2b0398dd2cedcff6dd07c08908f923e2cc52c85e",
+      "artifacts": "b76e83544be3796fa3e6f9a1d953dbb71c6618aa153a50dbba54452a087ef831"
+    },
+    "original_full_model_log": {
+      "bytes": 3667792,
+      "sha256": "408ea0121ea8d576cf5a3ead308e2646c2dc288a6a33c47750252beb4a1b1de9"
+    },
+    "original_product_result": "Both source gates (63 suites per OS) passed. The first ordinary campaign ended FAIL; terminal qualifier reports 12 failures with 21 primary reports and 15 quality scopes. Original replay and all detailed quality outcomes await independent review of the authenticated original artifact members; no quality or default acceptance is inferred.",
+    "transport": "Exactly one GET for each of the three fixed original artifacts. Frame every complete ZIP and full validated inventory; independently decode original members from those ZIP bytes. No source/model rerun, regenerated report, substituted cutoff or acceptance relabelling."
+  },
+  "bounds": {
+    "cooperative_seconds": 240,
+    "external_hard_seconds": 250,
+    "kill_grace_seconds": 10,
+    "workflow_job_minutes": 7,
+    "workflow_step_minutes": 5,
+    "zip_bytes_max": 4194304,
+    "member_bytes_max": 8388608,
+    "combined_uncompressed_bytes_max": 33554432,
+    "combined_members_max": 4096,
+    "stdout_bytes_max": 6291456,
+    "base64_chunk_characters": 16384,
+    "unchanged": true,
+    "token_handling": "Existing exact shared HTTPS allowlist, scoped token header, signed-location redirect handling, token-content prohibition, first partial bytes and bounded error codes remain unchanged.",
+    "original_member_names": "The shared reader inspects complete ZIP contents in memory; it never writes archive-controlled member paths. Later durable archive copies may use compact aliases with exact original-name/hash mapping."
+  },
+  "behavior": "All main control flow/network/reader/partial-failure behavior is byte-equivalent after exact namespace and frozen metadata substitutions. Exactly one GET for each original artifact, complete ZIP plus inventory, SELECTED empty. Independent full-member decode follows the first receipt. No source, model, evaluation or qualifier rerun and no cutoffs or acceptance changes.",
+  "publication": {
+    "branch": "res11/plan6-p8-ordinary-originals-20261210",
+    "workflow": ".github/workflows/res11-p8-ordinary-original-receipts.yml",
+    "trigger": "Dedicated push branch and only new wrapper/workflow paths; first run_attempt only.",
+    "existing_product_branch": "res11/plan6-p8-ordinary-regression-20261210",
+    "product_branch_mutated": false,
+    "separate_transport_tree": true,
+    "no_product_tree_promotion": true,
+    "permissions": {
+      "contents": "read",
+      "actions": "read"
+    },
+    "inference_or_model_resource_acquisition": false,
+    "original_artifact_custody_is_not_quality_acceptance": true
+  },
+  "tests": "No new Python/native tests run; unchanged proven transport full-file inverses verified directly in V8.",
+  "product_quality": "Original first campaign FAIL remains FAIL; this source publication is custody only."
+}
