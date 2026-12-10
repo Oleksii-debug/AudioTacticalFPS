@@ -50,8 +50,11 @@ def edit_effect_parameters(parent, role, effect, *, new=False, language='en'):
     for name, definition in definitions.items():
         unit = definition['unit']
         minimum, maximum = definition['minimum'], definition['maximum']
+        field_name = {'pre_delay_ms': 'Reverb pre-delay', 'damping': 'Reverb damping'}.get(
+            name, name.replace('_', ' '))
         label = studio_text(language, '{name} ({unit}; {minimum} to {maximum})',
-                            name=name.replace('_', ' '), unit=unit, minimum=minimum, maximum=maximum)
+                            name=studio_text(language, field_name), unit=unit,
+                            minimum=minimum, maximum=maximum)
         grid.Add(wx.StaticText(dialog, label=label), 0, wx.ALIGN_CENTER_VERTICAL)
         control = wx.TextCtrl(dialog, value=str(previous.get(name, definition['default'])))
         control.SetName(label)
@@ -532,7 +535,7 @@ def effect_reference(language='en'):
              'Graphic equalizer bands with zero gain are bypassed. Each enabled frequency must be below half the actual input audio rate.',
              'Save named preset writes a separate reusable file after destination approval.',
              'Preset files contain only a name and typed numeric effects, never voices or executable paths.',
-             'Reverb uses four reflections. Pitch and tempo are separate controls.',
+             'Reverb uses four reflections. Pre-delay shifts only reflections; damping reduces their high frequencies. Zero keeps the original response. Pitch and tempo are separate controls.',
              'Master dry/wet uses a linear blend from 0 (dry) to 1 (fully processed), with no automatic gain normalization.',
              'The master uses a 0.95 safety ceiling. Tempo and pitch remain role-only before timing is measured.',
              'Master chapter files are exact frame slices of the processed programme; stems are pre-master.',

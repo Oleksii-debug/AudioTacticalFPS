@@ -275,7 +275,7 @@ def _tempo_filters(value):
     return filters
 
 
-def _extended_effect(effect, sample_rate):
+def _extended_effect(effect, sample_rate, *, index=0):
     p = dict(effect.parameters)
     values = {name: p.get(name, spec[0])
               for name, spec in EFFECT_CONTROLS[effect.kind].items()}
@@ -305,14 +305,31 @@ def _extended_effect(effect, sample_rate):
         # Four bounded reflections, not convolution or an RT60 simulation.
         # FFmpeg aecho rejects zero decay, including values rounded to zero.
         # Preserve the delay/decay pairing when an inaudible reflection drops out.
-        reflections = [(f'{v["room_ms"] * factor:.8f}',
+        reflections = [(f'{v["pre_delay_ms"] + v["room_ms"] * factor:.8f}',
                         f'{v["mix"] * v["decay"] ** i:.8f}')
                        for i, factor in enumerate((1, 1.73, 2.39, 3.11), 1)]
         reflections = [(delay, decay) for delay, decay in reflections if float(decay) > 0]
         if not reflections:
             return []
         delays, decays = ('|'.join(values) for values in zip(*reflections))
-        return [f'aecho=1:{1 / (1 + v["mix"]):.8f}:{delays}:{decays}']
+        level = 1 / (1 + v["mix"])
+        if v['damping'] == 0:
+            # Preserve the exact historical filter for absent/neutral damping.
+            return [f'aecho=1:{level:.8f}:{delays}:{decays}']
+        # A low-pass belongs on the reflected signal only. aecho in_gain=0
+        # removes its direct signal while keeping the delayed contributions.
+        # Distinct internal labels permit several reverbs in an ordered chain.
+        # Relative cutoff stays below the actual input Nyquist at every rate.
+        cutoff = sample_rate * 0.49 * 0.05 ** v['damping']
+        label = f'carr_rv{index}'
+        return [
+            f'asplit=2[{label}dry][{label}wet];'
+            f'[{label}dry]volume={level:.8f}[{label}direct];'
+            f'[{label}wet]lowpass=f={cutoff:.8f},'
+            f'aecho=0:{level:.8f}:{delays}:{decays}[{label}reflected];'
+            f'[{label}direct][{label}reflected]'
+            'amix=inputs=2:duration=longest:dropout_transition=0:normalize=0'
+        ]
     if kind == 'chorus':
         if v['mix'] == 0:
             return []
@@ -350,7 +367,7 @@ def effect_filters(effects, *, sample_rate=48000):
     if type(sample_rate) is not int or not 8000 <= sample_rate <= 192000:
         raise ValueError('Unsupported effect input sample rate.')
     filters = []
-    for effect in effects:
+    for index, effect in enumerate(effects):
         if not isinstance(effect, Effect):
             raise ValueError('Expected a typed audio effect.')
         if not effect.enabled or neutral_timing_effect(effect):
@@ -409,7 +426,7 @@ def effect_filters(effects, *, sample_rate=48000):
             filters.extend((f'aresample={sample_rate}', f'apad=pad_len={delay}',
                             selected, f'atrim=start_sample={delay}', 'asetpts=PTS-STARTPTS'))
         else:
-            filters.extend(_extended_effect(effect, sample_rate))
+            filters.extend(_extended_effect(effect, sample_rate, index=index))
     return filters
 
 
