@@ -19,7 +19,7 @@ from .translation_state import (
     ADVANCED_CACHE_SCHEMA, ADVANCED_SCHEMA, CACHE_SCHEMA, LOCAL_CACHE_SCHEMA, LOCAL_SCHEMA, MAX_CACHE_BYTES,
     QWEN_SCHEMA, QWEN_CACHE_SCHEMA, HYMT_SCHEMA, HYMT_MODEL, HYMT_NEW_CONTEXT_SCHEMA, HYMT_CONTEXT_SCHEMAS, HYMT_TERMINOLOGY_SCHEMA, profile_splitter, job_splitter,
     terminology_inventory, job_request_options, job_section_boundaries, output_increment,
-    MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job,
+    MAX_OUTPUT_CHARACTERS, SCHEMA, STRUCTURED_SCHEMA, TranslationStore, job_parts, is_advanced_job, is_hymt_job,
     allocations, approval_from_dict, rendered_translation, split_text, text_hash, validate_language_cache)
 from .translation_structure import parts_and_mask, structure_hash, validate_structure, export_structure
 from ..ingest.writer_guard import exclusive_writer
@@ -604,6 +604,7 @@ class TranslationService:
                     local_runtime_identity='not attested by the local API',
                     local_protocol=('Qwen 2.5 / llama.cpp b6000 native ChatML translation v1; adapter-defined en/uk directions'
                         if job['profile']['provider'] == QWEN_TRANSLATION_PROVIDER else
+                        'Hy-MT3 selected loopback /translate; source-only request' if is_hymt_job(job) else
                         'LibreTranslate selected loopback origin; credentials forbidden'),
                     billed_cost='zero remote reservation; runtime operating costs not measured')
             if job['schema'] in HYMT_CONTEXT_SCHEMAS:

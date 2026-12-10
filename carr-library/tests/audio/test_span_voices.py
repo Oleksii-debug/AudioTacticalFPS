@@ -197,6 +197,59 @@ class SpanVoiceTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 restore_project(snapshot, root / 'restored')
 
+    def test_composed_dialogue_approval_and_span_history_preserve_source(self):
+        from carr_library.ui.audio_studio import StudioController
+        source = 'ALICE: Yes.\nBOB: No.\n— Again.'
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            private = root / 'private'
+            private.mkdir()
+            controller = StudioController(private_root=private)
+            controller.new(source)
+            proposal = controller.dialogue_suggestions()
+            digest = controller.draft.source_sha256
+            start = source.index('Yes')
+            end = start + len('Yes')
+            controller.assign_span_voice(start, end, 'local:alternate')
+            before = controller.to_dict()
+            self.assertFalse(controller.undo_preparation())
+            self.assertFalse(controller.redo_preparation())
+            with self.assertRaisesRegex(ValueError, 'Remove selected-span'):
+                controller.approve_dialogue_suggestions(proposal, ('Alice', 'Bob', 'Alice'))
+            self.assertEqual(controller.to_dict(), before)
+            controller.clear_span_voices()
+            controller.approve_dialogue_suggestions(proposal, ('Alice', 'Bob', 'Alice'))
+            plan = controller.plan()
+            self.assertTrue(controller.undo_preparation())
+            self.assertEqual((controller.script, controller.input_kind), (source, 'narration'))
+            controller.assign_span_voice(start, end, 'local:alternate')
+            before = controller.to_dict()
+            with self.assertRaisesRegex(ValueError, 'Remove selected-span'):
+                controller.redo_preparation()
+            self.assertEqual(controller.to_dict(), before)
+            self.assertTrue(controller.draft.can_redo)
+            controller.clear_span_voices()
+            self.assertTrue(controller.redo_preparation())
+            self.assertEqual(controller.plan(), plan)
+            controller.undo_preparation()
+            controller.edit_script(source + '\nTail.')
+            controller.assign_span_voice(start, end, 'local:alternate')
+            before = controller.to_dict()
+            with self.assertRaisesRegex(ValueError, 'Remove selected-span'):
+                controller.undo_preparation()
+            self.assertEqual(controller.to_dict(), before)
+            self.assertTrue(controller.draft.can_undo)
+            controller.clear_span_voices()
+            controller.undo_preparation()
+            controller.approve_dialogue_suggestions(proposal, ('Alice', 'Bob', 'Alice'))
+            path = root / 'composed.json'
+            controller.save(path)
+            reopened = StudioController(private_root=private)
+            reopened.open(path)
+            self.assertEqual(reopened.plan(), plan)
+            self.assertEqual(reopened.draft.source_text, source)
+            self.assertEqual(reopened.draft.source_sha256, digest)
+
     def test_actual_ffmpeg_render_reuses_untouched_page_and_selected_voice(self):
         ffmpeg = Path(os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg') or '/missing-ffmpeg')
         self.assertTrue(ffmpeg.is_file(), 'Actual FFmpeg is required for this gate.')

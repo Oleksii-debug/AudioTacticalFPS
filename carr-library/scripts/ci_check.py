@@ -460,6 +460,7 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),
                 '-o', 'addopts=',
                 '-o', 'xfail_strict=true', '-o', f'faulthandler_timeout={diagnostic_seconds}', '-vv', '--durations=5', '--junitxml', str(report),
+                '-o', f'cache_dir={Path(tmp) / "pytest-cache"}',
                 '--basetemp', str(Path(tmp) / 'pytest'),
                 '--', target,
             ], env=env)

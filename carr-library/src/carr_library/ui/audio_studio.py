@@ -246,6 +246,47 @@ class StudioController:
             self.result = None
         return changed
 
+    def dialogue_suggestions(self):
+        from ..audio.dialogue_suggestions import suggest
+        self.draft.assert_source()
+        if (self.input_kind != 'narration' or self.script != self.draft.source_text
+                or self.draft.edits or is_book_part(self.source_reference)):
+            raise ValueError('Review dialogue in the unchanged original narration before preparation edits.')
+        return suggest(self.draft.source_text)
+
+    def approve_dialogue_suggestions(self, proposal, roles):
+        self.guard_span_voice_edit()
+        from ..audio.dialogue_suggestions import approved_script, REVIEW_REASON
+        if self.dialogue_suggestions() != proposal:
+            raise ValueError('The original text or dialogue suggestions changed. Review again.')
+        script = approved_script(self.draft.source_text, proposal, roles,
+                                 title=self.title, voice=self.voice, language=self.language)
+        self.edit_script(script, reason=REVIEW_REASON)
+        self.configure(input_kind='script')
+
+    def undo_preparation(self):
+        if self.draft.can_undo:
+            self.guard_span_voice_edit()
+        from ..audio.dialogue_suggestions import REVIEW_REASON
+        reviewed = self.draft.edits and self.draft.edits[-1].reason == REVIEW_REASON
+        changed = self.draft.undo()
+        if changed:
+            self.result = None
+            if reviewed:
+                self.configure(input_kind='narration')
+        return changed
+
+    def redo_preparation(self):
+        if self.draft.can_redo:
+            self.guard_span_voice_edit()
+        from ..audio.dialogue_suggestions import REVIEW_REASON
+        changed = self.draft.redo()
+        if changed:
+            self.result = None
+            if self.draft.edits[-1].reason == REVIEW_REASON:
+                self.configure(input_kind='script')
+        return changed
+
     def replace_literal(self, needle, replacement, *, all_occurrences=True):
         if self.span_voices is not None and needle != replacement and needle and needle in self.script:
             self.guard_span_voice_edit()
@@ -1055,6 +1096,7 @@ class AudioStudioDialog:
         prep_layout.Add(self.replace_all, 0, wx.ALL, 5)
         prep_buttons = wx.WrapSizer(wx.HORIZONTAL)
         for label, handler in (('Apply literal replacement', self.replace_literal),
+                               ('Review local dialogue suggestions...', self.review_dialogue),
                                ('Suggest Ukrainian stress...', self.ukrainian_stress),
                                ('Undo preparation edit', self.undo), ('Redo preparation edit', self.redo),
                                ('Read immutable original', self.show_original), ('Export reading copy', self.export_copy)):
@@ -1809,6 +1851,79 @@ class AudioStudioDialog:
         except Exception as exc:
             self._error(exc)
 
+    def review_dialogue(self, event=None):
+        from .research_actions import NativeDialogs
+        from ..audio.dialogue_suggestions import approved_script
+        try:
+            self._capture()
+            controller, draft = self.controller, self.controller.draft
+            proposal = controller.dialogue_suggestions()
+            if not proposal.turns:
+                self._message(_studio_text(self, 'No explicit local dialogue markers were found.'), focus=True)
+                return
+            binding = (controller.project_id, controller.title, controller.voice, controller.language,
+                       controller.input_kind, draft.source_id, draft.source_sha256, draft.edits, controller.span_voices,
+                       getattr(self, '_save_edit_generation', 0))
+
+            def current():
+                if (self.closed or self.close_pending or self.busy or self.controller is not controller
+                        or controller.draft is not draft or self._script_dirty
+                        or binding != (controller.project_id, controller.title, controller.voice,
+                            controller.language, controller.input_kind, draft.source_id,
+                            draft.source_sha256, draft.edits, controller.span_voices, getattr(self, '_save_edit_generation', 0))):
+                    raise ValueError('The original text or dialogue suggestions changed. Review again.')
+
+            wx = self.wx
+            heading = _studio_text(self, 'Review local dialogue suggestions')
+            dlg = wx.Dialog(self.dialog, title=heading, size=(780, 580),
+                            style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+            layout = wx.BoxSizer(wx.VERTICAL)
+            label = _studio_text(self, 'Source lines and suggested roles; literary dashes do not identify a speaker.')
+            layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
+            review = wx.TextCtrl(dlg, value='\n'.join(
+                f'{index}. {turn.suggested_role}: {turn.raw}'
+                for index, turn in enumerate(proposal.turns, 1)), style=wx.TE_MULTILINE | wx.TE_READONLY)
+            review.SetName(label)
+            layout.Add(review, 1, wx.EXPAND | wx.ALL, 8)
+            label = _studio_text(self, 'One role per numbered source line. Leave a row empty to keep its original narration.')
+            layout.Add(wx.StaticText(dlg, label=label), 0, wx.ALL, 8)
+            # Keep each row explicitly numbered; trailing rejected rows must
+            # survive native multiline normalization and cannot shift identities.
+            field = wx.TextCtrl(dlg, value='\n'.join(
+                f'{index}: {turn.suggested_role}' for index, turn in enumerate(proposal.turns, 1)),
+                style=wx.TE_MULTILINE)
+            field.SetName(label)
+            layout.Add(field, 1, wx.EXPAND | wx.ALL, 8)
+            layout.Add(dlg.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+            dlg.SetSizer(layout)
+            dlg.SetEscapeId(wx.ID_CANCEL)
+            review.SetFocus()
+            try:
+                if dlg.ShowModal() != wx.ID_OK:
+                    return
+                rows = field.GetValue().splitlines()
+            finally:
+                dlg.Destroy()
+            current()
+            if len(rows) != len(proposal.turns) or any(
+                    not row.startswith(f'{index}:') for index, row in enumerate(rows, 1)):
+                raise ValueError('Keep every numbered role row in its original order.')
+            roles = tuple(row.split(':', 1)[1].strip() for row in rows)
+            preview = approved_script(draft.source_text, proposal, roles, title=controller.title,
+                                      voice=controller.voice, language=controller.language)
+            self._show_text(_studio_text(self, 'Reviewed structured dialogue copy'), preview)
+            current()
+            if NativeDialogs().choose(self.dialog, heading,
+                    _studio_text(self, 'Use this reviewed structured copy? Original source stays unchanged; outer line whitespace is normalized for speech.'),
+                    (_studio_text(self, 'Apply'), _studio_text(self, 'Cancel'))) != 0:
+                return
+            current()
+            controller.approve_dialogue_suggestions(proposal, roles)
+            self._refresh_text()
+            self._message(_studio_text(self, 'Reviewed dialogue copy applied. Assign local role voices and save the project.'), focus=True)
+        except Exception as exc:
+            self._error(exc)
+
     def ukrainian_stress(self, event=None):
         from ..reader.speech_normalization import prepare_ukrainian_stress
         from .live_reading import selected_source_offsets
@@ -1858,11 +1973,7 @@ class AudioStudioDialog:
     def undo(self, event=None):
         try:
             self._capture()
-            if getattr(self.controller, 'span_voices', None) is not None:
-                self.controller.guard_span_voice_edit()
-            changed = self.controller.draft.undo()
-            if changed:
-                self.controller.result = None
+            changed = self.controller.undo_preparation()
             self._refresh_text()
             self._message(_studio_text(self, 'Reading edit undone.' if changed else 'No reading edit to undo.'), focus=True)
         except Exception as exc:
@@ -1871,11 +1982,7 @@ class AudioStudioDialog:
     def redo(self, event=None):
         try:
             self._capture()
-            if getattr(self.controller, 'span_voices', None) is not None:
-                self.controller.guard_span_voice_edit()
-            changed = self.controller.draft.redo()
-            if changed:
-                self.controller.result = None
+            changed = self.controller.redo_preparation()
             self._refresh_text()
             self._message(_studio_text(self, 'Reading edit restored.' if changed else 'No reading edit to redo.'), focus=True)
         except Exception as exc:
