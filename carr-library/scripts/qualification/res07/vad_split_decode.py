@@ -42,6 +42,20 @@ def extend_span_tails(spans, frames):
             for i, span in enumerate(spans)]
 
 
+def validate_span_info(info, start, end, beam_size):
+    duration = (end - start) / RATE
+    if (info.transcription_options.multilingual is not False
+            or info.transcription_options.condition_on_previous_text is not False
+            or type(info.transcription_options.beam_size) is not int
+            or info.transcription_options.beam_size != beam_size or info.vad_options is not None
+            or not _finite(info.duration) or info.duration <= 0
+            or abs(info.duration - duration) > TOLERANCE
+            or not _finite(info.duration_after_vad) or info.duration_after_vad != info.duration
+            or type(info.language) is not str or not info.language
+            or not _finite(info.language_probability) or not 0 <= info.language_probability <= 1):
+        raise ValueError('The runtime did not apply independent speech-span decoding options.')
+
+
 def decode_spans(audio, spans, transcribe, *, beam_size):
     """Use the same model with an independent automatic-language call per span."""
     validate_spans(spans, len(audio))
@@ -52,17 +66,7 @@ def decode_spans(audio, spans, transcribe, *, beam_size):
         start, end = span['start'], span['end']
         generated, info = transcribe(audio[start:end], language=None, task='transcribe',
             beam_size=beam_size, vad_filter=False, multilingual=False, condition_on_previous_text=False)
-        duration = (end - start) / RATE
-        if (info.transcription_options.multilingual is not False
-                or info.transcription_options.condition_on_previous_text is not False
-                or type(info.transcription_options.beam_size) is not int
-                or info.transcription_options.beam_size != beam_size or info.vad_options is not None
-                or not _finite(info.duration) or info.duration <= 0
-                or abs(info.duration - duration) > TOLERANCE
-                or not _finite(info.duration_after_vad) or info.duration_after_vad != info.duration
-                or type(info.language) is not str or not info.language
-                or not _finite(info.language_probability) or not 0 <= info.language_probability <= 1):
-            raise ValueError('The runtime did not apply independent speech-span decoding options.')
+        validate_span_info(info, start, end, beam_size)
         segments = []
         previous = 0.
         for item in generated:
