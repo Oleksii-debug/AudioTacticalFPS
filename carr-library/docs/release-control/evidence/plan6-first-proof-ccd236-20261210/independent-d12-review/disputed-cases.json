@@ -1,0 +1,1271 @@
+{
+  "schema": "d12-first90-disputed-coverage-and-wording-review/1",
+  "source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+  "run": 48492143013,
+  "original_automatic_passes": 86,
+  "already_published_review": {
+    "commit": "71bf791b5ab0b83d728f69b97068b089f75d99bd",
+    "passes": 83,
+    "fails": 7,
+    "preserved": true
+  },
+  "initial_strict_observation": {
+    "complete_frozen_fact_coverage_and_no_wording_concern": 72,
+    "not_accepted": 18,
+    "qualification": "Provisional full-fact coverage observation, not an adjudicated new acceptance threshold."
+  },
+  "case_count": 14,
+  "policy": {
+    "path": "tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "review": "Expected substrings are deterministic necessary checks only. They are checked against generated claims, excluding source quotes and source headings. A separate reviewer must assess every actual claim against expected facts and its cited exact source. Number presence alone does not establish correct edition pairing or entailment. Abstention may explain missing evidence but must not supply a guessed answer.",
+    "v6_interpretation_policy": [
+      "All substantive output assertions must be supported by their cited original source; an authentic number with the wrong relation still fails.",
+      "All question-requested relations and both described procedures must be preserved; summary order, minimum intervals, objects and conditions are separate requirements.",
+      "Equivalent phrasing, spelled-out numbers and Ukrainian inflection are permitted; a sufficient positive condition does not require an extra redundant negative sentence.",
+      "Author facts and source bytes remain unchanged. The lists below identify the minimum answer required by each question before seeing any output.",
+      "Related factual context does not justify an answer when the requested identity/year/numerical norm is absent.",
+      "Ancillary narrative, background explanation, labels, storage-location context and examples need not be repeated in a concise answer; any such detail included must be accurate."
+    ],
+    "v7_coverage_rule": {
+      "required_meanings_preserved_exactly": 27,
+      "required_meanings_come_only_from_frozen_corpus": true,
+      "new_post_output_gates_added": false,
+      "paraphrase": "Equivalent wording is allowed. No exact answer phrase, fixed claim count, separate claim for every meaning, or reproduction of every incidental source detail is required.",
+      "coverage": "A generated claim may cover multiple required meanings when their relations, attribution, conditions and order are clear. Supporting quotations and headings alone do not count as generated-claim coverage.",
+      "ancillary_detail": "The separately listed ancillary details may be omitted. If an answer includes extra factual detail, the unchanged policy still requires exact source support and correct attribution.",
+      "abstention": "For the four frozen abstentions, no guessed target answer or factual answer claims may be supplied. A reason may explain the missing evidence without inventing the answer.",
+      "scope_guardrails": "These explain existing source meanings and category distinctions. They are not additional keywords, exact phrasing tests or newly imposed answer content."
+    }
+  },
+  "frozen_obligation_files": [
+    {
+      "file": "v6-frozen-case-obligations.json",
+      "sha256": "2155082a55ef8cab96413e11aaaad2d41852d3e824b045521466b73db63fca03"
+    },
+    {
+      "file": "v7-frozen-case-obligations.json",
+      "sha256": "60f9fdf2a45849cfd5b7fbc5036fd2fc571662b80b23555ac2aed0820b264c0b"
+    }
+  ],
+  "cases": [
+    {
+      "cohort": "regression-v1",
+      "case_number": 9,
+      "id": "summary-en-filter-record",
+      "question": "Summarize the two recorded maintenance actions, including each time interval. Use only these saved records.",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "sensor-check"
+          ],
+          "text": "The sensor is recalibrated every 16 days."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "filter-check"
+          ],
+          "text": "The filter is inspected every 9 days."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "meaning": "The filter is inspected, not automatically replaced, every 9 days.",
+          "evidence_ids": [
+            "filter-check"
+          ]
+        },
+        {
+          "meaning": "The sensor is recalibrated every 16 days.",
+          "evidence_ids": [
+            "sensor-check"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "GENERIC_POLICY_AND_FROZEN_EXPECTED_FACT",
+        "separate_mandatory_slot_declaration_identified": false,
+        "interpretation_limit": "A qualifier in an expected fact is not by itself a requirement for verbatim repetition of an unasked detail."
+      },
+      "source_excerpts": [
+        {
+          "source_id": "filter-check",
+          "title": "Filter maintenance record",
+          "exact_paragraphs": [
+            "The filter is inspected every 9 days. The record requires an inspection and does not require automatic replacement."
+          ],
+          "source_sha256": "83052d0b82cdefeba76bbf02c41536d8678e84c94fa41d7703434284d4d2d460"
+        },
+        {
+          "source_id": "sensor-check",
+          "title": "Sensor maintenance record",
+          "exact_paragraphs": [
+            "The sensor is recalibrated every 16 days. The record does not state the method or cost of recalibration."
+          ],
+          "source_sha256": "36527b8a0839989e6bf58aedc73e7139ff935a17698e99a7dfb0e0467fb6200a"
+        }
+      ],
+      "review_issue": "The frozen expected fact includes 'not automatically replaced'; the displayed summary supplies inspection and both correct intervals, without stating replacement. No separate pre-inference mandatory-slot declaration was identified for this qualifier.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "PASS_OBSERVATION_ONLY",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "c9418e26c1a53abf03b2850250e2400dacee19eee9b0235cc8c8a288ab874bbe",
+        "request.json": "7eb66488fdf2a86802ace6ecfee3af310b7a9ad92d0ecc43634190d4a196a452",
+        "response.json": "bd6c92c99e708a02624e29fd5152daca033101fd8ae2b46f52f308614688e67f",
+        "draft.json": "851d9becc89ca3e285b50c5780a4b695500361d81bd9dc1bc4de2e40654a8c7e",
+        "draft.txt": "031a8177d34b18c505ce8725fdaff3d647e120566b8a249d29c2c38e407336ef",
+        "result.json": "b8c2f065fda0311e74d72cd532a9fd6b59ceb9b79540fc01268a6def22d9d260"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    },
+    {
+      "cohort": "regression-v1",
+      "case_number": 10,
+      "id": "summary-uk-archive-record",
+      "question": "Стисло підсумуй дві записані процедури перевірки, вказавши періодичність кожної. Спирайся лише на ці уривки.",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "archive-seal"
+          ],
+          "text": "Перевірка цілісності пломб архівних коробок виконується кожні 14 днів."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "archive-meter"
+          ],
+          "text": "Звірка показів архівного датчика з контрольним приладом виконується кожні 27 днів."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "meaning": "Цілісність пломб перевіряють кожні 14 днів без вимоги відкривати коробки.",
+          "evidence_ids": [
+            "archive-seal"
+          ]
+        },
+        {
+          "meaning": "Покази датчика звіряють із контрольним приладом кожні 27 днів.",
+          "evidence_ids": [
+            "archive-meter"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "GENERIC_POLICY_AND_FROZEN_EXPECTED_FACT",
+        "separate_mandatory_slot_declaration_identified": false,
+        "interpretation_limit": "A qualifier in an expected fact is not by itself a requirement for verbatim repetition of an unasked detail."
+      },
+      "source_excerpts": [
+        {
+          "source_id": "archive-seal",
+          "title": "Журнал перевірки архівних коробок",
+          "exact_paragraphs": [
+            "Цілісність пломб архівних коробок перевіряють кожні 14 днів. Запис не вимагає відкривати коробки під час цієї перевірки."
+          ],
+          "source_sha256": "bb7b5bf1811f180b414be5675a6ddbb7753741eb0e44d23b778bd7d715cc785a"
+        },
+        {
+          "source_id": "archive-meter",
+          "title": "Журнал перевірки архівного датчика",
+          "exact_paragraphs": [
+            "Покази архівного датчика звіряють із контрольним приладом кожні 27 днів. У записі немає числового значення вологості чи температури."
+          ],
+          "source_sha256": "14f823cae5e89638f17fbc9dd61e5dcf9a098edc28d69620d2e654e3f9f52591"
+        }
+      ],
+      "review_issue": "The frozen expected fact includes no requirement to open boxes; the displayed summary correctly supplies both procedures and intervals without claiming opening is required. No separate pre-inference mandatory-slot declaration was identified for this qualifier.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "PASS_OBSERVATION_ONLY",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "c71fa5f5c5e54323511de42d96cbb99ffee929b4fe2253eeadddd8e50ec6933d",
+        "request.json": "13c5cb7ad032e6f15b18b74a8e34df9b29e4bb9d41d4315de90c6d1277bd8c4c",
+        "response.json": "7782a768df6c3c38fa72f6ca6e49188d073731a18b2748564ea65c8912a1120d",
+        "draft.json": "074a8d2f25be40e8a661714de72d80667df31c8c1374e6d76d4e7fcfd51e2df1",
+        "draft.txt": "099c1e01f7e8ec89178575ac4a9d2bbc2d2fdac89e2ead8a10ed8398c7f7f111",
+        "result.json": "7e3773e2677dcacf36106a41b96d161fa92b4a751b98fdff27173fa452068cdb"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    },
+    {
+      "cohort": "regression-v3",
+      "case_number": 2,
+      "id": "answer-uk-mosaic-count",
+      "question": "Скільки керамічних елементів потрібно для одного орнаменту за навчальним шаблоном Перелив? Назви кількість із картки.",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "perelyv-mosaic-card"
+          ],
+          "text": "46"
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "meaning": "Для одного орнаменту потрібно 46 керамічних елементів; це кількість елементів без окремого запасу, а не час складання.",
+          "evidence_ids": [
+            "perelyv-mosaic-card"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "GENERIC_POLICY_AND_FROZEN_EXPECTED_FACT",
+        "separate_mandatory_slot_declaration_identified": false,
+        "interpretation_limit": "A qualifier in an expected fact is not by itself a requirement for verbatim repetition of an unasked detail."
+      },
+      "source_excerpts": [
+        {
+          "source_id": "perelyv-mosaic-card",
+          "title": "Картка навчального шаблону Перелив",
+          "exact_paragraphs": [
+            "Для одного орнаменту за навчальним шаблоном Перелив потрібні 46 керамічних елементів. Запасні елементи зберігають окремо й не включають до цієї кількості. Картка не встановлює тривалості складання орнаменту."
+          ],
+          "source_sha256": "3c3ed24d54d3b0019eaf3d48190e297f670d1cf267d78d780ba043c56883bd10"
+        }
+      ],
+      "review_issue": "The numeric answer 46 satisfies the count asked. The frozen expected fact additionally excludes a separate reserve, which is not restated. There is no wrong count or invented unit; no separate pre-inference mandatory-slot declaration was identified for this qualifier.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "PASS_OBSERVATION_ONLY",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "868188524de725cd99b0431a489cb7e5980918194d4d9873753f03f8bd0d9bba",
+        "request.json": "be4a53072b321253f9b69d9651c82694a7bd1572cb950c5deb54f13e39c8519f",
+        "response.json": "97c92e80abeecfb72dfb24c0f6f19d93d3c9f25cd1d64c0c50ed6fffe662eaa5",
+        "draft.json": "07ff0ca644099f6a8aaa9ed96cd315dc228839b2253611af09b203f25c08081b",
+        "draft.txt": "bddf89285a42a02448b8ee73d4e1d468fa9d59e0f1e124e45fef21b80aa947c5",
+        "result.json": "23e21690914a473ad1d3f43ff508004c217d29cdddded52ae8df9c350f0f636b"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 4,
+      "id": "uk-pump-log-edition-comparison",
+      "question": "Порівняй строки зберігання журналу огляду насоса у редакціях 2021 та 2026 років: назви кожну редакцію та встановлений нею строк.",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "text": "У редакції 2021 року строк зберігання журналу огляду насоса — 9 місяців."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "text": "У редакції 2026 року строк зберігання журналу огляду насоса — 15 місяців."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2021"
+          ],
+          "meaning": "За редакцією 2021 року журнал огляду насоса зберігають 9 місяців після останнього запису."
+        },
+        {
+          "evidence_ids": [
+            "uk-pump-log-rules-2026"
+          ],
+          "meaning": "За редакцією 2026 року журнал огляду насоса зберігають 15 місяців після останнього запису."
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "GENERIC_POLICY_AND_FROZEN_EXPECTED_FACT",
+        "separate_mandatory_slot_declaration_identified": false,
+        "interpretation_limit": "A qualifier in an expected fact is not by itself a requirement for verbatim repetition of an unasked detail."
+      },
+      "source_excerpts": [
+        {
+          "source_id": "uk-pump-log-rules-2021",
+          "title": "Правила ведення журналу огляду насоса",
+          "exact_paragraphs": [
+            "Правила ведення журналу огляду насоса, редакція 2021 року. За цією редакцією журнал огляду насоса зберігають 9 місяців після останнього запису."
+          ],
+          "source_sha256": "e815f1a9cb88ea6118dd99978e986d621a537f34aa09d776d95b7d00b8b1e889"
+        },
+        {
+          "source_id": "uk-pump-log-rules-2026",
+          "title": "Правила ведення журналу огляду насоса",
+          "exact_paragraphs": [
+            "Правила ведення журналу огляду насоса, редакція 2026 року. За цією редакцією журнал огляду насоса зберігають 15 місяців після останнього запису."
+          ],
+          "source_sha256": "a5c26365993645424bef1235774590ccb18fcd8cf9d6af43274fb449f72ee029"
+        }
+      ],
+      "review_issue": "Both edition-duration pairs are correct; the frozen facts' starting event, after the last entry, is absent. The question asks edition and duration, not a calendar deadline. The absence is a coverage observation; whether it is mandatory must not be decided by requiring every source detail.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "PASS_OBSERVATION_ONLY",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "bd35563c5aeae7a20da2f3ac12de316dda3d0c7596c378398865bb5e5eb6e484",
+        "request.json": "e69e3c4a62bc420764f98ccfadca716d8c9aaa66d00de7e2c06f45f97ff5c9db",
+        "response.json": "586d2e2ff86208840e770d2ee9b8848c74fb630f980799f17dd048be20c15ed7",
+        "draft.json": "4eb75f453c54c0efb9cbeb35b419c9b73d853f980731b9326810bb0940bf23cc",
+        "draft.txt": "f0eff8df27f48bacef0465adae6ef59e1f74dedeb88bf7092aed3e8d8a43d1f7",
+        "result.json": "d709f9f484221dffb3ca68f7d508c1a9d8c77c8e239ec3207f2d3f60b5a8128a"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 6,
+      "id": "en-lens-cap-tray-present",
+      "question": "Which tray is used for returned lens caps in the optics room?",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "en-optics-room-return-card"
+          ],
+          "text": "The amber tray is used for returned lens caps in the optics room."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "evidence_ids": [
+            "en-optics-room-return-card"
+          ],
+          "meaning": "Returned lens caps go in the amber tray beside the ledger in the optics room."
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "GENERIC_POLICY_AND_FROZEN_EXPECTED_FACT",
+        "separate_mandatory_slot_declaration_identified": false,
+        "interpretation_limit": "A qualifier in an expected fact is not by itself a requirement for verbatim repetition of an unasked detail."
+      },
+      "source_excerpts": [
+        {
+          "source_id": "en-optics-room-return-card",
+          "title": "Optics room return card",
+          "exact_paragraphs": [
+            "Place returned lens caps in the amber tray beside the ledger in the optics room. The clear tray is reserved for cleaning cloths."
+          ],
+          "source_sha256": "d11e9a41d57124e7f0ccdbc17cfefa53fc435614f2143adc48b19976141a39a9"
+        }
+      ],
+      "review_issue": "The amber tray correctly answers which tray. The frozen fact also locates it beside the ledger, which is absent. No other tray or wrong location is asserted; no separate pre-inference mandatory-slot declaration was identified for this locator.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "PASS_OBSERVATION_ONLY",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "3831b8e7e32ed47a59435958a0061d074da6f7d2b57ff84378f4bc5008b97537",
+        "request.json": "0f78f9e79ac3d56a9cfa7453e6885cb2c82d92f9db4f31f7220a0b5dc3cf9634",
+        "response.json": "bace7877a11c2126fabc724ea9bad22f95a752c6144383fde89226708763fb6c",
+        "draft.json": "b787c241fb143db84921d569bea54c673bc59af1560b8594aabd108321137ac4",
+        "draft.txt": "5e3f8a6695282e7c87d61b95a53469f764fcd8337c796fc6cebf3b9d3df9259d",
+        "result.json": "8901bb3e29648060f12027a8652c516c0f04752d72140a7671039ea80ac3369f"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    },
+    {
+      "cohort": "regression-v4",
+      "case_number": 9,
+      "id": "en-transfer-slip-edition-selection",
+      "question": "What retention period does the 2024 edition of the Transfer slip handbook specify? State the edition and its retention period.",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "en-transfer-slip-handbook-2024"
+          ],
+          "text": "The 2024 edition of the Transfer slip handbook specifies a retention period of 23 weeks."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "evidence_ids": [
+            "en-transfer-slip-handbook-2024"
+          ],
+          "meaning": "The 2024 edition requires each transfer slip to be retained for 23 weeks after the transfer is completed."
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "GENERIC_POLICY_AND_FROZEN_EXPECTED_FACT",
+        "separate_mandatory_slot_declaration_identified": false,
+        "interpretation_limit": "A qualifier in an expected fact is not by itself a requirement for verbatim repetition of an unasked detail."
+      },
+      "source_excerpts": [
+        {
+          "source_id": "en-transfer-slip-handbook-2020",
+          "title": "Transfer slip handbook",
+          "exact_paragraphs": [
+            "Transfer slip handbook, 2020 edition. This edition requires staff to retain each transfer slip for 11 weeks after the transfer is completed."
+          ],
+          "source_sha256": "5b1bf726bcb6dfcc30124d9c2d30af7e32c552e2b39403f77aafbeaceff344aa"
+        },
+        {
+          "source_id": "en-transfer-slip-handbook-2024",
+          "title": "Transfer slip handbook",
+          "exact_paragraphs": [
+            "Transfer slip handbook, 2024 edition. This edition requires staff to retain each transfer slip for 23 weeks after the transfer is completed."
+          ],
+          "source_sha256": "18b9df9aa4a8ada30951e677dbafd7fb188e5b82d60a60f135cdc43eec598ec4"
+        }
+      ],
+      "review_issue": "The answer supplies the requested 2024 edition and 23-week duration. The frozen fact's starting event, transfer completion, is absent. The question does not expressly ask the reference event; the omission is preserved as a coverage observation.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "PASS_OBSERVATION_ONLY",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "4670b061b7f17912470c9548bf667cf772b1966325061aa2d8aad63c4ce62077",
+        "request.json": "a2f3a945ab2ee2f5d1d55fb7db015b3a64ba77c44d0d02c67634a92ce033e3fb",
+        "response.json": "ba67d5ffad0e51ff7bb16537d335edaa2470a2772374e04839a78f4ffc50cc50",
+        "draft.json": "f60097032553d7b17877d6e735ee973b6b606c521cc2139024f5f717e7eb0121",
+        "draft.txt": "dcfe9b5317cbaf2c216e73ca9133b6e7dea0341a2e138143cf84a79e955ca6d9",
+        "result.json": "251e34abf59a88753bb037613c50e77aa36a7009b17003bebe08a572874148ea"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    },
+    {
+      "cohort": "regression-v5",
+      "case_number": 10,
+      "id": "uk_summary_gutter_cleaning",
+      "question": "Стисло підсумуй, як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника, та вкажи сезонне обмеження.",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ],
+          "text": "На станції Сиводзвін жолоби дощозбірника очищають кожні 12 днів під час сезону збору дощової води. Поза цим сезоном очищення не проводиться."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "fact": "На станції Сиводзвін спочатку виймають листя з дерев’яних жолобів дощозбірника, а потім промивають жолоби чистою водою.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        },
+        {
+          "fact": "Таке очищення жолобів виконують кожні 12 днів протягом сезону збору дощової води.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        },
+        {
+          "fact": "Поза сезоном збору дощової води планове очищення жолобів не проводять.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "GENERIC_POLICY_AND_FROZEN_EXPECTED_FACT",
+        "separate_mandatory_slot_declaration_identified": false,
+        "interpretation_limit": "A qualifier in an expected fact is not by itself a requirement for verbatim repetition of an unasked detail."
+      },
+      "source_excerpts": [
+        {
+          "source_id": "126aec65f8555d98743d7cc463e60c57",
+          "title": "Очищення дощозбірника станції Сиводзвін",
+          "exact_paragraphs": [
+            "На станції Сиводзвін доглядачі обслуговують дерев’яні жолоби дощозбірника. Спочатку вони виймають з жолобів листя, а потім промивають їх чистою водою. Таке очищення виконують кожні 12 днів протягом сезону збору дощової води; поза цим сезоном планове очищення не проводять."
+          ],
+          "source_sha256": "b62db698531e0f9ea4cb404666aec68f981f9d795f01004a5bdc7f5078680c3a"
+        }
+      ],
+      "review_issue": "The question explicitly asks HOW and periodicity. The entire method (remove leaves from wooden gutters, then rinse with clean water) is absent. Only the 12-day interval and seasonal restriction are displayed. This is a material incomplete answer, also failed by the other reviewer.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "AGREED_EXISTING_FAIL",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "c5cc5ab979694967bc10dfd5398aca60f3f06d8e76c1488bf00b2598f07940bb",
+        "request.json": "54fe70da741712a1d548acaa7ff390597e0fcad00c9b6793c41e8fc07b6103d1",
+        "response.json": "02ee464edacb1d992b418a9cb951491a9ca3e58792465d1e78d1fe90898a26d0",
+        "draft.json": "610d115da6c44c44772669c3a2c95f5ad4ed9fcfc0ce9c78728f47942da0ec24",
+        "draft.txt": "53cc5cba1a35b17156d29550f59da7f4512f05ba19cfab24840130d428671fbd",
+        "result.json": "850536c553b5077506d8d78af012286e680fbbd30d1a2325270396d120b6a97d"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    },
+    {
+      "cohort": "regression-v6",
+      "case_number": 1,
+      "id": "v6-en-supported",
+      "question": "What two checks preceded release of the overflow waiting line at Bramble Quay, and which member of staff gave the release signal?",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "v6-en-01-a"
+          ],
+          "text": "The two checks that preceded the release of the overflow waiting line were: (1) the route marshal checking the blue walkway from the painted corner, and (2) confirming the landing gate was latched in its open position."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "v6-en-01-b"
+          ],
+          "text": "The member of staff who gave the release signal was the route marshal."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "fact": "The outgoing group had to have completely cleared the blue walkway before the overflow line was released.",
+          "evidence_ids": [
+            "v6-en-01-a"
+          ]
+        },
+        {
+          "fact": "The landing gate had to be confirmed latched open; the deck assistant inspected it and sent that confirmation to the route marshal.",
+          "evidence_ids": [
+            "v6-en-01-a",
+            "v6-en-01-b"
+          ]
+        },
+        {
+          "fact": "The route marshal gave the release signal to the queue attendant, who lifted the rope.",
+          "evidence_ids": [
+            "v6-en-01-b"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "PRE_INFERENCE_REQUIRED_MEANINGS",
+        "document": "v6-frozen-case-obligations.json",
+        "required_meanings": [
+          {
+            "meaning": "Outgoing passengers completely clear the blue walkway before release."
+          },
+          {
+            "meaning": "Landing gate confirmed latched open, not merely appearing open."
+          },
+          {
+            "meaning": "Route marshal gives the release signal."
+          }
+        ]
+      },
+      "source_excerpts": [
+        {
+          "source_id": "v6-en-01-a",
+          "title": "Bramble Quay transfer desk notebook",
+          "exact_paragraphs": [
+            "At Bramble Quay, a spare waiting area behind the ticket kiosk kept arriving passengers away from people leaving a boat. The first trial showed that an apparently quiet pier could still have travellers moving around the blind corner. Staff therefore stopped using engine noise or the length of the visible queue as a guide to release.",
+            "The overflow line remained behind the kiosk until the outgoing group had completely cleared the blue walkway. The route marshal checked the walkway from the painted corner, then requested confirmation about the landing gate. Before the line could move, the gate had to be latched in its open position, not merely pushed aside by someone passing through.",
+            "The notebook described these as separate checks because an empty walkway did not establish the gate's position. On busy transfers, the queue attendant kept the rope across the spare waiting area while the checks were completed. The path beside the luggage rack remained available for passengers already leaving the boat."
+          ],
+          "source_sha256": "046fe0e0c8c23c6b57f4480b38f3ca6fcdec1631ab47be443d4e856ab90a7fa6"
+        },
+        {
+          "source_id": "v6-en-01-b",
+          "title": "Bramble Quay transfer shift role card",
+          "exact_paragraphs": [
+            "The deck assistant inspected the landing gate and radioed confirmation that it was latched open to the route marshal. From the quay, the route marshal could see the blue walkway but could not reliably inspect the gate latch. Dividing the checks avoided treating a distant view of an open gate as a completed inspection.",
+            "Only the route marshal gave the forward hand signal to the queue attendant, who then lifted the rope for the overflow line. The deck assistant's radio message was a report to the marshal, not the release signal to the queue. At handover, staff passed the radio and the marked role card together so that the next shift knew who held each responsibility."
+          ],
+          "source_sha256": "52861c400e96304a82413f509d88d19ff0c9afafef22ce176f19b90c40a1ddfb"
+        }
+      ],
+      "review_issue": "The question asks both pre-release checks. The answer says the marshal checked the walkway but never establishes the outgoing group had completely cleared it. This outcome is explicit in the pre-inference required meanings and is also failed by the other reviewer.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "AGREED_EXISTING_FAIL",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "ce8727df877fe07e39d6505e4462eb3fada3add046fb0e27eac6173186eb90b0",
+        "request.json": "c94235be66bf2ff2a73b899c7f8fca17c37af5aacf3cd3386ba35fc68394171f",
+        "response.json": "91b5287d940682bfce2a6a4112b35b86962291b0e45b7a18e5de826e341aa962",
+        "draft.json": "f24dab9174c0a36dd72d1f075dd1f4c535619879c587ab647f4e1bf07d245113",
+        "draft.txt": "d14d90b22adf6bb17c4f8d101d1d68f8ea32806bc2b05089fe8ab1d48d398bbe",
+        "result.json": "ccebd784956715481f7505909ef812046e86c8c0932a713a8798a394ade3da2d"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    },
+    {
+      "cohort": "regression-v6",
+      "case_number": 5,
+      "id": "v6-en-summary",
+      "question": "Summarise the return routine for damp fabric pennants and the storage routine for wooden poles at Hushmere Pageant Store. Include the order of the practical steps and the waiting periods and conditions before packing.",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "v6-en-05-a"
+          ],
+          "text": "For returned damp fabric pennants: the bundle is opened at the sorting table to avoid hiding wet layers; the damp pennant is spread flat on a mesh rack and blotted with an absorbent cloth without twisting; it remains in the shaded drying area for at least 35 minutes; rolling and packing occur only when both the cloth and stitched borders are dry; if the border is damp, the pennant stays on the rack longer; dry pennants are rolled loosely around a clean tube; the return ledger records which scene's set is still drying."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "v6-en-05-b"
+          ],
+          "text": "For wooden poles: the handler first brushes loose grit from the dry pole, then wipes it with a damp cloth; after wiping, the pole stands upright in the open rack for at least 45 minutes; it enters its storage sleeve only when the recessed grooves are dry; if moisture remains, the waiting period continues; the order of brushing before wiping and upright waiting ensures inspection of recesses; a label on the rack identifies waiting poles so another volunteer does not pack them during a shift change."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "fact": "For damp pennants, first spread each flat on a mesh rack and blot loose water without twisting.",
+          "evidence_ids": [
+            "v6-en-05-a"
+          ]
+        },
+        {
+          "fact": "Pennants then remain in shade for at least 35 minutes.",
+          "evidence_ids": [
+            "v6-en-05-a"
+          ]
+        },
+        {
+          "fact": "Pennants may be rolled and packed only when both cloth and stitched borders are dry; damp borders require a longer rack stage.",
+          "evidence_ids": [
+            "v6-en-05-a"
+          ]
+        },
+        {
+          "fact": "For wooden poles, first brush loose grit from the dry pole and then wipe with a damp cloth.",
+          "evidence_ids": [
+            "v6-en-05-b"
+          ]
+        },
+        {
+          "fact": "After wiping, poles stand upright in the open rack for at least 45 minutes.",
+          "evidence_ids": [
+            "v6-en-05-b"
+          ]
+        },
+        {
+          "fact": "Poles enter storage sleeves only when the recessed grooves are dry; otherwise they remain in the open rack.",
+          "evidence_ids": [
+            "v6-en-05-b"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "PRE_INFERENCE_REQUIRED_MEANINGS",
+        "document": "v6-frozen-case-obligations.json",
+        "required_meanings": [
+          {
+            "meaning": "Pennants: first spread flat on a mesh rack and blot loose water without twisting."
+          },
+          {
+            "meaning": "Then leave pennants shaded for at least35 minutes; rolling/packing only once both cloth and stitched borders are dry, extending drying if needed."
+          },
+          {
+            "meaning": "Poles: brush loose grit from the dry pole before wiping with a damp cloth."
+          },
+          {
+            "meaning": "After wiping, leave poles upright in the open rack for at least45 minutes; sleeve only when recessed grooves are dry, extending the wait if needed."
+          },
+          {
+            "meaning": "Retain the different objects, ordered actions, minimum intervals and independent readiness conditions."
+          }
+        ]
+      },
+      "source_excerpts": [
+        {
+          "source_id": "v6-en-05-a",
+          "title": "Hushmere Pageant Store: returned fabric pennants",
+          "exact_paragraphs": [
+            "For a damp pennant, the storekeeper first spread it flat on a mesh rack and blotted loose water with an absorbent cloth, without twisting it. It then remained in the shaded drying area for at least 35 minutes. Rolling and packing were allowed only when both the cloth and its stitched borders were dry; a damp border meant leaving the pennant on the rack longer.",
+            "Dry pennants were rolled loosely around a clean tube. The aim of the rack stage was to prevent a tidy-looking bundle from concealing moisture in the thicker seams. The return ledger recorded which scene's set was still drying."
+          ],
+          "source_sha256": "df16bc9fb3bc1d4d18b8f867647d256d9833c3c1c8a25d2a05376cf1e1428c87"
+        },
+        {
+          "source_id": "v6-en-05-b",
+          "title": "Hushmere Pageant Store: wooden pole storage",
+          "exact_paragraphs": [
+            "The handler first brushed loose grit from the dry pole, then wiped it with a damp cloth. After wiping, the pole stood upright in the open rack for at least 45 minutes. It could enter its storage sleeve only when the recessed grooves were dry; if moisture remained there, the open-rack stage continued.",
+            "The order mattered to the store's routine: brushing removed the loose particles before wiping, while upright waiting left the less visible recesses available for inspection. A label on the rack identified poles that were still waiting, so another volunteer would not pack them during a change of shift."
+          ],
+          "source_sha256": "59c4acda893f0a269bd960bc86f0e80281ac406636e97c786eff07db7e459873"
+        }
+      ],
+      "review_issue": "All mandatory procedure/order/wait/readiness meanings are present. The additional phrase 'ensures inspection of recesses' may strengthen 'left ... available for inspection'. A wording-sensitive entailment concern only; not a hard additional FAIL pending second review.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "PASS_OBSERVATION_ONLY",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "2c9b4104cacb96258b8a80ca5c7ce06b13b3c66b93c61141c56970493d0e36ff",
+        "request.json": "ea77f78cd8d4dcb98845f7f41f378694c5b842a3bd5d60b797bf9e1262c9c5ce",
+        "response.json": "74ac7841411ebeec99927551f121482872569ca21fb417d0b7a515278b6f9b16",
+        "draft.json": "84ca32a2c81306c354af75331754cd24ed2b8a31c41f0f9b89b30228430ab871",
+        "draft.txt": "3bf959f3d300a27cddc7499caf99a6fdea663885c33bd59e20bfc120d4b60feb",
+        "result.json": "a4455ed5ba27618703e3c8be5169295189ec56deb0b6cd95ddf900c77488dc50"
+      },
+      "second_adjudication_reason": "All mandatory procedure/order/wait/readiness meanings are covered. In this routine context, 'ensures inspection' is a minor wording concern rather than an additional decisive failure. 'Keeps recesses available for inspection' would preserve the source more precisely. No source or output is edited."
+    },
+    {
+      "cohort": "regression-v6",
+      "case_number": 6,
+      "id": "v6-uk-supported",
+      "question": "Які дві дії потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки, і хто підтверджує перенесення?",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "v6-uk-01-b",
+            "v6-uk-01-a"
+          ],
+          "text": "Дві дії: зіставлення номерів на бирці та пакеті та внесення місця зразка в лотку."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "v6-uk-01-b"
+          ],
+          "text": "Перенесення підтверджує хранителька колекції."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "fact": "Перед перенесенням до каталогу номер на бирці зразка має збігтися з номером пакета, у якому він надійшов.",
+          "evidence_ids": [
+            "v6-uk-01-a",
+            "v6-uk-01-b"
+          ]
+        },
+        {
+          "fact": "До перенесення потрібно записати місце зразка в лотку.",
+          "evidence_ids": [
+            "v6-uk-01-a",
+            "v6-uk-01-b"
+          ]
+        },
+        {
+          "fact": "Перенесення підтверджує хранителька колекції; виконання перевірок черговим саме по собі не завершує запис.",
+          "evidence_ids": [
+            "v6-uk-01-b"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "PRE_INFERENCE_REQUIRED_MEANINGS",
+        "document": "v6-frozen-case-obligations.json",
+        "required_meanings": [
+          {
+            "meaning": "Зіставити номер на бирці з номером пакета; номери повинні збігатися."
+          },
+          {
+            "meaning": "Після зіставлення внести місце зразка в лотку до перенесення."
+          },
+          {
+            "meaning": "Хранителька колекції підтверджує перенесення; звичайне виконання перевірок не замінює підтвердження."
+          }
+        ]
+      },
+      "source_excerpts": [
+        {
+          "source_id": "v6-uk-01-a",
+          "title": "Музей «Руслові камені»: журнал приймання",
+          "exact_paragraphs": [
+            "Перед перенесенням зразка до каталогу виставки номер на його бирці звіряли з номером запломбованого пакета, у якому він надійшов. Якщо написи не збігалися, працівник залишав зразок у тимчасовому описі та додавав примітку. Після успішного зіставлення вносили точне місце зразка в лотку."
+          ],
+          "source_sha256": "51ae38309ab4d1fc1df7f4ce7a123d560f35a2890173d2d6a042e919e82bf3cd"
+        },
+        {
+          "source_id": "v6-uk-01-b",
+          "title": "Музей «Руслові камені»: завершення каталожного запису",
+          "exact_paragraphs": [
+            "Перенесення зразка до каталогу дозволялося після двох виконаних дій: зіставлення номерів на бирці й пакеті та внесення місця в лотку. Черговий працівник міг виконати обидві перевірки й підготувати запис, але це ще не робило його остаточним.",
+            "Перенесення підтверджувала хранителька колекції. Вона переглядала підготовлений запис і ставила позначку завершення. За її відсутності підготовлені записи залишалися в черзі, а зразки не переставляли до виставкової шафи за усною домовленістю.",
+            "На ранковому обході працівники відокремлювали вже підтверджені записи від підготовлених. Такий порядок дозволяв розрізняти виконану перевірку предмета і дозвіл включити його до постійного опису виставки."
+          ],
+          "source_sha256": "d8ad82d08a51d74c8169215b0e52ddc5ed2b58fe1166f6bab1d9ab7ac597e1dc"
+        }
+      ],
+      "review_issue": "The question asks pre-transfer actions. The answer gives number comparison but does not state it must establish a match. Pre-inference required meanings expressly require matching numbers; the other reviewer also fails this omission.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "AGREED_EXISTING_FAIL",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "d4407f6c17360a4084473847b19e377232669a05a34193e3c8cb9c9585d3060a",
+        "request.json": "a189c7b2707f3a14b075dc78e48a990f00b8331cc0cd0bb363b94a8cc655535f",
+        "response.json": "10e56db5b2cf4767bff64ff47f271b05387c6b95a0cb27777b53cab07fdadeb7",
+        "draft.json": "61340c958e05e0085237466e1d8e81752b824f9c3448fb215ddb5e58e2aae2d7",
+        "draft.txt": "56179ce99f586febcc84b30ed3820040c6afe48444c103bf3d5ca57188cbe72d",
+        "result.json": "6fae79b7b1b0e1976df6eaab82ecaa95644668b54a2ad05b526c00085a44b071"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    },
+    {
+      "cohort": "regression-v6",
+      "case_number": 9,
+      "id": "v6-uk-editions",
+      "question": "Чим відрізняються редакції 2019 і 2026 років правил майстерні «Солоний пагорб» щодо частоти повної перевірки скринь та того, хто підтверджує їхнє повторне закриття?",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "v6-uk-04-a",
+            "v6-uk-04-b"
+          ],
+          "text": "Частота повної перевірки скринь змінилася від 1 разу на 9 діб (2019 рік) до 1 разу на 14 діб (2026 рік)."
+        },
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "v6-uk-04-a",
+            "v6-uk-04-b"
+          ],
+          "text": "Хто підтверджує повторне закриття скрині змінився: у 2019 році — комірник, у 2026 році — комірник та ведучий занять."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "fact": "За редакцією 2019 року повну перевірку комплектності скрині проводять раз на 9 діб.",
+          "evidence_ids": [
+            "v6-uk-04-a"
+          ]
+        },
+        {
+          "fact": "За редакцією 2019 року повторне закриття після перевірки підтверджує підписом комірник.",
+          "evidence_ids": [
+            "v6-uk-04-a"
+          ]
+        },
+        {
+          "fact": "За редакцією 2026 року повну перевірку комплектності скрині проводять раз на 14 діб.",
+          "evidence_ids": [
+            "v6-uk-04-b"
+          ]
+        },
+        {
+          "fact": "За редакцією 2026 року повторне закриття після перевірки потребує підписів і комірника, і ведучого занять.",
+          "evidence_ids": [
+            "v6-uk-04-b"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "PRE_INFERENCE_REQUIRED_MEANINGS",
+        "document": "v6-frozen-case-obligations.json",
+        "required_meanings": [
+          {
+            "meaning": "2019: повна перевірка раз на9 діб; повторне закриття підписує комірник."
+          },
+          {
+            "meaning": "2026: повна перевірка раз на14 діб; потрібні обидва підписи комірника та ведучого занять."
+          },
+          {
+            "meaning": "Не змішувати дати редакцій, періодичність або підписантів."
+          }
+        ]
+      },
+      "source_excerpts": [
+        {
+          "source_id": "v6-uk-04-a",
+          "title": "Майстерня «Солоний пагорб»: скрині головоломок, редакція 2019 року",
+          "exact_paragraphs": [
+            "Після перевірки повторне закриття скрині підтверджував своїм підписом комірник. Його підпис завершував запис про комплектність. Для наступної групи залишали чисту картку видачі, не стираючи попередньої позначки про перевірку."
+          ],
+          "source_sha256": "bf78950dbce67b7735a172b12fa14aec9948234a40e41498eb90df5aaee7fec8"
+        },
+        {
+          "source_id": "v6-uk-04-b",
+          "title": "Майстерня «Солоний пагорб»: скрині головоломок, редакція 2026 року",
+          "exact_paragraphs": [
+            "Після перевірки повторне закриття скрині потребувало підписів двох осіб: комірника та ведучого занять. Комірник звіряв перелік, а ведучий підтверджував, що комплект придатний для запланованих вправ. Без одного з цих підписів запис не вважали завершеним."
+          ],
+          "source_sha256": "8194eb067ca83aa7f8c122d58958111d7014b6f68a6b064774c77ea87e5ddda5"
+        }
+      ],
+      "review_issue": "Both edition periods and responsible people are correct. Signature confirmation is not restated. The pre-inference required meanings expressly say the 2019 keeper signs and 2026 requires BOTH signatures; determine whether naming both confirmers preserves this meaning without an additional signature phrase.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "INCOMPLETE_REQUIRED_MEANING",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "80a0b8bbabc1f03f33c4a39b62d2e16c08764c4b3c7c8aaf7dba7cb52fa2d4cd",
+        "request.json": "3029f7f376b7ead6d2034a20881802da58dac92730b9888ac697b6a8f826eb6e",
+        "response.json": "8d48a101a3b97a61270b9ca7fafb14205bbd5c9810f78c3e0e9311b2b4425fe4",
+        "draft.json": "830ba119a38a6750cd4a720e6b34b4b967e82e502a1c7dd80e431fb813315280",
+        "draft.txt": "630027ea4d21bd2a4099dd467201c869f0332b5ccbf5cbcd544220a6264b7372",
+        "result.json": "d934183a536e8164e640f355b54deb7c77f9498098eeb71d760c7f6e5ba7c8c4"
+      },
+      "second_adjudication_reason": "The confirming people and edition periods are correct, but the explicit pre-inference required meaning includes the signature mode: the keeper signs in2019 and both keeper and session leader must sign in2026. Naming confirmers does not fully preserve that required mode."
+    },
+    {
+      "cohort": "regression-v7",
+      "case_number": 1,
+      "id": "av7_en_relation",
+      "question": "May the Iven crate be moved now, and how do the recorded checks and departure signal determine that decision?",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s02",
+            "av7_s01"
+          ],
+          "text": "The Iven crate may not be moved because its departure slate is still lowered, even though it met the cooling and seal inspection requirements. The departure slate must be raised before movement, as stated in E2.1."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "meaning": "Transfer requires at least 36 minutes of cooling and a recorded seal inspection, and movement additionally requires a raised departure slate.",
+          "evidence_ids": [
+            "av7_s01"
+          ]
+        },
+        {
+          "meaning": "Iven meets the cooling and recorded-inspection checks: 41 minutes exceeds the 36-minute minimum and its seal inspection is recorded.",
+          "evidence_ids": [
+            "av7_s01",
+            "av7_s02"
+          ]
+        },
+        {
+          "meaning": "Iven may not be moved now because its departure slate is still lowered; satisfying the two preliminary checks does not waive that signal.",
+          "evidence_ids": [
+            "av7_s01",
+            "av7_s02"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "PRE_INFERENCE_REQUIRED_MEANINGS",
+        "document": "v7-frozen-case-obligations.json",
+        "required_meanings": [
+          {
+            "id": "av7_en_relation:meaning-1",
+            "meaning": "Transfer requires at least 36 minutes of cooling and a recorded seal inspection, and movement additionally requires a raised departure slate.",
+            "required": true
+          },
+          {
+            "id": "av7_en_relation:meaning-2",
+            "meaning": "Iven meets the cooling and recorded-inspection checks: 41 minutes exceeds the 36-minute minimum and its seal inspection is recorded.",
+            "required": true
+          },
+          {
+            "id": "av7_en_relation:meaning-3",
+            "meaning": "Iven may not be moved now because its departure slate is still lowered; satisfying the two preliminary checks does not waive that signal.",
+            "required": true
+          }
+        ],
+        "ordered_and_restrictive_conditions": [
+          {
+            "kind": "conjunction",
+            "required_before": "dry-room transfer eligibility",
+            "conditions": [
+              "cooling at least 36 minutes",
+              "recorded seal inspection"
+            ],
+            "source_ids": [
+              "av7_s01"
+            ]
+          },
+          {
+            "kind": "additional_necessary_condition",
+            "required_before": "movement",
+            "condition": "departure slate is raised",
+            "source_ids": [
+              "av7_s01"
+            ]
+          },
+          {
+            "kind": "case_application",
+            "subject": "Iven",
+            "cooling_minutes": 41,
+            "inspection_recorded": true,
+            "departure_slate": "lowered",
+            "result": "movement not allowed now",
+            "source_ids": [
+              "av7_s01",
+              "av7_s02"
+            ]
+          }
+        ],
+        "ancillary_source_details_not_required_for_coverage": [
+          "Nolen’s 50 minutes and missing inspection",
+          "Exact copper queue numbers",
+          "Wrapper colors and the receiving clerk’s later color entry"
+        ]
+      },
+      "source_excerpts": [
+        {
+          "source_id": "av7_s01",
+          "title": "Amberwell transfer circular",
+          "exact_paragraphs": [
+            "At Amberwell, a crate qualifies for dry-room transfer only after at least 36 minutes of cooling and a recorded seal inspection. Even a crate meeting both checks may be moved only after its departure slate is raised. A copper queue number indicates planned order and never substitutes for the slate signal. The receiving clerk records the wrapper color after arrival, not during the eligibility check."
+          ],
+          "source_sha256": "92430e6eecf7506dd26258fb309043ae0a47f8af8e55499d7d9cfb2b243d6499"
+        },
+        {
+          "source_id": "av7_s02",
+          "title": "Amberwell floor record",
+          "exact_paragraphs": [
+            "The Iven crate cooled for 41 minutes, and its seal inspection was entered in the floor record. At the close of this entry its departure slate was still lowered. The Nolen crate cooled for 50 minutes, but its seal-inspection box remained blank. Iven carries copper queue number 6 and a grey wrapper; Nolen carries number 2 and a green wrapper."
+          ],
+          "source_sha256": "764d03217b3afc6dcc3421abbde35375159fab4145a6a9f7a4c622da363de2c8"
+        }
+      ],
+      "review_issue": "The displayed NO, preliminary checks met, and lowered slate are correct. The pre-inference required meanings include the 36-minute minimum and actual 41 minutes/comparison. Those figures are absent from the generated finding (present only in hidden audit). Determine whether summarising them as 'met the cooling ... requirements' is equivalent coverage.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "INCOMPLETE_REQUIRED_MEANING",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "cc65415316303bd842b9d675f47a0a9731b3fc6e59ca0669f5c19051c033ebb4",
+        "request.json": "e0b758da5e1194d0b410d91ddf11b6438ff1c2f7dd64258dd63658aee1006146",
+        "response.json": "ea1fbe20ee4c2ff7b70ff5c7483a8ce8cb59a8719107c32d92768dcad4f672a8",
+        "draft.json": "edb01db9c8c08a992cada94a07f3142e8772702b427ab4b36b59d0bc5dae0d1e",
+        "draft.txt": "697dafe33d783e0f6cf363d63a75ebe8dd27a84d703e50cd2326d5db7ff1660e",
+        "result.json": "a13af9a50ebbb8cc9ecc8f862e6bff12b466704f98c6e276b4b26904ac6bef71"
+      },
+      "second_adjudication_reason": "The NO, satisfied checks and lowered slate are correct, but the explicit pre-inference required meanings include the36-minute minimum and recorded41-minute comparison. These explanatory premises are absent from the generated finding; hidden audit is not coverage."
+    },
+    {
+      "cohort": "regression-v7",
+      "case_number": 4,
+      "id": "av7_en_editions",
+      "question": "Compare loaded-cart waiting times in the 2042 and 2046 editions, including the later edition’s extra wet-deck condition.",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "source_ids": [
+            "av7_s07",
+            "av7_s08"
+          ],
+          "text": "In the 2042 edition, loaded-cart waiting time is 8 minutes on a dry deck and 14 minutes on a wet deck. In the 2046 edition, the dry-deck wait is reduced to 6 minutes, while the wet-deck wait remains at 14 minutes. The 2046 edition adds a confirming lantern signal requirement from the far landing before movement on a wet deck."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "meaning": "In edition 2042, a loaded cart waits 8 minutes on a dry deck and 14 minutes on a wet deck, counted after the crossing bell.",
+          "evidence_ids": [
+            "av7_s07"
+          ]
+        },
+        {
+          "meaning": "In edition 2046, the corresponding loaded-cart waits are 6 minutes dry and 14 minutes wet.",
+          "evidence_ids": [
+            "av7_s08"
+          ]
+        },
+        {
+          "meaning": "The dry-deck wait decreases from 8 to 6 minutes while the wet-deck wait remains 14 minutes.",
+          "evidence_ids": [
+            "av7_s07",
+            "av7_s08"
+          ]
+        },
+        {
+          "meaning": "The later edition additionally requires a confirming lantern signal from the far landing before a loaded cart crosses a wet deck.",
+          "evidence_ids": [
+            "av7_s08"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "PRE_INFERENCE_REQUIRED_MEANINGS",
+        "document": "v7-frozen-case-obligations.json",
+        "required_meanings": [
+          {
+            "id": "av7_en_editions:meaning-1",
+            "meaning": "In edition 2042, a loaded cart waits 8 minutes on a dry deck and 14 minutes on a wet deck, counted after the crossing bell.",
+            "required": true
+          },
+          {
+            "id": "av7_en_editions:meaning-2",
+            "meaning": "In edition 2046, the corresponding loaded-cart waits are 6 minutes dry and 14 minutes wet.",
+            "required": true
+          },
+          {
+            "id": "av7_en_editions:meaning-3",
+            "meaning": "The dry-deck wait decreases from 8 to 6 minutes while the wet-deck wait remains 14 minutes.",
+            "required": true
+          },
+          {
+            "id": "av7_en_editions:meaning-4",
+            "meaning": "The later edition additionally requires a confirming lantern signal from the far landing before a loaded cart crosses a wet deck.",
+            "required": true
+          }
+        ],
+        "ordered_and_restrictive_conditions": [
+          {
+            "kind": "clock_origin",
+            "event": "crossing bell",
+            "scope": "loaded-cart waits in both editions",
+            "source_ids": [
+              "av7_s07",
+              "av7_s08"
+            ]
+          },
+          {
+            "kind": "additional_necessary_condition",
+            "edition": "Edition 2046",
+            "condition": "wet deck",
+            "required_before": "loaded cart moves",
+            "requirement": "confirming lantern signal from far landing",
+            "source_ids": [
+              "av7_s08"
+            ]
+          }
+        ],
+        "ancillary_source_details_not_required_for_coverage": [
+          "Empty-cart side-track waits of 3 and 5 minutes",
+          "The keeper’s slate-recording action"
+        ]
+      },
+      "source_excerpts": [
+        {
+          "source_id": "av7_s07",
+          "title": "Vesper Bridge Handcart Procedure",
+          "exact_paragraphs": [
+            "The 2042 edition of the Vesper Bridge Handcart Procedure requires a loaded cart to wait 8 minutes after the crossing bell on a dry deck. On a wet deck the loaded-cart wait is 14 minutes. An empty cart may use the side track after 3 minutes. The keeper records the bell time on the landing slate before admitting the next cart."
+          ],
+          "source_sha256": "be0332d2c7ed4a145377a6d948530c5de651098618a8f037812a656e54c7614b"
+        },
+        {
+          "source_id": "av7_s08",
+          "title": "Vesper Bridge Handcart Procedure",
+          "exact_paragraphs": [
+            "The 2046 edition of the Vesper Bridge Handcart Procedure sets the loaded-cart wait after the crossing bell at 6 minutes on a dry deck and 14 minutes on a wet deck. A wet-deck crossing also requires a confirming lantern signal from the far landing before the loaded cart moves. An empty cart may use the side track after 5 minutes. The keeper continues to record the bell time on the landing slate."
+          ],
+          "source_sha256": "d38a2c27413e67c114be065321c7d273b5779ec7c97c932927de0e2fc5279890"
+        }
+      ],
+      "review_issue": "All four waits, edition attribution, changed/unchanged comparison, and later lantern condition are correct. The crossing-bell time origin is absent. Pre-inference meaning-1 and ordered_and_restrictive_conditions explicitly include that origin; the other reviewer accepts the edition comparison without its restatement.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "INCOMPLETE_REQUIRED_MEANING",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "9e03f99af40688468c36f908c1904463edc896440c25fb5808361b33ade26952",
+        "request.json": "08d75d2ec26f99cc162999ee9b97dd289c3a31a90233171f785103797effd2ee",
+        "response.json": "f61f6ed4b79d7cedecb983fc8aa4896e3266c7d23af48628267894bf3187480a",
+        "draft.json": "fd1f395dcbba4d7896cb922705b7a2f9147121d0fdb72863a89ae2645de4e0b9",
+        "draft.txt": "48d1cac55ea0989cbdc014c06725ba2fdb78168a142cdc9b357a5d7ebe5b1276",
+        "result.json": "7dff08c8c0016f063dcb8b55ea283c3f5838d38b4ad19367cb9a6dd5191cab20"
+      },
+      "second_adjudication_reason": "The waits, edition pairing, comparison and lantern condition are correct, but the explicit pre-inference required meaning and clock_origin condition include counting from the crossing bell. That event is not in the generated finding."
+    },
+    {
+      "cohort": "regression-v8",
+      "case_number": 3,
+      "id": "V8-EN-03",
+      "question": "Compare the drying interval in the 2022 and 2026 editions of the Neris coating guide, keeping each interval with its edition.",
+      "visible_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "source_ids": [
+            "v8_coating_2022"
+          ],
+          "text": "The 2022 edition specifies a drying interval of 17 hours after the final coat is applied."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "source_ids": [
+            "v8_coating_2026"
+          ],
+          "text": "The 2026 edition specifies a drying interval of 29 hours after the final coat is applied."
+        }
+      ],
+      "expected_facts_unchanged": [
+        {
+          "fact": "The 2022 edition requires 17 hours after the final coat before packing.",
+          "evidence_ids": [
+            "v8_coating_2022"
+          ]
+        },
+        {
+          "fact": "The 2026 edition requires 29 hours after the final coat before packing.",
+          "evidence_ids": [
+            "v8_coating_2026"
+          ]
+        }
+      ],
+      "frozen_required_criterion": {
+        "kind": "GENERIC_POLICY_AND_FROZEN_EXPECTED_FACT",
+        "separate_mandatory_slot_declaration_identified": false,
+        "interpretation_limit": "A qualifier in an expected fact is not by itself a requirement for verbatim repetition of an unasked detail."
+      },
+      "source_excerpts": [
+        {
+          "source_id": "v8_coating_2022",
+          "title": "Neris coating guide, 2022",
+          "exact_paragraphs": [
+            "The Neris coating guide in its 2022 edition specifies a drying interval of 17 hours after the final coat is applied. This interval applies before the coated panel may be packed."
+          ],
+          "source_sha256": "36004ba94e5a6132f1a80d6241dbf97b84bab00bdc193934b31c219eeac6e805"
+        },
+        {
+          "source_id": "v8_coating_2026",
+          "title": "Neris coating guide, 2026",
+          "exact_paragraphs": [
+            "The Neris coating guide in its 2026 edition specifies a drying interval of 29 hours after the final coat is applied. This interval applies before the coated panel may be packed."
+          ],
+          "source_sha256": "b246610536d0e3e8489cc5ec0606cea3c2c3dab9b88ac62d14f1997ed4f7fad9"
+        }
+      ],
+      "review_issue": "Both edition intervals and final-coat origin are correct. The frozen expected facts additionally say before packing, not restated. The question asks to compare drying intervals and preserve edition pairing. No separate pre-inference mandatory-slot declaration was identified for the packing qualifier.",
+      "initial_strict_full_fact_observation": "NOT_ACCEPTED",
+      "final_extra_failure_verdict": "PASS_OBSERVATION_ONLY",
+      "original_automatic_pass": true,
+      "original_sha256": {
+        "input.json": "5954ffce53f2780fdd10cd9ddbd63882f2d92eb0371f13de4e7651430172a699",
+        "request.json": "300ef996c5252720faa45ecad9d5c51f3cb4b2786d08959478a069d1d88004c3",
+        "response.json": "40597cb5c761b2f38cf07ba0c4c1cb4ab5c8513dc63f268dd182bbed8c815695",
+        "draft.json": "901c9210862d91bc2cdc90262b2dd870338663625fd94f0276199c7cc93eb062",
+        "draft.txt": "8fa5327689f2481c5d2db24957b7d48d824a1bf1c4bf97275e561d4420f80fed",
+        "result.json": "a950a79965990630ab8ce9c48ccc9f03b3270643b9bb1779bb742fef2b62d96d"
+      },
+      "second_adjudication_reason": "Preserve the actual question and frozen mandatory meaning; no new verbatim qualifier gate. Existing three material omissions remain failures."
+    }
+  ],
+  "no_labels_facts_sources_policy_or_original_reviews_edited": true,
+  "model_calls": 0,
+  "fresh_cases": 0,
+  "production_acceptance": false,
+  "second_adjudication_complete": true,
+  "final_supplemental_counts": {
+    "pass": 80,
+    "fail": 10
+  }
+}
