@@ -93,11 +93,15 @@ def test_focused_empty_status_announces_successful_recovery(tmp_path, language):
 @pytest.mark.parametrize('language', ['en', 'uk'])
 def test_first_managed_autosave_preserves_focused_feedback(tmp_path, language):
     studio = editor(tmp_path, language, True)
+    # The ordinary desktop opens an existing private library before managed save.
+    # Keep the real writer guard; initialize the same directory in this fixture.
+    studio.controller.private_root.mkdir()
     studio.controller.new('Original unsaved text')
     studio.controller.edit_script('Чернетка для відновлення')
     studio._refresh_text = lambda: None  # Only the native control refresh is simulated.
     assert studio.controller.project_path is None
     studio.autosave()
+    assert studio.controller.project_path is not None, studio.status.GetValue()
     assert studio.controller.project_path.is_file()
     assert studio.status.writes == []
     restored = StudioController(private_root=studio.controller.private_root).open(
