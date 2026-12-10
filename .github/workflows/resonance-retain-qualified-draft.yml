@@ -1,0 +1,59 @@
+name: Retain qualified Windows 05d43 as owner draft
+on:
+  push:
+    branches:
+      - resonance/retain-draft-05d43-4f0c
+permissions: {}
+concurrency:
+  group: resonance-retain-draft-05d43-4f0c
+  cancel-in-progress: false
+jobs:
+  retain:
+    if: github.repository == 'Oleksii-debug/AudioTacticalFPS'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: Oleksii-debug/AudioTacticalFPS
+    steps:
+      - name: Read only this exact transport helper
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts/retain_qualified_draft.py
+          sparse-checkout-cone-mode: false
+      - name: Verify successful exact source and immutable artifacts
+        shell: bash
+        run: python3 .github/scripts/retain_qualified_draft.py preflight --root "$RUNNER_TEMP/retain-qualified-draft"
+      - name: Download unchanged qualified product
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Resonance-Online-Windows-05d43d697af1e13768b530cb8cff512e296d494d
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: 48434832333
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/retain-qualified-draft/product
+      - name: Download original qualification receipts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Resonance-Online-Qualification-05d43d697af1e13768b530cb8cff512e296d494d
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: 48434832333
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/retain-qualified-draft/qualification
+      - name: Verify original bytes and retain a draft without replacing assets
+        shell: bash
+        run: python3 .github/scripts/retain_qualified_draft.py retain --root "$RUNNER_TEMP/retain-qualified-draft"
+      - name: Retain bounded source and draft evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance-Draft-Retention-05d43
+          path: |
+            ${{ runner.temp }}/retain-qualified-draft/preflight.json
+            ${{ runner.temp }}/retain-qualified-draft/draft-retention.json
+          if-no-files-found: warn
+          retention-days: 14
