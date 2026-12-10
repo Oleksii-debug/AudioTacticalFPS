@@ -1,0 +1,36 @@
+{
+  "schema": "res11-p8-original-log-relay-root-review/1",
+  "decision": "APPROVE_FINITE_READ_ONLY_ORIGINAL_LOG_RELAY",
+  "donor": "8581a8eacd9fbfcccade7f339b153264bb479be3",
+  "tree": "0bdc15e1878abfc1aceb884b174a7891ca92bb67",
+  "original": {
+    "source": "40ad8e881a4f6c08f2d55b03ad317209daf18045",
+    "run": 48481060941,
+    "attempt": 1,
+    "job": 148928493418
+  },
+  "root_review": {
+    "two_additions_exact": true,
+    "script": "e97e8893b247cfbe8187517d160715fd5ab44ab4",
+    "workflow": "17991722b9286475d332b35fd577384afcd1fcb3",
+    "source_hashes_verified": true,
+    "scope": "Two exact metadata GETs and one original job-log GET, at most3 normal HTTPS redirects with token on initial approved API only. No retry, graph, ZIP, model or evaluator access.",
+    "receipt": "Strict original16MiB BEGIN/CHUNK/END framing with canonicalBase64/count/order/byte/SHA checks; originalsource/tree and sourcebefore/after bound. Complete original successful37controls and zero-inference preparation receipts required.",
+    "partition": "Rawlog maximum24466776bytes, ordered320KiB exact parts, same-run and sourcebound artifact, maximum75parts/16parallel. Allparts and exact concatenatedlog/receipt independently verified at intake.",
+    "bounds": "120scooperative,150shard child,10skill; collector6min, parts4min;8inertcontrols before read.",
+    "prior_failures": "P8 originald45 failure and successful40ad preparation unchanged; this action only transports existing bytes."
+  },
+  "independent_review": {
+    "blob": "e79398254e67867e0da79edb30afa6bd472a7913",
+    "bytes": 5075,
+    "sha256": "b696e7970f194ffea08ded7a83821d98b5ba12eb417ea82933e9cfb5c0ff3f2d",
+    "decision": "APPROVED"
+  },
+  "limits": {
+    "native_controls": "NOT_RUN by reviewers; original first relay CI must execute",
+    "resource_zip_custody": "NOT_CLAIMED",
+    "graph_equivalence": "NOT_CLAIMED",
+    "quality": "NOT_ASSESSED",
+    "plan6_done": false
+  }
+}

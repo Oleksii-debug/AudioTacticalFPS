@@ -1,0 +1,122 @@
+{
+  "schema": "carr-p8-original-log-relay-source-freeze/1",
+  "status": "SOURCE_READY_FOR_REVIEW_NATIVE_CONTROLS_NOT_RUN",
+  "donor": {
+    "commit": "8581a8eacd9fbfcccade7f339b153264bb479be3",
+    "tree": "0bdc15e1878abfc1aceb884b174a7891ca92bb67",
+    "parent": "40ad8e881a4f6c08f2d55b03ad317209daf18045"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/relay_p8_preparation_log.py",
+      "blob": "e97e8893b247cfbe8187517d160715fd5ab44ab4",
+      "bytes": 36641,
+      "sha256": "4f9f60812552300ed895451f13ccee1b5c1782afb094c86fca5a154b78010126"
+    },
+    {
+      "path": ".github/workflows/res11-p8-preparation-log-relay.yml",
+      "blob": "17991722b9286475d332b35fd577384afcd1fcb3",
+      "bytes": 3596,
+      "sha256": "90dcd821bfecdb6d73ce7a3764cffb22d3b2c2108775e3faa2dc806191c9f8e8"
+    }
+  ],
+  "original": {
+    "source": "40ad8e881a4f6c08f2d55b03ad317209daf18045",
+    "tree": "ef9c89eddb79ff5e7120505e619716c801b1828d",
+    "run_id": 48481060941,
+    "run_attempt": 1,
+    "job_id": 148928493418,
+    "conclusion": "success",
+    "workflow": ".github/workflows/res11-p8-qwen3-resource-preparation.yml",
+    "artifact_metadata_only": {
+      "id": 16370626508,
+      "bytes": 1092824670,
+      "sha256": "e3850c362802feca6bf4ec78e35ee51f42eb3d301637e0967afc98bba0db13f6",
+      "zip_body_received": false
+    },
+    "APIs": [
+      {
+        "role": "original_run_api",
+        "blob": "1906928791c238c75cadfb6e3e078d113ae5b91d",
+        "bytes": 13641,
+        "sha256": "7d8fabd1597a786e9de9266f0312ce260958f15aa1a87346573c3660349b30de"
+      },
+      {
+        "role": "original_jobs_api",
+        "blob": "ef7ae19f1f9cf64103a8751829f3e1a132d11887",
+        "bytes": 3290,
+        "sha256": "1b3e9520d7be37b441fc75dd0c0bfd80bb559340bc88444c5de2121538c9e102"
+      },
+      {
+        "role": "original_artifacts_api",
+        "blob": "325f3eb8c7c3b21d8c0ff8c69350c7be9801c846",
+        "bytes": 846,
+        "sha256": "c664efb234891bfeaf6a5f2af472d4fcf125a6a48c4e8f288bba140008392a4c"
+      }
+    ]
+  },
+  "reason": "The specialized connector returned Transport closed for this completed original job on both author and root. Its larger log contains the already-produced base64 preparation receipt. The relay obtains that original log once and partitions its exact bytes; no preparation or model work is repeated.",
+  "fixed_reads": {
+    "metadata": [
+      "GET /repos/Oleksii-debug/AudioTacticalFPS/actions/runs/48481060941/attempts/1",
+      "GET /repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/148928493418"
+    ],
+    "original_log": "GET /repos/Oleksii-debug/AudioTacticalFPS/actions/jobs/148928493418/logs",
+    "attempts_per_resource": 1,
+    "automatic_retry": false,
+    "maximum_redirects_for_log": 3,
+    "auth": "Bearer token only on the initial approved API GET; no Authorization on redirect hops; raw exception URLs are not emitted."
+  },
+  "validation": {
+    "exact_two_additions": true,
+    "prior_transport_functions_equal_except_user_agent": true,
+    "inert_control_functions": 8,
+    "max_receipt_bytes": 16777216,
+    "max_original_log_bytes": 24466776,
+    "part_bytes": 327680,
+    "maximum_part_jobs": 75,
+    "controls_native_execution": "NOT_RUN"
+  },
+  "bounds": {
+    "metadata_response_bytes": 131072,
+    "receipt_bytes": 16777216,
+    "raw_log_bytes": 24466776,
+    "log_byte_formula": "4*ceil(16MiB/3) + 2MiB for framing and ordinary original job output",
+    "cooperative_seconds": 120,
+    "hard_child_seconds": 150,
+    "kill_grace_seconds": 10,
+    "collector_job_minutes": 6,
+    "part_bytes": 327680,
+    "maximum_part_jobs": 75,
+    "part_job_minutes": 4,
+    "maximum_parallel_parts": 16
+  },
+  "output": "One compact original ABI/resource summary and partition manifest in the collector job; exact original raw log, framed receipt bytes, final run/job API bodies, first partials and process records in its artifact; one bounded raw-log partition per emit job with ordered base64 and SHA256. Receipt can be independently reconstructed from the reassembled original log.",
+  "prerequisites": "Eight small stdlib-only inert controls gate the first HTTP reads. The same-run partition artifact is only consumed after successful collection. Original source/run/job/attempt, completion steps, receipt source-before/after, all indices/counts/digests and zero-inference boundary are checked.",
+  "inheritance": {
+    "proven_transport_blob": "132762023618d47156bad57539b4096686e204b2",
+    "copied_functions": "allowed_target, request_headers, NoAutomaticRedirect, remaining, fetch",
+    "delta": "User-Agent label only; exact readback comparison passed.",
+    "download_action": {
+      "sha": "d3f86a106a0bac45b974a628896c90dbdf5c8093",
+      "official_commit_verified": true
+    }
+  },
+  "limitations": {
+    "native_tests": "NOT_RUN; mandatory first workflow step",
+    "actual_graph_abi": "AWAITING_ORIGINAL_RECEIPT",
+    "derived_resource_identity": "AWAITING_ORIGINAL_RECEIPT",
+    "original_zip_custody": "NOT_CLAIMED",
+    "quality_acceptance": "NOT_ASSESSED",
+    "production_activation": false
+  },
+  "unchanged": "All existing P8 preparation/source/model/threshold code and first-failure evidence remain unchanged; exactly two additive source paths.",
+  "author_actions": {
+    "branch_publication": 0,
+    "workflow_dispatch": 0,
+    "original_rerun": 0,
+    "graph_downloads": 0,
+    "model_calls": 0,
+    "evaluator_calls": 0
+  }
+}
