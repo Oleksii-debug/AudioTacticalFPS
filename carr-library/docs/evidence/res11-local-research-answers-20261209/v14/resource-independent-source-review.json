@@ -1,0 +1,784 @@
+{
+  "schema": "res11-prospective-moe-resource-independent-source-review/1",
+  "status": "APPROVED_AT_FINITE_SOURCE_SCOPE_PENDING_REQUIRED_CI_NOT_EXECUTED",
+  "reviewer": "/root/p7_ordinary_finish",
+  "author": "/root/wire6_harness_recovery",
+  "donor": {
+    "commit": "f2644d8a692cb70d5aea7e17b11cbe90aa89de8b",
+    "tree": "0eb74b45fd9ab0bf5ce0915f5e92f44c3cca6cea",
+    "parent": "de5b5d426f2a9e8cb08761932f4cfbfe71de2e08",
+    "base_tree": "d5355aed925bf368f57b65552737ccd355b4804a",
+    "workflow_manifest_binding": "PENDING_ROOT_MANIFEST_SHA256; deliberately unexecutable before root freeze"
+  },
+  "author_freeze": {
+    "blob": "3d6327c8fea8280cf2d73308226c2471de79ea96",
+    "bytes": 11365,
+    "sha256": "17bd91f222ffcd97528698fb0b4ad36074143c2ce144e0394a57d01cf6549aa1",
+    "exact_readback": true
+  },
+  "reviewed_donor_files": [
+    {
+      "key": "harness",
+      "path": "carr-library/scripts/research_whole_request_regression.py",
+      "blob": "71e01c8a0a26619047b993cba6c29c0f511364fe",
+      "sha256": "a2e4906a3e76e59929008ce8f5f215fffb24236a7f3a1867d49adce882b8f4ed",
+      "bytes": 53336
+    },
+    {
+      "key": "auditor",
+      "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+      "blob": "481f278b6971b93a5969fff72931ff473511ec32",
+      "sha256": "08989215349f368dd2c2f08e3bc8053fe7d2f2b04b1892a6ddc1d05cc797d6fc",
+      "bytes": 44016
+    },
+    {
+      "key": "harness_test",
+      "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+      "blob": "879aba5648646760a8844ad01c096c4242780c98",
+      "sha256": "233763c6c0cf7f15cb4b1de1bb909201d687ef989a0f374ccae36660dabe359f",
+      "bytes": 26232
+    },
+    {
+      "key": "auditor_test",
+      "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+      "blob": "eb94d8e550a65fea6cfca25760429458f6987cd2",
+      "sha256": "05ca6ddc21cd50005b472cfd4641fcd0115043bf90a27cbaf8aeb63f321abf2f",
+      "bytes": 62183
+    },
+    {
+      "key": "preflight",
+      "path": "carr-library/scripts/research_model_resource_preflight.py",
+      "blob": "d621819652ef74e288b30a487b42530b36e8cdb8",
+      "sha256": "70fb0ae0e0c977bf3cfbf5ec601f947cfed1055989aa3d1d126f1e99dbe31e74",
+      "bytes": 18905
+    },
+    {
+      "key": "preflight_test",
+      "path": "carr-library/tests/research/test_research_model_resource_preflight.py",
+      "blob": "b991bca39a0464336581cc38153c8728a60df38b",
+      "sha256": "bbbbc1239266a7bf8c551149ffeffe4319cdd0f3225a030cb3b1c3dee777efa3",
+      "bytes": 13929
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/res11-moe-research-regression.yml",
+      "blob": "e76b0db60f36ef5f9d2f2d82e7c17c12ea0e30ac",
+      "sha256": "c902f96a8127929c993090f9d8511fbddc9ad37b39165d088a1ed6c3ab1b6169",
+      "bytes": 25869
+    }
+  ],
+  "final_root_files": [
+    {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v14/resource-regression-prerequisites.json",
+      "blob": "7b9dc3ca673bd821c4b528131ea83675aafdea80",
+      "bytes": 48125,
+      "sha256": "255cf04346ff3a573ae11a311b269e8b49c5dafa90a7b831529dd2f377f71f62"
+    },
+    {
+      "path": ".github/workflows/res11-moe-research-regression.yml",
+      "blob": "c425ef065a7c01bd019801090627714fec324510",
+      "bytes": 25977,
+      "sha256": "85578bcffe3970ad2d86823876537b9bd49118f0219f9b7836ad03130eb98e77"
+    }
+  ],
+  "final_workflow_binding": {
+    "exact_replacements_only": true,
+    "marker": "PENDING_ROOT_MANIFEST_SHA256",
+    "count": 3,
+    "replacement": "255cf04346ff3a573ae11a311b269e8b49c5dafa90a7b831529dd2f377f71f62",
+    "unresolved_markers": 0
+  },
+  "concrete_source_blockers": [],
+  "scope": {
+    "resource_only_prospective_successor": true,
+    "ordinary_default_changed": false,
+    "donor_files": 7,
+    "donor_modified": 4,
+    "donor_additions": 3,
+    "final_root_manifest_added_separately": true,
+    "service_schema": "carr-research-draft/7",
+    "service_prompt_parser_qualifier_provider_unchanged": true,
+    "frozen_exposed_cohorts": 9,
+    "cases_per_cohort": 10,
+    "maximum_first_model_dispatches": 90,
+    "maximum_model_free_restores": 9,
+    "max_parallel": 7,
+    "fresh_cases": 0,
+    "production_acceptance": false,
+    "actual_host_fit": "NOT_RUN",
+    "model_load": "NOT_RUN",
+    "quality": "NOT_ASSESSED"
+  },
+  "findings": [
+    {
+      "id": "source-delta-and-inheritance",
+      "status": "PASS_SOURCE",
+      "assessment": "The donor changes only the declared four existing research harness/auditor/test files and adds the host preflight, its inert tests and a separate namespaced workflow. Exact compare reports one commit, four modifications and three additions. All seven postimages match the author freeze. The auditor becomes byte-equal to the old auditor after reversing its single MODEL constant. Twenty of the 23 harness helper bodies are byte-equal; only load_campaign, audit_runtime and artifact_name change. All old test function names remain."
+    },
+    {
+      "id": "final-manifest-and-workflow",
+      "status": "PASS_SOURCE",
+      "assessment": "The final root manifest is an exact 48,125-byte source object with SHA256255cf04346ff3a573ae11a311b269e8b49c5dafa90a7b831529dd2f377f71f62. Every one of its 27 source-component bindings was independently fetched at the donor and verified against both Git blob and SHA256, totalling850,027 bytes. The final workflow differs from the author template only by replacing the same three explicit pending markers with that manifest digest. No pending manifest marker remains in the final workflow."
+    },
+    {
+      "id": "unchanged-request-and-acceptance",
+      "status": "PASS_SOURCE",
+      "assessment": "The previous campaign's nine cohort objects, original acceptance policy object, all four language/mode prompt hashes and complete schedule compare exactly with the final manifest. The actual service/parser/prompt implementation, qualifier and provider bytes remain bound. The change is one pretrained resource alias/weight identity; no prompt rewrite, evaluator replacement, extra inference, output-budget increase, altered expected branch or new style criterion is introduced. Original existing schema7 whole-response validation and1536-token/600-second request limits remain."
+    },
+    {
+      "id": "preserved-first-failures",
+      "status": "PASS_SOURCE",
+      "assessment": "All79 previous evidence path/SHA bindings remain present unchanged; the final82 add only the completed original reasoned90 intake and the two already sealed independent semantic reviews. These three added files were independently read at the donor and match their known Git/SHA identities. PRIOR_REASONED must remain FAIL with90 requests/responses,85 automatic passes,78 independently accepted responses,12 meaning failures,90 saved drafts,0 protocol rejections and9 model-free restores. No original output or failure is replaced or recast as fresh."
+    },
+    {
+      "id": "fixed-resource-and-pointer",
+      "status": "PASS_SOURCE",
+      "assessment": "Exactly one IQ3_XXS GGUF is selected at one immutable repository revision, fixed12,216,983,552-byte size and SHA256. The retained LFS pointer is136 bytes and its exact expected body reconstructs the declared2309d79b... SHA256. Only one metadata request is made per cohort after host fit succeeds; proxy use, redirects, retries and fallback targets are absent. The first pointer body is written exclusively and bounded at2049 bytes to detect exceeding the2048-byte acceptance bound. Wrong pointer content fails while preserving the first returned body."
+    },
+    {
+      "id": "host-fit-before-acquisition",
+      "status": "PASS_SOURCE",
+      "assessment": "The required available-memory budget is exactly weight bytes plus402,653,184 bytes of KV allowance and2,147,483,648 bytes of workspace, totalling14,767,120,384 bytes. Linux always checks MemAvailable and all visible cgroup-v2 ancestors; commit availability is recorded in all three overcommit modes and is a hard condition only in mode2. Missing/ambiguous counters, unknown modes, partial ancestor chains, hidden mount roots and unavailable memory controllers fail. Explicit max counters or the observed global-root state are required before treating the visible hierarchy as unlimited. Windows uses actual GlobalMemoryStatusEx available physical and available commit values, never total RAM as available headroom."
+    },
+    {
+      "id": "host-fit-second-phase-and-disk",
+      "status": "PASS_SOURCE",
+      "assessment": "Before acquisition, available disk must cover the exact weight bytes, the fixed platform runtime archive and1GiB reserve. Immediately before native load, a fresh host snapshot must still meet the full memory policy and retain1GiB of free disk. The second phase reads and validates the first original pointer and receipt; it performs zero second HTTP requests. The harness requires both exact phase/source/campaign/cohort-bound receipts and recomputes every host assessment instead of accepting a PASS string alone."
+    },
+    {
+      "id": "no-host-mutation-or-model-preflight",
+      "status": "PASS_SOURCE",
+      "assessment": "The helper only reads host counters, verifies the checked-out source and preserves bounded observations/metadata. It does not change cgroups, sysctl, pagefiles, swap, CPU policy or memory limits, and does not download weights, load a runtime or perform inference. A failed host assessment prevents even the metadata request. Receipt counters require actual integer zero for model/weight/retry activity; boolean substitutions cannot satisfy those fields."
+    },
+    {
+      "id": "workflow-order-and-resource-caps",
+      "status": "PASS_SOURCE",
+      "assessment": "The actual matrix still requires both the source-contracts job and the Windows native synthetic-entrypoint job. All29 prior Ubuntu source suites remain, with the one new inert preflight suite added; Windows retains the existing bilingual native route and menu control, with the preflight suite added. Each actual cohort binds exact source/campaign inputs before acquisition, runs the45-second pre-acquisition gate, then the fixed240-second runtime and600-second weight downloads, verifies exact size/hash and rechecks host fit before load. Existing15-minute acquisition,65-minute inference,90-minute job,3630-second process wrapper,3600-second qualifier and30-second kill grace remain. No automatic retry or resource sweep is authored."
+    },
+    {
+      "id": "ordinary-process-and-original-custody",
+      "status": "PASS_SOURCE",
+      "assessment": "The existing b6000 Linux server, executable hash, CPU2/context4096/GPU0/temp0/seed42/n-predict1536, private loopback-only namespace, zero effective capabilities, ordinary typed provider and one qualifier invocation per ten-case cohort are preserved. Exact before/after resource checks, unchanged source inventories, first original request/response/draft/result retention, independent no-model audit and separate nine-artifact aggregation remain. An incomplete or failed matrix yields explicit incomplete/failure evidence rather than a fabricated PASS."
+    },
+    {
+      "id": "meaningful-inert-controls",
+      "status": "PASS_SOURCE",
+      "assessment": "All14 new preflight test functions were read; their parameter declarations imply47 synthetic cases. They cover exact boundaries and shortfalls, Linux commit semantics in0/1/2, Windows available-versus-total values, unavailable/invalid counters, finite parent limits over unlimited children, unknown cgroup state, actual counter-reader missing-file behavior, recomputation after tampering, bound source/campaign/phase/resource/policy/pointer identities, one bounded first metadata body, redirect refusal, no metadata after host failure and no second HTTP request before load. Harness additions require both original phase receipts and preserve the prior90 failure, while two auditor additions prove only model/approval identity changes and reject relabelled4B originals. No test or model was executed by this review."
+    }
+  ],
+  "source_binding_verification": {
+    "count": 27,
+    "all_exact": true,
+    "total_bytes": 850027,
+    "bindings": [
+      {
+        "path": "carr-library/src/carr_library/research/local_answers.py",
+        "blob": "88da278c71781bc9d68d7a1fb9bd80d35944be6e",
+        "bytes": 34123,
+        "sha256": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/test_local_answers.py",
+        "blob": "e56b84cc0546ba6452b9e9c281e1bb636e3b5629",
+        "bytes": 62973,
+        "sha256": "8ad20875072b76181f4e419916f463e7ddc1282ba2accc451370ed7a80512d0f",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/src/carr_library/providers.py",
+        "blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+        "bytes": 100484,
+        "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/src/carr_library/provider_capabilities.py",
+        "blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b",
+        "bytes": 28844,
+        "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/e2e/test_provider_research_schema.py",
+        "blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b",
+        "bytes": 12234,
+        "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/e2e/test_provider_capabilities.py",
+        "blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873",
+        "bytes": 21320,
+        "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/ui/native_local_research_smoke.py",
+        "blob": "7c401411d2803d76ba2838cb35311ae485bff103",
+        "bytes": 36091,
+        "sha256": "6a229b796a48f79fac38315a6c6a97b2090ad0b0374b56761676d637fb18e32e",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v9/part-grounded-wire5-source-protocol.md",
+        "blob": "ef27029877f4df8417c5c323bc1a1355d3c22347",
+        "bytes": 3854,
+        "sha256": "cb64bb90c57e5311f47079f69de2b67616873e726d627f1d930136e8a95e367e",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/fixtures/historical_wire4_local_answers_c3f5.py.txt",
+        "blob": "46c5e63c6ad9002d170d2d144c1367dec79124b2",
+        "bytes": 35736,
+        "sha256": "78f1e8322a3bcb6a7ff741126815bf368941afe0f3b701fd5da63f41c04c079b",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/fixtures/historical_wire4_providers_c3f5.py.txt",
+        "blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+        "bytes": 96940,
+        "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/test_historical_wire4_parser.py",
+        "blob": "b6f3f98637fc5e20bfd82aa6e7980497b16def45",
+        "bytes": 8319,
+        "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/test_research_answer_regression.py",
+        "blob": "363f5948bf4c259510604a272b086b8890162f59",
+        "bytes": 12285,
+        "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/test_source_group_research_auditor.py",
+        "blob": "fe81277845b8159857c19b8b68a065990fede66f",
+        "bytes": 45131,
+        "sha256": "caa19b7d840d0a98a11f4cac887408618dbaae345a67222eae854f3130a01b0f",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt",
+        "blob": "902c8c145c7ef12c999243643ae95e993aaf0002",
+        "bytes": 30571,
+        "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/test_historical_wire5_parser.py",
+        "blob": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e",
+        "bytes": 8567,
+        "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md",
+        "blob": "24d90f54276c7990991d3bae01d39f76609eb8ae",
+        "bytes": 6095,
+        "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/research_answers.py",
+        "blob": "34c6ea29b1932a7ccb729d5acd139f4ca83af764",
+        "bytes": 15913,
+        "sha256": "d2084b52820e55de69ac085e49e80cdac984c9f193615c4ff697ab7bec5b8f49",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/fixtures/historical_wire4_qualifier_c3f5.py.txt",
+        "blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f",
+        "bytes": 24538,
+        "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+        "component": "prompt",
+        "exact": true
+      },
+      {
+        "path": "carr-library/scripts/qualify_local_research_answers.py",
+        "blob": "99c11d9ac973da8897ad94d65e00d29546639a56",
+        "bytes": 24652,
+        "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+        "component": "qualifier",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/test_local_answer_qualification.py",
+        "blob": "b47ebe71f9238dabd1564d0e5d3673605cf4b1e3",
+        "bytes": 18074,
+        "sha256": "9b1d796c855eb4b161a803af49a46779d67490129f8ae305c020e9e7c60f1a8e",
+        "component": "qualifier",
+        "exact": true
+      },
+      {
+        "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+        "blob": "481f278b6971b93a5969fff72931ff473511ec32",
+        "bytes": 44016,
+        "sha256": "08989215349f368dd2c2f08e3bc8053fe7d2f2b04b1892a6ddc1d05cc797d6fc",
+        "component": "qualifier",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+        "blob": "eb94d8e550a65fea6cfca25760429458f6987cd2",
+        "bytes": 62183,
+        "sha256": "05ca6ddc21cd50005b472cfd4641fcd0115043bf90a27cbaf8aeb63f321abf2f",
+        "component": "qualifier",
+        "exact": true
+      },
+      {
+        "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v10/whole-request-auditor-recovery.json",
+        "blob": "1a8a9c1b9dd8eb62221d431b7e995bf7532f7b57",
+        "bytes": 4682,
+        "sha256": "2343d8fd1d48deb791e3e0dc50b67dc6d142e4560bd340d3e6901e03cbb16cd3",
+        "component": "qualifier",
+        "exact": true
+      },
+      {
+        "path": "carr-library/scripts/research_whole_request_regression.py",
+        "blob": "71e01c8a0a26619047b993cba6c29c0f511364fe",
+        "bytes": 53336,
+        "sha256": "a2e4906a3e76e59929008ce8f5f215fffb24236a7f3a1867d49adce882b8f4ed",
+        "component": "qualifier",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+        "blob": "879aba5648646760a8844ad01c096c4242780c98",
+        "bytes": 26232,
+        "sha256": "233763c6c0cf7f15cb4b1de1bb909201d687ef989a0f374ccae36660dabe359f",
+        "component": "qualifier",
+        "exact": true
+      },
+      {
+        "path": "carr-library/scripts/research_model_resource_preflight.py",
+        "blob": "d621819652ef74e288b30a487b42530b36e8cdb8",
+        "bytes": 18905,
+        "sha256": "70fb0ae0e0c977bf3cfbf5ec601f947cfed1055989aa3d1d126f1e99dbe31e74",
+        "component": "qualifier",
+        "exact": true
+      },
+      {
+        "path": "carr-library/tests/research/test_research_model_resource_preflight.py",
+        "blob": "b991bca39a0464336581cc38153c8728a60df38b",
+        "bytes": 13929,
+        "sha256": "bbbbc1239266a7bf8c551149ffeffe4319cdd0f3225a030cb3b1c3dee777efa3",
+        "component": "qualifier",
+        "exact": true
+      }
+    ]
+  },
+  "inheritance": {
+    "previous_manifest": {
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v13/sourcefix-regression-prerequisites.json",
+      "blob": "b4ddd47f7ac1c6f7cac4542ed5bbca7e05b0afe3",
+      "bytes": 42913,
+      "sha256": "c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6"
+    },
+    "manifest_comparison": {
+      "prior_preserved_count": 79,
+      "final_preserved_count": 82,
+      "all_prior_sha_paths_retained": true,
+      "added_evidence": [
+        {
+          "path": "docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v1-v5.json",
+          "sha256": "21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94",
+          "git_blob": "4935403aeb9c91a2235ca31a359989bd40751571"
+        },
+        {
+          "path": "docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v6-v9.json",
+          "sha256": "e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4",
+          "git_blob": "a709a13cded723355bf6d034a28574f88fc59474"
+        },
+        {
+          "path": "docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/root-intake.json",
+          "sha256": "2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374",
+          "git_blob": "0f5c05502c14bdc5137a41af93cb76037d2833c7"
+        }
+      ],
+      "cohorts_exact": true,
+      "policy_exact": true,
+      "prompts_exact": true,
+      "schedule_exact": true
+    },
+    "new_history_readbacks": [
+      {
+        "path": "docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v1-v5.json",
+        "blob": "4935403aeb9c91a2235ca31a359989bd40751571",
+        "bytes": 373371,
+        "sha256": "21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94",
+        "exact": true
+      },
+      {
+        "path": "docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v6-v9.json",
+        "blob": "a709a13cded723355bf6d034a28574f88fc59474",
+        "bytes": 439519,
+        "sha256": "e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4",
+        "exact": true
+      },
+      {
+        "path": "docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/root-intake.json",
+        "blob": "0f5c05502c14bdc5137a41af93cb76037d2833c7",
+        "bytes": 53846,
+        "sha256": "2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374",
+        "exact": true
+      }
+    ],
+    "harness_helper_comparison": [
+      {
+        "name": "require",
+        "old_line": 121,
+        "new_line": 127,
+        "exact": true
+      },
+      {
+        "name": "unique",
+        "old_line": 126,
+        "new_line": 132,
+        "exact": true
+      },
+      {
+        "name": "read_raw",
+        "old_line": 134,
+        "new_line": 140,
+        "exact": true
+      },
+      {
+        "name": "decode",
+        "old_line": 142,
+        "new_line": 148,
+        "exact": true
+      },
+      {
+        "name": "read_json",
+        "old_line": 147,
+        "new_line": 153,
+        "exact": true
+      },
+      {
+        "name": "write_json",
+        "old_line": 151,
+        "new_line": 157,
+        "exact": true
+      },
+      {
+        "name": "bound_file",
+        "old_line": 157,
+        "new_line": 163,
+        "exact": true
+      },
+      {
+        "name": "load_campaign",
+        "old_line": 170,
+        "new_line": 176,
+        "exact": false
+      },
+      {
+        "name": "current_source",
+        "old_line": 293,
+        "new_line": 307,
+        "exact": true
+      },
+      {
+        "name": "inventory",
+        "old_line": 301,
+        "new_line": 315,
+        "exact": true
+      },
+      {
+        "name": "binding",
+        "old_line": 308,
+        "new_line": 322,
+        "exact": true
+      },
+      {
+        "name": "ancestry",
+        "old_line": 320,
+        "new_line": 334,
+        "exact": true
+      },
+      {
+        "name": "validate_integrity",
+        "old_line": 349,
+        "new_line": 363,
+        "exact": true
+      },
+      {
+        "name": "validate_source_proof",
+        "old_line": 360,
+        "new_line": 374,
+        "exact": true
+      },
+      {
+        "name": "prepare",
+        "old_line": 371,
+        "new_line": 385,
+        "exact": true
+      },
+      {
+        "name": "finish_source",
+        "old_line": 394,
+        "new_line": 408,
+        "exact": true
+      },
+      {
+        "name": "execute_one",
+        "old_line": 414,
+        "new_line": 428,
+        "exact": true
+      },
+      {
+        "name": "audit_runtime",
+        "old_line": 434,
+        "new_line": 448,
+        "exact": false
+      },
+      {
+        "name": "retained_research_request",
+        "old_line": 455,
+        "new_line": 476,
+        "exact": true
+      },
+      {
+        "name": "audit_cohort",
+        "old_line": 521,
+        "new_line": 542,
+        "exact": true
+      },
+      {
+        "name": "artifact_name",
+        "old_line": 666,
+        "new_line": 687,
+        "exact": false
+      },
+      {
+        "name": "aggregate",
+        "old_line": 670,
+        "new_line": 691,
+        "exact": true
+      },
+      {
+        "name": "main",
+        "old_line": 720,
+        "new_line": 741,
+        "exact": true
+      }
+    ],
+    "auditor_single_constant_inverse_exact": true,
+    "tests": {
+      "harness_old": 11,
+      "harness_new": 12,
+      "harness_missing": [],
+      "auditor_old": 52,
+      "auditor_new": 54,
+      "auditor_missing": []
+    },
+    "source_suites": {
+      "old_count": 29,
+      "new_count": 30,
+      "removed": [],
+      "added": [
+        "tests/research/test_research_model_resource_preflight.py"
+      ]
+    },
+    "prior_evidence_payload_scope": "The79 inherited payloads were not redecoded in this finite delta review. Their path/hash bindings compare unchanged with the previous frozen manifest, donor diff touches none of those paths, and unchanged load_campaign rehashes all82 preserved entries before any model acquisition. Root separately verified all82 bindings."
+  },
+  "resource": {
+    "model": "qwen3-30b-a3b-instruct-2507-iq3_xxs",
+    "repository": "bartowski/Qwen_Qwen3-30B-A3B-Instruct-2507-GGUF",
+    "revision": "a6bad56889e1d450f4d60417f2eb664a3388ed07",
+    "filename": "Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf",
+    "bytes": 12216983552,
+    "sha256": "292daa2b66aec59d075532d0bcf05010bf4a3b012a4216c28dc021b73d1e9ab4",
+    "pointer_url": "https://huggingface.co/bartowski/Qwen_Qwen3-30B-A3B-Instruct-2507-GGUF/raw/a6bad56889e1d450f4d60417f2eb664a3388ed07/Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf",
+    "pointer_sha256": "2309d79b6e5e2f964c171ba8146361d563d9add63b42b36005299ec8755ddab8"
+  },
+  "policy": {
+    "schema": "res11-fixed-research-resource-fit-policy/1",
+    "resource": {
+      "model": "qwen3-30b-a3b-instruct-2507-iq3_xxs",
+      "repository": "bartowski/Qwen_Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "revision": "a6bad56889e1d450f4d60417f2eb664a3388ed07",
+      "filename": "Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf",
+      "bytes": 12216983552,
+      "sha256": "292daa2b66aec59d075532d0bcf05010bf4a3b012a4216c28dc021b73d1e9ab4",
+      "pointer_url": "https://huggingface.co/bartowski/Qwen_Qwen3-30B-A3B-Instruct-2507-GGUF/raw/a6bad56889e1d450f4d60417f2eb664a3388ed07/Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf",
+      "pointer_sha256": "2309d79b6e5e2f964c171ba8146361d563d9add63b42b36005299ec8755ddab8"
+    },
+    "kv_bytes": 402653184,
+    "workspace_reserve_bytes": 2147483648,
+    "required_available_memory_bytes": 14767120384,
+    "disk_auxiliary_reserve_bytes": 1073741824,
+    "runtime_archive_bytes": {
+      "linux": 13113111,
+      "win32": 14374025
+    },
+    "linux_commit_hard_gate": "overcommit_memory == 2",
+    "cgroup": "all_visible_v2_ancestors; unavailable_is_failure",
+    "windows_memory": "GlobalMemoryStatusEx: ullAvailPhys and ullAvailPageFile",
+    "metadata_maximum_bytes": 2048,
+    "metadata_requests": 1,
+    "retries": 0,
+    "host_settings_changed": false,
+    "inference_calls": 0
+  },
+  "pointer_check": {
+    "bytes": 136,
+    "sha256": "2309d79b6e5e2f964c171ba8146361d563d9add63b42b36005299ec8755ddab8",
+    "reconstructed_expected_bytes_match": true,
+    "remote_request_by_reviewer": false
+  },
+  "unchanged_bounds": {
+    "runtime": "llama.cpp b6000",
+    "cpu_threads": 2,
+    "context_tokens": 4096,
+    "gpu_layers": 0,
+    "temperature": 0,
+    "seed": 42,
+    "maximum_output_tokens": 1536,
+    "local_request_seconds": 600,
+    "io_seconds": 30,
+    "qualifier_seconds": 3600,
+    "process_wrapper_seconds": 3630,
+    "kill_grace_seconds": 30,
+    "inference_step_minutes": 65,
+    "job_minutes": 90,
+    "acquisition_step_minutes": 15,
+    "weight_download_seconds": 600,
+    "runtime_download_seconds": 240,
+    "max_parallel": 7,
+    "automatic_retry": false,
+    "hidden_second_calls": false,
+    "resource_sweep": false
+  },
+  "new_control_inventory": {
+    "functions": 14,
+    "expected_parametrized_cases": 47,
+    "cases": [
+      {
+        "name": "test_exact_fixed_memory_and_available_disk_boundaries",
+        "cases": 2
+      },
+      {
+        "name": "test_linux_commit_is_observed_in_all_modes_and_hard_only_in_mode_two",
+        "cases": 3
+      },
+      {
+        "name": "test_windows_total_memory_cannot_substitute_for_available_headroom",
+        "cases": 2
+      },
+      {
+        "name": "test_windows_unavailable_or_invalid_counters_fail_closed",
+        "cases": 4
+      },
+      {
+        "name": "test_linux_counter_failures_cannot_become_unlimited_or_total_ram",
+        "cases": 6
+      },
+      {
+        "name": "test_finite_parent_cgroup_remaining_limit_controls_an_unlimited_child",
+        "cases": 1
+      },
+      {
+        "name": "test_unknown_cgroup_state_cannot_mean_unlimited",
+        "cases": 7
+      },
+      {
+        "name": "test_actual_counter_reader_distinguishes_known_global_root_from_missing_child",
+        "cases": 1
+      },
+      {
+        "name": "test_receipt_recomputes_all_original_available_counters",
+        "cases": 2
+      },
+      {
+        "name": "test_valid_hash_or_claimed_pass_does_not_override_a_changed_preflight",
+        "cases": 12
+      },
+      {
+        "name": "test_metadata_transport_reads_once_and_retains_the_first_bounded_body",
+        "cases": 4
+      },
+      {
+        "name": "test_metadata_redirect_is_refused_before_any_alternate_request",
+        "cases": 1
+      },
+      {
+        "name": "test_host_failure_preserves_receipt_and_performs_no_metadata_or_weight_request",
+        "cases": 1
+      },
+      {
+        "name": "test_before_load_reuses_the_original_pointer_without_a_second_request",
+        "cases": 1
+      }
+    ],
+    "actual_execution": "NOT_RUN"
+  },
+  "prior_reasoned_first90": {
+    "source_commit": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+    "run_id": 48469461751,
+    "run_attempt": 1,
+    "status": "FAIL",
+    "requests": 90,
+    "responses": 90,
+    "automatic_passes": 85,
+    "independent_accepted": 78,
+    "meaning_failures": 12,
+    "saved_drafts": 90,
+    "protocol_rejections": 0,
+    "backup_restores": 9,
+    "archive_commit": "5d6f49208e4d99748da9fd164654cd12a6fbe3d1",
+    "original_intake_sha256": "2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374",
+    "independent_review_sha256": [
+      "21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94",
+      "e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4"
+    ],
+    "outputs_replaced": false
+  },
+  "native_boundary": {
+    "actual_new_quality_run_platform": "Linux",
+    "windows_gate": "Existing source/native synthetic route and inert resource-counter tests; no Windows30B load is performed by this workflow.",
+    "ordinary_profile_and_setup": "Remain the current4B controller/profile; no default activation.",
+    "separate_4b_native_route": "A later successful4B native route can support unchanged application integration, but cannot be relabelled as Windows30B loading, fit, timing or semantic quality."
+  },
+  "review_actions": {
+    "python_execution": 0,
+    "powershell_execution": 0,
+    "model_or_runtime_downloads": 0,
+    "model_calls": 0,
+    "evaluator_calls": 0,
+    "host_settings_changes": 0,
+    "source_edits": 0,
+    "branch_publications": 0,
+    "workflow_dispatches": 0
+  },
+  "limits": [
+    "This is source approval of the exact donor plus the two supplied final root files. The already-authored required source/native gates still determine whether any prospective weight acquisition may begin.",
+    "The fixed host-fit allowance is the previously approved policy; source review neither measures actual fit nor guarantees b6000 can load this GGUF within the unchanged time limits.",
+    "The candidate may or may not improve the12 retained semantic failures. No quality PASS, untouched-case credit, product default activation or whole-plan completion is claimed.",
+    "A real successful Linux30B campaign would not itself establish Windows30B runtime integration.",
+    "The original first4B native bootstrap failure and the later corrected native run remain distinct histories outside this seven-file resource successor.",
+    "No new gate, test matrix, model-call budget or approval flow is requested by this review."
+  ]
+}

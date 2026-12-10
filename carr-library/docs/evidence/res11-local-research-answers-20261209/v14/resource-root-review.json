@@ -1,0 +1,96 @@
+{
+  "schema": "res11-moe-resource-root-publication-review/1",
+  "decision": "APPROVED_FIRST_FINITE_EXPOSED_RESOURCE_CAMPAIGN",
+  "parent": "f2644d8a692cb70d5aea7e17b11cbe90aa89de8b",
+  "ordinary_source": "b6f35230a01a762215a312382bd249d8e5df4df5",
+  "history_source": "de5b5d426f2a9e8cb08761932f4cfbfe71de2e08",
+  "manifest": {
+    "path": "docs/evidence/res11-local-research-answers-20261209/v14/resource-regression-prerequisites.json",
+    "blob": "7b9dc3ca673bd821c4b528131ea83675aafdea80",
+    "sha256": "255cf04346ff3a573ae11a311b269e8b49c5dafa90a7b831529dd2f377f71f62",
+    "bytes": 48125
+  },
+  "final_workflow": {
+    "path": ".github/workflows/res11-moe-research-regression.yml",
+    "blob": "c425ef065a7c01bd019801090627714fec324510",
+    "sha256": "85578bcffe3970ad2d86823876537b9bd49118f0219f9b7836ad03130eb98e77",
+    "bytes": 25977,
+    "recipe": "Exactly3 manifestplaceholder replacements; no otherdifference."
+  },
+  "author_freeze": {
+    "blob": "3d6327c8fea8280cf2d73308226c2471de79ea96",
+    "sha256": "17bd91f222ffcd97528698fb0b4ad36074143c2ce144e0394a57d01cf6549aa1"
+  },
+  "independent_review": {
+    "blob": "8bac1b180c522797fc92e844cb38edd7462f8e27",
+    "sha256": "a47665edcb051c3b3ce860b5d09b0e7685e8a92ec3b05a932da44a92b05bcc45",
+    "status": "APPROVED_AT_FINITE_SOURCE_SCOPE_PENDING_REQUIRED_CI"
+  },
+  "root_exact_checks": {
+    "auditorOneConstantExact": true,
+    "helperSame": [
+      "require",
+      "unique",
+      "read_raw",
+      "decode",
+      "read_json",
+      "write_json",
+      "bound_file",
+      "current_source",
+      "inventory",
+      "binding",
+      "ancestry",
+      "validate_integrity",
+      "validate_source_proof",
+      "prepare",
+      "finish_source",
+      "execute_one",
+      "retained_research_request",
+      "audit_cohort",
+      "aggregate",
+      "main"
+    ],
+    "helperChanged": [
+      "load_campaign",
+      "audit_runtime",
+      "artifact_name"
+    ],
+    "sourceSuitesPreserved": true,
+    "sourceSuitesAdded": [
+      "tests/research/test_research_model_resource_preflight.py"
+    ]
+  },
+  "root_unchanged_contract_checks": {
+    "cohorts": "EXACT",
+    "schedule": "EXACT",
+    "policy": "EXACT",
+    "preserved_product_bounds": "EXACT",
+    "research_wire": "EXACT",
+    "prompt_sha256_by_language_and_mode": "EXACT",
+    "source_label_change": "EXACT",
+    "protocol_change": "EXACT",
+    "qualification_scope": "EXACT",
+    "fresh_cases": "EXACT",
+    "production_acceptance": "EXACT"
+  },
+  "scope": {
+    "selected_resource": "qwen3-30b-a3b-instruct-2507-iq3_xxs",
+    "single_resource": true,
+    "first_exposed_cases": 90,
+    "fresh_cases": 0,
+    "maximum_calls": 90,
+    "ordinary_default_activated": false,
+    "service_parser_prompts_provider_unchanged": true,
+    "precondition": "Allrequiredsource/nativeprerequisites plus per-job measuredphysical/commit/cgroup/diskfit and originalfrozenpointer before anyweightacquisition or modelcall.",
+    "first_originals": "Retain all complete/partial first outputs and failures; no automaticretry or replacement.",
+    "quality_not_yet_established": true,
+    "larger_quantized_model_not_assumed_better": true,
+    "prior90": "Original78/90semanticFAIL preserved, all90 exposed.",
+    "future": "Independentsemanticreview of all new originals; onlyafteractualall-casequalification may newfreshV10 beprepared underunchangedpolicy.",
+    "inference_bounds": "CPU2/ctx4096/temp0/seed42/output1536/request600/cohort3600/wrapper3630/max7parallel/aggregate32400",
+    "no_paid_endpoint": true,
+    "build_or_install": false,
+    "main_unchanged": true,
+    "plan6": "NOT_DONE"
+  }
+}

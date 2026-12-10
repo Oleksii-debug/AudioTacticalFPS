@@ -1,0 +1,71 @@
+{
+  "schema": "res11-prospective-moe-resource-scope/1",
+  "policy": {
+    "schema": "res11-fixed-research-resource-fit-policy/1",
+    "resource": {
+      "model": "qwen3-30b-a3b-instruct-2507-iq3_xxs",
+      "repository": "bartowski/Qwen_Qwen3-30B-A3B-Instruct-2507-GGUF",
+      "revision": "a6bad56889e1d450f4d60417f2eb664a3388ed07",
+      "filename": "Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf",
+      "bytes": 12216983552,
+      "sha256": "292daa2b66aec59d075532d0bcf05010bf4a3b012a4216c28dc021b73d1e9ab4",
+      "pointer_url": "https://huggingface.co/bartowski/Qwen_Qwen3-30B-A3B-Instruct-2507-GGUF/raw/a6bad56889e1d450f4d60417f2eb664a3388ed07/Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf",
+      "pointer_sha256": "2309d79b6e5e2f964c171ba8146361d563d9add63b42b36005299ec8755ddab8"
+    },
+    "kv_bytes": 402653184,
+    "workspace_reserve_bytes": 2147483648,
+    "required_available_memory_bytes": 14767120384,
+    "disk_auxiliary_reserve_bytes": 1073741824,
+    "runtime_archive_bytes": {
+      "linux": 13113111,
+      "win32": 14374025
+    },
+    "linux_commit_hard_gate": "overcommit_memory == 2",
+    "cgroup": "all_visible_v2_ancestors; unavailable_is_failure",
+    "windows_memory": "GlobalMemoryStatusEx: ullAvailPhys and ullAvailPageFile",
+    "metadata_maximum_bytes": 2048,
+    "metadata_requests": 1,
+    "retries": 0,
+    "host_settings_changed": false,
+    "inference_calls": 0
+  },
+  "prior_reasoned_first90": {
+    "source_commit": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+    "run_id": 48469461751,
+    "run_attempt": 1,
+    "status": "FAIL",
+    "requests": 90,
+    "responses": 90,
+    "automatic_passes": 85,
+    "independent_accepted": 78,
+    "meaning_failures": 12,
+    "saved_drafts": 90,
+    "protocol_rejections": 0,
+    "backup_restores": 9,
+    "archive_commit": "5d6f49208e4d99748da9fd164654cd12a6fbe3d1",
+    "original_intake_sha256": "2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374",
+    "independent_review_sha256": [
+      "21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94",
+      "e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4"
+    ],
+    "outputs_replaced": false
+  },
+  "required_history": [
+    {
+      "path": "docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/root-intake.json",
+      "sha256": "2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374"
+    },
+    {
+      "path": "docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v1-v5.json",
+      "sha256": "21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94"
+    },
+    {
+      "path": "docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v6-v9.json",
+      "sha256": "e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4"
+    }
+  ],
+  "new_workflow": ".github/workflows/res11-moe-research-regression.yml",
+  "unchanged_service_schema_prompts": true,
+  "source_native_tests": "NOT_RUN",
+  "model_calls": 0
+}
