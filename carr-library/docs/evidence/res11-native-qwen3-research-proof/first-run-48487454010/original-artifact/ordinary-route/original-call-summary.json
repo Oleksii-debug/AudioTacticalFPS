@@ -1,0 +1,111 @@
+{
+  "approvals": [
+    {
+      "approval": {
+        "allow_loopback": true,
+        "budget_micros": 0,
+        "currency": "USD",
+        "job_id": "0721f38512ca4157a01b4aef8f5be6ef",
+        "max_calls": 1,
+        "mode": "LOCAL_ONLY",
+        "profile_fingerprint": "594aa217faa4c26db82f51aeacc1debd169c4702f36ab00365f892bce6d7469c",
+        "request_hashes": [
+          "6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338"
+        ]
+      },
+      "operation_id": "37263819316748d994d1d7ed3dda9e91",
+      "profile_fingerprint": "594aa217faa4c26db82f51aeacc1debd169c4702f36ab00365f892bce6d7469c",
+      "request_fingerprint": "6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338"
+    },
+    {
+      "approval": {
+        "allow_loopback": true,
+        "budget_micros": 0,
+        "currency": "USD",
+        "job_id": "67c8d837ce1f461785082cff109f6ba0",
+        "max_calls": 1,
+        "mode": "LOCAL_ONLY",
+        "profile_fingerprint": "594aa217faa4c26db82f51aeacc1debd169c4702f36ab00365f892bce6d7469c",
+        "request_hashes": [
+          "6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338"
+        ]
+      },
+      "operation_id": "d18659f4fa8b4a3eb0fb4d588dccd9d6",
+      "profile_fingerprint": "594aa217faa4c26db82f51aeacc1debd169c4702f36ab00365f892bce6d7469c",
+      "request_fingerprint": "6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338"
+    }
+  ],
+  "calls": [
+    {
+      "finished": 328.625,
+      "ordinal": 1,
+      "original_response_retained": true,
+      "peer": [
+        "127.0.0.1",
+        18089
+      ],
+      "profile": {
+        "capabilities": [
+          "llm"
+        ],
+        "credential_ref": null,
+        "endpoint": "http://127.0.0.1:18089/v1",
+        "id": "local-research-qwen3",
+        "local": true,
+        "model": "qwen3-4b-instruct-2507-q8_0",
+        "name": "Local research (Qwen3)",
+        "provider": "openai-compatible"
+      },
+      "request": {
+        "bytes": 4894,
+        "file": "request-1.json",
+        "sha256": "aefe4c02e63cddb5342893164c0c0f8c846171bbdffd7e9ee6100febee3c6b2c"
+      },
+      "response": {
+        "bytes": 1289,
+        "file": "response-1.json",
+        "sha256": "66c85bb39fab15359b0f6e4e0d5a5bb1f72ef4c5e610f660ef68a606f3a17069"
+      },
+      "route": "/chat/completions",
+      "sent": true,
+      "sent_at": 231.984,
+      "started": 231.968,
+      "status": "RETURNED_ORIGINAL_BYTES"
+    },
+    {
+      "cancelled_observed": true,
+      "error": "Provider operation cancelled; reconcile any possible charge before retrying.",
+      "error_type": "ProviderError",
+      "finished": 332.828,
+      "ordinal": 2,
+      "peer": [
+        "127.0.0.1",
+        18089
+      ],
+      "profile": {
+        "capabilities": [
+          "llm"
+        ],
+        "credential_ref": null,
+        "endpoint": "http://127.0.0.1:18089/v1",
+        "id": "local-research-qwen3",
+        "local": true,
+        "model": "qwen3-4b-instruct-2507-q8_0",
+        "name": "Local research (Qwen3)",
+        "provider": "openai-compatible"
+      },
+      "request": {
+        "bytes": 4894,
+        "file": "request-2.json",
+        "sha256": "aefe4c02e63cddb5342893164c0c0f8c846171bbdffd7e9ee6100febee3c6b2c"
+      },
+      "response": "NOT_RETURNED_BY_ORDINARY_TRANSPORT",
+      "route": "/chat/completions",
+      "sent": true,
+      "sent_at": 332.625,
+      "started": 332.625,
+      "status": "ERROR"
+    }
+  ],
+  "violations": []
+}

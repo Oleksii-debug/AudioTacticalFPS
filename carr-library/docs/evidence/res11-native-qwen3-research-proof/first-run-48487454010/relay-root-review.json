@@ -1,0 +1,87 @@
+{
+  "schema": "res11-native-cleanup-original-receipt-root-review/1",
+  "verdict": "APPROVE_FIXED_READ_ONLY_ORIGINAL_RECEIPT",
+  "candidate": {
+    "commit": "8a34c76d200844d7eccb43201296b4aef6b624c7",
+    "tree": "eb51a2dcd87b8cc8608a1ac36f20b11c9fe5ead3",
+    "parent": "913a05216e9ad8d34eee7375e52d9ade83fe579b"
+  },
+  "author_freeze": "08d86b7406476480015691f94909168bf474d98b",
+  "original": {
+    "schema": "res11-fixed-native-module-original-receipt/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48487454010,
+      "attempt": 1,
+      "source": "2e56f3e2325284ce1340d7b442cbeca740bd115f",
+      "branch": "res11/plan6-native-qwen3-research-proof-20261209",
+      "workflow_path": ".github/workflows/res11-native-qwen3-research-proof.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "id": 148949782497,
+        "name": "zero-model-prerequisites",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148950392333,
+        "name": "first-ordinary-model-route",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    "artifact": {
+      "id": 16372448493,
+      "name": "res11-native-qwen3-first-ordinary-route-2e56f3e2325284ce1340d7b442cbeca740bd115f",
+      "bytes": 72044,
+      "sha256": "f850ddda2787aa9b138a5077915d02739321f5fcedd891e132af042f7e4b01cc",
+      "job_id": 148950392333
+    },
+    "frozen_metadata_source": "Original terminal run-attempt/jobs/artifacts APIs already read by reviewer; no fresh API evaluation and exactly one original artifact request.",
+    "original_api_sha256": {
+      "run": "2b37fa546dae523672daa2eae0e8189eec390b77801c1e1d2d379fdfee5bfe2f",
+      "jobs": "b0d62b323e7c04765bae9815cd6e72448f430ef52610711e96e90c5bf565b5d3",
+      "artifacts": "da62077402c651847c74343aa9403ec5c39c7d31b595deffd2f12d543eb618e0",
+      "source_commit": "a1cd7913808b835ff6540031efd79da99b2bcf273240159339dfd8b66c8a01a7"
+    },
+    "original_full_job_log": {
+      "job_id": 148950392333,
+      "blob_sha": "5449475b0381f377bf8d8008cb91d7ff133949cb",
+      "bytes": 170666,
+      "sha256": "cf5d08d8ab614e8312421fdfe625bcf0c066e89e9c7b80239dd45c88e928252a"
+    },
+    "original_product_result": "FAIL after actual native UI completion/save/reopen and post-send Stop PASS; exactly2 original POSTs; ordinary controller/firewall cleanup FAIL. No original output replaced."
+  },
+  "root_checks": {
+    "two_modified_paths": "EXACT",
+    "entire_main_through_EOF": "BYTE_EXACT_WITH_PROVEN913a",
+    "main_through_EOF_sha256": "aa8d8d202d0bc21f6dc80ce9544a075d28479f61bbc6e1e3e8fe73153ba9b3fd",
+    "imports_reader_pin_and_all_bounds": "UNCHANGED",
+    "workflow": "Exactly5existing-line naming/branch/output substitutions; all actions, permissions, attempts, timeouts, command and always-upload behavior unchanged",
+    "all_frozen_run_job_artifact_source_api_bodies": "Byte counts/SHA256 checked from preserved originals; source/run/jobs/artifact body identity agree",
+    "whole_original_zip": "Fixed artifact16372448493,72044B,SHAf850ddda2787aa9b138a5077915d02739321f5fcedd891e132af042f7e4b01cc",
+    "selected_records": "Only13 named existing ordinary-route cleanup/profile records; absent ones stay absent",
+    "new_branch_preflight": "NOT_FOUND"
+  },
+  "limits": {
+    "artifact_GETs": 1,
+    "new_run_job_metadata_GETs": 0,
+    "automatic_retry": false,
+    "model_calls": 0,
+    "quality_evaluator_calls": 0,
+    "product_source_execution": false,
+    "cleanup_execution": false,
+    "cooperative_seconds": 240,
+    "external_hard_seconds": 250,
+    "kill_seconds": 10,
+    "maximum_member_bytes": 8388608,
+    "maximum_total_uncompressed_bytes": 33554432,
+    "maximum_stdout_bytes": 6291456
+  },
+  "first_result": "Original run remains FAIL. Transport success does not qualify cleanup or product.",
+  "plan6_status": "IN_PROGRESS"
+}

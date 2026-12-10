@@ -1,0 +1,1011 @@
+{
+  "schema": "res11-native-first-cleanup-failure-originals/1",
+  "status": "ORIGINAL_FAILURE_PRESERVED_COMPLETE_CUSTODY",
+  "original": {
+    "id": 48487454010,
+    "attempt": 1,
+    "source": "2e56f3e2325284ce1340d7b442cbeca740bd115f",
+    "branch": "res11/plan6-native-qwen3-research-proof-20261209",
+    "workflow_path": ".github/workflows/res11-native-qwen3-research-proof.yml",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "failure",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "tree": "370ae502af5f0962fb396f0ea950ad483cd68337",
+    "jobs": [
+      {
+        "id": 148949782497,
+        "name": "zero-model-prerequisites",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 148950392333,
+        "name": "first-ordinary-model-route",
+        "status": "completed",
+        "conclusion": "failure"
+      }
+    ],
+    "actual_artifact": {
+      "id": 16372448493,
+      "name": "res11-native-qwen3-first-ordinary-route-2e56f3e2325284ce1340d7b442cbeca740bd115f",
+      "bytes": 72044,
+      "sha256": "f850ddda2787aa9b138a5077915d02739321f5fcedd891e132af042f7e4b01cc",
+      "job_id": 148950392333
+    }
+  },
+  "product_base": {
+    "commit": "2e56f3e2325284ce1340d7b442cbeca740bd115f",
+    "tree": "370ae502af5f0962fb396f0ea950ad483cd68337",
+    "native_harness_blob": "3cc28aea6d489f422137c44775b35b23f8d7bd0f",
+    "focused_tests_blob": "3c1f67fc5a7f1155aea23a38dc6b0baf209dbad6",
+    "source_changes": 0,
+    "tests_changed": 0
+  },
+  "relay": {
+    "source": "006da158d060bdd2c97197aaec13c4bfdfd6e072",
+    "tree": "71a46fc67b6dd41628d37278c7100888caad3f0b",
+    "run": 48489704702,
+    "attempt": 1,
+    "job": 148957298421,
+    "conclusion": "success",
+    "wrapper_blob": "48df2271e0204de1d4d9ae1f7d15e31ff2ba3c98",
+    "workflow_blob": "4a0970bcde4ef8fd18227ff5805aa54b156c74c4",
+    "additional_archive_parent": "006da158d060bdd2c97197aaec13c4bfdfd6e072",
+    "downloaded_original_artifacts": 1,
+    "retry": false,
+    "model_calls": 0,
+    "evaluation_calls": 0,
+    "product_source_executed": false,
+    "elapsed_seconds": 0.847702,
+    "artifacts": [
+      {
+        "id": 16374302773,
+        "name": "res11-native-cleanup-original-receipt-006da158d060bdd2c97197aaec13c4bfdfd6e072",
+        "size_in_bytes": 129125,
+        "digest": "sha256:566c90e1f1718da1691d09ea718554570f78d8b06b9161fefdc6206f14d55c88",
+        "expired": false
+      }
+    ]
+  },
+  "custody": {
+    "zip_bytes": 72044,
+    "sha256": "f850ddda2787aa9b138a5077915d02739321f5fcedd891e132af042f7e4b01cc",
+    "members": 55,
+    "total_uncompressed_bytes": 656123,
+    "all_crc32_and_sha256_match": true,
+    "all_selected_member_streams_match": true,
+    "zip_local_and_central_names_match": true,
+    "original_zip_blob": "92b3c82941b8c9315781d0eddc6bd12d8fd8b471",
+    "selected_original_members": [
+      "ordinary-route/execution.json",
+      "ordinary-route/firewall-after.json",
+      "ordinary-route/firewall-before.json",
+      "ordinary-route/firewall-cleanup-liveness-supervisor.json",
+      "ordinary-route/firewall-cleanup-liveness-worker.json",
+      "ordinary-route/firewall-cleanup-supervisor.json",
+      "ordinary-route/firewall-cleanup-worker.json",
+      "ordinary-route/firewall-helper-cleanup-supervisor.json",
+      "ordinary-route/firewall-helper-cleanup-worker.json",
+      "ordinary-route/firewall-helper-install-worker.json",
+      "ordinary-route/firewall-owned.json",
+      "ordinary-route/firewall-profiles-before.json",
+      "ordinary-route/ordinary-controller-cleanup.json"
+    ],
+    "selected_missing": [],
+    "all_seventy_repository_files_read_back_exact": true,
+    "readback_staging_commit": "5a3f49ad039c1921683147f8ec69d5c52416b4c7",
+    "method": "Pure V8 independent START/CHUNK/END decoding; frozen stream identity, index, complete base64, byte length and SHA256; ZIP EOCD/central/local extent and name binding; stored/raw-DEFLATE decoding; every member CRC32/length/SHA256 independently compared with original relay inventory; every selected stream compared against complete original ZIP member. No product source, model or cleanup action executed.",
+    "helper_blobs": {
+      "base64_utf8_sha256_crc32": "37ebe0d1c26e94e380deb25574c5ffa26eb891a9",
+      "raw_deflate": "99b078109cb209a222e0932c5bf59b43f8e62cd0",
+      "framed_zip_decoder": "c0601a9f4e76e4cfec35948448bb4dcdd77c5705"
+    }
+  },
+  "observed_source_prerequisites": {
+    "focused_tests": {
+      "passed": 69,
+      "failed": 0,
+      "skipped": 0
+    },
+    "dynamic_menu_tests": {
+      "passed": 228,
+      "failed": 0,
+      "skipped": 0
+    },
+    "native_synthetic": [
+      {
+        "language": "en",
+        "status": "PASS",
+        "checks": 113,
+        "errors": []
+      },
+      {
+        "language": "uk",
+        "status": "PASS",
+        "checks": 113,
+        "errors": []
+      }
+    ],
+    "read_only_legacy_modules": {
+      "status": "PASS",
+      "powershell_version": "5.1.20348.5773",
+      "modules": 4,
+      "resolved_commands": 17,
+      "model_calls": 0,
+      "firewall_operations": 0
+    },
+    "basis": "Exact full first prerequisite job log; prerequisite ZIP was not downloaded again."
+  },
+  "observed_actual_route": {
+    "native_ui_status": "PASS",
+    "top_level_check_count": 116,
+    "native_provider_state_records": 11,
+    "all_provider_states_pass": true,
+    "native_menu_traversals": 4,
+    "errors": [],
+    "original_posts": 2,
+    "observer_violations": [],
+    "call1": {
+      "status": "RETURNED_ORIGINAL_BYTES",
+      "request": {
+        "bytes": 4894,
+        "file": "request-1.json",
+        "sha256": "aefe4c02e63cddb5342893164c0c0f8c846171bbdffd7e9ee6100febee3c6b2c"
+      },
+      "response": {
+        "bytes": 1289,
+        "file": "response-1.json",
+        "sha256": "66c85bb39fab15359b0f6e4e0d5a5bb1f72ef4c5e610f660ef68a606f3a17069"
+      }
+    },
+    "call2": {
+      "status": "ERROR",
+      "sent": true,
+      "cancelled_observed": true,
+      "response": "NOT_RETURNED_BY_ORDINARY_TRANSPORT"
+    },
+    "save_reopen": {
+      "model_posts_after_reopen": 1,
+      "model_posts_before_reopen": 1,
+      "notes": [
+        "Existing independent note",
+        "Дослідницька чернетка — згенероване судження, не перевірена цитата.\n\nСкільки хвилин тривало спостереження?\n\n1. Спостереження тривало 37 хвилин. [E1]\n\nПеревірені оригінальні уривки та посилання\n\nE1: Unknown author, Original edition, edition First, Segment 1 (unpaginated)\nТочний текст (оборотне JSON-подання): \"The synthetic reed observation lasted 37 minutes. No temperature was recorded.\"\nedition=638811b3edcf486bae3d271afb0ff65b; revision=a2d4cdd7b6663f67ff357c10fcbe9ee2ff1a377d2a645b8af9c172281422c0f5; raw-sha256=d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe; offsets=[0,78)\n\nЛокальна модель: qwen3-4b-instruct-2507-q8_0\noperation=37263819316748d994d1d7ed3dda9e91\nrequest-sha256=6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338\n\nТочність посилання не підтверджує правильність згенерованого судження."
+      ],
+      "original_note_preserved": true,
+      "reopened_rows_equal": true,
+      "saved_note_count": 2
+    },
+    "stop": {
+      "call": {
+        "cancelled_observed": true,
+        "error": "Provider operation cancelled; reconcile any possible charge before retrying.",
+        "error_type": "ProviderError",
+        "finished": 332.828,
+        "ordinal": 2,
+        "peer": [
+          "127.0.0.1",
+          18089
+        ],
+        "profile": {
+          "capabilities": [
+            "llm"
+          ],
+          "credential_ref": null,
+          "endpoint": "http://127.0.0.1:18089/v1",
+          "id": "local-research-qwen3",
+          "local": true,
+          "model": "qwen3-4b-instruct-2507-q8_0",
+          "name": "Local research (Qwen3)",
+          "provider": "openai-compatible"
+        },
+        "request": {
+          "bytes": 4894,
+          "file": "request-2.json",
+          "sha256": "aefe4c02e63cddb5342893164c0c0f8c846171bbdffd7e9ee6100febee3c6b2c"
+        },
+        "response": "NOT_RETURNED_BY_ORDINARY_TRANSPORT",
+        "route": "/chat/completions",
+        "sent": true,
+        "sent_at": 332.625,
+        "started": 332.625,
+        "status": "ERROR"
+      },
+      "retry": false,
+      "saved_note_count": 2,
+      "settled_at": 332.875,
+      "stop_click_started": 332.64
+    },
+    "source_before_after_exact": true,
+    "outer_execution_status": "FAIL",
+    "outer_execution_error": "The ordinary model or owned firewall cleanup did not complete successfully.",
+    "supervisor_exit_code": 2,
+    "overall_acceptance": "FAIL"
+  },
+  "observed_cleanup": {
+    "original_profiles": [
+      {
+        "Name": "Domain",
+        "Enabled": "True"
+      },
+      {
+        "Name": "Private",
+        "Enabled": "True"
+      },
+      {
+        "Name": "Public",
+        "Enabled": "True"
+      }
+    ],
+    "original_profiles_file": {
+      "path": "original-artifact/ordinary-route/firewall-profiles-before.json",
+      "original_path": "ordinary-route/firewall-profiles-before.json",
+      "blob_sha": "81c4c9ecc59927bfc046a17b777c47012b468212",
+      "bytes": 219,
+      "sha256": "34242e760a27e97b53f3aef5cd5f5200b35665785784c839e274e4a70ebde177",
+      "crc32": "ceec465e",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    "owner": {
+      "program": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\resonance-research-qwen-owned-gu1kbv97\\native\\llama-server.exe",
+      "schema": "carr-native-research-firewall-owner/1",
+      "server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+      "name": "RES11-qwen3-native-171092f4ac6d47ff9da49af3877dd1b9",
+      "source_lock_sha256": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10"
+    },
+    "before": {
+      "scope": "one authenticated owned llama-server executable",
+      "status": "PASS",
+      "programs": [
+        "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\resonance-research-qwen-owned-gu1kbv97\\native\\llama-server.exe"
+      ],
+      "attempt_measurement": "NOT_MEASURED",
+      "rules": [
+        "RES11-qwen3-native-171092f4ac6d47ff9da49af3877dd1b9"
+      ]
+    },
+    "after": {
+      "scope": "one authenticated owned llama-server executable",
+      "status": "PASS",
+      "programs": [
+        "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\resonance-research-qwen-owned-gu1kbv97\\native\\llama-server.exe"
+      ],
+      "attempt_measurement": "NOT_MEASURED",
+      "rules": [
+        "RES11-qwen3-native-171092f4ac6d47ff9da49af3877dd1b9"
+      ]
+    },
+    "worker_liveness": {
+      "status": "QUIESCENT",
+      "processes": [],
+      "error": null
+    },
+    "supervisor_liveness": {
+      "status": "QUIESCENT",
+      "processes": [],
+      "error": null
+    },
+    "worker": {
+      "status": "NOT_RESTORED",
+      "error": "Cannot restore an unbound original firewall profile inventory",
+      "name": "RES11-qwen3-native-171092f4ac6d47ff9da49af3877dd1b9",
+      "reason": "Keep any remaining owned isolation until confirmed cleanup or runner teardown.",
+      "program": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\resonance-research-qwen-owned-gu1kbv97\\native\\llama-server.exe"
+    },
+    "supervisor": {
+      "status": "NOT_RESTORED",
+      "error": "Cannot restore an unbound original firewall profile inventory",
+      "name": "RES11-qwen3-native-171092f4ac6d47ff9da49af3877dd1b9",
+      "reason": "Keep any remaining owned isolation until confirmed cleanup or runner teardown.",
+      "program": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\resonance-research-qwen-owned-gu1kbv97\\native\\llama-server.exe"
+    },
+    "controller": {
+      "status": "FAIL",
+      "controller_result": {
+        "endpoint": "http://127.0.0.1:18089",
+        "owned_family_stopped": true,
+        "status": "STOPPED"
+      },
+      "controller_thread_stopped": true,
+      "owned_family_quiescent": true,
+      "controller_error_type": null,
+      "firewall_error_type": "CalledProcessError"
+    },
+    "restored": false,
+    "rule_removal_not_reached": true,
+    "runner_teardown_not_equated_to_helper_restoration": true
+  },
+  "diagnosis": {
+    "verified": "The first saved file contains exactly three valid original profile records with distinct Domain/Private/Public names and string True values. Both helpers reached inventory validation after independently proving the owned executable quiescent. Both rejected the same saved inventory before rule removal or profile restoration. Original profile-file damage, missing records and a live owned process are excluded by the originals.",
+    "failing_source": "$profiles = @(Get-Content -LiteralPath (Join-Path $directory 'firewall-profiles-before.json') -Raw | ConvertFrom-Json)",
+    "mechanism": "Windows PowerShell 5.1 ConvertFrom-Json emits an array as one pipeline object. The surrounding array subexpression can therefore introduce an outer one-element array, causing the unchanged Count=3 guard to reject the valid three-row original inventory. This is a source/documentation-supported causal diagnosis; the runtime Count itself was not logged by the original helper.",
+    "primary_reference": "https://github.com/PowerShell/PowerShell/issues/3424",
+    "fix_scope": "Remove only the extraneous outer array subexpression in this read assignment; retain all original count, uniqueness, allowed-name and True/False checks. Add a bounded read-only actual legacy5.1 regression in the existing focused test file using the same reader/guard. No original inventory invention or isolation/ownership/liveness weakening.",
+    "prospective_regression_execution": "NOT_RUN"
+  },
+  "limits": {
+    "native_resource": "qwen3-4b-instruct-2507-q8_0; this evidence does not prove Windows30B loading",
+    "semantic_quality": "NOT_ASSESSED; previous 4B and 30B quality failures remain unchanged",
+    "installer": "NOT_RUN",
+    "application_installed": false,
+    "physical_keyboard": "NOT_RUN",
+    "human_nvda": "NOT_RUN",
+    "model_retry": false,
+    "cleanup_retry_by_reviewer": false,
+    "original_run_conclusion_rewritten": false,
+    "new_gate_added": false
+  },
+  "files": [
+    {
+      "path": "original-actual-artifact.zip",
+      "blob_sha": "92b3c82941b8c9315781d0eddc6bd12d8fd8b471",
+      "bytes": 72044,
+      "sha256": "f850ddda2787aa9b138a5077915d02739321f5fcedd891e132af042f7e4b01cc",
+      "encoding": "base64",
+      "exact": true
+    },
+    {
+      "path": "relay-receipt-summary.json",
+      "blob_sha": "bf9b7e89953fe58b7f7c4c92ce1d183ab3fa2129",
+      "bytes": 16808,
+      "sha256": "5e246e413d6e541c0d4e21558198d1935516fe5c773b02d515f15bc4a6e0fb41",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-run-attempt1.json",
+      "blob_sha": "a977e2cb4ac5bebcf12fda8fff58e57446042220",
+      "bytes": 13572,
+      "sha256": "2b37fa546dae523672daa2eae0e8189eec390b77801c1e1d2d379fdfee5bfe2f",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-jobs-attempt1.json",
+      "blob_sha": "ccf55314b2d95f305d6cf1c34de8cfabaee476df",
+      "bytes": 8116,
+      "sha256": "b0d62b323e7c04765bae9815cd6e72448f430ef52610711e96e90c5bf565b5d3",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifacts.json",
+      "blob_sha": "d540b39dccc9eb00f3ab5b59586e69f5b2d31655",
+      "bytes": 1648,
+      "sha256": "da62077402c651847c74343aa9403ec5c39c7d31b595deffd2f12d543eb618e0",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-source-commit.json",
+      "blob_sha": "e663924afcfd67d9aa75564fff719f707f0edc87",
+      "bytes": 1213,
+      "sha256": "a1cd7913808b835ff6540031efd79da99b2bcf273240159339dfd8b66c8a01a7",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "first-prerequisite-job.log",
+      "blob_sha": "eefb3283e446f499afb5dc9b909d849891d61e42",
+      "bytes": 348183,
+      "sha256": "9cb6b0193acc07cc859feffca5ece5a79b90671ff2536d5a134e0d8b38a51d1f",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "first-actual-job.log",
+      "blob_sha": "5449475b0381f377bf8d8008cb91d7ff133949cb",
+      "bytes": 170666,
+      "sha256": "cf5d08d8ab614e8312421fdfe625bcf0c066e89e9c7b80239dd45c88e928252a",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "relay-first-job.log",
+      "blob_sha": "639ee789f178fe5982695a86f1773622b1fe3888",
+      "bytes": 197133,
+      "sha256": "caca55f3d4b2b63d883fbfd20f7f9f30169f56fb131e001d156e9d8e0a07cccd",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "relay-run-attempt1.json",
+      "blob_sha": "eeb7a7d6224f1778d564b0dd090e9955b4811a31",
+      "bytes": 13600,
+      "sha256": "a99136dd10a9d3f9e87afaca76eb88b23528eb60f8d64da5233342d4d9383a36",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "relay-jobs-attempt1.json",
+      "blob_sha": "95e46af8329492bc1d707b4b5ec09d0c28f31229",
+      "bytes": 2586,
+      "sha256": "ad70b0e54d36a2f0f89b0950b7ee5fe82c6f9f0893537d49a718788b331b9aa3",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "relay-artifacts.json",
+      "blob_sha": "8190e1d145f562472afb8985a674f125a8540d0d",
+      "bytes": 846,
+      "sha256": "074fb0db20f9ba63f41c0e8f0bcd237f90f30cc5a854296193af824835d87356",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/acquisition/execution.json",
+      "original_path": "acquisition/execution.json",
+      "blob_sha": "4f926f4e327f54a815c057b6160ca684d6aace27",
+      "bytes": 4107,
+      "sha256": "db11e8fdf4e9e7e532aff4dc3f36b7b4df28dd3574d9267eb1f8650ee61f5cd4",
+      "crc32": "d14e89da",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/acquisition/process.json",
+      "original_path": "acquisition/process.json",
+      "blob_sha": "1018c9be2f111779ff75c98013abdd77e9320179",
+      "bytes": 2010,
+      "sha256": "edeb5a0f534a2f71fd500559f316dda4b91e6ac24e915ba8e100324e60258e70",
+      "crc32": "2bcfc361",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/dependencies.json",
+      "original_path": "dependencies.json",
+      "blob_sha": "3c41f7addbcff80f416670b051eefa770e96131b",
+      "bytes": 1152,
+      "sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b",
+      "crc32": "094cbd35",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/first-acquisition.txt",
+      "original_path": "first-acquisition.txt",
+      "blob_sha": "a319741a3b3c8dcde63822f7cb03985bb7b9d1c5",
+      "bytes": 3838,
+      "sha256": "c9c9dbf10a5d5bb959d6b4ddd7299cf5671e58c08b2b8646a67268c64c5742d8",
+      "crc32": "0c115452",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/first-ordinary-route.txt",
+      "original_path": "first-ordinary-route.txt",
+      "blob_sha": "ad19bc6e8c8b216a98c057bca2dba3184f5ac09b",
+      "bytes": 101475,
+      "sha256": "173eab87c8af4362ec9df6b4f093d013524cfea33d8a31e3de6fd1685eea295c",
+      "crc32": "a6baa504",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/actual-server-argv.json",
+      "original_path": "ordinary-route/actual-server-argv.json",
+      "blob_sha": "a3d1e067657fc5f16a5149b45c39d7cc6740f2e8",
+      "bytes": 1433,
+      "sha256": "05656b4c4255d728ff3caee1a8ec714c1ebe5b3b856c7f1df36ef8daf53adbf7",
+      "crc32": "258e408d",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/approval-1.json",
+      "original_path": "ordinary-route/approval-1.json",
+      "blob_sha": "38b25dc6bf044810cd72acfe83c8d889fc65e7b0",
+      "bytes": 633,
+      "sha256": "733f566d07200417b576d83daa103c0c3bee297c03dfdfae90ef5e66b9fcf572",
+      "crc32": "199a53ec",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/approval-2.json",
+      "original_path": "ordinary-route/approval-2.json",
+      "blob_sha": "08a75f3d4f2d9930000c8343984e89bc3f1f581a",
+      "bytes": 633,
+      "sha256": "0158e2f1d7581e73e8daffdb13e5de5fb9737349d5440a222c6c946254e70474",
+      "crc32": "7d5cc7f7",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/call-1.json",
+      "original_path": "ordinary-route/call-1.json",
+      "blob_sha": "b26d1ff84b7f393e9bbef98d164607721f9a90ba",
+      "bytes": 862,
+      "sha256": "7a6bdecc58962d4870f5dde20329b4e69cb72e54d076dd5136dcd8f943ccc91f",
+      "crc32": "4b9edef9",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/call-2.json",
+      "original_path": "ordinary-route/call-2.json",
+      "blob_sha": "1c4f864a620bd5397f53a7987eb7e3464eb113b1",
+      "bytes": 860,
+      "sha256": "7216843b9e4f9093b9ea095d4bdf81d67b67513b638687beab6bd491c2ac6c1a",
+      "crc32": "c97724b1",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/consent-consent-cancel.txt",
+      "original_path": "ordinary-route/consent-consent-cancel.txt",
+      "blob_sha": "a4de8c07594e0dc81c226a855c472ede56bd4117",
+      "bytes": 508,
+      "sha256": "d92833b281d5b84ab6cd6da1defb620e6d9459bcd97c620e2eb5cdc86dfb8e7f",
+      "crc32": "a85392bd",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/consent-save.txt",
+      "original_path": "ordinary-route/consent-save.txt",
+      "blob_sha": "a4de8c07594e0dc81c226a855c472ede56bd4117",
+      "bytes": 508,
+      "sha256": "d92833b281d5b84ab6cd6da1defb620e6d9459bcd97c620e2eb5cdc86dfb8e7f",
+      "crc32": "a85392bd",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/consent-stop.txt",
+      "original_path": "ordinary-route/consent-stop.txt",
+      "blob_sha": "a4de8c07594e0dc81c226a855c472ede56bd4117",
+      "bytes": 508,
+      "sha256": "d92833b281d5b84ab6cd6da1defb620e6d9459bcd97c620e2eb5cdc86dfb8e7f",
+      "crc32": "a85392bd",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/execution.json",
+      "original_path": "ordinary-route/execution.json",
+      "blob_sha": "86757ab0952ce58193aa7f3e3f4ccc35bd2f4794",
+      "bytes": 8176,
+      "sha256": "fc63b643fb0116870b7d7e266c2f2d764b49b3ac44bbfa7bfbb377050b7d85e5",
+      "crc32": "ec280b10",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/explicit-fixture-profile.json",
+      "original_path": "ordinary-route/explicit-fixture-profile.json",
+      "blob_sha": "a406dcd33104800d2bf07cbbb76569ab3da2da6d",
+      "bytes": 269,
+      "sha256": "5a588971193eb10ada2782239896e8a14d52541d54bf0990315f24be7482cfb4",
+      "crc32": "ea8265d4",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-after.json",
+      "original_path": "ordinary-route/firewall-after.json",
+      "blob_sha": "d8cf7ae39c52eac70638af83f0e12b719ab29d11",
+      "bytes": 424,
+      "sha256": "daa574aa22007d780992f2af9850516f277ed951c6d0ae1a7b5500db6005e398",
+      "crc32": "1a6e8d65",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-before.json",
+      "original_path": "ordinary-route/firewall-before.json",
+      "blob_sha": "d8cf7ae39c52eac70638af83f0e12b719ab29d11",
+      "bytes": 424,
+      "sha256": "daa574aa22007d780992f2af9850516f277ed951c6d0ae1a7b5500db6005e398",
+      "crc32": "1a6e8d65",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-cleanup-liveness-supervisor.json",
+      "original_path": "ordinary-route/firewall-cleanup-liveness-supervisor.json",
+      "blob_sha": "17353d9284ae825675cc47c6d9a15ff27b68a457",
+      "bytes": 100,
+      "sha256": "10b790b9871a44e99928c0ede13ab3e8db126a497a997c6bdc1a77ae7546d7a9",
+      "crc32": "4b64e4bd",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-cleanup-liveness-worker.json",
+      "original_path": "ordinary-route/firewall-cleanup-liveness-worker.json",
+      "blob_sha": "17353d9284ae825675cc47c6d9a15ff27b68a457",
+      "bytes": 100,
+      "sha256": "10b790b9871a44e99928c0ede13ab3e8db126a497a997c6bdc1a77ae7546d7a9",
+      "crc32": "4b64e4bd",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-cleanup-supervisor.json",
+      "original_path": "ordinary-route/firewall-cleanup-supervisor.json",
+      "blob_sha": "870212666b4c594dbdf20100e8df59adc1d26573",
+      "bytes": 415,
+      "sha256": "1149c98a5df074a035cdf4ea184eb9c3a4db0e6b68179f36b1cf470e43d40ca2",
+      "crc32": "7e17f1fd",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-cleanup-worker.json",
+      "original_path": "ordinary-route/firewall-cleanup-worker.json",
+      "blob_sha": "870212666b4c594dbdf20100e8df59adc1d26573",
+      "bytes": 415,
+      "sha256": "1149c98a5df074a035cdf4ea184eb9c3a4db0e6b68179f36b1cf470e43d40ca2",
+      "crc32": "7e17f1fd",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-helper-after-worker.json",
+      "original_path": "ordinary-route/firewall-helper-after-worker.json",
+      "blob_sha": "de49943e8d8202858734072a0ca4233be3de3d0f",
+      "bytes": 795,
+      "sha256": "220aa79f3743fa277dc2790ed1f1644a7a0959972531c2677b05abd8aef9a71d",
+      "crc32": "e2d36f6b",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-helper-cleanup-supervisor.json",
+      "original_path": "ordinary-route/firewall-helper-cleanup-supervisor.json",
+      "blob_sha": "1be93cf3388b74cd574935a0f81300a95b1a0b92",
+      "bytes": 801,
+      "sha256": "1984eccb819722dc61bf6a52530072269a984bbfd38ef4d673605b311d76ec32",
+      "crc32": "ed6df1cc",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-helper-cleanup-worker.json",
+      "original_path": "ordinary-route/firewall-helper-cleanup-worker.json",
+      "blob_sha": "91fe2c8686b85b00211430f0c8cf7e455edbd6ad",
+      "bytes": 797,
+      "sha256": "d584102935f0e0944df9d6aa793a64cec2bba43e3434d1c9bf7eebbafb4d439d",
+      "crc32": "81df8883",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-helper-install-worker.json",
+      "original_path": "ordinary-route/firewall-helper-install-worker.json",
+      "blob_sha": "b417dc856cd7c17ffccd9f21481013620e5eb783",
+      "bytes": 797,
+      "sha256": "7169463b950402e6f874fd7b96b9495b12542c7b79ae2172c16eac4c0935c5ce",
+      "crc32": "fb855db7",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-owned.json",
+      "original_path": "ordinary-route/firewall-owned.json",
+      "blob_sha": "f38708b930185e57e7c3f7196929466200667ee2",
+      "bytes": 449,
+      "sha256": "6b090428dfe215be8f279317cd5d65aacf3f888aecc267c1033f9f100a75f03c",
+      "crc32": "027b505e",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/firewall-profiles-before.json",
+      "original_path": "ordinary-route/firewall-profiles-before.json",
+      "blob_sha": "81c4c9ecc59927bfc046a17b777c47012b468212",
+      "bytes": 219,
+      "sha256": "34242e760a27e97b53f3aef5cd5f5200b35665785784c839e274e4a70ebde177",
+      "crc32": "ceec465e",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/first-rendered-review.txt",
+      "original_path": "ordinary-route/first-rendered-review.txt",
+      "blob_sha": "6d64b728bfddf2524a23cd6da797fcb7ae99d46b",
+      "bytes": 1098,
+      "sha256": "c23ea08bdd7cea229587c199a0d346f2314273179fd74b8542425cda519de694",
+      "crc32": "c2503732",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/first-stop-outcome.json",
+      "original_path": "ordinary-route/first-stop-outcome.json",
+      "blob_sha": "6684acd42da60019156fe58c6ba3f3edb6cb5229",
+      "bytes": 1040,
+      "sha256": "7b356236d89ec7af2638a22a0bd40492f689fc9a8922aa0c57ae8ea1aa49a869",
+      "crc32": "63c83e69",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/ledger-1.json",
+      "original_path": "ordinary-route/ledger-1.json",
+      "blob_sha": "eb6f885bfcce79d19fdaa6aaf14cf2a05b5a4321",
+      "bytes": 332,
+      "sha256": "e04a41df4df0e6fc1e420200d0e4e04c691e37c23acf099eaa6c0a216ef5aac6",
+      "crc32": "1d7b7e1d",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/ledger-2.json",
+      "original_path": "ordinary-route/ledger-2.json",
+      "blob_sha": "221cf25c886cfac65131f9cf314a80fa9ba0664f",
+      "bytes": 271,
+      "sha256": "9c4f457ddf3124d03ef1997d2c4ad39dd34df1318fdea5becaf73ee20f175043",
+      "crc32": "014f49f2",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/native-route.json",
+      "original_path": "ordinary-route/native-route.json",
+      "blob_sha": "66e6e210cfc04e5a6d9d67106002c0a80a03fdc5",
+      "bytes": 145150,
+      "sha256": "d449d794c8155332ae21c6c5aab60eb2ca6dcf6941354438cb8509c300e33b97",
+      "crc32": "ec8577c1",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/ordinary-controller-cleanup.json",
+      "original_path": "ordinary-route/ordinary-controller-cleanup.json",
+      "blob_sha": "2858b0891ba2625d7edd6971b1acf640575d84a4",
+      "bytes": 12885,
+      "sha256": "3deb7c34932339d314fcee17165a6ff383680d4fe528fda86b7e65c80ceaffb1",
+      "crc32": "06a2dcc3",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/ordinary-controller-readiness.json",
+      "original_path": "ordinary-route/ordinary-controller-readiness.json",
+      "blob_sha": "a7ac72a21669a0adddec06c01d2f482690d0bbd1",
+      "bytes": 233,
+      "sha256": "2425164c368a4903a0fab0a6abfb1659e3c582efdf35a1b826587ac66f6419ed",
+      "crc32": "6c30f8c1",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/original-call-summary.json",
+      "original_path": "ordinary-route/original-call-summary.json",
+      "blob_sha": "8fc54bbc3607d4ec1a53fd01174553201dafab3c",
+      "bytes": 3469,
+      "sha256": "5c524f0f78144143abf6e1bdca551844954efee59d73887319fe493571f36fe8",
+      "crc32": "5e114097",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/original-evidence.json",
+      "original_path": "ordinary-route/original-evidence.json",
+      "blob_sha": "5c55944b810fea3071a5411e6b71cf0c3bfa2083",
+      "bytes": 559,
+      "sha256": "e53c42ac0a09f6001cbc47eed0e2d05ee4929dd90470ef37436e95789a30b34d",
+      "crc32": "dc830c85",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/owned-server-process.json",
+      "original_path": "ordinary-route/owned-server-process.json",
+      "blob_sha": "a40adc22bedd4c15ced9b027b8cde94d5966672d",
+      "bytes": 18,
+      "sha256": "96c98a9aca0aeb4b8429af7d79c99886d070c368c0656b28bd442e39f9e5cc5a",
+      "crc32": "2ed8de32",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/process.json",
+      "original_path": "ordinary-route/process.json",
+      "blob_sha": "cf260922ed537531bff4bec20f4125eb62ed3376",
+      "bytes": 14638,
+      "sha256": "22eaffec9a83d902349364ac1a549c6c623e855932efe3cf13db20604ef1cb98",
+      "crc32": "eced6350",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/request-1.json",
+      "original_path": "ordinary-route/request-1.json",
+      "blob_sha": "0b86917e8cf42e1bbc3862e5afc75b2cdb041474",
+      "bytes": 4894,
+      "sha256": "aefe4c02e63cddb5342893164c0c0f8c846171bbdffd7e9ee6100febee3c6b2c",
+      "crc32": "b9736fd1",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/request-2.json",
+      "original_path": "ordinary-route/request-2.json",
+      "blob_sha": "0b86917e8cf42e1bbc3862e5afc75b2cdb041474",
+      "bytes": 4894,
+      "sha256": "aefe4c02e63cddb5342893164c0c0f8c846171bbdffd7e9ee6100febee3c6b2c",
+      "crc32": "b9736fd1",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/response-1.json",
+      "original_path": "ordinary-route/response-1.json",
+      "blob_sha": "8983cec9147e2192cae1d096fa350796ec336190",
+      "bytes": 1289,
+      "sha256": "66c85bb39fab15359b0f6e4e0d5a5bb1f72ef4c5e610f660ef68a606f3a17069",
+      "crc32": "d731d63a",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/retained-runtime-console.txt",
+      "original_path": "ordinary-route/retained-runtime-console.txt",
+      "blob_sha": "7f2f629005ac2e771746f688040eacf926ee8f13",
+      "bytes": 16886,
+      "sha256": "12732d4cea278ae781c31faf48f66c86e4d960ead01b1029e14fe99929dd3f29",
+      "crc32": "4c66f525",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/save-and-reopen.json",
+      "original_path": "ordinary-route/save-and-reopen.json",
+      "blob_sha": "9839ef96f804c18945c77afdb55cd58e4a601850",
+      "bytes": 1335,
+      "sha256": "8ddab2f8a73103f23775de4592021de0defa629c2097ecd71f0157eeae37786c",
+      "crc32": "e8e4e4fa",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/sent-1.json",
+      "original_path": "ordinary-route/sent-1.json",
+      "blob_sha": "f29d72127d7f904f93fedcdc0c74cf6c9ffa27c6",
+      "bytes": 633,
+      "sha256": "9764f29d8c4ebf8420745519dc0d06e968646ba4265d12d362c39ccadf052740",
+      "crc32": "2e1c7fa2",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/sent-2.json",
+      "original_path": "ordinary-route/sent-2.json",
+      "blob_sha": "10ad8d36be2c80d04f01c66a3aeed55b4d1b9713",
+      "bytes": 633,
+      "sha256": "d13d58c48574e27407a97c890ad6dc197c8cc796916a211d669e351f71f0e50d",
+      "crc32": "fa772455",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/synthetic-library-parent/library/api-connections.json",
+      "original_path": "ordinary-route/synthetic-library-parent/library/api-connections.json",
+      "blob_sha": "9eb035a4ca6e5983df1ce415d629d519d3bd6343",
+      "bytes": 254,
+      "sha256": "a6e9c73133e7b67e4dfc0496f5cb71ec01fc71b5a1b93391c5226a838e20c4b7",
+      "crc32": "661548aa",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/synthetic-library-parent/library/api-operations.sqlite",
+      "original_path": "ordinary-route/synthetic-library-parent/library/api-operations.sqlite",
+      "blob_sha": "f922d29373ddf10e2563a0d8c3bcdb75f73582b3",
+      "bytes": 28672,
+      "sha256": "fb347c5597aef1eaa2152f97b6c7cc1614a2260a7416cbdb719d08bd506f0cda",
+      "crc32": "146c00ff",
+      "encoding": "base64",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/synthetic-library-parent/library/imports.sqlite",
+      "original_path": "ordinary-route/synthetic-library-parent/library/imports.sqlite",
+      "blob_sha": "2bdd6afaf11cf4f9eac15872d9b72bd6f59720b0",
+      "bytes": 20480,
+      "sha256": "25aacc08aeb99e15c3a60518f00350d799746a4d2a64e38e9cd8991445be7f7d",
+      "crc32": "39519c4c",
+      "encoding": "base64",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/synthetic-library-parent/library/library.sqlite",
+      "original_path": "ordinary-route/synthetic-library-parent/library/library.sqlite",
+      "blob_sha": "017164f56970aff84d97a978ad7862be6c93c8fb",
+      "bytes": 262144,
+      "sha256": "afdcff7320c90e0b8e4f6ebed81ab8818ca28999a37d5dc19a3fa767afe45f56",
+      "crc32": "768dd005",
+      "encoding": "base64",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/ordinary-route/synthetic-library-parent/library/originals/d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe.txt",
+      "original_path": "ordinary-route/synthetic-library-parent/library/originals/d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe.txt",
+      "blob_sha": "b39ccda87ec88410d41f823582344f411053d4d1",
+      "bytes": 78,
+      "sha256": "d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe",
+      "crc32": "1b097d92",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/proof-scope.json",
+      "original_path": "proof-scope.json",
+      "blob_sha": "726993433e87304d7e1f0615ea7f699a00929837",
+      "bytes": 496,
+      "sha256": "c0626d6cea2dcdf926f02badb419059e6eab579e3a8c9cc6144baa52add749b7",
+      "crc32": "43ba0bad",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/source-commit.txt",
+      "original_path": "source-commit.txt",
+      "blob_sha": "ab02ece4fca297008bd081696dbbb425a1258587",
+      "bytes": 42,
+      "sha256": "8d8001c6b06abbb4cbdd3247d6f9559c7cfb71ea94850fd4b08e21fe513f6a9e",
+      "crc32": "18c93509",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/source-runtime.json",
+      "original_path": "source-runtime.json",
+      "blob_sha": "41853ba20d610298783c43a7fb3be9ce2cb3f244",
+      "bytes": 299,
+      "sha256": "049c277b4256ea2f438bdba8bf57f6c56436d56d096bd2702b5c18860ceab9d2",
+      "crc32": "2da2414b",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/standalone-python-preparation.json",
+      "original_path": "standalone-python-preparation.json",
+      "blob_sha": "1d045bc58a57f8813aaa0bea5101f435bf8b92e9",
+      "bytes": 485,
+      "sha256": "4bdc4f39e6f32a782c792505ff649dc6b985f109b6fa51c198848d9ccaeade82",
+      "crc32": "392e1ada",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "original-artifact/standalone-python-runtime.json",
+      "original_path": "standalone-python-runtime.json",
+      "blob_sha": "b486d8cffe3754e6c58ff2ad0c1aeee0a2c2bcda",
+      "bytes": 208,
+      "sha256": "704ae5551a1873d44fd804735bebc5ce69e7c7a5592a448b5172b44d252236c8",
+      "crc32": "e6448e0a",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "v8-zip-receipt-decoder.js",
+      "blob_sha": "c0601a9f4e76e4cfec35948448bb4dcdd77c5705",
+      "bytes": 7109,
+      "sha256": "426552bb398df3feabb98f347b13126f237541cad42d0e68194ae8c4053ee23d",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "relay-author-freeze.json",
+      "blob_sha": "08d86b7406476480015691f94909168bf474d98b",
+      "bytes": 9235,
+      "sha256": "5a73347973e7e391b5c7307bfa8bbbadbd4f57393b61465fc09a77a1f5825f08",
+      "encoding": "utf-8",
+      "exact": true
+    },
+    {
+      "path": "relay-root-review.json",
+      "blob_sha": "3c140e98d84b0663251ad8215d9d4b49f36de52e",
+      "encoding": "utf-8",
+      "bytes": 3941,
+      "sha256": "01cd0bde53a7bdea00925eab0b19616a5ce7263632bbedd047d708540ddfe4f3",
+      "exact": true
+    }
+  ]
+}
