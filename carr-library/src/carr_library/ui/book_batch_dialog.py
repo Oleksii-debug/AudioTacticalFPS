@@ -8,6 +8,7 @@ from ..audio.book_audio import BookAudioService, BookReview, accepted_book_expor
 from ..audio.book_batch import BookBatchService, BookBatchReview, select_books, validate_plans
 from ..audio.book_plan import SplitOptions, capture_plan, MODES, FORMATS
 from ..audio.builtin_effect_presets import builtin_effect_presets
+from ..audio.effect_editing import EffectPreset, load_preset
 from ..audio.models import Role
 from .audio_effects import effect_summary
 from .studio_dialog_language import accessible_caption, dialog_language, dialog_translator
@@ -26,6 +27,7 @@ HELP = (
     'Each row freezes its own literal source, split, voice and format. Move up/down sets exact execution order. '
     'Choose No effects or a named effect preset and review its numeric settings before capturing a book. '
     'The captured effects stay with that book when the next preset changes. '
+    'Load a saved Studio effect preset to capture its steps; reopened book reviews do not need the preset file. '
     'Changing the settings below affects only the next captured review. Replace selected review recaptures that book.\n\n'
     'Preview shows all exact output names and starts no speech. Prepare retains ordinary Studio projects. '
     'Run is separate: completed production receipts and files are rechecked before reuse. '
@@ -51,6 +53,8 @@ _BOOK_UK = {
         'або вниз задає точний порядок виконання. Перед фіксацією книги виберіть «Без ефектів» або '
         'іменований набір ефектів і перегляньте його числові налаштування. Збережені ефекти '
         'залишаються з цією книгою після вибору іншого набору. '
+        'Завантажте збережений набір ефектів студії, щоб зафіксувати його кроки; '
+        'повторно відкриті перегляди книг не потребують файла набору. '
         'Зміна налаштувань нижче впливає лише на наступний '
         'збережений перегляд. Заміна вибраного перегляду повторно фіксує цю книгу.\n\n'
         'Попередній перегляд показує всі точні назви результатів і не запускає мовлення. Підготовка '
@@ -85,6 +89,13 @@ _BOOK_UK = {
     'No effects': 'Без ефектів',
     'Choose an effect preset before capture.': 'Перед фіксацією виберіть набір ефектів.',
     'Effect %d: %s': 'Ефект %d: %s',
+    'Load saved effect preset...': 'Завантажити збережений набір ефектів...',
+    'Load a saved Studio effect preset': 'Завантаження збереженого набору ефектів студії',
+    'Effect presets (*.json)|*.json': 'Набори ефектів (*.json)|*.json',
+    'Reading selected effect preset': 'Читання вибраного набору ефектів',
+    'Choose a validated effect preset.': 'Виберіть перевірений набір ефектів.',
+    'Loaded effect preset. Review its settings before adding or replacing a book.':
+        'Набір ефектів завантажено. Перевірте його налаштування перед додаванням або заміною книги.',
     'Split mode for the next review': 'Режим поділу для наступного перегляду',
     'Characters per part when using characters mode': 'Символів у частині для поділу за символами',
     'Isolated regular expression when using regex mode': 'Ізольований регулярний вираз для режиму regex',
@@ -420,6 +431,7 @@ class BookBatchDialog:
         self.volume = field('Speech volume from 0 to 1', value='1')
         self.pan = field('Stereo position from -1 left to 1 right', value='0')
         self.effect_presets = builtin_effect_presets()
+        self.builtin_effect_presets = self.effect_presets
         self.effect_preset = field('Effect preset for the next review', wx.Choice,
                                   choices=[tr('No effects')] + [preset.name for preset in self.effect_presets])
         self.effect_preset.SetSelection(0)
@@ -451,7 +463,8 @@ class BookBatchDialog:
         self.report_box.SetMinSize((-1, 230))
         self.buttons = {}
         for definitions in (
-                [('voices', 'Refresh local voices'), ('add', 'Add selected library book'),
+                [('voices', 'Refresh local voices'), ('preset_load', 'Load saved effect preset...'),
+                 ('add', 'Add selected library book'),
                  ('replace', 'Replace selected review')],
                 [('up', 'Move up'), ('down', 'Move down'), ('remove', 'Remove reviewed book'),
                  ('output', 'Choose output for selected book'), ('all_outputs', 'Choose output for all books')],
@@ -706,6 +719,32 @@ class BookBatchDialog:
             raise ValueError('Choose an effect preset before capture.')
         return () if index == 0 else self.effect_presets[index - 1].effects
 
+    def load_effect_preset(self):
+        wx = self.wx
+        prompt = wx.FileDialog(self.dialog, self._text('Load a saved Studio effect preset'),
+            wildcard=self._text('Effect presets (*.json)|*.json'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+        try:
+            if prompt.ShowModal() != wx.ID_OK:
+                return
+            path = prompt.GetPath()
+        finally:
+            prompt.Destroy()
+        self.guard()
+
+        def loaded(preset):
+            if not isinstance(preset, EffectPreset):
+                raise ValueError('Choose a validated effect preset.')
+            # Book plans retain their immutable typed effects. Replacing this
+            # one custom choice cannot change a previously captured review.
+            self.effect_presets = (*self.builtin_effect_presets, preset)
+            self.effect_preset.SetItems([self._text('No effects')]
+                                       + [item.name for item in self.effect_presets])
+            self.effect_preset.SetSelection(len(self.effect_presets))
+            self.preset_changed()
+            self.report('Loaded effect preset. Review its settings before adding or replacing a book.')
+
+        self.begin('Reading selected effect preset', lambda: load_preset(path), loaded)
+
     def preset_changed(self, event=None):
         try:
             effects = self.selected_effects()
@@ -942,6 +981,8 @@ class BookBatchDialog:
                 self.report(HELP)
             elif key in ('add', 'replace'):
                 self.capture(replace=key == 'replace')
+            elif key == 'preset_load':
+                self.load_effect_preset()
             elif key == 'voices':
                 def loaded(values):
                     self.voices = tuple(value for value in values if value.get('available', True))
