@@ -254,6 +254,7 @@ def test_cli_preserves_exact_expected_identities(artifact, monkeypatch, capsys):
 def _process_probe(tmp_path, monkeypatch, *, output_raw=None, pending=False, exit_code=0):
     import os
     from types import SimpleNamespace
+    native = service.build.load('signed_setup_process_probe', service.HERE.parent / 'setup_local_native.py')
     system = tmp_path / 'system'
     executable = system / 'WindowsPowerShell/v1.0/powershell.exe'
     executable.parent.mkdir(parents=True)
@@ -277,7 +278,8 @@ def _process_probe(tmp_path, monkeypatch, *, output_raw=None, pending=False, exi
             return True
     monkeypatch.setattr(service, 'os', SimpleNamespace(name='nt', fstat=os.fstat,
         environ={'PSModulePath': 'foreign-module-search', 'RESONANCE_SIGNED_SETUP': 'foreign'}))
-    monkeypatch.setattr(service.build, 'load', lambda *args: SimpleNamespace(_system_directory=lambda: system))
+    monkeypatch.setattr(native, '_system_directory', lambda: system)
+    monkeypatch.setattr(service.build, 'load', lambda *args: native)
     monkeypatch.setattr(service.files, '_process_api', lambda: SimpleNamespace(JobProcess=Child, AudioCleanupPending=RuntimeError))
     return target, executable, calls
 
@@ -294,6 +296,39 @@ def test_signature_process_uses_fixed_system_host_literal_path_and_owned_cleanup
     assert kwargs['stdout'] is kwargs['stderr']
 
 
+def test_fixed_windows_host_can_be_servicing_hardlink(tmp_path, monkeypatch):
+    import os
+    target, executable, calls = _process_probe(tmp_path, monkeypatch)
+    os.link(executable, tmp_path / 'servicing-host-alias')
+    assert executable.stat().st_nlink == 2
+    assert service._signature(target) == signature()
+    assert calls[-1] == 'closed'
+
+
+def test_fixed_windows_host_still_rejects_reparse_file(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    target, executable, calls = _process_probe(tmp_path, monkeypatch)
+    actual = Path.lstat
+    def redirected(path, *args, **kwargs):
+        info = actual(path, *args, **kwargs)
+        if path == executable:
+            return SimpleNamespace(st_mode=info.st_mode, st_nlink=info.st_nlink, st_file_attributes=0x400)
+        return info
+    monkeypatch.setattr(Path, 'lstat', redirected)
+    with pytest.raises(ValueError, match='ordinary private'):
+        service._signature(target)
+    assert not calls
+
+
+@pytest.mark.parametrize('which', [0, 1, 2])
+def test_setup_inputs_still_reject_hardlinks(artifact, which, tmp_path):
+    import os
+    os.link(artifact[which], tmp_path / 'input-alias')
+    with pytest.raises(ValueError, match='unlinked'):
+        verify(artifact)
+    assert not artifact[3]
+
+
 def test_signature_timeout_retains_owned_cleanup_and_returns_no_receipt(tmp_path, monkeypatch):
     target, _, calls = _process_probe(tmp_path, monkeypatch, pending=True)
     clock = iter((0, 100))
@@ -303,7 +338,8 @@ def test_signature_timeout_retains_owned_cleanup_and_returns_no_receipt(tmp_path
     assert calls[-1] == 'closed'
 
 
-@pytest.mark.parametrize('code,raw', [(1, b'fixed host failed'), (0, b'x' * (32 * 1024 + 1))])
+@pytest.mark.parametrize('code,raw', [(1, b'fixed host failed'), (0, b'x' * (32 * 1024 + 1))],
+                         ids=['host-failure', 'excess-output'])
 def test_signature_failure_and_excess_output_close_the_child(tmp_path, monkeypatch, code, raw):
     target, _, calls = _process_probe(tmp_path, monkeypatch, exit_code=code, output_raw=raw)
     with pytest.raises(RuntimeError, match='could not verify'):

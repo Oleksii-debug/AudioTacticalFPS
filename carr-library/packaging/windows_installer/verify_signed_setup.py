@@ -154,7 +154,9 @@ def _signature(path):
         raise RuntimeError('Actual Authenticode verification requires Windows.')
     native = build.load('resonance_signed_setup_native', HERE.parent / 'setup_local_native.py')
     executable = native._system_directory() / 'WindowsPowerShell/v1.0/powershell.exe'
-    files.plain(executable)
+    # Windows servicing can hard-link this protected OS host into WinSxS.
+    # Its fixed system path must still be regular and have no reparse parents.
+    native._plain(executable, private=False)
     environment = dict(os.environ, RESONANCE_SIGNED_SETUP=str(path),
                        PSModulePath=str(executable.parent / 'Modules'))
     process_api = files._process_api()
