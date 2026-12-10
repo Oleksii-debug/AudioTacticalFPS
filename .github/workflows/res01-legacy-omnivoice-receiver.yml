@@ -5,11 +5,15 @@ on:
     paths:
       - '.github/workflows/res01-legacy-omnivoice-receiver.yml'
       - 'carr-library/src/carr_library/audio/kx47_omnivoice.py'
+      - 'carr-library/tests/audio/test_omnivoice_avx2_legacy_compatibility.py'
+      - 'carr-library/tests/audio/test_omnivoice_cpu_runtime.py'
+      - 'carr-library/tests/audio/test_omnivoice_output_signal.py'
+      - 'carr-library/tests/audio/test_res01_omnivoice_avx2_guard.py'
 permissions:
   contents: read
 jobs:
   source:
-    if: github.head_ref == 'resonance/res01-receiver-legacy-omnivoice-8c14adb'
+    if: github.head_ref == 'resonance/res01-receiver-legacy-omnivoice-8c14adb' || github.head_ref == 'res01/receiver-omnivoice-cache-authority-20261209'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 12
     strategy:
@@ -52,6 +56,23 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q -rs tests/audio/test_kx47_omnivoice.py tests/audio/test_omnivoice_output_signal.py tests/audio/test_omnivoice_runtime_inventory.py tests/audio/test_res01_omnivoice_avx2_guard.py tests/audio/test_res01_omnivoice_final_admission.py tests/audio/test_omnivoice_avx2_legacy_compatibility.py tests/audio/test_omnivoice_cpu_runtime.py tests/audio/test_omnivoice_avx2_admission.py tests/audio/test_omnivoice_pcm_admission.py tests/audio/test_omnivoice_worker_admission.py tests/audio/test_omnivoice_profile_cancel.py tests/audio/test_omnivoice_silence.py tests/reader/test_omnivoice_avx2_lease_routing.py --junitxml=res01-legacy-omni-results/source.xml 2>&1 | tee res01-legacy-omni-results/source.txt
+          python - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('res01-legacy-omni-results/source.xml')
+          cases = list(root.iter('testcase'))
+          if not cases or any(c.find(t) is not None for c in cases for t in ('skipped', 'failure', 'error')):
+              raise SystemExit('Strict source matrix contains skipped/failed/error cases')
+          required = {
+              'test_existing_cpu_saved_profile_and_runtime_remain_separate_from_new_family',
+              'test_original_default_and_vulkan_profiles_keep_their_own_runtime',
+              'test_explicit_new_family_coexists_without_rekeying_the_existing_cpu_voice',
+              'test_cpu_profile_uses_existing_registration_and_ordinary_voice_registry',
+          }
+          observed = {c.get('name', '').split('[', 1)[0] for c in cases}
+          if not required <= observed:
+              raise SystemExit('Missing required route identity cases: ' + str(sorted(required - observed)))
+          print(f'Strict source cases: {len(cases)} PASS')
+          PY
       - name: Preserve source-only evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
