@@ -19,7 +19,9 @@ def preset_view(index, *, language='en'):
     view.voices = ({'id': 'fixture:uk'},)
     view.voice = SimpleNamespace(GetSelection=lambda: 0)
     view.effect_presets = builtin_effect_presets()
-    view.effect_preset = SimpleNamespace(GetSelection=lambda: index)
+    view.effect_preset = SimpleNamespace(
+        GetSelection=lambda: index,
+        GetStringSelection=lambda: view.effect_presets[index - 1].name if index else view.tr('No effects'))
     for name, value in {'language': 'uk', 'voice_rate': '2', 'pitch': '-1', 'volume': '0.8',
                         'pan': '-0.25', 'characters': '10000', 'pattern': '',
                         'template': '{index:04d} - {book} - {part}', 'first': '', 'last': ''}.items():
