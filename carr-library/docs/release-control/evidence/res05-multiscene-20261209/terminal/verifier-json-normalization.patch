@@ -1,0 +1,5 @@
+--- verify_multiscene_primary.py
++++ verify_multiscene_primary_json.py
+@@ -134 +134 @@
+-    plan = expected_plan.to_dict()
++    plan = parse(_json_bytes(expected_plan.to_dict()))

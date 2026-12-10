@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/65c137d8705a/plan3-audit/verify_multiscene_primary.py", line 252, in <module>
+    result = audit(args)
+             ^^^^^^^^^^^
+  File "/workspace/scratch/65c137d8705a/plan3-audit/verify_multiscene_primary.py", line 144, in audit
+    require(report["tested_sha"] == SHA and report["source_revision"] == PIN and report["model_revision"] == REVISION
+  File "/workspace/scratch/65c137d8705a/plan3-audit/verify_multiscene_primary.py", line 28, in require
+    raise ValueError(message)
+ValueError: Source/typed plan changed

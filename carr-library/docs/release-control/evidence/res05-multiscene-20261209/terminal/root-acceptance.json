@@ -1,0 +1,92 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-10T00:00:30Z",
+  "decision": "D05-B_DONE_EXACT_SCOPED_REAL_EXECUTION",
+  "reviewer": "root independent source and original-artifact review",
+  "candidate_sha": "a0fd44c2b729c9ca0d0bd5d48b9187bc5001438f",
+  "run_id": 48422305948,
+  "job_id": 148726560729,
+  "artifact_id": 16348102438,
+  "original_zip": {
+    "bytes": 21336,
+    "sha256": "fa724e76a1a64b232759d54b2ba7ab644746092371adad540f04023c5fcf90c8",
+    "crc": "PASS",
+    "members": 19
+  },
+  "criterion_unchanged": "Реальний дозволений локальний нейронний MusicGen або погоджений еквівалент: довга генерація, продовження, ресурсні межі, ідентичність моделі.",
+  "pre_output_acceptance_map": {
+    "control_commit": "57f7192141b96cb136e94c833abb1843d50627c7",
+    "path": "carr-library/docs/release-control/evidence/res05-multiscene-20261209/d05b-independent-prereview-20261209.json",
+    "recorded_utc": "2026-12-09T22:42:45Z",
+    "model_outputs_read": false,
+    "all_seven_rows": "PASS_FROM_COMPLETE_ORIGINAL_EVIDENCE"
+  },
+  "primary_review": "primary-verification.json",
+  "root_verification": "Independently downloaded the original ZIP and matched the GitHub digest/size and all member CRC/index identities. Read the complete frozen producer and consumer, exact prereview, original reports/logs and actual workflow outcome. The normalized consumer independently passed and its result is byte-identical to the primary reviewer result.",
+  "consumer_correction": {
+    "original_sha256": "368c6e6cc3e41666e8e970ea7243294966aa58ad2e444fa9993eb240c18e7aa9",
+    "corrected_sha256": "ffdb72299d7713aa48fc684b12b02a6db1b9c20d5ec2123186e350b4a6e3b1e3",
+    "one_line_change": "Normalize expected Python tuple/list representation through the existing canonical JSON writer/parser. No predicate, threshold, source producer or original report changed.",
+    "original_failure_preserved": true
+  },
+  "actual": {
+    "scenes": 3,
+    "seconds_per_scene": 40,
+    "total_original_neural_seconds": 120,
+    "distinct_windows": 12,
+    "within_scene_parent_links": 9,
+    "accepted_counts": [
+      2,
+      6,
+      12,
+      12
+    ],
+    "new_model_calls": [
+      2,
+      4,
+      6,
+      0
+    ],
+    "separate_controller_invocations": 4,
+    "unchanged_accepted_prefixes": true,
+    "unchanged_completed_reopen": true,
+    "master_frames": 5760000,
+    "sample_rate": 48000,
+    "channels": 2,
+    "pcm_bits": 16,
+    "chapters": 3,
+    "master_boundaries_measured": 11,
+    "scene_boundaries_measured": 9,
+    "master_stem_compared_frames": 5688000,
+    "maximum_master_stem_pcm16_delta": 0,
+    "elapsed_controller_seconds": 3593.419900415,
+    "peak_child_rss_kib": 14741016,
+    "integrated_lufs": -25.68,
+    "true_peak_dbfs": -11.03,
+    "source_contracts": 43,
+    "locked_linux_packages": 57,
+    "network_scope": "linux-distinct-network-namespace"
+  },
+  "historical_prerequisite_carry": {
+    "pull_request": 3774,
+    "tested_sha": "6ffac2c91b431bc40232cf30e14f093275a915f0",
+    "integration_sha": "16da88b6d28ac3f0311169585aa1249402ca6b4f",
+    "accepted_scope": "Actual 20-second generated source repeated into 1/3/10-hour streaming outputs, five-hour partial Stop cleanup, separate-process regeneration from durable cache; never original neural hours.",
+    "exact_carry_receipt": "carr-library/docs/release-control/evidence/res05-multiscene-20261209/d05b-3774-prerequisite-carry-review.json",
+    "control_commit": "aef91d5ca5774025c07bdfd76ff4240b1cad99e9"
+  },
+  "later_receiver_limit": {
+    "receiver": "2001f8f5b3038dcc7679a9dbdb609114761709c0",
+    "review": "carr-library/docs/release-control/evidence/res05-multiscene-20261209/receiver-2001/independent-carry-review.json",
+    "scope": "Neural worker/window/checkpoint dependencies remain relevant; new subtitle_formats_revision changes final run_key/output inventory. Eight existing source composition cases passed. This is not later-receiver neural execution or cross-revision completed-run identity."
+  },
+  "remaining_separate": [
+    "D05-C human musical suitability/listening and exact distribution rights",
+    "D06-C independent director/voice quality",
+    "Physical Windows keyboard/NVDA and device acceptance",
+    "Other original Plan3 clauses including role mono/stereo stems and continuous thermal policy",
+    "Elected common-candidate compatibility and whole Plan3",
+    "Final build/install/release"
+  ],
+  "limits": "Runner-produced text and hashes substantiate actual reviewed PCM measurements. Public artifacts contain no generated neural WAV or weights, so independent off-run audio remeasurement/listening is not claimed. No mandatory 2–4-hour original-neural minimum was introduced or waived. The frozen finite scenario and separate representative-generated hours are stated explicitly."
+}

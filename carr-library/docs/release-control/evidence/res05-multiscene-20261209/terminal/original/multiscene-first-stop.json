@@ -1,0 +1,182 @@
+{
+  "accepted_windows": 2,
+  "checkpoints": {
+    "scene-000001": {
+      "chunks": [
+        {
+          "first": 13,
+          "frames": 480000,
+          "last": -16,
+          "number": 0,
+          "parent_sha256": null,
+          "rms": 2166.6775526367555,
+          "sample_peak": 14807,
+          "sha256": "34f22f6ee659ba9ba6f4049ad1c2925b156b389a583d2b192e1b39d1857c48f9"
+        },
+        {
+          "first": 12,
+          "frames": 480000,
+          "last": -11,
+          "number": 1,
+          "parent_sha256": "34f22f6ee659ba9ba6f4049ad1c2925b156b389a583d2b192e1b39d1857c48f9",
+          "rms": 1857.4063381792184,
+          "sample_peak": 15840,
+          "sha256": "7829df773e4a670a545377259bc9ff2bf5b2326efe9b6bfdc97720562daea51c"
+        }
+      ],
+      "count": 2,
+      "cue_sha256": null,
+      "job_key": "ff9e4f817a809169c4d4832b6fbde177078e695fc041e316c27051e0ca325aa7",
+      "state_sha256": "38cf3bc39b14a3984f712ba99cb5fce269f600ad016474d6367a0dd516526116"
+    }
+  },
+  "child_peak_rss_kib": 14471340,
+  "controller_process_reopened": false,
+  "dependency_lock": {
+    "count": 57,
+    "platform": "linux",
+    "python": "3.11.18",
+    "sha256": "620088586bb1542e18a735a0849da7dddd9283d86122d525f4c3c32b77e17eea"
+  },
+  "duration_seconds": 120,
+  "elapsed_seconds": 592.986494028,
+  "ffmpeg_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41",
+  "listening": "NOT_RUN",
+  "model": {
+    "engine": "ace-step",
+    "license": "MIT",
+    "manifest_sha256": "b640aecf42f2c3740b4f22d7e1f2f7f5337eb23b1c82835e6e5e1a58ba5024d5",
+    "model_id": "ACE-Music/Ace-Step1.5",
+    "revision": "19671f406d603126926c1b7e2adc169acbcade22"
+  },
+  "model_revision": "19671f406d603126926c1b7e2adc169acbcade22",
+  "model_worker_calls": [
+    "ff9e4f817a809169c4d4832b6fbde177078e695fc041e316c27051e0ca325aa7",
+    "ff9e4f817a809169c4d4832b6fbde177078e695fc041e316c27051e0ca325aa7"
+  ],
+  "music_only": true,
+  "network_isolated": true,
+  "network_scope": "linux-distinct-network-namespace",
+  "neural_continuity": "NOT_RUN",
+  "new_model_calls": 2,
+  "nvda": "NOT_RUN",
+  "original_script_sha256": "736d05d871e890d9267a048345c4de73712533b65f3458ba8b202a99b4f73b96",
+  "physical_keyboard": "NOT_RUN",
+  "plan_sha256": "3f25db83b3d7d53b5f1f085b3ec0f21a63ac77815e66e5e1fe5f69028071ddbb",
+  "prior_prefix_unchanged": true,
+  "production_plan": {
+    "audio_schema_version": 2,
+    "disk_budget_bytes": 536870912,
+    "export_stems": true,
+    "input_kind": "script",
+    "markers": [],
+    "original_script": "[output format=wav sample_rate=48000 stems=true disk_budget_mb=512]\n# Arrival\n[music engine=ace-step model_manifest=ace-step/manifest.json mood=dark tempo=123 gain=0.8 seed=77 genre=cinematic instrumentation=brass key=A mode=minor meter=4/4 intensity=0.5]\n[duration 40]\n# Reflection\n[music engine=ace-step model_manifest=ace-step/manifest.json mood=calm tempo=90 gain=0.8 seed=78 genre=cinematic instrumentation=piano key=C mode=major meter=4/4 intensity=0.3]\n[duration 40]\n# Departure\n[music engine=ace-step model_manifest=ace-step/manifest.json mood=bright tempo=123 gain=0.8 seed=79 genre=cinematic instrumentation=strings key=C mode=major meter=4/4 intensity=0.7]\n[duration 40]",
+    "output_format": "wav",
+    "roles": [
+      {
+        "effects": [],
+        "language": "en",
+        "name": "Narrator",
+        "pan": 0.0,
+        "pitch": 0,
+        "rate": 0,
+        "voice": "sapi5:default",
+        "volume": 1.0
+      }
+    ],
+    "sample_rate": 48000,
+    "scenes": [
+      {
+        "clips": [],
+        "events": [],
+        "id": "scene-000001",
+        "minimum_duration": 40.0,
+        "music": {
+          "direction": {
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "genre": "cinematic",
+            "instrumentation": "brass",
+            "intensity": 0.5,
+            "key": "A",
+            "meter": "4/4",
+            "mode": "minor"
+          },
+          "engine": "ace-step",
+          "gain": 0.8,
+          "model_manifest": "ace-step/manifest.json",
+          "mood": "dark",
+          "seed": 77,
+          "tempo": 123
+        },
+        "title": "Arrival"
+      },
+      {
+        "clips": [],
+        "events": [],
+        "id": "scene-000002",
+        "minimum_duration": 40.0,
+        "music": {
+          "direction": {
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "genre": "cinematic",
+            "instrumentation": "piano",
+            "intensity": 0.3,
+            "key": "C",
+            "meter": "4/4",
+            "mode": "major"
+          },
+          "engine": "ace-step",
+          "gain": 0.8,
+          "model_manifest": "ace-step/manifest.json",
+          "mood": "calm",
+          "seed": 78,
+          "tempo": 90
+        },
+        "title": "Reflection"
+      },
+      {
+        "clips": [],
+        "events": [],
+        "id": "scene-000003",
+        "minimum_duration": 40.0,
+        "music": {
+          "direction": {
+            "fade_in": 0.0,
+            "fade_out": 0.0,
+            "genre": "cinematic",
+            "instrumentation": "strings",
+            "intensity": 0.7,
+            "key": "C",
+            "meter": "4/4",
+            "mode": "major"
+          },
+          "engine": "ace-step",
+          "gain": 0.8,
+          "model_manifest": "ace-step/manifest.json",
+          "mood": "bright",
+          "seed": 79,
+          "tempo": 123
+        },
+        "title": "Departure"
+      }
+    ],
+    "schema_version": 4,
+    "title": "Original three-scene instrumental qualification"
+  },
+  "redistribution": "NOT_RUN",
+  "rejected_requests": {
+    "output_budget": "Music exceeds the selected output disk budget; raise it explicitly or split the project.",
+    "seed": "Existing music checkpoints belong to another score; choose a new output file.",
+    "tempo": "Existing music checkpoints belong to another score; choose a new output file.",
+    "weight_mutation": "Checksum mismatch for local asset: checkpoints/acestep-v15-turbo/silence_latent.pt"
+  },
+  "schema": 1,
+  "source_revision": "ca1e85fe9430179831e6bc6be790c332190a3866",
+  "stage": "first-stop",
+  "status": "CONTROLLED_STOP",
+  "tested_sha": "a0fd44c2b729c9ca0d0bd5d48b9187bc5001438f",
+  "voice_inference": "NOT_RUN",
+  "windows": 12
+}
