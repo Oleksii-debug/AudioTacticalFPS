@@ -1,0 +1,231 @@
+{
+  "schema": "carr-qwen3-research-resource-source-freeze/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "base_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+  "base_tree": "f84c8c087e544c33edfc9c7d448ae72f2eed2a3a",
+  "campaign_id": "plan6-qwen3-resource-regression-20261209",
+  "campaign_path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v12/regression-prerequisites.json",
+  "new_workflow_path": ".github/workflows/res11-qwen3-research-regression.yml",
+  "workflow_template_placeholder": "CAMPAIGN_SHA_PENDING_ROOT_FREEZE",
+  "workflow_placeholder_count": 3,
+  "prospective_resource_selection": {
+    "blob": "72739270ae15988ccf1df0111eca52e776855429",
+    "sha256": "34b35f184146e3a9f4122784b32998a787140602a908eda55b654b3c6b2bf4fa"
+  },
+  "selected_model": {
+    "name": "qwen3-4b-instruct-2507-q8_0",
+    "server_version": "6000 (4762ad73)",
+    "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+    "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+    "weight_sha256": [
+      "260b5b5b6ad73e44df81a43ea1f5c11c37007b6bac18eb3cd2016e8667c19662"
+    ],
+    "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+    "server_n_predict": 1536
+  },
+  "selected_weight": {
+    "filename": "Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf",
+    "repository": "bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF",
+    "revision": "ae44f08e1392f39c0e474af10c3ff8355c8b6688",
+    "bytes": 4280405216
+  },
+  "previous_weight_total_bytes": 4683073632,
+  "weight_byte_reduction": 402668416,
+  "runtime_compatibility": {
+    "source_support": "Parent inspected the pinned b6000 QWEN3 loader/builder and ordinary chat-template selection.",
+    "actual_load": "NOT_RUN",
+    "chat_template_override": false,
+    "known_success": false
+  },
+  "scope": {
+    "resource_only": true,
+    "model_changes": 1,
+    "service_edits": false,
+    "prompt_edits": false,
+    "parser_edits": false,
+    "schema_edits": false,
+    "fixture_edits": false,
+    "quality_policy_edits": false,
+    "old_workflow_edits": false,
+    "actual_calls": 0,
+    "weight_downloads_by_author": 0,
+    "branches_created": 0,
+    "workflow_runs_by_author": 0
+  },
+  "unchanged_execution": {
+    "cohorts": 7,
+    "exposed_cases": 70,
+    "first_call_limit_per_case": 1,
+    "max_parallel": 7,
+    "output_tokens": 1536,
+    "context_tokens": 4096,
+    "cpu_threads": 2,
+    "temperature": 0,
+    "seed": 42,
+    "per_request_seconds": 600,
+    "per_cohort_qualifier_seconds": 3600,
+    "process_wrapper_seconds": 3630,
+    "kill_grace_seconds": 30,
+    "cohort_step_minutes": 65,
+    "cohort_job_minutes": 90,
+    "automatic_retry": false,
+    "remote_inference": false,
+    "maximum_remote_spend": 0,
+    "native_gpu_layers": 0,
+    "loopback_only_during_inference": true,
+    "source_and_native_gates_before_inference": true
+  },
+  "source_comparison": {
+    "harness_changed_function_names": [
+      "load_campaign",
+      "audit_runtime",
+      "artifact_name"
+    ],
+    "harness_unchanged_function_names": [
+      "require",
+      "unique",
+      "read_raw",
+      "decode",
+      "read_json",
+      "write_json",
+      "bound_file",
+      "current_source",
+      "inventory",
+      "binding",
+      "ancestry",
+      "validate_integrity",
+      "validate_source_proof",
+      "prepare",
+      "finish_source",
+      "execute_one",
+      "retained_research_request",
+      "audit_cohort",
+      "aggregate",
+      "main"
+    ],
+    "auditor_only_model_constant": true,
+    "all40_original_auditor_test_bytes_retained": true,
+    "actual_python_tests": "NOT_RUN",
+    "actual_model_calls": 0,
+    "workflow_original_test_invocations_retained_except_output_namespace": true,
+    "independent_review": "NOT_PERFORMED_BY_AUTHOR",
+    "harness_notes": "Only load_campaign, audit_runtime and artifact_name changed. Added fixed model/filename and mandatory wire7 history constants, new workflow inventory path and a descriptive docstring. No new model call path.",
+    "auditor_notes": "Only MODEL changes; FREEZE_COMMIT, service/provider/qualifier/policy hashes, every function and every limit remain unchanged.",
+    "tests": {
+      "original_auditor_controls": 40,
+      "original_auditor_source_retained_byte_exact": true,
+      "new_auditor_controls": 2,
+      "original_harness_tamper_parameters": 39,
+      "retained_harness_tamper_parameters": 39,
+      "new_model_and_history_tamper_parameters": 9,
+      "new_one_file_runtime_receipt_controls": 5,
+      "implementation_or_native_execution": "NOT_RUN"
+    },
+    "workflow_changes": [
+      "New workflow name, branch/path, v12 campaign path and res11-qwen3-resource evidence namespace.",
+      "Three explicit campaign digest placeholders for root's final manifest composition.",
+      "One fixed new GGUF download with original filename, pinned revision, exact 4,280,405,216-byte bound and SHA256; retired two-shard acquisition removed only from the new workflow.",
+      "Fixed model argument/alias and one-file pre/post checksum inventory.",
+      "Existing runtime directory namespace and two descriptive step labels; the mechanical audit label correctly names retained first responses.",
+      "No execution parameters, timeouts, native/source test invocations, cleanup, process/network boundaries, retries or call counts changed."
+    ],
+    "old_workflow": {
+      "path": ".github/workflows/res11-request-scope-research.yml",
+      "git_blob": "85b8f5dbe67c17b8878248811e19f2052a8c57cd",
+      "sha256": "30dc8b6257f381463b92859277e0afb47cd2769b25ec6bf20cfdca34ffe58614",
+      "unchanged": true
+    }
+  },
+  "test_execution": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+  "source_ci_requirement": "Final manifest/history must be sealed and exact final source gates must pass before model acquisition. Static source comparison and decoded Git blob readbacks are not native or model execution.",
+  "quality_requirement": "Every first result, including rejection/nonexecution/error, must be preserved and independently reviewed. No success claim or acceptance change is made by this donor.",
+  "composition_requirement": "The workflow is deliberately unsealed. Root must compose original wire7 custody evidence, this reviewed donor and its separately owned v12 manifest, then replace exactly three CAMPAIGN_SHA_PENDING_ROOT_FREEZE values with that manifest's SHA256 before publication.",
+  "status": "FROZEN_SOURCE_ONLY_DONOR_REQUIRES_ROOT_MANIFEST_AND_EXACT_SOURCE_CI",
+  "donor_commit": "ffcd9335b3c2b0e2640ba47dc94c7f2849d890d2",
+  "donor_tree": "b37f88e3ab347dc1cb91d78bc7c43c25df9f3138",
+  "files": [
+    {
+      "path": "carr-library/scripts/research_whole_request_regression.py",
+      "sha": "23daf2fca7cc912d03fba19c9c8324dc25df967f",
+      "sha256": "b971d8e5edfe5725f0f63dd5ec00f91b594a9c0179242868e6dfdd5597f0894d",
+      "bytes": 46371
+    },
+    {
+      "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+      "sha": "fddeffc1b43d3dda1223227486b674e900fa7955",
+      "sha256": "9d3266b8ae8717c45d26cf20b9df0fc7494dd82e73bb70864d16a3de5ab8bac9",
+      "bytes": 44511
+    },
+    {
+      "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+      "sha": "9a0b588a4efcddc5b689f37da7db88fddf3d9e0d",
+      "sha256": "a8673244bb6a94eed7b8f1ed0c685e7ecea4af0dd7f2464d83e3f779e1069468",
+      "bytes": 14519
+    },
+    {
+      "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+      "sha": "b03c67e50dc18bddcb941e351c9171fc8e5ce2df",
+      "sha256": "6b1711f504944bac8e0376868c9f32e821ce86579ed109ee118cfc2e28f5ae52",
+      "bytes": 47554
+    },
+    {
+      "path": ".github/workflows/res11-qwen3-research-regression.yml",
+      "sha": "5f38425cf84bd29a034abb8f434b91aac5f72be8",
+      "sha256": "583736dbf15ed6b9f74c3d7f9279b80d775d5dcfd6fba0691f732a31d425d671",
+      "bytes": 25372
+    }
+  ],
+  "prior_wire7_first70": {
+    "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+    "run_id": 48450198367,
+    "run_attempt": 1,
+    "status": "FAIL",
+    "requests": 70,
+    "responses": 70,
+    "automatic_passes": 49,
+    "independent_semantic_verdict": "NOT_ASSESSED",
+    "saved_drafts": 69,
+    "protocol_rejections": 1,
+    "backup_restores": 7,
+    "archive_commit": "050d4d26762746964d370c14029d680ab868af5c",
+    "original_intake_sha256": "6518d50b2c11ad7b6225cd3a3a17a9b36ea809e3d7a408ee901d215f7e808d9f",
+    "outputs_replaced": false
+  },
+  "mandatory_wire7_intake": {
+    "path": "docs/release-control/evidence/plan6-first-wire7-983a-20261209/root-intake.json",
+    "git_blob": "5c228da0ab66aa521280de92ec1ec9aa014d7a72",
+    "sha256": "6518d50b2c11ad7b6225cd3a3a17a9b36ea809e3d7a408ee901d215f7e808d9f",
+    "bytes": 89220
+  },
+  "parent_owned_additional_counts_proof": {
+    "path": "docs/release-control/evidence/plan6-first-wire7-983a-20261209/original-campaign-counts.json",
+    "git_blob": "c3393829ba711fd1560c7d5f0217ea5bcc6f96ca",
+    "sha256": "9042db2a6919ec7fe87c57dd5f5107ca6761736bc9500c472d68fdea3e48f1a3",
+    "bytes": 9720
+  },
+  "history_verification": {
+    "intakes_read_as_original_decoded_git_blobs": 2,
+    "sha256_readbacks": "MATCH",
+    "count_crosscheck": "Both receipts agree on the original 70 requests, responses and model calls, 49 automatic passes, 69 saved and reopened drafts, 1 protocol rejection, 7 restores, and semantic review NOT_ASSESSED.",
+    "original_zip_verification_by_this_author": "NOT_REPEATED; bound to root's complete byte-preservation intake and original archive.",
+    "all_earlier_history_constants_retained": true,
+    "outputs_replaced": false,
+    "history_placeholders_remaining": 0
+  },
+  "git_verification": {
+    "exact_parent": true,
+    "exact_tree": true,
+    "exact_donor_scope": {
+      "added": 1,
+      "modified": 4,
+      "other_changes": 0
+    },
+    "final_candidate_decoded_source_readbacks": 5,
+    "final_candidate_blob_ids_match": true,
+    "content_full_string_matches": true,
+    "source_sha256_recomputed": true
+  },
+  "provisioning_boundary": "No product provisioning, profile creation, default selection, build or installation belongs to this donor. Root's separate read-only ordinary-route design is not activation.",
+  "workflow_template_sha256": "583736dbf15ed6b9f74c3d7f9279b80d775d5dcfd6fba0691f732a31d425d671",
+  "workflow_template_git_blob": "5f38425cf84bd29a034abb8f434b91aac5f72be8"
+}

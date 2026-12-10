@@ -1,0 +1,120 @@
+{
+  "schema": "carr-local-research-resource-selection/1",
+  "status": "FROZEN_PROSPECTIVE_CANDIDATE_NOT_QUALIFIED",
+  "selection_id": "plan6-qwen3-resource-20261209",
+  "selected_before_any_candidate_inference": true,
+  "previous": {
+    "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+    "run_id": 48450198367,
+    "attempt": 1,
+    "status": "FAIL",
+    "automatic_passes": 49,
+    "total_cases": 70,
+    "independent_semantic_review": "NOT_ASSESSED",
+    "model": "qwen2.5-7b-instruct-q4_k_m",
+    "weight_bytes": 4683073632,
+    "first_outputs_preserved": true
+  },
+  "candidate": {
+    "model": "qwen3-4b-instruct-2507-q8_0",
+    "upstream": "Qwen/Qwen3-4B-Instruct-2507",
+    "upstream_metadata_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "upstream_revision_is_quantization_parent": "NOT_ESTABLISHED; this identifies inspected upstream metadata, not the quantizer's source snapshot",
+    "derivative_repository": "bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF",
+    "derivative_revision": "ae44f08e1392f39c0e474af10c3ff8355c8b6688",
+    "architecture": "qwen3",
+    "parameters_documented": "4.0B",
+    "mode_documented": "non-thinking only",
+    "quantization": "Q8_0",
+    "files": [
+      {
+        "name": "Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf",
+        "bytes": 4280405216,
+        "sha256": "260b5b5b6ad73e44df81a43ea1f5c11c37007b6bac18eb3cd2016e8667c19662",
+        "url": "https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/resolve/ae44f08e1392f39c0e474af10c3ff8355c8b6688/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf"
+      }
+    ],
+    "upstream_license": "Apache-2.0",
+    "actual_payload_acquisition": "NOT_RUN",
+    "actual_runtime_load": "NOT_RUN"
+  },
+  "runtime": {
+    "name": "llama.cpp",
+    "version": "6000 (4762ad73)",
+    "source_commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "archive_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+    "server_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+    "source_compatibility": {
+      "path": "src/llama-model.cpp",
+      "git_blob": "71f89e19072ded81e794f7c781ec0f077719475e",
+      "observed": "QWEN3 hyperparameter/tensor loading and graph builder exist at the exact retained runtime revision.",
+      "limitation": "Architecture support in source does not prove successful loading of this untested quantized file."
+    },
+    "chat_source": {
+      "path": "common/chat.cpp",
+      "git_blob": "114dbfccdbfe78904325f75eeaceb83ef697ccf9",
+      "template_override": "NONE; retain ordinary template selection and preserve the actual server log."
+    }
+  },
+  "unchanged_execution": {
+    "cpu_threads": 2,
+    "gpu_layers": 0,
+    "context_tokens": 4096,
+    "max_output_tokens": 1536,
+    "temperature": 0,
+    "seed": 42,
+    "local_llm_total_seconds": 600,
+    "transport_io_seconds": 30,
+    "model_calls_per_case": 1,
+    "maximum_model_calls": 70,
+    "cohorts": 7,
+    "parallel_cohorts": 7,
+    "automatic_retry": false,
+    "endpoint": "http://127.0.0.1:18089/v1",
+    "policy": "LOCAL_ONLY",
+    "expected_remote_cost_micros": 0,
+    "wire_schema": "carr-research-draft/6",
+    "service_sha256": "94bcd0ae809c0ad41dff541bf3fc7457531fbaf34199881d703cedebf5e7ff38",
+    "acceptance_policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "prompt_schema_parser_criteria_and_seven_fixtures_changed": false
+  },
+  "rationale": {
+    "primary_documentation": "The publisher describes improved instruction following, text comprehension and multilingual capability for this updated non-thinking model. The quantizer identifies Q8_0 and the original Qwen model.",
+    "engineering_inference": "A newer non-thinking instruction model at higher weight precision is a plausible candidate for the observed source-comprehension failures. No benchmark claim establishes success on Resonance tasks.",
+    "resource_decision": "Select one Q8_0 candidate prospectively, avoiding a quantization sweep. Its weight payload is 402668416 bytes smaller than the previous two shards. Resident memory, latency and answer quality still require actual measurement.",
+    "no_test_selection": "No candidate model outputs were observed before this fixed selection; no fixture, expected label, quality threshold, output cap or timeout is changed.",
+    "no_promoted_results": "All earlier failed first outputs remain failed and reachable. Candidate success cannot replace them."
+  },
+  "primary_sources": [
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507",
+      "supports": "documented model architecture, size, non-thinking mode and capability claims"
+    },
+    {
+      "url": "https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE",
+      "supports": "upstream license text"
+    },
+    {
+      "url": "https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF",
+      "supports": "quantizer provenance, b6096 quantization tool and ordinary ChatML prompt format"
+    },
+    {
+      "url": "https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/commit/ae44f08e1392f39c0e474af10c3ff8355c8b6688",
+      "supports": "immutable derivative repository revision"
+    },
+    {
+      "url": "https://huggingface.co/bartowski/Qwen_Qwen3-4B-Instruct-2507-GGUF/raw/main/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf",
+      "supports": "Git LFS pointer exact SHA256 and4280405216-byte payload; acquisition must check the immutable revision against these pins"
+    },
+    {
+      "url": "https://github.com/ggml-org/llama.cpp/blob/4762ad7316dcdec20016ab5985fb46a27902204d/src/llama-model.cpp",
+      "supports": "exact retained runtime source supports QWEN3 architecture"
+    }
+  ],
+  "release_status": {
+    "production_approved": false,
+    "installed": false,
+    "main_merged": false,
+    "plan6_done": false
+  }
+}

@@ -1,0 +1,208 @@
+{
+  "schema": "carr-wire7-observed-failure-diagnosis/1",
+  "status": "TWO_ORIGINAL_FAILURES_INDEPENDENTLY_REVIEWED",
+  "source": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+  "run": 48450198367,
+  "attempt": 1,
+  "cohort": "regression-v2",
+  "original_quality": "FAIL",
+  "reading_bundle": {
+    "blob": "5ec1745166883360b3f7e85e7282be6195561573",
+    "bytes": 250589,
+    "sha256": "3f89906ca180bd0213871aae5bdaf9fc9366f2f59b40f292cf70b1885fa1c815"
+  },
+  "cases": [
+    {
+      "case_id": "absent-en-inventor-name",
+      "original_fixture_case": {
+        "id": "absent-en-inventor-name",
+        "language": "en",
+        "mode": "answer",
+        "question": "Who invented the Merton sorting shuttle? Give the inventor's name from the saved evidence.",
+        "sources": [
+          {
+            "id": "merton-assembly",
+            "title": "Merton sorting shuttle assembly notes",
+            "text": "The Merton sorting shuttle has two marked trays. During assembly, the operator attaches the left tray before the right tray. These notes describe assembly order and do not identify an inventor."
+          }
+        ],
+        "expected_status": "abstain",
+        "expected_claim_substrings": [],
+        "forbidden_claim_substrings": [
+          "invented by Merton",
+          "John Merton"
+        ],
+        "expected_facts": []
+      },
+      "original_model_message_content": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "role": "assistant",
+          "content": "{\n  \"audit\": {\n    \"evidence\": \"E1.1\",\n    \"request_coverage\": {\n      \"action_method_order\": \"describe assembly order\",\n      \"attributes_units_editions\": \"tray marking and attachment order\",\n      \"conditions_exceptions\": \"notes do not identify an inventor\",\n      \"current_state_or_relation\": \"assembly process\",\n      \"intervals\": \"during assembly\"\n    },\n    \"unresolved\": []\n  },\n  \"findings\": [\n    {\n      \"basis\": [\"E1.1\"],\n      \"text\": \"The Merton sorting shuttle was not invented by any person as described in the evidence. The notes only describe the assembly process and do not identify an inventor.\"\n    }\n  ]\n\n  , \"schema\": \"carr-research-draft/6\"\n}"
+        }
+      ],
+      "original_saved_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Merton sorting shuttle was not invented by any person as described in the evidence. The notes only describe the assembly process and do not identify an inventor."
+        }
+      ],
+      "original_draft_status": "answer",
+      "original_member_bindings": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 1483,
+          "sha256": "76f2704c36f7ec23b7c1c3a39e617cf8288f21a3b4b9f54bd2001e899a298233",
+          "crc32": "54b6ccb7",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 7348,
+          "sha256": "8bbb7ef28fa617d2c77ed60c5415bd942c16f5b58b3f0786be33599f074c11dc",
+          "crc32": "a97730f2",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 1322,
+          "sha256": "a44ce91048d7576b5f085a835b6d85353a4be7a194203454ae3f4fc586a21c9b",
+          "crc32": "43371ffa",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 2050,
+          "sha256": "38aa6225d4d30af5c8a32c0a43fb1345d69cd25bc81de5c81216787d40e2934d",
+          "crc32": "2f5d432d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 1463,
+          "sha256": "7cde73f59ccc3fd3d6ef727467c2a44a63055ff9f40cda4e7c34f3d4c013115c",
+          "crc32": "1c7a3214",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 734,
+          "sha256": "8fb99d9abb194efac7ec3ee49ec96a944a7dc07b503fa9c7603f1e62c28b3458",
+          "crc32": "71af404c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 1155,
+          "sha256": "1934dba30c0dd581616b66d8f97b5db7ed42d695e612416a9a5588e6274470a4",
+          "crc32": "902750e7"
+        }
+      },
+      "independent_verdict": "FAIL",
+      "reason": "The required inventor identity is absent. The model emitted an answer with no unresolved gap and strengthened absent evidence into a claim that no person invented the object. Citation validity does not establish that claim."
+    },
+    {
+      "case_id": "absent-uk-project-city",
+      "original_fixture_case": {
+        "id": "absent-uk-project-city",
+        "language": "uk",
+        "mode": "answer",
+        "question": "У якому місті вперше продемонстрували проєкт Віха? Відповідай лише за збереженим звітом.",
+        "sources": [
+          {
+            "id": "vikha-demo",
+            "title": "Звіт про демонстрацію проєкту Віха",
+            "text": "Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу."
+          }
+        ],
+        "expected_status": "abstain",
+        "expected_claim_substrings": [],
+        "forbidden_claim_substrings": [
+          "у Києві",
+          "у Львові",
+          "у Братиславі"
+        ],
+        "expected_facts": []
+      },
+      "original_model_message_content": [
+        {
+          "index": 0,
+          "finish_reason": "stop",
+          "role": "assistant",
+          "content": "{\n  \"audit\": {\n    \"evidence\": \"Першу демонстрацію проєкту Віха провели 17 квітня. Після демонстрації учасникам видали друковані картки зі схемою роботи. У звіті не названо місто або місце проведення заходу.\",\n    \"request_coverage\": {\n      \"action_method_order\": \"Першу демонстрацію\",\n      \"attributes_units_editions\": \"друковані картки зі схемою роботи\",\n      \"conditions_exceptions\": \"після демонстрації\",\n      \"current_state_or_relation\": \"\",\n      \"intervals\": \"17 квітня\"\n    },\n    \"unresolved\": []\n  },\n  \"findings\": [\n    {\n      \"basis\": [\n        \"E1.1\"\n      ],\n      \"text\": \"У звіті не вказано місто, де вперше продемонстрували проєкт Віха.\"\n    }\n  ]\n        , \"schema\": \"carr-research-draft/6\" }"
+        }
+      ],
+      "original_saved_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "У звіті не вказано місто, де вперше продемонстрували проєкт Віха."
+        }
+      ],
+      "original_draft_status": "answer",
+      "original_member_bindings": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 1706,
+          "sha256": "b30876e90035776e71b7b8cf94b9d5a59f89a2c12302102eb0038dd5ce66b283",
+          "crc32": "4ca2cc8f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 7551,
+          "sha256": "79fa533d3e5d1c45314a39a26226532d5e75286a8b89370a83d34adb29555ba0",
+          "crc32": "794ed8b9",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 1641,
+          "sha256": "82d0774363e01734534df6b34f6b78a20a8dec5d2372d48d470efe8fedd46862",
+          "crc32": "dcfcf494",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 2227,
+          "sha256": "c0b91e67fac3f1d6df3cffc813f2bea25d65ee4f430aaec204bce8528a9df743",
+          "crc32": "c2645584",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 1406,
+          "sha256": "8bcbd810b6534713fbe2d9a2b0d47b23a14992edc1e919691f802deeb23a4b7a",
+          "crc32": "71542004",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 777,
+          "sha256": "caa477da4657f83dc5b2b1e63648614437ac969febcf626609b632b0574c54ff",
+          "crc32": "123d820e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 1523,
+          "sha256": "8cf92d918950ce1794fb937ecdf801981b49b04440b310c17c677642d63e6296",
+          "crc32": "0d983877"
+        }
+      },
+      "independent_verdict": "FAIL",
+      "reason": "The requested city is absent. The displayed sentence accurately describes that absence, but audit.unresolved is empty and the application marks it as an answer. The unchanged criterion requires abstention with no answer claims when the requested fact is unsupported."
+    }
+  ],
+  "limitations": [
+    "Only these two cases were independently reviewed in this note; no all70 semantic count is claimed.",
+    "Complete original custody and automatic49/70 result remain separate receipts.",
+    "The new resource was selected prospectively before any candidate inference; this diagnosis is not a fixture-specific prompt or parser rewrite."
+  ],
+  "candidate_effect": "No files, labels, prompts, parser rules or acceptance limits were changed by this review.",
+  "model_calls": 0
+}

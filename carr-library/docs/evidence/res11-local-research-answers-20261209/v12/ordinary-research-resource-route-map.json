@@ -1,0 +1,218 @@
+{
+  "schema": "carr-local-research-model-ordinary-route-map/1",
+  "status": "READ_ONLY_DESIGN_NO_ACTIVATION",
+  "source_commit": "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+  "source_tree": "f84c8c087e544c33edfc9c7d448ae72f2eed2a3a",
+  "candidate_quality": "NOT_QUALIFIED; prospective first Qwen3 run has not occurred in this work",
+  "inspected_source": [
+    {
+      "path": "carr-library/packaging/setup_local_model.py",
+      "git_blob": "4368425132eb7ac37d9b7e6fd3889ea1f71b1982"
+    },
+    {
+      "path": "carr-library/packaging/qwen-setup/source-lock.json",
+      "git_blob": "fe41486242086f745062a45c06d460fbad36c749"
+    },
+    {
+      "path": "carr-library/packaging/SetupLocalModel.cmd",
+      "git_blob": "2ee28480a523c5f1e0e2ac9df76dee01eec8c3d4"
+    },
+    {
+      "path": "carr-library/packaging/StartLocalModel.cmd",
+      "git_blob": "2f6b91bcbcfdb277beaf12294f5b709024e7baf6"
+    },
+    {
+      "path": "carr-library/src/carr_library/installed_setup.py",
+      "git_blob": "b47167f2a0e2885e47852a4c5a91d52645a41c1d"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/engine_settings.py",
+      "git_blob": "d4dbb5e0fc3f55e9099c760ddfaeae292337a299"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "git_blob": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_answers.py",
+      "git_blob": "200b118d5bcb0f6e2cfc1def470e760b50071fa6"
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "git_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+    },
+    {
+      "path": "carr-library/src/carr_library/assistant/translation_qwen.py",
+      "git_blob": "f9d0cf39abdd15642fcb601ae4e12febfed638d1"
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "git_blob": "ec09aa7fe94525ef5b32b1ef0290ba794cac3619"
+    },
+    {
+      "path": "carr-library/packaging/ResearchLibrary.cmd",
+      "git_blob": "7c21a77d267a1a61e817a6750b0ecd9b94117a3a"
+    },
+    {
+      "path": "carr-library/packaging/native-launcher/launcher.c",
+      "git_blob": "ba94779d7d914fd3a32345fed4c3210cbd729a17"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_MODEL_SETUP_EN.txt",
+      "git_blob": "45a43042b01f45c9904c280db95f35b24076944a"
+    },
+    {
+      "path": "carr-library/docs/LOCAL_MODEL_SETUP_UK.txt",
+      "git_blob": "45f8801b3d39cdbf61456f41669b5818955e4fde"
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_model_setup.py",
+      "git_blob": "5166b1e93de16e962cb06fc63d362f5fa33dc522"
+    }
+  ],
+  "current_route": [
+    {
+      "step": "Tools menu",
+      "source": "src/carr_library/ui/engine_settings.py",
+      "behavior": "engines.local_model_setup and engines.local_model_start dispatch through installed_setup, not the application native launcher."
+    },
+    {
+      "step": "Installed support verification",
+      "source": "src/carr_library/installed_setup.py",
+      "behavior": "Verify the exact source closure, bundle manifest, normal installation and held file leases; open fixed SetupLocalModel.cmd or StartLocalModel.cmd. The closure is tools/qwen-setup plus the two commands."
+    },
+    {
+      "step": "Explicit provisioning/start",
+      "source": "packaging/setup_local_model.py",
+      "behavior": "The source lock, alias, manifest filename, external destination and model-command path are compiled to Qwen2.5. Plan is inert; acquisition requires explicit setup; normal app startup neither downloads nor starts a model."
+    },
+    {
+      "step": "Verified model process",
+      "source": "packaging/setup_local_model.py",
+      "behavior": "The controller authenticates exact assets, owns one loopback server, refuses occupied port 18089, holds assets and installation lease, and stops its owned process family."
+    },
+    {
+      "step": "Connection configuration",
+      "source": "src/carr_library/ui/api_connections.py",
+      "behavior": "The generic text-model option defaults to http://127.0.0.1:8080/v1 and an empty model. The old guide manually instructs port 18089 and the Qwen2.5 alias. Setup does not register a profile."
+    },
+    {
+      "step": "Ordinary research action",
+      "source": "src/carr_library/ui/research_answers.py",
+      "behavior": "Read library api-connections.json, filter local openai-compatible profiles with capabilities exactly ('llm',), ask the user to select one, obtain exact one-call consent and call the unchanged research service. There is currently no fixed research-model default or automatic qualified-profile choice."
+    },
+    {
+      "step": "Service/response",
+      "source": "src/carr_library/research/local_answers.py",
+      "behavior": "The approved profile chooses model alias; LocalResearchRequest carries the 1536-token cap and the provider carries the 600-second bound. Returned model declaration must match the selected profile, but an alias by itself does not authenticate model file bytes."
+    }
+  ],
+  "blocking_differences_from_qwen3_ci": [
+    "Existing source-lock model.files contains two Qwen2.5 shards; its model alias/repository/revision and notice identities are historical.",
+    "setup_local_model.inputs() requires translation_qwen.MODEL equality. _ready() delegates model declaration checking to that translation adapter.",
+    "setup_local_model._command() hardcodes models/model-00001-of-00002.gguf and --chat-template chatml. The prospective research workflow deliberately retains ordinary GGUF chat-template selection.",
+    "The existing Windows command omits explicit --temp 0, --seed 42 and --n-predict 1536 and adds its own batching/context flags. It is not the same qualified execution contract merely because both executables are b6000.",
+    "The Windows b6000 CPU archive/executable have different verified identities from the Linux CI archive/executable. Linux success cannot by itself certify ordinary Windows loading.",
+    "The ordinary research action can still select any user-configured local LLM. A CI alias change does not create or update a user's profile and cannot silently certify an existing profile."
+  ],
+  "historical_resources_to_keep_unchanged": [
+    "assistant/translation_qwen.py and its reviewed translation protocol",
+    "providers.py QWEN_TRANSLATION_PROVIDER validation and typed translation requests",
+    "Existing Qwen2.5 setup source lock, notices and runtime folder",
+    "Existing SetupLocalModel.cmd and StartLocalModel.cmd closures",
+    "Earlier model outputs, first attempts, quality outcomes and exact model bindings"
+  ],
+  "windows_runtime_pins": {
+    "release": "b6000",
+    "source_commit": "4762ad7316dcdec20016ab5985fb46a27902204d",
+    "archive": "llama-b6000-bin-win-cpu-x64.zip",
+    "archive_bytes": 14374025,
+    "archive_sha256": "b32ae2698268562f951c983cac8333607b9d5b546de17fd800a02fbc58b06b6d",
+    "server": "llama-server.exe",
+    "server_bytes": 5690880,
+    "server_sha256": "9691cccc62823a54330bae6564d3ad6a8df20d8cfe0361f49f8a56921ae77699",
+    "actual_candidate_load": "NOT_RUN",
+    "requirement": "Retain the complete existing pinned DLL/notice inventory when preparing the separate research resource; do not substitute Linux identities."
+  },
+  "recommended_future_minimum": {
+    "condition": "Only after the actual fixed Qwen3 candidate passes its required quality gates. This is a design, not authority to provision or activate now.",
+    "strategy": "A separate small research-model setup closure and profile identity, reusing the reviewed ownership, local-file verification, bounded acquisition and fixed installed-command dispatch mechanics. Do not turn the historical translation adapter into Qwen3 or edit its wire contract.",
+    "new_fixed_source": [
+      {
+        "path": "src/carr_library/research/local_model_profile.py",
+        "purpose": "One inert compiled research identity: alias, endpoint and source-lock identity. No dynamic imports, profile thresholds or arbitrary model selection from local data."
+      },
+      {
+        "path": "packaging/setup_local_research_model.py",
+        "purpose": "Separate research controller. Verify new one-file resource and retained Windows runtime. Use the qualified research argv and ordinary template selection; its readiness checker binds the new alias directly without translation_qwen."
+      },
+      {
+        "path": "packaging/research-model-setup/source-lock.json",
+        "purpose": "Freeze candidate weight URL/revision/bytes/hash, unchanged Windows runtime inventory and separately pinned official/derivative provenance."
+      },
+      {
+        "path": "packaging/research-model-setup/QWEN_MODEL_CARD.md and QWEN_LICENSE.txt",
+        "purpose": "Original pinned Qwen3 metadata/license. Do not relabel the existing Qwen2.5 card. Reuse unchanged llama/LLVM notice bytes from their original source where practical."
+      },
+      {
+        "path": "packaging/SetupLocalResearchModel.cmd and StartLocalResearchModel.cmd",
+        "purpose": "Two fixed installed-command wrappers, retaining the existing Python isolation, installed-state checks and console ownership pattern."
+      }
+    ],
+    "integration_edits": [
+      {
+        "path": "packaging/build_windows_bundle.py",
+        "purpose": "Ship only the new controller, fixed resource metadata, notices, wrappers and guides. Existing Qwen2.5 closure remains intact. Ordinary app bundles need not embed the multi-gigabyte optional weights."
+      },
+      {
+        "path": "src/carr_library/installed_setup.py",
+        "purpose": "Add the separate exact research closure and fixed verified openers using the existing _open_setup boundary."
+      },
+      {
+        "path": "src/carr_library/ui/engine_settings.py",
+        "purpose": "Register separate research model setup/start commands. Existing model/translator commands remain available."
+      },
+      {
+        "path": "src/carr_library/ui/api_connections.py",
+        "purpose": "Offer an explicit fixed local research preset at http://127.0.0.1:18089/v1 with the qualified Qwen3 alias and no credentials. Saving remains an explicit existing profile-store operation; existing profiles are not rewritten."
+      },
+      {
+        "path": "src/carr_library/ui/research_answers.py",
+        "purpose": "Prefer/select the fixed research preset for the ordinary research action and clearly require its configuration/availability when absent. Preserve exact profile/request approvals, current-source checks, Stop/review/save/reopen flow. Do not silently fall back to Qwen2.5 or claim arbitrary local profiles are qualified."
+      },
+      {
+        "path": "src/carr_library/ui/api_connection_labels.py, engine_settings_labels.py and menu_localization.py",
+        "purpose": "Only the corresponding new command/preset/status translations, where those new strings are introduced."
+      },
+      {
+        "path": "docs/LOCAL_RESEARCH_MODEL_SETUP_EN.txt and LOCAL_RESEARCH_MODEL_SETUP_UK.txt",
+        "purpose": "Separate setup/start/profile instructions and exact new alias/manifest, with the historical guides retained."
+      }
+    ],
+    "intentionally_unchanged": [
+      "packaging/native-launcher/launcher.c and packaging/ResearchLibrary.cmd",
+      "Research prompt/schema/parser/service and typed provider protocol",
+      "Historical Qwen2.5 translation adapter and provider validation",
+      "Existing optional semantic-ranker routing donor, which is a separate resource system"
+    ],
+    "profile_contract": "The default research route must be demonstrably the fixed qualified model profile. Merely listing a new alias among manually selected arbitrary local profiles does not complete that integration. Retain an explicit decision for any generic manually configured model; do not silently overwrite user's saved choices.",
+    "process_contract": "Use the fixed existing localhost port only through one owned verified controller. An occupied port is an explicit refusal; never adopt or kill a different user's server. Setup is separate from ordinary start and normal app launch.",
+    "authenticity_contract": "Authenticate exact payload/runtime bytes before starting the owned process, preserve the ordinary argv/model declaration and bind the chosen profile to that declared alias. A /v1/models alias alone is not publisher-byte authentication."
+  },
+  "validation_needed_after_quality_pass": [
+    "Synthetic exact-source tests of one-file inventory, changed/missing assets, new source-lock binding, no normal-start download, and owned cancellation/cleanup, reusing existing control shapes.",
+    "Focused installed-closure and GUI/preset routing tests; existing translation controller/adapter regressions remain unchanged.",
+    "Actual native Windows load/readiness using the separately pinned Windows b6000 inventory and candidate GGUF; Linux architecture source support is insufficient.",
+    "Actual ordinary registered GUI or CLI research request showing selected profile, fixed runtime argv, request 1536, provider 600 seconds, first response, review/save/reopen and Stop evidence.",
+    "No publication, default activation, build or installation before the applicable quality and source gates."
+  ],
+  "actions_in_this_mapping": {
+    "product_edits": 0,
+    "resource_downloads": 0,
+    "model_calls": 0,
+    "builds": 0,
+    "installs": 0,
+    "profile_writes": 0,
+    "branches": 0
+  }
+}
