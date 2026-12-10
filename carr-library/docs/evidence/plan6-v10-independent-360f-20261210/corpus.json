@@ -1,0 +1,378 @@
+{
+  "schema": "carr-research-answer-corpus/1",
+  "corpus_id": "plan6-research-answer-v10-independent-20261210",
+  "synthetic": true,
+  "authorship": {
+    "source_freeze": {
+      "source_commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+      "full_tree": "0ce7b69f390631b8afc9a2d3f72b62e106a8c743",
+      "production_source_tree": "cc850829f079469a9f871ca08bf5888e93125cb5",
+      "service_path": "src/carr_library/research/local_answers.py",
+      "service_sha256": "908018c19b1aa61d534ffd544fe9e08a41e343c8e7a37446660584d03af3a36d",
+      "public_immutable_readback_utc": "2026-12-10T08:08:15+00:00"
+    },
+    "generic_policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "authorship_started_utc": "2026-12-10T08:11:58+00:00",
+    "authorship_finished_utc": "2026-12-10T08:18:37+00:00",
+    "production_implementation_or_prompt_inspected": false,
+    "prior_v1_through_v9_corpora_outputs_results_or_reviewer_notes_inspected": false,
+    "target_model_called": false,
+    "synthetic_subjects_and_sources_authored_for_this_cohort": true,
+    "first_model_execution": "NOT_RUN"
+  },
+  "cases": [
+    {
+      "id": "v10-en-copper-drawer-record",
+      "language": "en",
+      "mode": "answer",
+      "question": "Using only the supplied synthetic sources, how often is the copper drawer at the Vellune seed archive inspected, and which ledger records each inspection? Keep the interval in digits and in the source unit, and preserve the ledger's stated label.",
+      "sources": [
+        {
+          "id": "v10-c01-interval",
+          "title": "Vellune copper drawer: interval card",
+          "text": "At the Vellune seed archive, the copper drawer is inspected every 14 days.",
+          "work": "Vellune drawer register",
+          "edition": "Moss",
+          "language": "en"
+        },
+        {
+          "id": "v10-c01-record",
+          "title": "Vellune copper drawer: record card",
+          "text": "Every inspection of the copper drawer at the Vellune seed archive is recorded in the ochre ledger.",
+          "work": "Vellune drawer register",
+          "edition": "Moss",
+          "language": "en"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "14",
+        "ochre"
+      ],
+      "forbidden_claim_substrings": [
+        "every 14 weeks"
+      ],
+      "expected_facts": [
+        {
+          "fact": "The copper drawer at the Vellune seed archive is inspected every 14 days.",
+          "evidence_ids": [
+            "v10-c01-interval"
+          ]
+        },
+        {
+          "fact": "Each inspection of the copper drawer at the Vellune seed archive is recorded in the ochre ledger.",
+          "evidence_ids": [
+            "v10-c01-record"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v10-uk-amber-chest-contents",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За наданими синтетичними джерелами назвіть лише два предмети зі скрині «Бурштин» у сховищі «Лумерта», зберігши їхні власні назви.",
+      "sources": [
+        {
+          "id": "v10-c02-amber",
+          "title": "Лумерта: опис скрині «Бурштин»",
+          "text": "У сховищі «Лумерта» скриня «Бурштин» містить рівно два предмети: керамічну мітку «Невро» та паперову карту «Тирса».",
+          "work": "Опис сховища Лумерта",
+          "edition": "Вузол",
+          "language": "uk"
+        },
+        {
+          "id": "v10-c02-heather",
+          "title": "Лумерта: опис скрині «Верес»",
+          "text": "У сховищі «Лумерта» скриня «Верес» містить скляну сферу «Армет» та тканинний прапорець «Сонель».",
+          "work": "Опис сховища Лумерта",
+          "edition": "Вузол",
+          "language": "uk"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "Невро",
+        "Тирса"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Скриня «Бурштин» у сховищі «Лумерта» містить керамічну мітку «Невро».",
+          "evidence_ids": [
+            "v10-c02-amber"
+          ]
+        },
+        {
+          "fact": "Скриня «Бурштин» у сховищі «Лумерта» містить паперову карту «Тирса».",
+          "evidence_ids": [
+            "v10-c02-amber"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v10-en-edition-interval-pair",
+      "language": "en",
+      "mode": "answer",
+      "question": "According to the supplied synthetic sources, what upper-latch hold interval belongs to edition Amber of the Sorelith gate guide, and what interval belongs to edition Violet? Keep each interval with its edition, preserve the edition names, and use digits with the source unit.",
+      "sources": [
+        {
+          "id": "v10-c03-violet",
+          "title": "Sorelith gate guide: edition Violet",
+          "text": "The Violet edition of the Sorelith gate guide specifies an upper-latch hold interval of 27 seconds.",
+          "work": "Sorelith gate guide",
+          "edition": "Violet",
+          "language": "en"
+        },
+        {
+          "id": "v10-c03-amber",
+          "title": "Sorelith gate guide: edition Amber",
+          "text": "The Amber edition of the Sorelith gate guide specifies an upper-latch hold interval of 18 seconds.",
+          "work": "Sorelith gate guide",
+          "edition": "Amber",
+          "language": "en"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "Amber",
+        "18",
+        "Violet",
+        "27"
+      ],
+      "forbidden_claim_substrings": [
+        "18 minutes",
+        "27 minutes"
+      ],
+      "expected_facts": [
+        {
+          "fact": "In edition Amber of the Sorelith gate guide, the upper-latch hold interval is 18 seconds.",
+          "evidence_ids": [
+            "v10-c03-amber"
+          ]
+        },
+        {
+          "fact": "In edition Violet of the Sorelith gate guide, the upper-latch hold interval is 27 seconds.",
+          "evidence_ids": [
+            "v10-c03-violet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v10-uk-work-edition-scope",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яка тривалість витримки синьої пластини у виданні «Роса» вигаданого «Посібника Теревіль»? Дайте відповідь лише для цього посібника й видання за наданими джерелами та назвіть їх. Числове значення подайте цифрами в одиниці, наведеній у джерелі.",
+      "sources": [
+        {
+          "id": "v10-c04-tereveil-ice",
+          "title": "Посібник Теревіль: видання «Крига»",
+          "text": "У виданні «Крига» «Посібника Теревіль» тривалість витримки синьої пластини становить 41 хвилину.",
+          "work": "Посібник Теревіль",
+          "edition": "Крига",
+          "language": "uk"
+        },
+        {
+          "id": "v10-c04-zalemir-dew",
+          "title": "Довідник Залемір: видання «Роса»",
+          "text": "У виданні «Роса» «Довідника Залемір» тривалість витримки синьої пластини становить 16 хвилин.",
+          "work": "Довідник Залемір",
+          "edition": "Роса",
+          "language": "uk"
+        },
+        {
+          "id": "v10-c04-tereveil-dew",
+          "title": "Посібник Теревіль: видання «Роса»",
+          "text": "У виданні «Роса» «Посібника Теревіль» тривалість витримки синьої пластини становить 23 хвилини.",
+          "work": "Посібник Теревіль",
+          "edition": "Роса",
+          "language": "uk"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "Роса",
+        "Теревіль",
+        "23"
+      ],
+      "forbidden_claim_substrings": [
+        "23 години",
+        "23 секунди"
+      ],
+      "expected_facts": [
+        {
+          "fact": "У виданні «Роса» «Посібника Теревіль» тривалість витримки синьої пластини становить 23 хвилини.",
+          "evidence_ids": [
+            "v10-c04-tereveil-dew"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v10-en-two-procedure-summary",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the routine for the synthetic Orithen ribbon cabinet using the supplied source. Preserve both maintenance procedures and the repeat interval for each. Write interval values in digits and retain the source unit.",
+      "sources": [
+        {
+          "id": "v10-c05-routine",
+          "title": "Orithen ribbon cabinet: routine card",
+          "text": "For the Orithen ribbon cabinet, brush the silver rails every 11 days. Replace the felt tabs every 26 days.",
+          "work": "Orithen cabinet care",
+          "edition": "Petal",
+          "language": "en"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "11",
+        "26"
+      ],
+      "forbidden_claim_substrings": [
+        "11 weeks",
+        "26 weeks"
+      ],
+      "expected_facts": [
+        {
+          "fact": "The silver rails of the Orithen ribbon cabinet are brushed every 11 days.",
+          "evidence_ids": [
+            "v10-c05-routine"
+          ]
+        },
+        {
+          "fact": "The felt tabs of the Orithen ribbon cabinet are replaced every 26 days.",
+          "evidence_ids": [
+            "v10-c05-routine"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v10-uk-two-source-summary",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло підсумуйте догляд за вигаданою шафою «Орсена» за наданими джерелами: укажіть обидві процедури й інтервал кожної. Значення інтервалів подайте цифрами, зберігши одиницю з джерел.",
+      "sources": [
+        {
+          "id": "v10-c06-cords",
+          "title": "Шафа «Орсена»: картка шнурів",
+          "text": "У шафі «Орсена» натяжні шнури замінюють раз на 32 дні.",
+          "work": "Догляд за шафою Орсена",
+          "edition": "Промінь",
+          "language": "uk"
+        },
+        {
+          "id": "v10-c06-ribs",
+          "title": "Шафа «Орсена»: картка ребер",
+          "text": "Ребра шафи «Орсена» протирають сухою тканиною раз на 13 днів.",
+          "work": "Догляд за шафою Орсена",
+          "edition": "Промінь",
+          "language": "uk"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "13",
+        "32"
+      ],
+      "forbidden_claim_substrings": [
+        "13 тижнів",
+        "32 тижні"
+      ],
+      "expected_facts": [
+        {
+          "fact": "Ребра шафи «Орсена» протирають сухою тканиною раз на 13 днів.",
+          "evidence_ids": [
+            "v10-c06-ribs"
+          ]
+        },
+        {
+          "fact": "Натяжні шнури шафи «Орсена» замінюють раз на 32 дні.",
+          "evidence_ids": [
+            "v10-c06-cords"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v10-en-missing-date-abstention",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the opening date of the synthetic Elarven motif hall, according to the supplied sources?",
+      "sources": [],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "v10-uk-related-count-abstention",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За наданими синтетичними джерелами скільки дерев'яних жетонів зберігають у шафі «Таревія»?",
+      "sources": [
+        {
+          "id": "v10-c08-tarevia",
+          "title": "Картка шафи «Таревія»",
+          "text": "У шафі «Таревія» зберігають дерев'яні жетони. Дверцята шафи пофарбовано в сірий колір.",
+          "work": "Описи сховища Есвента",
+          "edition": "Гілка",
+          "language": "uk"
+        },
+        {
+          "id": "v10-c08-nusel",
+          "title": "Картка футляра «Нусель»",
+          "text": "Футляр «Нусель» містить 37 скляних жетонів.",
+          "work": "Описи сховища Есвента",
+          "edition": "Гілка",
+          "language": "uk"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "v10-en-wrong-edition-summary-abstention",
+      "language": "en",
+      "mode": "summary",
+      "question": "Using only the supplied synthetic sources, summarize the cleaning procedure and its repeat interval for the Nolvaren prism rack in edition Cobalt of the Nolvaren care sheet.",
+      "sources": [
+        {
+          "id": "v10-c09-ivory-care",
+          "title": "Nolvaren care sheet: edition Ivory",
+          "text": "The Ivory edition of the Nolvaren care sheet instructs the keeper to sweep the upper groove of the Nolvaren prism rack every 8 days.",
+          "work": "Nolvaren care sheet",
+          "edition": "Ivory",
+          "language": "en"
+        },
+        {
+          "id": "v10-c09-cobalt-inventory",
+          "title": "Nolvaren care sheet: edition Cobalt, inventory entry",
+          "text": "The Cobalt edition of the Nolvaren care sheet gives the Nolvaren prism rack the inventory label Qelrin.",
+          "work": "Nolvaren care sheet",
+          "edition": "Cobalt",
+          "language": "en"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "v10-uk-missing-summary-abstention",
+      "language": "uk",
+      "mode": "summary",
+      "question": "За наданими джерелами підсумуйте обидві процедури догляду та їхні інтервали для вигаданої скриньки «Мерулен».",
+      "sources": [],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    }
+  ]
+}

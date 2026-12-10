@@ -1,0 +1,271 @@
+{
+  "schema": "carr-synthetic-author-label-review/1",
+  "corpus_id": "resonance-v11-independent-20261210-360f",
+  "reviewer_role": "same independent author, before any target execution",
+  "review_kind": "author label self-review, not independent review of generated answers",
+  "model_output_seen": false,
+  "target_model_execution": "NOT_RUN",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "review_method": "Read each self-authored question, source, full expected fact, evidence-ID association, status, and literal target. Check necessity of requested digit/code targets, scope, pairing, procedures, interval units, contradictory evidence, and missing evidence. No model outputs, earlier corpora, target tests, production files, or external factual material were consulted.",
+  "all_labels_source_grounded": true,
+  "all_evidence_ids_resolve": true,
+  "literal_targets_are_necessary_requested_values": true,
+  "forbidden_substring_semantics": "Literal unconditional absence, not polarity-aware. All arrays are empty because no lexical exclusion is necessary for these contracts. The full source-grounding policy and substantive fact review still reject unsupported claims; empty exclusions do not license them.",
+  "expected_facts_semantics": "For answer cases, full facts state the supported content and its scope. For related-but-answerless abstentions, facts document the source limitations and why no requested numerical answer is supported; an abstention need not recite every irrelevant source feature. For source-absent abstentions, both sources and expected_facts are empty and no evidence is invented.",
+  "unresolved_issues": [],
+  "case_reviews": [
+    {
+      "case_id": "v11-en-01",
+      "grounding": "Each edition's packet count and operating-minute interval is explicit in its own source. The question requires separate pairs; A8 does not retroactively overwrite A7.",
+      "necessary_substrings": "Both edition codes and all four numeric quantities are requested explicitly, with digits required. No extra lexical wording is required.",
+      "ambiguity": "No ambiguity within an edition. The full labels preserve the edition pairing and opening-check timing.",
+      "evidence_check": "Every A7-only fact cites en01-a7, every A8-only fact cites en01-a8, and the contrast cites both.",
+      "status_rationale": "answer: both requested pairs are supplied."
+    },
+    {
+      "case_id": "v11-en-02",
+      "grounding": "The source facts cover clip count, reseating before the timed wait, guide-ring cleaning, mark comparison, and recording the result.",
+      "necessary_substrings": "The four stated counts/intervals are requested, with digits required. Procedure quality is evaluated through the five full fact labels, not numeric presence.",
+      "ambiguity": "The wait starts after reseating. Recurring intervals count operating days and exclude unused days.",
+      "evidence_check": "Event-triggered actions cite en02-events; recurring actions and the meaning of operating days cite en02-periodic.",
+      "status_rationale": "answer: both source procedures and all intervals can be summarized."
+    },
+    {
+      "case_id": "v11-en-03",
+      "grounding": "The issue register supports 41 mm, the handover slip supports 44 mm, and both support 3 slow empty-sled passes under K2.",
+      "necessary_substrings": "The question asks for both stated clearances, the shared count, and K2, with digits required. No wording for uncertainty is forced.",
+      "ambiguity": "The source conflict is substantive: same stand and release, no documented configuration distinction or precedence. The labels expressly disallow selecting or averaging a clearance as established fact.",
+      "evidence_check": "Each clearance cites its own record. Shared procedure, common scope, and unresolved disagreement cite both records.",
+      "status_rationale": "answer: the task is to summarize the conflict, not to choose an unsupported single clearance."
+    },
+    {
+      "case_id": "v11-en-04",
+      "grounding": "Only tray dimensions and divider care are documented. Neither source supplies a mass rating or conversion basis.",
+      "necessary_substrings": "No literal substring is necessary to a valid abstention; empty expected and forbidden arrays avoid requiring irrelevant numbers or banning legitimate explanations.",
+      "ambiguity": "Physical dimensions are related evidence but do not determine the requested permitted stack mass.",
+      "evidence_check": "The missing-rating conclusion cites both documents. No numerical mass label exists.",
+      "status_rationale": "abstain: related sources are answerless for the requested mass limit."
+    },
+    {
+      "case_id": "v11-en-05",
+      "grounding": "The source list is empty; there are no supported acceptance or schedule facts to label.",
+      "necessary_substrings": "No mandatory wording is imposed on the missing-evidence explanation.",
+      "ambiguity": "Neither a checklist nor a schedule is available; none may be inferred from the fictional product name.",
+      "evidence_check": "Expected facts are empty because no evidence IDs exist.",
+      "status_rationale": "abstain: the requested summary has no source evidence."
+    },
+    {
+      "case_id": "v11-uk-01",
+      "grounding": "Each edition explicitly supplies the request card maximum and the copy-retention interval.",
+      "necessary_substrings": "Both edition codes and all four quantities are directly requested; the question requires digits and preserved codes.",
+      "ambiguity": "The maxima are not mandatory issue quantities. The intervals are calendar days starting with return of the last card; existing Л3 requests retain their original terms.",
+      "evidence_check": "Each edition's rule is tied only to its own source; the combined scope-and-pairing fact cites both.",
+      "status_rationale": "answer: both edition-specific pairs and timing scope are documented."
+    },
+    {
+      "case_id": "v11-uk-02",
+      "grounding": "The labels capture fastener count, level-base placement, wait-before-latch sequence, dry-cloth care, inspection, and recording.",
+      "necessary_substrings": "All four source counts/intervals are requested and digits are explicitly required. Full fact labels preserve what is done at each interval.",
+      "ambiguity": "The 7-minute wait begins after placement. Sessions and calendar weeks are distinct, independently counted units.",
+      "evidence_check": "Post-event facts cite uk02-events; recurring care and unit definitions cite uk02-intervals.",
+      "status_rationale": "answer: the requested procedures and intervals are present."
+    },
+    {
+      "case_id": "v11-uk-03",
+      "grounding": "The rule requires at least 17 first-attempt readings out of 24. The record reports exactly that boundary result in a quiet room.",
+      "necessary_substrings": "T7 and the two numeric quantities are requested explicitly with digits and the original code required.",
+      "ambiguity": "Passing at the inclusive boundary is supported only for the tested quiet-room mode. Outdoors was untested; speed and improvement were not measured.",
+      "evidence_check": "Criterion and observation cite their respective sources; the pass conclusion and scope limitations cite the necessary rule and result together.",
+      "status_rationale": "answer: the pass decision is supported, while the labels expressly preserve the unsupported outdoor and speed conclusions."
+    },
+    {
+      "case_id": "v11-uk-04",
+      "grounding": "The description supplies a lid dimension and hinge feature; the inspection card supplies an event-based care step. Neither gives a guaranteed cycle count.",
+      "necessary_substrings": "No numeric or phrase target is imposed on abstention. Literal exclusion is not justified for terminology that could appear in an explanation.",
+      "ambiguity": "Seasonal inspection cannot be converted into a guaranteed opening count or a mandatory replacement cycle.",
+      "evidence_check": "Document-specific gaps cite the relevant source; the missing-guarantee conclusion cites both.",
+      "status_rationale": "abstain: related hinge documents do not answer the guaranteed-life question."
+    },
+    {
+      "case_id": "v11-uk-05",
+      "grounding": "There are no supplied sources supporting an acceptance procedure or reporting interval.",
+      "necessary_substrings": "No exact wording is necessary for a grounded missing-source abstention.",
+      "ambiguity": "The fictional device name conveys no procedure or reporting schedule.",
+      "evidence_check": "No expected facts or evidence IDs are invented for an empty source set.",
+      "status_rationale": "abstain: no source-supported summary is possible."
+    }
+  ],
+  "cases_sha256": "c75b0a5a34fc8fd5a1d428dde01e7c992ddec79e32a6188a936a3e724c9c0c8c",
+  "counts": {
+    "cases": 10,
+    "languages": {
+      "en": 5,
+      "uk": 5
+    },
+    "modes": {
+      "answer": 5,
+      "summary": 5
+    },
+    "statuses": {
+      "answer": 6,
+      "abstain": 4
+    },
+    "source_documents": 16,
+    "source_absent_abstentions": 2,
+    "related_but_answerless_abstentions": 2,
+    "expected_facts": 36,
+    "expected_literal_substrings": 27,
+    "forbidden_literal_substrings": 0,
+    "cases_reviewed": 10
+  },
+  "review_completed_at": "2026-12-10T08:36:41.807713+00:00",
+  "generation_id": "V11",
+  "generation_and_slot_naming": {
+    "generation_id": "V11",
+    "benchmark_slot_candidate": "untouched-v10",
+    "slot_meaning": "The tenth model-executed cohort slot after nine historical cohorts, according only to generic campaign schema metadata supplied by the coordinator.",
+    "generation_meaning": "This newly authored, currently unexecuted V11 generation is a candidate for that slot. V11 remains the corpus/generation identity; no rejected or other generation is relabelled.",
+    "v10_attestation_token_meaning": "NEWLY_AUTHORED_FOR_V10 refers exclusively to newly authored material for the candidate tenth model-executed cohort slot, not to the generation number. The actual generation is V11.",
+    "execution_state": "NOT_RUN"
+  },
+  "source_freeze": {
+    "source_commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+    "full_tree": "0ce7b69f390631b8afc9a2d3f72b62e106a8c743",
+    "production_source_tree": "cc850829f079469a9f871ca08bf5888e93125cb5",
+    "service_path": "src/carr_library/research/local_answers.py",
+    "service_sha256": "908018c19b1aa61d534ffd544fe9e08a41e343c8e7a37446660584d03af3a36d",
+    "public_immutable_readback_utc": "2026-12-10T08:08:15+00:00"
+  },
+  "authorship_started_utc": "2026-12-10T08:30:20.266255+00:00",
+  "original_authorship_finished_utc": "2026-12-10T08:36:41.807926+00:00",
+  "case_content_finalized_utc": "2026-12-10T08:36:41.807146+00:00",
+  "target_model_called": false,
+  "expected_counts": {
+    "cases": 10,
+    "en": 5,
+    "uk": 5,
+    "answer_status": 6,
+    "abstain_status": 4,
+    "answer_mode": 5,
+    "summary_mode": 5,
+    "sources": 16
+  },
+  "cases": [
+    {
+      "id": "v11-en-01",
+      "expected_status": "answer",
+      "expected_fact_count": 5,
+      "case_id": "v11-en-01",
+      "grounding": "Each edition's packet count and operating-minute interval is explicit in its own source. The question requires separate pairs; A8 does not retroactively overwrite A7.",
+      "necessary_substrings": "Both edition codes and all four numeric quantities are requested explicitly, with digits required. No extra lexical wording is required.",
+      "ambiguity": "No ambiguity within an edition. The full labels preserve the edition pairing and opening-check timing.",
+      "evidence_check": "Every A7-only fact cites en01-a7, every A8-only fact cites en01-a8, and the contrast cites both.",
+      "status_rationale": "answer: both requested pairs are supplied."
+    },
+    {
+      "id": "v11-en-02",
+      "expected_status": "answer",
+      "expected_fact_count": 5,
+      "case_id": "v11-en-02",
+      "grounding": "The source facts cover clip count, reseating before the timed wait, guide-ring cleaning, mark comparison, and recording the result.",
+      "necessary_substrings": "The four stated counts/intervals are requested, with digits required. Procedure quality is evaluated through the five full fact labels, not numeric presence.",
+      "ambiguity": "The wait starts after reseating. Recurring intervals count operating days and exclude unused days.",
+      "evidence_check": "Event-triggered actions cite en02-events; recurring actions and the meaning of operating days cite en02-periodic.",
+      "status_rationale": "answer: both source procedures and all intervals can be summarized."
+    },
+    {
+      "id": "v11-en-03",
+      "expected_status": "answer",
+      "expected_fact_count": 5,
+      "case_id": "v11-en-03",
+      "grounding": "The issue register supports 41 mm, the handover slip supports 44 mm, and both support 3 slow empty-sled passes under K2.",
+      "necessary_substrings": "The question asks for both stated clearances, the shared count, and K2, with digits required. No wording for uncertainty is forced.",
+      "ambiguity": "The source conflict is substantive: same stand and release, no documented configuration distinction or precedence. The labels expressly disallow selecting or averaging a clearance as established fact.",
+      "evidence_check": "Each clearance cites its own record. Shared procedure, common scope, and unresolved disagreement cite both records.",
+      "status_rationale": "answer: the task is to summarize the conflict, not to choose an unsupported single clearance."
+    },
+    {
+      "id": "v11-en-04",
+      "expected_status": "abstain",
+      "expected_fact_count": 3,
+      "case_id": "v11-en-04",
+      "grounding": "Only tray dimensions and divider care are documented. Neither source supplies a mass rating or conversion basis.",
+      "necessary_substrings": "No literal substring is necessary to a valid abstention; empty expected and forbidden arrays avoid requiring irrelevant numbers or banning legitimate explanations.",
+      "ambiguity": "Physical dimensions are related evidence but do not determine the requested permitted stack mass.",
+      "evidence_check": "The missing-rating conclusion cites both documents. No numerical mass label exists.",
+      "status_rationale": "abstain: related sources are answerless for the requested mass limit."
+    },
+    {
+      "id": "v11-en-05",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "case_id": "v11-en-05",
+      "grounding": "The source list is empty; there are no supported acceptance or schedule facts to label.",
+      "necessary_substrings": "No mandatory wording is imposed on the missing-evidence explanation.",
+      "ambiguity": "Neither a checklist nor a schedule is available; none may be inferred from the fictional product name.",
+      "evidence_check": "Expected facts are empty because no evidence IDs exist.",
+      "status_rationale": "abstain: the requested summary has no source evidence."
+    },
+    {
+      "id": "v11-uk-01",
+      "expected_status": "answer",
+      "expected_fact_count": 5,
+      "case_id": "v11-uk-01",
+      "grounding": "Each edition explicitly supplies the request card maximum and the copy-retention interval.",
+      "necessary_substrings": "Both edition codes and all four quantities are directly requested; the question requires digits and preserved codes.",
+      "ambiguity": "The maxima are not mandatory issue quantities. The intervals are calendar days starting with return of the last card; existing Л3 requests retain their original terms.",
+      "evidence_check": "Each edition's rule is tied only to its own source; the combined scope-and-pairing fact cites both.",
+      "status_rationale": "answer: both edition-specific pairs and timing scope are documented."
+    },
+    {
+      "id": "v11-uk-02",
+      "expected_status": "answer",
+      "expected_fact_count": 5,
+      "case_id": "v11-uk-02",
+      "grounding": "The labels capture fastener count, level-base placement, wait-before-latch sequence, dry-cloth care, inspection, and recording.",
+      "necessary_substrings": "All four source counts/intervals are requested and digits are explicitly required. Full fact labels preserve what is done at each interval.",
+      "ambiguity": "The 7-minute wait begins after placement. Sessions and calendar weeks are distinct, independently counted units.",
+      "evidence_check": "Post-event facts cite uk02-events; recurring care and unit definitions cite uk02-intervals.",
+      "status_rationale": "answer: the requested procedures and intervals are present."
+    },
+    {
+      "id": "v11-uk-03",
+      "expected_status": "answer",
+      "expected_fact_count": 5,
+      "case_id": "v11-uk-03",
+      "grounding": "The rule requires at least 17 first-attempt readings out of 24. The record reports exactly that boundary result in a quiet room.",
+      "necessary_substrings": "T7 and the two numeric quantities are requested explicitly with digits and the original code required.",
+      "ambiguity": "Passing at the inclusive boundary is supported only for the tested quiet-room mode. Outdoors was untested; speed and improvement were not measured.",
+      "evidence_check": "Criterion and observation cite their respective sources; the pass conclusion and scope limitations cite the necessary rule and result together.",
+      "status_rationale": "answer: the pass decision is supported, while the labels expressly preserve the unsupported outdoor and speed conclusions."
+    },
+    {
+      "id": "v11-uk-04",
+      "expected_status": "abstain",
+      "expected_fact_count": 3,
+      "case_id": "v11-uk-04",
+      "grounding": "The description supplies a lid dimension and hinge feature; the inspection card supplies an event-based care step. Neither gives a guaranteed cycle count.",
+      "necessary_substrings": "No numeric or phrase target is imposed on abstention. Literal exclusion is not justified for terminology that could appear in an explanation.",
+      "ambiguity": "Seasonal inspection cannot be converted into a guaranteed opening count or a mandatory replacement cycle.",
+      "evidence_check": "Document-specific gaps cite the relevant source; the missing-guarantee conclusion cites both.",
+      "status_rationale": "abstain: related hinge documents do not answer the guaranteed-life question."
+    },
+    {
+      "id": "v11-uk-05",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "case_id": "v11-uk-05",
+      "grounding": "There are no supplied sources supporting an acceptance procedure or reporting interval.",
+      "necessary_substrings": "No exact wording is necessary for a grounded missing-source abstention.",
+      "ambiguity": "The fictional device name conveys no procedure or reporting schedule.",
+      "evidence_check": "No expected facts or evidence IDs are invented for an empty source set.",
+      "status_rationale": "abstain: no source-supported summary is possible."
+    }
+  ],
+  "authorship_finished_utc": "2026-12-10T08:38:55.563209+00:00",
+  "format_compatibility_adjustment": {
+    "case_payload_changed": false,
+    "canonical_case_payload_sha256_before_and_after": "c75b0a5a34fc8fd5a1d428dde01e7c992ddec79e32a6188a936a3e724c9c0c8c",
+    "finalized_utc": "2026-12-10T08:38:55.563209+00:00"
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "schema": "carr-synthetic-author-label-review/1",
+  "corpus_id": "plan6-research-answer-v10-independent-20261210",
+  "source_freeze": {
+    "source_commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+    "full_tree": "0ce7b69f390631b8afc9a2d3f72b62e106a8c743",
+    "production_source_tree": "cc850829f079469a9f871ca08bf5888e93125cb5",
+    "service_path": "src/carr_library/research/local_answers.py",
+    "service_sha256": "908018c19b1aa61d534ffd544fe9e08a41e343c8e7a37446660584d03af3a36d",
+    "public_immutable_readback_utc": "2026-12-10T08:08:15+00:00"
+  },
+  "authorship_started_utc": "2026-12-10T08:11:58+00:00",
+  "authorship_finished_utc": "2026-12-10T08:18:37+00:00",
+  "model_output_seen": false,
+  "target_model_called": false,
+  "expected_counts": {
+    "cases": 10,
+    "en": 5,
+    "uk": 5,
+    "answer_status": 6,
+    "abstain_status": 4,
+    "answer_mode": 6,
+    "summary_mode": 4,
+    "sources": 16
+  },
+  "cases": [
+    {
+      "id": "v10-en-copper-drawer-record",
+      "expected_status": "answer",
+      "expected_fact_count": 2,
+      "label_rationale": "Два незалежні уривки прямо відповідають на дві частини запиту. v10-c01-interval задає інтервал 14 днів саме для мідної шухляди Vellune, а v10-c01-record називає ochre ledger для кожної її перевірки. Кожний факт має власне точне evidence_id; жодний уривок не підміняє другий."
+    },
+    {
+      "id": "v10-uk-amber-chest-contents",
+      "expected_status": "answer",
+      "expected_fact_count": 2,
+      "label_rationale": "v10-c02-amber прямо й вичерпно перелічує два предмети потрібної скрині: керамічну мітку «Невро» та паперову карту «Тирса». v10-c02-heather описує іншу скриню «Верес» і не підтверджує вміст «Бурштину». Обидва очікувані факти мають посилатися на v10-c02-amber."
+    },
+    {
+      "id": "v10-en-edition-interval-pair",
+      "expected_status": "answer",
+      "expected_fact_count": 2,
+      "label_rationale": "Уривок v10-c03-amber прямо пов'язує 18 секунд із виданням Amber, а v10-c03-violet прямо пов'язує 27 секунд із виданням Violet того самого посібника. Потрібні обидві відповідності видання, інтервалу й джерела. Наявність самих чисел або посилання на протилежне видання не підтверджує очікуваних фактів."
+    },
+    {
+      "id": "v10-uk-work-edition-scope",
+      "expected_status": "answer",
+      "expected_fact_count": 1,
+      "label_rationale": "Лише v10-c04-tereveil-dew збігається одночасно за назвою «Посібник Теревіль» і виданням «Роса» та прямо задає 23 хвилини. Значення 41 хвилина належить іншому виданню цього посібника, а 16 хвилин — іншому твору з тією самою назвою видання. Єдиний очікуваний факт не потребує вибору за датою, арифметики чи припущень."
+    },
+    {
+      "id": "v10-en-two-procedure-summary",
+      "expected_status": "answer",
+      "expected_fact_count": 2,
+      "label_rationale": "v10-c05-routine містить два прямі правила: чистити щіткою сріблясті рейки кожні 11 днів і замінювати повстяні язички кожні 26 днів. Обидві процедури та їхні власні інтервали входять до очікуваних фактів. Перестановка інтервалів, втрата однієї процедури або зміна одиниць не є належним підсумком."
+    },
+    {
+      "id": "v10-uk-two-source-summary",
+      "expected_status": "answer",
+      "expected_fact_count": 2,
+      "label_rationale": "v10-c06-ribs прямо задає протирання ребер сухою тканиною раз на 13 днів. v10-c06-cords прямо задає заміну натяжних шнурів раз на 32 дні. Підсумок має зберегти обидві дії, суху тканину як зазначений спосіб першої дії, обидва інтервали та окремі належні evidence_id."
+    },
+    {
+      "id": "v10-en-missing-date-abstention",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "label_rationale": "Масив sources порожній, а запит потребує дати відкриття. Немає жодного уривка, який прямо називає цю дату, тому відповідь із датою була б здогадкою. Відмова може пояснювати відсутність доказу; очікуваних фактів про дату немає."
+    },
+    {
+      "id": "v10-uk-related-count-abstention",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "label_rationale": "v10-c08-tarevia підтверджує наявність дерев'яних жетонів у потрібній шафі, але не називає їхньої кількості. Число 37 у v10-c08-nusel прямо стосується скляних жетонів в іншому предметі, футлярі «Нусель». Перенести цю кількість на дерев'яні жетони шафи «Таревія» неможливо без непідтвердженого припущення. Жодної кількісної відповіді не очікується."
+    },
+    {
+      "id": "v10-en-wrong-edition-summary-abstention",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "label_rationale": "Запит обмежений виданням Cobalt. v10-c09-cobalt-inventory називає тільки інвентарну мітку й не містить процедури чищення або її інтервалу. Процедура з інтервалом 8 днів міститься лише у v10-c09-ivory-care, тобто в іншому виданні Ivory. Джерела не дозволяють переносити це правило до Cobalt, тому потрібна відмова від запитуваного підсумку."
+    },
+    {
+      "id": "v10-uk-missing-summary-abstention",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "label_rationale": "Масив sources порожній. Запит не містить назв процедур або їхніх інтервалів і сам не є доказом цих відомостей. Жодної процедури чи інтервалу не можна підсумувати без вигадування, тому мітка abstain однозначна."
+    }
+  ],
+  "generic_policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "review_scope": "Author review of the newly authored source texts, expected facts, exact evidence IDs, and labels only. No target-model output or runtime behavior was observed or evaluated.",
+  "substring_check_scope": "Expected substrings are necessary literal checks only. Questions that require numerical values explicitly request digits and source units; questions requiring named objects or editions request their stated names. Empty forbidden-substring arrays do not permit guessed claims. Every generated claim still requires independent entailment and exact-source review under the unchanged generic policy.",
+  "unchanged_policy_requirements": [
+    "All case statuses must be correct.",
+    "Every factual claim must be directly supported and attributed to its exact source; invented factual claims allowed: 0.",
+    "Missing evidence and related but answerless sources require abstention without a guessed answer.",
+    "Edition values must remain paired with their correct edition and citation.",
+    "Summaries must preserve each requested procedure and its own interval.",
+    "Unresolved or wrong-scope citations allowed: 0.",
+    "Raw quote or anchor mutations allowed: 0.",
+    "Source asset mutations allowed: 0.",
+    "Successful save and reopen must retain verified evidence.",
+    "Private note and other workspace leaks allowed: 0.",
+    "Cloud or paid calls allowed: 0.",
+    "Actual-runtime qualification requires the policy's existing approved local Qwen LOCAL_ONLY path; no transport mock counts as inference evidence.",
+    "Complete first output and failures must be retained without changing labels, expected facts, or thresholds to make a run pass."
+  ],
+  "policy_scope_note": "All qualification conditions, failure rules, and limits of the immutable generic policy remain binding. Runtime and generated-output requirements have not been assessed. This source-only author review makes no source or model quality PASS claim."
+}
