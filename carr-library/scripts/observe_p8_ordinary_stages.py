@@ -85,3 +85,61 @@ def trace_search(app, workspace, edition, query, *, timeout, semantic, joint, th
                         'quote_sha256': digest(hit.quote), 'verified': hit.verified}
                        for hit in hits]
     return hits, stages
+
+
+def compare_first_pair(stages, first, cutoff):
+    """Compare a live sealed trace with the immutable first direct pair."""
+    if len(first['anchors']) != 1 or len(stages['rank']) != 1 or len(stages['cosine']) != 1:
+        raise ValueError('Expected one frozen direct anchor and one ordinary rank.')
+    anchor = first['anchors'][0]
+    rank = stages['rank'][0]
+    windows, scores = rank['windows'], stages['cosine'][0]
+    out = {'direct_cosine_hex': float(anchor['whole_cosine']).hex(),
+           'direct_eligible': anchor['selected_eligible'],
+           'direct_score_hex': float(anchor['score']).hex(),
+           'direct_lexical': first['lexical'],
+           'live_lexical': bool(stages['lexical_calls'] and stages['lexical_calls'][0]['hits']),
+           'live_rank_admitted': bool(rank['returned_keys']),
+           'live_final_admitted': bool(stages['final'])}
+    if rank['query_sha256'] != anchor['query_sha256'] or len(windows) != 1 or windows[0]['source_sha256'] != anchor['window_sha256']:
+        out['first_difference'] = 'QUERY_OR_WINDOW_IDENTITY'
+        return out
+    if len(scores) != 1 or scores[0]['key'] != windows[0]['key']:
+        raise ValueError('Live score does not bind to the observed window.')
+    score = float.fromhex(scores[0]['score_hex'])
+    if not isfinite(score):
+        raise ValueError('Nonfinite live cosine.')
+    calls = stages['pair_calls']
+    out.update(live_cosine_hex=score.hex(), cosine_equal=score.hex() == out['direct_cosine_hex'],
+               live_pair_called=bool(calls))
+    if bool(calls) != anchor['selected_eligible']:
+        out['first_difference'] = 'PAIR_ELIGIBILITY'
+        return out
+    if calls:
+        if len(calls) != 1 or len(calls[0]['pairs']) != 1 or len(calls[0]['results']) != 1:
+            raise ValueError('Unexpected pair count for single-window fixture.')
+        pair, actual = calls[0]['pairs'][0], calls[0]['results'][0]
+        if pair['query_sha256'] != anchor['query_sha256'] or pair['source_sha256'] != anchor['window_sha256']:
+            out['first_difference'] = 'PAIR_TEXT_IDENTITY'
+            return out
+        if actual['input_ids_sha256'] != anchor['input_ids_sha256'] or actual['pair_tokens'] != anchor['pair_tokens']:
+            out['first_difference'] = 'PAIR_TOKEN_IDENTITY'
+            return out
+        out.update(live_score_hex=float(actual['score']).hex(),
+                   native_logits_equal=all(actual[k] == anchor[k] for k in ('no_logit_f32_hex', 'yes_logit_f32_hex')),
+                   pair_cutoff_equal=(actual['score'] >= cutoff) == (anchor['score'] >= cutoff))
+        if not out['native_logits_equal'] or out['live_score_hex'] != out['direct_score_hex']:
+            out['first_difference'] = 'NATIVE_PAIR_OUTPUT'
+            return out
+    direct_rank = anchor['selected_eligible'] and anchor['score'] >= cutoff
+    if out['live_rank_admitted'] != direct_rank:
+        out['first_difference'] = 'RANK_ADMISSION'
+    elif out['live_lexical'] != first['lexical']:
+        out['first_difference'] = 'LEXICAL_MATCH'
+    elif out['live_final_admitted'] != (direct_rank or first['lexical']):
+        out['first_difference'] = 'FINAL_FUSION'
+    elif not out['cosine_equal']:
+        out['first_difference'] = 'COSINE_ONLY'
+    else:
+        out['first_difference'] = 'NONE'
+    return out
