@@ -1,0 +1,126 @@
+{
+  "status": "PASS",
+  "source_commit": "95e17b8a479a87ef183b75c07dd4844f2f139834",
+  "harness_sha256": "3d798525a58097a6b61742889048bd8892fe689be617cd400964b27a1e03c77f",
+  "manifest_sha256": "084a3a5377dfbc06b6bbc8f1ba554873717c7ce941049c33a333b139860b2f8d",
+  "ffmpeg_sha256": "ed16af623947494a72e284b6eb8ff225f2da22b38b5d5069c2fd4b4ba3384e41",
+  "human_listening": "NOT_RUN",
+  "physical_gpu": "NOT_RUN",
+  "NVDA": "NOT_RUN",
+  "attempts": [
+    {
+      "text_sha256": "ef7f59725ae727d2d3233c05613f33701bfb5831e0ee0ba5a445a9ed7df55932",
+      "text_characters": 50,
+      "state": "complete",
+      "started_elapsed_seconds": 0.27006417100000135,
+      "finished_elapsed_seconds": 1.0214656210000044
+    },
+    {
+      "text_sha256": "3a4cd981ffdc221468871544af1423137a4cb066b1c782f2264515041e40b99f",
+      "text_characters": 4799,
+      "state": "error",
+      "started_elapsed_seconds": 41.00478387200002,
+      "error": "InterruptedError",
+      "cancelled": true,
+      "finished_elapsed_seconds": 45.11532599200001
+    },
+    {
+      "text_sha256": "3a4cd981ffdc221468871544af1423137a4cb066b1c782f2264515041e40b99f",
+      "text_characters": 4799,
+      "state": "complete",
+      "started_elapsed_seconds": 45.42255765099998,
+      "finished_elapsed_seconds": 107.51713831299998
+    }
+  ],
+  "status_events": [
+    {
+      "message": "Waiting for shared local resources.",
+      "elapsed_seconds": 0.003883517000019765
+    },
+    {
+      "message": "Rendering chapter 1 of 2: First",
+      "elapsed_seconds": 0.26763680300001624
+    },
+    {
+      "message": "Completed and saved an audio step.",
+      "elapsed_seconds": 1.0495379739999748
+    },
+    {
+      "message": "Completed and saved an audio step.",
+      "elapsed_seconds": 1.1462242520000245
+    },
+    {
+      "message": "Completed and saved an audio step.",
+      "elapsed_seconds": 1.181456379999986
+    },
+    {
+      "message": "Completed and saved an audio step.",
+      "elapsed_seconds": 1.2770543369999814
+    },
+    {
+      "message": "Chapter 1 is complete and saved.",
+      "elapsed_seconds": 1.2791768769999976
+    },
+    {
+      "message": "Rendering chapter 2 of 2: Second",
+      "elapsed_seconds": 1.2791947210000103
+    }
+  ],
+  "model": {
+    "engine": "piper",
+    "model_id": "rhasspy/uk_UA-ukrainian_tts-medium",
+    "revision": "0f820d155f56c1eff931a0089e248431b2194181",
+    "license": "CC0-1.0",
+    "manifest_sha256": "084a3a5377dfbc06b6bbc8f1ba554873717c7ce941049c33a333b139860b2f8d"
+  },
+  "runtime_inventory": {
+    "files": 371,
+    "bytes": 149270469,
+    "manifest_sha256": "084a3a5377dfbc06b6bbc8f1ba554873717c7ce941049c33a333b139860b2f8d"
+  },
+  "voice": "local-c6f71ae158920e616fa6768b6ad9be40:084a3a5377dfbc06b6bbc8f1:speaker:0",
+  "timing_alignment": {
+    "allowance_seconds": 45,
+    "remaining_before_wait_seconds": 43.72078991500001,
+    "deliberate_wait_seconds": 39.72078991500001,
+    "target_remainder_seconds": 4,
+    "second_ready_elapsed_seconds": 41.000192914000024
+  },
+  "expiry_exception": "InterruptedError",
+  "elapsed_seconds": 45.12163616700002,
+  "observed_piper_pids": [
+    3672
+  ],
+  "piper_observations": [
+    {
+      "pid": 3672,
+      "first_seen_elapsed_seconds": 41.218960193999976,
+      "last_seen_elapsed_seconds": 44.996772798999984
+    }
+  ],
+  "observer_errors": [],
+  "observer_alive": false,
+  "successful_calls": [
+    {
+      "text_sha256": "ef7f59725ae727d2d3233c05613f33701bfb5831e0ee0ba5a445a9ed7df55932",
+      "voice": "local-c6f71ae158920e616fa6768b6ad9be40:084a3a5377dfbc06b6bbc8f1:speaker:0",
+      "language": "uk-UA",
+      "pcm_sha256": "1252858de1147f08cf1a24804517e6f1501ea3fa3096d275b2111c6cd8d65575",
+      "elapsed_seconds": 0.7513719870000273
+    }
+  ],
+  "cancelled_checkpoint": 5,
+  "resumed_calls": [
+    {
+      "text_sha256": "3a4cd981ffdc221468871544af1423137a4cb066b1c782f2264515041e40b99f",
+      "voice": "local-c6f71ae158920e616fa6768b6ad9be40:084a3a5377dfbc06b6bbc8f1:speaker:0",
+      "language": "uk-UA",
+      "pcm_sha256": "648c7fe4c595d4e22b787c28f9ffa5e4b870009c3a3e8f96565ef665f67c48e0",
+      "elapsed_seconds": 62.09456562899999
+    }
+  ],
+  "output_sha256": "d812fb2a8264780cb2748db7b5373181b5b944a4230a713434b1d683ad4f7d97",
+  "frames": 7219397,
+  "rate": 24000,
+  "channels": 2
+}
