@@ -419,7 +419,7 @@ jobs:
           }
         }
 
-    - name: Evaluate all four exposed topic and selected-edition cohorts
+    - name: Evaluate all five exposed topic and selected-edition cohorts
       timeout-minutes: 12
       run: |
         $ErrorActionPreference = 'Stop'
@@ -432,7 +432,9 @@ jobs:
           @{ Name = 'regression-v3-topic'; Role = 'REGRESSION_V3_FORMAT2'; Fixture = 'plan6_regression_v3_topic_format2.json'; Selection = $null },
           @{ Name = 'regression-v3-selected'; Role = 'REGRESSION_V3_FORMAT2'; Fixture = 'plan6_regression_v3_selected_format2.json'; Selection = 'plan6_regression_v3_selected_selections_format2.json' },
           @{ Name = 'independent-topic'; Role = 'REGRESSION_V4'; Fixture = 'plan6_independent_v4_topic.json'; Selection = $null },
-          @{ Name = 'independent-selected'; Role = 'REGRESSION_V4'; Fixture = 'plan6_independent_v4_selected.json'; Selection = 'plan6_independent_v4_selected_selections.json' }
+          @{ Name = 'independent-selected'; Role = 'REGRESSION_V4'; Fixture = 'plan6_independent_v4_selected.json'; Selection = 'plan6_independent_v4_selected_selections.json' },
+          @{ Name = 'regression-v5-topic'; Role = 'REGRESSION_V5'; Fixture = 'plan6_independent_v5_topic.json'; Selection = $null },
+          @{ Name = 'regression-v5-selected'; Role = 'REGRESSION_V5'; Fixture = 'plan6_independent_v5_selected.json'; Selection = 'plan6_independent_v5_selected_selections.json' }
         )
         $records = @()
         foreach ($evaluation in $evaluations) {
@@ -510,7 +512,7 @@ jobs:
         if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Firewall profile restoration failed' }
         @{status='PASS'} | ConvertTo-Json | Tee-Object -FilePath (Join-Path $e 'firewall-cleanup.json')
 
-    - name: Assess all 19 primary reports and 13 frozen quality scopes without any model replay
+    - name: Assess all 21 primary reports and 15 frozen quality scopes without any model replay
       if: always()
       timeout-minutes: 3
       run: |

@@ -340,7 +340,7 @@ def continuation_decision(report, root, expected_source, process_exit_code):
             'source_commit': expected_source, 'replay_status': report['status'],
             'original_process_exit_code': process_exit_code,
             'remaining_reports_permitted': True, 'qualification_must_fail': parity_failure,
-            'required_primary_reports': 19, 'required_quality_scopes': 13,
+            'required_primary_reports': 21, 'required_quality_scopes': 15,
             'automatic_retry': False, 'production_activation': False,
             'quality_acceptance': 'NOT_ASSESSED', 'validated_replay': bound}
 

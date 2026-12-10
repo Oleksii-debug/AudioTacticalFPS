@@ -326,7 +326,7 @@ def test_complete_parity_only_failure_permits_diagnostics_but_never_acceptance(m
     assert decision['status'] == 'DIAGNOSTIC_CONTINUATION_PARITY_FAIL'
     assert decision['replay_status'] == 'FAIL' and decision['original_process_exit_code'] == 2
     assert decision['qualification_must_fail'] is True
-    assert decision['required_primary_reports'] == 19 and decision['required_quality_scopes'] == 13
+    assert decision['required_primary_reports'] == 21 and decision['required_quality_scopes'] == 15
     assert decision['production_activation'] is False
     with pytest.raises(ValueError, match='disagrees'):
         replay.bind_product_replay(report, ROOT, 'a' * 40)

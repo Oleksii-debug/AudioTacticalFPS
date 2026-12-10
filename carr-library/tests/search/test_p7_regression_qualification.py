@@ -86,22 +86,25 @@ def policy():
     return qualification.independent.load_policy(raw)
 
 
-def test_fixed_protocol_and_all_exposed_inputs_keep_historical_v4_only(monkeypatch):
+def test_fixed_protocol_keeps_historical_v4_and_v5_as_exposed(monkeypatch):
     def forbidden(*args, **kwargs):
         pytest.fail('The historical fresh-source binder must not be used by P7.')
     monkeypatch.setattr(qualification.independent, 'bind_fresh_source_inputs', forbidden)
     inputs = qualification.load_inputs(qualification.ROOT)
-    assert set(inputs['cohorts']) == {'regression', 'regression-v2', 'regression-v3', 'independent'}
+    assert set(inputs['cohorts']) == {'regression', 'regression-v2', 'regression-v3', 'independent', 'regression-v5'}
     assert all(layout == {'works': 12, 'editions': 24, 'topic_queries': 36,
                           'selected_edition_queries': 36} for layout in inputs['layouts'].values())
     assert inputs['history']['classification'] == 'HISTORY_EXPOSED_REGRESSION'
+    assert inputs['history_v5']['classification'] == 'HISTORY_EXPOSED_REGRESSION'
+    assert inputs['history_v5']['historical_input_source'] == '95b4b0830f81cbb51fa653e390805137f19f9345'
+    assert inputs['history_v5']['fresh_cohort_credit'] is False
     assert inputs['history']['historical_runtime_freeze_source'] == (
         '0008533919067a984fab93e3b64283f90f40ca77')
     assert sha256(inputs['files'][qualification.PROTOCOL_PATH]).hexdigest() == (
         qualification.PROTOCOL_SHA256)
     protocol = json.loads(inputs['files'][qualification.PROTOCOL_PATH])
     assert protocol['fresh_cohorts'] == 0 and protocol['scope'] == 'REGRESSION_ONLY'
-    assert len(protocol['primary_reports']) == 19 and len(protocol['quality_reports']) == 13
+    assert len(protocol['primary_reports']) == 21 and len(protocol['quality_reports']) == 15
     assert len(protocol['legacy_aliases']) == 5 and len(protocol['paired_rankings']) == 4
     assert protocol['ordinary_replay']['admitted'] == 88
     assert protocol['ordinary_replay']['admitted_negative_scopes'] == 52
@@ -111,6 +114,10 @@ def test_fixed_protocol_and_all_exposed_inputs_keep_historical_v4_only(monkeypat
 @pytest.mark.parametrize('relative', [
     qualification.PROTOCOL_PATH,
     qualification.V4_PROVENANCE_PATH,
+    qualification.V5_PROVENANCE_PATH,
+    qualification.V5_LABEL_REVIEW_PATH,
+    'tests/search/fixtures/' + qualification.V5_REGISTRY_NAME,
+    *('tests/search/fixtures/' + name for name, _ in qualification.V5_COHORTS.values()),
     'tests/search/fixtures/plan6_independent_v4_registry.json',
     'tests/search/fixtures/plan6_acceptance_policy_v1.json',
 ])
@@ -210,13 +217,13 @@ def write_artifacts(directory, primary, reports, preflight=None):
     return records
 
 
-def test_all_nineteen_primaries_and_five_exact_aliases_are_required(tmp_path):
+def test_all_twenty_one_primaries_and_five_exact_aliases_are_required(tmp_path):
     primary, reports = primary_reports()
     write_artifacts(tmp_path, primary, reports)
     originals, records = qualification.read_artifacts(tmp_path)
-    assert len(originals) == len(records) == 29
-    assert len(primary) == 19 and len(reports) == 13
-    assert len(qualification.bind_all_primary(primary, reports)['reports']) == 19
+    assert len(originals) == len(records) == 31
+    assert len(primary) == 21 and len(reports) == 15
+    assert len(qualification.bind_all_primary(primary, reports)['reports']) == 21
     alias = tmp_path / 'retrieval-gold.json'
     alias.write_bytes(alias.read_bytes() + b'\n')
     with pytest.raises(ValueError, match='original diverse bytes'):
@@ -227,7 +234,8 @@ def test_all_nineteen_primaries_and_five_exact_aliases_are_required(tmp_path):
     'retrieval-concept-calibration.json', 'retrieval-frozen-answer-relevance.json',
     'retrieval-regression-v3-selected.json', 'retrieval-independent-topic.json',
     'retrieval-independent-selected.json', 'selected-product-replay.json',
-    'firewall-cleanup.json', 'p7-frozen-preflight.json'])
+    'firewall-cleanup.json', 'p7-frozen-preflight.json',
+    'retrieval-regression-v5-topic.json', 'retrieval-regression-v5-selected.json'])
 def test_no_required_primary_or_execution_receipt_has_a_fallback(tmp_path, missing):
     primary, reports = primary_reports()
     write_artifacts(tmp_path, primary, reports)
@@ -251,7 +259,7 @@ def test_no_required_primary_or_execution_receipt_has_a_fallback(tmp_path, missi
     ('retrieval-holdout-answer-relevance.json', 'pair_graph_contract'),
     ('retrieval-holdout-topic-relevance.json', 'model_resource_paths'),
 ])
-def test_unaliased_primary_identity_cannot_escape_the_thirteen_report_binding(name, key):
+def test_unaliased_primary_identity_cannot_escape_the_fifteen_report_binding(name, key):
     primary, reports = primary_reports()
     primary[name][key] = {'different': 'identity'}
     with pytest.raises(ValueError, match='execution identity'):
@@ -354,6 +362,7 @@ def synthetic_inputs():
                     for role in qualification.ROLES},
         'policy': policy(), 'reference': {'synthetic': 'reference'},
         'history': {'classification': 'HISTORY_EXPOSED_REGRESSION'},
+        'history_v5': {'classification': 'HISTORY_EXPOSED_REGRESSION'},
         'layouts': {'synthetic': 'layouts'},
     }
 
@@ -362,15 +371,15 @@ def test_every_exposed_failure_survives_other_exposed_passes(monkeypatch):
     _, reports = primary_reports()
     inputs = synthetic_inputs()
     failing = {'regression-selected', 'regression-v2-topic',
-               'regression-v3-selected', 'independent-topic'}
+               'regression-v3-selected', 'independent-topic', 'regression-v5-topic'}
     visited = install_quality_audit(monkeypatch, failing)
     before = deepcopy(reports)
     _, decisions, failures = qualification.assess_cohorts(inputs, reports)
-    assert len(visited) == 8 and reports == before
+    assert len(visited) == 10 and reports == before
     assert set(decisions) == set(qualification.ROLES)
     assert all(item['classification'] == 'EXPOSED_REGRESSION' for item in decisions.values())
     assert {row['scope'].split('/')[0] for row in failures} == {
-        'exposed-v1', 'exposed-v2', 'exposed-v3', 'exposed-v4'}
+        'exposed-v1', 'exposed-v2', 'exposed-v3', 'exposed-v4', 'exposed-v5'}
     assert all((sidecar is not None) == axis.endswith('-selected')
                for axis, _, sidecar in visited)
 
@@ -420,6 +429,8 @@ def prepare_assessment(monkeypatch, directory, *, failing=(), legacy_status='PAS
     ((), 'PASS', qualification.PASS),
     (('regression-v3-selected',), 'PASS', 'FAIL'),
     (('independent-selected',), 'PASS', 'FAIL'),
+    (('regression-v5-topic',), 'PASS', 'FAIL'),
+    (('regression-v5-selected',), 'PASS', 'FAIL'),
     ((), 'FAIL', 'FAIL'),
 ])
 def test_complete_assessment_visits_all_scopes_without_claiming_fresh_acceptance(
@@ -428,13 +439,13 @@ def test_complete_assessment_visits_all_scopes_without_claiming_fresh_acceptance
     before = {path.name: path.read_bytes() for path in tmp_path.iterdir()}
     result = qualification.assess_artifacts(qualification.ROOT, tmp_path, SOURCE)
     assert result['status'] == expected
-    assert result['primary_report_count'] == 19 and result['quality_report_count'] == 13
-    assert len(result['original_artifact_sha256']) == 29
-    assert len({(axis, ranking) for axis, ranking, _ in state.verified}) == 19
+    assert result['primary_report_count'] == 21 and result['quality_report_count'] == 15
+    assert len(result['original_artifact_sha256']) == 31
+    assert len({(axis, ranking) for axis, ranking, _ in state.verified}) == 21
     assert len(state.executions) == 1
     assert state.executions[0] == (qualification.QUALITY_AXES, SOURCE, 'p7')
     assert len(state.replay_calls) == 1 and state.replay_calls[0][1] == SOURCE
-    assert len(state.visited) == 13
+    assert len(state.visited) == 15
     assert result['scope'] == 'REGRESSION_ONLY' and result['fresh_cohorts'] == 0
     assert result['fresh_independent_quality'] == 'NOT_RUN'
     assert result['d12_b_acceptance'] == result['whole_plan_acceptance'] == 'NOT_DECIDED'
@@ -495,7 +506,7 @@ def test_preflight_admits_all_fixed_queries_before_any_model_acquisition(monkeyp
                         lambda root: SimpleNamespace(preflight=replay_preflight))
     result = qualification.preflight(qualification.ROOT, SOURCE)
     assert calls == [SOURCE]
-    assert result['cohort_query_admission']['total_queries'] == 288
+    assert result['cohort_query_admission']['total_queries'] == 360
     assert set(result['legacy_and_calibration_query_admission']['scopes']) == {
         'gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer',
         'concept-calibration'}
@@ -562,7 +573,7 @@ def test_ordinary_replay_cannot_substitute_either_resource_or_native_contract(mo
         qualification.assess_artifacts(qualification.ROOT, tmp_path, SOURCE)
 
 
-def test_resource_validator_visits_all_nineteen_originals_and_the_ordinary_replay(monkeypatch):
+def test_resource_validator_visits_all_twenty_one_originals_and_the_ordinary_replay(monkeypatch):
     primary, _ = primary_reports()
     ordinary = {'synthetic': 'ordinary384', **deepcopy(synthetic_identity())}
     seen = []
@@ -571,8 +582,8 @@ def test_resource_validator_visits_all_nineteen_originals_and_the_ordinary_repla
         return {key: deepcopy(report[key]) for key in qualification.RESOURCE_IDENTITY_FIELDS}
     monkeypatch.setattr(qualification, 'bind_p7_resources', validate)
     result = qualification.bind_all_p7_resources(primary, ordinary)
-    assert result['status'] == 'MATCH' and result['primary_report_count'] == 19
-    assert result['ordinary_replay_count'] == 1 and len(seen) == 21
+    assert result['status'] == 'MATCH' and result['primary_report_count'] == 21
+    assert result['ordinary_replay_count'] == 1 and len(seen) == 23
     assert {id(row) for row in seen} == {id(row) for row in primary.values()} | {id(ordinary)}
 
 
@@ -746,17 +757,56 @@ def test_legacy_p7_adapter_propagates_arithmetic_and_resource_rejections(monkeyp
             state.raws, state.reports, state.reference, query_floor=.435)
 
 
-def test_parity_only_failure_keeps_all_nineteen_reports_and_thirteen_quality_scopes(monkeypatch, tmp_path):
+def test_parity_only_failure_keeps_all_twenty_one_reports_and_fifteen_quality_scopes(monkeypatch, tmp_path):
     state = prepare_assessment(monkeypatch, tmp_path)
     state.ordinary.update(status='FAIL_PREDICTION_PARITY_ONLY', decision={'prediction_mismatches': [155]})
     originals = {path.name: path.read_bytes() for path in tmp_path.iterdir()}
     result = qualification.assess_artifacts(qualification.ROOT, tmp_path, SOURCE)
     assert result['status'] == 'FAIL'
-    assert result['primary_report_count'] == 19 and result['quality_report_count'] == 13
-    assert len(state.verified) == 20 and len(state.visited) == 13
+    assert result['primary_report_count'] == 21 and result['quality_report_count'] == 15
+    assert len(state.verified) == 22 and len(state.visited) == 15
     assert result['decision']['failures'] == [{
         'scope': 'ordinary-replay', 'metric': 'exact_prediction_parity', 'actual': [155], 'expected': []}]
     assert result['selected_development_replay']['status'] == 'FAIL_PREDICTION_PARITY_ONLY'
     assert result['d12_b_acceptance'] == result['whole_plan_acceptance'] == 'NOT_DECIDED'
     assert result['production_activation'] is False
     assert originals == {path.name: path.read_bytes() for path in tmp_path.iterdir()}
+
+
+def test_v5_preflight_collects_all_ten_scopes_and_preserves_bad_originals(monkeypatch):
+    inputs = qualification.load_inputs(qualification.ROOT)
+    originals = {role + '-' + scope: raw[scope]
+                 for role, raw in inputs['cohorts'].items() for scope in ('topic', 'selected')}
+    calls = []
+    real = qualification.independent.verify_product_query_admission
+    def observe(pair, *, with_concepts=False):
+        calls.append(tuple(pair.values()))
+        return real(pair, with_concepts=with_concepts)
+    monkeypatch.setattr(qualification.independent, 'verify_product_query_admission', observe)
+    result = qualification.preflight_cohort_queries(originals)
+    assert len(calls) == 5 and len(result['scopes']) == 10
+    assert result['total_queries'] == 360 and result['model_execution'] == 'NOT_EXECUTED'
+    assert set(result['scopes']) == set(qualification.COHORT_AXES)
+    bad = dict(originals)
+    fixture = json.loads(bad['regression-v5-topic'])
+    fixture['queries'][0]['text'] = '!!!'
+    bad['regression-v5-topic'] = encode(fixture)
+    before = dict(bad)
+    with pytest.raises(ValueError, match='regression-v5-topic/query-1'):
+        qualification.preflight_cohort_queries(bad)
+    assert bad == before
+
+
+def test_v5_registry_and_label_provenance_remain_immutable_exposed_inputs():
+    inputs = qualification.load_inputs(qualification.ROOT)
+    history = inputs['history_v5']
+    assert history['historical_workflow_run_id'] == 48420576918
+    assert history['historical_runtime_freeze_source'] == '6030c98dddf6d07d7bf4343df255c0a8d13dbd9d'
+    assert history['registry_sha256'] == qualification.V5_REGISTRY_SHA256
+    assert history['provenance_sha256'] == qualification.V5_PROVENANCE_SHA256
+    assert history['label_review_sha256'] == qualification.V5_LABEL_REVIEW_SHA256
+    assert history['original_labels_rewritten'] is False
+    assert history['fresh_cohort_credit'] is False
+    for key, (name, digest) in qualification.V5_COHORTS.items():
+        assert sha256(inputs['cohorts']['regression-v5'][key]).hexdigest() == digest
+        assert inputs['files']['tests/search/fixtures/' + name] == inputs['cohorts']['regression-v5'][key]

@@ -31,7 +31,9 @@
     "retrieval-regression-v3-topic.json",
     "retrieval-regression-v3-selected.json",
     "retrieval-independent-topic.json",
-    "retrieval-independent-selected.json"
+    "retrieval-independent-selected.json",
+    "retrieval-regression-v5-topic.json",
+    "retrieval-regression-v5-selected.json"
   ],
   "quality_reports": [
     "retrieval-gold.json",
@@ -46,7 +48,9 @@
     "retrieval-regression-v3-topic.json",
     "retrieval-regression-v3-selected.json",
     "retrieval-independent-topic.json",
-    "retrieval-independent-selected.json"
+    "retrieval-independent-selected.json",
+    "retrieval-regression-v5-topic.json",
+    "retrieval-regression-v5-selected.json"
   ],
   "legacy_aliases": [
     {
@@ -125,8 +129,8 @@
   "execution_binding": {
     "implementation": "qualify_independent_retrieval.bind_execution",
     "admission_generation": "p7",
-    "required_quality_receipts": 13,
-    "required_primary_receipts": 19,
+    "required_quality_receipts": 15,
+    "required_primary_receipts": 21,
     "all_primary_model_module_harness_profile_version_identities_equal": true,
     "native_isolation": [
       "firewall-before.json",
@@ -242,12 +246,12 @@
   },
   "finite_recipe": [
     "Run the source gate, then qualifier preflight before any model acquisition; verify every fixed input/query and exact current committed source.",
-    "Acquire and seal both exact declared local resources, enforce the existing native isolation, then execute one ordinary P7 replay. A pure validation may permit the19 original evaluation commands only after complete384 MATCH or an authentic parity-only FAIL; retain original replay status and exit code.",
-    "Preserve every primary output and five byte-identical diverse aliases. All four cohort pairs are exposed regressions; quality failure in an earlier known scope must not hide later known scopes.",
+    "Acquire and seal both exact declared local resources, enforce the existing native isolation, then execute one ordinary P7 replay. A pure validation may permit the21 original evaluation commands only after complete384 MATCH or an authentic parity-only FAIL; retain original replay status and exit code.",
+    "Preserve every primary output and five byte-identical diverse aliases. All five cohort pairs are exposed regressions; quality failure in an earlier known scope must not hide later known scopes.",
     "After all evaluation commands and native cleanup, run qualifier assess once even when an earlier stage failed.",
-    "Authenticate both resource manifests/identities, both after-verifications, the pair graph and the exact two resource paths across all19 primary reports and ordinary384.",
+    "Authenticate both resource manifests/identities, both after-verifications, the pair graph and the exact two resource paths across all21 primary reports and ordinary384.",
     "Assess reads originals only, recomputes existing arithmetic/quality gates and source/model/isolation bindings, and creates one exclusive output. It never loads a model, invokes a ranker/evaluator/replay or retries an output.",
-    "An automatic regression pass requires exact replay parity and remains pending independent execution review. A fully validated parity-only failure still gathers all19 reports but final qualification remains FAIL. Fresh qualification, D12-B, full Plan6 and product acceptance are not decided by this program."
+    "An automatic regression pass requires exact replay parity and remains pending independent execution review. A fully validated parity-only failure still gathers all21 reports but final qualification remains FAIL. Fresh qualification, D12-B, full Plan6 and product acceptance are not decided by this program."
   ],
   "cli": {
     "preflight": "python scripts/qualify_p7_regressions.py preflight --expected-source <exact SHA> --output res11-model-results/p7-frozen-preflight.json",
@@ -296,8 +300,8 @@
     "real_nonempty_mismatches_required": true,
     "malformed_incomplete_source_resource_deadline_or_cleanup_failure": "STOP_REMAINING_EVALUATIONS",
     "quality_limits_changed": false,
-    "quality_reports_still_required": 13,
-    "primary_reports_still_required": 19
+    "quality_reports_still_required": 15,
+    "primary_reports_still_required": 21
   },
   "preserved_p6_first_execution": {
     "source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
@@ -314,5 +318,59 @@
     "primary_evaluation_reports_collected": 0,
     "quality_acceptance": "NOT_ASSESSED",
     "original_outputs_replaced": false
+  },
+  "exposed_v5_history": {
+    "classification": "HISTORY_EXPOSED_REGRESSION",
+    "original_source": "95b4b0830f81cbb51fa653e390805137f19f9345",
+    "original_run_id": 48420576918,
+    "original_runtime_freeze_source": "6030c98dddf6d07d7bf4343df255c0a8d13dbd9d",
+    "registry": {
+      "path": "tests/search/fixtures/plan6_independent_v5_registry.json",
+      "blob": "0637fb48f56d191e81f498a1f47c68dac16bd1e6",
+      "sha256": "c86bbacb6c721ecb08e7772fb382be14e5b41353ba6340e17eef34aa2818861a"
+    },
+    "cohorts": {
+      "topic": {
+        "file": "plan6_independent_v5_topic.json",
+        "sha256": "09542528f0eb702652666e93349f8db14c6fb0a490a5bf50c4006ae0c709f8b3"
+      },
+      "selected": {
+        "file": "plan6_independent_v5_selected.json",
+        "sha256": "7d042544be2c09d935dfd5af5c9f35ca7b446a9c1d613c5ea75985c9672a47b5"
+      },
+      "selection": {
+        "file": "plan6_independent_v5_selected_selections.json",
+        "sha256": "2c48b14abdad9497d56a44a4d18a3c49045cbbee6a1444c912103a5408b79170"
+      }
+    },
+    "provenance": {
+      "path": "docs/acceptance/res11-source-phrase-boundaries-20261209/successor-protocol.json",
+      "blob": "45e19e6ccf04e8d8b0e46a57cc9150deaf21c9d1",
+      "sha256": "7cd572ee49c47fa38effa5911632c6fb399a947d3af5f7d0b5761e859daf50ee"
+    },
+    "label_review": {
+      "path": "docs/acceptance/res11-source-phrase-boundaries-20261209/independent-v5-label-review.json",
+      "blob": "409fefebf6de28bcd1cf8a131bff8c05169987b4",
+      "sha256": "08f74d22805097128a44f76f580750f8993b3b9602386d794c352617b53ad7db"
+    },
+    "current_report_stems": [
+      "regression-v5-topic",
+      "regression-v5-selected"
+    ],
+    "original_report_stems": [
+      "independent-v5-topic",
+      "independent-v5-selected"
+    ],
+    "current_fresh_cohort_credit": false,
+    "original_source_query_labels_bytes_changed": false,
+    "original_failed_outputs_replaced": false,
+    "separate_author_file_limit": "The original label review retains hashes of author-provenance.json and author-label-review.json; separate bytes are absent from the original 95b4b083 tree and are not invented or claimed recovered."
+  },
+  "exposed_cohort_roles": {
+    "regression": "EXPOSED_V1",
+    "regression-v2": "EXPOSED_V2",
+    "regression-v3": "EXPOSED_V3_FORMAT2",
+    "independent": "EXPOSED_V4_HISTORICAL_FILENAME_ONLY",
+    "regression-v5": "EXPOSED_V5"
   }
 }

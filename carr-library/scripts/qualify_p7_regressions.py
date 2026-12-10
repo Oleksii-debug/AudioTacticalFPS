@@ -1,7 +1,7 @@
 """Bind the fixed P7 REGRESSION_ONLY campaign without running a model.
 
 Read original reports only. Existing arithmetic, label axes and quality limits
-remain authoritative. Historical v4 is exposed; no output here accepts D12-B,
+remain authoritative. Historical v4 and v5 are exposed; no output here accepts D12-B,
 Plan 6 or the product. This module has no evaluation or replay entry point.
 """
 from __future__ import annotations
@@ -30,15 +30,33 @@ PASS = 'REGRESSION_ONLY_CRITERIA_PASS_PENDING_INDEPENDENT_EXECUTION_REVIEW'
 PREFLIGHT_NAME = 'p7-frozen-preflight.json'
 REPLAY_NAME = 'selected-product-replay.json'
 PROTOCOL_PATH = 'docs/evidence/res11-plan6-remediation-20261209/p7-regression-qualification-protocol.json'
-PROTOCOL_SHA256 = '6cffaf890df54908714b2315c6ed68a5426b6e4bb396a221ca105430607f438e'
+PROTOCOL_SHA256 = 'cac289695e35ac520e79bc22523fa9d9f8d9e5e39326a0f6949e326c3a2a566c'
 HISTORICAL_SOURCE = '029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66'
 V4_REGISTRY_SHA256 = '2933f6d46542eb0dfe0770924557f1e7e8a87d649c478570059f45079b03a8fc'
 V4_PROVENANCE_PATH = ('docs/evidence/res11-plan6-remediation-20261209/retrieval-v4/'
                       'author-originals/retrieval-v4-provenance.json')
 V4_PROVENANCE_SHA256 = '0a5fb7b471663f77d9968afbcdf856b701554a7e2a3fa1e204583f0612868bff'
-ROLES = ('regression', 'regression-v2', 'regression-v3', 'independent')
-EXPOSURES = dict(zip(ROLES, ('exposed-v1', 'exposed-v2', 'exposed-v3', 'exposed-v4')))
+V5_REGISTRY_NAME = 'plan6_independent_v5_registry.json'
+V5_REGISTRY_SHA256 = 'c86bbacb6c721ecb08e7772fb382be14e5b41353ba6340e17eef34aa2818861a'
+V5_RUNTIME_FREEZE_SOURCE = '6030c98dddf6d07d7bf4343df255c0a8d13dbd9d'
+V5_ORIGINAL_SOURCE = '95b4b0830f81cbb51fa653e390805137f19f9345'
+V5_PROVENANCE_PATH = 'docs/acceptance/res11-source-phrase-boundaries-20261209/successor-protocol.json'
+V5_PROVENANCE_SHA256 = '7cd572ee49c47fa38effa5911632c6fb399a947d3af5f7d0b5761e859daf50ee'
+V5_LABEL_REVIEW_PATH = 'docs/acceptance/res11-source-phrase-boundaries-20261209/independent-v5-label-review.json'
+V5_LABEL_REVIEW_SHA256 = '08f74d22805097128a44f76f580750f8993b3b9602386d794c352617b53ad7db'
+V5_COHORTS = {
+    'topic': ('plan6_independent_v5_topic.json',
+              '09542528f0eb702652666e93349f8db14c6fb0a490a5bf50c4006ae0c709f8b3'),
+    'selected': ('plan6_independent_v5_selected.json',
+                 '7d042544be2c09d935dfd5af5c9f35ca7b446a9c1d613c5ea75985c9672a47b5'),
+    'selection': ('plan6_independent_v5_selected_selections.json',
+                  '2c48b14abdad9497d56a44a4d18a3c49045cbbee6a1444c912103a5408b79170'),
+}
+HISTORICAL_ROLES = ('regression', 'regression-v2', 'regression-v3', 'independent')
+ROLES = (*HISTORICAL_ROLES, 'regression-v5')
+EXPOSURES = dict(zip(ROLES, ('exposed-v1', 'exposed-v2', 'exposed-v3', 'exposed-v4', 'exposed-v5')))
 LEGACY_AXES = ('gold', 'holdout-topic', 'holdout-answer', 'frozen-topic', 'frozen-answer')
+HISTORICAL_COHORT_AXES = tuple(role + '-' + scope for role in HISTORICAL_ROLES for scope in ('topic', 'selected'))
 COHORT_AXES = tuple(role + '-' + scope for role in ROLES for scope in ('topic', 'selected'))
 QUALITY_AXES = (*LEGACY_AXES, *COHORT_AXES)
 PRIMARY_REPORTS = {
@@ -122,11 +140,62 @@ def bind_fixed_inputs(root, expected_source, files):
     return inventory
 
 
+def load_exposed_v5(fixed):
+    """Bind existing V5 originals as exposed history, never a fresh cohort."""
+    registry_raw = fixed('tests/search/fixtures/' + V5_REGISTRY_NAME, 65536)
+    require(sha256(registry_raw).hexdigest() == V5_REGISTRY_SHA256,
+            'The original exposed V5 registry changed.')
+    registry = decode(registry_raw)
+    require(set(registry) == {'schema', 'runtime_freeze_source', 'cohorts'}
+            and registry['schema'] == 'carr-independent-retrieval-cohort-freeze/1'
+            and registry['runtime_freeze_source'] == V5_RUNTIME_FREEZE_SOURCE
+            and same(registry['cohorts'], {key: {'file': name, 'sha256': digest}
+                     for key, (name, digest) in V5_COHORTS.items()}),
+            'The exposed V5 registry does not bind its exact original author freeze.')
+    provenance_raw = fixed(V5_PROVENANCE_PATH, 65536)
+    review_raw = fixed(V5_LABEL_REVIEW_PATH, 65536)
+    require(sha256(provenance_raw).hexdigest() == V5_PROVENANCE_SHA256
+            and sha256(review_raw).hexdigest() == V5_LABEL_REVIEW_SHA256,
+            'The exposed V5 provenance or independent label review changed.')
+    provenance, review = decode(provenance_raw), decode(review_raw)
+    require(provenance.get('schema') == 'carr-source-boundary-successor-protocol/1'
+            and provenance.get('runtime_freeze_source') == V5_RUNTIME_FREEZE_SOURCE
+            and provenance.get('policy_sha256') == independent.POLICY_SHA256
+            and provenance.get('independent_registry') == {
+                'file': V5_REGISTRY_NAME, 'sha256': V5_REGISTRY_SHA256}
+            and provenance.get('independent_cohort_sha256') == {
+                key: digest for key, (_, digest) in V5_COHORTS.items()}
+            and provenance.get('independent_label_review', {}).get('file') == V5_LABEL_REVIEW_PATH
+            and provenance['independent_label_review'].get('sha256') == V5_LABEL_REVIEW_SHA256
+            and review.get('schema') == 'carr-independent-retrieval-label-review/1'
+            and review.get('runtime_freeze_source') == V5_RUNTIME_FREEZE_SOURCE
+            and review.get('unchanged_policy_sha256') == independent.POLICY_SHA256
+            and review.get('labels_passed') == 72 and review.get('labels_failed') == 0
+            and review.get('unresolved_authoring_ambiguities') == [],
+            'The exposed V5 original provenance and review are inconsistent.')
+    records = {row['path']: row for row in review['input_artifacts']}
+    for name, digest in ((V5_REGISTRY_NAME, V5_REGISTRY_SHA256), *V5_COHORTS.values()):
+        require(records.get(name, {}).get('sha256') == digest,
+                'The exposed V5 label review binds a different original artifact.')
+    return dict(V5_COHORTS), {
+        'classification': 'HISTORY_EXPOSED_REGRESSION',
+        'historical_input_source': V5_ORIGINAL_SOURCE,
+        'historical_workflow_run_id': 48420576918,
+        'historical_runtime_freeze_source': V5_RUNTIME_FREEZE_SOURCE,
+        'registry_sha256': V5_REGISTRY_SHA256,
+        'provenance_sha256': V5_PROVENANCE_SHA256,
+        'label_review_sha256': V5_LABEL_REVIEW_SHA256,
+        'cohort_sha256': {key: digest for key, (_, digest) in V5_COHORTS.items()},
+        'separate_author_files': 'Hashes retained in original label review; separate author-provenance and author-label-review bytes are not present in the original 95b4b083 tree.',
+        'original_labels_rewritten': False, 'fresh_cohort_credit': False,
+    }
+
+
 def load_inputs(root):
     require(tuple(legacy.ALL_AXES) == LEGACY_AXES
-            and tuple(independent.COHORT_REPORT_AXES) == COHORT_AXES
-            and tuple(independent.REQUIRED_REPORT_AXES) == QUALITY_AXES,
-            'The thirteen original report axes changed.')
+            and tuple(independent.COHORT_REPORT_AXES) == HISTORICAL_COHORT_AXES
+            and tuple(independent.REQUIRED_REPORT_AXES) == (*LEGACY_AXES, *HISTORICAL_COHORT_AXES),
+            'The thirteen original historical report axes changed.')
     files = {}
 
     def fixed(relative, maximum=1024 * 1024):
@@ -163,8 +232,9 @@ def load_inputs(root):
             and provenance['implementation_freeze']['commit'] == independent.FRESH_RUNTIME_SOURCE
             and provenance['retrieval_policy_sha256'] == independent.POLICY_SHA256,
             'Historical v4 source or policy provenance is inconsistent.')
+    v5, v5_history = load_exposed_v5(fixed)
     specifications = dict(zip(ROLES, (independent.COHORTS, independent.EXPOSED_V2_COHORTS,
-                                      independent.EXPOSED_V3_COHORTS, v4)))
+                                      independent.EXPOSED_V3_COHORTS, v4, v5)))
     cohorts = {role: {key: fixture(spec[0]) for key, spec in specs.items()}
                for role, specs in specifications.items()}
     layouts = {role: independent.verify_cohorts(cohorts[role], policy, cohorts=specs)
@@ -198,7 +268,8 @@ def load_inputs(root):
     }
     return {'files': files, 'policy': policy, 'reference': reference,
             'cohorts': cohorts, 'specifications': specifications, 'layouts': layouts,
-            'legacy': legacy_raws, 'calibration': calibration, 'history': history}
+            'legacy': legacy_raws, 'calibration': calibration, 'history': history,
+            'history_v5': v5_history}
 
 
 def replay_driver(root):
@@ -229,11 +300,38 @@ def preflight_extra_queries(raws):
             'total_queries': sum(row['query_count'] for row in scopes.values())}
 
 
+def preflight_cohort_queries(raws):
+    """Apply the same production parser once to all ten exposed scopes."""
+    require(type(raws) is dict and set(raws) == set(COHORT_AXES),
+            'All ten cohort scopes are required for admission preflight.')
+    scopes, failures = {}, []
+    for role in ROLES:
+        pair = {scope: raws[role + '-' + scope] for scope in ('topic', 'selected')}
+        try:
+            counts, concepts = independent.verify_product_query_admission(pair, with_concepts=True)
+        except ValueError as exc:
+            message = str(exc)
+            for scope in ('topic', 'selected'):
+                message = message.replace(scope + '/', role + '-' + scope + '/query-')
+            failures.append(message)
+            continue
+        for scope in ('topic', 'selected'):
+            scopes[role + '-' + scope] = {'fixture_sha256': sha256(pair[scope]).hexdigest(),
+                'query_count': counts[scope], 'concept_counts': concepts[scope]}
+    if failures:
+        raise ValueError('Cohort query admission failed: ' + '; '.join(failures))
+    return {'schema': 'carr-retrieval-query-admission-preflight/1',
+            'status': 'PASS', 'parser': 'carr_library.search.thematic._groups',
+            'model_execution': 'NOT_EXECUTED', 'scopes': scopes,
+            'total_queries': sum(row['query_count'] for row in scopes.values())}
+
+
+
 def preflight(root, expected_source):
     source = bind_source(root, expected_source)
     inputs = load_inputs(root)
     committed = bind_fixed_inputs(root, expected_source, inputs['files'])
-    cohort_queries = independent.preflight_query_admission({
+    cohort_queries = preflight_cohort_queries({
         role + '-' + scope: raws[scope] for role, raws in inputs['cohorts'].items()
         for scope in ('topic', 'selected')})
     legacy_queries = preflight_extra_queries(
@@ -257,6 +355,7 @@ def preflight(root, expected_source):
             'policy_sha256': independent.POLICY_SHA256,
             'legacy_reference_sha256': legacy.REFERENCE_SHA256,
             'fixed_input_sha256': committed, 'historical_v4': inputs['history'],
+            'historical_v5': inputs['history_v5'],
             'cohort_layouts': inputs['layouts'], 'cohort_query_admission': cohort_queries,
             'legacy_and_calibration_query_admission': legacy_queries,
             'ordinary_replay_preflight': ordinary,
@@ -327,8 +426,8 @@ def bind_all_p7_resources(primary, ordinary_report):
                 'Primary P7 two-resource identity differs: ' + name)
         identities[name] = 'MATCH'
     require(same(bind_p7_resources(ordinary_report), reference),
-            'Ordinary replay P7 two-resource identity differs from the nineteen evaluations.')
-    return {'status': 'MATCH', 'primary_report_count': 19, 'ordinary_replay_count': 1,
+            'Ordinary replay P7 two-resource identity differs from the twenty-one evaluations.')
+    return {'status': 'MATCH', 'primary_report_count': 21, 'ordinary_replay_count': 1,
             'identity': reference, 'reports': identities}
 
 
@@ -453,7 +552,7 @@ def assess_artifacts(root, directory, expected_source):
     for name, (axis, _) in PRIMARY_REPORTS.items():
         raw, selection = fixture_for(inputs, axis)
         verify(raw, primary[name], selection_raw=selection)
-    # The existing binder validates all13 quality reports against actual source
+    # The existing binder validates all15 quality reports against actual source
     # and strict P7 metadata. Exact identity then extends that binding to every
     # calibration/relevance original, without weakening its requested ranking.
     execution = independent.bind_execution(reports, root, expected_source, admission_generation='p7')
@@ -480,7 +579,7 @@ def assess_artifacts(root, directory, expected_source):
                      reports['gold']['runtime_profile']['admission_policy_catalog'])
             and same(ordinary.get('versions'), reports['gold']['versions'])
             and same(ordinary.get('model_identity'), reports['gold']['model_identity']),
-            'The ordinary384 replay and19 evaluations do not share the exact P7/model/runtime identity.')
+            'The ordinary384 replay and21 evaluations do not share the exact P7/model/runtime identity.')
     if ordinary['status'] == 'FAIL_PREDICTION_PARITY_ONLY':
         failures.append({'scope': 'ordinary-replay', 'metric': 'exact_prediction_parity',
                          'actual': ordinary['decision']['prediction_mismatches'], 'expected': []})
@@ -500,7 +599,8 @@ def assess_artifacts(root, directory, expected_source):
             'legacy_reference_sha256': legacy.REFERENCE_SHA256,
             'source_execution': execution, 'workflow_context': execution_context(),
             'preserved_preflight_sha256': sha256(originals[PREFLIGHT_NAME]).hexdigest(),
-            'historical_v4': inputs['history'], 'cohort_layouts': inputs['layouts'],
+            'historical_v4': inputs['history'], 'historical_v5': inputs['history_v5'],
+            'cohort_layouts': inputs['layouts'],
             'original_artifact_sha256': {name: sha256(raw).hexdigest() for name, raw in originals.items()},
             'quality_report_count': len(reports), 'primary_report_count': len(primary),
             'legacy_aliases': 'EXACT_ORIGINAL_BYTES', 'all_primary_execution': all_primary,
