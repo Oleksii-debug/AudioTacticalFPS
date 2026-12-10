@@ -15,11 +15,11 @@ import re
 from types import SimpleNamespace
 
 
-FREEZE_COMMIT = '9e1dc4f1ccc17e8c997dffa26653f10172baef50'
+FREEZE_COMMIT = '018aeec00c8515b8b9fbc17ff057c02ad9e88bca'
 PREVIOUS_AUDITOR_SHA256 = 'eb43cc3c8dd1aefdcba5f0054966f79bb6daadfa57a9476adc23f13fe43fe3b1'
-SERVICE_SHA256 = 'a82f6d176c8c1d07d2d1bd2a76f6c3343d355533c5e9161467585e8e97189c6a'
+SERVICE_SHA256 = '8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525'
 PROVIDER_SHA256 = 'd9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6'
-QUALIFIER_SHA256 = '79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6'
+QUALIFIER_SHA256 = 'a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d'
 POLICY = 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
 MODEL = 'qwen3-4b-instruct-2507-q8_0'
 OUTPUT_TOKENS = 1536
@@ -198,10 +198,10 @@ def source_checks(selected, frozen, metadata_receipt):
     for name in ('workspace', 'topic'):
         require(type(selected[name]) is str and selected[name], 'Missing selected ' + name)
     bindings = expected_metadata(frozen)
-    expected_receipt = dict(schema='carr-research-fixture-metadata-binding/1',
+    expected_receipt = dict(schema='carr-research-fixture-metadata-binding/2',
         case_id=frozen['id'], workspace=selected['workspace'], topic=selected['topic'],
         bindings=bindings, source_bytes_changed=False, declared_work_groups_changed=False,
-        metadata_sent_to_model=False)
+        model_request_metadata_fields=['title', 'edition'], model_calls=0)
     require(canonical(metadata_receipt) == canonical(expected_receipt), 'The source metadata binding receipt changed.')
     binding_by_id = {row['source_id']: row for row in bindings}
     originals = {row['id']: row for row in frozen['sources']}
@@ -264,8 +264,9 @@ def source_checks(selected, frozen, metadata_receipt):
     anchors = [canonical(row['anchor']) for row in selected_rows]
     require(anchors == sorted(anchors) and len(set(anchors)) == len(anchors),
         'Stable immutable source ordering/deduplication changed.')
-    require(sum(len(row['anchor']['quote'].encode()) for row in selected_rows) <= 24000,
-        'Prepared original excerpts exceed the frozen input byte bound.')
+    require(sum(len(row['anchor']['quote'].encode('utf-8'))
+        + len(canonical(request_labels(row)).encode('utf-8')) for row in selected_rows) <= 24000,
+        'Prepared original excerpts and authenticated labels exceed the frozen input byte bound.')
     for rows in evidence.values():
         require(len({row['anchor']['identity']['edition_id'] for row in rows}) == 1,
             'A primary original span merges independent editions.')
@@ -302,10 +303,23 @@ def checked_spans(selected, frozen):
     return table
 
 
+def request_labels(source):
+    """Project the two labels after fixed-catalog source authentication."""
+    metadata = source['anchor']['metadata']
+    labels = {field: metadata[field] for field in ('title', 'edition')}
+    for label in labels.values():
+        if label is None:
+            continue
+        require(type(label) is str and len(label) <= 24000 and '\x00' not in label,
+            'Invalid authenticated research source label.')
+        label.encode('utf-8', errors='strict')
+    return labels
+
+
 def expected_request(selected, frozen):
     table = checked_spans(selected, frozen)
     document = dict(mode=selected['mode'], language=selected['language'], question=selected['question'],
-        sources=[dict(id=row['key'], spans=[dict(id=span.key, text=span.text)
+        sources=[dict(id=row['key'], labels=request_labels(row), spans=[dict(id=span.key, text=span.text)
             for span in table.values() if span.source_key == row['key']]) for row in selected['sources']])
     prompt = frozen.prompt(selected['language'], mode=selected['mode'])
     schema = frozen.schema(InertInput(selected))

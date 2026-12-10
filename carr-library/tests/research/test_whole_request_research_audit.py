@@ -69,9 +69,10 @@ def fixture(number=1, *, mapped=True, segments=False):
     selected['sources'].sort(key=lambda row: canonical(row['anchor']))
     for index, row in enumerate(selected['sources'], 1):
         row['key'] = f'E{index}'
-    receipt = dict(schema='carr-research-fixture-metadata-binding/1', case_id=case['id'],
+    receipt = dict(schema='carr-research-fixture-metadata-binding/2', case_id=case['id'],
         workspace=selected['workspace'], topic=selected['topic'], bindings=bindings,
-        source_bytes_changed=False, declared_work_groups_changed=False, metadata_sent_to_model=False)
+        source_bytes_changed=False, declared_work_groups_changed=False,
+        model_request_metadata_fields=['title', 'edition'], model_calls=0)
     return case, selected, receipt
 
 
@@ -264,13 +265,18 @@ class WholeRequestAuditorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Original source bytes'):
             audit.source_checks(changed, self.case, self.binding)
 
-    def test_typed_wire_has_1536_and_no_metadata_fields(self):
+    def test_typed_wire_has_1536_and_only_authenticated_label_fields(self):
         wire, _, document, prompt, schema = audit.expected_request(self.selected, self.frozen)
         self.assertEqual(wire['max_tokens'], 1536)
         self.assertEqual([row['role'] for row in wire['messages']], ['system', 'user'])
         self.assertEqual(set(document), {'mode', 'language', 'question', 'sources'})
-        self.assertEqual(set(document['sources'][0]), {'id', 'spans'})
-        self.assertNotIn('Display', canonical(document))
+        self.assertEqual(set(document['sources'][0]), {'id', 'labels', 'spans'})
+        for source, row in zip(document['sources'], self.selected['sources']):
+            self.assertEqual(source['labels'], {field: row['anchor']['metadata'][field]
+                for field in ('title', 'edition')})
+            self.assertNotIn(row['evidence_id'], canonical(document))
+        self.assertNotIn(self.selected['workspace'], canonical(document))
+        self.assertNotIn(self.selected['topic'], canonical(document))
         profile = {'id': 'qualified-public-qwen', 'name': 'Existing approved local Qwen',
             'provider': 'openai-compatible', 'endpoint': 'http://127.0.0.1:18089/v1',
             'model': audit.MODEL, 'capabilities': ['llm'], 'credential_ref': None, 'local': True}
@@ -847,6 +853,106 @@ class WholeRequestAuditorTests(unittest.TestCase):
             self.assertEqual(report['model_calls_by_reviewer'],0)
             self.assertEqual((folder/'response.json').read_bytes(),before)
             self.assertFalse((folder/'draft.json').exists())
+
+
+    def test_request_labels_preserve_exact_values_and_exclude_other_metadata(self):
+        source=copy.deepcopy(self.selected['sources'][0])
+        source['anchor']['metadata']=dict(author='PRIVATE_AUTHOR',volume='PRIVATE_VOLUME',
+            title='  Українська e\u0301\t\r\nTitle  ',edition=None)
+        before=copy.deepcopy(source)
+        labels=audit.request_labels(source)
+        self.assertEqual(labels,dict(title='  Українська e\u0301\t\r\nTitle  ',edition=None))
+        self.assertNotIn('PRIVATE',canonical(labels))
+        self.assertEqual(source,before)
+        for row in self.selected['sources']:
+            labels=audit.request_labels(row)
+            self.assertEqual(labels['title'],row['anchor']['metadata']['title'])
+            self.assertEqual(labels['edition'],row['anchor']['metadata']['edition'])
+        self.assertTrue(all('Synthetic qualification work: ' in audit.request_labels(row)['title']
+                            for row in self.selected['sources']))
+
+    def test_request_label_scalar_utf8_and_per_field_bounds_are_not_repaired(self):
+        for field in ('title','edition'):
+            for valid in (None,'','  ','ї'*24000):
+                source=copy.deepcopy(self.selected['sources'][0])
+                source['anchor']['metadata'][field]=valid
+                self.assertEqual(audit.request_labels(source)[field],valid)
+            for invalid in (True,0,[],{},'x\x00','x\ud800','x'*24001):
+                with self.subTest(field=field,invalid=repr(invalid)[:32]):
+                    source=copy.deepcopy(self.selected['sources'][0])
+                    source['anchor']['metadata'][field]=invalid
+                    before=copy.deepcopy(source)
+                    with self.assertRaises((ValueError,UnicodeError)):audit.request_labels(source)
+                    self.assertEqual(source,before)
+
+    def test_combined_original_quote_and_label_budget_24000_bytes_is_exact(self):
+        def candidate(length):
+            case,selected,receipt=fixture()
+            original=case['sources'][0]
+            original['text']='x'*length
+            row=next(item for item in selected['sources']
+                     if item['anchor']['identity']['edition_id']==original['id'])
+            anchor=row['anchor'];digest=sha256(original['text'].encode()).hexdigest()
+            anchor.update(raw_sha256=digest,raw_length=length,start=0,end=length,quote=original['text'])
+            anchor['identity']['asset_sha256']=digest
+            row['evidence_checksum']=sha256(canonical(dict(version=1,anchors=[anchor])).encode()).hexdigest()
+            selected['sources'].sort(key=lambda item:canonical(item['anchor']))
+            for number,item in enumerate(selected['sources'],1):item['key']=f'E{number}'
+            receipt['bindings']=audit.expected_metadata(case)
+            return case,selected,receipt
+        case,selected,_=fixture()
+        label_bytes=sum(len(canonical({field:row['anchor']['metadata'][field]
+            for field in ('title','edition')}).encode('utf-8')) for row in selected['sources'])
+        other_bytes=len(case['sources'][1]['text'].encode('utf-8'))
+        length=24000-label_bytes-other_bytes
+        self.assertGreater(length,0)
+        for extra in (0,1):
+            case,selected,receipt=candidate(length+extra)
+            quote_bytes=sum(len(row['anchor']['quote'].encode('utf-8')) for row in selected['sources'])
+            self.assertEqual(quote_bytes+label_bytes,24000+extra)
+            self.assertLess(quote_bytes,24000)
+            if extra:
+                with self.assertRaisesRegex(ValueError,'byte bound'):
+                    audit.source_checks(selected,case,receipt)
+            else:
+                sources,_=audit.source_checks(selected,case,receipt)
+                self.assertEqual(len(sources),2)
+
+    def test_relabelled_catalog_fails_even_with_recomputed_bindings_and_checksums(self):
+        for field in ('title','edition'):
+            for rewrite_receipt in (False,True):
+                with self.subTest(field=field,rewrite_receipt=rewrite_receipt):
+                    selected=copy.deepcopy(self.selected);receipt=copy.deepcopy(self.binding)
+                    row=selected['sources'][0]
+                    row['anchor']['metadata'][field]='Forged authenticated-looking label.'
+                    row['evidence_checksum']=sha256(canonical(dict(version=1,
+                        anchors=[row['anchor']])).encode()).hexdigest()
+                    selected['sources'].sort(key=lambda item:canonical(item['anchor']))
+                    for number,item in enumerate(selected['sources'],1):item['key']=f'E{number}'
+                    if rewrite_receipt:
+                        binding=next(item for item in receipt['bindings']
+                            if item['source_id']==row['anchor']['identity']['edition_id'])
+                        binding['catalog_'+field]='Forged authenticated-looking label.'
+                    with self.assertRaises(ValueError):
+                        audit.source_checks(selected,self.case,receipt)
+
+    def test_retained_request_cannot_relabel_or_extend_source_metadata(self):
+        for mutation in ('title','edition','author','missing-labels'):
+            with self.subTest(mutation=mutation),tempfile.TemporaryDirectory(prefix='wire7-label-wire-inert-') as tmp:
+                root=Path(tmp);args=inert_cohort(root,self.frozen)
+                path=root/'case-01/request.json'
+                request=audit.read(path);document=json.loads(request['messages'][1]['content'])
+                row=document['sources'][0]
+                if mutation=='missing-labels':row.pop('labels')
+                else:row['labels'][mutation]='Forged or nonallowlisted metadata.'
+                request['messages'][1]['content']=canonical(document)
+                write(path,request);before=path.read_bytes()
+                report=audit.audit(args)
+                self.assertEqual(report['mechanical_verdict'],'FAIL')
+                self.assertTrue(any('Original wire differs' in error for error in report['cases'][0]['errors']))
+                self.assertEqual(report['independent_semantic_verdict'],'NOT_ASSESSED')
+                self.assertEqual(report['model_calls_by_reviewer'],0)
+                self.assertEqual(path.read_bytes(),before)
 
 
 if __name__=='__main__':
