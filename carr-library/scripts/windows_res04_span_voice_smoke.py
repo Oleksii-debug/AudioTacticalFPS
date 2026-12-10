@@ -268,7 +268,22 @@ def main():
             report['discovered_voices'] = [{'id': row['id'], 'name': row['name'],
                     'languages': row.get('languages', [])} for row in studio.voice_rows]
             if args.phase == 'assign':
+                # An unsaved fresh draft can gain its managed output location
+                # during normal autosave while the keyboard selects the span.
+                # Settle that ordinary persistence before freezing a baseline.
+                report['before_baseline_editor'] = editor_receipt()
+                yield from save()
                 baseline = controller.to_dict()
+                baseline_bytes = controller.project_path.read_bytes()
+                check('managed baseline bytes exactly match the clean complete project',
+                      baseline_bytes == (json.dumps(baseline, ensure_ascii=False, sort_keys=True,
+                          indent=2, allow_nan=False) + '\n').encode('utf-8')
+                      and not controller.dirty and not studio.editing_dirty and not studio._script_dirty)
+                check('managed baseline preserves original source and project defaults',
+                      controller.draft.source_text == SOURCE and controller.script == SOURCE
+                      and not controller.draft.edits and controller.span_voices is None
+                      and controller.voice == original_voice and controller.language == original_language)
+                report['baseline_project_sha256'] = sha256(baseline_bytes).hexdigest()
                 report['baseline_project'] = baseline
                 report['baseline_editor'] = editor_receipt()
                 yield from focus(dialog, studio.script)
@@ -301,9 +316,12 @@ def main():
                 report['cancel_changed_fields'] = [key for key in baseline.keys() | report['after_cancel_project'].keys()
                     if baseline.get(key) != report['after_cancel_project'].get(key)]
                 check('cancel leaves full project unchanged', controller.to_dict() == baseline)
+                check('cancel leaves saved baseline bytes unchanged', controller.project_path.read_bytes() == baseline_bytes)
                 yield from choose(names[0], names[1], index=0)
                 yield from respond_choice(language_title, index=1, cancel=True)
                 check('cancel second language review leaves full project unchanged', controller.to_dict() == baseline)
+                check('cancel language review leaves saved baseline bytes unchanged',
+                      controller.project_path.read_bytes() == baseline_bytes)
                 yield from choose(names[0], names[1], index=0)
                 yield from respond_choice(language_title, index=0)
                 inherited = controller.span_voices

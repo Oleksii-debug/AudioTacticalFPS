@@ -6,8 +6,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: res04-span-voice-native-${{ github.sha }}
-  cancel-in-progress: false
+  # Supersede this lane's never-started unsaved-baseline run 48502625953.
+  group: res04-span-voice-native-a3bb25d0d9893ff217d3b824cda612fb31980b42
+  cancel-in-progress: true
 jobs:
   native-span-voices:
     runs-on: windows-2022
