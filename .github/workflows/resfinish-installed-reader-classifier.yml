@@ -1,0 +1,249 @@
+name: Installed FULL reader classifier on the qualified application
+
+on:
+  push:
+    branches: ['resfinish/installed-full-reader-classifier-20261210']
+    paths:
+      - .github/workflows/resfinish-installed-reader-classifier.yml
+      - carr-library/scripts/windows_installed_reader_classifier.py
+      - carr-library/scripts/res02_full_classifier_probe.py
+      - carr-library/scripts/res02_full_reader_session_probe.py
+      - carr-library/scripts/fixtures/res02-langid-clauses-20261207.json
+      - carr-library/tests/packaging/test_installed_reader_classifier.py
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: resfinish-installed-reader-classifier-${{ github.repository }}-${{ github.sha }}
+  cancel-in-progress: false
+
+# SWARM_LANE_KEY: RESFINISH_D01_INSTALLED_FULL_CLASSIFIER_20261210
+# CLAIM_SCOPE: Exact qualified wheel restaging and original 158+365 classifier oracles.
+# UPSTREAM_IDENTITY: app 33d3f8d62dc22b079b6f6fa43b8267791d51d94e / artifact 16379853577.
+# PURPOSE: Close the missing installed FULL classifier proof without rebuilding the wheel.
+env:
+  APPLICATION_SHA: '33d3f8d62dc22b079b6f6fa43b8267791d51d94e'
+  APPLICATION_TREE: 'a32b7563eede5ae4b0964d03848b36e651bc7b87'
+  QUALIFICATION_RUN: '48498095821'
+  ARTIFACT_ID: '16379853577'
+  ARTIFACT_BYTES: '3959349'
+  ARTIFACT_SHA256: '6454300c0fee045f8f25cf194bcf9e027567bc0049d021ee4ac4632979df1658'
+  WHEEL_SHA256: '44b50d8a23c49308b12c51a389c846c4df7431855107a9928b2cfc50b95e22b9'
+  CORE_MANIFEST_SHA256: '9c975254472f9f2293be8526ffa6b2a56589f36076844553c1831447e6fb86ee'
+  LOCAL_MANIFEST_SHA256: '90f70a4475777e4c5bea2c58c77cf39328f712044a991e6f4e05c93faadfb17c'
+  PYTHONUTF8: '1'
+  PYTHONUNBUFFERED: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+  OMP_THREAD_LIMIT: '1'
+  OMP_NUM_THREADS: '1'
+  OPENBLAS_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  ORT_DISABLE_TELEMETRY: '1'
+  DO_NOT_TRACK: '1'
+
+jobs:
+  installed-classifier:
+    runs-on: windows-2022
+    timeout-minutes: 70
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: probe/carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          path: probe
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.APPLICATION_SHA }}
+          path: application
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+
+      - name: Admit exact application and qualifier identities
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $evidence = Join-Path $env:GITHUB_WORKSPACE 'classifier-results'
+          New-Item -ItemType Directory -Force $evidence | Out-Null
+          "CLASSIFIER_EVIDENCE=$evidence" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          $work = Join-Path $env:RUNNER_TEMP 'resfinish-installed-classifier'
+          if (Test-Path -LiteralPath $work) { throw 'Qualification needs one fresh private work folder.' }
+          New-Item -ItemType Directory $work | Out-Null
+          "CLASSIFIER_WORK=$work" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          if ((git rev-parse HEAD).Trim() -cne $env:GITHUB_SHA) { throw 'The qualifier checkout differs.' }
+          if ((git -C ../../application rev-parse HEAD).Trim() -cne $env:APPLICATION_SHA) { throw 'The application checkout differs.' }
+          if ((git -C ../../application rev-parse 'HEAD^{tree}').Trim() -cne $env:APPLICATION_TREE) { throw 'The application tree differs.' }
+          git diff --exit-code $env:APPLICATION_SHA -- src bootstrap pyproject.toml packaging/windows-semantic-roots.in packaging/windows-semantic-cp311.lock packaging/windows-semantic-sbom.cdx.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          [ordered]@{
+            application_sha=$env:APPLICATION_SHA; application_tree=$env:APPLICATION_TREE
+            probe_sha=$env:GITHUB_SHA; probe_tree=(git rev-parse 'HEAD^{tree}').Trim()
+            purpose='Exact existing wheel; one local installation; installed classifier only'
+          } | ConvertTo-Json | Set-Content (Join-Path $evidence 'source-binding.json') -Encoding utf8
+
+      - name: Reuse the exact successful application artifact and wheel
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{ Authorization="Bearer $env:GH_TOKEN"; Accept='application/vnd.github+json'; 'X-GitHub-Api-Version'='2022-11-28' }
+          $api = 'https://api.github.com/repos/' + $env:GITHUB_REPOSITORY
+          $run = Invoke-RestMethod -Headers $headers -Uri ($api + '/actions/runs/' + $env:QUALIFICATION_RUN)
+          if ($run.id -ne [long]$env:QUALIFICATION_RUN -or $run.run_attempt -ne 1 -or $run.head_sha -cne $env:APPLICATION_SHA -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or $run.path -cne '.github/workflows/res14-owner-local-package.yml') { throw 'The original qualified application run is not exact SUCCESS.' }
+          $artifact = Invoke-RestMethod -Headers $headers -Uri ($api + '/actions/artifacts/' + $env:ARTIFACT_ID)
+          if ($artifact.id -ne [long]$env:ARTIFACT_ID -or $artifact.expired -or $artifact.size_in_bytes -ne [long]$env:ARTIFACT_BYTES -or $artifact.digest -cne ('sha256:' + $env:ARTIFACT_SHA256) -or $artifact.workflow_run.id -ne [long]$env:QUALIFICATION_RUN -or $artifact.workflow_run.head_sha -cne $env:APPLICATION_SHA -or $artifact.name -cne ('res14-owner-local-package-evidence-' + $env:APPLICATION_SHA)) { throw 'The selected first-party artifact identity differs.' }
+          $archive = Join-Path $env:CLASSIFIER_WORK 'qualified-application.zip'
+          # curl drops Authorization when GitHub redirects to the artifact host.
+          & (Join-Path $env:SystemRoot 'System32/curl.exe') --fail --location --silent --show-error --proto '=https' --proto-redir '=https' --max-redirs 5 --connect-timeout 15 --max-time 180 --output $archive --header "Authorization: Bearer $env:GH_TOKEN" --header 'Accept: application/vnd.github+json' ($api + '/actions/artifacts/' + $env:ARTIFACT_ID + '/zip')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-Item -LiteralPath $archive).Length -ne [long]$env:ARTIFACT_BYTES -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:ARTIFACT_SHA256) { throw 'The downloaded artifact bytes differ.' }
+          $code = @'
+          import hashlib, json, os, pathlib, zipfile
+          work = pathlib.Path(os.environ['CLASSIFIER_WORK'])
+          archive = work / 'qualified-application.zip'
+          evidence = pathlib.Path(os.environ['CLASSIFIER_EVIDENCE'])
+          target = work / 'qualified-evidence'
+          with zipfile.ZipFile(archive) as source:
+              assert source.testzip() is None
+              assert len(source.infolist()) == 51
+              for entry in source.infolist():
+                  path = pathlib.PurePosixPath(entry.filename)
+                  assert not path.is_absolute() and '..' not in path.parts and '\\' not in entry.filename
+              source.extractall(target)
+          wheel = target / 'universal_research_library-0.2.0.dev3-py3-none-any.whl'
+          assert wheel.stat().st_size == 3238537
+          assert hashlib.sha256(wheel.read_bytes()).hexdigest() == os.environ['WHEEL_SHA256']
+          application = json.loads((target / 'application-source.json').read_bytes())
+          assert application['source_commit'] == os.environ['APPLICATION_SHA']
+          assert application['source_tree'] == os.environ['APPLICATION_TREE']
+          assert application['wheel_sha256'] == os.environ['WHEEL_SHA256']
+          for name, variable in (('core-bundle-manifest.json', 'CORE_MANIFEST_SHA256'), ('local-bundle-manifest.json', 'LOCAL_MANIFEST_SHA256')):
+              assert hashlib.sha256((target / name).read_bytes()).hexdigest() == os.environ[variable]
+          record = dict(status='PASS', source_run=int(os.environ['QUALIFICATION_RUN']),
+                        artifact_id=int(os.environ['ARTIFACT_ID']), artifact_sha256=os.environ['ARTIFACT_SHA256'],
+                        archive_crc='PASS', wheel_bytes=wheel.stat().st_size, wheel_sha256=os.environ['WHEEL_SHA256'],
+                        source_commit=application['source_commit'], source_tree=application['source_tree'])
+          (evidence / 'artifact-admission.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          print(json.dumps(record))
+          '@
+          $code | python -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Prepare only the declared assembly tools
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $tools = Get-Content -LiteralPath ../../application/carr-library/packaging/owner-bootstrap-tools.json -Raw | ConvertFrom-Json
+          $requirements = $tools.packaging.requirement + [Environment]::NewLine + 'zstandard==0.25.0 --hash=sha256:' + $tools.zstandard.sha256 + [Environment]::NewLine
+          $lock = Join-Path $env:CLASSIFIER_WORK 'assembly-tools.lock'
+          [IO.File]::WriteAllText($lock, $requirements, [Text.UTF8Encoding]::new($false))
+          python -m pip install --only-binary=:all: --no-deps --require-hashes -r $lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Restage the same FULL base using the supplied wheel
+        timeout-minutes: 25
+        working-directory: application/carr-library
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $assembly = Join-Path $env:CLASSIFIER_WORK 'assembly'
+          $wheel = Join-Path $env:CLASSIFIER_WORK 'qualified-evidence/universal_research_library-0.2.0.dev3-py3-none-any.whl'
+          python -B packaging/res10_private_package.py assemble --owner-base --wheel $wheel --work $assembly --source-commit $env:APPLICATION_SHA 2>&1 | Tee-Object (Join-Path $env:CLASSIFIER_EVIDENCE 'assembly.txt')
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $core = Join-Path $assembly 'bundle'
+          if ((Get-FileHash -LiteralPath (Join-Path $core 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:CORE_MANIFEST_SHA256) { throw 'The restaged core differs from the original qualified core.' }
+          Copy-Item -LiteralPath (Join-Path $core 'bundle-manifest.json') -Destination (Join-Path $env:CLASSIFIER_EVIDENCE 'core-bundle-manifest.json')
+          "CLASSIFIER_CORE=$core" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Install once through the shipped local setup with installed egress blocked
+        timeout-minutes: 20
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $core = $env:CLASSIFIER_CORE
+          $output = Join-Path $env:CLASSIFIER_WORK 'classifier-installation'
+          $bundle = Join-Path $output 'bundle'
+          $bootstrap = Join-Path $core 'runtime/python.exe'
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline installation requires enabled firewall profiles.' }
+            foreach ($relative in @('runtime/python.exe', 'runtime/pythonw.exe', '.venv/Scripts/python.exe', '.venv/Scripts/pythonw.exe', 'ocr/tesseract.exe')) {
+              $program = Join-Path $bundle $relative
+              $name = 'res02-classifier-install-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The installed runtime outbound block is not active.' }
+            }
+            & $bootstrap -I -B -X utf8 (Join-Path $core 'tools/install-setup/setup_local_install.py') --output $output --download 2>&1 | Tee-Object (Join-Path $env:CLASSIFIER_EVIDENCE 'installation.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $receipt = Get-Content -LiteralPath (Join-Path $output 'local-install-receipt.json') -Raw | ConvertFrom-Json
+            if ($receipt.status -cne 'PASS' -or $receipt.installation -cne 'PASS' -or $receipt.process_cleanup -cne 'CONFIRMED' -or $receipt.source_commit -cne $env:APPLICATION_SHA -or $receipt.source_tree -cne $env:APPLICATION_TREE -or $receipt.bundle -ine $bundle -or $receipt.wheel_sha256 -cne $env:WHEEL_SHA256 -or $receipt.source_manifest_sha256 -cne $env:CORE_MANIFEST_SHA256 -or $receipt.installed_manifest_sha256 -cne $env:LOCAL_MANIFEST_SHA256) { throw 'The single installation does not match the exact qualified application.' }
+            $installs = @($receipt.steps | Where-Object { $_.name -ceq 'offline-install' })
+            if ($installs.Count -ne 1 -or $installs[0].status -cne 'PASS' -or $installs[0].exit_code -ne 0) { throw 'Exactly one shipped offline installation is required.' }
+            if ((Get-FileHash -LiteralPath (Join-Path $bundle 'bundle-manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant() -cne $env:LOCAL_MANIFEST_SHA256) { throw 'The installed bundle manifest differs.' }
+            Copy-Item -LiteralPath (Join-Path $output 'local-install-receipt.json') -Destination (Join-Path $env:CLASSIFIER_EVIDENCE 'installation.json')
+            foreach ($name in @('bundle-manifest.json', 'install.lock', 'runtime-sbom.cdx.json')) {
+              Copy-Item -LiteralPath (Join-Path $bundle $name) -Destination (Join-Path $env:CLASSIFIER_EVIDENCE $name)
+            }
+            "CLASSIFIER_BUNDLE=$bundle" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+          }
+
+      - name: Require actual installed FULL classifier and unchanged original reader assertions offline
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Remove-Item Env:PYTHONPATH, Env:CARR_OCR_LANGUAGE_DETECTOR_DIR -ErrorAction SilentlyContinue
+          $bundle = $env:CLASSIFIER_BUNDLE
+          $installed = Join-Path $bundle '.venv/Scripts/python.exe'
+          $programs = @($installed, (Join-Path $bundle '.venv/Scripts/pythonw.exe'), (Join-Path $bundle 'runtime/python.exe'), (Join-Path $bundle 'runtime/pythonw.exe'), (Join-Path $bundle 'ocr/tesseract.exe'))
+          $rules = @()
+          try {
+            if (@(Get-NetFirewallProfile | Where-Object { $_.Enabled -ne 'True' }).Count -ne 0) { throw 'Offline qualification requires enabled firewall profiles.' }
+            foreach ($program in $programs) {
+              if (!(Test-Path -LiteralPath $program -PathType Leaf)) { throw 'A selected installed executable is missing.' }
+              $name = 'res02-classifier-run-' + [Guid]::NewGuid().ToString('N')
+              New-NetFirewallRule -Name $name -DisplayName $name -Direction Outbound -Action Block -Program $program -Profile Any -ErrorAction Stop | Out-Null
+              $rules += $name
+              $active = @(Get-NetFirewallRule -Name $name -PolicyStore ActiveStore -ErrorAction Stop)
+              $filter = @($active | Get-NetFirewallApplicationFilter -ErrorAction Stop)
+              if ($active.Count -ne 1 -or $filter.Count -ne 1 -or $active[0].Enabled -ne 'True' -or $active[0].Direction -ne 'Outbound' -or $active[0].Action -ne 'Block' -or $filter[0].Program -ine $program) { throw 'The installed executable outbound block is not active.' }
+            }
+            $programs | ConvertTo-Json | Set-Content (Join-Path $env:CLASSIFIER_EVIDENCE 'blocked-programs.json') -Encoding utf8
+            & $installed -I -B -X utf8 -m pip check 2>&1 | Tee-Object (Join-Path $env:CLASSIFIER_EVIDENCE 'production-pip-check.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $versions = @'
+          import importlib.metadata as m, json, pathlib, re, sys
+          pins = dict(re.findall(r'^([A-Za-z0-9_.-]+)==([^\s]+)', pathlib.Path('packaging/windows-semantic-cp311.lock').read_text('utf-8'), re.M))
+          assert len(pins) == 55
+          actual = {name: m.version(name) for name in pins}
+          assert actual == pins
+          record = dict(status='PASS', full_dependency_count=55, python=sys.version, interpreter=sys.executable, versions=actual)
+          pathlib.Path(sys.argv[1]).write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
+          '@
+            $versions | & $installed -I -B -X utf8 - (Join-Path $env:CLASSIFIER_EVIDENCE 'full-profile.json')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & $installed -I -B -X utf8 scripts/windows_installed_reader_classifier.py --bundle $bundle --source-commit $env:APPLICATION_SHA --probe-commit $env:GITHUB_SHA --report (Join-Path $env:CLASSIFIER_EVIDENCE 'installed-reader-classifier.json') 2>&1 | Tee-Object (Join-Path $env:CLASSIFIER_EVIDENCE 'installed-reader-classifier.txt')
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
+          }
+
+      - name: Preserve exact textual receipts and all original failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: resfinish-installed-reader-classifier-${{ github.sha }}-${{ github.run_attempt }}
+          path: classifier-results/*
+          if-no-files-found: warn
+          retention-days: 30
