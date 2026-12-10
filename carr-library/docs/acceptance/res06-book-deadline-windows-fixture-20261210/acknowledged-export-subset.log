@@ -1,0 +1,20 @@
+RUN: required suite: tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/4f0c6145631e/resonance-venv/bin/python
+cachedir: /tmp/carr-ci-nxq7wpah/pytest-cache
+rootdir: /workspace/scratch/4f0c6145631e/plan3-work/carr-library
+collecting ... collected 2 items
+
+tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[book] PASSED [ 50%]
+tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[batch] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-nxq7wpah/junit.xml --------------
+============================= slowest 5 durations ==============================
+2.41s call     tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[batch]
+1.40s call     tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[book]
+0.06s setup    tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[book]
+0.03s setup    tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[batch]
+0.00s teardown tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion[book]
+============================== 2 passed in 4.59s ===============================
+PASS: tests/audio/test_res06_book_deadline.py::test_expiry_after_last_acknowledged_export_retains_completion: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.97
+Required suites complete: 1; passed=1; failed=0
