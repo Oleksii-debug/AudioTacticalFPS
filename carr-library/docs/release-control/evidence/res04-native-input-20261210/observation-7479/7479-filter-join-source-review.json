@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "kind": "independent source-only replay of exact original topology",
+  "source_commit": "7479e3ae00b89ab36e87bd2909b849265d73a103",
+  "artifact_id": 16380981992,
+  "native_execution": "NOT_RUN",
+  "checks": [
+    "original cross-flow predicate rejects exact original topology",
+    "only unique actual owned active eCapture is selected with distinct in/out filter IDs",
+    "foreign PnP rejected",
+    "inactive capture rejected",
+    "render data flow rejected",
+    "ambiguous capture rejected",
+    "absent capture rejected"
+  ],
+  "proposed_semantic_delta": "remove unsupported capture-versus-render filter-ID equality; keep exact PnP instance, active eCapture and unique endpoint requirements",
+  "product_changes": false,
+  "publication": false
+}
