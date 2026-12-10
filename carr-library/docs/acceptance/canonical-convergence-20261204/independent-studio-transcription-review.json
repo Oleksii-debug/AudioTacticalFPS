@@ -1,0 +1,344 @@
+{
+  "schema": 1,
+  "created_utc": "2026-12-04T22:22:15.997916+00:00",
+  "status": "DONE",
+  "verdict": "PASS: exact bridge-pin integration repair, representative Studio fixture corrections, and mandatory source/installed setup selectors are ready for integration; native CI completion is not inferred.",
+  "reviewer": "review_pending_fixes",
+  "base_commit": "63d4444aabce87e94bb1b7db08cb830600c2515f",
+  "observed_head": "95e79c1b07ed613d4d3390d1b0148bdd9bb1414f",
+  "production": {
+    "path": "carr-library/src/carr_library/transcription_setup.py",
+    "only_change": "One explicit first-party bridge hash follows the already integrated reviewed bridge. Source, prepared-source and preparer pins plus strict helper hash and bounded-read validators remain unchanged.",
+    "original_sha256": "62c09e4360850d90e2f06fad8ec1dac918f93bd638d6616ba432dc89f4107877",
+    "current_sha256": "4306a5ee16bb96e131b38fea23aea138a362405c94dda7e04842236c2eda8f2b",
+    "bridge_path": "carr-library/scripts/supplied_asr_v43_bridge.py",
+    "bridge_sha256": "6dbcef69ae4b274a4a30ef9e23b299a0a1c253c6de62f71f08eb424eb8f409ac",
+    "bridge_exact_cloud_parent": "633e96b0d0269d31b3a5a79f763395d5af850df7",
+    "reviewed_bridge_delta": [
+      "16MiB JSON byte allowance and depth32 preflight",
+      "periodic and boundary cancellation checks",
+      "RecursionError normalized to ValueError",
+      "30-day duration and timestamp ceiling"
+    ]
+  },
+  "fixtures": {
+    "lineage": [
+      {
+        "path": "carr-library/tests/test_res06_studio_defaults.py",
+        "both_parent_original_bytes_identical": true,
+        "original_sha256": "056fe6ca5b21429bfedd114d7ebf0d9c05e6dc9c1c9e50e32461f542ffa979f0",
+        "current_sha256": "069ace70a8d6822fa936a5d7a5fa27b9f37e75051a9a9556aebf712cf4fdf36e"
+      },
+      {
+        "path": "carr-library/tests/test_res06_studio_result_callback.py",
+        "both_parent_original_bytes_identical": true,
+        "original_sha256": "3328bd383eec31650bb0d925a9ed4964cd6e8618cb699bc098e40c7454c0d214",
+        "current_sha256": "62543b79e8b0f956252f1008c0a7db86422f0ee3968004a0cf2922ca56a19b1c"
+      }
+    ],
+    "defaults": "Actual typed parser/controller replace obsolete read-only-script fake. Complete exact legacy reconstruction is accepted; malformed and wrong explicit defaults still rejected; two typed explicit-role mismatch cases additionally reject unrepresentable plans. Original plan remains byte-structurally unchanged after editing reconstructed controller.",
+    "callback": "AST callback harness supplies real production translator. Four reentrancy cases now prove modal ShowModal and Destroy executed before asserting stale dispatch is rejected."
+  },
+  "workflow": {
+    "path": ".github/workflows/carr-windows.yml",
+    "current_sha256": "f493b33f3bf233010654fc8cd9538e6b7f810915b0192a324bb1b4aa6eaa148f",
+    "yaml_parse": "PASS using PyYAML 6.0.4",
+    "exact_five_added_lines_only_vs_base": true,
+    "old_selectors_steps_budgets_and_guards_preserved": true,
+    "new_windows_commands_check_last_exitcode": true,
+    "linux_set_euo_pipefail_preserved": true,
+    "selectors": [
+      {
+        "job": "integrated-desktop",
+        "runs_on": "windows-2022",
+        "step": "Require supplied-worker supervision, receipt, recovery and UI contracts",
+        "mode": "source",
+        "full_module": "tests/test_transcription_setup.py",
+        "command_sha256": "7a74364243ca49ad307d045e01c8b9f8d721200498a05051604015a320b234c5"
+      },
+      {
+        "job": "integrated-desktop",
+        "runs_on": "windows-2022",
+        "step": "Build, install and exercise the complete bundle with runtime egress blocked",
+        "mode": "installed",
+        "full_module": "tests/test_transcription_setup.py",
+        "command_sha256": "2cab4b50b07dd69a109b1afd59c0df4c829228b2c2265e400e5f565ea0ae1210"
+      },
+      {
+        "job": "portable-shared-contracts",
+        "runs_on": "ubuntu-24.04",
+        "step": "Require portable publication, recovery and resource contracts",
+        "mode": "source",
+        "full_module": "tests/test_transcription_setup.py",
+        "command_sha256": "35b0ef44da1efe217b776e11c46ac1a652f13d467473f7ee167ca507b99a9b48"
+      }
+    ],
+    "local_runner_verification": "Parent is separately verifying strict ci_check compatibility; this source review does not report that execution or any native Windows result."
+  },
+  "evidence": {
+    "summary": {
+      "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/summary.json",
+      "sha256": "e9c2c189479a26f16be27ab51d27d52a50feca2ca02d734eda4e821c4a7ada91",
+      "bytes": 16225
+    },
+    "attempt": "20261204T221528Z-9ee5d6ce",
+    "input_sha256_before": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+    "input_sha256_after": "8d615889fa3004db7c7d76b0b15b40b027ff41e52f8f4914541c39abbddebbd8",
+    "source_drift": {},
+    "modules": [
+      {
+        "module": "tests/test_res06_legacy_studio_reconstruction.py",
+        "module_sha256": "1f3b45c0c192ac1183108c9440a2b73e018b2c4d474041c58596cbe0a8471df3",
+        "junit": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8.xml",
+          "sha256": "5b0c024572301dfa9429f462b6f0170aa021777e967f9fe17eebe6aa98f43ae4",
+          "bytes": 1797
+        },
+        "log": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8.log",
+          "sha256": "a8499459c3449501a9554eac8ee286716ab4446a1e6c5d74db262b845e5ce3d8",
+          "bytes": 99
+        },
+        "initial_receipt": {
+          "path": "/workspace/scratch/2f628550db2f/integration-remaining-bounded/results/tests_test_res06_legacy_studio_reconstruction_py-815d45e6d8.json",
+          "sha256": "40c80287b047edfda10569ab0dd201e03e2dceaf15efcd1c0a12dda516e667a7",
+          "bytes": 2043
+        },
+        "initial_case_count": 11,
+        "selected_case_count": 11,
+        "all_original_case_identities_retained": true,
+        "additional_case_identities": [],
+        "counts": {
+          "tests": 11,
+          "passed": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": []
+      },
+      {
+        "module": "tests/test_res06_studio_defaults.py",
+        "module_sha256": "069ace70a8d6822fa936a5d7a5fa27b9f37e75051a9a9556aebf712cf4fdf36e",
+        "junit": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_defaults_py-ccd9a78bb1.xml",
+          "sha256": "a8e8b72bade1614c208e743a60281b9b105637a11c49c60c8b1390e9268b34de",
+          "bytes": 1585
+        },
+        "log": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_defaults_py-ccd9a78bb1.log",
+          "sha256": "a8499459c3449501a9554eac8ee286716ab4446a1e6c5d74db262b845e5ce3d8",
+          "bytes": 99
+        },
+        "initial_receipt": {
+          "path": "/workspace/scratch/2f628550db2f/integration-remaining-bounded/results/tests_test_res06_studio_defaults_py-ccd9a78bb1.json",
+          "sha256": "7a7eab4d5f0230d7021b03e9cbbf5676f6314c426cd80144bf2a1d1e827197b1",
+          "bytes": 4272
+        },
+        "initial_case_count": 9,
+        "selected_case_count": 11,
+        "all_original_case_identities_retained": true,
+        "additional_case_identities": [
+          [
+            "tests.test_res06_studio_defaults",
+            "test_legacy_typed_role_edits_still_require_exact_reconstruction[changes0]"
+          ],
+          [
+            "tests.test_res06_studio_defaults",
+            "test_legacy_typed_role_edits_still_require_exact_reconstruction[changes1]"
+          ]
+        ],
+        "counts": {
+          "tests": 11,
+          "passed": 11,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": []
+      },
+      {
+        "module": "tests/test_res06_studio_result_callback.py",
+        "module_sha256": "62543b79e8b0f956252f1008c0a7db86422f0ee3968004a0cf2922ca56a19b1c",
+        "junit": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_result_callback_py-24460e9f2a.xml",
+          "sha256": "2c014c70d5fd7af0a461f0565c2a535a5d56f7da176b959e0171b7b77e4ac261",
+          "bytes": 2411
+        },
+        "log": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_res06_studio_result_callback_py-24460e9f2a.log",
+          "sha256": "ff73c3b52ec6f9e718effa95c0d20b197d8448ce77ac3ccff7acce737a494962",
+          "bytes": 99
+        },
+        "initial_receipt": {
+          "path": "/workspace/scratch/2f628550db2f/integration-remaining-bounded/results/tests_test_res06_studio_result_callback_py-24460e9f2a.json",
+          "sha256": "08156e94f1ca077a245bb2a61c31c75d7df56edb41a072b9a773c4ff2b55de10",
+          "bytes": 2757
+        },
+        "initial_case_count": 15,
+        "selected_case_count": 15,
+        "all_original_case_identities_retained": true,
+        "additional_case_identities": [],
+        "counts": {
+          "tests": 15,
+          "passed": 15,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": []
+      },
+      {
+        "module": "tests/test_supplied_asr_preparer.py",
+        "module_sha256": "01146e5564e345486cb1fc990eb5c924bad4de1a72d1e815d05c2145855bdcd4",
+        "junit": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_preparer_py-cb10b9c2ff.xml",
+          "sha256": "1affe96f209eb67791c9b793b0f099f532436ff6583fe64e02baf7f73a353bb9",
+          "bytes": 2302
+        },
+        "log": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_preparer_py-cb10b9c2ff.log",
+          "sha256": "8892092fccedc0ad60091ecae9105dee1bf3e62c1eb94e44925582911f109f64",
+          "bytes": 99
+        },
+        "initial_receipt": {
+          "path": "/workspace/scratch/2f628550db2f/integration-remaining-bounded/results/tests_test_supplied_asr_preparer_py-cb10b9c2ff.json",
+          "sha256": "1e2ee1ea015cd5978298b75e346b8215941a815eb3244b1e5213ab35b0e0608c",
+          "bytes": 1952
+        },
+        "initial_case_count": 14,
+        "selected_case_count": 14,
+        "all_original_case_identities_retained": true,
+        "additional_case_identities": [],
+        "counts": {
+          "tests": 14,
+          "passed": 14,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": []
+      },
+      {
+        "module": "tests/test_supplied_asr_v43_bridge.py",
+        "module_sha256": "9474e7e43c76215644d9edfe877988e55a0fdc474876616d8c2f310c094bd880",
+        "junit": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_bridge_py-21bca6e345.xml",
+          "sha256": "d32ae215213e9561cf8b0af5b70a4b951db32d48a1b0fb4e80dfb58e5d4ae676",
+          "bytes": 1466
+        },
+        "log": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_bridge_py-21bca6e345.log",
+          "sha256": "b19ed42b548cee3fa248b5adf1fe73dc5c0220d4217feb08de06d6b28850a71d",
+          "bytes": 109
+        },
+        "initial_receipt": {
+          "path": "/workspace/scratch/2f628550db2f/integration-remaining-bounded/results/tests_test_supplied_asr_v43_bridge_py-21bca6e345.json",
+          "sha256": "ed31dbfcaf13e6f0c9d62c56205b6346e4bcf4829560afb0894b197247e26731",
+          "bytes": 2183
+        },
+        "initial_case_count": 7,
+        "selected_case_count": 7,
+        "all_original_case_identities_retained": true,
+        "additional_case_identities": [],
+        "counts": {
+          "tests": 7,
+          "passed": 6,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 1
+        },
+        "skips": [
+          {
+            "class": "tests.test_supplied_asr_v43_bridge",
+            "name": "test_worker_progress_replaces_the_snapshot_after_a_reader_releases_it",
+            "reason": "Windows open-destination replacement semantics"
+          }
+        ]
+      },
+      {
+        "module": "tests/test_supplied_asr_v43_json_bounds.py",
+        "module_sha256": "ec336cb40faaa760bc81036d194c49c90a07ec5f481c0e68fdd07f1d865072dd",
+        "junit": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b.xml",
+          "sha256": "8c287428913af6c937c3b1a3801739294b0602f810a760dda55d1dd8fa415270",
+          "bytes": 3480
+        },
+        "log": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b.log",
+          "sha256": "8efc32be4600f610c83709c309a90e8a1695e6e506345e6ff1c7d78e3792dccc",
+          "bytes": 99
+        },
+        "initial_receipt": {
+          "path": "/workspace/scratch/2f628550db2f/integration-remaining-bounded/results/tests_test_supplied_asr_v43_json_bounds_py-d336e6611b.json",
+          "sha256": "7c6592b9be351bbbb9b7d6ae1d560f1bf3c10311b854a23cf94e469e4e35593a",
+          "bytes": 2001
+        },
+        "initial_case_count": 23,
+        "selected_case_count": 23,
+        "all_original_case_identities_retained": true,
+        "additional_case_identities": [],
+        "counts": {
+          "tests": 23,
+          "passed": 23,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": []
+      },
+      {
+        "module": "tests/test_transcription_setup.py",
+        "module_sha256": "c7e978955bd590df717a9c272e3ec27fa1c312dd5a960176f36c8b9d1a823f76",
+        "junit": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_transcription_setup_py-26779a8f57.xml",
+          "sha256": "9bd050d2d98deed45278130cc1b29d11df3571f38a31c1f3f377e5b344b31800",
+          "bytes": 5707
+        },
+        "log": {
+          "path": "/workspace/scratch/2f628550db2f/integration-studio-transcription-repairs/runs/20261204T221528Z-9ee5d6ce/tests_test_transcription_setup_py-26779a8f57.log",
+          "sha256": "8426988acd080f590f1fc1eb1d7db825ac33e04c96044753f4f810e19a35842e",
+          "bytes": 99
+        },
+        "initial_receipt": {
+          "path": "/workspace/scratch/2f628550db2f/integration-remaining-bounded/results/tests_test_transcription_setup_py-26779a8f57.json",
+          "sha256": "bdb92f697fe2e06b11f7102ed77cf614a4750a58b23e9581fabf41d2fcacbb93",
+          "bytes": 8440
+        },
+        "initial_case_count": 39,
+        "selected_case_count": 39,
+        "all_original_case_identities_retained": true,
+        "additional_case_identities": [],
+        "counts": {
+          "tests": 39,
+          "passed": 39,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "skips": []
+      }
+    ],
+    "counts": {
+      "tests": 120,
+      "passed": 119,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 1
+    },
+    "unique_case_identities": 120,
+    "case_delta_vs_initial": 2,
+    "raw_original_attempts_retained": true,
+    "tests_rerun_by_reviewer": false
+  },
+  "source_review_timing": {
+    "initial_1315_report_created_utc": "2026-12-04T22:13:23.846911+00:00",
+    "setup_edit_mtime_utc": "2026-12-04T22:15:12.355771+00:00",
+    "note": "The initial1315 report predates this later pin repair. Its historical receipt and hash remain unchanged; this supplement reviews the later change and its focused evidence."
+  },
+  "limits": [
+    "The Windows open-destination replacement case remains explicitly skipped on Linux.",
+    "These contracts use inert synthetic interpreter/model fixtures and do not claim native ASR inference or recognition quality.",
+    "Windows source and sealed installed gates are configured, not reported passed until their exact-head CI executes."
+  ]
+}

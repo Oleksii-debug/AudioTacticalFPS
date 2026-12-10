@@ -1,0 +1,58 @@
+RUN: required suite: tests/test_transcription_setup.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/2f628550db2f/audio-full-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/2f628550db2f/integration/carr-library
+configfile: pyproject.toml
+collecting ... collected 39 items
+
+tests/test_transcription_setup.py::test_production_source_and_first_party_helpers_keep_exact_reviewed_pins PASSED [  2%]
+tests/test_transcription_setup.py::test_inspection_is_read_only_and_finds_interpreter_and_model PASSED [  5%]
+tests/test_transcription_setup.py::test_fresh_output_reuses_preparer_bridge_and_complete_runtime_admission PASSED [  7%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed0] PASSED [ 10%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed1] PASSED [ 12%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed2] PASSED [ 15%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed3] PASSED [ 17%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed4] PASSED [ 20%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed5] PASSED [ 23%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed6] PASSED [ 25%]
+tests/test_transcription_setup.py::test_invalid_consent_and_selections_never_publish[changed7] PASSED [ 28%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[source] PASSED [ 30%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[same-size-runtime] PASSED [ 33%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[added-file] PASSED [ 35%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[missing-model] PASSED [ 38%]
+tests/test_transcription_setup.py::test_changed_reviewed_inputs_fail_before_publication[venv] PASSED [ 41%]
+tests/test_transcription_setup.py::test_relocated_virtual_environment_is_not_claimed_portable PASSED [ 43%]
+tests/test_transcription_setup.py::test_hard_linked_runtime_files_are_refused PASSED [ 46%]
+tests/test_transcription_setup.py::test_existing_output_is_unchanged PASSED [ 48%]
+tests/test_transcription_setup.py::test_output_cannot_overlap_the_reviewed_installation PASSED [ 51%]
+tests/test_transcription_setup.py::test_probe_failure_removes_only_own_stage PASSED [ 53%]
+tests/test_transcription_setup.py::test_cancelled_review_never_creates_output PASSED [ 56%]
+tests/test_transcription_setup.py::test_probe_created_cache_invalidates_complete_inventory PASSED [ 58%]
+tests/test_transcription_setup.py::test_post_move_sync_failure_keeps_published_output_for_review PASSED [ 61%]
+tests/test_transcription_setup.py::test_missing_interpreter_is_explicit PASSED [ 64%]
+tests/test_transcription_setup.py::test_multiple_complete_models_are_discovered_without_silent_choice PASSED [ 66%]
+tests/test_transcription_setup.py::test_dependency_location_probe_uses_owned_isolated_offline_command PASSED [ 69%]
+tests/test_transcription_setup.py::test_dependency_probe_rejects_incomplete_reply PASSED [ 71%]
+tests/test_transcription_setup.py::test_real_probe_execution_admits_missing_local_zip_but_rejects_external_path[missing-local-stdlib-zip] PASSED [ 74%]
+tests/test_transcription_setup.py::test_real_probe_execution_admits_missing_local_zip_but_rejects_external_path[external-search-path] PASSED [ 76%]
+tests/test_transcription_setup.py::test_external_python_paths_and_executable_startup_hooks_are_refused[escape.pth-../elsewhere\n] PASSED [ 79%]
+tests/test_transcription_setup.py::test_external_python_paths_and_executable_startup_hooks_are_refused[python._pth-/external\n] PASSED [ 82%]
+tests/test_transcription_setup.py::test_external_python_paths_and_executable_startup_hooks_are_refused[startup.pth-import unwanted\n] PASSED [ 84%]
+tests/test_transcription_setup.py::test_external_python_paths_and_executable_startup_hooks_are_refused[windows.pth-C:\\external\n] PASSED [ 87%]
+tests/test_transcription_setup.py::test_local_embedded_python_path_file_is_preserved PASSED [ 89%]
+tests/test_transcription_setup.py::test_raw_rights_provenance_is_retained_under_personal_only_profile PASSED [ 92%]
+tests/test_transcription_setup.py::test_model_directly_under_installation_uses_same_single_root_boundary PASSED [ 94%]
+tests/test_transcription_setup.py::test_cancellation_during_copy_keeps_original_and_removes_stage PASSED [ 97%]
+tests/test_transcription_setup.py::test_installed_helpers_are_sealed_only_and_never_fall_back_to_sibling_scripts PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-r8w9n9sc/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/test_transcription_setup.py::test_fresh_output_reuses_preparer_bridge_and_complete_runtime_admission
+0.07s call     tests/test_transcription_setup.py::test_local_embedded_python_path_file_is_preserved
+0.07s call     tests/test_transcription_setup.py::test_post_move_sync_failure_keeps_published_output_for_review
+0.07s call     tests/test_transcription_setup.py::test_model_directly_under_installation_uses_same_single_root_boundary
+0.07s call     tests/test_transcription_setup.py::test_raw_rights_provenance_is_retained_under_personal_only_profile
+============================== 39 passed in 1.17s ==============================
+PASS: tests/test_transcription_setup.py: junit_passed=39, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.40
+Required suites complete: 1; passed=1; failed=0

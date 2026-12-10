@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "status": "DONE_SOURCE",
+  "scope": "Guard an independent PDF review decision against truncation or changed glyphs returned by the preview control.",
+  "platform": "Linux synthetic control boundary with the existing fake_wx fixture, plus complete source review and locale suites",
+  "base": "dd95ff3e9ddb13b8d49ee743c4f10ad44923e47a",
+  "source_snapshot_verified_before_changes": {
+    "paths": 3012,
+    "trees": [
+      "src",
+      "tests",
+      "scripts",
+      "bootstrap"
+    ]
+  },
+  "change": {
+    "path": "carr-library/src/carr_library/ui/source_review.py",
+    "preimage": "50b6c87c009baad87caff29286a1fb8797fdd1db",
+    "postimage": "7e539685c5ef3cd60248a0e18c017c42567bd288",
+    "policy": "Read the control back just before confirmation. CRLF and LF are equivalent for presentation only. Never change the stored page or normalize glyphs and spaces. On a mismatch clear the confirmation and show the existing localized source-preview error."
+  },
+  "test": {
+    "path": "carr-library/tests/ui/test_source_review.py",
+    "preimage": "2e96473a8ca3ad7f031bd938374ad91432e62e66",
+    "postimage": "fac22fdae5ddfd36854aa1f44193b5d7ac08f3d5"
+  },
+  "before": {
+    "command": "python -B scripts/ci_check.py tests/ui/test_source_review.py::test_review_refuses_changed_or_truncated_displayed_page",
+    "failed": 8,
+    "passed": 0,
+    "skipped": 0,
+    "log_sha256": "c68adacdc5b833e0851c663c14ee31657e4b3e8d6ad86e8dd4a48bea814e2eb7"
+  },
+  "after": {
+    "command": "python -B scripts/ci_check.py --jobs 2 tests/ui/test_source_review.py tests/ui/test_remaining_dialog_locale.py",
+    "suites": 2,
+    "passed": 99,
+    "failed": 0,
+    "skipped": 0,
+    "log_sha256": "fb7d706f61f419601b560e6bc54da69d76736d7ca719f9fe7e45fd039eac07fa"
+  },
+  "limitations": [
+    "Synthetic control mismatch reproduces the missing readback guard. It does not demonstrate a specific native wx defect.",
+    "No holdout data, training, OCR inference, model registration, quality threshold change, rights admission, native qualification or completed D10-B claim.",
+    "The existing independent human comparison and original-page identity requirements still apply."
+  ]
+}

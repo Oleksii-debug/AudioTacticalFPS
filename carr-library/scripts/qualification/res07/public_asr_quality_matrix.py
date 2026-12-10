@@ -23,6 +23,7 @@ def validate_observations(cases, observations):
     if len(cases) != 3 or len(expected) != 12 or type(observations) is not list:
         raise ValueError('Invalid public ASR comparison matrix.')
     seen = set()
+    durations = {}
     for row in observations:
         if (type(row) is not dict or type(row.get('row_index')) is not int
                 or type(row.get('selected_language')) is not str
@@ -48,6 +49,10 @@ def validate_observations(cases, observations):
                 or not 0 <= row['language_probability'] <= 1
                 or type(row.get('detected_language')) is not str or not row['detected_language']):
             raise ValueError('Invalid public ASR observation metadata.')
+        # Same immutable audio and decoder runtime: beam/language do not
+        # change the reported input duration. This is not PCM verification.
+        if durations.setdefault(key[0], row['duration']) != row['duration']:
+            raise ValueError('Different duration for matched public ASR input.')
         segments = row.get('segments')
         if type(segments) is not list:
             raise ValueError('Invalid public ASR segments.')
@@ -72,6 +77,7 @@ def _validate_scores(scored):
         raise ValueError('Incomplete public ASR score matrix.')
     seen = set()
     references = {}
+    cases = {}
     for row in scored:
         if (type(row) is not dict or type(row.get('row_index')) is not int
                 or type(row.get('selected_language')) is not str
@@ -92,6 +98,14 @@ def _validate_scores(scored):
                 or ref - deletion + insertion != recognized
                 or sub + deletion + insertion != errors):
             raise ValueError('Inconsistent public ASR word counts.')
+        if (type(row.get('id')) not in (int, str) or row['id'] == ''
+                or type(row.get('audio_sha256')) is not str
+                or len(row['audio_sha256']) != 64
+                or any(c not in '0123456789abcdef' for c in row['audio_sha256'])
+                or type(row.get('reference')) is not str or not row['reference'].strip()):
+            raise ValueError('Invalid public ASR scored input identity.')
+        cases.setdefault(row['row_index'], {field: row[field] for field in
+                         ('row_index', 'id', 'audio_sha256', 'reference')})
         identity = (row.get('id'), row.get('audio_sha256'), row.get('reference'), ref)
         if references.setdefault(row['row_index'], identity) != identity:
             raise ValueError('Different matched reference for public ASR scores.')
@@ -99,6 +113,9 @@ def _validate_scores(scored):
                 for language in LANGUAGES for profile in PROFILES}
     if len(references) != 3 or seen != expected:
         raise ValueError('Incomplete public ASR score matrix.')
+    # Recheck the full row contract even when called without prior admission.
+    # These derived cases establish consistency, not independent provenance.
+    validate_observations(list(cases.values()), scored)
 
 
 def aggregate(scored):
@@ -117,6 +134,8 @@ def aggregate(scored):
             metrics['word_error_rate'] = metrics['word_errors'] / metrics['reference_words']
             metrics['all_detected_uk'] = all(row['detected_language'] == 'uk' for row in group)
             metrics['elapsed_seconds'] = sum(row['elapsed_seconds'] for row in group)
+            if not _finite(metrics['elapsed_seconds']):
+                raise ValueError('Invalid total public ASR elapsed seconds.')
             metrics['empty_transcripts'] = sum(not row['transcript'] for row in group)
             result[profile][language] = metrics
     return result

@@ -3,6 +3,7 @@ name: RES-02 complete reader focus and current voice selection
 on:
   push:
     branches:
+      - 'res02/reader-voice-locale-f160-20261210'
       - 'res02/reader-completion-20261209'
       - 'res02/reading-state-continuation-4eda-20261209'
 
@@ -102,6 +103,9 @@ jobs:
       - name: Strict complete reader source regression gate
         run: |
           $suites = @(
+            'tests/ui/test_res02_reader_voice_locale.py',
+            'tests/reader/test_res02_reader_lifecycle.py',
+            'tests/reader/test_res02_navigation_admission.py',
             'tests/ui/test_res02_reader_focus.py',
             'tests/ui/test_res02_language_voice_dialog.py',
             'tests/ui/test_res02_bookmark_modal.py',

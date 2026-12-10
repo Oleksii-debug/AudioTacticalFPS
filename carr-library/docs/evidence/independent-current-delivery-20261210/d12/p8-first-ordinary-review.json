@@ -1,0 +1,688 @@
+{
+  "schema": "ac2e-p8-first-ordinary-small-receipt-review/1",
+  "reviewer": "/root/plan5_work",
+  "verdict": "FAIL_D12_B_REMAINS_IN_PROGRESS",
+  "source": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+  "run": 48499847329,
+  "job": 148993198049,
+  "artifact": 16381300840,
+  "archive_sha256": "32e84d8388de8fa1ee7a6e831394eb3cbe20eec78cf3161b94cd205310c0772e",
+  "archive_bytes": 545122,
+  "crc_clean_unique_members": 92,
+  "primary_report_count": 21,
+  "quality_report_count": 15,
+  "scope": "REGRESSION_ONLY",
+  "fresh_cohorts": 0,
+  "production_activation": false,
+  "factual_answer_support": "NOT_ASSESSED",
+  "decision": {
+    "failures": [
+      {
+        "actual": 0.8333333333333334,
+        "metric": "selected_edition_recall_at_5",
+        "minimum": 1.0,
+        "scope": "exposed-v1/selected/positive"
+      },
+      {
+        "actual": 0.7916666666666666,
+        "metric": "selected_edition_recall_at_5",
+        "minimum": 1.0,
+        "scope": "exposed-v2/selected/positive"
+      },
+      {
+        "actual": 0.4166666666666667,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v3/topic/overall"
+      },
+      {
+        "actual": 0.8333333333333334,
+        "metric": "selected_edition_recall_at_5",
+        "minimum": 1.0,
+        "scope": "exposed-v3/selected/positive"
+      },
+      {
+        "actual": 0.16666666666666666,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v3/selected/overall"
+      },
+      {
+        "actual": 0.3333333333333333,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v4/topic/overall"
+      },
+      {
+        "actual": 0.6666666666666666,
+        "metric": "selected_edition_recall_at_5",
+        "minimum": 1.0,
+        "scope": "exposed-v4/selected/positive"
+      },
+      {
+        "actual": 0.25,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v4/selected/overall"
+      },
+      {
+        "actual": 0.16666666666666666,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v5/topic/overall"
+      },
+      {
+        "actual": 0.3333333333333333,
+        "maximum": 0.1,
+        "metric": "negative_false_positive_rate",
+        "scope": "exposed-v5/selected/overall"
+      },
+      {
+        "actual": "FAIL",
+        "metric": "frozen_calibration_gate",
+        "scope": "calibration"
+      },
+      {
+        "actual": [
+          19,
+          34,
+          53,
+          55,
+          70,
+          73,
+          78,
+          88,
+          100,
+          111,
+          121,
+          172,
+          176,
+          197,
+          210,
+          221,
+          266,
+          292,
+          302,
+          338,
+          339,
+          359,
+          367
+        ],
+        "expected": [],
+        "metric": "exact_prediction_parity",
+        "scope": "ordinary-replay"
+      }
+    ]
+  },
+  "query_thresholds": {
+    "maximum_negative_false_positive_rate": 0.1,
+    "minimum_selected_edition_recall_at_5": 1.0,
+    "ordinary_exact_prediction_mismatches_allowed": 0
+  },
+  "exposed_cases": [
+    {
+      "cohort": "exposed-v1",
+      "primary_name": "regression",
+      "selected": {
+        "positive_count": 24,
+        "positive_misses": [
+          {
+            "ordinal": 3,
+            "language": "uk",
+            "selected_edition": "orchard-first"
+          },
+          {
+            "ordinal": 7,
+            "language": "uk",
+            "selected_edition": "kiln-first"
+          },
+          {
+            "ordinal": 8,
+            "language": "en",
+            "selected_edition": "kiln-revised"
+          },
+          {
+            "ordinal": 18,
+            "language": "en",
+            "selected_edition": "transfer-revised"
+          }
+        ],
+        "negative_count": 12,
+        "false_positive_count": 0,
+        "false_positive_ordinals": [],
+        "false_positive_rate": 0.0
+      },
+      "topic": {
+        "positive_count": 24,
+        "positive_misses": [],
+        "negative_count": 12,
+        "false_positive_count": 0,
+        "false_positive_ordinals": [],
+        "false_positive_rate": 0.0
+      }
+    },
+    {
+      "cohort": "exposed-v2",
+      "primary_name": "regression-v2",
+      "selected": {
+        "positive_count": 24,
+        "positive_misses": [
+          {
+            "ordinal": 6,
+            "language": "en",
+            "selected_edition": "nv2_w06_uk"
+          },
+          {
+            "ordinal": 9,
+            "language": "en",
+            "selected_edition": "nv2_w09_uk"
+          },
+          {
+            "ordinal": 18,
+            "language": "uk",
+            "selected_edition": "nv2_w06_en"
+          },
+          {
+            "ordinal": 20,
+            "language": "uk",
+            "selected_edition": "nv2_w08_en"
+          },
+          {
+            "ordinal": 21,
+            "language": "uk",
+            "selected_edition": "nv2_w09_en"
+          }
+        ],
+        "negative_count": 12,
+        "false_positive_count": 0,
+        "false_positive_ordinals": [],
+        "false_positive_rate": 0.0
+      },
+      "topic": {
+        "positive_count": 24,
+        "positive_misses": [],
+        "negative_count": 12,
+        "false_positive_count": 0,
+        "false_positive_ordinals": [],
+        "false_positive_rate": 0.0
+      }
+    },
+    {
+      "cohort": "exposed-v3",
+      "primary_name": "regression-v3",
+      "selected": {
+        "positive_count": 24,
+        "positive_misses": [
+          {
+            "ordinal": 10,
+            "language": "uk",
+            "selected_edition": "p6v3-05-en"
+          },
+          {
+            "ordinal": 12,
+            "language": "uk",
+            "selected_edition": "p6v3-06-en"
+          },
+          {
+            "ordinal": 13,
+            "language": "en",
+            "selected_edition": "p6v3-07-uk"
+          },
+          {
+            "ordinal": 19,
+            "language": "en",
+            "selected_edition": "p6v3-10-uk"
+          }
+        ],
+        "negative_count": 12,
+        "false_positive_count": 2,
+        "false_positive_ordinals": [
+          {
+            "ordinal": 26,
+            "language": "uk",
+            "selected_edition": "p6v3-02-en"
+          },
+          {
+            "ordinal": 30,
+            "language": "uk",
+            "selected_edition": "p6v3-06-en"
+          }
+        ],
+        "false_positive_rate": 0.16666666666666666
+      },
+      "topic": {
+        "positive_count": 24,
+        "positive_misses": [],
+        "negative_count": 12,
+        "false_positive_count": 5,
+        "false_positive_ordinals": [
+          {
+            "ordinal": 26,
+            "language": "uk",
+            "selected_edition": null
+          },
+          {
+            "ordinal": 28,
+            "language": "uk",
+            "selected_edition": null
+          },
+          {
+            "ordinal": 32,
+            "language": "uk",
+            "selected_edition": null
+          },
+          {
+            "ordinal": 34,
+            "language": "uk",
+            "selected_edition": null
+          },
+          {
+            "ordinal": 36,
+            "language": "uk",
+            "selected_edition": null
+          }
+        ],
+        "false_positive_rate": 0.4166666666666667
+      }
+    },
+    {
+      "cohort": "exposed-v4",
+      "primary_name": "independent",
+      "selected": {
+        "positive_count": 24,
+        "positive_misses": [
+          {
+            "ordinal": 2,
+            "language": "uk",
+            "selected_edition": "rw4_nivensill_dew_en"
+          },
+          {
+            "ordinal": 4,
+            "language": "uk",
+            "selected_edition": "rw4_orsel_tile_en"
+          },
+          {
+            "ordinal": 5,
+            "language": "en",
+            "selected_edition": "rw4_tavren_ferry_uk"
+          },
+          {
+            "ordinal": 10,
+            "language": "uk",
+            "selected_edition": "rw4_avelin_echo_en"
+          },
+          {
+            "ordinal": 12,
+            "language": "uk",
+            "selected_edition": "rw4_dorven_binding_en"
+          },
+          {
+            "ordinal": 19,
+            "language": "en",
+            "selected_edition": "rw4_brelna_tools_uk"
+          },
+          {
+            "ordinal": 20,
+            "language": "uk",
+            "selected_edition": "rw4_brelna_tools_en"
+          },
+          {
+            "ordinal": 24,
+            "language": "uk",
+            "selected_edition": "rw4_umerin_starwheel_en"
+          }
+        ],
+        "negative_count": 12,
+        "false_positive_count": 3,
+        "false_positive_ordinals": [
+          {
+            "ordinal": 26,
+            "language": "en",
+            "selected_edition": "rw4_tavren_ferry_uk"
+          },
+          {
+            "ordinal": 30,
+            "language": "en",
+            "selected_edition": "rw4_umerin_starwheel_uk"
+          },
+          {
+            "ordinal": 35,
+            "language": "uk",
+            "selected_edition": "rw4_ivarrel_path_en"
+          }
+        ],
+        "false_positive_rate": 0.25
+      },
+      "topic": {
+        "positive_count": 24,
+        "positive_misses": [],
+        "negative_count": 12,
+        "false_positive_count": 4,
+        "false_positive_ordinals": [
+          {
+            "ordinal": 26,
+            "language": "en",
+            "selected_edition": null
+          },
+          {
+            "ordinal": 32,
+            "language": "uk",
+            "selected_edition": null
+          },
+          {
+            "ordinal": 34,
+            "language": "uk",
+            "selected_edition": null
+          },
+          {
+            "ordinal": 35,
+            "language": "uk",
+            "selected_edition": null
+          }
+        ],
+        "false_positive_rate": 0.3333333333333333
+      }
+    },
+    {
+      "cohort": "exposed-v5",
+      "primary_name": "regression-v5",
+      "selected": {
+        "positive_count": 24,
+        "positive_misses": [],
+        "negative_count": 12,
+        "false_positive_count": 4,
+        "false_positive_ordinals": [
+          {
+            "ordinal": 13,
+            "language": "en",
+            "selected_edition": "v5_ferry_early"
+          },
+          {
+            "ordinal": 32,
+            "language": "uk",
+            "selected_edition": "v5_seeds_late"
+          },
+          {
+            "ordinal": 34,
+            "language": "uk",
+            "selected_edition": "v5_spokes_late"
+          },
+          {
+            "ordinal": 35,
+            "language": "uk",
+            "selected_edition": "v5_comet_late"
+          }
+        ],
+        "false_positive_rate": 0.3333333333333333
+      },
+      "topic": {
+        "positive_count": 24,
+        "positive_misses": [],
+        "negative_count": 12,
+        "false_positive_count": 2,
+        "false_positive_ordinals": [
+          {
+            "ordinal": 31,
+            "language": "uk",
+            "selected_edition": null
+          },
+          {
+            "ordinal": 34,
+            "language": "uk",
+            "selected_edition": null
+          }
+        ],
+        "false_positive_rate": 0.16666666666666666
+      }
+    }
+  ],
+  "ordinary_summary": {
+    "decision": {
+      "complete_scopes": 384,
+      "counts": {
+        "en": {
+          "admitted_negative": 7,
+          "negative": 116,
+          "negative_false_positive_rate": 0.0603448275862069,
+          "positive": 12,
+          "retained_positive": 8
+        },
+        "overall": {
+          "admitted_negative": 30,
+          "negative": 348,
+          "negative_false_positive_rate": 0.08620689655172414,
+          "positive": 36,
+          "retained_positive": 30
+        },
+        "sk": {
+          "admitted_negative": 14,
+          "negative": 116,
+          "negative_false_positive_rate": 0.1206896551724138,
+          "positive": 12,
+          "retained_positive": 11
+        },
+        "uk": {
+          "admitted_negative": 9,
+          "negative": 116,
+          "negative_false_positive_rate": 0.07758620689655173,
+          "positive": 12,
+          "retained_positive": 11
+        }
+      },
+      "fully_evaluated_queries": 24,
+      "negative_subgroups": {
+        "original-negative": {
+          "admitted_negative": 20,
+          "negative": 192
+        },
+        "wrong-edition": {
+          "admitted_negative": 10,
+          "negative": 156
+        }
+      },
+      "prediction_mismatches": [
+        19,
+        34,
+        53,
+        55,
+        70,
+        73,
+        78,
+        88,
+        100,
+        111,
+        121,
+        172,
+        176,
+        197,
+        210,
+        221,
+        266,
+        292,
+        302,
+        338,
+        339,
+        359,
+        367
+      ],
+      "query_negative_subgroups": {
+        "en": {
+          "original-negative": {
+            "false_positive_rate": 0.75,
+            "queries": 4,
+            "queries_with_any_admission": 3
+          },
+          "wrong-edition": {
+            "false_positive_rate": 0.75,
+            "queries": 4,
+            "queries_with_any_admission": 3
+          }
+        },
+        "overall": {
+          "original-negative": {
+            "false_positive_rate": 0.75,
+            "queries": 12,
+            "queries_with_any_admission": 9
+          },
+          "wrong-edition": {
+            "false_positive_rate": 0.6666666666666666,
+            "queries": 12,
+            "queries_with_any_admission": 8
+          }
+        },
+        "sk": {
+          "original-negative": {
+            "false_positive_rate": 0.75,
+            "queries": 4,
+            "queries_with_any_admission": 3
+          },
+          "wrong-edition": {
+            "false_positive_rate": 1.0,
+            "queries": 4,
+            "queries_with_any_admission": 4
+          }
+        },
+        "uk": {
+          "original-negative": {
+            "false_positive_rate": 0.75,
+            "queries": 4,
+            "queries_with_any_admission": 3
+          },
+          "wrong-edition": {
+            "false_positive_rate": 0.25,
+            "queries": 4,
+            "queries_with_any_admission": 1
+          }
+        }
+      }
+    },
+    "elapsed_seconds": 40.593000000000075,
+    "p3_comparison": {
+      "changed_ordinals": [
+        13,
+        19,
+        34,
+        53,
+        55,
+        56,
+        57,
+        70,
+        72,
+        73,
+        78,
+        88,
+        97,
+        100,
+        111,
+        113,
+        115,
+        121,
+        127,
+        132,
+        172,
+        176,
+        197,
+        199,
+        209,
+        210,
+        221,
+        268,
+        272,
+        338,
+        359
+      ],
+      "new_admitted": 60,
+      "new_rejected": 324,
+      "old_admitted": 89,
+      "old_rejected": 295
+    },
+    "schema": "res11-p8-selected-product-replay/1",
+    "source_commit": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+    "status": "FAIL"
+  },
+  "ordinary_process": {
+    "source_commit": "2e855b2d8e508af237b3d2542f870d8b8510292a",
+    "phase": "ordinary-replay",
+    "attempts": 1,
+    "status": "FAIL",
+    "process_id": 5660,
+    "exited": true,
+    "completed_before_deadline": true,
+    "stop_confirmed": true,
+    "exit_code": 2,
+    "elapsed_seconds": 41.49411,
+    "hard_timeout_seconds": 1230,
+    "retry": false,
+    "ordinary_search_slots": 384,
+    "native_model_resources": 2
+  },
+  "calibration_gate": {
+    "status": "FAIL",
+    "failures": [
+      "The full product path did not confirm the calibration improvement."
+    ],
+    "overall": {
+      "mrr": 1.0,
+      "ndcg": 0.9867467835427517,
+      "negative_false_positive_rate": 0.3333333333333333,
+      "negative_queries": 12,
+      "p50_ms": 635.3603999999677,
+      "p95_ms": 893.9460999999937,
+      "positive_queries": 12,
+      "precision": 0.6,
+      "recall": 1.0
+    },
+    "by_language": {
+      "en": {
+        "mrr": 1.0,
+        "ndcg": 0.9918669958722923,
+        "negative_false_positive_rate": 0.25,
+        "negative_queries": 4,
+        "p50_ms": 493.9997000000176,
+        "p95_ms": 798.417900000004,
+        "positive_queries": 4,
+        "precision": 0.6,
+        "recall": 1.0
+      },
+      "sk": {
+        "mrr": 1.0,
+        "ndcg": 0.9918669958722923,
+        "negative_false_positive_rate": 0.25,
+        "negative_queries": 4,
+        "p50_ms": 559.480150000013,
+        "p95_ms": 899.1876999999704,
+        "positive_queries": 4,
+        "precision": 0.6,
+        "recall": 1.0
+      },
+      "uk": {
+        "mrr": 1.0,
+        "ndcg": 0.9765063588836705,
+        "negative_false_positive_rate": 0.5,
+        "negative_queries": 4,
+        "p50_ms": 743.0105500000082,
+        "p95_ms": 893.9460999999937,
+        "positive_queries": 4,
+        "precision": 0.6,
+        "recall": 1.0
+      }
+    },
+    "independent_cohort": "NOT_RUN"
+  },
+  "legacy_gate": {
+    "status": "PASS",
+    "failures": [],
+    "limits": {
+      "maximum_individual_topic_fpr": 0.25,
+      "maximum_pooled_topic_fpr": 0.1,
+      "maximum_recall_mrr_loss": 0.05
+    },
+    "pooled_topic_negative_false_positive_rate": 0.0
+  },
+  "policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "protocol_sha256": "bef773bb7cd04ea32f2717c59e5f772ef1b66288749338a5162e58222a91c24a",
+  "frozen_pair_cutoff": -7.29570460319519,
+  "frozen_pair_cutoff_hex": "-0x1.d2ecd30000000p+2",
+  "bounded_review": "Only original retained reports and their case metrics read; no model/weights download, inference, source change, threshold change or campaign replay. Primary raw selected-positive misses and negative flags agree with the reported case-level decision. This is not a new independent fresh-corpus qualification.",
+  "original_quality_report_sha256": "1c3cc2ce544cb5d9cf8db0abc504031b077062823d83d15100010f10bd09c57c"
+}

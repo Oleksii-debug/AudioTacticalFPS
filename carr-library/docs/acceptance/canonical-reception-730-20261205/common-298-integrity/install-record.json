@@ -1,0 +1,47 @@
+{
+  "source_commit": "298fb737a7db456c369206512faabd2d91eb13a8",
+  "wheel_sha256": "6e1ad37ea594dbfc87487fd70d01367ab9ad201458300e864522ed54000bd8d8",
+  "commands": [
+    {
+      "command": [
+        "/tmp/resonance-qualification-298fb737-20261204/environment/bin/python",
+        "-B",
+        "-m",
+        "pip",
+        "install",
+        "--no-index",
+        "--no-deps",
+        "--no-compile",
+        "/workspace/scratch/65d05310cdc5/installed-298fb737-qualification/dist/universal_research_library-0.2.0.dev3-py3-none-any.whl"
+      ],
+      "returncode": 0,
+      "stdout_file": "install.stdout.log",
+      "stdout_sha256": "64d57c9c27e8e43a3cc6dcb17c4cccac429787a4a3cf1dbcc954bf2fc40a765c"
+    },
+    {
+      "command": [
+        "/tmp/resonance-qualification-298fb737-20261204/environment/bin/python",
+        "-B",
+        "-m",
+        "pip",
+        "check"
+      ],
+      "returncode": 0,
+      "stdout_file": "pip-check.stdout.log",
+      "stdout_sha256": "9261363b733079a641c2e4cc9bc46ffa1d8336945a87f807b6cf68847dbc9b09"
+    }
+  ],
+  "origin_command": [
+    "/tmp/resonance-qualification-298fb737-20261204/environment/bin/python",
+    "-I",
+    "-B",
+    "-c",
+    "import hashlib,importlib,importlib.metadata as m,json,site,sys\nfrom pathlib import Path\nrepo=Path(sys.argv[1]);selected={}\nfor name in ('carr_library','bootstrap','carr_library.reader._capture_original','carr_library.audio.media_worker','carr_library.conversion.service','carr_library.audio.jobs','carr_library.audio.capture_process','carr_library.ingest.pipeline','carr_library.ingest.publication_settlement'):\n module=importlib.import_module(name);path=Path(module.__file__).resolve(strict=True)\n assert path.is_relative_to(Path(sys.prefix).resolve()) and not path.is_relative_to(repo)\n if name=='bootstrap': expected=repo/'carr-library/bootstrap/__init__.py'\n elif name=='carr_library': expected=repo/'carr-library/src/carr_library/__init__.py'\n else: expected=(repo/'carr-library/src').joinpath(*name.split('.')).with_suffix('.py')\n assert path.read_bytes()==expected.read_bytes()\n selected[name]=dict(path=str(path),sha256=hashlib.sha256(path.read_bytes()).hexdigest())\nprint(json.dumps(dict(isolated=bool(sys.flags.isolated),bytecode_disabled=bool(sys.flags.dont_write_bytecode),user_site_enabled=site.ENABLE_USER_SITE,python=sys.executable,prefix=sys.prefix,sys_path=sys.path,selected_modules=selected,pytest=m.version('pytest'),reportlab=m.version('reportlab')),indent=2))\n",
+    "/tmp/resonance-integrity-298fb737-20261204"
+  ],
+  "shared_test_environment_modified": false,
+  "downloads": false,
+  "selected_origin_modules": 9,
+  "new_publication_settlement_origin_verified": true,
+  "installed_capture_process_origin_verified": true
+}

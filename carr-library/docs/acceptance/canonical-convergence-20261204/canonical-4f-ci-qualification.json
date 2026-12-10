@@ -1,0 +1,205 @@
+{
+  "status": "DONE",
+  "schema": 1,
+  "prior_commit": "8c41cbfc7917214a6b37c7b123f54497cd39beb1",
+  "incoming_canonical_commit": "4f08d75d1305667588c5649c6a5018d252933b3a",
+  "basis": "Exact file composition and executed controller/module receipts; no claim of native installed bulk execution.",
+  "source_files": {
+    ".github/workflows/carr-windows.yml": {
+      "bytes": 137231,
+      "sha256": "1d0289346dfb6d055aa00287f76fe366b83849d5c556ff169e64c3fe2500678d",
+      "git_blob": "2f1c13a748d776dcfb8219a39b92aa30084fea07"
+    },
+    ".github/workflows/resonance-installed-bulk-controller-windows.yml": {
+      "bytes": 12619,
+      "sha256": "720f33f9647b2304edac12407abec03e58fc9cf02b637ba2e137dffb3cd72f50",
+      "git_blob": "0028432def4a5e6f74c7b0b5e9e8a1bfde81db46"
+    },
+    "carr-library/scripts/installed_bulk_qualification.py": {
+      "bytes": 52800,
+      "sha256": "dda117617d4c78f44463dd1ecb1e319b234e00031ae3c72830546b473571531d",
+      "git_blob": "eb63080dccc9425b38d2f18913626eadb1a1694f"
+    },
+    "carr-library/tests/packaging/test_installed_bulk_qualification.py": {
+      "bytes": 32838,
+      "sha256": "27fd5ce764d8aa9bbd6b0039dd17c3275e77e4d45c6b05e2ae41e26a3ddd41c7",
+      "git_blob": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7"
+    },
+    "carr-library/scripts/ci_check.py": {
+      "bytes": 23712,
+      "sha256": "121794378c855094ed71949ab77fca3c53add14d4e1661484a99232616cfd572",
+      "git_blob": "d5f434f5334b3fe73dfd45e8ac30dedb16c4527a"
+    },
+    "carr-library/scripts/final_core_selectors.py": {
+      "bytes": 5416,
+      "sha256": "cf8eff83851416c00663959e46104dc8727dad892f5b9faaeb1906b89b558e20",
+      "git_blob": "d12a1870a706befa7d0b4fb50840faa2f922b24f"
+    },
+    "carr-library/scripts/final_core_windows_selectors.json": {
+      "bytes": 30621,
+      "sha256": "9dc17f0f445b8cedf7e61c322ff333eae04f5fb95860cf49c0ab895ba468b1ff",
+      "git_blob": "51fdcd81d6faddda1654bf14cbef0b3621602157"
+    }
+  },
+  "controller_behavior": "AST identical to incoming4f after removing only module docstring and normalizing the three accepted-union inventory constants.",
+  "test_union": "Exact incoming4f test module; preserved controller assertions plus original-prefix and appended named-output selection guards.",
+  "ci_check_git_blob": "d5f434f5334b3fe73dfd45e8ac30dedb16c4527a",
+  "bulk_selection": {
+    "old_occurrences": 239,
+    "old_prefix_unchanged": true,
+    "new_selector": "tests/audio/test_res01_named_openvoice_output_authority.py",
+    "new_selector_worker": "A",
+    "new_selector_occurrences": 1,
+    "occurrences": 240,
+    "unique_selectors": 238,
+    "unique_module_files": 235,
+    "worker_occurrences": {
+      "A": 234,
+      "B": 6
+    },
+    "prefix_sha256": "6b7dceaae6bff20f4cd624276185526b8fa663381bfab282977617f6a47d6ea8",
+    "full_sha256": "0d1b69c208381937f0724f7ff4c3e3b9213b0356e0b50762d44d7e4fe91ff6df"
+  },
+  "bulk_cardinality": {
+    "prior_required": {
+      "A": 6654,
+      "B": 118
+    },
+    "new_required": {
+      "A": 6665,
+      "B": 118
+    },
+    "total_required": 6783,
+    "new_executed_cases": 11,
+    "new_case_identities": [
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_output_unchanged_control[1]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_output_unchanged_control[0.5]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_output_unchanged_control[0]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_rejects_late_stage_substitution[1]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_rejects_late_stage_substitution[0.5]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_rejects_stage_mutation_during_final_review[1]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_rejects_stage_mutation_during_final_review[0.5]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_gain_must_preserve_geometry[2399-1]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_gain_must_preserve_geometry[2401-1]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_gain_must_preserve_geometry[2400-2]"
+      },
+      {
+        "classname": "tests.audio.test_res01_named_openvoice_output_authority",
+        "name": "test_named_refuses_stereo_transfer"
+      }
+    ],
+    "prior_exact_cardinality_proof": "final77-ci-composition-qualification.json",
+    "prior_cases_execution_not_reclaimed": true
+  },
+  "distribution": {
+    "declared_python_files": 481,
+    "carr_library_files": 466,
+    "bootstrap_files": 15,
+    "declared_package_inventory_sha256": "c5476bd875d85403927c9ca7d670a4ebad513b05c1da0e999cd73fc1a2cb2d52"
+  },
+  "workflow_pins": {
+    "carr-library/scripts/installed_bulk_qualification.py": "eb63080dccc9425b38d2f18913626eadb1a1694f",
+    "carr-library/tests/packaging/test_installed_bulk_qualification.py": "7bfefcfc0084ec4af957b3fcecb9655ab38cd8f7",
+    "carr-library/scripts/ci_check.py": "d5f434f5334b3fe73dfd45e8ac30dedb16c4527a",
+    "carr-library/src/carr_library/audio/capture_process.py": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+    "carr-library/src/carr_library/audio/capture_types.py": "a94b63e644f800b80b0cb507d52377c8416052bb",
+    "carr-library/src/carr_library/audio/windows_job.py": "64953a31f6949c9f85ff5a2c6426f6126715e473"
+  },
+  "all_six_current_blobs_match": true,
+  "finite_windows_plan": {
+    "status": "PASS actual read_plan()",
+    "module_pins": 109,
+    "populations": {
+      "source": 105,
+      "installed": 81,
+      "installed_media": 19
+    },
+    "plan_sha256": "9dc17f0f445b8cedf7e61c322ff333eae04f5fb95860cf49c0ab895ba468b1ff",
+    "no_changes": true
+  },
+  "carr_push_admission": {
+    "added_exact_branch": "resonance/canonical-convergence-20261204",
+    "all_other_bytes_identical_to_prior": true,
+    "retained": [
+      "pull_request branch and path admission",
+      "push path filters",
+      "permissions",
+      "concurrency",
+      "jobs",
+      "budgets",
+      "exact-event checkout",
+      "selectors"
+    ],
+    "reason": "Run the existing integrated Windows qualification on this exact approved integration branch when moving canonical base creates a PR conflict."
+  },
+  "limits": [
+    "The27 controller cases execute in this receipt; the11 new authority cases are linked to the separate five-module308PASS receipt.",
+    "6783 is the exact required native installed bulk cardinality, not a Linux execution claim for those6783 cases.",
+    "No hosted Windows, native GUI, hardware, real voice/model or final product acceptance is inferred."
+  ],
+  "recorded_utc": "2026-12-04T23:28:13.240082+00:00",
+  "controller_execution": {
+    "attempt": "20261204T232659Z-c8c738d4",
+    "finished_utc": "2026-12-04T23:27:03.020740+00:00",
+    "counts": {
+      "tests": 27,
+      "passed": 27,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "input_sha256_before": "2e4c116b9d720bc9e4e4bf04b0451623080cc633b4e09d5a462ff06e1109307f",
+    "input_sha256_after": "2e4c116b9d720bc9e4e4bf04b0451623080cc633b4e09d5a462ff06e1109307f",
+    "source_changes_during_run": {}
+  },
+  "authority_receipt": {
+    "module": "tests/audio/test_res01_named_openvoice_output_authority.py",
+    "junit_sha256": "a4f67b5780f2cc11e376191c939ca6835a44fa3696bec2b9bc739d4a3ae3c2b2",
+    "source_sha256": "813ea3a14268989e4e244a744ce0aec6aa745e4f67da8c6a1f671bfc079a9dd4",
+    "counts": {
+      "tests": 11,
+      "passed": 11,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "full_scope_qualification": "canonical-4f-openvoice-qualification.json"
+  },
+  "evidence": {
+    "archive": "canonical-4f-ci-evidence.tar.gz",
+    "bytes": 140026,
+    "sha256": "2b42ded0c082f4e7472f21bf46618ffed1ef9becf659c6b61950fd74ea02bb64",
+    "entries": 12,
+    "index": "canonical-4f-ci-evidence-index.json",
+    "index_sha256": "677f8834ab32fd77970064d0f9a5a55c37ed57e9bd1142e3ca06272986f88915"
+  }
+}

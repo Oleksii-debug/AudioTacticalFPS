@@ -1,0 +1,53 @@
+{
+  "schema": "conversion-independent-review/1",
+  "reviewer": "reader_audit",
+  "verdict": "APPROVE",
+  "blocking_findings": [],
+  "base_commit": "5b0edf6c2469290cb2e286f8f5bc43ee2e1fbd6c",
+  "source_sha256": {
+    "carr-library/src/carr_library/conversion/service.py": "64fd22a628511991782d67e1c6048d595f9f4963f4f9b06834dadcbf1a67a0af",
+    "carr-library/tests/conversion/test_publication_text_identity.py": "09bd3cc28ce3b3adcb3b0f0268e8ddf852a379148bd49f9f797cf6573d1a5b9b"
+  },
+  "review_findings": [
+    "Final published text is hashed against the worker-derived report before the provenance completion marker moves.",
+    "An outer existing verified_reader remains held through the hash helper final cancellation callback after the inner reader closes; successful finalization rechecks native change time and path/descriptor identity.",
+    "Windows payload readers already use native read-only sharing. The nested readers are compatible, while attempted writes or replacement during the callback remain blocked; callback errors release both readers before ownership cleanup.",
+    "Cancellation cleanup now requires the expected original digest as well as file identity before unlinking, preserving same-size external text with restored mtime even where Windows stat identity uses creation time.",
+    "Failure after a completed provenance move retains the existing matching-pair inspection semantics. Original input bytes, no-replace destination selection and quotation non-authority remain intact.",
+    "Tests exercise real supervised conversion and explicit handoff, including changed/replaced/deleted output, restored mtime, cancellation cleanup/retry and the callback after the inner hash reader closes."
+  ],
+  "strict_regressions": {
+    "state": "PASS",
+    "required_suites": 3,
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "xfail": 0,
+    "xpass": 0,
+    "exit_code": 0,
+    "command": "PYTHONDONTWRITEBYTECODE=1 /workspace/scratch/65d05310cdc5/test-env/bin/python -B scripts/ci_check.py --jobs 3 tests/conversion/test_publication_text_identity.py tests/conversion/test_conversion.py tests/conversion/test_reading_handoff.py",
+    "suites": [
+      {
+        "suite": "tests/conversion/test_publication_text_identity.py",
+        "passed": 12,
+        "elapsed_seconds": 2.73
+      },
+      {
+        "suite": "tests/conversion/test_reading_handoff.py",
+        "passed": 8,
+        "elapsed_seconds": 3.99
+      },
+      {
+        "suite": "tests/conversion/test_conversion.py",
+        "passed": 30,
+        "elapsed_seconds": 4.78
+      }
+    ],
+    "stdout": "independent-reader-review-ci.stdout.log",
+    "stdout_sha256": "14ec3c1f1230f0aa188ad5d04404d5add052bad377d2816dd992d0975e79ddd4",
+    "environment": "Linux, Python 3.12.16; source packages; strict offline execution"
+  },
+  "git_diff_check": "PASS",
+  "native_windows_execution": "NOT_RUN by this reviewer; Windows behavior reviewed against existing native verified_reader implementation and native CI remains separate.",
+  "repository_edits_or_remote_mutations_by_reviewer": false
+}

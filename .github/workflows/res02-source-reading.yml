@@ -9,6 +9,7 @@ on:
   pull_request:
     branches:
       - resonance/res15-topic-projection-36f7022
+      - carr-library
     paths:
       - carr-library/src/**
       - carr-library/tests/**
@@ -22,7 +23,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: res02-source-reading-${{ github.event.pull_request.head.sha || github.sha }}
+  group: res02-source-reading-${{ github.event_name == 'pull_request' && github.event.pull_request.number == 2227 && 'pr-2227' || (github.event.pull_request.head.sha || github.sha) }}
   cancel-in-progress: false
 
 jobs:

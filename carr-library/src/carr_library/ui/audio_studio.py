@@ -1128,6 +1128,9 @@ class AudioStudioDialog:
         self._draft_controls.append(self._button(production_page, production_buttons, 'Preview plan', self.preview))
         self._button(production_page, production_buttons, 'Edit chapter clips', self.edit_clips)
         self._button(production_page, production_buttons, 'Edit scene markers...', self.edit_markers)
+        from .scene_music import show_scene_music_description
+        self._button(production_page, production_buttons, 'Scene music description at script cursor...',
+                     lambda event: show_scene_music_description(self))
         from .dialogue_take import (export_rendered_line, play_rendered_line,
                                     show_dialogue_take, show_line_delivery, show_line_language,
                                     show_role_stem_layout, show_role_voice)
@@ -1794,16 +1797,23 @@ class AudioStudioDialog:
             return
         try:
             self._capture()
+            # Keep the command feedback that the keyboard user or assistive
+            # reader is currently reading. Persistence still runs; failures
+            # and unsaved standalone-output guidance must still be reported.
+            status = getattr(self, 'status', None)
+            reading_status = status is not None and status.HasFocus()
             if self.controller.project_path is None:
                 if self.controller.output_dir is not None:
                     self._message(_studio_text(self, 'Use Save As to keep the draft for the selected standalone output folder.'))
                     return
                 self.controller.save_in_library()
                 self._refresh_text()
-                self._message(_studio_text(self, 'New audio project saved in the library, including its current draft.'))
+                if not reading_status:
+                    self._message(_studio_text(self, 'New audio project saved in the library, including its current draft.'))
                 return
             self.controller.save_recovery()
-            self._message(_studio_text(self, 'Recovery draft saved. Ctrl+S commits the project.'))
+            if not reading_status:
+                self._message(_studio_text(self, 'Recovery draft saved. Ctrl+S commits the project.'))
         except Exception as exc:
             self._message(_studio_text(self, 'Recovery draft was not saved: {error}',
                                        error=_studio_text(self, str(exc))))

@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tomllib
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -59,6 +60,25 @@ def make_result(directory, worker, rows):
 
 
 class SelectionAndResults(unittest.TestCase):
+    def test_installed_python_pin_matches_declared_package_files(self):
+        config = tomllib.loads((M.ROOT / 'pyproject.toml').read_text(encoding='utf-8'))
+        setuptools = config['tool']['setuptools']
+        files = set()
+        for package in setuptools['packages']:
+            root, *parts = package.split('.')
+            directory = M.ROOT.joinpath(setuptools['package-dir'][root], *parts)
+            self.assertTrue(directory.is_dir(), package)
+            # Source-only probes are not declared installed packages.
+            files.update(directory.glob('*.py'))
+        self.assertTrue(files)
+        if M.EXPECTED_PYTHON_FILES is None:
+            # Until the exact Windows collection is bound, the controller
+            # must refuse, never treat historical counts as current evidence.
+            self.assertEqual(M.EXPECTED_CASES, {'A': None, 'B': None})
+            self.assertIsNone(M.EXPECTED_TOTAL)
+        else:
+            self.assertEqual(M.EXPECTED_PYTHON_FILES, len(files))
+
     def test_unbound_inventory_refuses_controller_and_worker_before_any_launch(self):
         inventories = (
             (None, {'A': 1, 'B': 1}, 2),

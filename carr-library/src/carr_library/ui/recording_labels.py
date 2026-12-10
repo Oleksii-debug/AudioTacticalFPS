@@ -43,6 +43,23 @@ RECORDING_UK = {
     "Recording operation cancelled; unfinished audio discarded.": "Операцію запису скасовано; незавершене аудіо відкинуто.",
     "Cancelled. Previous saved recordings are preserved.": "Скасовано. Попередні збережені записи не змінено.",
     "Recording operation failed": "Помилка операції запису",
+    "FFmpeg stopped before recording started.\n"
+    "Check that the microphone is connected and that desktop apps can use it.\n"
+    "Choose Refresh microphones, then select the device again.": (
+        "FFmpeg завершив роботу до початку запису.\n"
+        "Перевірте, чи мікрофон підключено та чи мають класичні програми доступ до нього.\n"
+        "Натисніть «Оновити список мікрофонів» і знову виберіть пристрій."),
+    "Windows could not open the selected microphone. Check that your microphone is connected.\n"
+    "Check microphone access for desktop apps in Windows settings.\n"
+    "Choose Refresh microphones, then select the device again.": (
+        "Не вдалося відкрити вибраний мікрофон у Windows. Перевірте, чи мікрофон підключено.\n"
+        "У параметрах Windows перевірте доступ класичних програм до мікрофона.\n"
+        "Натисніть «Оновити список мікрофонів» і знову виберіть пристрій."),
+    "No identifiable microphone was reported. Check Windows microphone permission, then refresh devices.": "Не знайдено доступних мікрофонів. Перевірте доступ до мікрофона в параметрах Windows і натисніть «Оновити список мікрофонів».",
+    "The selected Windows microphone is no longer present. Refresh devices.": "Вибраний мікрофон більше недоступний. Натисніть «Оновити список мікрофонів» і знову виберіть пристрій.",
+    "The Windows microphone inventory changed. Refresh devices.": "Список мікрофонів у Windows змінився. Натисніть «Оновити список мікрофонів» і знову виберіть пристрій.",
+    "The opened microphone differs from the selected Windows interface.": "Відкритий мікрофон не відповідає вибраному пристрою. Оновіть список мікрофонів і перевірте свій вибір.",
+    "The Windows microphone exceeded its capture deadline.": "Перевищено час очікування запису з мікрофона у Windows.",
     "Select the installed local FFmpeg executable": "Виберіть установлений локальний виконуваний файл FFmpeg",
     "Windows executable (*.exe)|*.exe|All files|*": "Виконуваний файл Windows (*.exe)|*.exe|Усі файли|*",
     "Local FFmpeg selected. Refresh microphones, then explicitly choose a device.": "Локальний FFmpeg вибрано. Оновіть список мікрофонів, потім явно виберіть пристрій.",
