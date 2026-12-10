@@ -926,3 +926,102 @@ def test_run_uses_pure_stop_after_final_result_observer(environment, monkeypatch
         assert service.verify(job_id)['completed'] == 1
     assert fence == [True]
     assert broker.snapshot()['leases'] == []
+
+
+def test_thermal_stop_after_owned_encoder_acquisition_retains_verified_prefix(environment, monkeypatch, tmp_path):
+    """Real media worker and broker, synthetic selected-GPU telemetry only."""
+    from dataclasses import replace
+    import time
+    from carr_library.operations import thermal
+    from carr_library.operations.models import ResourceCancelled
+
+    _, service, source, broker = environment
+    second = wav(tmp_path / 'Thermal second Україна.wav', value=2400, seconds=2)
+    original_sources = (source.read_bytes(), second.read_bytes())
+    job_id = prepared(environment, sources=[source, second],
+                      preset=ConversionPreset(format='wav', sample_rate=24000, channels=1))
+    job = service.root / job_id
+    hot = threading.Event()
+    policy = thermal.ThermalPolicy('GPU-01234567-89ab-cdef-0123-456789abcdef', 78)
+    broker.configure(replace(broker.limits, thermal=policy))
+    monkeypatch.setattr(thermal, 'read_nvidia_temperature',
+                        lambda selected: 90 if hot.is_set() else 40)
+    monkeypatch.setattr(thermal, '_POLL_SECONDS', .02)
+    actual_convert, actual_process = worker.convert_item, worker.run_process
+    in_second = False
+    armed = True
+    observed = []
+    attempted_items = []
+    preserved = {}
+
+    def observed_convert(job_path, definition, row, *args, **kwargs):
+        nonlocal in_second
+        attempted_items.append(row['index'])
+        in_second = row['index'] == 2
+        try:
+            return actual_convert(job_path, definition, row, *args, **kwargs)
+        finally:
+            in_second = False
+
+    def observed_process(command, **options):
+        # The fixed encode command is distinguished from inventory/decode.
+        # run_process first calls cancelled BEFORE acquisition, then again
+        # only inside its owned-process cleanup scope (possibly after exit).
+        if not (armed and in_second and '-progress' in command):
+            return actual_process(command, **options)
+        assert options['owned_tree'] is True
+        first = job / 'results/000001'
+        assert first.is_dir()
+        preserved.update({p.name: (p.stat().st_ino, p.read_bytes()) for p in first.iterdir()})
+        assert 'receipt.json' in preserved and len(preserved) == 2
+        callback = options.pop('cancelled')
+        polls = 0
+
+        def stop_after_acquisition():
+            nonlocal polls
+            polls += 1
+            if polls == 1:
+                return callback()
+            hot.set()
+            deadline = time.monotonic() + 3
+            while time.monotonic() < deadline:
+                if callback():
+                    raise AssertionError('Unexpected external cancellation instead of thermal checkpoint')
+                time.sleep(.01)
+            raise AssertionError('Thermal monitor failed to latch the synthetic hot observation')
+
+        try:
+            return actual_process(command, cancelled=stop_after_acquisition, **options)
+        except ResourceCancelled as error:
+            observed.append((polls, str(error)))
+            raise
+
+    monkeypatch.setattr(worker, 'convert_item', observed_convert)
+    monkeypatch.setattr(worker, 'run_process', observed_process)
+    with pytest.raises(InterruptedError, match='Resume reuses verified completed items'):
+        service.run(job_id)
+    assert len(observed) == 1 and observed[0][0] >= 2
+    assert 'thermal limit reached' in observed[0][1]
+    assert attempted_items == [1, 2]
+    stopped = service.verify(job_id)
+    assert stopped['status'] == 'cancelled' and stopped['completed'] == 1
+    assert [p.name for p in (job / 'results').iterdir()] == ['000001']
+    assert not list(job.glob('.work-*'))
+    assert broker.snapshot()['leases'] == []
+    first = job / 'results/000001'
+    assert {p.name: (p.stat().st_ino, p.read_bytes()) for p in first.iterdir()} == preserved
+
+    # A new lease under a cool observation may resume; the accepted prefix
+    # must not be encoded again or rewritten.
+    hot.clear()
+    armed = False
+    attempted_items.clear()
+    assert service.run(job_id)['status'] == 'complete'
+    assert attempted_items == [2]
+    complete = service.verify(job_id)
+    assert complete['completed'] == 2 and complete['status'] == 'complete'
+    assert {p.name: (p.stat().st_ino, p.read_bytes()) for p in first.iterdir()} == preserved
+    assert all(row['sample_rate'] == 24000 and row['channels'] == 1 for row in complete['outputs'])
+    assert (source.read_bytes(), second.read_bytes()) == original_sources
+    assert broker.snapshot()['leases'] == []
+    assert not list(job.glob('.work-*'))
