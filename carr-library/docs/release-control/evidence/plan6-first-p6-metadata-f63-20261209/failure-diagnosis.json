@@ -1,0 +1,31 @@
+{
+  "schema": "res11-p6-first-metadata-format-failure/1",
+  "source_commit": "f63bb1d3c5939b78101c777a0ccd5a5558d8ca68",
+  "run_id": 48440823594,
+  "job_id": 148791722880,
+  "run_attempt": 1,
+  "status": "FAIL_PRESERVED",
+  "verified_bodies": 5,
+  "complete_unvalidated_failed_body": "README.md",
+  "body_identity": {
+    "bytes": 522,
+    "git_blob": "0b79863b01fca16c9b8fc4e2f7aa2eb9930cec0b",
+    "sha256": "1a91eeec81b16336261db45cc6b6814c331ceaf784ce820b2d86e72f8bb39e14"
+  },
+  "reason": "The pinned derivative README identifies its official base by URL, but has only a library_name header. The collector incorrectly required an optional base_model YAML field.",
+  "successor_scope": "Accept an absent optional declaration, reject a present blank/duplicate/mismatched declaration, require the whole official base URL in the pinned card and matching _name_or_path in the pinned config. All immutable graph, metadata, licence and execution bounds remain unchanged.",
+  "tokenizer_fetched": false,
+  "weights_downloaded": false,
+  "model_calls": 0,
+  "original_outputs_replaced": false,
+  "original_artifact": {
+    "id": 16351496854,
+    "bytes": 9175,
+    "sha256": "69ab4fbbbe609b8a2ffb55950c65cab5332d0ffbc325e8e52213afe81d2b2410",
+    "archive_download_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/actions/artifacts/16351496854/zip",
+    "local_zip_custody_check": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "retained_by_original_actions_run": true
+  },
+  "derived_receipt": "first-receipt-from-job-log.json",
+  "note": "The derived receipt is parsed from the retained complete original job log. It is not a replacement for the original artifact."
+}

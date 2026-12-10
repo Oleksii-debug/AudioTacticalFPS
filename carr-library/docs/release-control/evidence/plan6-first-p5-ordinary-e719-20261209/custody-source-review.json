@@ -1,0 +1,88 @@
+{
+  "schema": "res11-e719-original-custody-independent-source-review/1",
+  "reviewer": "/root/wire6_auditor_finish",
+  "status": "PASS_STATIC_CUSTODY_SOURCE_REVIEW",
+  "donor": {
+    "commit": "0d1733e199a721a04c638cf6589d38fec435854f",
+    "tree": "e19896b465415ae855cc0c0fe869f4a478e9ac6a",
+    "parent": "e719f0881823f39e42c2c3159e0aa59564d800ad"
+  },
+  "files": {
+    "script": {
+      "path": "carr-library/scripts/custody_p5_e719_originals.py",
+      "git_blob": "8525785de13ad14a88d0775571d21464560d522d",
+      "sha256": "3f1587adcaacf82ad0c409fb4c6f77b65ebae023f3b40d459e1141ab9fd13be9",
+      "bytes": 26764
+    },
+    "workflow": {
+      "path": ".github/workflows/res11-p5-original-custody.yml",
+      "git_blob": "00ce8245fad6a2f78b9f389e594284ca87054b0b",
+      "sha256": "956c10c96c0358e34b73aacd8b07afa4cb810f5b2d75b1a2240f5b3b2285a467",
+      "bytes": 2026
+    }
+  },
+  "checks": {
+    "exact_original_source_run_attempt_pins": true,
+    "exact_three_artifact_id_name_size_sha_member_pins": true,
+    "original_run_failure_two_source_success_and_model_failure_bound": true,
+    "original_qualifier_invalid_exact_message_preserved": true,
+    "api_only_read_get": true,
+    "api_initial_origin_and_repository_path_fixed": true,
+    "automatic_redirects_disabled": true,
+    "authorization_only_initial_api_request": true,
+    "redirects_maximum": 3,
+    "redirects_only_declared_https_hosts": true,
+    "credential_or_fragment_or_non443_redirect_rejected": true,
+    "http_body_max_bytes": 4194304,
+    "archive_member_max_bytes": 8388608,
+    "archive_total_max_bytes": 33554432,
+    "archive_member_max_count": 4096,
+    "zip_crc_all_members_checked": true,
+    "zip_names_duplicate_casefold_path_symlink_encryption_compression_checked": true,
+    "filesystem_extraction": false,
+    "original_zip_bytes_repacked": false,
+    "outputs_exclusive_create": true,
+    "source_clean_head_first_push_attempt_required": true,
+    "stdout_base64_chunk_characters": 16384,
+    "exact_original_bytes_sha_emitted_before_payload": true,
+    "no_authentication_or_signed_redirect_url_printed": true,
+    "failure_messages_fixed_codes": true,
+    "stdlib_self_controls_declared": 23,
+    "source_self_controls_before_network": true,
+    "cooperative_seconds": 240,
+    "hard_process_seconds": 250,
+    "kill_grace_seconds": 10,
+    "group_termination_and_confirmation": true,
+    "stderr_not_printed": true,
+    "original_partial_and_first_failure_files_retained": true,
+    "upload_always": true,
+    "model_or_product_imports": false,
+    "model_calls": 0,
+    "evaluation_calls": 0,
+    "artifact_download_retry": false,
+    "branch_write_or_build_or_install": false,
+    "contents_and_actions_permissions_read_only": true,
+    "review_execution": "STATIC_ONLY_PENDING_FIRST_CI_SELF_TESTS"
+  },
+  "findings": [
+    "The exact three previously verified ZIPs are fetched once after original run, job and artifact metadata identity validation. The original failed qualification status remains INVALID; the reader performs no quality reassessment.",
+    "The GitHub token is sent only to the initial fixed API GET. Automatic redirects are disabled; every subsequent request constructs fresh headers without Authorization and validates the HTTPS target.",
+    "Every ZIP is checked against its immutable size and SHA256, then bounded member metadata and actual decompressed bytes/CRC. No member is extracted or executed.",
+    "The collector retains original ZIP bytes and bounded partials, emits verification receipts and16KiB base64 chunks for recovery through the existing authenticated workflow-log connector, and never repacks originals.",
+    "The supervising process captures original child stdout/stderr, bounds execution to250seconds plus10seconds of termination grace, and requires confirmed successful exit.",
+    "All23 inert standard-library controls must pass before the acquisition step; failure prevents network custody work. No external package installation is needed."
+  ],
+  "limitations": [
+    "This review did not execute Python because the local executor is unavailable. The first workflow must execute its source self-controls and validate the actual three artifacts.",
+    "Custody verification does not resolve the original qualifier compatibility error or change the independent P5 quality FAIL.",
+    "Original binary ZIP bytes are authorized repository evidence. Publishing their base64 into this repository's workflow log preserves the same intended evidence scope; no outside recipient is introduced."
+  ],
+  "first_outputs_replaced": false,
+  "model_calls_by_reviewer": 0,
+  "model_calls_by_workflow": 0,
+  "evaluation_calls_by_workflow": 0,
+  "quality_acceptance": "NOT_ASSESSED",
+  "default_activation": false,
+  "plan6_done": false,
+  "branch_updates_by_reviewer": false
+}

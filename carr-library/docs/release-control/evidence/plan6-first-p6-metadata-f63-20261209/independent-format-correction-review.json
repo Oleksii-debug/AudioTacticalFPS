@@ -1,0 +1,99 @@
+{
+  "schema": "res11-p6-pinned-card-attribution-correction-independent-review/1",
+  "reviewer": "/root/wire6_auditor_finish",
+  "status": "PASS_NARROW_METADATA_SOURCE_CORRECTION",
+  "original_first_capture": {
+    "source_commit": "f63bb1d3c5939b78101c777a0ccd5a5558d8ca68",
+    "run_id": 48440823594,
+    "job_id": 148791722880,
+    "run_attempt": 1,
+    "status": "FAIL",
+    "verified_metadata_bodies": 5,
+    "received_derivative_card_status": "FAIL",
+    "received_total_bodies": 6,
+    "model_calls": 0,
+    "weights_downloaded": false,
+    "tokenizer_downloaded": false,
+    "original_outputs_replaced": false,
+    "job_log_sha256": "10df401ec7ae0c202d81c36a30d714655860b7099eefe4b8ff76a7b2b956ffa2",
+    "log_extracted_receipt_sha256": "6e67a17459a641400dbcdd8d7f18dadfd975d60cc78e5683e773f9416de98d22",
+    "original_artifact": {
+      "id": 16351496854,
+      "bytes": 9175,
+      "sha256": "69ab4fbbbe609b8a2ffb55950c65cab5332d0ffbc325e8e52213afe81d2b2410",
+      "identity_evidence": "Original uploaded-artifact log; ZIP bytes were not downloaded by this reviewer."
+    },
+    "error": {
+      "file": "README.md",
+      "type": "MetadataValidationError",
+      "http_status": null,
+      "message": "The pinned derivative card does not identify the reviewed official base."
+    }
+  },
+  "cause": "The frozen derivative README at5807a06097ed1e68331fec2201751ccaf356d96b contains an explicit official base URL but no YAML base_model field. The first validator incorrectly required that optional field. It did not fail a Git/LFS identity, declared graph hash, license, size or deadline check.",
+  "actual_pinned_derivative_card": {
+    "repository": "onnx-community/gte-multilingual-reranker-base",
+    "revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+    "bytes": 522,
+    "git_blob": "0b79863b01fca16c9b8fc4e2f7aa2eb9930cec0b",
+    "sha256": "1a91eeec81b16336261db45cc6b6814c331ceaf784ce820b2d86e72f8bb39e14",
+    "frontmatter_fields_observed": [
+      "library_name"
+    ],
+    "base_model_field": "ABSENT",
+    "explicit_official_base_url": "https://huggingface.co/Alibaba-NLP/gte-multilingual-reranker-base",
+    "source": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/blob/5807a06097ed1e68331fec2201751ccaf356d96b/README.md"
+  },
+  "actual_pinned_config": {
+    "source": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/raw/5807a06097ed1e68331fec2201751ccaf356d96b/config.json",
+    "name_or_path_observed": "Alibaba-NLP/gte-multilingual-reranker-base",
+    "observation_method": "Independent primary publisher text retrieval; the successor capture must still verify the actual body against the frozen publisher tree."
+  },
+  "official_base_card": {
+    "repository": "Alibaba-NLP/gte-multilingual-reranker-base",
+    "revision": "8215cf04918ba6f7b6a62bb44238ce2953d8831c",
+    "bytes": 5656,
+    "sha256": "3d010454d2949f8188bb3496951594e19c35076652e04d203cbd7e20ef3a3871",
+    "declared_license": "apache-2.0",
+    "evidence": "Original first capture receipt; its base card validation passed."
+  },
+  "reviewed_script": {
+    "path": "carr-library/scripts/capture_p6_publisher_metadata.py",
+    "git_blob": "abe020528c7b7c18d262ff839ed6afeb01688f87",
+    "sha256": "0b2b216ef6c4080cd9f7f3e5894e70db113a1acfccb3e4ec71341517bad747e5",
+    "bytes": 16046
+  },
+  "workflow": {
+    "path": ".github/workflows/res11-p6-publisher-metadata.yml",
+    "git_blob": "3e6ca21b7e999a77d5e4883f6ff33a02e722d5a6",
+    "sha256": "99295881f377c367707563547593c0e33fbb314e82c2ea86e844a03032da7d87",
+    "changed": false
+  },
+  "reviewed_changes": [
+    "The exact top-level YAML base_model declaration is optional; absence is recorded as null rather than synthesized.",
+    "If that declaration exists, exactly one line is permitted and its horizontal-trimmed scalar must equal the exact official repository, either unquoted or consistently single/double quoted. Empty, mismatched and duplicate declarations fail.",
+    "The card must contain the official base URL followed by an end or URL boundary.",
+    "The pinned config must independently contain the exact same official repository in _name_or_path.",
+    "derivative_identifies_base becomes true only after both card and config checks succeed; their raw bytes and SHA256s remain retained."
+  ],
+  "unchanged_controls": [
+    "Exact derivative repository and full revision.",
+    "Frozen publisher tree verification for every derivative metadata file.",
+    "Exact tokenizer LFS SHA256 requirement and file bounds.",
+    "Exact quantized graph metadata path,340858200-byte size and ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35 SHA256.",
+    "Official base prefix-to-full-revision resolution and Apache-2.0 card declaration.",
+    "Only the original ten logical metadata bodies; no weight body or remote Python.",
+    "HTTPS redirect allowlist,240-second overall/180-second per-body cooperative limits,250-second external deadline and10-second kill grace.",
+    "First-attempt guard, no retries, first partial/received byte preservation, bounded safe local error messages and always-upload workflow."
+  ],
+  "verification_scope": "Independent original job-log reading, primary pinned publisher page/config reading and exact source diff inspection. The final corrected Python source has not been executed by this reviewer; its first CI syntax/source gate remains required.",
+  "quality_or_runtime_acceptance": "NOT_ASSESSED",
+  "model_calls_by_reviewer": 0,
+  "remote_python_or_weight_execution_by_reviewer": false,
+  "fresh_cases_created": false,
+  "fixtures_or_quality_thresholds_changed": false,
+  "first_failure_reclassified": false,
+  "default_activation": false,
+  "plan6_done": false,
+  "required_publication_condition": "Preserve the original f63 first FAIL log/API/receipt identities additively before publishing a distinct corrected source. Never replace or relabel its original artifact."
+}

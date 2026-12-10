@@ -1,0 +1,424 @@
+﻿2026-12-10T00:33:50.9911600Z Current runner version: '2.338.2'
+2026-12-10T00:33:50.9928413Z ##[group]Runner Image Provisioner
+2026-12-10T00:33:50.9929430Z Hosted Compute Agent
+2026-12-10T00:33:50.9929851Z Version: 20261111.635
+2026-12-10T00:33:50.9930363Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T00:33:50.9930878Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T00:33:50.9931343Z Worker ID: {e8fafd5b-84f7-4a02-956b-fa2335dcba94}
+2026-12-10T00:33:50.9931865Z Region: us-west-2
+2026-12-10T00:33:50.9932247Z Cloud: AWS
+2026-12-10T00:33:50.9932738Z ##[endgroup]
+2026-12-10T00:33:50.9933792Z ##[group]Operating System
+2026-12-10T00:33:50.9934232Z Ubuntu
+2026-12-10T00:33:50.9934611Z 24.04.5
+2026-12-10T00:33:50.9934974Z LTS
+2026-12-10T00:33:50.9935355Z ##[endgroup]
+2026-12-10T00:33:50.9935801Z ##[group]Runner Image
+2026-12-10T00:33:50.9936215Z Image: ubuntu-24.04
+2026-12-10T00:33:50.9936611Z Version: 20261129.29.1
+2026-12-10T00:33:50.9937498Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T00:33:50.9938591Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T00:33:50.9939423Z ##[endgroup]
+2026-12-10T00:33:50.9940202Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T00:33:50.9941777Z Contents: read
+2026-12-10T00:33:50.9942212Z Metadata: read
+2026-12-10T00:33:50.9942593Z ##[endgroup]
+2026-12-10T00:33:50.9944219Z Secret source: Actions
+2026-12-10T00:33:50.9944890Z Cache mode: write
+2026-12-10T00:33:50.9945379Z Prepare workflow directory
+2026-12-10T00:33:51.0206468Z Prepare all required actions
+2026-12-10T00:33:51.0256656Z Getting action download info
+2026-12-10T00:33:51.5113921Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T00:33:52.2762729Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-10T00:33:52.4787195Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T00:33:52.7723945Z Complete job name: metadata-only
+2026-12-10T00:33:52.8438637Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T00:33:52.8440308Z with:
+2026-12-10T00:33:52.8441042Z   ref: f63bb1d3c5939b78101c777a0ccd5a5558d8ca68
+2026-12-10T00:33:52.8442062Z   persist-credentials: false
+2026-12-10T00:33:52.8442937Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:33:52.8449471Z   token: ***
+2026-12-10T00:33:52.8450191Z   ssh-strict: true
+2026-12-10T00:33:52.8450879Z   ssh-user: git
+2026-12-10T00:33:52.8451570Z   clean: true
+2026-12-10T00:33:52.8452435Z   sparse-checkout-cone-mode: true
+2026-12-10T00:33:52.8453331Z   fetch-depth: 1
+2026-12-10T00:33:52.8454074Z   fetch-tags: false
+2026-12-10T00:33:52.8454793Z   show-progress: true
+2026-12-10T00:33:52.8455552Z   lfs: false
+2026-12-10T00:33:52.8456209Z   submodules: false
+2026-12-10T00:33:52.8456953Z   set-safe-directory: true
+2026-12-10T00:33:52.8457784Z   allow-unsafe-pr-checkout: false
+2026-12-10T00:33:52.8458819Z env:
+2026-12-10T00:33:52.8459742Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:33:52.8460535Z   PYTHONUTF8: 1
+2026-12-10T00:33:52.8461235Z ##[endgroup]
+2026-12-10T00:33:54.6691173Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:33:54.6692941Z ##[group]Getting Git version info
+2026-12-10T00:33:54.6693437Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T00:33:54.6694119Z [command]/usr/bin/git version
+2026-12-10T00:33:54.8003257Z git version 2.56.1
+2026-12-10T00:33:54.8020270Z ##[endgroup]
+2026-12-10T00:33:54.8027255Z Temporarily overriding HOME='/home/runner/work/_temp/393e9dec-91bf-4281-bd54-ddc176ccdfe8' before making global git config changes
+2026-12-10T00:33:54.8027933Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T00:33:54.8029254Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:33:54.8434151Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T00:33:54.8436268Z ##[group]Determining repository object format
+2026-12-10T00:33:54.8437248Z ##[endgroup]
+2026-12-10T00:33:54.8437776Z ##[group]Initializing the repository
+2026-12-10T00:33:54.8440613Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:33:54.8535855Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T00:33:54.8536460Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T00:33:54.8536911Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T00:33:54.8537285Z hint: call:
+2026-12-10T00:33:54.8537528Z hint:
+2026-12-10T00:33:54.8537849Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T00:33:54.8538191Z hint:
+2026-12-10T00:33:54.8538530Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T00:33:54.8539648Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T00:33:54.8540380Z hint:
+2026-12-10T00:33:54.8540861Z hint: 	git branch -m <name>
+2026-12-10T00:33:54.8541359Z hint:
+2026-12-10T00:33:54.8541896Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T00:33:54.8542777Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T00:33:54.8548060Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:33:54.8588533Z ##[endgroup]
+2026-12-10T00:33:54.8589457Z ##[group]Disabling automatic garbage collection
+2026-12-10T00:33:54.8591747Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T00:33:54.8613781Z ##[endgroup]
+2026-12-10T00:33:54.8614621Z ##[group]Setting up auth
+2026-12-10T00:33:54.8615244Z Removing SSH command configuration
+2026-12-10T00:33:54.8618590Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:33:54.8645027Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:33:55.0586182Z Removing HTTP extra header
+2026-12-10T00:33:55.0586745Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:33:55.0609676Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:33:55.0754821Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:33:55.0758222Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:33:55.0781238Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:33:55.0929128Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T00:33:55.0956679Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config
+2026-12-10T00:33:55.0979141Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config
+2026-12-10T00:33:55.1001375Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config
+2026-12-10T00:33:55.1023196Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config
+2026-12-10T00:33:55.1043406Z ##[endgroup]
+2026-12-10T00:33:55.1044028Z ##[group]Fetching the repository
+2026-12-10T00:33:55.1048305Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin f63bb1d3c5939b78101c777a0ccd5a5558d8ca68
+2026-12-10T00:34:03.9792498Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:34:03.9793093Z  * branch            f63bb1d3c5939b78101c777a0ccd5a5558d8ca68 -> FETCH_HEAD
+2026-12-10T00:34:03.9799297Z [command]/usr/bin/git rev-parse --verify --quiet f63bb1d3c5939b78101c777a0ccd5a5558d8ca68^{object}
+2026-12-10T00:34:03.9821851Z f63bb1d3c5939b78101c777a0ccd5a5558d8ca68
+2026-12-10T00:34:03.9824998Z ##[endgroup]
+2026-12-10T00:34:03.9825376Z ##[group]Determining the checkout info
+2026-12-10T00:34:03.9826472Z ##[endgroup]
+2026-12-10T00:34:03.9828541Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T00:34:03.9881252Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T00:34:03.9903358Z ##[group]Checking out the ref
+2026-12-10T00:34:03.9906434Z [command]/usr/bin/git checkout --progress --force f63bb1d3c5939b78101c777a0ccd5a5558d8ca68
+2026-12-10T00:34:04.8327332Z Note: switching to 'f63bb1d3c5939b78101c777a0ccd5a5558d8ca68'.
+2026-12-10T00:34:04.8327691Z 
+2026-12-10T00:34:04.8327951Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T00:34:04.8328691Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T00:34:04.8329416Z state without impacting any branches by switching back to a branch.
+2026-12-10T00:34:04.8329848Z 
+2026-12-10T00:34:04.8330348Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T00:34:04.8369919Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T00:34:04.8370162Z 
+2026-12-10T00:34:04.8370318Z   git switch -c <new-branch-name>
+2026-12-10T00:34:04.8370721Z 
+2026-12-10T00:34:04.8370829Z Or undo this operation with:
+2026-12-10T00:34:04.8370980Z 
+2026-12-10T00:34:04.8371064Z   git switch -
+2026-12-10T00:34:04.8371477Z 
+2026-12-10T00:34:04.8371638Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T00:34:04.8371915Z 
+2026-12-10T00:34:04.8372178Z HEAD is now at f63bb1d RES11 P6: preserve independent metadata-only source review before first acquisition
+2026-12-10T00:34:04.8379787Z ##[endgroup]
+2026-12-10T00:34:04.8423651Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T00:34:04.8445749Z f63bb1d3c5939b78101c777a0ccd5a5558d8ca68
+2026-12-10T00:34:04.8461375Z ##[group]Removing auth
+2026-12-10T00:34:04.8461817Z Removing SSH command configuration
+2026-12-10T00:34:04.8462469Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:34:04.8482462Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:34:04.8642978Z Removing HTTP extra header
+2026-12-10T00:34:04.8644954Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:34:04.8673329Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:34:04.8819438Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:34:04.8822002Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:34:04.8841363Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T00:34:04.8842289Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T00:34:04.8843013Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T00:34:04.8843881Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T00:34:04.8848415Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T00:34:04.8865912Z /home/runner/work/_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config
+2026-12-10T00:34:04.8873188Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-4df5bd0e\-61c8\-48bf\-ab0d\-b0326ddc3921\.config
+2026-12-10T00:34:04.8901572Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T00:34:04.8919655Z /home/runner/work/_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config
+2026-12-10T00:34:04.8926389Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-4df5bd0e\-61c8\-48bf\-ab0d\-b0326ddc3921\.config
+2026-12-10T00:34:04.8960912Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T00:34:04.8980370Z /github/runner_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config
+2026-12-10T00:34:04.8985958Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-4df5bd0e\-61c8\-48bf\-ab0d\-b0326ddc3921\.config
+2026-12-10T00:34:04.9013159Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T00:34:04.9028806Z /github/runner_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config
+2026-12-10T00:34:04.9032880Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-4df5bd0e\-61c8\-48bf\-ab0d\-b0326ddc3921\.config
+2026-12-10T00:34:04.9054954Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:34:04.9203198Z Removing credentials config '/home/runner/work/_temp/git-credentials-4df5bd0e-61c8-48bf-ab0d-b0326ddc3921.config'
+2026-12-10T00:34:04.9207414Z ##[endgroup]
+2026-12-10T00:34:04.9396015Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-10T00:34:04.9396353Z with:
+2026-12-10T00:34:04.9396579Z   python-version: 3.12
+2026-12-10T00:34:04.9396802Z   check-latest: false
+2026-12-10T00:34:04.9398647Z   token: ***
+2026-12-10T00:34:04.9399183Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-10T00:34:04.9399533Z   update-environment: true
+2026-12-10T00:34:04.9399791Z   allow-prereleases: false
+2026-12-10T00:34:04.9400022Z   freethreaded: false
+2026-12-10T00:34:04.9400237Z env:
+2026-12-10T00:34:04.9400474Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:34:04.9400747Z   PYTHONUTF8: 1
+2026-12-10T00:34:04.9400975Z ##[endgroup]
+2026-12-10T00:34:05.0239256Z ##[group]Installed versions
+2026-12-10T00:34:05.1564845Z Successfully set up CPython (3.12.16)
+2026-12-10T00:34:05.1565480Z ##[endgroup]
+2026-12-10T00:34:05.1686637Z ##[group]Run set -euo pipefail
+2026-12-10T00:34:05.1687116Z [36;1mset -euo pipefail[0m
+2026-12-10T00:34:05.1687483Z [36;1mtest "$GITHUB_RUN_ATTEMPT" = 1[0m
+2026-12-10T00:34:05.1687886Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-10T00:34:05.1688287Z [36;1mgit diff --exit-code[0m
+2026-12-10T00:34:05.1688541Z [36;1mpython -B - <<'PY'[0m
+2026-12-10T00:34:05.1689143Z [36;1mimport ast, pathlib[0m
+2026-12-10T00:34:05.1689734Z [36;1mast.parse(pathlib.Path('carr-library/scripts/capture_p6_publisher_metadata.py').read_bytes())[0m
+2026-12-10T00:34:05.1690241Z [36;1mPY[0m
+2026-12-10T00:34:05.6696916Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:34:05.6697387Z env:
+2026-12-10T00:34:05.6697633Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:34:05.6698012Z   PYTHONUTF8: 1
+2026-12-10T00:34:05.6698331Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:05.6699028Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T00:34:05.6699466Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:05.6699801Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:05.6700125Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:05.6700481Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T00:34:05.6700772Z ##[endgroup]
+2026-12-10T00:34:07.1027183Z ##[group]Run set -euo pipefail
+2026-12-10T00:34:07.1027521Z [36;1mset -euo pipefail[0m
+2026-12-10T00:34:07.1027780Z [36;1mset +e[0m
+2026-12-10T00:34:07.1028279Z [36;1mtimeout --signal=TERM --kill-after=10s 250s python -B carr-library/scripts/capture_p6_publisher_metadata.py --output res11-p6-publisher-metadata[0m
+2026-12-10T00:34:07.1028796Z [36;1mmetadata_exit=$?[0m
+2026-12-10T00:34:07.1029623Z [36;1mset -e[0m
+2026-12-10T00:34:07.1029955Z [36;1mMETADATA_EXIT="$metadata_exit" python -B - <<'PYPROCESS'[0m
+2026-12-10T00:34:07.1030311Z [36;1mimport json, os, pathlib[0m
+2026-12-10T00:34:07.1030608Z [36;1moutput = pathlib.Path('res11-p6-publisher-metadata')[0m
+2026-12-10T00:34:07.1030920Z [36;1moutput.mkdir(exist_ok=True)[0m
+2026-12-10T00:34:07.1031238Z [36;1mreceipt = dict(schema='res11-p6-metadata-supervisor/1',[0m
+2026-12-10T00:34:07.1031639Z [36;1m    source_commit=os.environ['GITHUB_SHA'], run_id=os.environ['GITHUB_RUN_ID'],[0m
+2026-12-10T00:34:07.1032134Z [36;1m    run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],[0m
+2026-12-10T00:34:07.1032495Z [36;1m    exit_code=int(os.environ['METADATA_EXIT']), hard_timeout_seconds=250,[0m
+2026-12-10T00:34:07.1032861Z [36;1m    kill_grace_seconds=10, automatic_retry=False,[0m
+2026-12-10T00:34:07.1033198Z [36;1m    model_weights_downloaded=False, model_calls=0)[0m
+2026-12-10T00:34:07.1033613Z [36;1mwith (output / 'supervisor.json').open('x', encoding='utf-8') as stream:[0m
+2026-12-10T00:34:07.1033999Z [36;1m    json.dump(receipt, stream, indent=2)[0m
+2026-12-10T00:34:07.1034272Z [36;1m    stream.write('\n')[0m
+2026-12-10T00:34:07.1034517Z [36;1mPYPROCESS[0m
+2026-12-10T00:34:07.1034737Z [36;1mgit diff --exit-code[0m
+2026-12-10T00:34:07.1034969Z [36;1mexit "$metadata_exit"[0m
+2026-12-10T00:34:07.1063631Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:34:07.1064019Z env:
+2026-12-10T00:34:07.1064247Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:34:07.1064495Z   PYTHONUTF8: 1
+2026-12-10T00:34:07.1064797Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:07.1065155Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T00:34:07.1065544Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:07.1065872Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:07.1066252Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:07.1066602Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T00:34:07.1066886Z ##[endgroup]
+2026-12-10T00:34:08.7787092Z {
+2026-12-10T00:34:08.7788083Z   "schema": "res11-p6-publisher-metadata/1",
+2026-12-10T00:34:08.7788675Z   "repository": "onnx-community/gte-multilingual-reranker-base",
+2026-12-10T00:34:08.7789411Z   "revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+2026-12-10T00:34:08.7789859Z   "base_repository": "Alibaba-NLP/gte-multilingual-reranker-base",
+2026-12-10T00:34:08.7790256Z   "base_revision_prefix": "8215cf0",
+2026-12-10T00:34:08.7790726Z   "base_revision": "8215cf04918ba6f7b6a62bb44238ce2953d8831c",
+2026-12-10T00:34:08.7791170Z   "source_commit": "f63bb1d3c5939b78101c777a0ccd5a5558d8ca68",
+2026-12-10T00:34:08.7791573Z   "run_id": "48440823594",
+2026-12-10T00:34:08.7791887Z   "run_attempt": "1",
+2026-12-10T00:34:08.7792150Z   "status": "FAIL",
+2026-12-10T00:34:08.7792455Z   "files": [
+2026-12-10T00:34:08.7793002Z     {
+2026-12-10T00:34:08.7793282Z       "path": "publisher-model.json",
+2026-12-10T00:34:08.7794026Z       "source_url": "https://huggingface.co/api/models/onnx-community/gte-multilingual-reranker-base/revision/5807a06097ed1e68331fec2201751ccaf356d96b",
+2026-12-10T00:34:08.7794814Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:34:08.7795201Z       "retained_path": "publisher-model.json",
+2026-12-10T00:34:08.7795589Z       "declared_max_bytes": 2097152,
+2026-12-10T00:34:08.7795969Z       "maximum_retained_failure_prefix_bytes": 2097153,
+2026-12-10T00:34:08.7796382Z       "publisher_binding": null,
+2026-12-10T00:34:08.7796885Z       "predeclared_sha256": null,
+2026-12-10T00:34:08.7797222Z       "pagination_next_observed": false,
+2026-12-10T00:34:08.7797563Z       "bytes": 2230,
+2026-12-10T00:34:08.7798011Z       "sha256": "3eececa7e8a2a149e4cb920ad874ea6aa7c79cd5b56d3930dfb77e986d11755b",
+2026-12-10T00:34:08.7798538Z       "git_blob": "8bf61b3c04fedad9e5e8f6c6138922a9e1e1c50b"
+2026-12-10T00:34:08.7799157Z     },
+2026-12-10T00:34:08.7799389Z     {
+2026-12-10T00:34:08.7799696Z       "path": "publisher-root-tree.json",
+2026-12-10T00:34:08.7800399Z       "source_url": "https://huggingface.co/api/models/onnx-community/gte-multilingual-reranker-base/tree/5807a06097ed1e68331fec2201751ccaf356d96b",
+2026-12-10T00:34:08.7801168Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:34:08.7801555Z       "retained_path": "publisher-root-tree.json",
+2026-12-10T00:34:08.7801963Z       "declared_max_bytes": 2097152,
+2026-12-10T00:34:08.7802338Z       "maximum_retained_failure_prefix_bytes": 2097153,
+2026-12-10T00:34:08.7802751Z       "publisher_binding": null,
+2026-12-10T00:34:08.7803072Z       "predeclared_sha256": null,
+2026-12-10T00:34:08.7803403Z       "pagination_next_observed": false,
+2026-12-10T00:34:08.7803732Z       "bytes": 1008,
+2026-12-10T00:34:08.7804158Z       "sha256": "2fce2a12630e3a7c0b717f03fce354e6b93b661303262d7b50284e0258fcaddd",
+2026-12-10T00:34:08.7804651Z       "git_blob": "c189b999df5c3ff7efeb187017b00bf211582b34"
+2026-12-10T00:34:08.7805019Z     },
+2026-12-10T00:34:08.7805288Z     {
+2026-12-10T00:34:08.7805582Z       "path": "publisher-onnx-tree.json",
+2026-12-10T00:34:08.7806163Z       "source_url": "https://huggingface.co/api/models/onnx-community/gte-multilingual-reranker-base/tree/5807a06097ed1e68331fec2201751ccaf356d96b/onnx",
+2026-12-10T00:34:08.7806665Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:34:08.7806972Z       "retained_path": "publisher-onnx-tree.json",
+2026-12-10T00:34:08.7807298Z       "declared_max_bytes": 2097152,
+2026-12-10T00:34:08.7807584Z       "maximum_retained_failure_prefix_bytes": 2097153,
+2026-12-10T00:34:08.7807860Z       "publisher_binding": null,
+2026-12-10T00:34:08.7808096Z       "predeclared_sha256": null,
+2026-12-10T00:34:08.7808364Z       "pagination_next_observed": false,
+2026-12-10T00:34:08.7808625Z       "bytes": 2443,
+2026-12-10T00:34:08.7809159Z       "sha256": "06d98ca83a78d22301b9d9cbb91ff27c0a438834f4984e9afe5c828cb27e58a0",
+2026-12-10T00:34:08.7809597Z       "git_blob": "a508a420161daa350e88d32064360e1e56888d51"
+2026-12-10T00:34:08.7809867Z     },
+2026-12-10T00:34:08.7810116Z     {
+2026-12-10T00:34:08.7810323Z       "path": "base-model.json",
+2026-12-10T00:34:08.7810753Z       "source_url": "https://huggingface.co/api/models/Alibaba-NLP/gte-multilingual-reranker-base/revision/8215cf0",
+2026-12-10T00:34:08.7811191Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:34:08.7811448Z       "retained_path": "base-model.json",
+2026-12-10T00:34:08.7811716Z       "declared_max_bytes": 2097152,
+2026-12-10T00:34:08.7812000Z       "maximum_retained_failure_prefix_bytes": 2097153,
+2026-12-10T00:34:08.7812272Z       "publisher_binding": null,
+2026-12-10T00:34:08.7812669Z       "predeclared_sha256": null,
+2026-12-10T00:34:08.7812926Z       "pagination_next_observed": false,
+2026-12-10T00:34:08.7813203Z       "bytes": 3272,
+2026-12-10T00:34:08.7813636Z       "sha256": "b35d66f9d6ea15190870d186eca6f9c464d33eb6444e7dca7a426002bd100e33",
+2026-12-10T00:34:08.7814194Z       "git_blob": "4969cc51bcd6566c00eb251f21fedb978ad7e1ee"
+2026-12-10T00:34:08.7814498Z     },
+2026-12-10T00:34:08.7814705Z     {
+2026-12-10T00:34:08.7814961Z       "path": "base-README.md",
+2026-12-10T00:34:08.7815452Z       "source_url": "https://huggingface.co/Alibaba-NLP/gte-multilingual-reranker-base/resolve/8215cf04918ba6f7b6a62bb44238ce2953d8831c/README.md",
+2026-12-10T00:34:08.7815933Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:34:08.7816213Z       "retained_path": "base-README.md",
+2026-12-10T00:34:08.7816471Z       "declared_max_bytes": 131072,
+2026-12-10T00:34:08.7816823Z       "maximum_retained_failure_prefix_bytes": 131073,
+2026-12-10T00:34:08.7817107Z       "publisher_binding": null,
+2026-12-10T00:34:08.7817349Z       "predeclared_sha256": null,
+2026-12-10T00:34:08.7817631Z       "pagination_next_observed": false,
+2026-12-10T00:34:08.7817875Z       "bytes": 5656,
+2026-12-10T00:34:08.7818187Z       "sha256": "3d010454d2949f8188bb3496951594e19c35076652e04d203cbd7e20ef3a3871",
+2026-12-10T00:34:08.7818723Z       "git_blob": "76fc5373c2c96eee3ef9d0710d98153fa314f88d"
+2026-12-10T00:34:08.7819234Z     },
+2026-12-10T00:34:08.7819500Z     {
+2026-12-10T00:34:08.7819801Z       "path": "README.md",
+2026-12-10T00:34:08.7820466Z       "source_url": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/resolve/5807a06097ed1e68331fec2201751ccaf356d96b/README.md",
+2026-12-10T00:34:08.7821115Z       "status": "FAIL",
+2026-12-10T00:34:08.7821350Z       "retained_path": "README.md",
+2026-12-10T00:34:08.7821610Z       "declared_max_bytes": 131072,
+2026-12-10T00:34:08.7821884Z       "maximum_retained_failure_prefix_bytes": 131073,
+2026-12-10T00:34:08.7822165Z       "publisher_binding": {
+2026-12-10T00:34:08.7822425Z         "path": "README.md",
+2026-12-10T00:34:08.7822649Z         "bytes": 522,
+2026-12-10T00:34:08.7822914Z         "git_blob": "0b79863b01fca16c9b8fc4e2f7aa2eb9930cec0b",
+2026-12-10T00:34:08.7823209Z         "sha256": null,
+2026-12-10T00:34:08.7823450Z         "storage": "GIT"
+2026-12-10T00:34:08.7823715Z       },
+2026-12-10T00:34:08.7823925Z       "predeclared_sha256": null,
+2026-12-10T00:34:08.7824173Z       "pagination_next_observed": false,
+2026-12-10T00:34:08.7824425Z       "bytes": 522,
+2026-12-10T00:34:08.7824742Z       "sha256": "1a91eeec81b16336261db45cc6b6814c331ceaf784ce820b2d86e72f8bb39e14",
+2026-12-10T00:34:08.7825128Z       "git_blob": "0b79863b01fca16c9b8fc4e2f7aa2eb9930cec0b"
+2026-12-10T00:34:08.7825399Z     }
+2026-12-10T00:34:08.7825578Z   ],
+2026-12-10T00:34:08.7825789Z   "errors": [
+2026-12-10T00:34:08.7826076Z     {
+2026-12-10T00:34:08.7826330Z       "file": "README.md",
+2026-12-10T00:34:08.7826609Z       "type": "MetadataValidationError",
+2026-12-10T00:34:08.7826911Z       "http_status": null,
+2026-12-10T00:34:08.7827344Z       "message": "The pinned derivative card does not identify the reviewed official base."
+2026-12-10T00:34:08.7827703Z     }
+2026-12-10T00:34:08.7827893Z   ],
+2026-12-10T00:34:08.7828109Z   "maximum_whole_seconds": 240,
+2026-12-10T00:34:08.7828358Z   "maximum_file_seconds": 180,
+2026-12-10T00:34:08.7828646Z   "maximum_requests": 10,
+2026-12-10T00:34:08.7829048Z   "model_weights_downloaded": false,
+2026-12-10T00:34:08.7829332Z   "model_runtime_imported": false,
+2026-12-10T00:34:08.7829599Z   "model_graph_loaded": false,
+2026-12-10T00:34:08.7829843Z   "remote_python_executed": false,
+2026-12-10T00:34:08.7830091Z   "model_calls": 0,
+2026-12-10T00:34:08.7830375Z   "automatic_retry": false,
+2026-12-10T00:34:08.7830642Z   "classification": "METADATA_ONLY_NOT_MODEL_QUALIFICATION",
+2026-12-10T00:34:08.7831070Z   "tokenizer_pin_source": "IMMUTABLE_PUBLISHER_ROOT_TREE_NOT_A_PREEXISTING_LOCAL_REGISTRY",
+2026-12-10T00:34:08.7831449Z   "weight_metadata": {
+2026-12-10T00:34:08.7831707Z     "path": "onnx/model_quantized.onnx",
+2026-12-10T00:34:08.7831955Z     "bytes": 340858200,
+2026-12-10T00:34:08.7832202Z     "git_blob": "387f33bcd19cc5e7a26a21b346af78d1ebc176c6",
+2026-12-10T00:34:08.7832593Z     "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35",
+2026-12-10T00:34:08.7833066Z     "storage": "LFS",
+2026-12-10T00:34:08.7833301Z     "downloaded": false
+2026-12-10T00:34:08.7833527Z   },
+2026-12-10T00:34:08.7833728Z   "license_provenance": {
+2026-12-10T00:34:08.7834057Z     "base_repository": "Alibaba-NLP/gte-multilingual-reranker-base",
+2026-12-10T00:34:08.7834415Z     "base_revision": "8215cf04918ba6f7b6a62bb44238ce2953d8831c",
+2026-12-10T00:34:08.7834726Z     "base_card": "base-README.md",
+2026-12-10T00:34:08.7835080Z     "base_card_sha256": "3d010454d2949f8188bb3496951594e19c35076652e04d203cbd7e20ef3a3871",
+2026-12-10T00:34:08.7835500Z     "base_declared_license": "apache-2.0",
+2026-12-10T00:34:08.7835777Z     "derivative_identifies_base": false,
+2026-12-10T00:34:08.7836047Z     "derivative_own_license_declaration": null
+2026-12-10T00:34:08.7836722Z   }
+2026-12-10T00:34:08.7836965Z }
+2026-12-10T00:34:09.4043984Z ##[error]Process completed with exit code 1.
+2026-12-10T00:34:09.4126505Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:34:09.4126879Z with:
+2026-12-10T00:34:09.4127237Z   name: res11-p6-publisher-metadata-f63bb1d3c5939b78101c777a0ccd5a5558d8ca68
+2026-12-10T00:34:09.4127676Z   path: res11-p6-publisher-metadata/
+2026-12-10T00:34:09.4127967Z   if-no-files-found: error
+2026-12-10T00:34:09.4128227Z   retention-days: 14
+2026-12-10T00:34:09.4128455Z   compression-level: 6
+2026-12-10T00:34:09.4128674Z   overwrite: false
+2026-12-10T00:34:09.4129132Z   include-hidden-files: false
+2026-12-10T00:34:09.4129390Z   archive: true
+2026-12-10T00:34:09.4129606Z env:
+2026-12-10T00:34:09.4129835Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:34:09.4130080Z   PYTHONUTF8: 1
+2026-12-10T00:34:09.4130378Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:09.4130759Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T00:34:09.4131221Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:09.4131562Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:09.4131890Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:34:09.4132238Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T00:34:09.4132654Z ##[endgroup]
+2026-12-10T00:34:09.5245819Z With the provided path, there will be 8 files uploaded
+2026-12-10T00:34:09.5262623Z Artifact name is valid!
+2026-12-10T00:34:09.5263156Z Root directory input is valid!
+2026-12-10T00:34:10.1205751Z Uploading artifact: res11-p6-publisher-metadata-f63bb1d3c5939b78101c777a0ccd5a5558d8ca68.zip
+2026-12-10T00:34:10.1232497Z Beginning upload of artifact content to blob storage
+2026-12-10T00:34:10.4894227Z Uploaded bytes 9175
+2026-12-10T00:34:10.5808733Z Finished uploading artifact content to blob storage!
+2026-12-10T00:34:10.5809680Z SHA256 digest of uploaded artifact is 69ab4fbbbe609b8a2ffb55950c65cab5332d0ffbc325e8e52213afe81d2b2410
+2026-12-10T00:34:10.5810590Z Finalizing artifact upload
+2026-12-10T00:34:11.1523336Z Artifact res11-p6-publisher-metadata-f63bb1d3c5939b78101c777a0ccd5a5558d8ca68 successfully finalized. Artifact ID 16351496854
+2026-12-10T00:34:11.1524545Z Artifact res11-p6-publisher-metadata-f63bb1d3c5939b78101c777a0ccd5a5558d8ca68 has been successfully uploaded! Final size is 9175 bytes. Artifact ID is 16351496854
+2026-12-10T00:34:11.1526917Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48440823594/artifacts/16351496854
+2026-12-10T00:34:11.1668311Z Post job cleanup.
+2026-12-10T00:34:11.2351268Z [command]/usr/bin/git version
+2026-12-10T00:34:11.2380083Z git version 2.56.1
+2026-12-10T00:34:11.2402430Z Temporarily overriding HOME='/home/runner/work/_temp/aa2dbff3-6335-4c72-98e9-b8704f4b5967' before making global git config changes
+2026-12-10T00:34:11.2403394Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T00:34:11.2405889Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:34:11.2429597Z Removing SSH command configuration
+2026-12-10T00:34:11.2433818Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:34:11.2457366Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:34:11.2625622Z Removing HTTP extra header
+2026-12-10T00:34:11.2628741Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:34:11.2650190Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:34:11.2819160Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:34:11.2824112Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:34:11.2849229Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:34:11.3136094Z Cleaning up orphan processes
