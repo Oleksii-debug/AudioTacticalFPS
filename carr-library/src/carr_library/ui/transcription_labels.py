@@ -132,6 +132,7 @@ _UK = {
     "Verify and select one output first.": "Спочатку перевірте та виберіть один результат.",
     "The reviewed transcription changed. Verify the current outputs first.": "Переглянуте розпізнавання змінилося. Спочатку перевірте поточні результати.",
     "Choose a verified text output of at most 8 MiB for the reading editor.": "Виберіть перевірений текстовий результат розміром до 8 МіБ для редактора читання.",
+    "The media item exceeded its selected time allowance.": "Перевищено вибраний ліміт часу для обробки медіафайла.",
     "The selected transcript changed before opening the editor.": "Вибраний розпізнаний текст змінився перед відкриттям редактора.",
     " — unavailable for reading copy (8 MiB text limit)": " — копія для читання недоступна (обмеження тексту 8 МіБ)",
     "Opening a verified transcript as a reading copy": "Відкриття перевіреного тексту як копії для читання",
