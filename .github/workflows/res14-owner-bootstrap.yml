@@ -26,8 +26,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APPLICATION_SHA: ${{ github.event.inputs.application_sha || 'REQUIRES_CURRENT_SUCCESSFUL_APPLICATION_SHA' }}
-  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '0' }}
+  APPLICATION_SHA: ${{ github.event.inputs.application_sha || '3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8' }}
+  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '48500968591' }}
   PYTHONUTF8: '1'
   PYTHONUNBUFFERED: '1'
   PYTHONDONTWRITEBYTECODE: '1'
