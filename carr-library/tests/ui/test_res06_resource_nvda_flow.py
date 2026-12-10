@@ -5,6 +5,7 @@ import importlib.util
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 
 
@@ -19,6 +20,70 @@ def speech_row(sequence, name, value, *, handle=101, language="en"):
             "synth": "espeak", "text": name + " spin button " + value,
             "focus": {"name": name, "window_handle": handle,
                       "process_id": 301, "role": "EDITABLETEXT", "states": ["FOCUSED"]}}
+
+
+class NativeFieldHandleTests(unittest.TestCase):
+    """Synthetic HWND contracts; these do not claim a native Windows result."""
+
+    def control(self, handle, children=()):
+        return SimpleNamespace(GetHandle=lambda: handle, GetChildren=lambda: children)
+
+    def native(self, *, focus, buddy=None, child=False):
+        calls = []
+
+        def send(hwnd, message, wparam, lparam):
+            calls.append((hwnd, message, wparam, lparam))
+            return buddy
+
+        return SimpleNamespace(GetFocus=lambda: focus, IsChild=lambda parent, hwnd: child,
+                               SendMessageW=send, calls=calls)
+
+    def test_spin_buddy_is_admitted_without_a_parent_child_relationship(self):
+        # wxMSW 3.2.8 creates the edit and up-down HWNDs as siblings. Keep
+        # pointer-width values to catch accidental truncation in this bridge.
+        spin, edit = 0x100000123, 0x100000456
+        native = self.native(focus=edit, buddy=edit)
+        self.assertEqual(flow.native_field_handles(self.control(spin), native, spin=True),
+                         {spin, edit})
+        self.assertEqual(native.calls, [(spin, 0x046A, 0, 0)])
+
+    def test_another_spin_buddy_or_unrelated_sibling_is_not_this_field(self):
+        for focus in (202, 999):
+            with self.subTest(focus=focus):
+                native = self.native(focus=focus, buddy=102)
+                with self.assertRaisesRegex(AssertionError, "exact field"):
+                    flow.native_field_handles(self.control(101), native, spin=True)
+
+    def test_spin_requires_a_distinct_nonzero_native_buddy(self):
+        for buddy in (None, 0, 101):
+            with self.subTest(buddy=buddy):
+                native = self.native(focus=101, buddy=buddy)
+                with self.assertRaisesRegex(AssertionError, "buddy"):
+                    flow.native_field_handles(self.control(101), native, spin=True)
+
+    def test_plain_text_field_cannot_borrow_a_buddy_handle(self):
+        native = self.native(focus=102, buddy=102)
+        with self.assertRaisesRegex(AssertionError, "exact field"):
+            flow.native_field_handles(self.control(101), native)
+        self.assertEqual(native.calls, [])
+
+    def test_exact_plain_field_does_not_query_a_spin_message(self):
+        native = self.native(focus=101)
+        self.assertEqual(flow.native_field_handles(self.control(101), native), {101})
+        self.assertEqual(native.calls, [])
+
+    def test_exact_wrapped_and_native_children_remain_admitted(self):
+        child = self.control(102)
+        self.assertEqual(flow.native_field_handles(self.control(101, [child]),
+                         self.native(focus=102)), {101, 102})
+        self.assertEqual(flow.native_field_handles(self.control(101),
+                         self.native(focus=102, child=True)), {101, 102})
+
+    def test_missing_native_focus_cannot_be_admitted(self):
+        for focus in (None, 0):
+            with self.subTest(focus=focus):
+                with self.assertRaisesRegex(AssertionError, "exact field"):
+                    flow.native_field_handles(self.control(101), self.native(focus=focus))
 
 
 class FieldSpeechTests(unittest.TestCase):

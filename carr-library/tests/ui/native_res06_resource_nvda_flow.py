@@ -47,6 +47,29 @@ def require(condition, message):
         raise AssertionError(message)
 
 
+def native_field_handles(control, native, *, spin=False):
+    """Admit only handles owned by the exact focused native field."""
+    pending, result = [control], set()
+    while pending:
+        current = pending.pop()
+        result.add(int(current.GetHandle()))
+        pending.extend(current.GetChildren())
+    if spin:
+        # wxMSW 3.2.8 creates its edit as a sibling of the up-down HWND,
+        # associates it with UDM_SETBUDDY, and maps its focus back to SpinCtrl.
+        # IsChild cannot establish that relationship. Ask only this exact
+        # up-down control for its buddy; never admit an arbitrary sibling.
+        buddy = int(native.SendMessageW(control.GetHandle(), 0x046A, 0, 0) or 0)  # UDM_GETBUDDY
+        require(buddy > 0 and buddy != control.GetHandle(),
+                "Resource SpinCtrl has no distinct native edit buddy.")
+        result.add(buddy)
+    current = int(native.GetFocus() or 0)
+    require(current > 0 and (current in result or native.IsChild(control.GetHandle(), current)),
+            "Focused resource window does not belong to the exact field.")
+    result.add(current)
+    return result
+
+
 def contains_words(text, required):
     """Keep whole words/numbers; punctuation alone may differ at the synth."""
     if type(text) is not str:
@@ -152,12 +175,14 @@ def resource_sequence(*, wx, frame, library, output, report, state, native, fore
     """Drive only the real resource modal from the actual localized menu."""
     from carr_library.operations import ResourceBroker
     from carr_library.operations.thermal import ThermalPolicy
-    from ctypes import wintypes
+    from ctypes import c_ssize_t, wintypes
 
     labels = LABELS[report["ui_language"]]
     native.GetFocus.restype = wintypes.HWND
     native.IsChild.argtypes = [wintypes.HWND, wintypes.HWND]
     native.IsChild.restype = wintypes.BOOL
+    native.SendMessageW.argtypes = [wintypes.HWND, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
+    native.SendMessageW.restype = c_ssize_t
     yield from wait(lambda: not frame.working and frame.evidence is not None,
                     "initial resource frame ready")
     # One initial anchor only. Every later navigation/activation is a key event.
@@ -221,19 +246,6 @@ def resource_sequence(*, wx, frame, library, output, report, state, native, fore
             focus = focus.GetParent()
         return False
 
-    def handles(control):
-        pending, result = [control], set()
-        while pending:
-            current = pending.pop()
-            result.add(int(current.GetHandle()))
-            pending.extend(current.GetChildren())
-        # A SpinCtrl's Windows edit child may have no separate wx wrapper.
-        current = int(native.GetFocus() or 0)
-        check("focused resource child belongs to exact field",
-              current > 0 and (current in result or native.IsChild(control.GetHandle(), current)))
-        result.add(current)
-        return result
-
     for label, key in FIELD_SPEECH:
         control = controls[key]
         after = max(row["sequence"] for row in event_reader(events_path))
@@ -246,7 +258,8 @@ def resource_sequence(*, wx, frame, library, output, report, state, native, fore
             yield from wait(lambda: native.GetFocus() != previous,
                             "native Shift+Tab" if backwards else "native Tab", 3)
         check("keyboard reaches " + label, focused(control))
-        owned_handles = handles(control)
+        owned_handles = native_field_handles(control, native, spin=isinstance(control, wx.SpinCtrl))
+        check("focused resource window belongs to exact field", bool(owned_handles))
         observed = []
 
         def heard():

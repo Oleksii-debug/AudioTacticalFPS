@@ -2,7 +2,7 @@ name: RES-06 actual NVDA resource policy from uninstalled source
 
 on:
   push:
-    branches: ['finish/d06-resource-nvda-20261210']
+    branches: ['finish/d06-resource-nvda-buddy-20261210']
     paths:
       - '.github/workflows/res06-resource-policy-nvda.yml'
       - 'carr-library/tests/ui/native_nvda_research_smoke.py'
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   native-nvda-source:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/finish/d06-resource-nvda-20261210'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/finish/d06-resource-nvda-buddy-20261210'
     runs-on: windows-2022
     strategy:
       fail-fast: false
