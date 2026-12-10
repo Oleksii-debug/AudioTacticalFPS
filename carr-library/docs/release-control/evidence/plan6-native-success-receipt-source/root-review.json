@@ -1,0 +1,100 @@
+{
+  "schema": "RES11_NATIVE_SUCCESS_ORIGINALS_ROOT_RECEIPT_REVIEW_V1",
+  "status": "APPROVED_FINITE_ORIGINAL_TRANSPORT",
+  "donor": {
+    "commit": "cf3e29ed551cd3a7f82555f21e2c6b5a9683beaa",
+    "tree": "0e36bddc3fe727e3540142453c0e5ab1098b8184",
+    "parent": "18c5acf0246bf0179f7baf7a5352c410f7df8d9c",
+    "additional_parent": "22cc52c857de60a6ffe542d3eca80b6d3e693cf1"
+  },
+  "source_freeze": {
+    "blob": "8ba134af15b4d60d598c5666338959961ad07c9a",
+    "bytes": 8521,
+    "sha256": "e6fc487a8091a836de18383f12b9ca96b93d3a3b60f67cb8a8183da494513c97"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/read_native_route_original_receipts.py",
+      "blob_sha": "451be1e0667591e878b64f5dc91dd93c2d76b98e",
+      "bytes": 10980,
+      "sha256": "955aafcedd59b9f5f104363be8c87d74fb25ffbf7bbabc694deb59df2898b918"
+    },
+    {
+      "path": ".github/workflows/res11-native-route-original-receipts.yml",
+      "blob_sha": "b6dc8fe4a76c56c91b18dbee0f68073ea48afa1c",
+      "bytes": 1787,
+      "sha256": "d8536325e18bc5fbb42aafc0bae5d139214fb1ebc2362bcd153184cec13adc0c"
+    }
+  ],
+  "review": {
+    "full_main_through_EOF_inverse_to_proven_source": "EXACT_AFTER_NAMESPACE_AND_OBSERVED_CONCLUSION_REPLACEMENTS",
+    "workflow": "Complete workflow read; pinned actions and read-only firstattempt transport bounds unchanged.",
+    "original_binding": "Root independently read current terminal run/artifact APIs: exact source22cc,attempt1,SUCCESS,2artifact IDs/names/sizes/digests/unexpired match. Preserved historical API bytes may differ from later mutable serialization without changing immutable original identities.",
+    "framing": "Four streams:2 complete ZIPs and2 summaries. Empty selected-member list avoids unnecessary duplication; every original member remains in authenticated ZIPs and is fully validated by the unchanged reader.",
+    "no_original_execution": true,
+    "loop_count": 2
+  },
+  "original": {
+    "id": 48494028950,
+    "attempt": 1,
+    "source": "22cc52c857de60a6ffe542d3eca80b6d3e693cf1",
+    "branch": "res11/plan6-native-qwen3-research-proof-20261209",
+    "workflow_path": ".github/workflows/res11-native-qwen3-research-proof.yml",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success"
+  },
+  "artifacts": [
+    {
+      "role": "prerequisites",
+      "id": 16376121636,
+      "name": "res11-native-qwen3-prerequisites-22cc52c857de60a6ffe542d3eca80b6d3e693cf1",
+      "bytes": 44705,
+      "sha256": "38c606e5a3429b2f5c7c54c1ea52b13bd2204c329d05b29cb335df75835cfa98",
+      "job_id": 148971722184,
+      "job_name": "zero-model-prerequisites",
+      "job_conclusion": "success",
+      "expected_files": 20
+    },
+    {
+      "role": "ordinary-route",
+      "id": 16376640908,
+      "name": "res11-native-qwen3-first-ordinary-route-22cc52c857de60a6ffe542d3eca80b6d3e693cf1",
+      "bytes": 63348,
+      "sha256": "29bb4f93aef008933422c10ac710374fdb6a8938482f0e175243835fca052638",
+      "job_id": 148972586374,
+      "job_name": "first-ordinary-model-route",
+      "job_conclusion": "success",
+      "expected_files": 52
+    }
+  ],
+  "bounds": {
+    "artifact_gets": 2,
+    "one_per_fixed_original": true,
+    "automatic_retry": false,
+    "original_zip_bytes": [
+      44705,
+      63348
+    ],
+    "combined_original_zip_bytes": 108053,
+    "per_member_bytes": 8388608,
+    "total_uncompressed_bytes": 33554432,
+    "total_members": 4096,
+    "total_stdout_bytes": 6291456,
+    "base64_chunk_chars": 16384,
+    "shared_deadline_seconds": 240,
+    "external_hard_seconds": 250,
+    "kill_after_seconds": 10,
+    "step_minutes": 5,
+    "job_minutes": 7,
+    "https_only": true,
+    "max_redirects": 3,
+    "token_initial_api_only": true
+  },
+  "archive_boundary": "Only received evidence may be composed on native22cc; never promote older transport tree.",
+  "limitations": [
+    "Transport readiness is not a received-originals claim.",
+    "Original first failures remain failures and general90-case answer quality is separate.",
+    "No source/model/firewall rerun, application build/install/release or Plan6DONE claim."
+  ]
+}
