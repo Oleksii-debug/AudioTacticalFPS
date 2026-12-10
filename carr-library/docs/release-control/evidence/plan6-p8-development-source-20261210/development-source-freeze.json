@@ -1,0 +1,235 @@
+{
+  "schema": "res11-p8-first-development-author-source-freeze/1",
+  "status": "SOURCE_PREPARED_REQUIRES_INDEPENDENT_REVIEW_AND_NATIVE_CI",
+  "donor": {
+    "commit": "74976eac3faafc888183c3ae89026e1d57048cd7",
+    "tree": "8c72cfdbe7b8b44c5e6105825e42e284f6fa2fae",
+    "parent": "7c6923a60254bd6d90b9b2577ccd932a00859471",
+    "delta": {
+      "additions": 6,
+      "modifications": 0,
+      "deletions": 0
+    },
+    "github_compare": "EXACT_SIX_ADDITIONS"
+  },
+  "files": [
+    {
+      "path": "carr-library/docs/acceptance/res11-p8-development-20261209/PROTOCOL.json",
+      "blob": "ad518ce3855b17c177fd4ae018677b6cbc396dc8",
+      "bytes": 49227,
+      "sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/plan6_p8_development.py",
+      "blob": "544aa600ed7a7a527c026e6541de6a9f0ac1c1b5",
+      "bytes": 41950,
+      "sha256": "ad27cd0f253720526721b4a732b10e0ae884f2d950a9b94a1de259978c46cb3c",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/acquire_p8_development.py",
+      "blob": "05e3077b9e2842d9fb30075fe854934b2ee44c63",
+      "bytes": 21669,
+      "sha256": "2f891c20a4a82bd0bbc5c2eb44433f88c0d749bab816460798a64b96ac5f710e",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_development.py",
+      "blob": "6de6ea1ef9c201568aaac7db1d4902bdbad2e439",
+      "bytes": 22996,
+      "sha256": "2709075930a056867d5c3605ca78edfdaaed68b3f82f81a08cce6a785dd12bd2",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_acquisition.py",
+      "blob": "c58f09d69f96a58c5a555110389163cc45f5c8fb",
+      "bytes": 26368,
+      "sha256": "efc718ca2e1d3d15cea1f6c018893259eb8f5a2d83b6bcb94939b04926a7ac87",
+      "readback": "EXACT"
+    },
+    {
+      "path": ".github/workflows/res11-p8-joint-development.yml",
+      "blob": "8ef601c67f3cd95944fadc3c615a591c6098c275",
+      "bytes": 23093,
+      "sha256": "9b31e5a011b5b7e1e78f882a99a54820e4651b84afa5e06c6f489b8cd3b03bda",
+      "readback": "EXACT"
+    }
+  ],
+  "total_bytes": 185303,
+  "required_scorer_dependency": {
+    "donor_commit": "ab4c224f4174927b8f10026f513c64665fb50693",
+    "freeze_blob": "8a09df813d32274332d7104a26a0aa039d00f065",
+    "binding_capsule": "03e2063118e280d2622b645e3ff070723ec49ba4",
+    "registry_blob": "0d5f26cac7d28b39a2c944da3978534d20e3834b",
+    "scorer_blob": "51f67da9b218860292e8d4c49d661c2d2a2f73bf",
+    "model_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+    "composition_required": true
+  },
+  "original_preparation": {
+    "source": "40ad8e881a4f6c08f2d55b03ad317209daf18045",
+    "run_id": 48481060941,
+    "attempt": 1,
+    "job_id": 148928493418,
+    "archive_commit": "7c6923a60254bd6d90b9b2577ccd932a00859471",
+    "full_original_receipt_bytes": 7371805,
+    "full_original_receipt_sha256": "3ba340f0725aa0292b3accee777de02965d9ccc031970d6b01a0d23a80acb894",
+    "receipt_index_blob": "3d68240c21f4ece9bfd9927f0c12381cc955f799",
+    "receipt_index_sha256": "5f82540b34b06a4157989ce1dc5cbaaa0f8316ebe74ec37c82f8f42b93150c49",
+    "original_log_bytes": 9918818,
+    "original_log_sha256": "1791308ca174c093c67ccfe1be6a74d0e9950b350c8b26493d8ff39cfd30c1db",
+    "full_part_readbacks": 54,
+    "archive_additions": 69,
+    "execution_status": "COMPLETE",
+    "model_calls": 0,
+    "quality_acceptance": "NOT_ASSESSED",
+    "prior_failure_archive": "0643bf98072740308e1140d89343018652fd5599",
+    "prior_failure": "PRESERVED_ZERO_ACQUISITION_FAIL"
+  },
+  "selection_contract": {
+    "pairs": 384,
+    "positives": 36,
+    "positive_per_language": 12,
+    "negative_feasibility_maximum": 53,
+    "high": "minimum finite raw score across all36 positives, including lexical positives",
+    "low": "immediately lower distinct score among the same384 declared development rows; negative by construction",
+    "cutoff": "low/2.0 + high/2.0 in binary64, strictly low < cutoff < high",
+    "both_raw_and_product_masks": "EXACT_384_EQUALITY_REQUIRED",
+    "missing_neighbor_or_no_interior": "NO_FEASIBLE_CANDIDATE; retain reference masks/counts and interval; no epsilon or alternate threshold",
+    "negative_development_data_used": true,
+    "numeric_cutoff_positive_only": false,
+    "exposed_or_fresh_scores_used": false,
+    "sweep": false
+  },
+  "history": {
+    "original_projection": "Unchanged previous.original_inputs() performs all P3-P6 checks; P8 first hash-checks the same files and appends exact original P7 predictions/anchors.",
+    "p7_development_source": "94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+    "p7_development_run": 48461581852,
+    "p7_first_counts": {
+      "admitted": 88,
+      "positive": 36,
+      "negative": 52
+    },
+    "p7_ordinary_source": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+    "p7_ordinary_run": 48468655819,
+    "p7_ordinary_status": "FAIL",
+    "p7_ordinary_failure_count": 8,
+    "p7_parity_mismatches": [
+      132,
+      336
+    ],
+    "p3_to_p7_source_or_outputs_changed": false
+  },
+  "source_reuse": {
+    "base_development_blob": "6f101ef21f22f9afd2e9e53c8e521b6d4b4a9102",
+    "base_acquisition_blob": "f0e17a2ecc01329ff9cd3d1b6a273e597bf2c3f0",
+    "base_workflow_blob": "431fbad864fc3f8fe9d8ea862d03fd065e17bfa2",
+    "collect_body": "BYTE_EXACT_AFTER_P7_TO_P8_NAMESPACE_RENAME",
+    "collect_original_sha256": "88aaad4be090b32c54f3098d0d13818e077925909c7e35c4baf36a6107f67ee2",
+    "main_body": "BYTE_EXACT_AFTER_P7_TO_P8_NAMESPACE_RENAME",
+    "main_original_sha256": "3b100c6a56cdcef4bf7b41fbe2d69091ba2e8bf164714b48b4e600ad7840e09c",
+    "anchor_identity": "BYTE_EXACT",
+    "anchor_identity_sha256": "5e28bc767cd00bdc32d257b43172a2cbb3d41e264e7211e3ab3ddc1ee3f88741",
+    "historical_prerequisite_checks": "Call unchanged P7 prerequisite_evidence after local exact-byte verification; old P7 resource selection remains history, separately named from actual P8 resource provenance.",
+    "new_contracts": [
+      "Reconstruct and hash all23 original receipt parts before resource acquisition.",
+      "Bind original P7 first-development and ordinary failure.",
+      "Validate exact no/yes float32 little-endian hex, binary64 subtraction, input-ID hash and complete official template token algebra.",
+      "Position only the predeclared mask-preserving midpoint."
+    ]
+  },
+  "acquisition": {
+    "original_artifact": {
+      "id": 16370626508,
+      "name": "res11-p8-qwen3-resource-preparation-40ad8e881a4f6c08f2d55b03ad317209daf18045",
+      "bytes": 1092824670,
+      "sha256": "e3850c362802feca6bf4ec78e35ee51f42eb3d301637e0967afc98bba0db13f6",
+      "zip_body_received_by_intake": false,
+      "role": "First development CI transport only; not permanent public publisher identity"
+    },
+    "runtime_files": 2,
+    "metadata_files": 11,
+    "bundle_bytes": 1075455672,
+    "metadata_bytes": 48886,
+    "metadata_separate": true,
+    "api_requests_before_zip": 3,
+    "logical_zip_requests": 1,
+    "maximum_redirects": 3,
+    "authentication": "Read token only on first repository API request per logical GET; stripped from every redirect.",
+    "streaming": "64KiB blocks, fixed actual byte bound plus at most one overflow-check byte, SHA256 and Content-Length validation, new private paths only.",
+    "archive_controls": [
+      "Exact original run/attempt/job/artifact source and success pins.",
+      "Full fixed ZIP SHA256 and size before extraction.",
+      "At most128 safe entries, bounded uncompressed total, no links/encryption/foreign compression/path traversal/duplicate names.",
+      "CRC and exact member SHA256/size; keep first partial/error bytes."
+    ],
+    "deadlines": {
+      "cooperative_seconds": 300,
+      "external_process_seconds": 330
+    },
+    "new_exports": 0,
+    "publisher_requests": 0,
+    "model_calls": 0,
+    "permanent_distribution": false
+  },
+  "workflow": {
+    "branch": "res11/plan6-p8-joint-development-20261209",
+    "source_matrix": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "source_suites": 20,
+    "all_old17_retained": true,
+    "new_suites": [
+      "test_plan6_p8_pair_scorer.py",
+      "test_plan6_p8_development.py",
+      "test_plan6_p8_acquisition.py"
+    ],
+    "model_job_requires_both_source_jobs": true,
+    "collection": {
+      "cooperative_seconds": 1200,
+      "external_process_seconds": 1230,
+      "native_pairs": 384,
+      "session_count": 1,
+      "batch": 1,
+      "maximum_pair_tokens": 512,
+      "cpu_intra_threads": 2,
+      "cpu_inter_threads": 1,
+      "cache": false,
+      "retry": false,
+      "truncation": false,
+      "padding": false
+    },
+    "native_isolation": "Unchanged P7 Windows process-specific outbound rules and before/after/liveness/owned-cleanup receipts.",
+    "actions_read_permission": "Only Windows development job; GH_TOKEN injected only into explicit acquisition step.",
+    "artifacts": "Retain first reports and original metadata/API/ZIP inventory; retain original partial/full resource transport bytes on first acquisition failure.",
+    "old_workflow_changed": false,
+    "default_activation": false
+  },
+  "validation": {
+    "remote_six_blob_readbacks": "EXACT",
+    "remote_commit_parent_tree_compare": "EXACT",
+    "native_python_tests": "NOT_RUN_OFFLINE_LOCAL_EXECUTOR",
+    "mandatory_ci_before_inference": true,
+    "development_test_functions": 24,
+    "acquisition_test_functions": 26,
+    "peer_scorer_tests": "58 expected cases; separate donor, NOT_RUN",
+    "quality_acceptance": "NOT_ASSESSED",
+    "runtime_empty_cache_support": "NOT_RUN"
+  },
+  "author_actions": {
+    "branches_published": 0,
+    "workflow_runs_dispatched": 0,
+    "new_model_calls": 0,
+    "new_weights_downloaded": 0,
+    "new_exports": 0,
+    "builds": 0,
+    "installations": 0
+  },
+  "remaining": [
+    "Independent source review and exact root composition of the six paths plus three-file scorer donor.",
+    "Both source gates must actually pass before the one first development acquisition/model attempt.",
+    "Actual zero-cache ABI support, complete384 feasibility, all21 ordinary reports/15 quality scopes and later fresh qualification remain unassessed.",
+    "Permanent authenticated resource distribution and ordinary-product activation remain required later."
+  ]
+}

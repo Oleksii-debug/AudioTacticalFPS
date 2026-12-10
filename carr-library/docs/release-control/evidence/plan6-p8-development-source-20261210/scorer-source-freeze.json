@@ -1,0 +1,213 @@
+{
+  "schema": "res11-p8-derived-pair-scorer-source-freeze/1",
+  "status": "SOURCE_READY_FOR_INDEPENDENT_REVIEW_NATIVE_NOT_RUN",
+  "donor": {
+    "commit": "ab4c224f4174927b8f10026f513c64665fb50693",
+    "tree": "89a6eb9d683d3d45a1c44c98e60abb46d2dee98d",
+    "parent": "7c6923a60254bd6d90b9b2577ccd932a00859471"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/semantic_p8_registry.py",
+      "blob": "0d5f26cac7d28b39a2c944da3978534d20e3834b",
+      "bytes": 23611,
+      "sha256": "3760fb79720f416a8422b9329665c03cae8b90a45adece83791b0e884bbaaa6c"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic_p8.py",
+      "blob": "51f67da9b218860292e8d4c49d661c2d2a2f73bf",
+      "bytes": 17929,
+      "sha256": "8519f3f5720988dccae601da8188208110180ecb6c96221efd3f1bb4f9c103e6"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_pair_scorer.py",
+      "blob": "e694378d230af3ec2b8836e7b7ccb31d070b45c5",
+      "bytes": 22641,
+      "sha256": "05f3d215ebe4834af61997e93507f83cb6bd0f2ada6ecef57fd900564dbcd235"
+    }
+  ],
+  "binding_capsule": {
+    "blob": "03e2063118e280d2622b645e3ff070723ec49ba4",
+    "bytes": 28227,
+    "sha256": "e2f43dea3cd3967f57ac6ab25ce1af99cc8ac34b5012dfd1ae60421ee290cba1",
+    "note": "Its SOURCE_DRAFT label records the earlier coordination checkpoint; exact manifest and descriptor data are unchanged in this three-file donor."
+  },
+  "model_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+  "actual_preparation": {
+    "source": "40ad8e881a4f6c08f2d55b03ad317209daf18045",
+    "run": 48481060941,
+    "attempt": 1,
+    "job": 148928493418,
+    "receipt_index_blob": "3d68240c21f4ece9bfd9927f0c12381cc955f799",
+    "receipt_index_sha256": "5f82540b34b06a4157989ce1dc5cbaaa0f8316ebe74ec37c82f8f42b93150c49",
+    "receipt_bytes": 7371805,
+    "receipt_sha256": "3ba340f0725aa0292b3accee777de02965d9ccc031970d6b01a0d23a80acb894",
+    "code_blob": "ad049fe91cfc784cb6e513be3ed649a6877627c6",
+    "code_sha256": "27b79e59f3226cbe82f1b1c3c3ac88e5989d5e94f397a4d7fd0f963b0ef722ee",
+    "structural_result": "COMPLETE_ZERO_INFERENCE;59inputs retained,8256 unrelated nodes and702 retained initializers unchanged.",
+    "metadata_custody": "Original byte hashes/Git pins and license declarations are authenticated by the complete original receipt. Separate metadata bodies remain in the original artifact until first development acquisition retains them."
+  },
+  "runtime_bundle": {
+    "files": [
+      {
+        "local": "model_no_yes.onnx",
+        "artifact_member": "preparation/resource/model_no_yes.onnx",
+        "bytes": 1064033018,
+        "sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604"
+      },
+      {
+        "local": "tokenizer.json",
+        "artifact_member": "preparation/resource/tokenizer.json",
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      }
+    ],
+    "total_bytes": 1075455672,
+    "interpretation": "Artifact member names are fixed by original preparation/output layout; original ZIP remains metadata-only at API intake. First acquisition must verify exact ZIP and member byte identities without a fallback path."
+  },
+  "descriptor": {
+    "schema": "carr-p8-causal-no-yes-pair-scorer/1",
+    "model_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+    "score": "float64(yes_logit)-float64(no_logit); no sigmoid or generated token",
+    "logit_output_order": [
+      "no",
+      "yes"
+    ],
+    "scoring_token_ids": {
+      "no": 2152,
+      "yes": 9693
+    },
+    "pair_order": [
+      "complete original query",
+      "one complete exact source window"
+    ],
+    "instruction": "Determine whether the document is directly relevant to the whole query or topic, including its subject and requested relation. Shared vocabulary alone is insufficient. Relevant evidence may be partial or may contradict the query.",
+    "instruction_sha256": "28a1cb661f8a6d7b6047259b92e9bc8e937e2ce80447f26f1e468388cc0d5d85",
+    "template": {
+      "official_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "prefix": "<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n",
+      "body": "<Instruct>: {instruction}\n<Query>: {complete_query}\n<Document>: {complete_window}",
+      "suffix": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "encoding": "Separately encode complete prefix, whole formatted body, suffix with add_special_tokens=False; concatenate without truncation or padding.",
+      "prefix_sha256": "b09144c543bfe3e0dcde88b2bf54986c50060c9f31d9fe98916e1b7f1ad3b80b",
+      "suffix_sha256": "5ca215121bd0820099042d7d3949d5b77533e17ad13bb8e6104d37029e7ea54d"
+    },
+    "truncation": "FORBIDDEN; reject an over-budget complete template before inference",
+    "padding": "NONE; native batch is exactly one complete pair",
+    "maximum_pair_tokens_including_specials": 512,
+    "maximum_pairs_per_admission": 4,
+    "native_batch": 1,
+    "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+    "runtime_versions": {
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3",
+      "numpy": "2.3.5"
+    },
+    "causal_inputs": {
+      "input_ids": "int64[1,N]",
+      "attention_mask": "int64[1,N], all ones",
+      "position_ids": "int64[1,N], zero through N-1",
+      "past_key_values": "56 fresh float32[1,8,0,128] tensors for each independent complete pair"
+    },
+    "native_calls_per_pair": 1,
+    "generated_tokens": 0,
+    "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+    "receipt": "Complete-template token counts, diagnostic separate query/source counts, exact input_ids little-endian int64 SHA256, raw float32 no/yes and their binary64 difference.",
+    "development_only": true,
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "design": {
+    "acquisition": "No runtime network, model choice, export or arbitrary callback. Consume only one exact private quiescent local two-file bundle. First CI transport is the sealed original preparation artifact; it is not a permanent publisher URL.",
+    "raw_inputs": "Complete original query and source strings remain exact inside the official formatted body. Prefix, whole body and suffix are encoded separately as in the official example, all with add_special_tokens=False. Every complete pair is validated before the group's first native call.",
+    "budget": "At most4serial independent pairs; batch1; total prefix+body+suffix<=512; no truncation or padding. Exact same first4 eligible windows, scope and cosine floors as P7.",
+    "causal_state": "All59actual input names/types/shapes are strict. Position IDs0..N-1, all-one attention,56fresh float32[1,8,0,128] empty past tensors for every pair; no cache state is retained.",
+    "output": "Exactly one float32[1,2] no/yes tensor, both finite. Python float conversions precede subtraction so score is binary64 yes-minus-no; no generated text, sigmoid, threshold or warm-up.",
+    "receipts": "Return raw no/yes floats and little-endian float32 hex, exact native input_ids little-endian int64 SHA256, complete-template token counts and isolated query/source counts. Isolated counts are diagnostic and never used as a BPE additive equation.",
+    "unchanged_helpers_after_namespace_rename": [
+      {
+        "name": "_require",
+        "exact": true,
+        "sha256": "1f3ea9e7f4858db1d178587046d5f9324e8fed506df90bc548feafedf6da42bc"
+      },
+      {
+        "name": "_unlinked_directory",
+        "exact": true,
+        "sha256": "e5d61eb1e4f54186ce47c8a2f4016dd4e3000044af5ed8d3d21cb195ea4e757b"
+      },
+      {
+        "name": "_inventory",
+        "exact": true,
+        "sha256": "0433e260a71136810672096a807ea646866b7249ba16346a6bed3ddb6ca94e9d"
+      },
+      {
+        "name": "verified_bundle",
+        "exact": true,
+        "sha256": "a3b7332e2cfa602d19a2b16eccdd9efea9c284c5c14904b4b0836e2acb4cf14f"
+      },
+      {
+        "name": "verify_bundle",
+        "exact": true,
+        "sha256": "4201af5ab006ac71ca308ed4fdee876157cf08be27dd45194ab33b494da74eff"
+      },
+      {
+        "name": "_text",
+        "exact": true,
+        "sha256": "3adef6033f64e31df0cff4913db2220c022c059aeead6741cbdc331c86190d22"
+      },
+      {
+        "name": "_ids",
+        "exact": true,
+        "sha256": "37b41d241e46052f063f5e1783844c6ca777ce13b4d3df1a7db99a58714da4ff"
+      },
+      {
+        "name": "_graph_contract",
+        "exact": true,
+        "sha256": "dec24c7335e1a82d386effdbdf1ea7d217d50920815c4f30a5bd623e4af0b373"
+      },
+      {
+        "name": "admit_same_anchor",
+        "exact": true,
+        "sha256": "fe172934334c3ab9c8216c73bbc7ddc39e50a8ebb487669f7b2e83382e668a50"
+      }
+    ],
+    "policy": "Existing acceptance, ordinary parity, first development cohort and exposed-failure preservation remain unchanged. No runtime cutoff/profile is implemented here; development owner applies the already prospectively approved midpoint rule."
+  },
+  "source_checks": {
+    "exact_three_additions": true,
+    "all_postimage_readbacks_exact": true,
+    "canonical_manifest_identity_independently_computed_in_javascript": true,
+    "source_control_function_blocks": 26,
+    "expected_parameterized_test_cases": 58,
+    "python_execution": "NOT_RUN",
+    "native_model_execution": "NOT_RUN"
+  },
+  "focused_controls": [
+    "Exact official template/instruction and original text forwarding, including non-ASCII, negation, numbers and literal delimiter text.",
+    "Whole-body BPE boundary independence from isolated component counts; full512/513boundary and late-invalid-group fail before all native calls.",
+    "Malformed token IDs/masks/overflow and tokenizer-policy races; raw Unicode and text bounds.",
+    "Exact59-input ABI,56fresh zero-length caches, positions, attention, names/types/shapes/provider and forbidden historical token_type_ids.",
+    "One-to-four serial calls, no cached repeated results, output no/yes order, float32 raw hex and binary64 subtraction exceeding float32 range safely.",
+    "Nonfinite/wrong output tensors, cancellation and close, exact CPU2/sequential constructor without warm-up, no/yes token-ID rejection before session.",
+    "Unchanged scope/order/cosine floors, source-anchor membership, complete local bundle integrity and provenance before native import."
+  ],
+  "primary_sources": [
+    "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/blob/e61197ed45024b0ed8a2d74b80b4d909f1255473/README.md",
+    "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/blob/e61197ed45024b0ed8a2d74b80b4d909f1255473/chat_template.jinja"
+  ],
+  "limitations": {
+    "cpu_empty_cache_kernel_compatibility": "NOT_RUN; first frozen development attempt must establish actual operation.",
+    "cross_host_numeric_equivalence": "NOT_ESTABLISHED; ordinary parity remains exact with no epsilon.",
+    "quality_acceptance": "NOT_ASSESSED",
+    "production_activation": false,
+    "permanent_derived_resource_distribution": "NOT_CLAIMED"
+  },
+  "author_actions": {
+    "branch_publication": 0,
+    "workflow_dispatch": 0,
+    "weight_downloads": 0,
+    "model_calls": 0,
+    "evaluator_calls": 0,
+    "prior_source_edits": 0
+  }
+}

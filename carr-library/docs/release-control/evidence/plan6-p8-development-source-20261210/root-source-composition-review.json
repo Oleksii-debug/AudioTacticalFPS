@@ -1,0 +1,169 @@
+{
+  "schema": "RES11_PLAN6_P8_ROOT_SOURCE_COMPOSITION_REVIEW_V1",
+  "status": "APPROVED_FOR_FIRST_MANDATORY_SOURCE_GATES_THEN_BOUNDED_DEVELOPMENT",
+  "scope": "Original Plan6 D12-B development only; no ordinary default activation, quality acceptance, or DONE claim.",
+  "composition": {
+    "commit": "0da63c01dd7d615b8978aeb01a71b77bb0cf1a45",
+    "tree": "6c546f3a28d90f6bd7210981ac07c06fa07d070b",
+    "parents": [
+      "74976eac3faafc888183c3ae89026e1d57048cd7",
+      "ab4c224f4174927b8f10026f513c64665fb50693",
+      "6c5e713dcf567663058710e290bcd0b77c02aaaf"
+    ],
+    "compare_base": "7c6923a60254bd6d90b9b2577ccd932a00859471",
+    "additions": 144,
+    "modifications": 0,
+    "deletions": 0
+  },
+  "reviewed_source_files": [
+    {
+      "path": "carr-library/docs/acceptance/res11-p8-development-20261209/PROTOCOL.json",
+      "blob": "ad518ce3855b17c177fd4ae018677b6cbc396dc8",
+      "bytes": 49227,
+      "sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/plan6_p8_development.py",
+      "blob": "544aa600ed7a7a527c026e6541de6a9f0ac1c1b5",
+      "bytes": 41950,
+      "sha256": "ad27cd0f253720526721b4a732b10e0ae884f2d950a9b94a1de259978c46cb3c",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/acquire_p8_development.py",
+      "blob": "05e3077b9e2842d9fb30075fe854934b2ee44c63",
+      "bytes": 21669,
+      "sha256": "2f891c20a4a82bd0bbc5c2eb44433f88c0d749bab816460798a64b96ac5f710e",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_development.py",
+      "blob": "6de6ea1ef9c201568aaac7db1d4902bdbad2e439",
+      "bytes": 22996,
+      "sha256": "2709075930a056867d5c3605ca78edfdaaed68b3f82f81a08cce6a785dd12bd2",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_acquisition.py",
+      "blob": "c58f09d69f96a58c5a555110389163cc45f5c8fb",
+      "bytes": 26368,
+      "sha256": "efc718ca2e1d3d15cea1f6c018893259eb8f5a2d83b6bcb94939b04926a7ac87",
+      "readback": "EXACT"
+    },
+    {
+      "path": ".github/workflows/res11-p8-joint-development.yml",
+      "blob": "8ef601c67f3cd95944fadc3c615a591c6098c275",
+      "bytes": 23093,
+      "sha256": "9b31e5a011b5b7e1e78f882a99a54820e4651b84afa5e06c6f489b8cd3b03bda",
+      "readback": "EXACT"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic_p8_registry.py",
+      "blob": "0d5f26cac7d28b39a2c944da3978534d20e3834b",
+      "bytes": 23611,
+      "sha256": "3760fb79720f416a8422b9329665c03cae8b90a45adece83791b0e884bbaaa6c"
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic_p8.py",
+      "blob": "51f67da9b218860292e8d4c49d661c2d2a2f73bf",
+      "bytes": 17929,
+      "sha256": "8519f3f5720988dccae601da8188208110180ecb6c96221efd3f1bb4f9c103e6"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_pair_scorer.py",
+      "blob": "e694378d230af3ec2b8836e7b7ccb31d070b45c5",
+      "bytes": 22641,
+      "sha256": "05f3d215ebe4834af61997e93507f83cb6bd0f2ada6ecef57fd900564dbcd235"
+    }
+  ],
+  "independent_reviews": [
+    {
+      "blob": "a65aa24bb8f456ac299a7e10f8e325cbcab8c23c",
+      "bytes": 28051,
+      "sha256": "0a3ed755b202e55e9d793e445012d489e1efc8cfa35cb20e1b1ef71b811786f2",
+      "root_readback": "EXACT"
+    },
+    {
+      "blob": "ac580263ce5929e950eea7c01232e36ebc785aa0",
+      "bytes": 14096,
+      "sha256": "8d05af11fed64449599b77a8e8a00de1bfafcd95169d549b93497006f05e6e5e",
+      "root_readback": "EXACT"
+    }
+  ],
+  "root_review": [
+    "Read complete workflow and targeted acquisition, fixed prerequisite metadata, development prerequisite/original-input/selection paths and both independent review capsules.",
+    "The complete original P7 ordinary failure archive is copied by all11 exact file/subtree entries from6c5e713dcf567663058710e290bcd0b77c02aaaf. No failure or input is reconstructed.",
+    "The six development files and three scorer files remain their reviewed postimages; no runtime implementation change is added by root composition.",
+    "Preparation archive7c6923a60254bd6d90b9b2577ccd932a00859471 preserves complete structural original receipt and logs. P8 native inference has not yet run.",
+    "Both mandatory Ubuntu24.04/Windows2022 source jobs retain all17 old suites and add3 P8 suites before native development; no model stage can start on a failed source prerequisite.",
+    "The fixed384 development pairs/36 positives, raw and product full-mask equality, strict adjacent-score midpoint, <=53 negative feasibility, no fallback/epsilon/retry and complete first-failure retention remain unchanged.",
+    "Acquisition is restricted to the exact original preparation artifact and three fixed metadata endpoints. It uses bounded streaming/extraction and independent pins; no publisher GET, re-export or model execution is allowed there.",
+    "The inherited process-specific Windows isolation, liveness supervision and cleanup are unchanged from the original P7 development workflow. The separate legacy5.1 native-answer cleanup defect is not evidence of failure in this pwsh-owned path."
+  ],
+  "workflow": {
+    "branch": "res11/plan6-p8-joint-development-20261209",
+    "source_matrix": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "source_suites": 20,
+    "all_old17_retained": true,
+    "new_suites": [
+      "test_plan6_p8_pair_scorer.py",
+      "test_plan6_p8_development.py",
+      "test_plan6_p8_acquisition.py"
+    ],
+    "model_job_requires_both_source_jobs": true,
+    "collection": {
+      "cooperative_seconds": 1200,
+      "external_process_seconds": 1230,
+      "native_pairs": 384,
+      "session_count": 1,
+      "batch": 1,
+      "maximum_pair_tokens": 512,
+      "cpu_intra_threads": 2,
+      "cpu_inter_threads": 1,
+      "cache": false,
+      "retry": false,
+      "truncation": false,
+      "padding": false
+    },
+    "native_isolation": "Unchanged P7 Windows process-specific outbound rules and before/after/liveness/owned-cleanup receipts.",
+    "actions_read_permission": "Only Windows development job; GH_TOKEN injected only into explicit acquisition step.",
+    "artifacts": "Retain first reports and original metadata/API/ZIP inventory; retain original partial/full resource transport bytes on first acquisition failure.",
+    "old_workflow_changed": false,
+    "default_activation": false
+  },
+  "preparation": {
+    "commit": "40ad8e881a4f6c08f2d55b03ad317209daf18045",
+    "run_id": 48481060941,
+    "artifact_id": 16370626508,
+    "artifact_bytes": 1092824670,
+    "artifact_sha256": "e3850c362802feca6bf4ec78e35ee51f42eb3d301637e0967afc98bba0db13f6",
+    "original_archive": "7c6923a60254bd6d90b9b2577ccd932a00859471",
+    "derived_graph_bytes": 1064033018,
+    "derived_graph_sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604"
+  },
+  "validation": {
+    "local_python": "NOT_RUN_EXECUTOR_UNAVAILABLE",
+    "source_ci": "PENDING_FIRST_RUN",
+    "native_empty_cache_ABI": "NOT_RUN",
+    "development_feasibility": "NOT_ASSESSED",
+    "ordinary_quality": "NOT_ASSESSED"
+  },
+  "remaining": [
+    "First mandatory source gates and bounded384-pair development.",
+    "If feasible, freeze exact resulting scorer/cutoff and run the retained ordinary384-pair replay and all21 primary reports/15 scopes across all5 exposed cohorts.",
+    "Only after a complete freeze may freshV6 be authored; preserve all first failures.",
+    "Permanent authenticated ordinary resource acquisition/derivation and common-candidate bindings remain required before whole Plan6 acceptance."
+  ],
+  "permission_boundary": {
+    "main_or_canonical_merge": false,
+    "application_build_or_install": false,
+    "release": false,
+    "model_retries": false,
+    "threshold_relaxation": false,
+    "plan6_done": false
+  }
+}
