@@ -786,7 +786,10 @@ def _fiction_blocks(element, ns, budget, locator, path=()):
         if name == 'paper-page-break':
             budget.warnings.add('unverified_print_labels_not_used')
         return
-    if name in ('clipped',) or element.get('clipped') in ('1', 'true'):
+    # FB3 declares this flag as xs:boolean, whose XML whitespace is collapsed.
+    # Character references can leave tabs/newlines after the XML parser.
+    clipped = element.get('clipped', '').strip(' \t\r\n')
+    if name in ('clipped',) or clipped in ('1', 'true'):
         raise ValueError('Incomplete FictionBook fragments require review.')
     containers = {'body', 'fb3-body', 'section', 'title', 'epigraph', 'poem',
                   'stanza', 'cite', 'annotation', 'table', 'tr', 'td', 'th',
