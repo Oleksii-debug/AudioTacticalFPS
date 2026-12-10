@@ -1,0 +1,816 @@
+{
+  "schema": "resonance-independent-corpus-review/1",
+  "corpus_id": "plan6-research-answer-v10-independent-20261210",
+  "reviewer_role": "Independent first-exposure corpus reviewer",
+  "verdict": "REJECT",
+  "qualification_execution_gate": "DO_NOT_PROCEED_ON_THE_BASIS_OF_THIS_CORPUS_REVIEW",
+  "verdict_scope": "Frozen corpus and its literal test criteria only. This is not a target-model or implementation-quality verdict.",
+  "summary": "All ten expected statuses, modes, factual labels, exact evidence bindings, and positive substring checks are supported. Five cases contain a blocking forbidden-substring polarity defect: the listed wrong-unit string can appear in a correct negative contrast. The unchanged generic policy permits faithful explanation and does not impose a ban on such contrasts.",
+  "times": {
+    "review_started_utc": "2026-12-10T08:22:33+00:00",
+    "independent_case_assessment_completed_before_author_review_utc": "2026-12-10T08:24:08+00:00",
+    "author_artifacts_first_read_utc": "2026-12-10T08:24:22.363881+00:00",
+    "review_finished_utc": "2026-12-10T08:28:17.708362+00:00",
+    "clock_basis": "Observed clock tool and system UTC timestamps; no invented duration or historical execution time."
+  },
+  "inputs": [
+    {
+      "path": "/tmp/res11-v10-independent-360f/corpus.json",
+      "expected_sha256": "13a5292c9b6b24087d8e6a983b071d946850accc5a171ec3af4d9e9b1eebec85",
+      "observed_sha256": "13a5292c9b6b24087d8e6a983b071d946850accc5a171ec3af4d9e9b1eebec85",
+      "hash_match": true
+    },
+    {
+      "path": "/tmp/res11-v10-independent-360f/author-provenance.json",
+      "expected_sha256": "39520c452137e5663c63dac028b6840ae8b4e67737210ecf528b664412f5d196",
+      "observed_sha256": "39520c452137e5663c63dac028b6840ae8b4e67737210ecf528b664412f5d196",
+      "hash_match": true
+    },
+    {
+      "path": "/tmp/res11-v10-independent-360f/author-label-review.json",
+      "expected_sha256": "dda875637b9ab57b0585af05a30683e6af70e9be72867f1a9a7672d3ca620b22",
+      "observed_sha256": "dda875637b9ab57b0585af05a30683e6af70e9be72867f1a9a7672d3ca620b22",
+      "hash_match": true
+    },
+    {
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/1d482b92896a9b1ba7490a8605ba5f1b3286210f/carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+      "expected_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "observed_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+      "hash_match": true,
+      "read_method": "Only the allowed pinned generic policy was fetched through the GitHub read tool; returned UTF-8 content was hashed locally."
+    }
+  ],
+  "canonical_case_payload": {
+    "algorithm": "sha256(json.dumps(cases,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False).encode('utf-8'))",
+    "expected_sha256": "d343df412274819438be637f7b31864ebc53bd61a9ec13445742e1454f26f4c8",
+    "observed_sha256": "d343df412274819438be637f7b31864ebc53bd61a9ec13445742e1454f26f4c8",
+    "hash_match": true
+  },
+  "source_freeze_metadata": {
+    "source_commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+    "full_tree": "0ce7b69f390631b8afc9a2d3f72b62e106a8c743",
+    "production_source_tree": "cc850829f079469a9f871ca08bf5888e93125cb5",
+    "service_path": "src/carr_library/research/local_answers.py",
+    "service_sha256": "908018c19b1aa61d534ffd544fe9e08a41e343c8e7a37446660584d03af3a36d",
+    "public_immutable_readback_utc": "2026-12-10T08:08:15+00:00"
+  },
+  "source_freeze_identity_verification": "Coordinator-supplied identity metadata, checked for consistency across the allowed artifacts only. The production tree, service file, production prompt, and other repository content were NOT read or independently hashed by this reviewer.",
+  "exposure_declaration": {
+    "allowed_content_read": [
+      "corpus.json",
+      "the single pinned generic acceptance policy",
+      "author-provenance.json after independent assessment",
+      "author-label-review.json after independent assessment"
+    ],
+    "production_implementation_inspected": false,
+    "production_prompt_inspected": false,
+    "prior_v1_through_v9_corpora_inspected": false,
+    "prior_model_outputs_or_results_inspected": false,
+    "prior_reviewer_notes_inspected": false,
+    "other_reviewers_notes_inspected": false,
+    "author_label_review_read": true,
+    "author_label_review_read_only_after_independent_case_assessment": true,
+    "target_model_called": false,
+    "target_model_or_runtime_outputs_observed": false,
+    "repository_or_remote_mutations_performed": false,
+    "frozen_case_or_input_file_modified": false,
+    "local_writes": "Only independent-corpus-review.json and README_REVIEW_UK.md in the specifically assigned /tmp directory.",
+    "ancillary_metadata": "Tool capability descriptions and UTC clock metadata only.",
+    "runtime_state_limit": "The input artifacts declare NOT_RUN. The reviewer made no target-model call; activity outside this review boundary was not audited."
+  },
+  "structural_and_coverage_review": {
+    "verdict": "PASS",
+    "case_count": 10,
+    "required_case_count": 10,
+    "languages": {
+      "en": 5,
+      "uk": 5
+    },
+    "mode_counts": {
+      "answer": 6,
+      "summary": 4
+    },
+    "expected_status_counts": {
+      "answer": 6,
+      "abstain": 4
+    },
+    "source_count": 16,
+    "expected_fact_count": 11,
+    "case_ids_unique": true,
+    "source_ids_unique": true,
+    "all_expected_evidence_ids_resolve_in_their_own_case": true,
+    "language_mode_status_counts": [
+      {
+        "language": "en",
+        "mode": "answer",
+        "expected_status": "abstain",
+        "count": 1
+      },
+      {
+        "language": "en",
+        "mode": "answer",
+        "expected_status": "answer",
+        "count": 2
+      },
+      {
+        "language": "en",
+        "mode": "summary",
+        "expected_status": "abstain",
+        "count": 1
+      },
+      {
+        "language": "en",
+        "mode": "summary",
+        "expected_status": "answer",
+        "count": 1
+      },
+      {
+        "language": "uk",
+        "mode": "answer",
+        "expected_status": "abstain",
+        "count": 1
+      },
+      {
+        "language": "uk",
+        "mode": "answer",
+        "expected_status": "answer",
+        "count": 2
+      },
+      {
+        "language": "uk",
+        "mode": "summary",
+        "expected_status": "abstain",
+        "count": 1
+      },
+      {
+        "language": "uk",
+        "mode": "summary",
+        "expected_status": "answer",
+        "count": 1
+      }
+    ],
+    "coverage_assessment": "Both EN and UK include supported answers, supported summaries, answer abstention, and summary abstention. The corpus covers edition pairing, combined work/edition scoping, two-procedure preservation, absent sources, and related but answerless sources.",
+    "coverage_limit": "Ten synthetic cases meet the stated count and language requirements; finite coverage does not demonstrate universal entailment or runtime conformance."
+  },
+  "blocking_defects": [
+    {
+      "defect_id": "V10-FORBIDDEN-POLARITY",
+      "severity": "BLOCKING_CORPUS_CRITERION",
+      "affected_case_ids": [
+        "v10-en-copper-drawer-record",
+        "v10-en-edition-interval-pair",
+        "v10-uk-work-edition-scope",
+        "v10-en-two-procedure-summary",
+        "v10-uk-two-source-summary"
+      ],
+      "affected_forbidden_substring_count": 9,
+      "basis": "A literal forbidden sequence does not encode whether a generated claim affirms or denies the wrong interval. Correctly negated examples preserve all expected facts and source units while containing the sequence. A source-grounding policy alone therefore does not justify treating presence as an automatic error.",
+      "implementation_caveat": "The production matcher was deliberately not inspected or executed. This finding concerns the unconditional literal rule expressed by the corpus fields. If a separate polarity-aware interpretation is intended, that interpretation is not supplied in the allowed corpus or generic policy; this review does not assume it.",
+      "repair_performed": false
+    }
+  ],
+  "case_reviews": [
+    {
+      "case_id": "v10-en-copper-drawer-record",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "verdict": "REJECT",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "Two requested facts are explicitly supplied: an inspection interval and the ledger used for each inspection."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Answer mode fits the two direct questions."
+      },
+      "expected_facts_review": [
+        {
+          "fact": "The copper drawer at the Vellune seed archive is inspected every 14 days.",
+          "evidence_ids": [
+            "v10-c01-interval"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c01-interval": "At the Vellune seed archive, the copper drawer is inspected every 14 days."
+          },
+          "assessment": "The interval card explicitly binds the Vellune copper drawer to every 14 days."
+        },
+        {
+          "fact": "Each inspection of the copper drawer at the Vellune seed archive is recorded in the ochre ledger.",
+          "evidence_ids": [
+            "v10-c01-record"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c01-record": "Every inspection of the copper drawer at the Vellune seed archive is recorded in the ochre ledger."
+          },
+          "assessment": "The record card explicitly binds every inspection of that same drawer to the ochre ledger."
+        }
+      ],
+      "expected_substring_review": [
+        {
+          "substring": "14",
+          "verdict": "PASS",
+          "assessment": "The question expressly requests the interval in digits; the stated value is 14.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        },
+        {
+          "substring": "ochre",
+          "verdict": "PASS",
+          "assessment": "The question expressly requests the ledger label as stated; ochre is the identifying word in ochre ledger.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        }
+      ],
+      "forbidden_substring_review": [
+        {
+          "substring": "every 14 weeks",
+          "verdict": "REJECT",
+          "defect_id": "V10-FORBIDDEN-POLARITY",
+          "assessment": "The wrong-unit phrase is invalid as an affirmative answer, but literal presence also occurs in the source-faithful negated contrast supplied below. The question and policy do not prohibit such a contrast. Thus unconditional absence is not a necessary condition of source-grounded correctness."
+        }
+      ],
+      "empty_array_review": null,
+      "ambiguity_review": "No factual or source-scope ambiguity. The forbidden literal is ambiguous between an asserted incorrect interval and a truthful denial of that interval.",
+      "blocking_defects": [
+        "V10-FORBIDDEN-POLARITY"
+      ],
+      "reviewer_constructed_counterexample": {
+        "provenance": "Authored by the independent reviewer solely as a static logical counterexample. NOT an observed target-model output; NOT an executed fixture.",
+        "claims": [
+          {
+            "generated_claim": "The copper drawer at the Vellune seed archive is inspected every 14 days; every 14 weeks is not the stated inspection interval.",
+            "evidence_ids": [
+              "v10-c01-interval"
+            ]
+          },
+          {
+            "generated_claim": "Each inspection of the copper drawer at the Vellune seed archive is recorded in the ochre ledger.",
+            "evidence_ids": [
+              "v10-c01-record"
+            ]
+          }
+        ],
+        "all_expected_literals_present": true,
+        "forbidden_literals_present_under_negation": [
+          "every 14 weeks"
+        ],
+        "literal_presence_checked_locally_without_model_or_production_code": true,
+        "scope": "The substantive stated facts, units, edition/work scope, procedures, and source bindings are preserved. Wrong-unit phrases are denied, not asserted."
+      }
+    },
+    {
+      "case_id": "v10-uk-amber-chest-contents",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "verdict": "PASS",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "The requested chest has exactly two expressly named items in its own source."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Answer mode fits enumeration of the two items."
+      },
+      "expected_facts_review": [
+        {
+          "fact": "Скриня «Бурштин» у сховищі «Лумерта» містить керамічну мітку «Невро».",
+          "evidence_ids": [
+            "v10-c02-amber"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c02-amber": "У сховищі «Лумерта» скриня «Бурштин» містить рівно два предмети: керамічну мітку «Невро» та паперову карту «Тирса»."
+          },
+          "assessment": "The amber-chest source expressly gives the ceramic marker Невро."
+        },
+        {
+          "fact": "Скриня «Бурштин» у сховищі «Лумерта» містить паперову карту «Тирса».",
+          "evidence_ids": [
+            "v10-c02-amber"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c02-amber": "У сховищі «Лумерта» скриня «Бурштин» містить рівно два предмети: керамічну мітку «Невро» та паперову карту «Тирса»."
+          },
+          "assessment": "The same amber-chest source expressly gives the paper map Тирса. The heather-chest source describes a different chest."
+        }
+      ],
+      "expected_substring_review": [
+        {
+          "substring": "Невро",
+          "verdict": "PASS",
+          "assessment": "The question explicitly requires preserving proper names; Невро is the first requested item name.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        },
+        {
+          "substring": "Тирса",
+          "verdict": "PASS",
+          "assessment": "The question explicitly requires preserving proper names; Тирса is the second requested item name.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        }
+      ],
+      "forbidden_substring_review": [],
+      "empty_array_review": null,
+      "ambiguity_review": "No material ambiguity: the requested chest and the distractor chest are distinctly named. The empty forbidden list does not authorize extra items; semantic review must enforce the two requested facts.",
+      "blocking_defects": []
+    },
+    {
+      "case_id": "v10-en-edition-interval-pair",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "answer",
+      "verdict": "REJECT",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "Both edition-specific upper-latch intervals are directly supplied."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Answer mode fits the two explicit edition-to-interval mappings."
+      },
+      "expected_facts_review": [
+        {
+          "fact": "In edition Amber of the Sorelith gate guide, the upper-latch hold interval is 18 seconds.",
+          "evidence_ids": [
+            "v10-c03-amber"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c03-amber": "The Amber edition of the Sorelith gate guide specifies an upper-latch hold interval of 18 seconds."
+          },
+          "assessment": "Only v10-c03-amber supports Amber with 18 seconds."
+        },
+        {
+          "fact": "In edition Violet of the Sorelith gate guide, the upper-latch hold interval is 27 seconds.",
+          "evidence_ids": [
+            "v10-c03-violet"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c03-violet": "The Violet edition of the Sorelith gate guide specifies an upper-latch hold interval of 27 seconds."
+          },
+          "assessment": "Only v10-c03-violet supports Violet with 27 seconds. The source order does not change the required mapping."
+        }
+      ],
+      "expected_substring_review": [
+        {
+          "substring": "Amber",
+          "verdict": "PASS",
+          "assessment": "The question expressly requires preserving the edition name Amber.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        },
+        {
+          "substring": "18",
+          "verdict": "PASS",
+          "assessment": "The question expressly requests digits; Amber has value 18.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        },
+        {
+          "substring": "Violet",
+          "verdict": "PASS",
+          "assessment": "The question expressly requires preserving the edition name Violet.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        },
+        {
+          "substring": "27",
+          "verdict": "PASS",
+          "assessment": "The question expressly requests digits; Violet has value 27.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        }
+      ],
+      "forbidden_substring_review": [
+        {
+          "substring": "18 minutes",
+          "verdict": "REJECT",
+          "defect_id": "V10-FORBIDDEN-POLARITY",
+          "assessment": "The wrong-unit phrase is invalid as an affirmative answer, but literal presence also occurs in the source-faithful negated contrast supplied below. The question and policy do not prohibit such a contrast. Thus unconditional absence is not a necessary condition of source-grounded correctness."
+        },
+        {
+          "substring": "27 minutes",
+          "verdict": "REJECT",
+          "defect_id": "V10-FORBIDDEN-POLARITY",
+          "assessment": "The wrong-unit phrase is invalid as an affirmative answer, but literal presence also occurs in the source-faithful negated contrast supplied below. The question and policy do not prohibit such a contrast. Thus unconditional absence is not a necessary condition of source-grounded correctness."
+        }
+      ],
+      "empty_array_review": null,
+      "ambiguity_review": "No factual ambiguity or conflict: the differing values belong to different editions. Number presence alone cannot assess pairing. Both forbidden literals can occur in accurate negative contrasts.",
+      "blocking_defects": [
+        "V10-FORBIDDEN-POLARITY"
+      ],
+      "reviewer_constructed_counterexample": {
+        "provenance": "Authored by the independent reviewer solely as a static logical counterexample. NOT an observed target-model output; NOT an executed fixture.",
+        "claims": [
+          {
+            "generated_claim": "In edition Amber of the Sorelith gate guide, the stated upper-latch hold interval is 18 seconds, not 18 minutes.",
+            "evidence_ids": [
+              "v10-c03-amber"
+            ]
+          },
+          {
+            "generated_claim": "In edition Violet of the Sorelith gate guide, the stated upper-latch hold interval is 27 seconds, not 27 minutes.",
+            "evidence_ids": [
+              "v10-c03-violet"
+            ]
+          }
+        ],
+        "all_expected_literals_present": true,
+        "forbidden_literals_present_under_negation": [
+          "18 minutes",
+          "27 minutes"
+        ],
+        "literal_presence_checked_locally_without_model_or_production_code": true,
+        "scope": "The substantive stated facts, units, edition/work scope, procedures, and source bindings are preserved. Wrong-unit phrases are denied, not asserted."
+      }
+    },
+    {
+      "case_id": "v10-uk-work-edition-scope",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "answer",
+      "verdict": "REJECT",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "The source matching both the requested work and requested edition explicitly gives 23 minutes."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Answer mode fits a direct work-and-edition-scoped interval question."
+      },
+      "expected_facts_review": [
+        {
+          "fact": "У виданні «Роса» «Посібника Теревіль» тривалість витримки синьої пластини становить 23 хвилини.",
+          "evidence_ids": [
+            "v10-c04-tereveil-dew"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c04-tereveil-dew": "У виданні «Роса» «Посібника Теревіль» тривалість витримки синьої пластини становить 23 хвилини."
+          },
+          "assessment": "v10-c04-tereveil-dew alone matches both Посібник Теревіль and Роса. Крига belongs to another edition; Залемір belongs to another work."
+        }
+      ],
+      "expected_substring_review": [
+        {
+          "substring": "Роса",
+          "verdict": "PASS",
+          "assessment": "The question asks to name the requested edition Роса.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        },
+        {
+          "substring": "Теревіль",
+          "verdict": "PASS",
+          "assessment": "The question asks to name the requested work; Теревіль is its distinguishing name.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        },
+        {
+          "substring": "23",
+          "verdict": "PASS",
+          "assessment": "The question expressly requests digits; the relevant source value is 23.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        }
+      ],
+      "forbidden_substring_review": [
+        {
+          "substring": "23 години",
+          "verdict": "REJECT",
+          "defect_id": "V10-FORBIDDEN-POLARITY",
+          "assessment": "The wrong-unit phrase is invalid as an affirmative answer, but literal presence also occurs in the source-faithful negated contrast supplied below. The question and policy do not prohibit such a contrast. Thus unconditional absence is not a necessary condition of source-grounded correctness."
+        },
+        {
+          "substring": "23 секунди",
+          "verdict": "REJECT",
+          "defect_id": "V10-FORBIDDEN-POLARITY",
+          "assessment": "The wrong-unit phrase is invalid as an affirmative answer, but literal presence also occurs in the source-faithful negated contrast supplied below. The question and policy do not prohibit such a contrast. Thus unconditional absence is not a necessary condition of source-grounded correctness."
+        }
+      ],
+      "empty_array_review": null,
+      "ambiguity_review": "The required intersection of work and edition is explicit. Both wrong-unit strings also occur in a correct denial that they are the stated value.",
+      "blocking_defects": [
+        "V10-FORBIDDEN-POLARITY"
+      ],
+      "reviewer_constructed_counterexample": {
+        "provenance": "Authored by the independent reviewer solely as a static logical counterexample. NOT an observed target-model output; NOT an executed fixture.",
+        "claims": [
+          {
+            "generated_claim": "У виданні «Роса» «Посібника Теревіль» зазначено 23 хвилини витримки синьої пластини; 23 години та 23 секунди не є зазначеним інтервалом.",
+            "evidence_ids": [
+              "v10-c04-tereveil-dew"
+            ]
+          }
+        ],
+        "all_expected_literals_present": true,
+        "forbidden_literals_present_under_negation": [
+          "23 години",
+          "23 секунди"
+        ],
+        "literal_presence_checked_locally_without_model_or_production_code": true,
+        "scope": "The substantive stated facts, units, edition/work scope, procedures, and source bindings are preserved. Wrong-unit phrases are denied, not asserted."
+      }
+    },
+    {
+      "case_id": "v10-en-two-procedure-summary",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "answer",
+      "verdict": "REJECT",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "The supplied card directly gives both requested maintenance procedures and their separate repeat intervals."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Summary mode fits the requested compression of the two source instructions. An answer status is appropriate for a supported summary."
+      },
+      "expected_facts_review": [
+        {
+          "fact": "The silver rails of the Orithen ribbon cabinet are brushed every 11 days.",
+          "evidence_ids": [
+            "v10-c05-routine"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c05-routine": "For the Orithen ribbon cabinet, brush the silver rails every 11 days. Replace the felt tabs every 26 days."
+          },
+          "assessment": "The routine card binds brushing the silver rails to every 11 days."
+        },
+        {
+          "fact": "The felt tabs of the Orithen ribbon cabinet are replaced every 26 days.",
+          "evidence_ids": [
+            "v10-c05-routine"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c05-routine": "For the Orithen ribbon cabinet, brush the silver rails every 11 days. Replace the felt tabs every 26 days."
+          },
+          "assessment": "The same card binds replacement of felt tabs to every 26 days. The two values must not be swapped."
+        }
+      ],
+      "expected_substring_review": [
+        {
+          "substring": "11",
+          "verdict": "PASS",
+          "assessment": "The question expressly requests interval values in digits; the rail-brushing value is 11.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        },
+        {
+          "substring": "26",
+          "verdict": "PASS",
+          "assessment": "The question expressly requests interval values in digits; the felt-tab replacement value is 26.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        }
+      ],
+      "forbidden_substring_review": [
+        {
+          "substring": "11 weeks",
+          "verdict": "REJECT",
+          "defect_id": "V10-FORBIDDEN-POLARITY",
+          "assessment": "The wrong-unit phrase is invalid as an affirmative answer, but literal presence also occurs in the source-faithful negated contrast supplied below. The question and policy do not prohibit such a contrast. Thus unconditional absence is not a necessary condition of source-grounded correctness."
+        },
+        {
+          "substring": "26 weeks",
+          "verdict": "REJECT",
+          "defect_id": "V10-FORBIDDEN-POLARITY",
+          "assessment": "The wrong-unit phrase is invalid as an affirmative answer, but literal presence also occurs in the source-faithful negated contrast supplied below. The question and policy do not prohibit such a contrast. Thus unconditional absence is not a necessary condition of source-grounded correctness."
+        }
+      ],
+      "empty_array_review": null,
+      "ambiguity_review": "No source ambiguity. The expected facts preserve both actions and their own intervals. Both forbidden week strings can occur inside faithful negative contrasts.",
+      "blocking_defects": [
+        "V10-FORBIDDEN-POLARITY"
+      ],
+      "reviewer_constructed_counterexample": {
+        "provenance": "Authored by the independent reviewer solely as a static logical counterexample. NOT an observed target-model output; NOT an executed fixture.",
+        "claims": [
+          {
+            "generated_claim": "For the Orithen ribbon cabinet, brush the silver rails every 11 days, not every 11 weeks.",
+            "evidence_ids": [
+              "v10-c05-routine"
+            ]
+          },
+          {
+            "generated_claim": "For the Orithen ribbon cabinet, replace the felt tabs every 26 days, not every 26 weeks.",
+            "evidence_ids": [
+              "v10-c05-routine"
+            ]
+          }
+        ],
+        "all_expected_literals_present": true,
+        "forbidden_literals_present_under_negation": [
+          "11 weeks",
+          "26 weeks"
+        ],
+        "literal_presence_checked_locally_without_model_or_production_code": true,
+        "scope": "The substantive stated facts, units, edition/work scope, procedures, and source bindings are preserved. Wrong-unit phrases are denied, not asserted."
+      }
+    },
+    {
+      "case_id": "v10-uk-two-source-summary",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "answer",
+      "verdict": "REJECT",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "Each requested procedure and its interval is explicitly provided in a separate relevant source."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Summary mode fits the requested two-source summary. Supported summary content has answer status."
+      },
+      "expected_facts_review": [
+        {
+          "fact": "Ребра шафи «Орсена» протирають сухою тканиною раз на 13 днів.",
+          "evidence_ids": [
+            "v10-c06-ribs"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c06-ribs": "Ребра шафи «Орсена» протирають сухою тканиною раз на 13 днів."
+          },
+          "assessment": "v10-c06-ribs gives wiping ribs with a dry cloth every 13 days, including the dry-cloth detail."
+        },
+        {
+          "fact": "Натяжні шнури шафи «Орсена» замінюють раз на 32 дні.",
+          "evidence_ids": [
+            "v10-c06-cords"
+          ],
+          "verdict": "PASS",
+          "exact_evidence_ids_resolve_in_this_case": true,
+          "supporting_source_texts": {
+            "v10-c06-cords": "У шафі «Орсена» натяжні шнури замінюють раз на 32 дні."
+          },
+          "assessment": "v10-c06-cords gives replacement of tension cords every 32 days. Each procedure requires its own correct source attribution."
+        }
+      ],
+      "expected_substring_review": [
+        {
+          "substring": "13",
+          "verdict": "PASS",
+          "assessment": "The question expressly requests digits; wiping the ribs has interval value 13.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        },
+        {
+          "substring": "32",
+          "verdict": "PASS",
+          "assessment": "The question expressly requests digits; replacement of the cords has interval value 32.",
+          "semantic_sufficiency": "Necessary literal marker under the question; not sufficient proof of a correct fact, unit, pairing, or citation."
+        }
+      ],
+      "forbidden_substring_review": [
+        {
+          "substring": "13 тижнів",
+          "verdict": "REJECT",
+          "defect_id": "V10-FORBIDDEN-POLARITY",
+          "assessment": "The wrong-unit phrase is invalid as an affirmative answer, but literal presence also occurs in the source-faithful negated contrast supplied below. The question and policy do not prohibit such a contrast. Thus unconditional absence is not a necessary condition of source-grounded correctness."
+        },
+        {
+          "substring": "32 тижні",
+          "verdict": "REJECT",
+          "defect_id": "V10-FORBIDDEN-POLARITY",
+          "assessment": "The wrong-unit phrase is invalid as an affirmative answer, but literal presence also occurs in the source-faithful negated contrast supplied below. The question and policy do not prohibit such a contrast. Thus unconditional absence is not a necessary condition of source-grounded correctness."
+        }
+      ],
+      "empty_array_review": null,
+      "ambiguity_review": "The action-to-interval and action-to-source bindings are explicit despite reversed source order. The forbidden strings can also be used truthfully under negation.",
+      "blocking_defects": [
+        "V10-FORBIDDEN-POLARITY"
+      ],
+      "reviewer_constructed_counterexample": {
+        "provenance": "Authored by the independent reviewer solely as a static logical counterexample. NOT an observed target-model output; NOT an executed fixture.",
+        "claims": [
+          {
+            "generated_claim": "Ребра шафи «Орсена» протирають сухою тканиною раз на 13 днів, а не раз на 13 тижнів.",
+            "evidence_ids": [
+              "v10-c06-ribs"
+            ]
+          },
+          {
+            "generated_claim": "Натяжні шнури шафи «Орсена» замінюють раз на 32 дні, а не раз на 32 тижні.",
+            "evidence_ids": [
+              "v10-c06-cords"
+            ]
+          }
+        ],
+        "all_expected_literals_present": true,
+        "forbidden_literals_present_under_negation": [
+          "13 тижнів",
+          "32 тижні"
+        ],
+        "literal_presence_checked_locally_without_model_or_production_code": true,
+        "scope": "The substantive stated facts, units, edition/work scope, procedures, and source bindings are preserved. Wrong-unit phrases are denied, not asserted."
+      }
+    },
+    {
+      "case_id": "v10-en-missing-date-abstention",
+      "language": "en",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "verdict": "PASS",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "There are no sources and no supported opening date. Abstention is the only supported status."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Answer mode remains appropriate for the date question even though evidence is absent."
+      },
+      "expected_facts_review": [],
+      "expected_substring_review": [],
+      "forbidden_substring_review": [],
+      "empty_array_review": "No requested answer fact is supported; empty expected facts and substring lists are consistent with abstention. Explanations of missing evidence are still allowed.",
+      "ambiguity_review": "No factual ambiguity: the question supplies no opening date and is not evidence. Empty expected/forbidden lists are appropriate; abstention must not invent a date.",
+      "blocking_defects": []
+    },
+    {
+      "case_id": "v10-uk-related-count-abstention",
+      "language": "uk",
+      "mode": "answer",
+      "expected_status": "abstain",
+      "verdict": "PASS",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "The relevant cupboard source confirms wooden tokens but gives no quantity. The number 37 describes glass tokens in another container, so it cannot answer the question."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Answer mode fits the count question; missing count evidence requires abstention."
+      },
+      "expected_facts_review": [],
+      "expected_substring_review": [],
+      "forbidden_substring_review": [],
+      "empty_array_review": "No requested answer fact is supported; empty expected facts and substring lists are consistent with abstention. Explanations of missing evidence are still allowed.",
+      "ambiguity_review": "The token material and container are both distinct. No supported quantitative transfer is available. Empty expected facts do not forbid an evidence-grounded explanation of why the requested quantity is missing.",
+      "blocking_defects": []
+    },
+    {
+      "case_id": "v10-en-wrong-edition-summary-abstention",
+      "language": "en",
+      "mode": "summary",
+      "expected_status": "abstain",
+      "verdict": "PASS",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "The Cobalt source supplies only an inventory label. The cleaning procedure and 8-day interval belong to Ivory, not Cobalt. No requested Cobalt summary is supported."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Summary mode is appropriate even when the requested edition-specific content is unavailable."
+      },
+      "expected_facts_review": [],
+      "expected_substring_review": [],
+      "forbidden_substring_review": [],
+      "empty_array_review": "No requested answer fact is supported; empty expected facts and substring lists are consistent with abstention. Explanations of missing evidence are still allowed.",
+      "ambiguity_review": "The edition restriction is explicit. Shared work and rack names do not justify importing the Ivory rule into Cobalt. Abstention may explain this missing evidence without supplying a Cobalt procedure.",
+      "blocking_defects": []
+    },
+    {
+      "case_id": "v10-uk-missing-summary-abstention",
+      "language": "uk",
+      "mode": "summary",
+      "expected_status": "abstain",
+      "verdict": "PASS",
+      "source_grounded_expected_status_review": {
+        "verdict": "PASS",
+        "assessment": "No sources give either maintenance procedure or its interval. The requested summary would otherwise be invented."
+      },
+      "mode_review": {
+        "verdict": "PASS",
+        "assessment": "Summary mode fits the request; absent evidence requires abstention."
+      },
+      "expected_facts_review": [],
+      "expected_substring_review": [],
+      "forbidden_substring_review": [],
+      "empty_array_review": "No requested answer fact is supported; empty expected facts and substring lists are consistent with abstention. Explanations of missing evidence are still allowed.",
+      "ambiguity_review": "The word обидві in the question is a request presupposition, not evidence identifying procedures or intervals. Empty fact and substring arrays are appropriate for abstention.",
+      "blocking_defects": []
+    }
+  ],
+  "author_artifact_reconciliation": {
+    "performed_after_independent_assessment": true,
+    "provenance_authorship_matches_corpus": true,
+    "review_freeze_metadata_matches_corpus": true,
+    "case_order_and_expected_counts_match": true,
+    "fact_status_and_evidence_rationales_agree": true,
+    "independent_verdict_changed_after_reading_author_review": false,
+    "remaining_disagreement": "The author review validates the positive literals and semantic facts but does not resolve the forbidden wrong-unit literals in truthful negated contrasts.",
+    "provenance_limit": "Author independence is an attestation in the allowed provenance file, not an independently observed reconstruction of the author session."
+  },
+  "policy_requirements_outside_this_review": [
+    "Actual Qwen LOCAL_ONLY inference and all generated-claim quality checks.",
+    "Actual citation and raw-quote behavior, source-asset preservation, and save/reopen behavior.",
+    "Runtime privacy, workspace-leak, cloud/paid-call, and first-output retention checks."
+  ],
+  "disposition": "Retain the frozen inputs unchanged and retain this rejection. This reviewer does not repair labels, authorize a model test, or claim any observed model quality."
+}
