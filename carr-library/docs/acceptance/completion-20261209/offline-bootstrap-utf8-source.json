@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "original_source": "398638bf90726c884ab838c280d2da7b1a98d025",
+  "original_run": 48432167127,
+  "cause": "The offline installer removed the trusted outer PYTHONUTF8 setting, then ensurepip started a nested pip interpreter without forwarding -X utf8. The original nested pip failed printing Unicode TEMP through cp1252.",
+  "baseline": {
+    "passed": 12,
+    "failed": 1,
+    "skipped": 0,
+    "subreports": 6,
+    "scope": "existing complete bytecode module; actual nested host interpreter had utf8_mode0 and missing PYTHONUTF8"
+  },
+  "fixed_source": {
+    "passed": 59,
+    "failed": 0,
+    "skipped": 0,
+    "subreports": 6,
+    "modules": {
+      "tests/packaging/test_install_bytecode.py": 13,
+      "tests/packaging/test_res14_offline_install_plan.py": 46
+    }
+  },
+  "changes": "Restore trusted PYTHONUTF8=1 only in offline bootstrap environment after filtering inherited Python settings. Preserve no-user-site, safe-path, no-bytecode, manifest, consent, ownership and offline dependency policy.",
+  "native_result": "PENDING_FOR_NEW_SOURCE",
+  "files": {
+    "offline-bootstrap-utf8-before.log": {
+      "bytes": 8428,
+      "sha256": "46750ed6f0e18f5388a1e5484c0d6127a9e83fec2608d460c8a5941b484e69f4"
+    },
+    "offline-bootstrap-utf8-after.log": {
+      "bytes": 12058,
+      "sha256": "29524f888ff69306eaf694a1937f02e84049a3d7480c136235096bd6996d43d7"
+    }
+  }
+}

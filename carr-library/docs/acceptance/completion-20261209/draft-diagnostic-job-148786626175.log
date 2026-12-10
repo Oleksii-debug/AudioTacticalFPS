@@ -1,0 +1,97 @@
+﻿2026-12-10T00:24:00.2832143Z Current runner version: '2.338.2'
+2026-12-10T00:24:00.2859335Z ##[group]Runner Image Provisioner
+2026-12-10T00:24:00.2860220Z Hosted Compute Agent
+2026-12-10T00:24:00.2860770Z Version: 20261111.635
+2026-12-10T00:24:00.2861354Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T00:24:00.2862141Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T00:24:00.2862804Z Worker ID: {ceebc9d3-b4eb-4445-a9b9-2ea2f036c951}
+2026-12-10T00:24:00.2863532Z Region: us-east-1
+2026-12-10T00:24:00.2864065Z Cloud: AWS
+2026-12-10T00:24:00.2864589Z ##[endgroup]
+2026-12-10T00:24:00.2866187Z ##[group]Operating System
+2026-12-10T00:24:00.2866819Z Ubuntu
+2026-12-10T00:24:00.2867669Z 24.04.5
+2026-12-10T00:24:00.2868165Z LTS
+2026-12-10T00:24:00.2868630Z ##[endgroup]
+2026-12-10T00:24:00.2869209Z ##[group]Runner Image
+2026-12-10T00:24:00.2869881Z Image: ubuntu-24.04
+2026-12-10T00:24:00.2870478Z Version: 20261129.29.1
+2026-12-10T00:24:00.2871773Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T00:24:00.2873727Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T00:24:00.2874671Z ##[endgroup]
+2026-12-10T00:24:00.2875745Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T00:24:00.2878441Z Actions: read
+2026-12-10T00:24:00.2879018Z Metadata: read
+2026-12-10T00:24:00.2879634Z ##[endgroup]
+2026-12-10T00:24:00.2881998Z Secret source: Actions
+2026-12-10T00:24:00.2882906Z Cache mode: write
+2026-12-10T00:24:00.2883703Z Prepare workflow directory
+2026-12-10T00:24:00.3218729Z Prepare all required actions
+2026-12-10T00:24:00.3295278Z Getting action download info
+2026-12-10T00:24:00.5731982Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-10T00:24:02.3775434Z Complete job name: read
+2026-12-10T00:24:02.4383762Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-10T00:24:02.4384750Z with:
+2026-12-10T00:24:02.4385205Z   name: Resonance-Draft-Retention-05d43
+2026-12-10T00:24:02.4385796Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:24:02.4386357Z   run-id: 48438722451
+2026-12-10T00:24:02.4390072Z   github-token: ***
+2026-12-10T00:24:02.4390600Z   path: /home/runner/work/_temp/draft-failure-original
+2026-12-10T00:24:02.4391177Z   merge-multiple: false
+2026-12-10T00:24:02.4391800Z ##[endgroup]
+2026-12-10T00:24:05.8815891Z Downloading single artifact
+2026-12-10T00:24:05.8861906Z (node:2020) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T00:24:05.8862720Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T00:24:05.9426753Z (node:2020) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-10T00:24:06.1560960Z Preparing to download the following artifacts:
+2026-12-10T00:24:06.1562013Z - Resonance-Draft-Retention-05d43 (ID: 16350603873, Size: 1071, Expected Digest: sha256:2cba7214391e921d49be367e8cfa853793935cabff152aef5f123117ee7886c6)
+2026-12-10T00:24:06.1583691Z Downloading artifact '16350603873' from 'Oleksii-debug/AudioTacticalFPS'
+2026-12-10T00:24:06.4044846Z Redirecting to blob download url: https://productionresultssa6.blob.core.windows.net/actions-results/e1272542-705f-8122-bccd-008853006bcc/workflow-job-run-ec9ecdcd-a060-5ebf-ad01-64bd66d08b87/artifacts/3e971b083c3b420d887e7f3e8c3e0858598f7aff7a2eef8a60b8a0b611338c29.zip
+2026-12-10T00:24:06.4047068Z Starting download of artifact to: /home/runner/work/_temp/draft-failure-original
+2026-12-10T00:24:06.4533021Z (node:2020) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-10T00:24:06.4604197Z SHA256 digest of downloaded artifact is 2cba7214391e921d49be367e8cfa853793935cabff152aef5f123117ee7886c6
+2026-12-10T00:24:06.4605230Z Artifact download completed successfully.
+2026-12-10T00:24:06.4605559Z Total of 1 artifact(s) downloaded
+2026-12-10T00:24:06.4607849Z Download artifact has finished successfully
+2026-12-10T00:24:06.4782328Z ##[group]Run import os, json
+2026-12-10T00:24:06.4782725Z [36;1mimport os, json[0m
+2026-12-10T00:24:06.4783015Z [36;1mfrom pathlib import Path[0m
+2026-12-10T00:24:06.4783423Z [36;1mp=Path(os.environ['RUNNER_TEMP'])/'draft-failure-original/draft-retention.json'[0m
+2026-12-10T00:24:06.4783818Z [36;1mraw=p.read_bytes()[0m
+2026-12-10T00:24:06.4784086Z [36;1massert len(raw)<32768[0m
+2026-12-10T00:24:06.4784399Z [36;1mr=json.loads(raw)[0m
+2026-12-10T00:24:06.4784741Z [36;1massert r['tag']=='resonance-windows-05d43-20261209'[0m
+2026-12-10T00:24:06.4785167Z [36;1massert r['transport_commit']=='c9eb09e1a186c00fd56cbdbc069c5665cb8f89ce'[0m
+2026-12-10T00:24:06.4785567Z [36;1mprint(raw.decode('utf-8'))[0m
+2026-12-10T00:24:06.4801504Z shell: /usr/bin/python {0}
+2026-12-10T00:24:06.4801811Z ##[endgroup]
+2026-12-10T00:24:06.5008705Z {
+2026-12-10T00:24:06.5009010Z   "schema": 1,
+2026-12-10T00:24:06.5009440Z   "status": "FAIL",
+2026-12-10T00:24:06.5009865Z   "tag": "resonance-windows-05d43-20261209",
+2026-12-10T00:24:06.5010255Z   "transport_run_id": "48438722451",
+2026-12-10T00:24:06.5010657Z   "transport_commit": "c9eb09e1a186c00fd56cbdbc069c5665cb8f89ce",
+2026-12-10T00:24:06.5011099Z   "mutations": "DRAFT_RELEASE_ONLY",
+2026-12-10T00:24:06.5011370Z   "source": {
+2026-12-10T00:24:06.5011603Z     "run": 48434832333,
+2026-12-10T00:24:06.5011907Z     "source_commit": "05d43d697af1e13768b530cb8cff512e296d494d",
+2026-12-10T00:24:06.5012294Z     "source_tree": "3fbc48356d09a5fbe68e89cf1770f25e2e117fef",
+2026-12-10T00:24:06.5012729Z     "artifacts": {
+2026-12-10T00:24:06.5013076Z       "Resonance-Online-Windows-05d43d697af1e13768b530cb8cff512e296d494d": {
+2026-12-10T00:24:06.5013442Z         "id": 16348408447,
+2026-12-10T00:24:06.5013823Z         "bytes": 660642712,
+2026-12-10T00:24:06.5014172Z         "sha256": "b2c63ae5d3ba3933c99509a7acbdae8d00a95727c5b0a36e91af3faa7812a373"
+2026-12-10T00:24:06.5014537Z       },
+2026-12-10T00:24:06.5014888Z       "Resonance-Online-Qualification-05d43d697af1e13768b530cb8cff512e296d494d": {
+2026-12-10T00:24:06.5015270Z         "id": 16347849217,
+2026-12-10T00:24:06.5015510Z         "bytes": 74289,
+2026-12-10T00:24:06.5015848Z         "sha256": "c2e3dec84f6ccfb88308aa03361d11cbe9adcb1bba4c15229645bf92c6e673ef"
+2026-12-10T00:24:06.5016195Z       }
+2026-12-10T00:24:06.5016439Z     }
+2026-12-10T00:24:06.5016629Z   },
+2026-12-10T00:24:06.5016874Z   "error_type": "RuntimeError",
+2026-12-10T00:24:06.5017136Z   "error": "Draft release creation failed."
+2026-12-10T00:24:06.5017569Z }
+2026-12-10T00:24:06.5017701Z 
+2026-12-10T00:24:06.5110453Z Cleaning up orphan processes
+2026-12-10T00:24:06.5356102Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
