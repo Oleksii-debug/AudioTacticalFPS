@@ -1,0 +1,97 @@
+name: RES-11 relay the fixed original P8 preparation log without model access
+
+on:
+  push:
+    branches: ['res11/plan6-p8-preparation-log-relay-20261209']
+    paths:
+      - 'carr-library/scripts/relay_p8_preparation_log.py'
+      - '.github/workflows/res11-p8-preparation-log-relay.yml'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: res11-p8-preparation-log-relay-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  collect-original-log:
+    name: CUSTODY_ONLY fetch one fixed original preparation log
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    outputs:
+      parts: ${{ steps.collect.outputs.parts }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Require eight inert framing, identity and transport controls before any original log GET
+        timeout-minutes: 1
+        run: python -I -B scripts/relay_p8_preparation_log.py self-test
+      - name: Fetch the original log once and retain exact receipt and raw-byte partitions
+        id: collect
+        timeout-minutes: 4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -I -B scripts/relay_p8_preparation_log.py supervise --output res11-p8-preparation-log-relay
+      - name: Preserve original metadata and any first partial failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-p8-original-log-relay-${{ github.sha }}-${{ github.run_id }}
+          path: carr-library/res11-p8-preparation-log-relay/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 6
+
+  emit-original-part:
+    name: CUSTODY_ONLY original log part ${{ matrix.part }}
+    needs: collect-original-log
+    if: ${{ github.run_attempt == 1 && needs.collect-original-log.result == 'success' && needs.collect-original-log.outputs.parts != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        part: ${{ fromJSON(needs.collect-original-log.outputs.parts || '[0]') }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Read only this relay run's original-log artifact
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: res11-p8-original-log-relay-${{ github.sha }}-${{ github.run_id }}
+          path: carr-library/res11-p8-preparation-log-relay
+      - name: Emit one authenticated 320 KiB part with ordered base64 frames
+        timeout-minutes: 1
+        env:
+          PART_INDEX: ${{ matrix.part }}
+        run: python -I -B scripts/relay_p8_preparation_log.py emit-part --output res11-p8-preparation-log-relay --part "$PART_INDEX"
