@@ -549,12 +549,16 @@ def module_context(module_root):
         'effective_module_path': str(module_root), 'module_path_at_script_start': str(module_root),
         'proof_scope': 'READ_ONLY_COMMAND_RESOLUTION', 'firewall_operations': 0, 'model_calls': 0,
         'modules': [{'name': name, 'version': 'synthetic',
-                     'module_base': str(module_root / name),
+                     'module_base': str(module_root.parent if name in (
+                         'Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management')
+                         else module_root / name),
                      'manifest': str(module_root / name / (name + '.psd1'))}
                     for name in ('Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management',
                                  'CimCmdlets', 'NetSecurity')],
         'commands': [{'name': name, 'command_type': 'Function', 'module_name': owner,
-                      'module_base': str(module_root / owner)} for name, owner in owners.items()]}
+                      'module_base': str(module_root.parent if owner in (
+                          'Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management')
+                          else module_root / owner)} for name, owner in owners.items()]}
 
 
 @pytest.mark.parametrize('outcome', ['complete', 'nonzero', 'timeout', 'wrong-root'])

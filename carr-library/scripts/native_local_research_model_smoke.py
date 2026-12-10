@@ -171,15 +171,23 @@ if (![IO.Path]::IsPathRooted($env:SystemRoot) -or $PSHOME -ine $res11ModuleHome 
 $res11StartupModulePath = $env:PSModulePath
 $res11SystemModuleRoot = [IO.Path]::Combine($res11ModuleHome, 'Modules')
 $env:PSModulePath = $res11SystemModuleRoot
+$res11BuiltinManifestNames = @('Microsoft.PowerShell.Utility','Microsoft.PowerShell.Management')
 $res11ModuleRecords = @()
 foreach ($res11ModuleName in @('Microsoft.PowerShell.Utility','Microsoft.PowerShell.Management','CimCmdlets','NetSecurity')) {
     $res11ModuleBase = [IO.Path]::Combine($res11SystemModuleRoot, $res11ModuleName)
     $res11ModuleManifest = [IO.Path]::Combine($res11ModuleBase, $res11ModuleName + '.psd1')
     if (![IO.File]::Exists($res11ModuleManifest)) { throw 'A required absolute system module manifest is missing' }
     $res11Imported = @(Import-Module -Name $res11ModuleManifest -PassThru -ErrorAction Stop)
+    $res11IsBuiltinManifest = $res11BuiltinManifestNames -ccontains $res11ModuleName
+    $res11ExpectedModuleBase = $res11ModuleBase
+    if ($res11IsBuiltinManifest) { $res11ExpectedModuleBase = $res11ModuleHome }
     if ($res11Imported.Count -ne 1 -or $res11Imported[0].Name -cne $res11ModuleName -or
-        $res11Imported[0].ModuleBase -ine $res11ModuleBase) {
+        $res11Imported[0].ModuleBase -ine $res11ExpectedModuleBase) {
         throw 'A native helper module resolved outside its absolute system module directory'
+    }
+    if ($res11IsBuiltinManifest -and ([string]$res11Imported[0].ModuleType -cne 'Manifest' -or
+        $res11Imported[0].Path -ine $res11ModuleManifest)) {
+        throw 'A native builtin module did not retain its exact absolute system manifest'
     }
     $res11ModuleRecords += [pscustomobject]@{
         name=[string]$res11Imported[0].Name;version=[string]$res11Imported[0].Version;
@@ -201,9 +209,16 @@ $res11CommandRecords = @()
 foreach ($res11Owner in $res11CommandOwners.GetEnumerator()) {
     $res11Command = @(Get-Command -Name $res11Owner.Key -CommandType Cmdlet,Function -ErrorAction Stop)
     $res11ExpectedBase = [IO.Path]::Combine($res11SystemModuleRoot, $res11Owner.Value)
+    $res11ExpectedManifest = [IO.Path]::Combine($res11ExpectedBase, $res11Owner.Value + '.psd1')
+    $res11IsBuiltinManifest = $res11BuiltinManifestNames -ccontains $res11Owner.Value
+    if ($res11IsBuiltinManifest) { $res11ExpectedBase = $res11ModuleHome }
     if ($res11Command.Count -ne 1 -or $res11Command[0].ModuleName -cne $res11Owner.Value -or
         $null -eq $res11Command[0].Module -or $res11Command[0].Module.ModuleBase -ine $res11ExpectedBase) {
         throw 'A required native helper command did not resolve to its exact system module'
+    }
+    if ($res11IsBuiltinManifest -and ([string]$res11Command[0].Module.ModuleType -cne 'Manifest' -or
+        $res11Command[0].Module.Path -ine $res11ExpectedManifest)) {
+        throw 'A required native command did not retain its exact absolute builtin manifest'
     }
     $res11CommandRecords += [pscustomobject]@{
         name=[string]$res11Command[0].Name;command_type=[string]$res11Command[0].CommandType;
