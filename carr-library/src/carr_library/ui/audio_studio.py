@@ -385,13 +385,13 @@ class StudioController:
         if self.span_voices is not None:
             raise ValueError('Remove selected-span voice overrides before changing the reading text or mode.')
 
-    def assign_span_voice(self, start, end, voice):
+    def assign_span_voice(self, start, end, voice, *, language=None):
         from ..audio.span_voices import SpanVoices
         if self.input_kind != 'narration' or is_book_part(self.source_reference) or self.parser is not None:
             raise ValueError('Selected-span voices require an independent literal narration.')
         previous = self.span_voices
         record = previous if previous is not None else SpanVoices.empty(self.draft)
-        updated = record.assign(self.draft, start, end, voice)
+        updated = record.assign(self.draft, start, end, voice, language=language)
         value = updated if updated.selections else None
         if value == previous:
             return False
@@ -2030,7 +2030,20 @@ class AudioStudioDialog:
             if not rows:
                 raise ValueError('No local voice is available. Install/configure a supported local voice and reload.')
             binding = (controller.project_id, controller.input_kind, controller.span_voices,
+                       controller.voice, controller.language,
                        getattr(self, '_save_edit_generation', 0))
+
+            def current():
+                current_rows = tuple((item['id'], item['name'], tuple(item.get('languages') or ()))
+                                     for item in self.voice_rows if item.get('available', True))
+                if (self.closed or self.close_pending or self.busy or self.controller is not controller
+                        or controller.draft is not draft or controller.script != source
+                        or self._script_dirty or rows != current_rows
+                        or binding != (controller.project_id, controller.input_kind, controller.span_voices,
+                                       controller.voice, controller.language,
+                                       getattr(self, '_save_edit_generation', 0))):
+                    raise ValueError('The Studio text or project changed. Review selected voices again.')
+
             title = _studio_text(self, 'Voice for selected text')
             selected = source[start:end]
             caption = _studio_text(self, 'Choose a local voice for the selected text. The original and default voice remain unchanged.')
@@ -2041,17 +2054,18 @@ class AudioStudioDialog:
                           [f"{name} — {', '.join(languages)} — {voice}" for voice, name, languages in rows])
             if index is None:
                 return
-            current_rows = tuple((item['id'], item['name'], tuple(item.get('languages') or ()))
-                                 for item in self.voice_rows if item.get('available', True))
-            if (self.closed or self.close_pending or self.busy or self.controller is not controller
-                    or controller.draft is not draft or controller.script != source
-                    or self._script_dirty or rows != current_rows
-                    or binding != (controller.project_id, controller.input_kind, controller.span_voices,
-                                   getattr(self, '_save_edit_generation', 0))):
-                raise ValueError('The Studio text or project changed. Review selected voices again.')
-            controller.assign_span_voice(start, end, rows[index][0])
+            current()
+            languages = tuple(dict.fromkeys(rows[index][2]))
+            language_index = NativeDialogs().choose(self.dialog, _studio_text(self, 'Language for selected text'),
+                _studio_text(self, 'Choose the language requested from this voice. A fixed language remains unchanged when the project language changes.'),
+                [_studio_text(self, 'Project language ({code})', code=controller.language), *languages])
+            if language_index is None:
+                return
+            current()
+            language = None if language_index == 0 else languages[language_index - 1]
+            controller.assign_span_voice(start, end, rows[index][0], language=language)
             self._changed()
-            self._message(_studio_text(self, 'Selected-text voice assigned. Save the project to retain it.'), focus=True)
+            self._message(_studio_text(self, 'Selected-text voice and language assigned. Save the project to retain them.'), focus=True)
         except Exception as exc:
             self._error(exc)
 
@@ -2069,7 +2083,9 @@ class AudioStudioDialog:
             # has not yet been accepted. Never refresh away that text.
             rows = [_studio_text(self, 'Remove all selected-text voices')]
             for item in record.selections:
-                rows.append(f'{item.start}–{item.end}: {draft.text[item.start:item.end][:80]} — {item.voice}')
+                language = (item.language if item.language is not None else
+                            _studio_text(self, 'Project language ({code})', code=controller.language))
+                rows.append(f'{item.start}–{item.end}: {draft.text[item.start:item.end][:80]} — {item.voice} — {language}')
             binding = (controller.project_id, record, getattr(self, '_save_edit_generation', 0))
             index = NativeDialogs().choose(self.dialog, _studio_text(self, 'Manage selected-text voices'),
                       _studio_text(self, 'Choose which saved voice assignment to remove.'), rows)
