@@ -9,7 +9,7 @@ from datetime import datetime
 import os
 from pathlib import Path
 import re
-import subprocess
+import math
 import threading
 import time
 
@@ -63,14 +63,15 @@ def parse_nvidia_sample(raw, policy, *, now):
     if type(raw) is not bytes or not 0 < len(raw) <= 512:
         raise ThermalError('Invalid NVIDIA thermal telemetry; no work started or continued.')
     try:
-        # Exactly one selected GPU, integer Celsius, timestamp from this query.
+        # Exactly one selected GPU, Celsius, and the driver's query timestamp.
+        # This timestamp does not certify the physical sensor's update interval.
         row = raw.decode('ascii').strip().splitlines()
         if len(row) != 1:
             raise ValueError
         uuid, temperature, timestamp = (part.strip() for part in row[0].split(','))
-        if uuid.casefold() != policy.gpu_uuid.casefold() or not re.fullmatch(r'[0-9]{1,3}', temperature):
+        if uuid.casefold() != policy.gpu_uuid.casefold() or not re.fullmatch(r'[0-9]{1,3}(?:\.[0-9]{1,6})?', temperature):
             raise ValueError
-        celsius = int(temperature)
+        celsius = float(temperature)
         queried = datetime.strptime(timestamp, '%Y/%m/%d %H:%M:%S.%f')
         if not 0 <= celsius <= 150 or abs((now - queried).total_seconds()) > _MAX_AGE_SECONDS:
             raise ValueError
@@ -82,11 +83,23 @@ def parse_nvidia_sample(raw, policy, *, now):
 def read_nvidia_temperature(policy):
     command = [str(_driver_tool()), '--id=' + policy.gpu_uuid,
                '--query-gpu=uuid,temperature.gpu,timestamp', '--format=csv,noheader,nounits']
-    options = {'creationflags': subprocess.CREATE_NO_WINDOW} if os.name == 'nt' else {}
+    from ..audio.capture_process import run_process, wait_for_cleanup
+    from ..audio.capture_types import AudioBudget, AudioError, AudioCleanupPending
+    # Explicit environment, no inherited model/API credentials or report paths.
+    env = {'LC_ALL': 'C', 'LANG': 'C'}
+    if os.name == 'nt':
+        system = os.environ.get('SystemRoot', r'C:\Windows')
+        env.update(SystemRoot=system, WINDIR=system,
+                   PATH=str(Path(system) / 'System32'))
     try:
-        result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                stderr=subprocess.DEVNULL, timeout=_QUERY_TIMEOUT, check=True, **options)
-    except (OSError, subprocess.SubprocessError):
+        result = run_process(command, budget=AudioBudget(timeout=_QUERY_TIMEOUT,
+                             max_log_bytes=1024, max_output_bytes=4096,
+                             reserve_disk_bytes=0), env=env, owned_tree=True)
+    except AudioCleanupPending as exc:
+        # Keep the query's owner and enclosing resource lease until quiescent.
+        wait_for_cleanup(exc)
+        raise ThermalError('Selected NVIDIA thermal telemetry is unavailable; no work started or continued.') from None
+    except (OSError, AudioError):
         raise ThermalError('Selected NVIDIA thermal telemetry is unavailable; no work started or continued.') from None
     return parse_nvidia_sample(result.stdout, policy, now=datetime.now())
 
@@ -115,9 +128,15 @@ class ThermalMonitor:
 
     def _sample(self):
         started = time.monotonic()
+        with self._lock:
+            if self._fault is not None:
+                return
+            if self._sampled is not None and started - self._sampled > _MAX_AGE_SECONDS:
+                self._fault = 'Invalid or stale NVIDIA thermal telemetry; no work started or continued.'
+                return
         try:
             value = read_nvidia_temperature(self.policy)
-            if (type(value) is not int or not 0 <= value <= 150
+            if (type(value) not in (int, float) or not math.isfinite(value) or not 0 <= value <= 150
                     or time.monotonic() - started > _MAX_AGE_SECONDS):
                 raise ThermalError('Invalid or stale NVIDIA thermal telemetry; no work started or continued.')
             if value >= self.policy.maximum_celsius:
@@ -129,7 +148,11 @@ class ThermalMonitor:
         else:
             with self._lock:
                 if self._fault is None:
-                    self._sampled = time.monotonic()
+                    finished = time.monotonic()
+                    if self._sampled is not None and finished - self._sampled > _MAX_AGE_SECONDS:
+                        self._fault = 'Invalid or stale NVIDIA thermal telemetry; no work started or continued.'
+                    else:
+                        self._sampled = finished
 
     def fault(self):
         with self._lock:
@@ -158,4 +181,6 @@ class ThermalMonitor:
     def close(self):
         self._stop.set()
         if self._thread is not None:
-            self._thread.join(_QUERY_TIMEOUT + 1.0)
+            # Native cleanup may exceed the query deadline. Do not release the
+            # resource lease while the telemetry process is still owned.
+            self._thread.join()

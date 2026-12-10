@@ -2,6 +2,7 @@
 from datetime import datetime, timedelta
 from dataclasses import replace
 import time
+import sys
 
 import pytest
 
@@ -25,6 +26,7 @@ def raw(now, value='50', uuid=UUID):
 def test_driver_wire_exact_identity_and_current_query():
     now = datetime.now()
     assert thermal.parse_nvidia_sample(raw(now), POLICY, now=now) == 50
+    assert thermal.parse_nvidia_sample(raw(now, value='50.25'), POLICY, now=now) == 50.25
 
 
 @pytest.mark.parametrize('bad', [
@@ -130,3 +132,61 @@ def test_disabled_policy_never_calls_hardware(tmp_path, monkeypatch):
     with broker.reserve(ResourceRequest(), operation_id='disabled') as lease:
         assert not lease.cancelled()
         lease.checkpoint()
+
+
+def test_overdue_observation_cannot_be_replaced_without_consumer_poll(monkeypatch):
+    monkeypatch.setattr(thermal, 'read_nvidia_temperature', lambda _: 50)
+    monitor = thermal.ThermalMonitor(POLICY)
+    monitor._sample()
+    monitor._sampled -= thermal._MAX_AGE_SECONDS + 1
+    monitor._sample()
+    assert 'stale' in monitor.fault()
+
+
+def test_driver_query_uses_owned_bounded_process_and_explicit_environment(monkeypatch):
+    from pathlib import Path
+    from carr_library.audio import capture_process
+    monkeypatch.setenv('THERMAL_TEST_PRIVATE_TOKEN', 'must-not-inherit')
+    monkeypatch.setattr(thermal, '_driver_tool', lambda: Path(sys.executable))
+    def run(args, **kwargs):
+        assert args == [sys.executable, '--id=' + UUID,
+                        '--query-gpu=uuid,temperature.gpu,timestamp',
+                        '--format=csv,noheader,nounits']
+        assert kwargs['owned_tree'] is True
+        assert kwargs['budget'].timeout == thermal._QUERY_TIMEOUT
+        assert kwargs['budget'].max_log_bytes == 1024
+        assert 'THERMAL_TEST_PRIVATE_TOKEN' not in kwargs['env']
+        return capture_process.ProcessResult(raw(datetime.now()), b'', .01)
+    monkeypatch.setattr(capture_process, 'run_process', run)
+    assert thermal.read_nvidia_temperature(POLICY) == 50
+
+
+def test_thermal_stop_cleans_actual_owned_worker_before_lease_release(tmp_path, monkeypatch):
+    from carr_library.audio import capture_process
+    from carr_library.audio.capture_types import AudioBudget, AudioCancelled
+    marker = tmp_path / 'worker-started'
+    accepted = tmp_path / 'accepted-checkpoint'
+    accepted.write_bytes(b'accepted')
+    monkeypatch.setattr(thermal, 'read_nvidia_temperature',
+                        lambda _: 80 if marker.exists() else 50)
+    monkeypatch.setattr(thermal, '_POLL_SECONDS', .01)
+    broker = ResourceBroker(tmp_path / 'runtime', limits=ResourceLimits(thermal=POLICY))
+    original = capture_process._close_owned_family
+    cleaned = []
+    def close(process):
+        assert len(broker.snapshot()['leases']) == 1
+        result = original(process)
+        assert result is True and process._carr_family_quiescent
+        cleaned.append(True)
+        return result
+    monkeypatch.setattr(capture_process, '_close_owned_family', close)
+    with broker.reserve(ResourceRequest(), operation_id='actual-worker') as lease:
+        with pytest.raises(AudioCancelled):
+            capture_process.run_process([sys.executable, '-c',
+                'import pathlib,sys,time; pathlib.Path(sys.argv[1]).write_text("started"); time.sleep(30)',
+                str(marker)], budget=AudioBudget(timeout=10), cancelled=lease.cancelled,
+                owned_tree=True)
+        assert marker.exists() and cleaned and lease.cancelled()
+        assert len(broker.snapshot()['leases']) == 1
+    assert broker.snapshot()['leases'] == []
+    assert accepted.read_bytes() == b'accepted'
