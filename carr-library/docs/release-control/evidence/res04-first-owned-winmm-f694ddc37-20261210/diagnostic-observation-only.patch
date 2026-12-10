@@ -1,0 +1,83 @@
+diff --git a/.github/workflows/res04-native-input-qualification.yml b/.github/workflows/res04-native-input-qualification.yml
+index 6eb8f32e9..466d26190 100644
+--- a/.github/workflows/res04-native-input-qualification.yml
++++ b/.github/workflows/res04-native-input-qualification.yml
+@@ -160,7 +160,7 @@ jobs:
+                          actual_windows_input="NOT_RUN_IN_THIS_STEP")
+           Path("res04-results/source-contracts.json").write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
+           print(json.dumps(verdict), flush=True)
+-          assert result.testsRun == 12 and result.wasSuccessful()
++          assert result.testsRun == 13 and result.wasSuccessful()
+           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
+           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object res04-results/source-contracts.txt
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+diff --git a/carr-library/scripts/qualify_res04_native_input.py b/carr-library/scripts/qualify_res04_native_input.py
+index 18b311eab..cf5915830 100644
+--- a/carr-library/scripts/qualify_res04_native_input.py
++++ b/carr-library/scripts/qualify_res04_native_input.py
+@@ -551,6 +551,17 @@ def permissions():
+     return records
+ 
+ 
++def verify_permissions(before, postflight):
++    after = permissions()
++    observation = dict(status='UNCHANGED' if after == before else 'CHANGED',
++                       before=before, observed=after, policy_changes='NOT_RUN')
++    # Preserve the read-only observation before the unchanged acceptance check
++    # raises. A failed gate must retain the facts needed to diagnose it.
++    postflight['microphone_policy'] = observation
++    require(after == before, 'Observed microphone policy differs from preflight.')
++    return observation
++
++
+ def source_identity(expected):
+     actual = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'],
+                                      cwd=CHECKOUT, text=True, timeout=10).strip()
+@@ -681,10 +692,6 @@ def run(args, report):
+                     and all(after['imported_modules'].get(k) == v for k, v in before_source['imported_modules'].items()),
+                     'Source implementation changed during native qualification.')
+             return after
+-        def verify_permissions():
+-            after = permissions()
+-            require(after == before_permissions, 'Native qualification changed microphone policy.')
+-            return dict(status='UNCHANGED', observed=after, policy_changes='NOT_RUN')
+         def close_player(value):
+             value.close()
+             require(value.status().state == 'closed' and value.native is not None
+@@ -694,7 +701,8 @@ def run(args, report):
+         cleanup_steps((('stimulus_player', lambda: close_player(player)),
+                        ('export_player', lambda: close_player(final_player)),
+                        ('broker', lambda: no_leases(broker)),
+-                       ('source', verify_source), ('microphone_policy', verify_permissions)),
++                       ('source', verify_source),
++                       ('microphone_policy', lambda: verify_permissions(before_permissions, report['postflight']))),
+                       report['postflight'], primary=primary)
+ 
+ 
+diff --git a/carr-library/scripts/test_res04_native_input_qualification.py b/carr-library/scripts/test_res04_native_input_qualification.py
+index e2cbf6275..13bda99fb 100644
+--- a/carr-library/scripts/test_res04_native_input_qualification.py
++++ b/carr-library/scripts/test_res04_native_input_qualification.py
+@@ -92,6 +92,22 @@ class BindingContracts(unittest.TestCase):
+ 
+ 
+ class EvidenceContracts(unittest.TestCase):
++    def test_changed_policy_retains_both_observations_and_still_fails(self):
++        before = [dict(hive='HKCU', values={})]
++        after = [dict(hive='HKCU', values={'Value': {'value': 'Allow', 'kind': 1}})]
++        primary, postflight = RuntimeError('original native open failure'), {}
++        with patch.object(probe, 'permissions', return_value=after):
++            errors = probe.cleanup_steps((('microphone_policy', lambda:
++                probe.verify_permissions(before, postflight)),), postflight, primary=primary)
++        self.assertEqual(len(errors), 1)
++        self.assertEqual(postflight['microphone_policy']['status'], 'CHANGED')
++        self.assertEqual(postflight['microphone_policy']['before'], before)
++        self.assertEqual(postflight['microphone_policy']['observed'], after)
++        self.assertEqual(str(primary), 'original native open failure')
++        self.assertIn('differs from preflight', primary.__notes__[0])
++        with patch.object(probe, 'permissions', return_value=before):
++            self.assertEqual(probe.verify_permissions(before, {})['status'], 'UNCHANGED')
++
+     def test_late_ready_state_does_not_extend_fixed_deadline(self):
+         with patch.object(probe, 'monotonic', side_effect=(0, 0, 10)):
+             with self.assertRaisesRegex(AssertionError, 'after its deadline'):

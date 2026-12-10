@@ -1,0 +1,214 @@
+{
+  "artifact": {
+    "bytes": 1970499,
+    "crc": "PASS",
+    "expanded_bytes": 3386056,
+    "files": 33,
+    "id": 16383120465,
+    "name": "res04-native-input-f694ddc37e13a7ec84042a46f00853646dfa4769-1",
+    "sha256": "10b92896030f945fc92140533afc5c81ea07d64ae9baae6ff83a22f123481fbe"
+  },
+  "attempt": 1,
+  "diagnosis": {
+    "demonstrated_source_defect": "After-policy observation was discarded before the unchanged equality assertion raised; local evidence-only repair retains it and still fails drift.",
+    "device_index_mapping_defect": "NOT_DEMONSTRATED",
+    "host_policy_cause": "NOT_ESTABLISHED",
+    "missing_diagnostics": [
+      "After-policy values",
+      "Capture device dwFormats/wChannels",
+      "WAVE_FORMAT_QUERY result",
+      "DirectShow listing raw exit code/stderr",
+      "SetupAPI removal log"
+    ],
+    "next_action": "Retain the first actual failure. No unchanged retry, policy modification, capture substitution, format/threshold change or cleanup-code relaxation. Resume only on a material supported-input/host signal or reviewed concrete defect.",
+    "policy_drift_attribution": "The original equality assertion failed. Its after-observation was discarded; no actor, cause, or specific changed value is established.",
+    "unsupported_native_format": "NOT_ESTABLISHED",
+    "winmm_abi_defect": "NOT_DEMONSTRATED"
+  },
+  "fixture_cleanup": {
+    "completed_device_removal": "NOT_ESTABLISHED",
+    "errors": [
+      "System.Management.Automation.RuntimeException: The owned audio preparation process failed: 3010"
+    ],
+    "exit_code": 3010,
+    "meaning": "ERROR_SUCCESS_REBOOT_REQUIRED",
+    "operation": "System32 pnputil.exe /remove-device ROOT\\MEDIA\\0000",
+    "original_stdout": "Microsoft PnP Utility\n\nRemoving device:          ROOT\\MEDIA\\0000\nSystem reboot is needed to complete configuration operations!\n\n",
+    "registry_cleanup": "PASS",
+    "status": "FAIL"
+  },
+  "frozen_scope": {
+    "cancel": "NOT_RUN",
+    "capture": "FAIL_REAL_OPEN_ZERO_FRAMES",
+    "cleanup": "FAIL",
+    "controls": "NOT_RUN",
+    "edit": "NOT_RUN_ON_NATIVE_CAPTURE",
+    "mix_export": "NOT_RUN_ON_NATIVE_CAPTURE",
+    "playback": "NOT_RUN_ON_EXPORTED_NATIVE_CAPTURE",
+    "reopen": "NOT_RUN",
+    "source": "SCOPED_IDENTITY_AND_CONTRACTS_PASS; COMPLETE_NATIVE_ACCEPTANCE_NOT_CLAIMED"
+  },
+  "gate_status": "IN_PROGRESS",
+  "job_id": 149000325804,
+  "kind": "D04-B first actual native failure independent review",
+  "manual_physical_and_wider_D04_C": "NOT_RUN",
+  "native_input": {
+    "argument_evidence": "Source-derived arguments on exact native traceback path; no separate native argument-memory capture was retained.",
+    "derived_open_arguments": {
+      "average_bytes_per_second": 48000,
+      "bits_per_sample": 16,
+      "block_align": 2,
+      "callback": 0,
+      "channels": 1,
+      "device_index": 0,
+      "extra_bytes": 0,
+      "flags": 0,
+      "format_tag": 1,
+      "instance": 0,
+      "sample_rate": 24000,
+      "waveformatex_bytes": 18,
+      "waveformatex_hex": "01000100c05d000080bb0000020010000000"
+    },
+    "device": {
+      "alternative": "\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_in1_wave_e51a78a01fb200001",
+      "backend": "winmm",
+      "id": "f7b6590f0e85e9702804fa40e13c99e7d0fdcd666ca9733ccae12a2aa63ff7cc",
+      "name": "CABLE Output (VB-Audio Virtual "
+    },
+    "endpoint": {
+      "adapter_device_id": "{2}.\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_in1_topo_e51a78a01fb200001",
+      "adapter_instance_id": "ROOT\\MEDIA\\0000",
+      "connector_count": 1,
+      "data_flow": "eCapture",
+      "endpoint_id": "{0.0.1.00000000}.{6ec39190-7822-47f6-9f14-b3d00c345898}",
+      "state": 1
+    },
+    "native_open_error": "AudioUnavailable: Opening the selected Windows microphone failed (1): Undefined external error.",
+    "observation_passes": 2,
+    "progress_seconds": [],
+    "states": [
+      {
+        "frames": 0,
+        "monitor_dropped_frames": 0,
+        "monitor_submitted_frames": 0,
+        "monitoring": false,
+        "sample_rate": 24000,
+        "segments": 0,
+        "state": "opening"
+      }
+    ],
+    "wave_input": {
+      "endpoint_id": "{0.0.1.00000000}.{6ec39190-7822-47f6-9f14-b3d00c345898}",
+      "index": 0,
+      "interface": "\\\\?\\root#media#0000#{6994ad04-93ef-11d0-a3cc-00a0c9223196}\\vbaudiovacwdm2022_in1_wave_e51a78a01fb200001",
+      "name": "CABLE Output (VB-Audio Virtual "
+    },
+    "worker_alive": false
+  },
+  "original_file_sha256": {
+    "audio-remove.log": "884e4d347f15bccc2a41c4e0d99f5ed1cc9b47ecbed81018e902376c4ece5630",
+    "audio-remove.log.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "cleanup.txt": "20142fc18cef806bbd8311cd8578af4b02cb552f7de5e3e75386fe1b515396ac",
+    "native/result.json": "6e89be723c493e66574dbc7d10c89da42aecf96bcfd58c7483da1b8fc2bcb7a3",
+    "nvda-audio.json": "3479c33bfee327bb5a981b28e532641e842e1ed60d6a52f6a809f6f9e3a7f0de",
+    "nvda-runtime.json": "b12099870e6196578ec33c3f349697c0c4610deaffce4ae533d0db97de2544ee",
+    "outcomes.json": "e5cdd135343f750a16c2d7a7fa40138959091999184eaf5ada01090e5a6b0abb",
+    "source-contracts.json": "2119b2a07bcaf67e4e4493f95df9dda1c3356490d6b04813efd2324e23a81a7c",
+    "source-contracts.txt": "f5cd5220992ead273f2d235a50d553a1fd4035de752c422ef910aedb942314fe"
+  },
+  "postflight": {
+    "errors": [
+      {
+        "observed_after_recorded": false,
+        "predicate": "after == before",
+        "step": "microphone_policy",
+        "type": "AssertionError"
+      }
+    ],
+    "exclusive_devices": [],
+    "export_player": "closed",
+    "microphone_policy": "OBSERVED_DRIFT_FAIL",
+    "policy_after": "NOT_RETAINED_BY_FAILED_ORIGINAL_ASSERTION",
+    "policy_before": [
+      {
+        "hive": "HKCU",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone",
+        "status": "OBSERVED_READ_ONLY",
+        "values": {}
+      },
+      {
+        "hive": "HKCU",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "status": "ABSENT",
+        "values": {}
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone",
+        "status": "OBSERVED_READ_ONLY",
+        "values": {
+          "Value": {
+            "kind": 1,
+            "value": "Allow"
+          }
+        }
+      },
+      {
+        "hive": "HKLM",
+        "path": "SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+        "status": "ABSENT",
+        "values": {}
+      }
+    ],
+    "resource_leases": [],
+    "source": "EXACT_COMMIT_TREE_AND_31_IMPORTED_MODULE_HASHES_VERIFIED",
+    "stimulus_player": "closed"
+  },
+  "primary_api_references": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/nf-mmeapi-waveinopen",
+    "https://learn.microsoft.com/en-us/windows/win32/api/mmeapi/ns-mmeapi-waveincapsw",
+    "https://learn.microsoft.com/en-us/previous-versions/dd757713(v=vs.85)",
+    "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-return-values"
+  ],
+  "run_id": 48502591104,
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502591104",
+  "runtime": {
+    "driver": {
+      "bytes": 144632,
+      "hardware_id": "VBAudioVACWDM",
+      "inf_name": "oem13.inf",
+      "path": "C:\\Windows\\system32\\DriverStore\\FileRepository\\vbmmecable64_win10.inf_amd64_9ed1e8995f3f9e21\\vbaudio_cable64_win10.sys",
+      "service": "VBAudioVACMME",
+      "sha256": "7ebcbbe7004d185f7b29613cd27fdc2dd71c1712224b767a74d2f66bdc33a7ef",
+      "state": "Running",
+      "system_root": "C:\\Windows",
+      "version": "3.5.2.0"
+    },
+    "ffmpeg": {
+      "bytes": 231078400,
+      "sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf"
+    },
+    "winmm_binary_hash_retained": false
+  },
+  "schema": 1,
+  "source_commit": "f694ddc37e13a7ec84042a46f00853646dfa4769",
+  "source_tree": "8b2086036e75b68b0bb564c3dab3acd7463ce67f",
+  "source_verification": {
+    "imported_modules_rehashed": 31,
+    "source_contracts": {
+      "errors": 0,
+      "expected_failures": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 12,
+      "unexpected_successes": 0
+    },
+    "source_tree_matches_exact_git_commit": true,
+    "three_executed_files_sha256": {
+      ".github/workflows/res04-native-input-qualification.yml": "ac92c87401fc58659c5f1bb40a125b5d6e2844ac020b292d726509f9ac14e49c",
+      "carr-library/scripts/qualify_res04_native_input.py": "b9304e9619b4b8410473cefcf59ccd383c7ed09f76ae35bcb14e06cc81445100",
+      "carr-library/scripts/test_res04_native_input_qualification.py": "d5b64834610f65540d3ec7899241b08fd642805cb897f44fc11915e02eb3fa09"
+    }
+  },
+  "status": "FAIL_RETAINED"
+}
