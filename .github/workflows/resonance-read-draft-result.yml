@@ -1,0 +1,30 @@
+name: Read original draft retention outcome
+on:
+  push:
+    branches: ['resonance/read-draft-result-4f0c']
+permissions:
+  actions: read
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: Resonance-Draft-Retention-05d43
+          repository: Oleksii-debug/AudioTacticalFPS
+          run-id: 48438722451
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/draft-failure-original
+      - name: Print the bounded original outcome without any release mutation
+        shell: python
+        run: |
+          import os, json
+          from pathlib import Path
+          p=Path(os.environ['RUNNER_TEMP'])/'draft-failure-original/draft-retention.json'
+          raw=p.read_bytes()
+          assert len(raw)<32768
+          r=json.loads(raw)
+          assert r['tag']=='resonance-windows-05d43-20261209'
+          assert r['transport_commit']=='c9eb09e1a186c00fd56cbdbc069c5665cb8f89ce'
+          print(raw.decode('utf-8'))
