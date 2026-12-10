@@ -725,15 +725,21 @@ def shutdown_owned_nvda(process, native, observation):
     observation.update(status='FAIL', owned_pid=process.pid, forced_termination=False)
     try:
         require(process.poll() is None, 'The owned NVDA stopped before controlled shutdown.')
-        hwnd = native.FindWindowW('wxWindowClassNR', 'NVDA')
+        # wxWindowClassNR is NVDA's compatibility message window. Ordinary
+        # EVT_CLOSE must reach the actual wxPython MainFrame.
+        hwnd = native.FindWindowW('wxWindowNR', 'NVDA')
         require(hwnd and window_pid(native, hwnd) == process.pid,
                 'Refusing to send quit to an NVDA window not owned by this probe.')
         observation['window_handle'] = int(hwnd)
-        require(native.PostMessageW(hwnd, 0x0012, 0, 0), 'Could not close the owned NVDA window.')
-        observation['request'] = 'WM_QUIT to owned PID window'
+        # NVDA's MainFrame EVT_CLOSE uses core.triggerNVDAExit when the
+        # isolated profile has askToExit=False, requesting core shutdown
+        # while the wx event loop is still active.
+        require(native.PostMessageW(hwnd, 0x0010, 0, 0), 'Could not close the owned NVDA window.')
+        observation['request'] = 'WM_CLOSE to owned PID window'
         process.wait(timeout=15)
+        observation['exit_code'] = process.returncode
         require(process.returncode == 0, 'Owned NVDA did not shut down successfully.')
-        observation.update(status='PASS', exit_code=process.returncode)
+        observation['status'] = 'PASS'
     finally:
         if process.poll() is None:
             observation['forced_termination'] = True
@@ -1224,14 +1230,33 @@ def finish_owned_reader(nvda, native, events, report, report_directory, old_loca
     if nvda is not None:
         try:
             endpoint = report.get('selected_render_endpoint')
-            if endpoint is not None:
+            if endpoint is not None and report.get('nvda_shutdown') is None:
                 report.setdefault('audio_session_diagnostics', {})['before_shutdown'] = (
                     observe_owned_audio(endpoint['endpoint_id'], nvda))
         except BaseException as error:
             errors.append(error)
         try:
-            report['nvda_shutdown'] = {}
-            shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])
+            previous = report.get('nvda_shutdown')
+            if previous is None:
+                report['nvda_shutdown'] = {}
+                shutdown_owned_nvda(nvda, native, report['nvda_shutdown'])
+            else:
+                # The final native route may have already retired its reader
+                # while the accessibility server's dispatcher was still live.
+                # An exited process alone never substitutes for that receipt.
+                retirement = report.get('desktop_retirement', {})
+                require(previous.get('status') == 'PASS'
+                        and previous.get('owned_pid') == nvda.pid
+                        and previous.get('forced_termination') is False
+                        and previous.get('exit_code') == nvda.poll() == 0
+                        and report.get('nvda_shutdown_dispatch') == 'native_main_loop'
+                        and all(retirement.get(key) is True for key in (
+                            'destroyed', 'progress_closed', 'progress_timer_stopped', 'main_loop_running'))
+                        and retirement.get('exit_on_frame_delete') is False
+                        and retirement.get('initiation') == 'production_close_handler'
+                        and retirement.get('hwnd')
+                        and not native.IsWindow(retirement['hwnd']),
+                        'Prior owned NVDA shutdown lacks exact live-dispatch retirement evidence.')
             report['checks'].append('only the owned NVDA process shut down normally')
         except BaseException as error:
             errors.append(error)
