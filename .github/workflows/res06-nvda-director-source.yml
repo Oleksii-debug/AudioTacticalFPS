@@ -46,7 +46,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        language: [en, uk]
+        # Retry only the failed Ukrainian favorite route on this repair branch.
+        # Preserve the original English result from run 48497616804 separately.
+        language: ${{ fromJSON(github.head_ref == 'res13/native-favorite-durable-wait-20261210-d8db' && '["uk"]' || '["en","uk"]') }}
     timeout-minutes: 60
     defaults:
       run:
