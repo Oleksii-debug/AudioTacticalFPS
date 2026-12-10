@@ -1,0 +1,244 @@
+{
+  "schema": "res13-independent-local-research-setup-reception/1",
+  "reviewed_utc": "2026-12-10T08:25:02Z",
+  "status": "DONE_SCOPED_SOURCE_RECEPTION",
+  "pr": 3877,
+  "tested_source": "dd4c3483ee868a327052b5abb86b6ef147c94621",
+  "native_donor": "22cc52c857de60a6ffe542d3eca80b6d3e693cf1",
+  "receiving_parent_reviewed": "1370e3e8c396c2d48e4b82526a93f4d50ba3a996",
+  "integration_commit": "28566a50e693da09ad904914237901c017399ab5",
+  "scope": "Optional explicit local research model setup/start controller, fixed profile identity, source/notice lock and sealed Windows packaging closure; no answer implementation or activation.",
+  "protected_blob_bindings": [
+    {
+      "path": "carr-library/packaging/SetupLocalResearchModel.cmd",
+      "native_blob": "704db7135cdd0ac2b969ffe1eba120bb0a5c5563",
+      "receiver_blob": "704db7135cdd0ac2b969ffe1eba120bb0a5c5563",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/StartLocalResearchModel.cmd",
+      "native_blob": "7a6e93ff4e7e214aa5b0b53e6e2afb7f81f5b826",
+      "receiver_blob": "7a6e93ff4e7e214aa5b0b53e6e2afb7f81f5b826",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/build_windows_bundle.py",
+      "native_blob": "a80d91ec884bdf93b496d50c1e0d79d2b94d5165",
+      "receiver_blob": "a80d91ec884bdf93b496d50c1e0d79d2b94d5165",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/LLAMA_LICENSE.txt",
+      "native_blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a",
+      "receiver_blob": "acb96ce78e0486e9dc7602cdcdd2f491c34f335a",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/LLVM_LICENSE.txt",
+      "native_blob": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe",
+      "receiver_blob": "fa6ac540007032cbd0ec772a1c72e6cb5527a4fe",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/QUANT_MODEL_CARD.md",
+      "native_blob": "fc6f1f0448ef9b72b0627f7241354dfa76e20966",
+      "receiver_blob": "fc6f1f0448ef9b72b0627f7241354dfa76e20966",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/QWEN3_LICENSE.txt",
+      "native_blob": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+      "receiver_blob": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/QWEN3_MODEL_CARD.md",
+      "native_blob": "b85879f8e465b5b02bd7ea13dd7ffaf22816bf59",
+      "receiver_blob": "b85879f8e465b5b02bd7ea13dd7ffaf22816bf59",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/research-model-setup/source-lock.json",
+      "native_blob": "1c57e69e25034332cfa967fde4cbfbfb07748e26",
+      "receiver_blob": "1c57e69e25034332cfa967fde4cbfbfb07748e26",
+      "identical": true
+    },
+    {
+      "path": "carr-library/packaging/setup_local_research_model.py",
+      "native_blob": "3900df1545f655cfa13a0a47d0a6f28edd63b6b7",
+      "receiver_blob": "3900df1545f655cfa13a0a47d0a6f28edd63b6b7",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/installed_setup.py",
+      "native_blob": "21774da48fd7d869b77ce9e6fb61c9087513f59b",
+      "receiver_blob": "21774da48fd7d869b77ce9e6fb61c9087513f59b",
+      "identical": true
+    },
+    {
+      "path": "carr-library/src/carr_library/research/local_model_profile.py",
+      "native_blob": "3d641058c2e330ae01bcb22404ce2fa7cd443972",
+      "receiver_blob": "3d641058c2e330ae01bcb22404ce2fa7cd443972",
+      "identical": true
+    },
+    {
+      "path": "carr-library/tests/packaging/test_local_research_model_setup.py",
+      "native_blob": "d0179a1cc7c2fff14ffb14a47b2a614b5f9a63aa",
+      "receiver_blob": "d0179a1cc7c2fff14ffb14a47b2a614b5f9a63aa",
+      "identical": true
+    },
+    {
+      "path": "carr-library/tests/packaging/test_windows_bundle.py",
+      "native_blob": "f25fa04b6e5d26d42f7d0f21f3d35ed02a186b6b",
+      "receiver_blob": "f25fa04b6e5d26d42f7d0f21f3d35ed02a186b6b",
+      "identical": true
+    },
+    {
+      "path": "carr-library/tests/test_installed_setup.py",
+      "native_blob": "dafd917e78ec49888d157be35741187fec3e0dd0",
+      "receiver_blob": "dafd917e78ec49888d157be35741187fec3e0dd0",
+      "identical": true
+    }
+  ],
+  "direct_runtime_dependencies": [
+    {
+      "path": "carr-library/src/carr_library/audio/jobs.py",
+      "native": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "current": "f32691c78b13c1c9b45d853ee20b2adb9d56989c",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/installation_lease.py",
+      "native": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "current": "0114cc74398d3846d64babf8eb8cf3996b46e99d",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "native": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "current": "ab51ef39e38ef55577d4c631ef22f66b0cff67f8",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/file_publication.py",
+      "native": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "current": "9bdc1b301d6c1d71126a9db1db6730e97e7a4dc8",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "native": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+      "current": "dd9e4f52e09ceffa4b4d0c1cbf874d5780a76c9c",
+      "exact": true
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "native": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+      "current": "c78efe7668d80581ea5c4491f9e0d740464e38a1",
+      "exact": false
+    }
+  ],
+  "provider_profile_review": {
+    "result": "AST_EXACT",
+    "native_blob": "dcecdc2dfc94950d6d46ea65f29d0238546090a3",
+    "receiver_blob": "c78efe7668d80581ea5c4491f9e0d740464e38a1",
+    "difference": "The broader native donor contains LocalResearchRequest/protocol/schema routing that is deliberately not received here. ProviderProfile and its validation are AST-identical. Fixed inert profile needs only ProviderProfile."
+  },
+  "source_validation": {
+    "run": 48502359743,
+    "head": "dd4c3483ee868a327052b5abb86b6ef147c94621",
+    "primary_logs_independently_read": true,
+    "original_artifact_zip_redownloaded": false,
+    "per_os": [
+      {
+        "os": "ubuntu-24.04",
+        "job": 148999535683,
+        "passed": 161,
+        "packaging_subtests": 64,
+        "failed": 0,
+        "skipped": 0,
+        "pip_check": "PASS",
+        "modules": [
+          [
+            "tests/packaging/test_windows_bundle.py",
+            30
+          ],
+          [
+            "tests/test_installed_setup.py",
+            84
+          ],
+          [
+            "tests/packaging/test_local_research_model_setup.py",
+            47
+          ]
+        ],
+        "artifact": {
+          "id": 16382385881,
+          "bytes": 5457,
+          "sha256": "4a748c52b5ad4391cdeb345a116be7c0c01fb3ceecf1c9d576f9080d8f4ebcb5"
+        }
+      },
+      {
+        "os": "windows-2022",
+        "job": 148999536107,
+        "passed": 161,
+        "packaging_subtests": 64,
+        "failed": 0,
+        "skipped": 0,
+        "pip_check": "PASS",
+        "modules": [
+          [
+            "tests/packaging/test_windows_bundle.py",
+            30
+          ],
+          [
+            "tests/test_installed_setup.py",
+            84
+          ],
+          [
+            "tests/packaging/test_local_research_model_setup.py",
+            47
+          ]
+        ],
+        "artifact": {
+          "id": 16381512539,
+          "bytes": 5571,
+          "sha256": "ef0368e638f5ec6652736a9fa7f7faf336e1cb812001f9fba1856a2601dd2a9a"
+        }
+      }
+    ],
+    "artifact_api_matches_primary_upload_logs": true,
+    "new_reviewer_tests": 0,
+    "duplicate_native_or_model_runs": 0
+  },
+  "composition": {
+    "from": "dd4c3483ee868a327052b5abb86b6ef147c94621",
+    "to": "28566a50e693da09ad904914237901c017399ab5",
+    "ahead": 51,
+    "behind": 0,
+    "changed_paths": 141,
+    "changed_protected_pr_paths": [],
+    "all17_published_pr_postimages_preserved": true
+  },
+  "reviewed_behavior": [
+    "Plan is inert; setup/start use explicit separate user consent.",
+    "Setup requires a new external folder; compiled lock and original notice bytes are checked.",
+    "Only pinned assets are downloaded on explicit setup. Installed application defaults, provider registration and inference remain untouched.",
+    "Start verifies held files, reserves its fixed loopback endpoint, owns and retires only its process family and waits for output readers.",
+    "The existing Windows launcher smoke has not been extended to exercise the two new research commands; exact installed decline and full package remain separate."
+  ],
+  "remaining": {
+    "original_answer_quality": "FAIL_HISTORY_RETAINED; fresh independent V10 not read or assessed by this reviewer",
+    "ordinary_full_answer_integration": "NOT_CLAIMED",
+    "current_installed_delivery": "NOT_RUN",
+    "new_installed_research_launcher_decline": "NOT_RUN",
+    "manual_nvda_or_physical_keyboard": "NOT_RUN",
+    "whole_plan6": "NOT_PROMOTED",
+    "D13_A_B_C": "PRIOR_DONE_UNCHANGED"
+  },
+  "references": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3877",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502359743",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48494028950"
+  ]
+}
