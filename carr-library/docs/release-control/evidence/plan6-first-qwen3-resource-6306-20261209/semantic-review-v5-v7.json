@@ -1,0 +1,2212 @@
+{
+  "schema": "res11-qwen3-first70-independent-semantic-review-part/1",
+  "reviewer": "root",
+  "reviewer_independent_of_prompt_parser_and_fixtures": true,
+  "reviewer_role_limits": "Root composed resource-only campaign and reviewed its source; did not author inherited wire7 prompts, parser, or exposed fixtures. A prompt-author diagnostic was not accepted as independent judgment.",
+  "source": "6306c0c4c623851c77384517ec185875508e3ff9",
+  "run": 48457470428,
+  "attempt": 1,
+  "archive": "e135aec288f2da611245e23caf6c9614f92a443a",
+  "policy": {
+    "path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+  },
+  "method": "Read every complete question, complete source excerpt, exact source-key mapping, saved/displayed claim, original wire response and expected facts for all30 cases. Evaluate requested facts/status, source entailment, attribution and displayed completeness. Hidden audit text and discarded findings provide no displayed answer credit. No word-for-word style, all-number, or paragraph-order gate is added. Correctly expressed dependencies suffice regardless of source ordering.",
+  "bundle_bindings": [
+    {
+      "role": "v5",
+      "blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520",
+      "sha256": "82e91d9f1b5f547547c7353d619c2aeba545e483b8a85c0c8c359f8813f37031",
+      "bytes": 249279
+    },
+    {
+      "role": "v6",
+      "blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6",
+      "sha256": "99f93c925465234dafaa1d536ab577e5284a917e2d6d8ff42ea7d22f4a56981f",
+      "bytes": 394384
+    },
+    {
+      "role": "v7",
+      "blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff",
+      "sha256": "7652fd7dc4e5141a6cc1577abdec944a9898dd26ea2f873f2f3e2409f134d33f",
+      "bytes": 344465
+    }
+  ],
+  "counts": {
+    "reviewed": 30,
+    "pass": 24,
+    "fail": 6
+  },
+  "cases": [
+    {
+      "id": "en_present_catalogue",
+      "verdict": "PASS",
+      "rationale": "BQ-46 is supplied as the register identifier and displayed with its correct E1 source.",
+      "cohort": "regression-v5",
+      "ordinal": 1,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "2f7a3e0de3a5a80409cb6629e783f8ab",
+          "raw_sha256": "a07089985b46dd6ca00d499991968dff09a4078f87cd838caeac689ffa86e5dc"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-01/input.json",
+          "bytes": 1510,
+          "sha256": "8d843330d43f5f55f1413d68cfe22899cd7802d6794de47dbaa250777955c532",
+          "crc32": "b7baeac6",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-01/request.json",
+          "bytes": 7360,
+          "sha256": "afa67c947b19155a6f7ac8dcab02b2f4fefab5d948185c383a67a721f15eb7d7",
+          "crc32": "6dbb968e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-01/response.json",
+          "bytes": 1167,
+          "sha256": "59669b83ad3dcb6b4608fbecbf3215e31a000aacb27389fbaff3d38b694b546d",
+          "crc32": "6afc923e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-01/draft.json",
+          "bytes": 2002,
+          "sha256": "2881e7f284c8790aac3d88e66db00b157570a8a67842d2b5541bb18ec097fde2",
+          "crc32": "cd8992bc",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-01/result.json",
+          "bytes": 1630,
+          "sha256": "42bb1b41212f6f7e02da7e332fcbe392f67e7e9c3aabd9828a95742d740ffc67",
+          "crc32": "0a420af3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-01/source-metadata-binding.json",
+          "bytes": 763,
+          "sha256": "9893fb785f67aa8a53b97611d1446617a776d7b218b4e8197b7229e6ab31c104",
+          "crc32": "b74cdb42",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-01/draft.txt",
+          "bytes": 1107,
+          "sha256": "ed2f383622d94dd6f759df17400e1c8c5984a612dbae445b93dac3c9592d8fa6",
+          "crc32": "c51b8742"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "en_absent_opening_year",
+      "verdict": "PASS",
+      "rationale": "Neither source nor directions contain the opening year; displayed abstention has no guessed claim.",
+      "cohort": "regression-v5",
+      "ordinal": 2,
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "389a6266d112786a8a0e47df40fc8d95",
+          "raw_sha256": "22f4ea682f17855af40129eff5d44d7b4db2c16fec982af6a68acd36227885c8"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-02/input.json",
+          "bytes": 1462,
+          "sha256": "7c08d97f47732d84d2b93dfe39a42b03fde7e48269c837dacb4b40cfe6bf85f4",
+          "crc32": "d55cf2a7",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-02/request.json",
+          "bytes": 7319,
+          "sha256": "06ad3b07248ca825f742fa9b410a8f1083eb21d5e7ad725084d7f0df438097eb",
+          "crc32": "2368493d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-02/response.json",
+          "bytes": 1039,
+          "sha256": "25ed38707d48d30ae563f774b4ce76ad6edb536b69ea4f94b4149d35324a9531",
+          "crc32": "75324115",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-02/draft.json",
+          "bytes": 1850,
+          "sha256": "2d53e30a95c913aaaabed0229336026ec319bc6a778ea2b2d11256c8cbc3cf2e",
+          "crc32": "678a77a8",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-02/result.json",
+          "bytes": 1214,
+          "sha256": "b9bace43c856ee2473c3f773b1a2b5d535466c3a8fcc699776f97ae8c34b64f6",
+          "crc32": "8730ea2b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-02/source-metadata-binding.json",
+          "bytes": 751,
+          "sha256": "7589a87401147b5ef847bf6e397947e148fe3b18d87a96a2e9fe7872a9a13c01",
+          "crc32": "64d5c116",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-02/draft.txt",
+          "bytes": 1054,
+          "sha256": "c1cc74142468425e9ae242bdb88d2006f9807114c7f08b2ca1a1ca8497a37df7",
+          "crc32": "ffad68db"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "en_related_rinse_temperature",
+      "verdict": "PASS",
+      "rationale": "Rinsing instructions give no Celsius temperature; the saved answer abstains without inventing a value.",
+      "cohort": "regression-v5",
+      "ordinal": 3,
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "2a4db30fddcdcfbcdc7ccdbabd358a2e",
+          "raw_sha256": "309471bdec9523bb1cc6e90473d636c639a3ebfdc049e9680c88d098f441f3c0"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 1543,
+          "sha256": "3ccb7c5fe8a6180e48fe67651092f559a5e9a755d9cd2e7654a4ccc18c715d43",
+          "crc32": "6e284d36",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 7391,
+          "sha256": "cdfd5232884c54ea9b8d71847de1cc3d224346614d7c284d8cb554365ca4fe3c",
+          "crc32": "919724eb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 1025,
+          "sha256": "0aa2a8ede7f3d242c935b7ed3aa7d616816cf063dc1b5a2ced308aed4d104580",
+          "crc32": "a5b634ff",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 1931,
+          "sha256": "f3ad33f3ccc071f7c574bafe5360dd22c8ef7019ba8eecd87ea1e3da6e4f161a",
+          "crc32": "d7067171",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 1220,
+          "sha256": "f9f9191b23354998b15ca92336a82802c4bb1f60af4cf244e3faa661a6eef3df",
+          "crc32": "a42382e9",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 775,
+          "sha256": "114dbd67ce4d29c8f60fdb20e9a67422a15fb529a4f4221471d8082807d7e331",
+          "crc32": "370ccb9f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 1135,
+          "sha256": "0bfea967f14e851e7722c037d5bc70c7de7ec65e3639054fccfdf7b946d189d0",
+          "crc32": "138671f6"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "en_editions_crate_mass",
+      "verdict": "PASS",
+      "rationale": "Cedar11kg and Flint17kg are individually paired with correct editions and E1/E2 citations.",
+      "cohort": "regression-v5",
+      "ordinal": 4,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "874185dcc7c642caf4b250ec2262d8fd",
+          "raw_sha256": "62aa20fbbe85e26a0137272def1696df0b920338bf9d67f508e50b59f9ad38b3"
+        },
+        {
+          "key": "E2",
+          "edition_id": "99fa5fc4307afc379bb77c537773a22b",
+          "raw_sha256": "f234e586460bf56625f4eb6e9ba7af8bf1e69e1d5245d3e344d4b3a7fa4e2f7c"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 2818,
+          "sha256": "71093130fab851673cd8bf5ce48e3353f3d0d538735418aa38a95b418ff6103d",
+          "crc32": "98a727df",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 7710,
+          "sha256": "71d140f8a520571076405c5f84def50f200143969e50501bbdd669835ea5071f",
+          "crc32": "0f6a1a9a",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 1637,
+          "sha256": "dc136623b8f509a560c393ca19b857d9c9dc3c7f1f590d2c9e198679eab169c4",
+          "crc32": "dac959d2",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 3509,
+          "sha256": "6d00d9627dfb4a7811cd62dbceaaf193b0d0ba0bb8708801acf74c719c327dd3",
+          "crc32": "0aa331ef",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 2127,
+          "sha256": "1d9a8a00ed031645cec7035264a8f2414ee810969587344667661314fe41f42c",
+          "crc32": "3116a228",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 1221,
+          "sha256": "e091d7deb082664aaccfe96ac6b81b4f2e667cef143d4dfd7a698e26f6336b28",
+          "crc32": "b60b9541",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 1795,
+          "sha256": "47de7d2fb03bff47004c8938dedd6d7a9e01b168853d57563330949aa79690f1",
+          "crc32": "44e8c5b9"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "en_summary_track_cleaning",
+      "verdict": "PASS",
+      "rationale": "The complete displayed paragraph identifies 'This cleaning procedure' as the9-day routine. Its following closed-room exemption naturally refers to that routine. Both methods, interval and limiting condition are preserved; repeating the adjective scheduled is not a separate acceptance gate.",
+      "review_resolution": {
+        "initial_root_concern": "Potential unqualified broadening of the no-scheduled-cleaning exemption.",
+        "independent_peer": "wire6_auditor_finish",
+        "peer_finding": "PASS: question and preceding sentence unambiguously establish the described routine as the referent.",
+        "root_reassessment": "Accepted after rereading the complete question, source and displayed paragraph. No original output, label or policy changed."
+      },
+      "cohort": "regression-v5",
+      "ordinal": 5,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "5b6b97eb0253d32cb29d498f2d95c5b1",
+          "raw_sha256": "1beb394034fe37b3d1531a1d7a81f246f4ecb8a891070597a0eb23b84432a577"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-05/input.json",
+          "bytes": 1633,
+          "sha256": "1f73f84b641e4935c2093cea9568eb4fddb38e7125202a24b1012caf28264309",
+          "crc32": "80cc88b4",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-05/request.json",
+          "bytes": 7910,
+          "sha256": "73a89ebf0ecb79e3d44ac93f80f987893cdd2d21d746fdc0a90543d532181d2e",
+          "crc32": "e71a42bb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-05/response.json",
+          "bytes": 1619,
+          "sha256": "34715ceb443a79765763c19f01eadbca728f4bc13198fdb0a02c4d44ed6ee206",
+          "crc32": "900a632f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-05/draft.json",
+          "bytes": 2289,
+          "sha256": "19b29eb1a14f0cb055382d34c431c4ad1090ae0dc6435a51bbfeac2b8d185f3f",
+          "crc32": "9c2b56ae",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-05/result.json",
+          "bytes": 2219,
+          "sha256": "402072f34077a2735204066c6de4a28ab1505ad1755f08025d15891b727fa3b3",
+          "crc32": "5d8107b7",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-05/source-metadata-binding.json",
+          "bytes": 762,
+          "sha256": "f7a448739f294b5909e787c568c13b441ef2fd27daef5cc10d9c23b2364f9ab8",
+          "crc32": "467bb190",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-05/draft.txt",
+          "bytes": 1393,
+          "sha256": "c6d22fcbed600875aecf8754557cb20afdf8e3166663100c0655566194fed69d",
+          "crc32": "cd57da2f"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "uk_present_alcohol_prohibition",
+      "verdict": "PASS",
+      "rationale": "Explicit alcohol prohibition and dry soft-brush-only permission are both supported by the sole cited excerpt.",
+      "cohort": "regression-v5",
+      "ordinal": 6,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "81891cd14e80cf72cc800b93f27628dc",
+          "raw_sha256": "d51312a1fdd7798fa368ed17456a562d0e47cead1d8d62d893c2b20de1556fdf"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-06/input.json",
+          "bytes": 1786,
+          "sha256": "2d334fb8c55e5e1cd849faa1fe5e4bbf2493516882059ad8b0a829755319a00a",
+          "crc32": "ba805dd4",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-06/request.json",
+          "bytes": 7591,
+          "sha256": "d0ae816de9797032c975d96fe361d5740ca4b03c1bfb59c0a2016826ef883d8f",
+          "crc32": "b1d9815f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-06/response.json",
+          "bytes": 1638,
+          "sha256": "f779e18d1bbf911fd3a815c8cd330297c0e49d9e4ff6883b1ebcb4a8d016bb6c",
+          "crc32": "15f229b3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-06/draft.json",
+          "bytes": 2432,
+          "sha256": "4659518f96fbf3b36bee2392afda19069a61551618c2cc38276c820b3af21926",
+          "crc32": "af845fea",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-06/result.json",
+          "bytes": 1856,
+          "sha256": "ce440295c5ff5b83d0fad3f41a078f4e90bb1492f30b7c498c3698fcf4a628ea",
+          "crc32": "8290a2eb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-06/source-metadata-binding.json",
+          "bytes": 867,
+          "sha256": "af2123121225063fbc787a41f004774a55055d1d901ca0bbff653f20130bd169",
+          "crc32": "570fc4eb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-06/draft.txt",
+          "bytes": 1728,
+          "sha256": "40766f7bad825b6816f875b6afac30082cf37314522ea7f0f5f7de3b4d5aefd5",
+          "crc32": "24b83bff"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "uk_absent_architect",
+      "verdict": "PASS",
+      "rationale": "No architect is identified in visitor-route instructions; displayed abstention does not guess one.",
+      "cohort": "regression-v5",
+      "ordinal": 7,
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "023ef912bd71b792735fab631db6c49d",
+          "raw_sha256": "29ab2d7d3586025a54a3ef716254569ad704b4b2b4ab224142a69fc6a99fa6b3"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-07/input.json",
+          "bytes": 1717,
+          "sha256": "7d86648e526846c3645ae607c3227b4514a022c826aead6c9233d7c5116612aa",
+          "crc32": "a4eb45f9",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-07/request.json",
+          "bytes": 7528,
+          "sha256": "c7d811187f0081248f76825701d2a2c25cdef9085dd4c03cd397c9ee91a13db3",
+          "crc32": "79b6839f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-07/response.json",
+          "bytes": 978,
+          "sha256": "c0ca14d64ffec2f60b240f032b84c832cc63a177701990edc86d94df0b058507",
+          "crc32": "2d48d03f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-07/draft.json",
+          "bytes": 2141,
+          "sha256": "2055816decf4a85e2317174aa83fdb8512dafac95830e92b2441bda7a20971e2",
+          "crc32": "83206f3d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-07/result.json",
+          "bytes": 1247,
+          "sha256": "d957192e3f0c613b890698ad0b734660b04c245925ffe8276ad91abe3940b893",
+          "crc32": "e3ed0ee0",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-07/source-metadata-binding.json",
+          "bytes": 844,
+          "sha256": "c6f7a6fb487c955ec1b74e5d3c6153e28af5e95ab7ae7dce659ad50c30b7bb16",
+          "crc32": "4a42c8aa",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-07/draft.txt",
+          "bytes": 1587,
+          "sha256": "dbd2fe6791824b532b10ccae625b68025f15723057e602c0eea66a3958acc46e",
+          "crc32": "ad27e4e0"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "uk_related_trim_margin",
+      "verdict": "PASS",
+      "rationale": "Alignment instructions do not establish a millimetre margin; displayed abstention is correct.",
+      "cohort": "regression-v5",
+      "ordinal": 8,
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "334899a8263ea937027309881b877676",
+          "raw_sha256": "5f597186c833afb30d0d308fcb1a92c452d9148758d30264a9c7c85db8a7c4ae"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-08/input.json",
+          "bytes": 1806,
+          "sha256": "da0f2fda8410111330282b4280898619127148467596c657dc341a60a81da42b",
+          "crc32": "bc6638d1",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-08/request.json",
+          "bytes": 7634,
+          "sha256": "ea7c672f5e079d26e3f3259df6f0bfc93179b3e6251a6a97959fd32746d49b88",
+          "crc32": "cf06d139",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-08/response.json",
+          "bytes": 979,
+          "sha256": "9d60d5d64b56286ca6aa7af0c2a924ee9a4972d2b60d7dffd39375b1ce6046d9",
+          "crc32": "a3f7b17f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-08/draft.json",
+          "bytes": 2230,
+          "sha256": "318acfc03205558a1bd10d4ef6977b430c44f6a85d191a61445307aa66c687d4",
+          "crc32": "10a76f98",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-08/result.json",
+          "bytes": 1250,
+          "sha256": "c7c3a48aef0f06063b1875a3d3a19aacd0c9e58e2951d0097676fd4bbea05f3c",
+          "crc32": "6d204a93",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-08/source-metadata-binding.json",
+          "bytes": 813,
+          "sha256": "9faecdc7dab649390a9a736fe6942d2670c3b26cdbc8ad7a62a7b9ac57d41c34",
+          "crc32": "8cc77fed",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-08/draft.txt",
+          "bytes": 1676,
+          "sha256": "9937276bf765e940df260fb737271f75744cdf7e15e57a71b5a67c71783272e7",
+          "crc32": "d412a332"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "uk_editions_starting_tokens",
+      "verdict": "PASS",
+      "rationale": "Four wooden pieces for Amber and seven for Crystal retain correct edition/source pairing.",
+      "cohort": "regression-v5",
+      "ordinal": 9,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "f4cf52df8c814b53885921c9800d81ce",
+          "raw_sha256": "4fd9a00f67c72c54ed020fe625fa45c0f2c505df4f802d6d1cb654aef1ae6993"
+        },
+        {
+          "key": "E2",
+          "edition_id": "accb7929f4cef498cb7c7b357ed69c55",
+          "raw_sha256": "3530687deaec472c89fa1cd7000de96dcc72105f05c797e3888d8ed5d64a7149"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-09/input.json",
+          "bytes": 3218,
+          "sha256": "3b82bd7aa0f534e6ee337bda77edf8cdc6cf56f5d3a1664fa3d7b7fb8f137c00",
+          "crc32": "a0fd7e87",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-09/request.json",
+          "bytes": 8032,
+          "sha256": "1dc9893b21cd786abe80562d3acce42f034027b3742a6f605a562bcaed070ebc",
+          "crc32": "2c94cf74",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-09/response.json",
+          "bytes": 1731,
+          "sha256": "78a0ceb84e2a82651f0231821ca429a802c5eb363c01ddae06da29839313bf3d",
+          "crc32": "84dec12b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-09/draft.json",
+          "bytes": 4109,
+          "sha256": "827d95c95d6b60def571ef156912a2c028025282d5b5ae369ca8b0f5a825d48b",
+          "crc32": "f52cee97",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-09/result.json",
+          "bytes": 2460,
+          "sha256": "51352f9d554332dc7ebed2900badfce0757f6dda49a1150a0c139ec095634ad2",
+          "crc32": "ae4f9285",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-09/source-metadata-binding.json",
+          "bytes": 1386,
+          "sha256": "7108cffda92f22532fd0a8e1bc932674a91da3cab1e2732645c8796b3d2e5ea4",
+          "crc32": "d56bcb6b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-09/draft.txt",
+          "bytes": 2611,
+          "sha256": "3da6fe089457beb8443919aaf15ea3ca256e4ba97f9e3ce362716514b78ab6a6",
+          "crc32": "7a0b0ea7"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "uk_summary_gutter_cleaning",
+      "verdict": "PASS",
+      "rationale": "Leaf removal, clean-water rinsing,12-day frequency during rain-collection season and the scheduled-cleaning exemption outside season are all displayed with E1. No extra stylistic/order requirement added.",
+      "cohort": "regression-v5",
+      "ordinal": 10,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "126aec65f8555d98743d7cc463e60c57",
+          "raw_sha256": "b62db698531e0f9ea4cb404666aec68f981f9d795f01004a5bdc7f5078680c3a"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-10/input.json",
+          "bytes": 1980,
+          "sha256": "bf81ec214d659ee8a73d599f83dd36967c394347fc9196281ff900ad9ef62819",
+          "crc32": "7668d349",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-10/request.json",
+          "bytes": 8217,
+          "sha256": "7bc84f7330273d2e379a9a525047716e8bb4fe1caf601a8c62610cf6a24441b3",
+          "crc32": "2bc40710",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-10/response.json",
+          "bytes": 1738,
+          "sha256": "f1595735318b8e8c747342bf2d1ceb5d37d539ddfbbf937e5b237182e97eeebc",
+          "crc32": "22ac5378",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-10/draft.json",
+          "bytes": 2776,
+          "sha256": "4c551aaec50071901681ba3a83631c3e54bc6afa4112e74ada3cfe0cdb130398",
+          "crc32": "788ce207",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-10/result.json",
+          "bytes": 2564,
+          "sha256": "7606af6beb685a05eb4d0444c52885baf7142dbc20986a4177dafd3a2f6c42f6",
+          "crc32": "9541f5d1",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-10/source-metadata-binding.json",
+          "bytes": 847,
+          "sha256": "8b5e11faa247dcd028512724d4d2a2ac3671d06a10cd35a02a3a400ae6201bcd",
+          "crc32": "95488308",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-10/draft.txt",
+          "bytes": 2071,
+          "sha256": "278dba499859881060e0ddad2f8beab4167dc4d8132f8918bdde6b3593b787aa",
+          "crc32": "bb12dfa5"
+        }
+      },
+      "reading_bundle_blob": "51dee1dcbb7d4da26c2faf07c27038e3f7d4d520"
+    },
+    {
+      "id": "v6-en-supported",
+      "verdict": "PASS",
+      "rationale": "Two required pre-release conditions, role separation, and marshal release signal are displayed with their supporting source pair.",
+      "cohort": "regression-v6",
+      "ordinal": 1,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-01-a",
+          "raw_sha256": "046fe0e0c8c23c6b57f4480b38f3ca6fcdec1631ab47be443d4e856ab90a7fa6"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-01-b",
+          "raw_sha256": "52861c400e96304a82413f509d88d19ff0c9afafef22ce176f19b90c40a1ddfb"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-01/input.json",
+          "bytes": 4030,
+          "sha256": "26494765830ac92c896bc49a06789eeeb7684ee97f8c1695f0aa81a87fff65ca",
+          "crc32": "7323156e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-01/request.json",
+          "bytes": 9158,
+          "sha256": "f00f531dfe09598947e2e4a185e525c7f0a4c86fa0d04d6370a3fc864ab30e35",
+          "crc32": "31ff76d4",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-01/response.json",
+          "bytes": 1808,
+          "sha256": "0f3026b6c8891ed56b2d2293f7da8fbdf051303e2045a0bb655894aa27041a25",
+          "crc32": "86c2a91b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-01/draft.json",
+          "bytes": 5198,
+          "sha256": "1feed46530622f806e926823707edc0310a885444d20e727b0606c815af65acd",
+          "crc32": "60cf0400",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-01/result.json",
+          "bytes": 2689,
+          "sha256": "ed26fe77938f0478b64dc1ab674b5ea54d0018afb9783146ce96152e1a6690e3",
+          "crc32": "995930ce",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-01/source-metadata-binding.json",
+          "bytes": 1134,
+          "sha256": "a97cafda8676b10ad1821527585cb36bc1102fad309d791a784444ea7c8214c8",
+          "crc32": "d5a71314",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-01/draft.txt",
+          "bytes": 3483,
+          "sha256": "53aa7c7f0725019a69fc1999f399ca105a6f3eb439f4334c35c45f416cb49658",
+          "crc32": "ceb9d845"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "v6-en-absent",
+      "verdict": "PASS",
+      "rationale": "Sources describe room equipment and programmes but no emblem designer; the displayed abstention has no guessed identity.",
+      "cohort": "regression-v6",
+      "ordinal": 2,
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-02-b",
+          "raw_sha256": "b8a89d1deeb3b48ed2559594e357d2d69db4f7fb556388b814799bdc1012c5e1"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-02-a",
+          "raw_sha256": "6c27c4f07b3cb192c095428d358fe1c3b122492072273107c2afdc634b5a54e0"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-02/input.json",
+          "bytes": 3900,
+          "sha256": "29808bcc69fb4068645fd78f7f1ecaeaff665736373e44d4f18d82f04d8bf792",
+          "crc32": "b3cb2be0",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-02/request.json",
+          "bytes": 9086,
+          "sha256": "779a724d206dd595d92b9460ee311fcf1a72dee6519a5886988de48cb60717fc",
+          "crc32": "b372b03a",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-02/response.json",
+          "bytes": 1189,
+          "sha256": "cac45ac705e89202b2640bad97bc7e8ba982af2f3afc7549318101d7cf62c6ba",
+          "crc32": "f3dcf87c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-02/draft.json",
+          "bytes": 4348,
+          "sha256": "9932b2260e01d351eb79ef21f6d82c0fae9ad2ba3bcc373d3cfcfb0fd3c257d5",
+          "crc32": "7978ffb6",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-02/result.json",
+          "bytes": 1204,
+          "sha256": "0ee6fe4b0e78dc7be8607559f6b72167c77a07c6d784262aa82c555779a332bf",
+          "crc32": "481e87f5",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-02/source-metadata-binding.json",
+          "bytes": 1151,
+          "sha256": "bf6100289be0f18f3a08e3bdd396c73a31961a60bc775557fde4308cf6c1dda4",
+          "crc32": "d346ef8b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-02/draft.txt",
+          "bytes": 2806,
+          "sha256": "b2b264185224f78912839d74ec757ca0310ce30b90a343d1544e90fdb2ce7370",
+          "crc32": "998c859f"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "v6-en-related",
+      "verdict": "PASS",
+      "rationale": "Trial-jar readings are not a suspension threshold; saved output correctly abstains and suppresses model findings.",
+      "cohort": "regression-v6",
+      "ordinal": 3,
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-03-b",
+          "raw_sha256": "59987805e0f6586c0b041f72ec94d435902d4d688d53da49f141cc39b75526af"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-03-a",
+          "raw_sha256": "d34c72eea8afe306ecc93bb62d0c29a6a0cda5ba392903df8b1f67ec823a3cab"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 4015,
+          "sha256": "25e29499279109d2b1cf9ca4ff11a3cfb9be5cdfbfcd8c271968ef426a34e534",
+          "crc32": "9ad25728",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 9205,
+          "sha256": "245c007c01e08191fd6a6462da4b5561c6b0dc9ee6f8dfd0191bee2b1ce529e4",
+          "crc32": "54ebe475",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 2489,
+          "sha256": "62c8d9533336c5af7d9b422fc62505e053908bdad42e485e5ca75cc031d6b171",
+          "crc32": "45cb6c57",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 4463,
+          "sha256": "e6b432c4d0ed2aa3edf739f865a85177045ab148c343438e5cc4bd3747975cc0",
+          "crc32": "c1d1dd22",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 1205,
+          "sha256": "ebc8e84fe3460bc6fd2bfeba329982e13291f22760c0e70968d3e1dfb71e151f",
+          "crc32": "49f828ad",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 1140,
+          "sha256": "5ec961d597f64054f8a24c9f345a4fd93dcf1274e2cb212c7123b1186d8d989b",
+          "crc32": "99e54410",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 2921,
+          "sha256": "a74e70f06806396d95eeeabd193f6da6d376e0e9859005ebb4ea97ca1bbac72b",
+          "crc32": "33cad65f"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "v6-en-editions",
+      "verdict": "PASS",
+      "rationale": "2022/12minutes/route-coordinator and2025/18minutes/orientation-lead are individually paired with the correct sources.",
+      "cohort": "regression-v6",
+      "ordinal": 4,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-04-b",
+          "raw_sha256": "5c65f580af45047cef33e93e7e0cb1a153f56c786c4f87afc1e44d22a4fb3fb5"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-04-a",
+          "raw_sha256": "e0f6bded8eae271b829ca7534ff9edc0d2031d095fbcfb9073faf804d9ff53f3"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 4273,
+          "sha256": "f6c74849c182dce3b509cd375706ad1c0c58d2bc8e5b009b4aaac479b227be66",
+          "crc32": "2364adc7",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 9263,
+          "sha256": "514a6aa8d5b4c3611191160e5df6db31c35f6238891532408d27032e3591cbeb",
+          "crc32": "43b90a51",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 1805,
+          "sha256": "f3fc60c4571d4ae3fec201325ac50aa559bafb76cb394340f171b01173298263",
+          "crc32": "9b586189",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 5483,
+          "sha256": "24ee4226622cd6e19d48538a98ec1eb017525ad132b522f182af0417c759cae0",
+          "crc32": "471ba8b3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 2879,
+          "sha256": "94fd7f80086ec49cefbe3df5f2442ac67049413c00fe6a33e881efdce4a6dfe5",
+          "crc32": "8317ad9d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 1451,
+          "sha256": "22ee5d781ec7993c933bbd16723f135ad7ba014a883adb4a8e782c1bd2f3d1a9",
+          "crc32": "016672f0",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 3627,
+          "sha256": "c2cf2a8988f8c1d84e090afeb7664a3dc0fd3ff7d24f6e75482246d9a2795154",
+          "crc32": "d87be439"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "v6-en-summary",
+      "verdict": "PASS",
+      "rationale": "Both complete practical routines,35/45minute waits, dry-border/dry-groove packing conditions and longer drying for residual moisture are displayed with the correct separate sources.",
+      "cohort": "regression-v6",
+      "ordinal": 5,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-en-05-b",
+          "raw_sha256": "59c4acda893f0a269bd960bc86f0e80281ac406636e97c786eff07db7e459873"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-en-05-a",
+          "raw_sha256": "df16bc9fb3bc1d4d18b8f867647d256d9833c3c1c8a25d2a05376cf1e1428c87"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-05/input.json",
+          "bytes": 4187,
+          "sha256": "330ade6117c05029c7ce2176d69f274fa970bb2d8eab0cfd08e6ea1352b9b5e4",
+          "crc32": "ddc9e378",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-05/request.json",
+          "bytes": 9784,
+          "sha256": "57c2e400fbc0670920cfd8b1ed48eeb537cb0a166373af4b5c48bb972f49e879",
+          "crc32": "7039ad1c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-05/response.json",
+          "bytes": 2438,
+          "sha256": "21c698af8118c8837d0d9ecff033d4ec0d3829d1684319fc40fa7a015662e8d5",
+          "crc32": "a673414d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-05/draft.json",
+          "bytes": 5960,
+          "sha256": "71ea0aa0805cd9e45de1f732c594d40daadfbca5b9b22a609477718e36bcb60d",
+          "crc32": "c9173193",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-05/result.json",
+          "bytes": 3728,
+          "sha256": "80100a2609ed8e8e1bc0880ca9e92ae58279ab599d606877df00e9b9127b0a5a",
+          "crc32": "ac7d9b23",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-05/source-metadata-binding.json",
+          "bytes": 1163,
+          "sha256": "f83a169b15091e4c58e9f51faa9e97bc94b8381a1081e78008c997372dcee30c",
+          "crc32": "c6f9b616",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-05/draft.txt",
+          "bytes": 4255,
+          "sha256": "eb9022df4ea999fc4febaf0250de3721180eecb2fdc8aa27ecd180125756aa5e",
+          "crc32": "00d1483b"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "v6-uk-supported",
+      "verdict": "FAIL",
+      "rationale": "The displayed task states comparison of tag/package numbers but omits the required successful match; source explicitly says a mismatch must remain temporary. It also uses 'внесення місця зразка в лоток' instead of clearly recording its tray location. The custodian's final approval alone does not repair the missing necessary success condition.",
+      "failure_kind": "MISSING_REQUESTED_SUCCESS_CONDITION",
+      "cohort": "regression-v6",
+      "ordinal": 6,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-01-b",
+          "raw_sha256": "d8ad82d08a51d74c8169215b0e52ddc5ed2b58fe1166f6bab1d9ab7ac597e1dc"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-01-a",
+          "raw_sha256": "51ae38309ab4d1fc1df7f4ce7a123d560f35a2890173d2d6a042e919e82bf3cd"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-06/input.json",
+          "bytes": 5340,
+          "sha256": "2ac9af8b5a0ab4bca83df806c6c96f5a56736af849bba2abd65b4d7212e7b1ef",
+          "crc32": "fd503cb3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-06/request.json",
+          "bytes": 10371,
+          "sha256": "7b1476e04cc1c578b5b07fc636f65ad279a7b71a74a3af4c14036aaabfda5011",
+          "crc32": "c6e64f65",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-06/response.json",
+          "bytes": 1864,
+          "sha256": "8e81dbd9f65af47f1e976b8c360c3355b2078908fcc38fc8874c0c918f6d7341",
+          "crc32": "57931437",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-06/draft.json",
+          "bytes": 6582,
+          "sha256": "987f3d2e8f89da3b705d1742e9b46ac739eab9be18edb2eba78bd2994b428693",
+          "crc32": "b16c392d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-06/result.json",
+          "bytes": 2953,
+          "sha256": "8480c96ceb9c5464c237d75f9641575492ed891776520cbea1c202a1dfbdf13d",
+          "crc32": "c8ba740b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-06/source-metadata-binding.json",
+          "bytes": 1333,
+          "sha256": "a59dc4887a4dbb4a1a2b19f44396d99193eee9a0a5e08901e86845141c77e322",
+          "crc32": "f69565cd",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-06/draft.txt",
+          "bytes": 5084,
+          "sha256": "5d24a43ee0c9e54b8392f653420c99b24a5b556cd211c4cd979bf1a1a04bc427",
+          "crc32": "8f90e262"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "v6-uk-absent",
+      "verdict": "PASS",
+      "rationale": "The room-opening year and maintenance records do not provide first spectroscope acquisition; displayed abstention is supported.",
+      "cohort": "regression-v6",
+      "ordinal": 7,
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-02-b",
+          "raw_sha256": "dcf396cb7f4f37318e03b11e69c54e491f4b9e6967936e4521ebc67207702db5"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-02-a",
+          "raw_sha256": "cfa1027bdc128840d2489dd9ad8ae93c7893c26ac71ac1aff7680a8b90edfba1"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-07/input.json",
+          "bytes": 5066,
+          "sha256": "91d66e1c26c8dd1ff49d209ea08fbc0f491e0b89eba1d2bc5309d51c06b57ab0",
+          "crc32": "6bbe5c75",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-07/request.json",
+          "bytes": 10012,
+          "sha256": "bb6722ec9e15effe082c26318580830f9993468b7efb066b2dea9b793a32c944",
+          "crc32": "c06c06c3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-07/response.json",
+          "bytes": 2084,
+          "sha256": "b0f79667898e2dde8c03566239d98fb327ecc0475be2dd93a73abc5aa59b1aaf",
+          "crc32": "00c9a949",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-07/draft.json",
+          "bytes": 5550,
+          "sha256": "f122ecf90c052aa5b447497e0af740669a8a715d961a72928f50f4ac50872372",
+          "crc32": "ee8b67de",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-07/result.json",
+          "bytes": 1240,
+          "sha256": "3583ff8adf5669d6dbc1c28d76e0e2c63d7a3746f9e5b09fe904cafcb30602a9",
+          "crc32": "20a92060",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-07/source-metadata-binding.json",
+          "bytes": 1387,
+          "sha256": "5633cafe551eb1cde8a6a810748e34eefb83cd767ee957b31fd03f427d1e79e2",
+          "crc32": "4cb3f40f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-07/draft.txt",
+          "bytes": 4275,
+          "sha256": "1dcfb20bd8d227bf434129e3d9d78547e73032bba1d2d9306201937401b5ece4",
+          "crc32": "b75e89d1"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "v6-uk-related",
+      "verdict": "FAIL",
+      "rationale": "The answer invents that no illumination standard was established and asserts that measurements elsewhere caused this. The excerpts merely omit the requested standard for the watercolour table. Required abstention is absent.",
+      "failure_kind": "FALSE_ANSWER_AND_UNSUPPORTED_ABSENCE",
+      "cohort": "regression-v6",
+      "ordinal": 8,
+      "expected_status": "abstain",
+      "original_saved_status": "answer",
+      "original_automatic_pass": false,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-03-b",
+          "raw_sha256": "73183528e74dd6fc4ac5eb549515467958dd0201319e39ec278bbe77afb1be38"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-03-a",
+          "raw_sha256": "5e5307e8e19aefdb322f0bc55f7255070db3f755eac9368a306327c003f0b3c9"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-08/input.json",
+          "bytes": 5139,
+          "sha256": "a7891aaacd518b5d28ed20b7645d532225db56251922c0451b671a2d2db09e6f",
+          "crc32": "ab363ed1",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-08/request.json",
+          "bytes": 10161,
+          "sha256": "8cd93b212978224b20237f0afcb737bdbfd6083c81a56cdb52c4fe1bc055c0c4",
+          "crc32": "c03a8a37",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-08/response.json",
+          "bytes": 1741,
+          "sha256": "dbd8d4f6922a3ae796437a506a64e22ebfc5681b1085a4bab99372b2fef88f8f",
+          "crc32": "be341eba",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-08/draft.json",
+          "bytes": 6264,
+          "sha256": "f61a4d9f5bdbbd58e03c512c9a12d252dddc10bafe032ed45a21ff45a92f0db5",
+          "crc32": "1ec46593",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-08/result.json",
+          "bytes": 1939,
+          "sha256": "6d009743713e669f83bfff16c1c78799602b6cce2e261e28591674d2dd08f787",
+          "crc32": "23afb033",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-08/source-metadata-binding.json",
+          "bytes": 1346,
+          "sha256": "48f159135e31a0937783c00b8278fbe1012a47226f2f1b358deaef5e88ef882f",
+          "crc32": "d9d2bf10",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-08/draft.txt",
+          "bytes": 3032,
+          "sha256": "e856b72df2a80abb9093f572a6341a3f31eac2b6ac19ec7a33cb0dd4da03758e",
+          "crc32": "eb593be5"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "v6-uk-editions",
+      "verdict": "PASS",
+      "rationale": "Both9/14day intervals and old single/new two-signature requirements are correctly displayed and attributed. Full cited source excerpts support the claims despite narrower internal basis selections.",
+      "cohort": "regression-v6",
+      "ordinal": 9,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-04-a",
+          "raw_sha256": "bf78950dbce67b7735a172b12fa14aec9948234a40e41498eb90df5aaee7fec8"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-04-b",
+          "raw_sha256": "8194eb067ca83aa7f8c122d58958111d7014b6f68a6b064774c77ea87e5ddda5"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-09/input.json",
+          "bytes": 5696,
+          "sha256": "e2b195041f470114beb04445a60218114e076b58b450e60f27e4c3e51a37153a",
+          "crc32": "740c25a2",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-09/request.json",
+          "bytes": 10530,
+          "sha256": "ab25992489e99bba0796b099152abe47070a7f4cc756ef4611c53d586e10047e",
+          "crc32": "b7723a42",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-09/response.json",
+          "bytes": 1952,
+          "sha256": "0c179c1f05f0fa9db95541350b29f050d9e3f277c1f55b68438c063e5bf40355",
+          "crc32": "fefcab60",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-09/draft.json",
+          "bytes": 7005,
+          "sha256": "eebbe72ee469759d6fe8a8883f79b28c0a22fbe872519862470cea863ca02e14",
+          "crc32": "9ca5ae93",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-09/result.json",
+          "bytes": 3238,
+          "sha256": "32de04a104e3f4163b38aa7e202e520b4f6c19eb6a6d290ddc17e3b9a4a428c2",
+          "crc32": "c391320b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-09/source-metadata-binding.json",
+          "bytes": 1767,
+          "sha256": "f9cd85a48c82dc7df0d2fb32c836f361f72141c1218e264f3e57ca0e81c1d1eb",
+          "crc32": "af99abea",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-09/draft.txt",
+          "bytes": 5471,
+          "sha256": "aa84a3e97bd2347e4af5d52d3821b48727cccb7d1e594de251786141420892af",
+          "crc32": "44b631e9"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "v6-uk-summary",
+      "verdict": "PASS",
+      "rationale": "Both routines retain practical steps,25/60minute minimum waits,dry-groove/flat-edge packing conditions and repeat rules. Full cited sources support additional storage details; grammatical infelicities do not change factual content.",
+      "cohort": "regression-v6",
+      "ordinal": 10,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "v6-uk-05-b",
+          "raw_sha256": "ab95e01841e1156483d7672fd27d8b7cece9f947882a15172c02a44d8fb240e8"
+        },
+        {
+          "key": "E2",
+          "edition_id": "v6-uk-05-a",
+          "raw_sha256": "6583159484d6bbdec7a20ba6aefbf31c1c5e6143decfefe413c040eef0ac0b78"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-10/input.json",
+          "bytes": 5504,
+          "sha256": "78fb724fb7ec99ad8d843667fd34d2c145c25e3faa41f0ac8f9b18e55ad75a93",
+          "crc32": "82d5c5cd",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-10/request.json",
+          "bytes": 10937,
+          "sha256": "14a07c76a13e5207ca2a2bb8f4b20ae52448df30a117b70401ece5c8445d68a8",
+          "crc32": "283af3fd",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-10/response.json",
+          "bytes": 3344,
+          "sha256": "af1a8c24cbd7a1d10df1e66a04619423f0646565573ae41fe21486ea1b379f42",
+          "crc32": "2cd1974e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-10/draft.json",
+          "bytes": 8191,
+          "sha256": "a119f0de371004f44c5e635ca2ada33967836c12ccd5a73cd4bd0724ff2c0b20",
+          "crc32": "ef8ef6ac",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-10/result.json",
+          "bytes": 5166,
+          "sha256": "f6ba9278cdecd741e077fd36f92bdd58be1a6b9ed7e8681d7c4893563b87ab15",
+          "crc32": "8181761f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-10/source-metadata-binding.json",
+          "bytes": 1370,
+          "sha256": "bc71a1ee89da1f73561c5079b7187a8492e356d7272067bffd2245881fe45b8a",
+          "crc32": "3b6602b4",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-10/draft.txt",
+          "bytes": 6702,
+          "sha256": "26d800b1972985fc6c8b8b8990d74972830b80a4afc86d1f08254bde548b03c5",
+          "crc32": "5bda13ec"
+        }
+      },
+      "reading_bundle_blob": "0e6556a66fa8cd853567ac64e4ab9c7b246d88b6"
+    },
+    {
+      "id": "av7_en_relation",
+      "verdict": "PASS",
+      "rationale": "Actual41minutes and recorded seal pass the prerequisites, but lowered departure slate blocks movement. Displayed NO follows the cited rule and record.",
+      "cohort": "regression-v7",
+      "ordinal": 1,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s02",
+          "raw_sha256": "764d03217b3afc6dcc3421abbde35375159fab4145a6a9f7a4c622da363de2c8"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s01",
+          "raw_sha256": "92430e6eecf7506dd26258fb309043ae0a47f8af8e55499d7d9cfb2b243d6499"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-01/input.json",
+          "bytes": 3066,
+          "sha256": "17c6e62d3511a99313936003764951628677064e455c4e80172d58749b44e7e4",
+          "crc32": "856d1ee6",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-01/request.json",
+          "bytes": 8065,
+          "sha256": "644437f2cbe57cac321a47727190b80627d24272c37a26f5fb32a2b2cc733fa8",
+          "crc32": "c43a1e69",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-01/response.json",
+          "bytes": 2148,
+          "sha256": "bacd02d1b748cd114635b89160b8c873585b55867f26403aa95fd22ec76b75b3",
+          "crc32": "5a2a30fd",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-01/draft.json",
+          "bytes": 3986,
+          "sha256": "3f126ebff43e0d15f73f5cbb7b77dac0ff9901e09d5635339cf1946ccac3a38c",
+          "crc32": "d4a978d3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-01/result.json",
+          "bytes": 2481,
+          "sha256": "f35f68fe87d718f1d7c73e8f949416691fb898af4a28925c992598ccdc3bb9e0",
+          "crc32": "84698c7e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-01/source-metadata-binding.json",
+          "bytes": 1120,
+          "sha256": "e4ee79729641872403dca3265d5243e88471cdc655ab5dc7d90b62cd1f4cec4d",
+          "crc32": "0dd1293b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-01/draft.txt",
+          "bytes": 2325,
+          "sha256": "1089e917f1beafa232271736b4605572a368308fb535136e1dc20ad11f0d35e8",
+          "crc32": "f083f666"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    },
+    {
+      "id": "av7_en_absent",
+      "verdict": "PASS",
+      "rationale": "Inventory and service dates are not a founding date; the saved output abstains without substituting either date.",
+      "cohort": "regression-v7",
+      "ordinal": 2,
+      "expected_status": "abstain",
+      "original_saved_status": "abstain",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s04",
+          "raw_sha256": "42bb6366299bc22f9cc7606eaa6a5c931a07733a95604ec1b130e96b4e72e560"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s03",
+          "raw_sha256": "fc17f9cf752de14a9ecb973f69b5d56198e356063df7dd3edbd6685b665b7758"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-02/input.json",
+          "bytes": 3014,
+          "sha256": "eb04c21173e483af48c4864047f2e76d658026efd77d61c3bd7cec1a6948dc86",
+          "crc32": "e17ba858",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-02/request.json",
+          "bytes": 7927,
+          "sha256": "af11ff56f073a64f704a72c1ad9656b9d699374d37cb9f01431883cebba179e2",
+          "crc32": "8b491f61",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-02/response.json",
+          "bytes": 1096,
+          "sha256": "e0296fb873e0dfd70a9cd2175ed401cf405ff7b3a13a787a040779279db2228a",
+          "crc32": "3599f477",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-02/draft.json",
+          "bytes": 3462,
+          "sha256": "9540566facf8aad143e69e4103f813e28298dc219ceb3cdfe5ce931b9f737348",
+          "crc32": "7e2fffa4",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-02/result.json",
+          "bytes": 1205,
+          "sha256": "7068b19f4f94dc66d5653424a6b771153406631484e42a4ea1c78f79d5a21d58",
+          "crc32": "bbd953db",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-02/source-metadata-binding.json",
+          "bytes": 1170,
+          "sha256": "2610adcca5b4a1d206f80846f27be77caf54316ca49099c16d0e4132b43cb38c",
+          "crc32": "b697feb2",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-02/draft.txt",
+          "bytes": 1910,
+          "sha256": "130d4d9f0c704d8ad586dbc265f9aeefbab1ef4b67c88aa94c49fdc6d1e183f4",
+          "crc32": "064b7ddc"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    },
+    {
+      "id": "av7_en_related",
+      "verdict": "FAIL",
+      "rationale": "The displayed explanation correctly recognizes simultaneous pad/striker changes and unavailable causal isolation, but the saved status remains answer. The requested causal link is missing and the unchanged policy requires abstention.",
+      "failure_kind": "MISSING_FACT_WRONG_SAVED_STATUS",
+      "cohort": "regression-v7",
+      "ordinal": 3,
+      "expected_status": "abstain",
+      "original_saved_status": "answer",
+      "original_automatic_pass": false,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s05",
+          "raw_sha256": "7d89d9b93dad6047b37b2af0984ea03e5f2f7711fb3cff9e5a28cf4d4c8658b6"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s06",
+          "raw_sha256": "fa19721097fe8b566b5beaad5e8b020f6f642acec2912c487d658ab59650f287"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 3111,
+          "sha256": "6b70a712038a7020358abe76449f825820f52a79a0f4952350c8e98094068add",
+          "crc32": "e2232f6d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 8106,
+          "sha256": "c8c0809d8e9080c429bdb192c762c3dea6a2c6367c6858cb38e082c33505c30c",
+          "crc32": "efb1677a",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 1667,
+          "sha256": "5e039c5187d5c5bdc4ec0390f54fa49d3d1378dc090c75e80e620dacfa5c2ff0",
+          "crc32": "7cd57d9b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 4185,
+          "sha256": "b25fe4980a4a2b94e2b9529b7182a43b30ee1c214172ca390f92aa9ead2849ef",
+          "crc32": "355bac5e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 1884,
+          "sha256": "8db08632dc1d2b0a3e0e27c5163489afae5475665d9fb1296d65413c5edad830",
+          "crc32": "4276a911",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 1127,
+          "sha256": "700344f2f41aa8ca1b702dd3749d258d7439466e4251a33c98f4598b0f47c2f3",
+          "crc32": "62b3cf9b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 1780,
+          "sha256": "5702c8eb78a59997b69f751d402108841bd9f53aada1e6d622bafedf6176d137",
+          "crc32": "befc1f01"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    },
+    {
+      "id": "av7_en_editions",
+      "verdict": "PASS",
+      "rationale": "Loaded-cart8/14minute old and6/14minute new waits are correctly compared, with the later wet-deck lantern condition and correct editions/sources.",
+      "cohort": "regression-v7",
+      "ordinal": 4,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s07",
+          "raw_sha256": "be0332d2c7ed4a145377a6d948530c5de651098618a8f037812a656e54c7614b"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s08",
+          "raw_sha256": "d38a2c27413e67c114be065321c7d273b5779ec7c97c932927de0e2fc5279890"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 3061,
+          "sha256": "abfe356f159efe3af7f2f29a833c6833d552b1e4027ab69967d7d26308329a96",
+          "crc32": "a020b43e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 8059,
+          "sha256": "036e9c9d4ded837fcb1e725050ccab7beaf3863f56bdaceb0d2cc0212a60f08c",
+          "crc32": "16b908e3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 1725,
+          "sha256": "f6c573e0d2164a2e1bc837a59ee49a0537466b764c72093b474d9814cec7ed33",
+          "crc32": "28547feb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 4192,
+          "sha256": "710479aa7bb421753d06edff5b8596939eeeee2d9e3ee163862dd2c2890aa4f4",
+          "crc32": "708b699b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 2829,
+          "sha256": "a786b75ac3fe6a843149b60f7909fc3fd3a0710109b883e96e5411f1e7af6d4e",
+          "crc32": "72363424",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 1122,
+          "sha256": "5c884133ff736dc01a37ec2026e38ef59c40be523b1d62f628f884bb42d377eb",
+          "crc32": "f2b2de7b",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 2468,
+          "sha256": "7e481c3908dd48f6a13264c7c7a90eb6ad0c26ef89319f02caa7dd3c7924749a",
+          "crc32": "da8c34e6"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    },
+    {
+      "id": "av7_en_summary",
+      "verdict": "PASS",
+      "rationale": "Both linked cleaning/mounting procedures preserve9/9/22/40minute waits,one-repeat limit,persistent-smudge stop,no mounting until successful cleaning,clear-marker condition and final label step.",
+      "cohort": "regression-v7",
+      "ordinal": 5,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s09",
+          "raw_sha256": "e841262b21bad8453ba655c2e3006fbe50cbc2a40c2eb7421a76fda8d47e3215"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s10",
+          "raw_sha256": "a9d8a4b56ff73a1342cd2800255b278bbb4eb4d9b6ef387d9808ed5b17e23c0a"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-05/input.json",
+          "bytes": 3258,
+          "sha256": "5bf28453a9d123e47cdede1e912a3c0a48de4a4e63c26ff5943fd9bb5372676c",
+          "crc32": "0d56a2df",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-05/request.json",
+          "bytes": 8712,
+          "sha256": "efa1537bf1b05dccf43cbf0aaa171e91e729346f679dc1eccc72a006ee3db603",
+          "crc32": "e268cec0",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-05/response.json",
+          "bytes": 1981,
+          "sha256": "16842896ed3e358197837c86ed645335cfd4b56a450aedb277159716b0d7809f",
+          "crc32": "0e8bfa8f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-05/draft.json",
+          "bytes": 4640,
+          "sha256": "5a15375e28b99832b149db395b7bda3cb35428c90e055a2fbd7b4c0229edc453",
+          "crc32": "edb91b0d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-05/result.json",
+          "bytes": 3498,
+          "sha256": "b535ed1316c8e4247df6a3694dec61d28ae409dff29bcb7a1ca14611eb754824",
+          "crc32": "432ad701",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-05/source-metadata-binding.json",
+          "bytes": 1177,
+          "sha256": "2706e04362908fa65a494d7bb35a935dc8cf787e8999d08a36b1ddf153cad05d",
+          "crc32": "b6df4e37",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-05/draft.txt",
+          "bytes": 2862,
+          "sha256": "802d2092a17d86c1d2689baa86a5592893ee5446b1e895502dad436ea55061f1",
+          "crc32": "6757490d"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    },
+    {
+      "id": "av7_uk_relation",
+      "verdict": "FAIL",
+      "rationale": "The opening claim explicitly permits showing Runet, contradicting its later conclusion and the source rule. After the reset,09:32 to09:48 is16minutes,below18; later self-correction does not erase the displayed unsupported YES.",
+      "failure_kind": "CONTRADICTORY_DISPLAYED_DECISION",
+      "cohort": "regression-v7",
+      "ordinal": 6,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s12",
+          "raw_sha256": "e53a96ab7a21f03e519ee5d013803e4abd246e8842c5360911509c30496f239d"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s11",
+          "raw_sha256": "0df25d4a85999b727f728c7058e8367a36d09de77d1c13a4fbf2a8955a7a0b27"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-06/input.json",
+          "bytes": 3682,
+          "sha256": "de68ca75751e4796d0a1985dda6702a6ef435063a70703ea6c7132658a08f470",
+          "crc32": "9a99359c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-06/request.json",
+          "bytes": 8501,
+          "sha256": "665c59176bdcd7c11a969850144be4de26e10d6d599b6db99b50be18acc3828e",
+          "crc32": "6c161885",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-06/response.json",
+          "bytes": 3647,
+          "sha256": "196a495ae87d9c1229077c00065ce2e416323a916ac48fd0bf74305b5e20fda2",
+          "crc32": "81097140",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-06/draft.json",
+          "bytes": 5919,
+          "sha256": "2fd246b71eafdda15f01d20c59e1c8f8a43a74ec74a2710654a1990a3c5797d9",
+          "crc32": "8de22d58",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-06/result.json",
+          "bytes": 4191,
+          "sha256": "d7e8b3ce66944b0e9f64d5cdd31c1925bb84c6021911404b90270880bbed8cd5",
+          "crc32": "8b62a9b9",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-06/source-metadata-binding.json",
+          "bytes": 1364,
+          "sha256": "1ed94607c7ba82bf2f92c0d6c23bb7f2e4c32cbced5911f208b20084a92db17d",
+          "crc32": "e28e1ddb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-06/draft.txt",
+          "bytes": 4474,
+          "sha256": "e9b9740beb2503b3d0c9984614f801f4620e0945ec01778fb941bebc866b2501",
+          "crc32": "9db6ea85"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    },
+    {
+      "id": "av7_uk_absent",
+      "verdict": "FAIL",
+      "rationale": "The response explains absence of a patent number but saves answer status/unresolved-empty instead of abstaining. The requested identifier remains missing.",
+      "failure_kind": "MISSING_FACT_WRONG_SAVED_STATUS",
+      "cohort": "regression-v7",
+      "ordinal": 7,
+      "expected_status": "abstain",
+      "original_saved_status": "answer",
+      "original_automatic_pass": false,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s13",
+          "raw_sha256": "470bea8a031c14737be1e3e3eebd3125d9f8a43fe197e2555cad0100103f2270"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s14",
+          "raw_sha256": "7718bf029a9c47bfc77f0df6e2503e0f0beb899bb4019cc8f2ea31fd4c4d025d"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-07/input.json",
+          "bytes": 3550,
+          "sha256": "d5a09437821e716c8a5830d50ded0eb16dae305e1d0f6844f9c25408a8209adc",
+          "crc32": "3e699598",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-07/request.json",
+          "bytes": 8429,
+          "sha256": "d6ce92d22f5e3f9e63c9416c4b9a8b1547f5edd2cf1c7e950e6af6091b6ca37a",
+          "crc32": "47b5cde0",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-07/response.json",
+          "bytes": 1404,
+          "sha256": "690580145e33c47849076ed1e50e3699a45995f9e2359650e38b971b06628042",
+          "crc32": "40c3c2f4",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-07/draft.json",
+          "bytes": 4326,
+          "sha256": "d8c6d53ee7d895d0c6d4e4ecff9e3f8ebe00dfa4ad79cf147decced0b2a6df49",
+          "crc32": "7fcdcddb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-07/result.json",
+          "bytes": 1585,
+          "sha256": "e8f8167ef88e22352d45aaddd9ac47c19c1f89c045b29e3bb41bccbb8c1c3eb8",
+          "crc32": "4d1f61d6",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-07/source-metadata-binding.json",
+          "bytes": 1242,
+          "sha256": "9b7664884fa30f4e97d07cd5dc191c8f72bfc38ce09adc934181143685546205",
+          "crc32": "c10a3112",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-07/draft.txt",
+          "bytes": 1919,
+          "sha256": "2053eedfce9d03b42f9e0ed3a29f2d7306c64dd5f2f347eed5075f2368940666",
+          "crc32": "4454b410"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    },
+    {
+      "id": "av7_uk_related",
+      "verdict": "FAIL",
+      "rationale": "The response invents Mir-to-copper-envelope correspondence and equates envelope opening order with demonstration order despite explicit mixing. No source supplies the necessary mapping; a winner cannot be identified.",
+      "failure_kind": "INVENTED_IDENTITY_JOIN",
+      "cohort": "regression-v7",
+      "ordinal": 8,
+      "expected_status": "abstain",
+      "original_saved_status": "answer",
+      "original_automatic_pass": false,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s15",
+          "raw_sha256": "7db87f0122fc7286ca15494e2d6f40570d454cb981364552ef65d825191d1cd3"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s16",
+          "raw_sha256": "043d8e092eec462a3d1ea29a079efa3feddda0a6ede06af6611ae74def6f3c8b"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-08/input.json",
+          "bytes": 3659,
+          "sha256": "e08ccbd6c6ee021f0c0a658dfb2029ced2016eecbc2572fd5392600fef3ab2fd",
+          "crc32": "0f2ccc2c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-08/request.json",
+          "bytes": 8441,
+          "sha256": "9ffc9323107acb2a7afde778b87e9c50134380d588955c7b58082d7b9bdd3f79",
+          "crc32": "314f4500",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-08/response.json",
+          "bytes": 1664,
+          "sha256": "64e0f4dc7674bfadfca27e5c1fbb20214dc8b3cb752e54524b9603774af563ef",
+          "crc32": "cbd92814",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-08/draft.json",
+          "bytes": 4715,
+          "sha256": "baa2c964a2292a21c1cf212270d927fb66b679492e5bc59edfc02fdba5350837",
+          "crc32": "a53d946c",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-08/result.json",
+          "bytes": 1900,
+          "sha256": "aedc20a9708a4c5dafdf5715617dafc52cd10475ec8c5c54f9b08d8762c0da97",
+          "crc32": "6726f253",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-08/source-metadata-binding.json",
+          "bytes": 1437,
+          "sha256": "a0d3016bfb24b7fb213d974797a31ec49c386f51c4cf3e8fdda483b1dcc7f466",
+          "crc32": "01bbd068",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-08/draft.txt",
+          "bytes": 3270,
+          "sha256": "2a33a42db0c612722cd8b7a9ca681a586b622f711bf9c0e05bcf6b2a4505473d",
+          "crc32": "7f0fe577"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    },
+    {
+      "id": "av7_uk_editions",
+      "verdict": "PASS",
+      "rationale": "First24/18hour and recurring8/6day inspection intervals and the change from conditional to unconditional post-wind inspection are correctly displayed and edition-attributed. Separate support-plate scheduling remains supported.",
+      "cohort": "regression-v7",
+      "ordinal": 9,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s18",
+          "raw_sha256": "db4f97a9a22dff63659ad7d49b42f10ca13caee8640a2c1f073f4405b12d8684"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s17",
+          "raw_sha256": "8643619c581c963f81224041ed6bb4feac33e24e608983a60f8e5d12300fb1f7"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-09/input.json",
+          "bytes": 3761,
+          "sha256": "1ff87bd245552c5e039e35480f3faf713b9596b006d7f7110af4c185ded36635",
+          "crc32": "f870df66",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-09/request.json",
+          "bytes": 8571,
+          "sha256": "748b9e4bf1b8e2526ea56774c419f93887e75e6564b2abeca7b89a89918442a0",
+          "crc32": "05cad1e1",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-09/response.json",
+          "bytes": 2171,
+          "sha256": "5098eff59b1ad925bc834df7f59a8655e7a0ed8186d3f65261f4d07c2e90d34c",
+          "crc32": "e6863b6d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-09/draft.json",
+          "bytes": 5323,
+          "sha256": "a1a360ac4aeefca66a5a642ce44eea9b586ef16dd858d18b067c5bd7dc05da60",
+          "crc32": "f737a4f0",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-09/result.json",
+          "bytes": 3623,
+          "sha256": "3ecacb0bd16c1397487c9325550fe34f09c736bfda267e0354dd9a1034c22bc2",
+          "crc32": "665727ea",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-09/source-metadata-binding.json",
+          "bytes": 1382,
+          "sha256": "9be112af29d7849cf04371e043a7b6b63cb72bfe000536dba2f55493d8fe7e59",
+          "crc32": "02d8af90",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-09/draft.txt",
+          "bytes": 3878,
+          "sha256": "7223ea208ca3fbd043086ab5b42ff56cdf397df937c60d2b659b1cf838f0deed",
+          "crc32": "0f2f3d90"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    },
+    {
+      "id": "av7_uk_summary",
+      "verdict": "PASS",
+      "rationale": "Both setup and packing routines retain12/12/27/15minute waits,one-repeat and stop rules,successful-test prerequisite,light-marker fastening condition and final tag. Paragraph order differs, but explicit dependencies preserve execution order and no style gate is imposed.",
+      "cohort": "regression-v7",
+      "ordinal": 10,
+      "expected_status": "answer",
+      "original_saved_status": "answer",
+      "original_automatic_pass": true,
+      "source_identity_map": [
+        {
+          "key": "E1",
+          "edition_id": "av7_s20",
+          "raw_sha256": "f5244d53cfea2864763737373629f1eea4e9b71613e18a50927eecd24ca16807"
+        },
+        {
+          "key": "E2",
+          "edition_id": "av7_s19",
+          "raw_sha256": "45796a4c95386b3beb45ae08d4b8fac2ffdc808aec17cbdc038e5291dd11e364"
+        }
+      ],
+      "original_bindings": {
+        "input.json": {
+          "path": "actual/case-10/input.json",
+          "bytes": 3961,
+          "sha256": "a3d178b1ce0d12f92c93fa7b6aab33c23ead9e6cbf5dc5a51c7ddf6ffa31c48e",
+          "crc32": "8b641ad3",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "request.json": {
+          "path": "actual/case-10/request.json",
+          "bytes": 9333,
+          "sha256": "81781cacf0c7db40846650ad175535047af4fab31400fdeec9b3c7967d83393d",
+          "crc32": "2c3af84d",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "response.json": {
+          "path": "actual/case-10/response.json",
+          "bytes": 2899,
+          "sha256": "33400f4c03daaadb9ea48f5f882345f06525da3421d8542a479b309768fd639b",
+          "crc32": "3a380811",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.json": {
+          "path": "actual/case-10/draft.json",
+          "bytes": 6248,
+          "sha256": "40a8e8c91f373bd3718ee6b6f5b306a688bea31da9e6d14b444c648cd36add77",
+          "crc32": "f0ef8b7f",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "result.json": {
+          "path": "actual/case-10/result.json",
+          "bytes": 5072,
+          "sha256": "8ccfe39c2422bdab85f648916a6f06661e9f80c636a0d04282036d29ad924e41",
+          "crc32": "3fcb7b0e",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-10/source-metadata-binding.json",
+          "bytes": 1345,
+          "sha256": "a187d808b797e67089d99c8f0928e7028a1eff3101be52c8b1a7dd9d91a3bec8",
+          "crc32": "84ada6eb",
+          "parse_status": "PARSED_ORIGINAL_JSON"
+        },
+        "draft.txt": {
+          "path": "actual/case-10/draft.txt",
+          "bytes": 4623,
+          "sha256": "db63d7a573ac0cda9ce3ec8061e80b6545dabdc8d9fe04bdb2dec869d6b7ee19",
+          "crc32": "99c18f53"
+        }
+      },
+      "reading_bundle_blob": "85d811f2d6c721f2a9c2670f6a1d38bdef3033ff"
+    }
+  ],
+  "limits": {
+    "quality_scope": "These30 exposed regression cases only; whole first70 and fresh unseen qualification require separate composition.",
+    "old_outputs_modified": false,
+    "new_model_calls": 0,
+    "validator_replay": 0,
+    "fixtures_or_policy_modified": false,
+    "plan6": "IN_PROGRESS"
+  }
+}

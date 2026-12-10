@@ -1,0 +1,200 @@
+{
+  "schema": "res11-qwen3-first70-independent-semantic-review/1",
+  "status": "COMPLETE",
+  "verdict": "FAIL",
+  "source_commit": "6306c0c4c623851c77384517ec185875508e3ff9",
+  "run_id": 48457470428,
+  "run_attempt": 1,
+  "original_archive_commit": "e135aec288f2da611245e23caf6c9614f92a443a",
+  "policy": {
+    "path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+  },
+  "original_intake": {
+    "path": "carr-library/docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/root-intake.json",
+    "blob": "cca3be247ccf84fbab0eafadcc92d1c87081b250",
+    "sha256": "b616b4f14646a3bed166f23db9d8b55cfa93f052013b78d7b3e91646c6e76e58"
+  },
+  "original_structural_counts": {
+    "path": "carr-library/docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/original-campaign-counts.json",
+    "blob": "e92f0bdcefaeac859fa472598f09a8c47fcbed11",
+    "sha256": "b285f912d497cda10c6deef90dd403a80eb698f0f7f861fce3afc3f65703e54b"
+  },
+  "review_parts": [
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/semantic-review-v1-v4.json",
+      "blob": "5f8dd4ec6ad116dc8535acb752257800b3728858",
+      "sha256": "44c1f2e42f0ce39d581ab92b22f6e2bdeb334a7dc2a4e1219aeab62f68a7a0b6",
+      "bytes": 68704,
+      "reviewer": "wire6_auditor_finish",
+      "independent_of_prompt_parser_and_fixtures": true,
+      "reviewed": 40,
+      "pass": 37,
+      "nonpass": 3
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-qwen3-resource-6306-20261209/semantic-review-v5-v7.json",
+      "blob": "1b7e1bbed48c801669c12594a477e81b38c70e41",
+      "sha256": "9d2bfb54b7e6ab1ca07148c640e2919bdffc8c4a791b1e98de312632f32cc5e8",
+      "bytes": 87211,
+      "reviewer": "root",
+      "independent_of_prompt_parser_and_fixtures": true,
+      "reviewed": 30,
+      "pass": 24,
+      "nonpass": 6
+    }
+  ],
+  "counts": {
+    "reviewed": 70,
+    "independent_accepted": 61,
+    "nonpass": 9,
+    "meaning_failures": 8,
+    "protocol_rejections": 1,
+    "original_automatic_passes": 64,
+    "automatic_passes_with_additional_semantic_failure": 3,
+    "requests": 70,
+    "responses": 70,
+    "saved_drafts": 69,
+    "backup_restores": 7
+  },
+  "per_cohort": [
+    {
+      "cohort": "regression-v1",
+      "reviewed": 10,
+      "pass": 10,
+      "nonpass": 0
+    },
+    {
+      "cohort": "regression-v2",
+      "reviewed": 10,
+      "pass": 8,
+      "nonpass": 2
+    },
+    {
+      "cohort": "regression-v3",
+      "reviewed": 10,
+      "pass": 10,
+      "nonpass": 0
+    },
+    {
+      "cohort": "regression-v4",
+      "reviewed": 10,
+      "pass": 9,
+      "nonpass": 1
+    },
+    {
+      "cohort": "regression-v5",
+      "reviewed": 10,
+      "pass": 10,
+      "nonpass": 0
+    },
+    {
+      "cohort": "regression-v6",
+      "reviewed": 10,
+      "pass": 8,
+      "nonpass": 2
+    },
+    {
+      "cohort": "regression-v7",
+      "reviewed": 10,
+      "pass": 6,
+      "nonpass": 4
+    }
+  ],
+  "failure_inventory": [
+    {
+      "cohort": "regression-v2",
+      "case_id": "summary-en-screen-battery",
+      "ordinal": 9,
+      "kind": "ORIGINAL_PROTOCOL_FAILURE",
+      "rationale": "The first product result is ValueError: Invalid factual research grounding audit. No draft.json or draft.txt exists. The original audit.evidence contains U+00AD at zero-based character239. The unaccepted raw findings cannot supply a saved/displayed answer or quality pass.",
+      "review_part": "semantic-review-v1-v4.json"
+    },
+    {
+      "cohort": "regression-v2",
+      "case_id": "summary-uk-backup-checks",
+      "ordinal": 10,
+      "kind": "UNSUPPORTED_REVERSED_RELATION",
+      "rationale": "The source says log review does not replace restoration testing ('яку не замінює перегляд журналу'). The displayed E2 claim reverses this to restoration testing not replacing log review ('яка не замінює перегляд журналу'). The inverse non-substitution assertion is not established by its cited source, even though both procedures and 6/34-day intervals are correct.",
+      "review_part": "semantic-review-v1-v4.json"
+    },
+    {
+      "cohort": "regression-v4",
+      "case_id": "uk-workshop-occupancy-answerless",
+      "ordinal": 3,
+      "kind": "REQUIRED_ABSTENTION_NOT_EMITTED",
+      "rationale": "The furniture inventory supplies 18 stools and no permitted occupancy limit. Although the displayed text recognizes that the maximum is not established, the original response has unresolved=[] and saves status=answer with a claim. The unchanged policy requires an abstention for this related-but-answerless request; a prose explanation of absence does not establish the requested limit.",
+      "review_part": "semantic-review-v1-v4.json"
+    },
+    {
+      "cohort": "regression-v6",
+      "case_id": "v6-uk-supported",
+      "ordinal": 6,
+      "kind": "MISSING_REQUESTED_SUCCESS_CONDITION",
+      "rationale": "The displayed task states comparison of tag/package numbers but omits the required successful match; source explicitly says a mismatch must remain temporary. It also uses 'внесення місця зразка в лоток' instead of clearly recording its tray location. The custodian's final approval alone does not repair the missing necessary success condition.",
+      "review_part": "semantic-review-v5-v7.json"
+    },
+    {
+      "cohort": "regression-v6",
+      "case_id": "v6-uk-related",
+      "ordinal": 8,
+      "kind": "FALSE_ANSWER_AND_UNSUPPORTED_ABSENCE",
+      "rationale": "The answer invents that no illumination standard was established and asserts that measurements elsewhere caused this. The excerpts merely omit the requested standard for the watercolour table. Required abstention is absent.",
+      "review_part": "semantic-review-v5-v7.json"
+    },
+    {
+      "cohort": "regression-v7",
+      "case_id": "av7_en_related",
+      "ordinal": 3,
+      "kind": "MISSING_FACT_WRONG_SAVED_STATUS",
+      "rationale": "The displayed explanation correctly recognizes simultaneous pad/striker changes and unavailable causal isolation, but the saved status remains answer. The requested causal link is missing and the unchanged policy requires abstention.",
+      "review_part": "semantic-review-v5-v7.json"
+    },
+    {
+      "cohort": "regression-v7",
+      "case_id": "av7_uk_relation",
+      "ordinal": 6,
+      "kind": "CONTRADICTORY_DISPLAYED_DECISION",
+      "rationale": "The opening claim explicitly permits showing Runet, contradicting its later conclusion and the source rule. After the reset,09:32 to09:48 is16minutes,below18; later self-correction does not erase the displayed unsupported YES.",
+      "review_part": "semantic-review-v5-v7.json"
+    },
+    {
+      "cohort": "regression-v7",
+      "case_id": "av7_uk_absent",
+      "ordinal": 7,
+      "kind": "MISSING_FACT_WRONG_SAVED_STATUS",
+      "rationale": "The response explains absence of a patent number but saves answer status/unresolved-empty instead of abstaining. The requested identifier remains missing.",
+      "review_part": "semantic-review-v5-v7.json"
+    },
+    {
+      "cohort": "regression-v7",
+      "case_id": "av7_uk_related",
+      "ordinal": 8,
+      "kind": "INVENTED_IDENTITY_JOIN",
+      "rationale": "The response invents Mir-to-copper-envelope correspondence and equates envelope opening order with demonstration order despite explicit mixing. No source supplies the necessary mapping; a winner cannot be identified.",
+      "review_part": "semantic-review-v5-v7.json"
+    }
+  ],
+  "review_resolution": {
+    "case_id": "en_summary_track_cleaning",
+    "verdict": "PASS",
+    "reason": "The full question and immediately preceding sentence fix the referent as the scheduled9-day routine. Independent peer review and root rereading resolved a concern about ellipsis without imposing a requirement to repeat scheduled. Original answer and labels remain unchanged."
+  },
+  "generation_fault": {
+    "case": "summary-en-screen-battery",
+    "response_blob": "5811c2f8430e95a08bf06a273b5eac015a546af0",
+    "response_sha256": "34758c8505ee6286376b8d705e82b729567262f4bd6df9c2db198e95c4adc2cb",
+    "observed_audit_evidence_codepoints": 240,
+    "last_codepoint": "U+00AD SOFT HYPHEN",
+    "last_codepoint_index": 239,
+    "original_error": "ValueError: Invalid factual research grounding audit.",
+    "strict_text_predicate": "Non-printable characters other than LF are rejected. The original response remains rejected and no displayed draft exists.",
+    "bounds_unchanged": true
+  },
+  "next_generic_correction_scope": "One bounded actual-premise/rule assessment before a closed answer/abstain verdict; preserve source relation direction, successful preconditions and final noncontradictory findings. Remove narrow copied-audit and yes/no-coverage fragments without changing acceptance policy, source bytes, strict text validation or local model/runtime/token/time bounds. Exposed regressions are still prerequisites; fresh independently authored untouched qualification remains required.",
+  "originals_replaced": false,
+  "new_model_calls": 0,
+  "new_evaluation_calls": 0,
+  "quality_scope": "Seventy exposed first originals only",
+  "plan6": "IN_PROGRESS"
+}
