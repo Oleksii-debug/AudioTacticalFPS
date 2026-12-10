@@ -1,0 +1,109 @@
+name: RES-11 draft wire6 source-only qualification
+
+on:
+  push:
+    branches: ['res11/answer-audit-label-binding-20261210']
+    paths: ['.github/workflows/res11-answer-draft-source-only.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-answer-draft-source-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EVIDENCE_DIRECTORY: res11-answer-source
+      EXPECTED_SOURCE: ${{ github.sha }}
+      PYTHONPATH: src:.
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Verify the exact checked-out draft without opening model inputs
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE_DIRECTORY"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE"
+          git rev-parse HEAD HEAD^{tree} > "$EVIDENCE_DIRECTORY/source-identity.txt"
+          git status --porcelain > "$EVIDENCE_DIRECTORY/git-status.txt"
+          test ! -s "$EVIDENCE_DIRECTORY/git-status.txt"
+      - name: Prepare the existing source dependencies without installing the application
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B - <<'PYINSTALL'
+          import subprocess, sys, tomllib
+          with open('pyproject.toml', 'rb') as stream:
+              project = tomllib.load(stream)['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'],
+              'pytest==9.0.2', 'reportlab==4.4.9'])
+          PYINSTALL
+          python -B -m pip check
+          python -B -m pip list --format=json > "$EVIDENCE_DIRECTORY/python-dependencies.json"
+          python -B - <<'PYIMPORT'
+          import carr_library, importlib.metadata, pathlib
+          assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(pathlib.Path('src').resolve())
+          assert not list(importlib.metadata.distributions(name='universal-research-library'))
+          PYIMPORT
+      - name: Require all-source snapshot, ordinary recovery and existing research regressions
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/e2e/test_provider_research_schema.py \
+            tests/e2e/test_provider_capabilities.py \
+            tests/research/test_local_answers.py \
+            tests/research/test_assessment_span_identity.py \
+            tests/research/test_local_answer_qualification.py \
+            tests/research/test_research_answer_campaign.py \
+            tests/reader/test_referenced_span_snapshot.py \
+            tests/reader/test_span_snapshot.py \
+            tests/reader/test_saved_span_compatibility.py \
+            tests/reader/test_saved_evidence.py \
+            tests/research/test_saved_evidence_read_bounds.py \
+            tests/citations/test_res11_span_preflight.py \
+            tests/storage/test_library_backup.py \
+            tests/storage/test_library_backup_reading_state.py \
+            tests/catalog/test_quality.py \
+            tests/catalog/test_insights_budget.py \
+            tests/catalog/test_res11_catalog_report_boundaries.py \
+            tests/research/test_outline_export.py \
+            tests/research/test_review_matrix.py \
+            tests/ui/test_academic_tools.py \
+            tests/ui/test_res13_academic_locale.py \
+            tests/ui/test_res13_main_menu_caption_coverage.py \
+            tests/ui/test_desktop_handlers.py 2>&1 | tee res11-answer-source/source-tests.txt
+      - name: Preserve the original source qualification receipt
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-draft-source-${{ github.sha }}
+          path: carr-library/res11-answer-source/
+          if-no-files-found: error
+          retention-days: 7
+
