@@ -5,6 +5,7 @@ on:
     branches:
       - resonance/res14-owner-local-current-8780-20261209
       - res14/helper-unicode-20261209-a617
+      - res14/owner-handoff-audit-20261210-a617
       - resonance/res14-owner-bootstrap-qualified-current-8780-*
   workflow_dispatch:
     inputs:
@@ -39,7 +40,7 @@ env:
 
 jobs:
   source:
-    if: ${{ github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-') }}
+    if: ${{ github.ref != 'refs/heads/res14/owner-handoff-audit-20261210-a617' && github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-') }}
     name: ${{ matrix.os }} / bootstrap source
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -207,7 +208,7 @@ jobs:
 
   owner-install:
     name: Actual owner CMD / separately qualified application
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-')
+    if: ${{ github.ref != 'refs/heads/res14/owner-handoff-audit-20261210-a617' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-')) }}
     runs-on: windows-2022
     timeout-minutes: 165
     defaults:
@@ -880,4 +881,51 @@ jobs:
             bootstrap-results/*.txt
             bootstrap-source/carr-library/owner-source-results/*
           if-no-files-found: warn
+          retention-days: 30
+
+  handoff-audit:
+    name: Exact original handoff audit and byte-preserving owner files
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/res14/owner-handoff-audit-20261210-a617' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          path: handoff-audit-source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 2985a76d2a7495c550cc59941cdc5fc7d5539cd6
+          path: handoff-application
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare the already pinned source-wheel verifier dependency
+        shell: bash
+        run: |
+          python -I -B -c "import json,pathlib; p=pathlib.Path('handoff-audit-source/carr-library/packaging/owner-bootstrap-tools.json'); r=json.loads(p.read_bytes())['packaging']['requirement']; pathlib.Path('handoff-audit-packaging.lock').write_text(r+'\n',encoding='utf-8')"
+          python -m pip install --only-binary=:all: --no-deps --require-hashes -r handoff-audit-packaging.lock
+      - name: Verify original bytes and copy the exact twelve installer files
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -I -B handoff-audit-source/carr-library/scripts/audit_current_owner_handoff.py
+      - name: Publish only the unchanged twelve owner setup files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance_Windows_6610a824_app_2985a76d
+          path: owner-handoff-output/package/*
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish the independent audit and separate Ukrainian instructions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Resonance_Windows_6610a824_app_2985a76d_Verification
+          path: owner-handoff-output/evidence/*
+          if-no-files-found: error
           retention-days: 30
