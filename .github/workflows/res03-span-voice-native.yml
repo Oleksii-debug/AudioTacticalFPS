@@ -1,0 +1,95 @@
+name: RES-03 native word and span voices
+
+on:
+  push:
+    branches: ['finish/d03-span-native-20261210']
+    paths:
+      - carr-library/scripts/windows_span_voice_smoke.py
+      - .github/workflows/res03-span-voice-native.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res03-span-voice-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-native:
+    name: Windows native span voices / ${{ matrix.language }}
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [en, uk]
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit exact source and existing pinned native dependencies
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force span-native-results | Out-Null
+          $tested = git rev-parse HEAD
+          if ($LASTEXITCODE -ne 0 -or $tested -ne $env:EXPECTED_SOURCE_SHA) { throw 'Unexpected source revision.' }
+          $tested | Set-Content span-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content span-native-results/source-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip list --format=json | Set-Content span-native-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -I -B -c "import importlib.metadata as m, json, platform, sys, wx; assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version(),application_installed=False)))" | Set-Content span-native-results/native-environment.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Assign and replace word and phrase voices using actual native controls
+        id: create
+        timeout-minutes: 4
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'res03-native-span-${{ matrix.language }}'
+          python -I -B scripts/windows_span_voice_smoke.py --language '${{ matrix.language }}' --phase create --source-commit $env:EXPECTED_SOURCE_SHA --workdir $work --report span-native-results/create.json 2>&1 | Tee-Object span-native-results/create.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $work 'created.json') -Destination span-native-results/created-project.json
+      - name: Reopen in a separate process and remove one or all assignments natively
+        timeout-minutes: 4
+        run: |
+          $work = Join-Path $env:RUNNER_TEMP 'res03-native-span-${{ matrix.language }}'
+          python -I -B scripts/windows_span_voice_smoke.py --language '${{ matrix.language }}' --phase reopen --source-commit $env:EXPECTED_SOURCE_SHA --workdir $work --report span-native-results/reopen.json 2>&1 | Tee-Object span-native-results/reopen.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require exact process receipts and unchanged tracked inputs
+        run: |
+          python -I -B -c "import json, os; from pathlib import Path; a,b=[json.loads(Path('span-native-results/'+n+'.json').read_text(encoding='utf-8')) for n in ('create','reopen')]; assert all(r['status']=='PASS' and r['source_commit']==os.environ['EXPECTED_SOURCE_SHA'] and r['language']=='${{ matrix.language }}' for r in (a,b)); assert a['pid']!=b['pid'] and b['creation_pid']==a['pid']; assert a['source_tree']==b['source_tree']; assert all('carr_library.audio.span_voices' in r['source_modules'] and r['keyboard_events'] and len(r['real_voices'])>=2 for r in (a,b)); print('Both actual native process receipts accepted without application installation.')" 2>&1 | Tee-Object span-native-results/receipt-admission.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD -- src scripts tests packaging
+          if ($LASTEXITCODE -ne 0) { throw 'Qualification changed tracked source inputs.' }
+      - name: Preserve original native receipts and failures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res03-span-voice-native-${{ matrix.language }}-${{ github.sha }}
+          path: carr-library/span-native-results/
+          if-no-files-found: error
+          retention-days: 7
