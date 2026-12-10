@@ -1,0 +1,327 @@
+{
+  "schema": "resonance.res03-role-stem-independent-review/1",
+  "decision": "ACCEPT_SCOPED_SOURCE_AND_NATIVE_UI",
+  "reviewed_utc": "2026-12-10T01:21:26.145449+00:00",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 3803,
+  "identity": {
+    "source": "c2b822221df3dd11635cb664e06245ecc5e871d9",
+    "tree": "27e0379ac335cec406565627a65defd6f6080415",
+    "parents": [
+      "3a0c0afc8603a1425bb4238f63cb6c393ae7bef0",
+      "0e43aa644ceb1a4e51e6a8cfcc81b3545b4c1b51"
+    ],
+    "source_tree": "814a195e509042fb7f04e87ef65633b0613066d8",
+    "files": [
+      {
+        "path": ".github/workflows/res04-studio-source.yml",
+        "blob": "6e989ade46590b5def99d8ebe3a8620f68318d6f"
+      },
+      {
+        "path": "carr-library/scripts/windows_audio_effects_smoke.py",
+        "blob": "8bf2f169606680bdde4e6f8e14d8f51e489067b5"
+      },
+      {
+        "path": "carr-library/src/carr_library/audio/production.py",
+        "blob": "113bc3cbdbd69c9f32694e349c48a85eb425824e"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/audio_studio.py",
+        "blob": "7fed9ed791d9b0159432f8c8f3a2e3919cb5ea17"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/dialogue_take.py",
+        "blob": "4727f5431a10edf8326d638c70b3d98f6d8efdff"
+      },
+      {
+        "path": "carr-library/src/carr_library/ui/studio_labels.py",
+        "blob": "ebd224813c5d1790cef131e04114dbb7734c1ba6"
+      },
+      {
+        "path": "carr-library/tests/audio/test_res03_stem_routing.py",
+        "blob": "8c5cd5720330706380e512feba0c856132c42ede"
+      },
+      {
+        "path": "carr-library/tests/ui/test_res03_dialogue_cursor_boundaries.py",
+        "blob": "7d87832a6d0069eeb05659247d02d9006c1fbd9d"
+      }
+    ],
+    "run_id": 48445119675,
+    "job_id": 148806608088,
+    "artifact_id": 16355242231,
+    "artifact_bytes": 17582,
+    "artifact_sha256": "9b1c47a3fc6f47863cc8f6ad90c340e933dd475c595c6beaf963721622ca6cbc"
+  },
+  "run": {
+    "status": "SUCCESS",
+    "event": "push",
+    "attempt": 1,
+    "workflow": ".github/workflows/res04-studio-source.yml",
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48445119675",
+    "job_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48445119675/job/148806608088",
+    "source_step": 6,
+    "native_step": 7,
+    "artifact_step": 28
+  },
+  "original_archive": {
+    "path": "/tmp/resonance-res03-review-a617/res03-c2b822-run48445119675-artifact16355242231.zip",
+    "size_sha256": "PASS",
+    "all_member_crc": "PASS",
+    "members": 10,
+    "inventory": {
+      "dependencies.json": {
+        "bytes": 1152,
+        "sha256": "11b792e89dadae78debafe16ff5227edcca026608026e56cd05045a552f2b77b"
+      },
+      "ffmpeg-runtime.json": {
+        "bytes": 8718,
+        "sha256": "2855dd846571f8dfbbdd3daa0e760cc85ed85659c4d14095be9f17784c4bb661"
+      },
+      "ffmpeg-version.txt": {
+        "bytes": 2400,
+        "sha256": "900a9c75d78682e23c3f73e9e13d4c9625b24a8f0dfb921a879fc5f9e445bc64"
+      },
+      "native-environment.json": {
+        "bytes": 182,
+        "sha256": "b092214fbff145b5437755c6fe6a564d6d4dd9b09e9e38756d9737170bdd65c3"
+      },
+      "native-role-stems-en.txt": {
+        "bytes": 2398,
+        "sha256": "431a5ecf722c24ce6606a4e6c80c16873feb9bb01dd4a1f57e8f64fdd23290c8"
+      },
+      "native-role-stems-uk.txt": {
+        "bytes": 2398,
+        "sha256": "3ed410908aca1faad3d59894fd9fd53f108afbd88894c4196f1f454d8e7462c3"
+      },
+      "role-stems-ffmpeg.txt": {
+        "bytes": 128,
+        "sha256": "5cbd74701a35a17841c8603e3ca6b8c6fdb97a323e4da5bb8fd35d88ab483e1c"
+      },
+      "source-tree.txt": {
+        "bytes": 42,
+        "sha256": "2059ac3441384e02f34628a8db87663882f8cd8fc5aad7f2f74b9ae07604872c"
+      },
+      "strict-role-stems.txt": {
+        "bytes": 113132,
+        "sha256": "ea1b7b070c4bd239f0a5afeb6a723727fd20f9c9918a5614baa09e96f8811545"
+      },
+      "tested-commit.txt": {
+        "bytes": 42,
+        "sha256": "14e86e46b372eee412d94884c3500441e6631cd13a3f57a375e968aeb44e774c"
+      }
+    },
+    "api_and_primary_upload_digest": "EXACT_MATCH"
+  },
+  "source_binding": {
+    "tested_commit_receipt": "EXACT",
+    "source_tree_receipt": "EXACT_GIT_SUBTREE",
+    "published_workflow": "EXACT_REVIEWED_BLOB",
+    "published_native_probe": "EXACT_REVIEWED_BLOB",
+    "eight_contribution_paths": "EXACT_REVIEWED_DELTA_FROM_3a0c0afc",
+    "clean_tracked_source": "PASS",
+    "source_import_mode": "PASS",
+    "installed_application": "ABSENT_BY_ACTUAL_ADMISSION"
+  },
+  "source_result": {
+    "modules": [
+      {
+        "path": "tests/audio/test_res03_stem_routing.py",
+        "status": "PASS",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 115.5
+      },
+      {
+        "path": "tests/audio/test_ffmpeg.py",
+        "status": "PASS",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.31
+      },
+      {
+        "path": "tests/audio/test_res05_role_stem_layout.py",
+        "status": "PASS",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 142.94
+      },
+      {
+        "path": "tests/audio/test_res03_stem_geometry.py",
+        "status": "PASS",
+        "passed": 332,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 23.05
+      },
+      {
+        "path": "tests/audio/test_res03_stem_inventory.py",
+        "status": "PASS",
+        "passed": 124,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 7.05
+      },
+      {
+        "path": "tests/audio/test_res04_stem_publication_authority.py",
+        "status": "PASS",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 25.73
+      },
+      {
+        "path": "tests/audio/test_res05_generated_cue_scene.py",
+        "status": "PASS",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 332.16
+      },
+      {
+        "path": "tests/audio/test_res04_role_render_replay.py",
+        "status": "PASS",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 405.98
+      },
+      {
+        "path": "tests/audio/test_clips.py",
+        "status": "PASS",
+        "passed": 162,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 51.39
+      },
+      {
+        "path": "tests/ui/test_res03_dialogue_cursor_boundaries.py",
+        "status": "PASS",
+        "passed": 34,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.42
+      },
+      {
+        "path": "tests/packaging/test_native_effects_probe_origin.py",
+        "status": "PASS",
+        "passed": 27,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.08
+      },
+      {
+        "path": "tests/audio/test_production.py",
+        "status": "PASS",
+        "passed": 35,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 297.84
+      }
+    ],
+    "complete_modules": 12,
+    "passed": 785,
+    "failed": 0,
+    "skipped": 0,
+    "separately_counted_subtests": 19,
+    "canonical_donor_modules": [
+      "tests/audio/test_res05_role_stem_layout.py",
+      "tests/audio/test_production.py",
+      "tests/audio/test_ffmpeg.py",
+      "tests/audio/test_res05_generated_cue_scene.py"
+    ],
+    "canonical_donor_case_subset": 70,
+    "canonical_donor_cases_are_not_added_to_total": true,
+    "all_stored_module_summaries_equal_primary_log": true
+  },
+  "native": {
+    "environment": {
+      "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+      "platform": "Windows-10-10.0.20348-SP0",
+      "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+    },
+    "locales": {
+      "en": {
+        "cancellation": "PASS",
+        "checks": 50,
+        "fresh_process_reopen": "PASS",
+        "implementation": "source",
+        "keyboard": "NOT_RUN",
+        "language": "en",
+        "native_event_dispatch": "PASS",
+        "nvda": "NOT_RUN",
+        "role_stem_choices": "PASS",
+        "saved_project_reopen": "PASS",
+        "signal_rendering": "NOT_RUN",
+        "status": "PASS",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      },
+      "uk": {
+        "cancellation": "PASS",
+        "checks": 50,
+        "fresh_process_reopen": "PASS",
+        "implementation": "source",
+        "keyboard": "NOT_RUN",
+        "language": "uk",
+        "native_event_dispatch": "PASS",
+        "nvda": "NOT_RUN",
+        "role_stem_choices": "PASS",
+        "saved_project_reopen": "PASS",
+        "signal_rendering": "NOT_RUN",
+        "status": "PASS",
+        "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8"
+      }
+    },
+    "stored_receipts_equal_primary_log": true,
+    "pass_lines_each_locale": 50,
+    "durable_save_per_locale": 2,
+    "fresh_process_reopen_per_locale": 2,
+    "meaning": "Real named wxMSW choice/button handlers, native focus, Cancel invariance, mono/stereo changes preserve original source, master pan/scenes/other role; actual durable save and fresh interpreter reopen prove exact source and complete plan equality. Source-origin check and normal Studio close pass."
+  },
+  "pinned_ffmpeg": {
+    "archive_sha256": "f9a83be8f97b8989a223a15e4af234accd0842bacf7c126af5a3aae759785e48",
+    "ffmpeg_sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+    "version": "9.1",
+    "native_validation": "PASS",
+    "actual_selected_binary_record": "original/role-stems-ffmpeg.txt"
+  },
+  "historical_failure_preserved": {
+    "source": "0e43aa644ceb1a4e51e6a8cfcc81b3545b4c1b51",
+    "run": 48441472779,
+    "artifact": 16353045656,
+    "artifact_bytes": 19441,
+    "artifact_sha256": "a41e49b04e10b19ea3e7d5ce2fd5cc1fe730bd409d1ba0d4cbb2c456acbb131b",
+    "status": "FAIL",
+    "passed": 755,
+    "failed": 3,
+    "skipped": 0,
+    "separately_counted_subtests": 19,
+    "scope": "Original three fixture failures retained; this exact successor carries canonical runtime and corrected fixtures. Old run was not repeated or relabelled."
+  },
+  "limits": {
+    "qualification": "Source checkout plus actual native UI; not an installed final package or new merged receiver native execution.",
+    "physical_keyboard": "NOT_RUN",
+    "nvda": "NOT_RUN",
+    "human_listening": "NOT_RUN",
+    "signal_rendering_in_native_ui_probe": "NOT_RUN; real pinned FFmpeg contracts are separate source tests.",
+    "whole_plan3": "NOT_CLAIMED",
+    "whole_product": "NOT_CLAIMED",
+    "new_model_inference": "NOT_RUN",
+    "new_workflow_triggered_by_reviewer": false,
+    "production_or_release_control_mutated_by_reviewer": false
+  }
+}
