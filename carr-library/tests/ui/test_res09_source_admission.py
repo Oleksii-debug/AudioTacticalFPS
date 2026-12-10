@@ -22,6 +22,7 @@ def picker():
     view.scope = ('workspace', None)
     view.workspace = 'workspace'
     view.frame = SimpleNamespace(library=view.library, active=view.scope, cancel_event=Event())
+    view.tr = lambda message, **values: message.format(**values) if values else message
     view.cancel = Event()
     view.alive, view.busy = True, False
     view.enable, view.say = Mock(), Mock()
