@@ -681,6 +681,35 @@ def concatenate(inputs, output, *, cancelled=lambda: False, on_status=lambda mes
     return output
 
 
+def downmix_stereo_stem(source, output, *, ffmpeg, cancelled=lambda: False):
+    """Fold an isolated stereo stem into one channel, preserving exact frames.
+
+    Equal 0.5 coefficients cannot increase either input's peak. No normalization
+    or master processing is added. Hold the source lease through the DSP read.
+    """
+    check_cancelled(cancelled)
+    output = _destination(output)
+    with tempfile.TemporaryDirectory(prefix='.mono-fold-', dir=output.parent) as temp:
+        target = Path(temp) / 'mono.wav'
+        with ExitStack() as readers:
+            source = _retain_dsp_input(readers, source, cancelled)
+            info = wav_info(source)
+            if info.channels != 2 or info.frames < 1:
+                raise ValueError('A mono role stem requires a nonempty stereo source.')
+            check_cancelled(cancelled)
+            run_ffmpeg(ffmpeg, ['-protocol_whitelist', 'file', '-f', 'wav', '-i', str(source),
+                '-vn', '-af', 'pan=mono|c0=0.5*c0+0.5*c1', '-ar', str(info.rate),
+                '-ac', '1', '-c:a', 'pcm_s16le', '-rf64', 'auto', '-f', 'wav', '-n', str(target)],
+                cancelled=cancelled)
+            check_cancelled(cancelled)
+            measured = wav_info(target)
+            if (measured.frames, measured.rate, measured.channels) != (info.frames, info.rate, 1):
+                raise RuntimeError('The mono stem changed its measured timeline or format.')
+        check_cancelled(cancelled)
+        publish_noreplace(target, output, cancelled=cancelled)
+    return output
+
+
 def _retain_dsp_input(readers, path, cancelled):
     """Retain one checked input for the whole native read and final validation."""
     check_cancelled(cancelled)
