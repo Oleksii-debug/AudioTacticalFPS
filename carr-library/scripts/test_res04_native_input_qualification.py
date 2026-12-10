@@ -257,6 +257,54 @@ class InputQualificationContracts(unittest.TestCase):
         _, error = subject.cleanup_all([('only', lambda: fail('only'))])
         self.assertIsInstance(error, RuntimeError)
 
+    def test_output_binding_failure_keeps_native_observations_and_original_error(self):
+        device, observation = binding_fixture('winmm')
+        report = dict(input_before=observation,
+                      selected_input=inputs.select_input((device,), observation, 'ROOT\\OWNED_AUDIO\\0000'))
+        before = deepcopy(report)
+        render = [dict(endpoint_id='prepared exact endpoint', adapter_instance_id='ROOT\\OWNED_AUDIO\\0000')]
+        rows = [dict(index=0, endpoint_id='different actual endpoint', interface='observed interface')]
+        primary = None
+        def bind(endpoint_id, *, receipt):
+            nonlocal primary
+            receipt.update(inventory=deepcopy(rows), verified_inventory=deepcopy(rows), observation_passes=2)
+            try:
+                receipt['selected'] = tones.select_explicit_device(rows, endpoint_id)
+            except AssertionError as error:
+                primary = error
+                raise
+        with patch.object(inputs.topology, 'observe_endpoints', return_value=render), \
+                patch.object(tones, 'observe_player_device', side_effect=bind), \
+                self.assertRaises(AssertionError) as failed:
+            subject.observe_output_binding('prepared exact endpoint', report, 'output_before')
+        self.assertIs(failed.exception, primary)
+        self.assertEqual(str(primary), 'The prepared endpoint has no unique WinMM device; no fallback selected.')
+        self.assertEqual(report['input_before'], before['input_before'])
+        self.assertEqual(report['selected_input'], before['selected_input'])
+        self.assertEqual(report['output_before_render_topology'], render)
+        self.assertEqual(report['output_before']['inventory'], rows)
+        self.assertEqual(report['output_before']['verified_inventory'], rows)
+        self.assertEqual(report['output_before']['observation_passes'], 2)
+        self.assertNotIn('selected', report['output_before'])
+
+    def test_output_binding_retains_exact_existing_successful_selection(self):
+        render = [dict(endpoint_id='prepared exact endpoint', adapter_instance_id='ROOT\\OWNED_AUDIO\\0000')]
+        rows = [dict(index=7, endpoint_id='prepared exact endpoint', interface='observed interface')]
+        report = {}
+        def bind(endpoint_id, *, receipt):
+            receipt.update(inventory=deepcopy(rows), verified_inventory=deepcopy(rows), observation_passes=2,
+                           selected=tones.select_explicit_device(rows, endpoint_id))
+            return receipt
+        with patch.object(inputs.topology, 'observe_endpoints', return_value=render), \
+                patch.object(tones, 'observe_player_device', side_effect=bind):
+            before = subject.observe_output_binding('prepared exact endpoint', report, 'output_before')
+            after = subject.observe_output_binding('prepared exact endpoint', report, 'output_after')
+        self.assertIs(before, report['output_before'])
+        self.assertIs(after, report['output_after'])
+        self.assertEqual(before, after)
+        self.assertEqual(before['selected'], rows[0])
+        self.assertEqual(report['output_after_render_topology'], render)
+
     def test_actual_ffmpeg_edit_two_foreground_stems_master_export_and_reopen(self):
         executable = os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
         self.assertTrue(executable and Path(executable).is_file(), 'This source contract requires actual FFmpeg; no skip.')
@@ -282,7 +330,7 @@ class InputQualificationContracts(unittest.TestCase):
                       source_before=source, source_after=source)
         report['rows'] = {key: dict(status='PASS') for key in subject.ROWS}
         report['rows']['cleanup']['status'] = 'PENDING_FIXTURE_CLEANUP'
-        contracts = dict(status='PASS', tests=16, failures=0, errors=0, skipped=0, expected_failures=0,
+        contracts = dict(status='PASS', tests=18, failures=0, errors=0, skipped=0, expected_failures=0,
                          unexpected_successes=0, qualifier_sha256=source['tracked_sha256'])
         args = SimpleNamespace(source_commit='a' * 40, report=self.root / 'report.json',
                                audio_cleanup=self.root / 'cleanup.json', contracts=self.root / 'contracts.json')
@@ -332,7 +380,7 @@ def main():
         actual_windows_input='NOT_RUN', physical_listening='NOT_RUN')
     subject.save(args.report, verdict)
     print(json.dumps(verdict), flush=True)
-    return 0 if verdict['status'] == 'PASS' and verdict['tests'] == 16 else 1
+    return 0 if verdict['status'] == 'PASS' and verdict['tests'] == 18 else 1
 
 
 if __name__ == '__main__':

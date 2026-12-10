@@ -441,6 +441,16 @@ def validate_no_leases(broker, recording_root=None):
     return snapshot
 
 
+def observe_output_binding(endpoint_id, report, key):
+    """Keep the real topology and partial waveOut evidence even if admission fails."""
+    import windows_nvda_player_smoke as tones
+    import windows_render_endpoints as topology
+    binding = report[key] = {}
+    report[key + '_render_topology'] = topology.observe_endpoints()
+    tones.observe_player_device(endpoint_id, receipt=binding)
+    return binding
+
+
 def new_report(commit):
     return dict(schema=1, kind='res04-native-input-qualification', status='FAIL', source_commit=commit,
         started_utc=datetime.now(timezone.utc).isoformat(), pid=os.getpid(),
@@ -477,9 +487,10 @@ def run(args, report):
         devices = service.devices()
         report['input_inventory'] = [asdict(device) for device in devices]
         observation = inputs.observe_capture_inputs()
+        report['input_before'] = observation
         selected = inputs.select_input(devices, observation, receipt['audio_endpoint']['device_ids'][0])
-        report.update(input_before=observation, selected_input=selected,
-                      output_before=tones.observe_player_device(endpoint['endpoint_id']))
+        report['selected_input'] = selected
+        observe_output_binding(endpoint['endpoint_id'], report, 'output_before')
         output_id = report['output_before']['selected']['index']
         stimulus = root / 'generated-six-tone-stimulus.wav'
         report['stimulus'] = tones.write_source(stimulus)
@@ -570,7 +581,7 @@ def run(args, report):
         require(report['input_after'] == observation
                 and inputs.select_input(service.devices(), report['input_after'],
                     receipt['audio_endpoint']['device_ids'][0]) == selected, 'The actual input binding changed after capture.')
-        report['output_after'] = tones.observe_player_device(endpoint['endpoint_id'])
+        observe_output_binding(endpoint['endpoint_id'], report, 'output_after')
         require(report['output_after'] == report['output_before'], 'The native output binding changed before master playback.')
         master = Path(report['rows']['mix_export']['results']['wav']['output'])
         player_master = WavePlayer()
