@@ -1,0 +1,252 @@
+{
+  "schema": "resonance-pr-readonly-review/1",
+  "review_date": "2026-12-10",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "pull_request": 3869,
+  "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3869",
+  "review_scope": "Eight changed paths, unchanged safety/quality gates, current base drift and observed checks. No remote or product mutations.",
+  "head": "3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8",
+  "head_tree": "b327fa49ceb8171e8b2ab7ba78ac48901398958a",
+  "prepared_parent": "138ef6729fe353b50c8b5d674904aedab2c7f5f0",
+  "observed_receiver_head": "bf527c4b2223d6e4fb6a3e636162cb31d5e595be",
+  "code_review": "PASS_NO_BLOCKING_FINDING_IN_REVIEWED_DIFF",
+  "source_merge_readiness": "NOT_READY_AT_SNAPSHOT",
+  "changed_paths": [
+    {
+      "path": ".github/workflows/res14-owner-bootstrap.yml",
+      "finding": "Broaden only the existing current/qualified owner branch name selectors. Add early exact application SHA and positive qualification-run validation; strengthen the later run-id regex. Existing application run identity, successful completion, bounded evidence, pinned source/resources, native installation, offline firewall and NVDA gates remain."
+    },
+    {
+      "path": ".github/workflows/res14-owner-local-package.yml",
+      "finding": "Broaden current owner branch selector. Add 15 complete installed composition suites under the existing installed -I/-B invocation, identity checks and native FFmpeg/firewall environment. Nonzero suite exit still fails the job. No old suite removed."
+    },
+    {
+      "path": "carr-library/packaging/OWNER_SETUP.txt",
+      "finding": "Explain the exact printed Start menu shortcut name, including timestamps for another installation. Existing setup requirements and qualification limits remain."
+    },
+    {
+      "path": "carr-library/packaging/SetupResonance.cmd.in",
+      "finding": "Byte comparison proves the only change is the final successful shortcut caption, derived from the actual shortcut basename. All other bytes and CRLF count are preserved. Consent, source/checksum/HTTPS/path checks, shortcut target proof, cleanup identity checks and launch behavior remain."
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/translation_sources.py",
+      "finding": "Capture the owner EN/UK dialog language; localize labels, accessible names, choices, status and known errors; provide actionable invalid integer range feedback. Preserve literal titles, source snapshots, internal selection kinds, 32-document allowance, page bounds, cancellation, workspace/edition admission and capture boundaries."
+    },
+    {
+      "path": "carr-library/tests/ui/test_res09_source_admission.py",
+      "finding": "Add translator to the existing fixture only; no admission assertion removed."
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_sources_locale.py",
+      "finding": "Add 12 source-level cases for EN/UK labels and accessible names, captured locale, literal title/source preservation, valid ordered handoff, invalid range rejection and context-change rejection. Explicitly identifies wx as a test double; no native/NVDA acceptance claimed."
+    },
+    {
+      "path": "carr-library/tests/ui/test_translation_structure.py",
+      "finding": "Use the real captured dialog translator in the existing fixture; no structure/source assertion removed."
+    }
+  ],
+  "gate_review": {
+    "quality_threshold_changes": false,
+    "removed_required_suites": false,
+    "removed_safety_assertions": false,
+    "external_source_or_model_pins_changed": false,
+    "permissions_changed": false,
+    "new_early_binding_gate": true,
+    "qualification_run_regex": {
+      "before": "^[0-9]+$",
+      "after": "^[1-9][0-9]*$"
+    },
+    "installed_suites_added": 15,
+    "owner_bootstrap_gate_lines_before": 127,
+    "owner_bootstrap_gate_lines_after": 128,
+    "owner_local_gate_lines_before": 63,
+    "owner_local_gate_lines_after": 64,
+    "setup_cmd_only_exact_success_caption_changed": true,
+    "setup_cmd_crlf_preserved": true,
+    "setup_cmd_sha256": "106d75bb6867b79e96491bd0e5a505b9e6174976b6e092802eac6d3bb18cbc4d",
+    "existing_expected_failure_tests_retained": true
+  },
+  "base_drift": {
+    "commits_ahead_since_prepared_parent": 18,
+    "changed_paths": 32,
+    "intersection_with_pr_paths": [],
+    "local_merge_base": "138ef6729fe353b50c8b5d674904aedab2c7f5f0",
+    "local_three_tree_review": "CLEAN_NO_CONFLICT_MARKERS",
+    "command": "git merge-tree 138ef6729fe353b50c8b5d674904aedab2c7f5f0 bf527c4b2223d6e4fb6a3e636162cb31d5e595be 3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8",
+    "github_mergeable": false,
+    "github_mergeable_state": "dirty",
+    "github_rebaseable": false,
+    "interpretation": "GitHub reports dirty despite a clean local three-tree merge and disjoint changed paths. Treat this as an unresolved server merge gate, not evidence of an identified content collision.",
+    "new_receiver_runtime_paths_include": [
+      "carr-library/src/carr_library/__main__.py",
+      "carr-library/src/carr_library/ingest/batch_scan.py",
+      "carr-library/src/carr_library/ingest/file_pdf.py",
+      "carr-library/src/carr_library/ingest/scan_pages.py",
+      "carr-library/src/carr_library/ui/desktop_app.py",
+      "carr-library/src/carr_library/ui/language_matrix.py",
+      "carr-library/src/carr_library/ui/language_matrix_labels.py"
+    ],
+    "qualification_boundary": "The exact 3ced application and 6fa installer are a fixed deliverable. Merging this diff onto a newer receiver does not qualify those receiver runtime changes using the 3ced installed receipts."
+  },
+  "source_bootstrap": {
+    "run_id": 48500968677,
+    "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500968677",
+    "head": "3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8",
+    "status": "completed",
+    "conclusion": "success",
+    "primary_log_jobs": {
+      "windows": 148994894415,
+      "linux": 148994894812
+    },
+    "independently_recounted": {
+      "windows_source_log": {
+        "suites": [
+          {
+            "path": "tests/packaging/test_owner_bootstrap.py",
+            "passed": 116,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/packaging/test_res10_core_delivery.py",
+            "passed": 45,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/packaging/test_local_install_setup.py",
+            "passed": 53,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          }
+        ],
+        "passed": 214,
+        "failed": 0,
+        "skipped": 0
+      },
+      "linux_source_log": {
+        "suites": [
+          {
+            "path": "tests/packaging/test_owner_bootstrap.py",
+            "passed": 116,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          },
+          {
+            "path": "tests/packaging/test_res10_core_delivery.py",
+            "passed": 45,
+            "failed": 0,
+            "skipped": 0,
+            "exit": 0
+          }
+        ],
+        "passed": 161,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "observed_checks": [
+    {
+      "name": "source-native (ubuntu-24.04)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501295927/job/148995978729"
+    },
+    {
+      "name": "context-ui (ubuntu-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501295891/job/148995978560"
+    },
+    {
+      "name": "source-native (windows-2022)",
+      "status": "queued",
+      "conclusion": null,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501295927/job/148995978206"
+    },
+    {
+      "name": "context-ui (windows-latest)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501295891/job/148995978007"
+    },
+    {
+      "name": "Actual owner CMD / separately qualified application",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500968677/job/148994896734"
+    },
+    {
+      "name": "ubuntu-24.04 / bootstrap source",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500968677/job/148994894812"
+    },
+    {
+      "name": "windows-2022 / bootstrap source",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500968677/job/148994894415"
+    },
+    {
+      "name": "installed-ocr-package",
+      "status": "in_progress",
+      "conclusion": null,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500968591/job/148994893858"
+    }
+  ],
+  "review_state": {
+    "draft": true,
+    "reviews_found": 0,
+    "comments_found": 0,
+    "legacy_commit_statuses": [],
+    "rulesets": [],
+    "legacy_branch_protection": {
+      "status": "NOT_READABLE_403",
+      "reason": "Resource not accessible by integration",
+      "required_contexts": "NOT_VERIFIED",
+      "boundary": "Empty rulesets/legacy statuses do not prove that no legacy branch-protection checks apply. GitHub must enforce any protected requirements; do not bypass them."
+    }
+  },
+  "merge_gate_blockers": [
+    "PR is still a draft.",
+    "GitHub reports mergeable=false / dirty / rebaseable=false; reconcile or refresh the server state before an ordinary merge. Local content review found no conflict.",
+    "Triggered source-native (windows-2022), run 48501295927/job 148995978206, remains queued at this snapshot; its native provider/credential handoff result is outstanding."
+  ],
+  "verification_limits": [
+    "Legacy branch-protection requirements are not visible through this integration (403). This is a review visibility limit, not a finding of an additional failed check. GitHub must enforce any protected requirements during the ordinary merge."
+  ],
+  "delivery_gates": {
+    "application": {
+      "run_id": 48500968591,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500968591",
+      "head": "3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "installer": {
+      "run_id": 48501499946,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501499946",
+      "head": "6fa46b67577659db5cffd1aa3390c98a92b1eb18",
+      "status": "in_progress",
+      "conclusion": null
+    },
+    "next": "Existing Windows delivery owner consumes both successful exact primary outcomes and original artifact identities before declaring this package qualified. No new campaign is needed from this review.",
+    "separate_from_source_merge": true
+  },
+  "recommendation": "Accept the eight-path source diff once the ordinary PR/required checks and GitHub merge state permit it. Do not endlessly rebase the already running exact owner package for unrelated concurrent receiver changes. Preserve application 3ced64d4 and installer 6fa46b67 as the explicit delivery identities.",
+  "short_user_facing_limit_uk": "Це поточна Windows-збірка для особистого встановлення. Ручне приймання NVDA, прослуховування, незалежна якість моделей і підписаний production-випуск ще не закриті.",
+  "setup_requirements_uk": "Windows x64, інтернет під час підготовки та щонайменше 4 ГіБ вільного місця.",
+  "not_all_original_plans_done": true,
+  "actions_taken": {
+    "new_campaigns": 0,
+    "tests_rerun": 0,
+    "remote_mutations": 0,
+    "product_files_changed": 0
+  }
+}
