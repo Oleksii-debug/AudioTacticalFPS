@@ -11,6 +11,7 @@ _UK = {
     'Keep &free disk space in MiB': 'Залишати вільне місце на диску в МіБ (&F)',
     '&GPU devices and MiB allowances; one per line, for example cuda:0=4096': 'Пристрої GPU та ліміти в МіБ; по одному на рядок, наприклад cuda:0=4096 (&G)',
     'Maximum live reservations': 'Максимум активних резервувань',
+    'Whole audio production time limit in seconds (0 disables)': 'Часовий ліміт усієї аудіопостановки в секундах (0 вимикає)',
     'Thermal sensor NVIDIA GPU UUID (nvidia-smi -L); blank with 0 disables': 'UUID датчика NVIDIA GPU (nvidia-smi -L); порожнє поле та 0 вимикають контроль',
     'Selected GPU thermal limit in Celsius (0 disables with blank UUID)': 'Температурний ліміт вибраного GPU у градусах Цельсія (0 та порожній UUID вимикають контроль)',
     'Optional NVIDIA GPU telemetry stops cooperating work at the selected limit or when telemetry is missing. This is not a CPU temperature or hardware safety control.': 'Необов’язковий контроль NVIDIA GPU зупиняє узгоджені операції після досягнення ліміту або втрати показань. Це не температура CPU та не апаратний захист.',
