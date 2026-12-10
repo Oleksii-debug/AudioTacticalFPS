@@ -655,7 +655,7 @@
   "original_plan_requirements": {
     "2": {
       "status": "IN_PROGRESS",
-      "updated_utc": "2026-12-10T00:39:19Z",
+      "updated_utc": "2026-12-10T08:05:29Z",
       "source_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
@@ -691,7 +691,7 @@
             {
               "position_in_original": 3,
               "text": "Multivoice script timeline: narrator/characters/roles, voice assignment to book/chapter/paragraph/sentence/word/selected span, persistent speaker map and per-span override, rate/pitch/timbre/style/emotion (when engine supports), pause, emphasis, pronunciations and language. Detect dialogue/speaker turns locally as suggestions; user can approve/correct; distinguish faithful narration from authored/adapted dialogue/podcast. Voice preview per role, preview selected range/whole scene, regenerate only affected chunks, listen before committing. Support manually authored dialogue and AI-drafted scenes explicitly separate from original quotations; no invented source attribution. Multiple tracks for narrator, characters, microphone, background music and licensed effects; adjust gain, timing, crossfade, fades, ducking, placement, silence, export stems and final mix. Microphone recording with explicit device and permission, pause/resume, retakes and monitoring. Voice cloning only optional with documented voice rights/consent and separate model license; no automatic impersonation.",
-              "implementation_and_acceptance": "PARTIAL: roles and authored-line behavior exist; independently persisted faithful word/span voice and original-source dialogue suggestion quality remain open, alongside actual recording acceptance.",
+              "implementation_and_acceptance": "SCOPED_COMPONENTS_ACCEPTED: #3821 independently persisted exact-source word/selected-span voice overrides, save/reopen, immutable source binding and unaffected-chunk reuse are implemented and source-qualified; #3837 bounded explicit attributed literary quotations and corroborated separated speaker labels preserve narrator text/order and explicit review/approval. Complete source suites and exact integrated postimages are accepted. Actual selected-word native UI and real local voice/cache qualification remain with existing #3844/#3849/#3856; their recorded failures are retained and no native PASS is inferred. Independent original-text dialogue quality, broader recording/monitoring, physical/manual/listening and common-candidate obligations remain open.",
               "whole_requirement_promoted_to_done": false
             },
             {
@@ -793,12 +793,88 @@
           "collected_source_cases_per_os": 199,
           "limits": "Carry of the already-recorded D04-A component acceptance and original actual FFmpeg/source evidence. No new execution, whole V3-05 bullet/Plan2, physical device, human listening, native GUI/NVDA, common-candidate or final installed-package promotion.",
           "original_component_record": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/5e0ca540081a7b701d4c511b3f3a2ef8522e0af4/carr-library/docs/release-control/state/D04.json"
+        },
+        {
+          "status": "DONE",
+          "scope": "V3-04 bullet 3 source component: independently persisted faithful word/selected-span voice override, exact original source binding, save/reopen and unaffected-chunk reuse",
+          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3821",
+          "executed_source": "8902d69ff1aecda53c016ee5cfc83dbc4807a27b",
+          "integrated_receiver": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+          "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48493958641",
+          "collected_source_cases_per_os": 158,
+          "limits": "Accepted exact source component and integrated postimages. Actual Windows native selection/save/reopen is separately followed in #3844/#3849; actual local neural rendering/cache route in #3856. Neither source cases nor these pending/failed diagnostics establish physical keyboard, manual NVDA, independent listening, whole V3-04/Plan2, common-candidate or final-package acceptance."
+        },
+        {
+          "status": "DONE",
+          "scope": "V3-04 bullet 3 source component: conservative explicitly attributed EN/UK literary quotations and bounded separated speaker-label suggestions with preserved narrator segments/order, immutable source, explicit review/correction and durable save/undo/reopen",
+          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3837",
+          "executed_source": "d611309127df9a7ec84417d4237e963a1baa275b",
+          "cleanup_source": "8f13c2267afbf92a2326636c91b701b1abcbb90d",
+          "integrated_receiver": "b8c4fee783dbac91afd64aeee80769adbbb75789",
+          "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48497318160",
+          "collected_source_cases_per_os": 144,
+          "native_regression_run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48497326773",
+          "native_regression_checks_per_locale": 590,
+          "qualified_postimages": {
+            "carr-library/src/carr_library/audio/dialogue_suggestions.py": "2af2f9da1eeadf97d33005edf26a5cb6ba72547e",
+            "carr-library/tests/audio/test_res03_dialogue_explicit_prose.py": "1245b7e4db79eec0d66c1ac40ef6c532d642479d"
+          },
+          "limits": "All four original source/native job logs independently read. Tested, cleanup, merge and observed receiver product/test blobs match; cleanup changes only the branch selector. The 590 native checks are the existing Director regressions, not a held-out literary-quality verdict or execution of the new original-source dialogue workflow. Dedicated native review/correction remains #3849; independent human/physical/quality/common-candidate obligations and original first failed run are retained."
         }
       ],
-      "pending_component_scopes": [],
+      "pending_component_scopes": [
+        {
+          "status": "IN_PROGRESS",
+          "scope": "Actual selected-text voice assignment, cancel/removal, managed Save and independent native reopen, EN/UK",
+          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3844",
+          "observed_head": "fc0807859de8a71b78038c111b09ae57290a0390",
+          "last_reviewed_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500474889",
+          "last_reviewed_run_source": "318926050c14c308b341928fc52c65781f34c387",
+          "last_reviewed_run_conclusion": "FAIL",
+          "next_action": "Follow the existing owner's successor fc0807859de8a71b78038c111b09ae57290a0390; inspect its exact source and native receipts. Preserve prior failures; no duplicate native run or whole-plan promotion."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "scope": "Actual Windows original-source dialogue proposal, typed correction/rejected row, preview/declined approval/explicit apply and durable reopen; selected-word voice keyboard route EN/UK",
+          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3849",
+          "observed_head": "6f2749852457019d15b223e10a599cbb0428100b",
+          "last_reviewed_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48499915439",
+          "last_reviewed_run_source": "6f2749852457019d15b223e10a599cbb0428100b",
+          "last_reviewed_run_conclusion": "FAIL",
+          "next_action": "Repair and qualify the observed failure on this existing diagnostic; preserve ordinary UI authority and every original predicate. No duplicate product or native implementation."
+        },
+        {
+          "status": "IN_PROGRESS",
+          "scope": "Actual public local Ukrainian Piper selected-word production/cache through native Studio with unchanged source page reuse, EN/UK interface",
+          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3856",
+          "observed_head": "a4391c701c182f54ae72801f5188d9e955b16264",
+          "last_reviewed_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079",
+          "last_reviewed_run_source": "a4391c701c182f54ae72801f5188d9e955b16264",
+          "last_reviewed_run_conclusion": "FAIL",
+          "next_action": "Correct the production successful-autosave status overwrite without suppressing persistence, errors or actionable warnings; retain the exact native assertion and both original failed runs. Qualify the exact successor through the existing #3856 real Piper/native workflow. No duplicate model campaign, acoustic/manual or whole-plan promotion.",
+          "last_reviewed_scope": {
+            "english": {
+              "status": "PASS",
+              "ordered_cases": 9,
+              "checks": 37,
+              "real_synthesis_calls": 5,
+              "productions": 4
+            },
+            "ukrainian": {
+              "status": "FAIL",
+              "completed_ordered_cases": 2,
+              "reason": "Successful background autosave replaced the currently focused explicit assignment confirmation during actual UIA/MSAA observation; unchanged source and actual assignment passed before that failure."
+            },
+            "original_failures": [
+              "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500406147",
+              "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079"
+            ]
+          }
+        }
+      ],
       "remaining": [
-        "V3-04 bullet 3: implement and qualify an independently persisted word/selected-span voice override in a faithful source copy, with reopen, approved source binding and unaffected-chunk reuse. Whole-role voice and authored-line placement do not establish this original clause.",
-        "V3-04 bullet 3: qualify local original-source dialogue/speaker-turn suggestions and explicit approval/correction. Existing manually authored or AI-adapted role scripts and their review boundary do not establish detector quality.",
+        "V3-04 bullet 3: preserve the DONE #3821 word/selected-span source component and its exact integrated postimages. Complete the existing actual Windows selection/save/reopen diagnostics #3844/#3849 and real local neural rendering/cache diagnostic #3856 on their exact repaired successors, retaining all original FAIL runs. Then reconcile material dependencies on the compatible common candidate; no duplicate implementation or unchanged source rerun.",
+        "V3-04 bullet 3: preserve the DONE #3837 bounded explicit literary-quotation and separated-label source component, immutable source and narrator ordering. Complete the existing #3849 actual native original-source review/correction/approval route and the remaining independent dialogue/speaker-turn quality requirements. Source regressions and existing Director native regressions do not establish held-out quality, ambiguous/unmarked speaker identity or whole-bullet acceptance.",
         "V3-05 bullet 2: retain the completed gate/expander hold (#3802) and reverb damping/pre-delay (#3800) source components when accepting one compatible common candidate. Implementation of those parameters is DONE in its recorded scope; full native editor/device/manual/listening and original effects-chain acceptance remain governed by the original clauses and D04-B/D04-C. Do not implement duplicate controls or rerun unchanged source suites. Optional formant and donor-only features add no mandatory clauses.",
         "Complete the original actual recording, playback, device, measured audio and keyboard/physical acceptance still required by D04-B/D04-C, including retained microphone/retake/edit/save/reopen behavior. Source or synthetic protocol proof alone does not establish real audio quality or physical-device acceptance.",
         "Accept all original V3-04/V3-05 requirements and D03/D04 together on one compatible common candidate, preserving the existing accepted D03 and all scoped caption/EQ/metadata evidence. Six CEU statuses alone cannot close original Plan 2; no final build/install or candidate promotion is performed by this registration."
@@ -814,7 +890,18 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48440107430",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48440107430/job/148789227660",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48440107430/job/148789228401",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/128a8da4b50cddf17a701b0e16af3c87fde9c7cb"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/128a8da4b50cddf17a701b0e16af3c87fde9c7cb",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3821",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48493958641",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3837",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48497318160",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48497326773",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3844",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500474889",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3849",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48499915439",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3856",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079"
       ],
       "component_acceptance_history": [
         {
