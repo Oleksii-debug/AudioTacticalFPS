@@ -1,0 +1,106 @@
+{
+  "schema": "res11-native-module-receipt-relay-preparation/1",
+  "status": "SOURCE_PREPARED_NOT_EXECUTED_NOT_PUBLISHED",
+  "donor": "028c472abe86a0c560db59fa42ad158c373493cf",
+  "tree": "f7cb257b2888e4d6daa1321e3e6c35a0c5ce6b22",
+  "parent": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+  "branch_for_root": "res11/plan6-native-module-original-receipt-20261210",
+  "files": [
+    {
+      "path": "carr-library/scripts/read_native_module_original_receipt.py",
+      "blob_sha": "5de95770f56a80c8d4e04a51f71f50807ca26824",
+      "bytes": 8722,
+      "sha256": "b6f9f01755e52cae968ffc4af4f7eab9dc12d11e6bb8f40db5cf3cd4fdcc6bdc"
+    },
+    {
+      "path": ".github/workflows/res11-native-module-original-receipt.yml",
+      "blob_sha": "f3ff0901cb58cf3363fc7dd45e802b41b3d20ea5",
+      "bytes": 1795,
+      "sha256": "eabf94f4e55c153b63f35a9ce4239527ee77bbe7902e804d6ce01db1e8656436"
+    }
+  ],
+  "unchanged_reader": {
+    "path": "carr-library/scripts/custody_reasoned_answers_originals.py",
+    "blob_sha": "09ee47f0ea44969afd80db5cdec99195a0f1091c",
+    "bytes": 41920,
+    "sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d"
+  },
+  "original": {
+    "schema": "res11-fixed-native-module-original-receipt/1",
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "run": {
+      "id": 48481659631,
+      "attempt": 1,
+      "source": "766ba7bcb1a2be9713725c3846b28bec543a2bb1",
+      "branch": "res11/plan6-native-qwen3-research-proof-20261209",
+      "workflow_path": ".github/workflows/res11-native-qwen3-research-proof.yml",
+      "event": "push",
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "jobs": [
+      {
+        "id": 148930473802,
+        "name": "zero-model-prerequisites",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 148931187653,
+        "name": "first-ordinary-model-route",
+        "status": "completed",
+        "conclusion": "skipped"
+      }
+    ],
+    "artifact": {
+      "id": 16370187368,
+      "name": "res11-native-qwen3-prerequisites-766ba7bcb1a2be9713725c3846b28bec543a2bb1",
+      "bytes": 40675,
+      "sha256": "04155f806015ddcc39769142ad072e0a8584000235da2341a4b8756ae83e03dd",
+      "job_id": 148930473802
+    },
+    "frozen_metadata_source": "Original terminal run-attempt/jobs/artifacts APIs already read by reviewer; no fresh API evaluation and exactly one original artifact request.",
+    "original_api_sha256": {
+      "run": "c25e4ff8a924f8068dacb2621ff414901d07f15dc93aa3173350b337a3e312da",
+      "jobs": "bedc2a413cb1987803c0f9a5900e41f7687ca59aea8a9c8c38326d19211b1334",
+      "artifacts": "615fbab7e95f9320745e7469b2d32c7184b5e2bf638b3a0393d9535153789b60",
+      "source_commit": "26562b9ea76d7c536e80c9bc2925b32b51b9a5c16d81bb769fa0867f5e238dc4"
+    },
+    "original_full_job_log": {
+      "job_id": 148930473802,
+      "bytes": 344525,
+      "sha256": "fb0964c62ad0c36cf968a1f1b4c0c9b65e185cab64af21a505897685df5b6897",
+      "blob_sha": "e9fbe47143e239fc971e66cc21519e21d9f00313"
+    },
+    "original_product_result": "FAIL; ordinary actual route SKIPPED; no model acquisition or POST."
+  },
+  "scope": {
+    "network": "One fixed artifact GET via inherited maximum-three HTTPS redirects; no retry; API token sent only to initial repository API request.",
+    "original_zip": {
+      "bytes": 40675,
+      "sha256": "04155f806015ddcc39769142ad072e0a8584000235da2341a4b8756ae83e03dd"
+    },
+    "metadata": "Original terminal APIs frozen, not refetched by relay; root/reviewer already read them independently.",
+    "reader": "Exact unchanged safe fetch/inspect_zip utilities. All ZIP members checked for names, type, compression, decompressed size and CRC; no extraction; token check preserved.",
+    "output": "Exact original ZIP base64 plus inventory and the selected existing stderr/stdout/environment/process/optional module receipt/preflight text. Missing optional members recorded, never fabricated.",
+    "bounds": {
+      "cooperative_seconds": 240,
+      "external_hard_seconds": 250,
+      "kill_grace_seconds": 10,
+      "step_minutes": 5,
+      "job_minutes": 7,
+      "unchanged_reader_max_member": 8388608,
+      "unchanged_reader_max_total": 33554432,
+      "unchanged_reader_max_members": 4096,
+      "unchanged_reader_max_stdout": 6291456
+    },
+    "models": 0,
+    "evaluators": 0,
+    "application_execution": false,
+    "source_test_rerun": false,
+    "new_control_corpus": false,
+    "branch_publication_by_author": false,
+    "first_original_result": "FAIL retained; actual ordinary route SKIPPED"
+  },
+  "validation": "Author read-only source inspection only. Exact postimage readback and two-path compare to be consumed before root publication. No execution claimed."
+}

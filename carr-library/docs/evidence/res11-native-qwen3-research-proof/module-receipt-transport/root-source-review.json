@@ -1,0 +1,57 @@
+{
+  "schema": "res11-native-module-original-receipt-root-review/1",
+  "decision": "APPROVE_FIXED_READ_ONLY_ORIGINAL_ARTIFACT_TRANSPORT",
+  "donor": "028c472abe86a0c560db59fa42ad158c373493cf",
+  "tree": "f7cb257b2888e4d6daa1321e3e6c35a0c5ce6b22",
+  "parent": "19824f25bda16e35c17702fbb0afad3b20e2c788",
+  "files": [
+    {
+      "path": "carr-library/scripts/read_native_module_original_receipt.py",
+      "blob_sha": "5de95770f56a80c8d4e04a51f71f50807ca26824",
+      "bytes": 8722,
+      "sha256": "b6f9f01755e52cae968ffc4af4f7eab9dc12d11e6bb8f40db5cf3cd4fdcc6bdc"
+    },
+    {
+      "path": ".github/workflows/res11-native-module-original-receipt.yml",
+      "blob_sha": "f3ff0901cb58cf3363fc7dd45e802b41b3d20ea5",
+      "bytes": 1795,
+      "sha256": "eabf94f4e55c153b63f35a9ce4239527ee77bbe7902e804d6ce01db1e8656436"
+    }
+  ],
+  "root_verified_original": {
+    "run": 48481659631,
+    "source": "766ba7bcb1a2be9713725c3846b28bec543a2bb1",
+    "attempt": 1,
+    "conclusion": "failure",
+    "artifact_id": 16370187368,
+    "bytes": 40675,
+    "digest": "sha256:04155f806015ddcc39769142ad072e0a8584000235da2341a4b8756ae83e03dd"
+  },
+  "checks": {
+    "exact_postimage_hashes": true,
+    "exact_two_additions": true,
+    "base_reader_sha256": "d1b3729be7f870c505ac2b5374e2c1e642c0c551321a48e93ada1a16a8e78e9d",
+    "reader_import": "runpy import executes definitions only because main guard is false; exact inherited safe HTTPS fetch and complete in-memory ZIP member/path/CRC validation.",
+    "network": "One fixed already-failed artifact GET; token only initial approved GitHub API request, max3redirects, no retries or model/source execution.",
+    "bounds": {
+      "cooperative_seconds": 240,
+      "external_hard_seconds": 250,
+      "kill_grace_seconds": 10,
+      "step_minutes": 5,
+      "job_minutes": 7,
+      "unchanged_reader_max_member": 8388608,
+      "unchanged_reader_max_total": 33554432,
+      "unchanged_reader_max_members": 4096,
+      "unchanged_reader_max_stdout": 6291456
+    },
+    "output": "Exclusive original ZIP and frozen metadata, complete inventory, ordered canonical Base64 exact ZIP and selected first stderr/context/process members. Missing optional members explicitly listed.",
+    "source": "Exact checkout/source check before read, outergitdiff afterread; originalfailure retained; no inference nor acceptance."
+  },
+  "controls": "No new control corpus or source/model/test rerun; uses the already proven helper byte-exact.",
+  "limits": {
+    "underlying_native_error": "Unknown until exact stderr is received",
+    "zip_custody": "Not claimed until first relay result is independently decoded",
+    "original_native_result": "FAIL/actualrouteSKIPPED",
+    "plan6_done": false
+  }
+}
