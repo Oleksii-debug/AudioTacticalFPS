@@ -1351,7 +1351,7 @@
       ]
     }
   },
-  "updated_utc": "2026-12-10T17:12:05Z",
+  "updated_utc": "2026-12-10T17:18:27Z",
   "all_sections_execution": {
     "status": "IN_PROGRESS",
     "candidate_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
@@ -1862,14 +1862,14 @@
     },
     "current_receiver_bounded_recovery_qualification": {
       "id": "D15-current-receiver-bounded-recovery-source-qualification",
-      "status": "IN_PROGRESS",
+      "status": "DONE_EXACT_BOUNDED_SOURCE_SCOPE",
       "candidate_sha": "318cc0c751e9db148c386e5134879470ef99cf76",
       "qualification_sha": "ac70cce83f52241b28e46555b5ceaa37633c107a",
       "qualification_ref": "qualification/d15-3914-318cc0c-20261210",
       "qualification_blob": "decc5093461c92687c29d501b7729c80302d528f",
       "pending_pr": 3914,
-      "pending_run": 48591019875,
-      "verified_scope": "Exact source-only qualification branch, not competing product line. Earlier named bookmark run255b14d3→318cc0c7 nontruncated tree delta 28 runtime paths. Direct persistence files unchanged; broker adds nonreentrant observed_cancelled, labels/preset and production/media/ASR/translation paths changed. 22 complete strict Windows/Linux suites selected for detached bookmarks, queue, presets, broker, Save All, scene music, media/book/transcription/translation backup. Actual pinned FFmpeg and strict ci_check retained. No test threshold change. Successor ac70cce8 compare from exact product source 2 ahead/0 behind only one added workflow path, no runtime/test changes, exact workflow blob readback. Test result NOT_RUN until terminal primary evidence. Separate exact PR run48590293673 primary Windows149308017321/Linux149308017944: 66 PASS per OS (20+46), zero failures/skips. Other automatic PR runs remain independent.",
+      "pending_run": null,
+      "verified_scope": "Exact source-only qualification branch, not competing product line. Earlier named bookmark run255b14d3→318cc0c7 nontruncated tree delta 28 runtime paths. Direct persistence files unchanged; broker adds nonreentrant observed_cancelled, labels/preset and production/media/ASR/translation paths changed. 22 complete strict Windows/Linux suites selected for detached bookmarks, queue, presets, broker, Save All, scene music, media/book/transcription/translation backup. Actual pinned FFmpeg and strict ci_check retained. No test threshold change. Successor ac70cce8 compare from exact product source 2 ahead/0 behind only one added workflow path, no runtime/test changes, exact workflow blob readback. Test result NOT_RUN until terminal primary evidence. Separate exact PR run48590293673 primary Windows149308017321/Linux149308017944: 66 PASS per OS (20+46), zero failures/skips. Other automatic PR runs remain independent. Terminal independent primary logs Windows149310726931 and Linux149310726267 both 22 complete strict modules, 712 JUnit PASS per OS, 0 FAIL/SKIP, explicitly including detached full-library bookmark restore with actual FFmpeg. Source 318cc0c7 only; subsequent native dialog fix qualified separately.",
       "failed_attempt": {
         "sha": "0582337adebaa4e10bd1cf0118a1aa9ca510e7d2",
         "run": 48590936998,
@@ -1880,8 +1880,8 @@
         "status": "FAIL_BEFORE_TESTS",
         "reason": "Primary logs on both OS fatal ambiguous HEAD^ due default shallow checkout. Corrected fetch-depth 3 and exact source ancestry/source/test tree assertions; initial failure retained."
       },
-      "blocker": "Corrected source qualification in progress; no full current candidate acceptance. Other required PR runs still pending; D17-B incomplete; no final package authorization.",
-      "next_action": "Read actual logs for 48591019875; preserve failure if any, accept only complete scoped PASS. Consume pending current PR evidence without duplicate CI; recheck current #3914/#3307 ancestry and merge eligibility.",
+      "blocker": "No remaining blocker for this exact bounded source scope. Current common candidate and installed preset acceptance remain separate.",
+      "next_action": "Carry exact unchanged persistence dependencies and newer native bookmark fix; see current_receiver_installed_preset_development_qualification.",
       "evidence_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7592582796",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48590293673",
@@ -1889,9 +1889,12 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/ac70cce83f52241b28e46555b5ceaa37633c107a",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48591019875",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48590293747/job/149308016549",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48590293747/job/149308017400"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48590293747/job/149308017400",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48591019875/job/149310726931",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48591019875/job/149310726267"
       ],
-      "updated_utc": "2026-12-10T16:18:27Z"
+      "updated_utc": "2026-12-10T17:18:27Z",
+      "completed_run": 48591019875
     },
     "current_receiver_native_director_save_reopen": {
       "id": "D15-current-receiver-native-director-save-reopen",
@@ -1959,6 +1962,34 @@
         149310726267,
         149310726931,
         149308017450
+      ]
+    },
+    "current_receiver_installed_preset_development_qualification": {
+      "id": "D15-D02-current-receiver-isolated-installed-preset-qualification",
+      "status": "IN_PROGRESS",
+      "candidate_sha": "326896d3092c83fa86021caf039471c970f05fc9",
+      "candidate_tree": "b37b19b1f2fb2e7893f971f6c6255d8037bca6e4",
+      "receiver_sha": "30a942eff3b0449d89bd38e41e53496ce6c6615d",
+      "donor_sha": "6f29aef5eb1c1ea6e8bcc938ed8dd0d8d4613bf4",
+      "qualification_ref": "resfinish/windows-package-d15-3914-326896d-20261210",
+      "qualification_sha": "5b5d18486fad501b9b1b3f874e26e0e849dbb2fc",
+      "qualification_blob": "6568bd1c4107bf4fcb50ff9678f298ab9884c4f5",
+      "pending_pr": [
+        3914,
+        3307
+      ],
+      "pending_run": null,
+      "verified_scope": "Independent exact 22-suite source result on318cc0c7: 712 PASS per OS. Exact newer6f29aef native Windows run48592735713 job149316849139: 18 strict UI tests, 36 actual wx modal checks (18 EN/18 UK), correct acceptance/cancel and ownership release. All nine observed workflows on6f29aef terminal success, no installed preset evidence. Three nontruncated Git trees common a1263670/current donor/current receiver: 24 donor paths and four receiver paths, zero intersection; exact two-parent preview 326896d3 preserves all 7920 expected non-tree entries with exact SHA/mode/type. Receiver paths are LOCAL_MUSIC_ADAPTERS.md, dialogue_suggestions.py and narrative/reporting tests. No production ref moved. Qualification-only branch uses existing isolated development/native authorization and approved branch pattern. Single workflow-only guard commit adds six lines, binds exact branch, source/test/script/packaging tree identities; no thresholds or installed gates changed. Source tree c1cd2406dd6cc15d966a4ae0e1c65e9bd385b600, tests 4a1dc60f627d2fcc259852bd9407bb81f8ed19c9, scripts 76b29b94dad86e8d505c2d19d5d4782f7582d174, packaging c2f7975c8653f1468ac1c58088353e86c7e14d2b. Exact workflow readback. No final signed build, package release, common candidate election, product merge or installed PASS.",
+      "blocker": "No Actions run ID visible yet for exact qualification ref; installed EN/UK preset proof pending. #3914 draft and D17-B IN_PROGRESS. Do not retry blindly.",
+      "next_action": "Consume existing exact development qualification run if visible, preserve failures and prior proofs, check latest receiver ancestry and all original required source/native gates before normal source merge. Do not merge the qualification-only guard commit, do not initiate final build/installation or duplicate CI.",
+      "updated_utc": "2026-12-10T17:18:27Z",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48591019875/job/149310726931",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48591019875/job/149310726267",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48592735713/job/149316849139",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/326896d3092c83fa86021caf039471c970f05fc9",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5b5d18486fad501b9b1b3f874e26e0e849dbb2fc",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3914#issuecomment-7594230030"
       ]
     }
   }
