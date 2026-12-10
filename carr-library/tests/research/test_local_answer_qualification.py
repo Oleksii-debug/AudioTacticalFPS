@@ -48,9 +48,8 @@ def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, 
                     else 'Температура становила 99 градусів.')
             data = json.loads(wire['messages'][1]['content'])
             draft = dict(audit=dict(
-                evidence='The supplied excerpt is the stated basis for this synthetic fixture response.',
-                request_coverage={key: '' for key in qualification.local_answers.COVERAGE_FIELDS},
-                unresolved=[]), findings=[dict(basis=[data['sources'][0]['spans'][0]['id']], text=text)],
+                reasoning='The supplied excerpt is the stated basis for this synthetic fixture response.',
+                verdict='answer'), findings=[dict(basis=[data['sources'][0]['spans'][0]['id']], text=text)],
                 schema=qualification.local_answers.SCHEMA)
             return json.dumps(dict(model=profile.model, choices=[dict(index=0,
                 finish_reason='stop', message=dict(role='assistant', content=json.dumps(draft)))] )).encode()

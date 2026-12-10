@@ -7,13 +7,14 @@ from uuid import uuid4
 import pytest
 from carr_library.application import LibraryApp
 from carr_library.providers import BudgetLedger, JobApproval, ProfileStore, ProviderError, ProviderGateway, ProviderProfile
-from carr_library.research.local_answers import SCHEMA, MAX_CLAIMS, MAX_SOURCES, COVERAGE_FIELDS, _parse, _parse_stored_draft, generate_research, prepare_research, render_research, research_prompt, research_request, research_schema, research_spans, save_research
+from carr_library.research.local_answers import SCHEMA, MAX_CLAIMS, MAX_SOURCES, MAX_AUDIT_CHARS, _parse, _parse_stored_draft, generate_research, prepare_research, render_research, research_prompt, research_request, research_schema, research_spans, save_research
 
 def finding(*, basis=None, text='The observation lasted 37 minutes.'):
     return dict(basis=['E1.1'] if basis is None else basis, text=text)
 
-def response(*, findings=None, unresolved=None):
-    return dict(audit=dict(evidence='The excerpt records the elapsed observation duration.', request_coverage=dict(action_method_order='', attributes_units_editions='Duration in minutes.', conditions_exceptions='', current_state_or_relation='Recorded observation duration.', intervals='37 minutes.'), unresolved=[] if unresolved is None else unresolved), findings=[finding()] if findings is None else findings, schema=SCHEMA)
+def response(*, findings=None, reasoning='The excerpt records the elapsed observation duration.', verdict='answer'):
+    return dict(audit=dict(reasoning=reasoning, verdict=verdict),
+        findings=[finding()] if findings is None else findings, schema=SCHEMA)
 
 @pytest.fixture
 def research(tmp_path):
@@ -108,13 +109,18 @@ def test_model_cannot_supply_a_replacement_literal_span(research):
         generate(research)
     assert len(research.calls) == 1
 
-def test_wire6_has_no_model_status_or_rewritten_question_and_host_derives_abstention(research):
+def test_wire7_has_no_rewritten_question_and_host_derives_abstention_from_closed_verdict(research):
     schema = research_schema(research.selected)
-    assert SCHEMA == 'carr-research-draft/6' and 'anyOf' not in schema
+    assert SCHEMA == 'carr-research-draft/7' and 'anyOf' not in schema
     assert schema['required'] == ['audit', 'findings', 'schema']
     assert set(schema['properties']) == {'audit', 'findings', 'schema'}
     assert not {'ask', 'verdict', 'status', 'claims'} & set(schema['properties'])
-    research.document = response(findings=[], unresolved=['The required relation is absent.'])
+    audit = schema['properties']['audit']
+    assert audit['required'] == ['reasoning', 'verdict']
+    assert set(audit['properties']) == {'reasoning', 'verdict'}
+    assert audit['properties']['verdict'] == dict(type='string', enum=['answer', 'abstain'])
+    assert audit['additionalProperties'] is False
+    research.document = response(findings=[], reasoning='The required relation is absent.', verdict='abstain')
     result = generate(research)
     assert result.status == 'abstain' and (not result.claims)
     assert result.reason == 'The supplied excerpts do not establish the requested fact.'
@@ -122,7 +128,7 @@ def test_wire6_has_no_model_status_or_rewritten_question_and_host_derives_absten
 
 def test_related_source_abstention_keeps_no_answer_claims(research):
     selected = prepare_research(research.app, research.workspace, research.topic, 'What temperature was measured during the observation?')
-    research.document = response(findings=[], unresolved=['No measured temperature is supplied.'])
+    research.document = response(findings=[], reasoning='No measured temperature is supplied.', verdict='abstain')
     result = generate(research, selected=selected)
     assert result.status == 'abstain' and (not result.claims)
     assert 'Abstained: insufficient evidence.' in render_research(result)
@@ -142,7 +148,7 @@ def test_empty_topic_abstains_without_a_model_or_profile(research):
 def test_factual_protocol_has_selected_locale_and_no_rewrite(language, mode):
     prompt = ' '.join(research_prompt(language, mode).split())
     assert 'WHOLE ORIGINAL' in prompt and 'ONE audit' in prompt
-    assert 'EVERY consecutive span' in prompt and 'unresolved' in prompt
+    assert 'EVERY consecutive span' in prompt and 'After reasoning, set verdict' in prompt
     assert 'without a second inference' in prompt
     assert 'Original edition' not in prompt and '37 minutes' not in prompt
     expected = 'Ukrainian (uk)' if language == 'uk' else 'English (en)'
@@ -190,7 +196,7 @@ def test_wrong_mode_approval_never_sends_the_different_request(research):
 
 def test_supported_negative_answer_is_not_rewritten_into_abstention(research):
     selected = prepare_research(research.app, research.workspace, research.topic, 'Was any temperature recorded during the observation?')
-    research.document['audit']['evidence'] = 'The excerpt explicitly says no temperature was recorded.'
+    research.document['audit']['reasoning'] = 'The excerpt explicitly says no temperature was recorded.'
     research.document['findings'][0]['text'] = 'No temperature was recorded.'
     draft = generate(research, selected=selected)
     assert draft.status == 'answer' and draft.reason == ''
@@ -202,7 +208,7 @@ def test_supported_negative_answer_is_not_rewritten_into_abstention(research):
     assert '1. No temperature was recorded. [E1]' in row.note
 
 def test_missing_relation_does_not_publish_findings_or_trigger_retry(research):
-    research.document = response(findings=[], unresolved=['The requested value is missing.'])
+    research.document = response(findings=[], reasoning='The requested value is missing.', verdict='abstain')
     draft = generate(research)
     assert draft.status == 'abstain' and (not draft.claims)
     assert len(research.calls) == 1
@@ -222,12 +228,12 @@ def test_parts_cannot_use_source_aliases_global_units_or_coerced_span_refs(resea
         generate(research)
     assert len(research.calls) == 1
 
-def test_structural_coverage_does_not_claim_semantic_entailment(research):
+def test_structural_verdict_does_not_claim_semantic_entailment(research):
     research.document['findings'][0]['text'] = 'No temperature was recorded.'
     draft = generate(research)
     assert draft.status == 'answer' and draft.claims[0].text == 'No temperature was recorded.'
 
-@pytest.mark.parametrize('schema', ['carr-research-draft/1', 'carr-research-draft/3', 'carr-research-draft/4', 'carr-research-draft/5'])
+@pytest.mark.parametrize('schema', ['carr-research-draft/1', 'carr-research-draft/3', 'carr-research-draft/4', 'carr-research-draft/5', 'carr-research-draft/6'])
 def test_legacy_wire_cannot_bypass_findings_but_saved_draft_keeps_ordinary_shape(research, schema):
     research.document = dict(schema=schema, status='answer', reason='', claims=[dict(text='The observation lasted 37 minutes.', evidence=['E1'])])
     with pytest.raises(ValueError, match='exact research schema'):
@@ -243,14 +249,14 @@ def test_unknown_prompt_mode_is_rejected_before_a_provider_request(research):
         research_request(replace(research.selected, mode='invented'))
     assert not research.calls
 
-@pytest.mark.parametrize('fault', ['missing-findings', 'empty-resolved-findings', 'nonarray-findings', 'extra-top-status', 'extra-top-claims', 'extra-finding-field', 'missing-audit', 'extra-audit-field', 'empty-evidence', 'oversized-evidence', 'nontext-evidence', 'missing-coverage', 'extra-coverage', 'oversized-coverage', 'nontext-coverage', 'nonarray-unresolved', 'too-many-unresolved', 'empty-unresolved', 'oversized-unresolved', 'nontext-unresolved', 'empty-finding', 'oversized-finding', 'page-en', 'page-uk', 'empty-basis', 'duplicate-finding', 'unknown-schema'])
+@pytest.mark.parametrize('fault', ['missing-findings','empty-answer-findings','nonarray-findings','extra-top-status','extra-top-claims','extra-finding-field','missing-audit','nonobject-audit','extra-audit-field','missing-reasoning','empty-reasoning','blank-reasoning','oversized-reasoning','nontext-reasoning','missing-verdict','unknown-verdict','nontext-verdict','old-evidence','old-coverage','old-unresolved','empty-finding','oversized-finding','page-en','page-uk','empty-basis','duplicate-finding','unknown-schema'])
 def test_malformed_or_invented_wire_never_becomes_a_draft(research, fault):
     d = research.document
     a = d['audit']
     item = d['findings'][0]
     if fault == 'missing-findings':
         d.pop('findings')
-    elif fault == 'empty-resolved-findings':
+    elif fault == 'empty-answer-findings':
         d['findings'] = []
     elif fault == 'nonarray-findings':
         d['findings'] = {}
@@ -262,32 +268,32 @@ def test_malformed_or_invented_wire_never_becomes_a_draft(research, fault):
         item['ask'] = 'A narrowed question?'
     elif fault == 'missing-audit':
         d.pop('audit')
+    elif fault == 'nonobject-audit':
+        d['audit'] = []
     elif fault == 'extra-audit-field':
         a['status'] = 'established'
-    elif fault == 'empty-evidence':
-        a['evidence'] = ''
-    elif fault == 'oversized-evidence':
-        a['evidence'] = 'x' * 241
-    elif fault == 'nontext-evidence':
-        a['evidence'] = []
-    elif fault == 'missing-coverage':
-        a['request_coverage'].pop('intervals')
-    elif fault == 'extra-coverage':
-        a['request_coverage']['question'] = 'A narrower question?'
-    elif fault == 'oversized-coverage':
-        a['request_coverage']['intervals'] = 'x' * 81
-    elif fault == 'nontext-coverage':
-        a['request_coverage']['intervals'] = 1
-    elif fault == 'nonarray-unresolved':
-        a['unresolved'] = 'missing'
-    elif fault == 'too-many-unresolved':
-        a['unresolved'] = ['missing'] * 5
-    elif fault == 'empty-unresolved':
-        a['unresolved'] = [' ']
-    elif fault == 'oversized-unresolved':
-        a['unresolved'] = ['x' * 41]
-    elif fault == 'nontext-unresolved':
-        a['unresolved'] = [False]
+    elif fault == 'missing-reasoning':
+        a.pop('reasoning')
+    elif fault == 'empty-reasoning':
+        a['reasoning'] = ''
+    elif fault == 'blank-reasoning':
+        a['reasoning'] = ' \n '
+    elif fault == 'oversized-reasoning':
+        a['reasoning'] = 'x' * (MAX_AUDIT_CHARS + 1)
+    elif fault == 'nontext-reasoning':
+        a['reasoning'] = []
+    elif fault == 'missing-verdict':
+        a.pop('verdict')
+    elif fault == 'unknown-verdict':
+        a['verdict'] = 'supported'
+    elif fault == 'nontext-verdict':
+        a['verdict'] = False
+    elif fault == 'old-evidence':
+        a['evidence'] = 'A retired audit field.'
+    elif fault == 'old-coverage':
+        a['request_coverage'] = {}
+    elif fault == 'old-unresolved':
+        a['unresolved'] = []
     elif fault == 'empty-finding':
         item['text'] = ''
     elif fault == 'oversized-finding':
@@ -331,14 +337,12 @@ def test_schema_order_and_worst_case_source_span_budget_remain_bounded(research)
     schema = json.loads(request.response_schema)
     assert list(schema['properties']) == ['audit', 'findings', 'schema']
     a = schema['properties']['audit']['properties']
-    coverage = a['request_coverage']
-    assert list(a) == ['evidence', 'request_coverage', 'unresolved']
-    assert coverage['required'] == list(COVERAGE_FIELDS)
-    assert list(coverage['properties']) == list(COVERAGE_FIELDS)
-    assert a['evidence']['maxLength'] == 240
-    assert all((v['maxLength'] == 80 and v['minLength'] == 0 for v in coverage['properties'].values()))
-    assert a['unresolved']['maxItems'] == 4 and a['unresolved']['items']['maxLength'] == 40
-    assert 240 + len(COVERAGE_FIELDS) * 80 + 4 * 40 == 800
+    assert list(a) == ['reasoning', 'verdict']
+    assert schema['properties']['audit']['required'] == ['reasoning', 'verdict']
+    assert a['reasoning'] == dict(type='string', minLength=1, maxLength=800)
+    assert MAX_AUDIT_CHARS == 800
+    assert a['verdict'] == dict(type='string', enum=['answer', 'abstain'])
+    assert 'pattern' not in request.response_schema and 'anyOf' not in request.response_schema
     findings = schema['properties']['findings']
     assert findings['minItems'] == 0 and findings['maxItems'] == 33
     item = findings['items']
@@ -349,6 +353,7 @@ def test_schema_order_and_worst_case_source_span_budget_remain_bounded(research)
     assert item['properties']['text']['maxLength'] == 1800
     provider_sorted = json.loads(json.dumps(schema, sort_keys=True))
     assert list(provider_sorted['properties']) == ['audit', 'findings', 'schema']
+    assert list(provider_sorted['properties']['audit']['properties']) == ['reasoning', 'verdict']
 
 def test_thirty_three_parts_keep_requested_order_and_stable_cross_source_citations(research):
     template = research.selected.sources[0]
@@ -558,7 +563,7 @@ def test_focused_summary_can_cite_only_relevant_selected_source(research):
 def test_every_selected_original_is_reauthenticated_even_if_not_cited_or_abstaining(research, missing):
     selected, _, unrelated = focused_summary_input(research)
     if missing:
-        research.document['audit']['unresolved'] = ['A required relation is missing.']
+        research.document['audit'] = dict(reasoning='A required relation is missing.', verdict='abstain')
     path = research.app.assets.resolve(unrelated.anchor.identity.asset_sha256)
     research.after = lambda: path.write_bytes(b'Changed unreferenced original.')
     with pytest.raises((ValueError, OSError)):
@@ -567,7 +572,7 @@ def test_every_selected_original_is_reauthenticated_even_if_not_cited_or_abstain
 
 def test_any_missing_link_abstains_without_publishing_partial_findings(research):
     selected, _, _ = two_source_input(research)
-    research.document['audit']['unresolved'] = ['A required relation is unsupported.']
+    research.document['audit'] = dict(reasoning='A required relation is unsupported.', verdict='abstain')
     result = generate(research, selected=selected)
     assert result.status == 'abstain' and result.claims == ()
     assert result.reason == 'The supplied excerpts do not establish the requested fact.'
@@ -585,7 +590,7 @@ def test_cross_source_rule_and_state_can_support_no_but_an_unknown_trigger_absta
     selected = prepare_research(research.app, research.workspace, topic, 'May this revision be released at the recorded moment?')
     keys = [source.key for source in selected.sources]
     finding = 'No. The revision may not be released because the required reviewer approval is absent.'
-    research.document = response(findings=[dict(basis=[key + '.1' for key in reversed(keys)], text=finding)] if explicit_negative else [], unresolved=[] if explicit_negative else ['The approval decision is unrecorded.'])
+    research.document = response(findings=[dict(basis=[key + '.1' for key in reversed(keys)], text=finding)] if explicit_negative else [], reasoning='The required approval is explicitly absent.' if explicit_negative else 'The approval decision is unrecorded.', verdict='answer' if explicit_negative else 'abstain')
     draft = generate(research, selected=selected)
     assert len(research.calls) == 1
     if explicit_negative:
@@ -848,46 +853,64 @@ def test_late_stop_does_not_hide_an_already_committed_save_receipt(research):
     assert frame.messages[-1].startswith('Research draft saved as a new note.')
     assert len(frame.jobs) == 3 and len(research.calls) == 1
 
-@pytest.mark.parametrize('field,maximum', [('evidence', 240), ('coverage', 80), ('unresolved', 40), ('text', 1800)])
-def test_whole_request_text_limits_preserve_exact_text_without_trimming(research, field, maximum):
+@pytest.mark.parametrize('verdict', ['answer', 'abstain'])
+@pytest.mark.parametrize('field,maximum', [('reasoning', 800), ('text', 1800)])
+def test_whole_request_text_limits_preserve_exact_text_without_trimming(research, field, maximum, verdict):
     value = ' ' + 'x' * (maximum - 2) + ' '
-    if field == 'text':
-        target = research.document['findings'][0]
-        key = 'text'
-    elif field == 'evidence':
-        target = research.document['audit']
-        key = 'evidence'
-    elif field == 'coverage':
-        target = research.document['audit']['request_coverage']
-        key = 'intervals'
-    else:
-        research.document['audit']['unresolved'] = [value]
-        target = research.document['audit']['unresolved']
-        key = 0
-    target[key] = value
+    research.document['audit']['verdict'] = verdict
+    target = research.document['findings'][0] if field == 'text' else research.document['audit']
+    target[field] = value
     result = _parse(json.dumps(research.document), research.selected)
-    assert result[0] == ('abstain' if field == 'unresolved' else 'answer')
-    if field == 'text':
+    assert result[0] == verdict
+    if verdict == 'abstain':
+        assert result[1] == ()
+    elif field == 'text':
         assert result[1][0].text == value
-    target[key] += 'x'
+    target[field] += 'x'
     with pytest.raises(ValueError):
         _parse(json.dumps(research.document), research.selected)
 
 @pytest.mark.parametrize('fault', ['foreign-span', 'missing-finding', 'empty-audit', 'extra-field'])
-def test_unresolved_link_does_not_bypass_full_response_validation(research, fault):
-    research.document = response(unresolved=['An original required value is missing.'])
+def test_abstain_verdict_does_not_bypass_full_response_validation(research, fault):
+    research.document = response(reasoning='An original required value is missing.', verdict='abstain')
     item = research.document['findings'][0]
     if fault == 'foreign-span':
         item['basis'] = ['E999.1']
     elif fault == 'missing-finding':
         item['text'] = ''
     elif fault == 'empty-audit':
-        research.document['audit']['evidence'] = ''
+        research.document['audit']['reasoning'] = ''
     else:
         item['reason'] = 'Invented'
     with pytest.raises(ValueError):
         generate(research)
     assert len(research.calls) == 1
+
+@pytest.mark.parametrize('verdict', [None, True, 1, [], {}, '', 'ANSWER', ' answer', 'answer ', 'no', 'unknown'])
+def test_answerability_verdict_is_closed_without_coercion_or_normalization(research, verdict):
+    research.document['audit']['verdict'] = verdict
+    with pytest.raises(ValueError):
+        generate(research)
+    assert len(research.calls) == 1
+
+@pytest.mark.parametrize('verdict', ['answer', 'abstain'])
+@pytest.mark.parametrize('field', ['reasoning', 'text'])
+@pytest.mark.parametrize('invalid', ['\u00ad', '\u200b', '\x00', '\t', '\r', '\ud800'])
+def test_invalid_unicode_in_audit_or_later_finding_rejects_whole_response(research, verdict, field, invalid):
+    research.document['audit']['verdict'] = verdict
+    value = 'A complete synthetic statement.' + invalid
+    if field == 'reasoning':
+        research.document['audit']['reasoning'] = value
+    else:
+        research.document['findings'].append(finding(text=value))
+    with pytest.raises(ValueError):
+        generate(research)
+    assert len(research.calls) == 1
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+    if field == 'reasoning':
+        assert research.document['audit']['reasoning'] == value
+    else:
+        assert research.document['findings'][-1]['text'] == value
 
 def test_canonical_span_order_cannot_disguise_a_duplicate_finding(research):
     selected, _, _ = two_source_input(research)
@@ -900,7 +923,7 @@ def test_canonical_span_order_cannot_disguise_a_duplicate_finding(research):
 def test_factual_audit_never_substitutes_for_or_enters_the_displayed_answer(research):
     marker = 'GROUNDING_AUDIT_NOT_FOR_DISPLAY'
     text = 'The observation lasted 37 minutes.'
-    research.document['audit']['evidence'] = marker
+    research.document['audit']['reasoning'] = marker
     research.document['findings'][0]['text'] = text
     draft = generate(research)
     assert draft.claims[0].text == text
@@ -915,7 +938,7 @@ def test_saved_abstention_retains_all_selected_references_across_restore(researc
     from carr_library.library_backup import create_backup, restore_backup
     from carr_library.research.span_snapshot import decode_evidence_snapshot
     selected, _, _ = focused_summary_input(research)
-    research.document['audit']['unresolved'] = ['A required relation is missing.']
+    research.document['audit'] = dict(reasoning='A required relation is missing.', verdict='abstain')
     draft = generate(research, selected=selected)
     assert draft.status == 'abstain' and (not draft.claims)
     saved = save_research(research.app, draft)
