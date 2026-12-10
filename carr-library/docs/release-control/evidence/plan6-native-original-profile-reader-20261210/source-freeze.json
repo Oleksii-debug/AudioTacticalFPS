@@ -1,0 +1,310 @@
+{
+  "schema": "res11-native-cleanup-array-source-freeze/1",
+  "status": "SOURCE_PREPARED_READBACK_EXACT_EXECUTION_NOT_RUN",
+  "donor": {
+    "commit": "39ea6885fef2a1e2a5d4aa0401d0dbf0b0e928ee",
+    "tree": "704fe1d31e597628f0f1393e885f49edc7e45158",
+    "parent": "52dc988dd1198284b0620581b533bc0ae5b5f44b"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/native_local_research_model_smoke.py",
+      "previous_blob": "3cc28aea6d489f422137c44775b35b23f8d7bd0f",
+      "blob_sha": "baad47f10ef4e7b12ec7e5db660a3ae0328aaec7",
+      "bytes": 82629,
+      "sha256": "399714ebe136c4f57e2c2d6bc6eae8db5baafd99f9ada45aa35b673ef6bf7d8f"
+    },
+    {
+      "path": "carr-library/tests/research/test_native_local_research_model_smoke.py",
+      "previous_blob": "3c1f67fc5a7f1155aea23a38dc6b0baf209dbad6",
+      "blob_sha": "0ad4b37c666e9aa86d83133982aa5831a1f6f2e8",
+      "bytes": 36449,
+      "sha256": "e7e81bae224757365fdc8326585e42d7d04b2f404e30a5928d8126e7433c7434"
+    }
+  ],
+  "source_compare": [
+    {
+      "path": "carr-library/scripts/native_local_research_model_smoke.py",
+      "status": "modified",
+      "additions": 1,
+      "deletions": 1,
+      "blob": "baad47f10ef4e7b12ec7e5db660a3ae0328aaec7"
+    },
+    {
+      "path": "carr-library/tests/research/test_native_local_research_model_smoke.py",
+      "status": "modified",
+      "additions": 112,
+      "deletions": 1,
+      "blob": "0ad4b37c666e9aa86d83133982aa5831a1f6f2e8"
+    }
+  ],
+  "author": "p7_ordinary_finish",
+  "review_requested_from": "wire6_auditor_finish",
+  "root_review_and_publication": "PENDING",
+  "original_failure": {
+    "source": "2e56f3e2325284ce1340d7b442cbeca740bd115f",
+    "run": 48487454010,
+    "attempt": 1,
+    "job": 148950392333,
+    "conclusion": "failure",
+    "archive": {
+      "commit": "52dc988dd1198284b0620581b533bc0ae5b5f44b",
+      "tree": "b5d831e073b04c7c904907199036ba6ee9a2904f",
+      "parent": "2e56f3e2325284ce1340d7b442cbeca740bd115f",
+      "additional_parent": "006da158d060bdd2c97197aaec13c4bfdfd6e072",
+      "files": 71,
+      "intake": {
+        "blob_sha": "138e452eef0e26fc1c837342791bf30bc8c208d9",
+        "bytes": 40119,
+        "sha256": "0ead9dc0df17a6566da1b495dc7a8db3aa90d307cb9ef826f55249e00ed571fb"
+      }
+    },
+    "artifact": {
+      "id": 16372448493,
+      "bytes": 72044,
+      "sha256": "f850ddda2787aa9b138a5077915d02739321f5fcedd891e132af042f7e4b01cc",
+      "blob": "92b3c82941b8c9315781d0eddc6bd12d8fd8b471"
+    },
+    "members": 55,
+    "all_original_crc_size_sha256_verified": true,
+    "original_full_log": {
+      "blob_sha": "5449475b0381f377bf8d8008cb91d7ff133949cb",
+      "bytes": 170666,
+      "sha256": "cf5d08d8ab614e8312421fdfe625bcf0c066e89e9c7b80239dd45c88e928252a"
+    },
+    "relevant_originals": [
+      {
+        "path": "original-artifact/ordinary-route/execution.json",
+        "original_path": "ordinary-route/execution.json",
+        "blob_sha": "86757ab0952ce58193aa7f3e3f4ccc35bd2f4794",
+        "bytes": 8176,
+        "sha256": "fc63b643fb0116870b7d7e266c2f2d764b49b3ac44bbfa7bfbb377050b7d85e5",
+        "crc32": "ec280b10",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "original-artifact/ordinary-route/firewall-after.json",
+        "original_path": "ordinary-route/firewall-after.json",
+        "blob_sha": "d8cf7ae39c52eac70638af83f0e12b719ab29d11",
+        "bytes": 424,
+        "sha256": "daa574aa22007d780992f2af9850516f277ed951c6d0ae1a7b5500db6005e398",
+        "crc32": "1a6e8d65",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "original-artifact/ordinary-route/firewall-before.json",
+        "original_path": "ordinary-route/firewall-before.json",
+        "blob_sha": "d8cf7ae39c52eac70638af83f0e12b719ab29d11",
+        "bytes": 424,
+        "sha256": "daa574aa22007d780992f2af9850516f277ed951c6d0ae1a7b5500db6005e398",
+        "crc32": "1a6e8d65",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "original-artifact/ordinary-route/firewall-cleanup-liveness-supervisor.json",
+        "original_path": "ordinary-route/firewall-cleanup-liveness-supervisor.json",
+        "blob_sha": "17353d9284ae825675cc47c6d9a15ff27b68a457",
+        "bytes": 100,
+        "sha256": "10b790b9871a44e99928c0ede13ab3e8db126a497a997c6bdc1a77ae7546d7a9",
+        "crc32": "4b64e4bd",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "original-artifact/ordinary-route/firewall-cleanup-liveness-worker.json",
+        "original_path": "ordinary-route/firewall-cleanup-liveness-worker.json",
+        "blob_sha": "17353d9284ae825675cc47c6d9a15ff27b68a457",
+        "bytes": 100,
+        "sha256": "10b790b9871a44e99928c0ede13ab3e8db126a497a997c6bdc1a77ae7546d7a9",
+        "crc32": "4b64e4bd",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "original-artifact/ordinary-route/firewall-cleanup-supervisor.json",
+        "original_path": "ordinary-route/firewall-cleanup-supervisor.json",
+        "blob_sha": "870212666b4c594dbdf20100e8df59adc1d26573",
+        "bytes": 415,
+        "sha256": "1149c98a5df074a035cdf4ea184eb9c3a4db0e6b68179f36b1cf470e43d40ca2",
+        "crc32": "7e17f1fd",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "original-artifact/ordinary-route/firewall-cleanup-worker.json",
+        "original_path": "ordinary-route/firewall-cleanup-worker.json",
+        "blob_sha": "870212666b4c594dbdf20100e8df59adc1d26573",
+        "bytes": 415,
+        "sha256": "1149c98a5df074a035cdf4ea184eb9c3a4db0e6b68179f36b1cf470e43d40ca2",
+        "crc32": "7e17f1fd",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "original-artifact/ordinary-route/firewall-owned.json",
+        "original_path": "ordinary-route/firewall-owned.json",
+        "blob_sha": "f38708b930185e57e7c3f7196929466200667ee2",
+        "bytes": 449,
+        "sha256": "6b090428dfe215be8f279317cd5d65aacf3f888aecc267c1033f9f100a75f03c",
+        "crc32": "027b505e",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "original-artifact/ordinary-route/firewall-profiles-before.json",
+        "original_path": "ordinary-route/firewall-profiles-before.json",
+        "blob_sha": "81c4c9ecc59927bfc046a17b777c47012b468212",
+        "bytes": 219,
+        "sha256": "34242e760a27e97b53f3aef5cd5f5200b35665785784c839e274e4a70ebde177",
+        "crc32": "ceec465e",
+        "encoding": "utf-8"
+      },
+      {
+        "path": "original-artifact/ordinary-route/ordinary-controller-cleanup.json",
+        "original_path": "ordinary-route/ordinary-controller-cleanup.json",
+        "blob_sha": "2858b0891ba2625d7edd6971b1acf640575d84a4",
+        "bytes": 12885,
+        "sha256": "3deb7c34932339d314fcee17165a6ff383680d4fe528fda86b7e65c80ceaffb1",
+        "crc32": "06a2dcc3",
+        "encoding": "utf-8"
+      }
+    ]
+  },
+  "observed_boundary": {
+    "native_ui_status": "PASS",
+    "top_level_checks": 116,
+    "original_posts": 2,
+    "source_before_after_exact": true,
+    "observer_violations": 0,
+    "owned_controller_stopped": true,
+    "owned_executable_quiescent_in_both_cleanup_phases": true,
+    "profiles_valid_saved_original": [
+      {
+        "Name": "Domain",
+        "Enabled": "True"
+      },
+      {
+        "Name": "Private",
+        "Enabled": "True"
+      },
+      {
+        "Name": "Public",
+        "Enabled": "True"
+      }
+    ],
+    "worker_and_supervisor_error": "Cannot restore an unbound original firewall profile inventory",
+    "firewall_restoration_status": "NOT_RESTORED",
+    "overall_result": "FAIL"
+  },
+  "mechanism": {
+    "status": "SOURCE_AND_PRIMARY_DOCUMENTATION_SUPPORTED_INFERENCE_PENDING_ACTUAL_READ_ONLY_REGRESSION",
+    "statement": "Legacy Windows PowerShell5.1 ConvertFrom-Json emits a converted JSON array as one pipeline object. The array subexpression around the pipeline can add a one-element outer array, so Count=3 fails even though the original JSON contains the exact valid three-profile inventory. The original first-run receipt did not include the intermediate runtime Count; the new existing-suite regression measures that old outer Count and inner Count before testing the correction.",
+    "primary_reference": "https://github.com/PowerShell/PowerShell/issues/3424",
+    "original_powershell_version": "5.1.20348.5773"
+  },
+  "exact_change": {
+    "before": "        $profiles = @(Get-Content -LiteralPath (Join-Path $directory 'firewall-profiles-before.json') -Raw | ConvertFrom-Json)",
+    "after": "        $profiles = (Get-Content -LiteralPath (Join-Path $directory 'firewall-profiles-before.json') -Raw | ConvertFrom-Json)",
+    "removed_utf8_byte": "@",
+    "bytes_removed": 1,
+    "all_other_harness_bytes_exact": true,
+    "why": "Assign the converted original array directly via the grouping expression, without wrapping it in another array. The unchanged three-profile inventory guard then inspects its original records."
+  },
+  "preserved": {
+    "count_equals_three": true,
+    "unique_names_equals_three": true,
+    "names_domain_private_public": true,
+    "enabled_original_true_false_only": true,
+    "original_file_create_new_before_any_mutation": true,
+    "no_default_original_values": true,
+    "owned_name_and_program_binding": true,
+    "exact_server_size_and_sha": true,
+    "exact_source_lock_sha": true,
+    "active_isolation_before_and_after": true,
+    "owned_process_quiescence_before_cleanup": true,
+    "unrelated_rule_refusal": true,
+    "owned_rule_removal_and_absence_check": true,
+    "per_profile_original_enabled_restoration": true,
+    "final_compare_original_name_enabled": true,
+    "first_failure_retention_and_supervisor_ownership": true,
+    "legacy_module_manifest_and_command_authority": true,
+    "all_python_runtime_functions_unchanged": true,
+    "controller_provider_resource_workflow_unchanged": true,
+    "workflow_blob": "d125daf2283b640da534da1eb0dbe980b4119979",
+    "model_post_limit": 2,
+    "actual_route_hard_seconds": 1200,
+    "acquisition_hard_seconds": 900
+  },
+  "source_verification": {
+    "source_exact_inverse": true,
+    "single_character_removed": true,
+    "previous_firewall_body_sha256": "8fce01c85d8ff63e5e88e6b24e1fc6cc3282049d3218cb4eb7be36bb07d9d0f3",
+    "corrected_firewall_body_sha256": "a72f72b4788378db199c349e95c1a6322dc70589d8567dc70d4aea8f53ffa387",
+    "previous_firewall_body_bytes": 6533,
+    "corrected_firewall_body_bytes": 6532,
+    "tests_exact_inverse": true,
+    "existing_test_definitions": 22,
+    "resulting_test_definitions": 23,
+    "fixture_exact": true
+  },
+  "test_change": {
+    "existing_windows_cases": 69,
+    "existing_cases_retained": 69,
+    "modified_existing_case": "Only the whole-firewall-body identity assertion first inverts the admitted one-byte parse correction, then retains its original 8fce... SHA check; its existing module authority assertions remain exact.",
+    "additional_windows_tests": 1,
+    "expected_windows_total": 70,
+    "portable_behavior": "The actual Windows5.1 regression is explicitly skipped on non-Windows. The required native source job remains Windows and invokes the same existing test file; no workflow or gate is added.",
+    "runtime": "Actual fixed system Windows PowerShell5.1 via the existing legacy_powershell_environment and exact LEGACY_POWERSHELL_MODULES preamble. No fallback executable, version spoof or broad module path.",
+    "deadline_seconds": 45,
+    "actions": "Read only: import/resolve existing trusted system modules and commands, read synthetic temporary profile JSON, execute the exact production inventory reader/guard, write one bounded local roundtrip report. No firewall command invocation, product/model execution, download, install, or network.",
+    "original_fixture": {
+      "blob": "81c4c9ecc59927bfc046a17b777c47012b468212",
+      "bytes": 219,
+      "sha256": "34242e760a27e97b53f3aef5cd5f5200b35665785784c839e274e4a70ebde177",
+      "embedded_bytes_match": true
+    },
+    "positive_cases": [
+      "Exact original Domain/Private/Public string True values",
+      "Distinct original mixed True/False values and reordered profile names preserved exactly"
+    ],
+    "negative_cases": [
+      "missing profile",
+      "duplicate profile name",
+      "unknown profile name",
+      "invalid Enabled value",
+      "nested valid array",
+      "extra profile",
+      "empty array",
+      "malformed JSON"
+    ],
+    "old_shape_assertions": {
+      "old_outer_count": 1,
+      "old_inner_count": 3
+    },
+    "accepted_shape_assertions": [
+      "Count=3",
+      "same ordered original Name values",
+      "same ordered original Enabled values",
+      "no error"
+    ],
+    "negative_assertions": [
+      "REJECTED",
+      "nonempty parse/guard error",
+      "unchanged exact inventory guard message for all syntactically valid invalid inventories"
+    ],
+    "report_maximum_bytes": 16384,
+    "execution": "NOT_RUN_BY_AUTHOR"
+  },
+  "artifact_readbacks": {
+    "both_source_blobs_exact": true,
+    "compare_exact_two_modifications": true,
+    "all_original_archive_files_exact": true
+  },
+  "next_authorized_step": "Independent source review, root review/publication, then the existing first-attempt prerequisites. The new read-only regression must run in that existing zero-model gate before any next actual two-POST route. No unchanged rerun is requested.",
+  "actions_not_performed": {
+    "model_calls": true,
+    "evaluator_calls": true,
+    "windows_helper_execution": true,
+    "test_execution": true,
+    "model_download": true,
+    "firewall_mutation": true,
+    "original_cleanup_retry": true,
+    "branch_publication": true,
+    "application_build_install_release": true
+  }
+}

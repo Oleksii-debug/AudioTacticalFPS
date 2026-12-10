@@ -1,0 +1,176 @@
+{
+  "schema": "res11-native-saved-profile-reader-independent-review/1",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "reviewer": "/root/wire6_auditor_finish",
+  "scope": "Independent static review of the exact one-byte native cleanup reader correction and one bounded read-only Windows PowerShell5.1 regression. No execution, original cleanup retry, firewall operation or model call by the reviewer.",
+  "candidate": {
+    "commit": "39ea6885fef2a1e2a5d4aa0401d0dbf0b0e928ee",
+    "tree": "704fe1d31e597628f0f1393e885f49edc7e45158",
+    "parent": "52dc988dd1198284b0620581b533bc0ae5b5f44b"
+  },
+  "freeze": {
+    "blob": "d9b57c974b71e46510f2e130da4e4e041595bd96",
+    "bytes": 13558,
+    "sha256": "8d783b429dedf7b4fd5c56cd786fe8314162897fee2a954cad1c64652ff9404f",
+    "readback": "EXACT"
+  },
+  "files": [
+    {
+      "path": "carr-library/scripts/native_local_research_model_smoke.py",
+      "previous_blob": "3cc28aea6d489f422137c44775b35b23f8d7bd0f",
+      "blob_sha": "baad47f10ef4e7b12ec7e5db660a3ae0328aaec7",
+      "bytes": 82629,
+      "sha256": "399714ebe136c4f57e2c2d6bc6eae8db5baafd99f9ada45aa35b673ef6bf7d8f",
+      "independent_byte_count_and_sha256": "MATCH"
+    },
+    {
+      "path": "carr-library/tests/research/test_native_local_research_model_smoke.py",
+      "previous_blob": "3c1f67fc5a7f1155aea23a38dc6b0baf209dbad6",
+      "blob_sha": "0ad4b37c666e9aa86d83133982aa5831a1f6f2e8",
+      "bytes": 36449,
+      "sha256": "e7e81bae224757365fdc8326585e42d7d04b2f404e30a5928d8126e7433c7434",
+      "independent_byte_count_and_sha256": "MATCH"
+    }
+  ],
+  "compare": {
+    "base": "52dc988dd1198284b0620581b533bc0ae5b5f44b",
+    "head": "39ea6885fef2a1e2a5d4aa0401d0dbf0b0e928ee",
+    "modified": 2,
+    "added": 0,
+    "deleted": 0,
+    "unexpected_paths": [],
+    "commit_parent_and_tree": "INDEPENDENTLY_MATCHED"
+  },
+  "source_inverse": {
+    "old_source_blob": "3cc28aea6d489f422137c44775b35b23f8d7bd0f",
+    "old_source_bytes": 82630,
+    "old_source_sha256": "d1bb8803cffa72183fadb17e4951ad4c488f4879f69f7db51a337e1bba3f91de",
+    "exact_before": "        $profiles = @(Get-Content -LiteralPath (Join-Path $directory 'firewall-profiles-before.json') -Raw | ConvertFrom-Json)",
+    "exact_after": "        $profiles = (Get-Content -LiteralPath (Join-Path $directory 'firewall-profiles-before.json') -Raw | ConvertFrom-Json)",
+    "occurrences": 1,
+    "utf8_bytes_removed": 1,
+    "entire_corrected_source_inverse_equals_old_source": true,
+    "old_firewall_literal_bytes": 6533,
+    "old_firewall_literal_sha256": "8fce01c85d8ff63e5e88e6b24e1fc6cc3282049d3218cb4eb7be36bb07d9d0f3",
+    "new_firewall_literal_bytes": 6532,
+    "new_firewall_literal_sha256": "a72f72b4788378db199c349e95c1a6322dc70589d8567dc70d4aea8f53ffa387",
+    "all_other_python_functions_module_bootstrap_and_firewall_bytes": "EXACT",
+    "significance": "The correction removes an extra array-subexpression wrapper from assignment of the converted original inventory. It does not alter the inventory records, invent replacement values or change the validation predicate."
+  },
+  "unchanged_safety_and_ownership": {
+    "profile_count_three": true,
+    "profile_names_unique_and_exact_domain_private_public": true,
+    "enabled_values_original_true_false_only": true,
+    "saved_original_bytes_written_before_mutation": true,
+    "executable_size_sha_and_source_lock_identity": true,
+    "inherited_module_environment_cleaned_only_for_child": true,
+    "four_absolute_module_and17_command_authority_checks": true,
+    "confirmed_owned_executable_quiescence_before_cleanup": true,
+    "unrelated_firewall_state_refusal": true,
+    "exact_owned_name_program_direction_action_and_profile_binding": true,
+    "owned_rule_removal_and_postremoval_absence_check": true,
+    "per_profile_original_enabled_value_restoration": true,
+    "postrestore_original_name_enabled_comparison": true,
+    "first_worker_failure_and_owned_supervisor_fallback_preserved": true,
+    "controller_workflow_provider_model_post_limit_and_deadlines": "UNCHANGED"
+  },
+  "test_inverse": {
+    "old_blob": "3c1f67fc5a7f1155aea23a38dc6b0baf209dbad6",
+    "old_bytes": 31278,
+    "old_sha256": "dd01ae20c916323089500e59c8e38f06326a1a763287b4efc35faa56971edca4",
+    "original_test_function_definitions": 22,
+    "new_test_function_definitions": 23,
+    "original_parameterized_windows_cases": 69,
+    "expected_windows_cases_after_addition": 70,
+    "inverse_entire_file_exact": true,
+    "admitted_existing_assertion_change": "The identity test checks exactly one corrected reader occurrence, reintroduces only the removed @, and then enforces the unchanged original firewall-body SHA256.",
+    "remaining_original_case_bodies_and_assertions": "BYTE_EXACT",
+    "new_test": "test_legacy_profile_reader_roundtrips_original_values_and_rejects_unbound_inventories",
+    "native_execution_by_reviewer": "NOT_RUN"
+  },
+  "new_regression": {
+    "host": "Windows only; existing absolute system Windows PowerShell5.1 x64. Non-Windows skip is explicit.",
+    "process_count": 1,
+    "timeout_seconds": 45,
+    "report_maximum_bytes": 16384,
+    "executable_environment": "Uses the existing legacy_powershell_environment helper and exact LEGACY_POWERSHELL_MODULES preamble. No fallback executable, module search expansion or version override.",
+    "code_under_test": "Exact corrected production saved-profile assignment and inventory guard are extracted up to, but not including, the owned firewall-rule block.",
+    "original_shape_measurement": "Constructs the previous assignment from the same first reader line, observes its outer Count and inner Count, and asserts1 and3 on the required host.",
+    "trusted_imports_and_resolution": "Only system imports and command metadata resolution; the imported NetSecurity commands are not invoked.",
+    "positive_inputs": [
+      "Exact first-run219-byte original Domain/Private/Public inventory, all string True.",
+      "Reordered original names with distinct mixed True/False values."
+    ],
+    "negative_inputs": [
+      "missing profile",
+      "duplicate profile name",
+      "unknown profile name",
+      "invalid Enabled value",
+      "nested array",
+      "extra profile",
+      "empty array",
+      "malformed JSON"
+    ],
+    "positive_assertions": "ACCEPTED; Count3; original ordered names and Enabled strings preserved; no error.",
+    "negative_assertions": "REJECTED with nonempty error; all syntactically valid invalid cases require the unchanged inventory-guard error.",
+    "fixture": {
+      "git_blob": "81c4c9ecc59927bfc046a17b777c47012b468212",
+      "bytes": 219,
+      "sha256": "34242e760a27e97b53f3aef5cd5f5200b35665785784c839e274e4a70ebde177",
+      "independent_embedded_bytes_compare": "EXACT"
+    },
+    "operations": "Read fixed temporary JSON, invoke the extracted reader/guard and create one temporary report. No firewall mutation, network, product GUI, acquisition, evaluator or model operation.",
+    "gate_position": "The existing Windows source prerequisites run this same test file before resource acquisition and the existing actual two-POST route; the workflow remains unchanged."
+  },
+  "first_failure": {
+    "source": "2e56f3e2325284ce1340d7b442cbeca740bd115f",
+    "run": 48487454010,
+    "attempt": 1,
+    "job": 148950392333,
+    "conclusion": "FAIL",
+    "archive": "52dc988dd1198284b0620581b533bc0ae5b5f44b",
+    "intake": {
+      "blob": "138e452eef0e26fc1c837342791bf30bc8c208d9",
+      "bytes": 40119,
+      "sha256": "0ead9dc0df17a6566da1b495dc7a8db3aa90d307cb9ef826f55249e00ed571fb"
+    },
+    "full_job_log": {
+      "blob": "5449475b0381f377bf8d8008cb91d7ff133949cb",
+      "bytes": 170666,
+      "sha256": "cf5d08d8ab614e8312421fdfe625bcf0c066e89e9c7b80239dd45c88e928252a"
+    },
+    "original_artifact": {
+      "id": 16372448493,
+      "bytes": 72044,
+      "sha256": "f850ddda2787aa9b138a5077915d02739321f5fcedd891e132af042f7e4b01cc",
+      "members": 55
+    },
+    "observed": "The original run passed69 source controls and the real legacy module preflight. The ordinary UI route performed exactly two POSTs and passed its probe; top-level execution failed because worker and supervisor cleanup rejected the inventory. The original saved219-byte inventory is valid. Custody records also retain quiescent owned processes and unchanged isolation receipts.",
+    "custody_scope": "The complete55-member artifact was already recovered and verified by the custody owner. This source review independently reread the exact original profile bytes and the first full log earlier in the task; it did not repeat the ZIP acquisition or re-audit every archived member.",
+    "preserved": "All original records and FAIL remain in the candidate ancestor. No old result is relabeled or replaced."
+  },
+  "mechanism_evidence": {
+    "classification": "SOURCE_AND_PRIMARY_DOCUMENTATION_SUPPORTED_HYPOTHESIS_PENDING_ACTUAL_REGRESSION",
+    "primary_reference": "https://github.com/PowerShell/PowerShell/issues/3424",
+    "primary_reference_read_by_reviewer": true,
+    "relevance": "The PowerShell project's issue describes ConvertFrom-Json emitting a converted array as a single pipeline object and grouping as a workaround. This supports the extra-wrapper explanation.",
+    "boundary": "The first failing production receipt did not record the intermediate Count, so this review does not claim that particular runtime value was observed. The new bounded legacy5.1 regression must measure it.",
+    "no_speculative_guard_weakening": true
+  },
+  "reviewer_actions": {
+    "source_blob_reads": true,
+    "byte_sha_checks": true,
+    "full_source_inverse": true,
+    "full_test_inverse": true,
+    "commit_compare": true,
+    "primary_reference_read": true,
+    "python_or_powershell_execution": 0,
+    "firewall_operations": 0,
+    "model_calls": 0,
+    "model_downloads": 0,
+    "workflow_execution": 0,
+    "branch_changes": 0
+  },
+  "concrete_blockers": [],
+  "verdict": "Ready for root source review/publication and the existing first-attempt Windows prerequisites. The new70-case gate and subsequent original cleanup result remain required actual evidence; this approval does not claim they have passed."
+}
