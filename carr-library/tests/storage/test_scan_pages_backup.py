@@ -1,4 +1,5 @@
 """Typed scan lineage and retained pending inputs survive full-library backups."""
+from base64 import urlsafe_b64encode
 from copy import deepcopy
 from hashlib import sha256
 import json
@@ -9,8 +10,8 @@ import pytest
 from carr_library.application import LibraryApp
 from carr_library.ingest import batch_scan
 from carr_library.ingest.batches import ImportBatchStore
-from carr_library.ingest.scan_pages import successor_id
-from carr_library.library_backup import create_backup, restore_backup, verify_backup
+from carr_library.ingest.scan_pages import successor_id, validate_cursor
+from carr_library.library_backup import PENDING, create_backup, restore_backup, verify_backup
 
 
 def planned(tmp_path):
@@ -131,3 +132,64 @@ def test_cancelled_scan_backup_publishes_no_archive_and_preserves_plan(tmp_path,
         create_backup(app, tmp_path / 'cancelled backup', cancelled=lambda: stopped)
     assert not (tmp_path / 'cancelled backup').exists()
     assert path.read_bytes() == before
+
+
+def test_noncanonical_scan_cursor_cannot_enter_or_leave_a_full_backup(tmp_path):
+    """The #3804 serialized identity guard must also govern pending recovery."""
+    app, workspace, selected, first = planned(tmp_path)
+    name = 'import-batches/' + first['batch_id'] + '.json'
+    live = app.root / name
+    original = live.read_bytes()
+    record = json.loads(original)
+    cursor = record['scan']['next_cursor']
+    assert cursor is not None
+    alias = urlsafe_b64encode(json.dumps(validate_cursor(cursor), indent=2)
+                              .encode('utf-8')).decode('ascii')
+    assert alias != cursor
+    record['scan']['next_cursor'] = alias
+    forged = (json.dumps(record, sort_keys=True, separators=(',', ':'),
+                         ensure_ascii=False) + '\n').encode('utf-8')
+    source_bytes = {p.name: p.read_bytes() for p in selected.iterdir()}
+
+    # Reject at live backup admission; do not normalize an alternative ID.
+    live.write_bytes(forged)
+    denied = tmp_path / 'denied snapshot'
+    with pytest.raises(ValueError, match='Invalid import scan continuation'):
+        create_backup(app, denied)
+    assert not (denied / 'manifest.json').exists()
+    assert live.read_bytes() == forged
+    assert {p.name: p.read_bytes() for p in selected.iterdir()} == source_bytes
+
+    # A legitimate snapshot must still round-trip after the refusal.
+    live.write_bytes(original)
+    archive = tmp_path / 'valid snapshot'
+    digest = create_backup(app, archive)
+    verify_backup(archive, digest)
+    clean = LibraryApp(restore_backup(archive, tmp_path / 'valid restore', digest))
+    saved = clean.import_batch(workspace, first['batch_id'])
+    assert saved['scan']['next_cursor'] == cursor
+    assert not saved['scan']['resumable']
+
+    # An attacker can recompute both plain hashes, but not change scan
+    # authority. Exercise read-only verification AND full restore admission.
+    component = archive / PENDING / name
+    assert json.loads(component.read_bytes())['scan']['next_cursor'] == cursor
+    component.write_bytes(forged)
+    manifest_path = archive / 'manifest.json'
+    manifest = json.loads(manifest_path.read_bytes())
+    entry, = [e for e in manifest['pending']['files'] if e['filename'] == name]
+    entry.update(size_bytes=len(forged), sha256=sha256(forged).hexdigest())
+    raw = (json.dumps(manifest, sort_keys=True, separators=(',', ':'),
+                      ensure_ascii=False) + '\n').encode('utf-8')
+    manifest_path.write_bytes(raw)
+    resealed = sha256(raw).hexdigest()
+    destination = tmp_path / 'denied restore'
+    with pytest.raises(ValueError, match='Invalid import scan continuation'):
+        verify_backup(archive, resealed)
+    with pytest.raises(ValueError, match='Invalid import scan continuation'):
+        restore_backup(archive, destination, resealed)
+    assert not destination.exists()
+    assert component.read_bytes() == forged
+    assert manifest_path.read_bytes() == raw
+    assert live.read_bytes() == original
+    assert {p.name: p.read_bytes() for p in selected.iterdir()} == source_bytes
