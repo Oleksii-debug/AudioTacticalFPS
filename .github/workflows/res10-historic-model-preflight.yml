@@ -55,6 +55,62 @@ jobs:
               return data
           def write_json(path,value):
               path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          def normalize(s): return " ".join(s.split())
+          def align(a,b):
+              # Exact codepoint Levenshtein, deterministic backtrace for diagnostic class counts.
+              n,m=len(a),len(b)
+              d=[list(range(m+1))]
+              for i,x in enumerate(a,1):
+                  row=[i]; prev=d[-1]
+                  for j,y in enumerate(b,1):
+                      row.append(min(prev[j]+1,row[-1]+1,prev[j-1]+(x!=y)))
+                  d.append(row)
+              edits=d[n][m]; i,j=n,m; pairs=[]
+              while i or j:
+                  if i and j and d[i][j]==d[i-1][j-1]+(a[i-1]!=b[j-1]):
+                      pairs.append((a[i-1],b[j-1]));i-=1;j-=1
+                  elif i and d[i][j]==d[i-1][j]+1:
+                      pairs.append((a[i-1],""));i-=1
+                  else:
+                      pairs.append(("",b[j-1]));j-=1
+              return edits,{f"U+{ord(c):04X}":{"reference":a.count(c),"correct":sum(x==y==c for x,y in pairs),"false":sum(y==c and x!=c for x,y in pairs)} for c in "Ґґ’ʼ'—–"}
+          def archived_stock_baseline(scans, admitted):
+              # This is an identity check of retained observations, not a quality
+              # threshold. Admit every archived row before any new OCR call.
+              baseline={psm:{"edits":0,"codepoints":0} for psm in (3,6)}
+              for scan in scans:
+                  source=admitted[scan.parent.name]
+                  reference=(scan.parent/"reference.txt").read_bytes()
+                  assert digest(scan.read_bytes())==source["scan_sha256"], "retained raster changed"
+                  assert digest(reference)==source["reference_sha256"], "retained reference changed"
+                  ref=normalize(reference.decode("utf-8"))
+                  observations=source["observations"]
+                  assert (len(observations)==2
+                          and all(type(o["psm"]) is int for o in observations)
+                          and {o["psm"] for o in observations}=={3,6}), "retained PSM observations differ"
+                  for prior in observations:
+                      psm=prior["psm"]
+                      assert (type(prior["errors"]) is int and prior["errors"]>=0
+                              and type(prior["characters"]) is int and prior["characters"]>0), "invalid retained counts"
+                      output=(scan.parent/f"psm{psm}.txt").read_bytes()
+                      assert digest(output)==prior["actual_sha256"], "retained output changed"
+                      edits,_=align(ref,normalize(output.decode("utf-8")))
+                      assert (edits==prior["errors"] and len(ref)==prior["characters"]), "retained row metrics differ"
+                      baseline[psm]["edits"]+=prior["errors"]
+                      baseline[psm]["codepoints"]+=prior["characters"]
+              return baseline
+          controls=pathlib.Path("controls/real-scan-evidence")
+          archive=json.loads((controls/"report.json").read_text(encoding="utf-8"))
+          assert archive["planned"]==16 and archive["acquired"]==15
+          assert archive["engine"]==(R/"engine.txt").read_text().splitlines()[0]
+          assert archive["model_sha256"]["ukr"]==(R/"stock-model.sha256").read_text().split()[0]
+          admitted={f'{row["group"]:02}-{row["lang"]}-{row["page"]:03}':row for row in archive["rows"] if row["lang"]=="uk" and row["status"]=="ACQUIRED_AND_MEASURED"}
+          scans=sorted(controls.glob("*-uk-*/scan.png"))
+          assert [p.parent.name for p in scans]==["00-uk-006","00-uk-008","00-uk-010","00-uk-012","01-uk-010","01-uk-012","01-uk-014","01-uk-016"]
+          assert set(admitted)=={p.parent.name for p in scans}
+          assert len({r["original_sha256"] for r in admitted.values()})==2
+          baseline=archived_stock_baseline(scans,admitted)
+          write_json(R/"retained-stock-baseline.json",{"source_report_sha256":digest((controls/"report.json").read_bytes()),"observations":2*len(scans),"baseline":baseline})
           api=origin+"api/models/"+repo+"/revision/96010ccf323500cb719dd86c200ab1ff5966ba26?blobs=true"
           raw=get(api,2_000_000)
           (R/"upstream-model.json").write_bytes(raw)
@@ -88,35 +144,6 @@ jobs:
               variants[variant]={"path":str(folder),"sha256":expected,"size":size,
                 "targets":{f"U+{ord(c):04X}":c in symbols for c in "Ґґ’ʼ'—–"}}
           write_json(R/"model-identities.json",{"repository":repo,"revision":rev,"license_declared":"apache-2.0","training_source_rights_independently_verified":False,"variants":variants})
-          def normalize(s): return " ".join(s.split())
-          def align(a,b):
-              # Exact codepoint Levenshtein, deterministic backtrace for diagnostic class counts.
-              n,m=len(a),len(b)
-              d=[list(range(m+1))]
-              for i,x in enumerate(a,1):
-                  row=[i]; prev=d[-1]
-                  for j,y in enumerate(b,1):
-                      row.append(min(prev[j]+1,row[-1]+1,prev[j-1]+(x!=y)))
-                  d.append(row)
-              edits=d[n][m]; i,j=n,m; pairs=[]
-              while i or j:
-                  if i and j and d[i][j]==d[i-1][j-1]+(a[i-1]!=b[j-1]):
-                      pairs.append((a[i-1],b[j-1]));i-=1;j-=1
-                  elif i and d[i][j]==d[i-1][j]+1:
-                      pairs.append((a[i-1],""));i-=1
-                  else:
-                      pairs.append(("",b[j-1]));j-=1
-              return edits,{f"U+{ord(c):04X}":{"reference":a.count(c),"correct":sum(x==y==c for x,y in pairs),"false":sum(y==c and x!=c for x,y in pairs)} for c in "Ґґ’ʼ'—–"}
-          controls=pathlib.Path("controls/real-scan-evidence")
-          archive=json.loads((controls/"report.json").read_text(encoding="utf-8"))
-          assert archive["planned"]==16 and archive["acquired"]==15
-          assert archive["engine"]==(R/"engine.txt").read_text().splitlines()[0]
-          assert archive["model_sha256"]["ukr"]==(R/"stock-model.sha256").read_text().split()[0]
-          admitted={f'{row["group"]:02}-{row["lang"]}-{row["page"]:03}':row for row in archive["rows"] if row["lang"]=="uk" and row["status"]=="ACQUIRED_AND_MEASURED"}
-          scans=sorted(controls.glob("*-uk-*/scan.png"))
-          assert [p.parent.name for p in scans]==["00-uk-006","00-uk-008","00-uk-010","00-uk-012","01-uk-010","01-uk-012","01-uk-014","01-uk-016"]
-          assert set(admitted)=={p.parent.name for p in scans}
-          assert len({r["original_sha256"] for r in admitted.values()})==2
           rows=[]
           for scan in scans:
               before=digest(scan.read_bytes())
@@ -153,8 +180,8 @@ jobs:
                   n=sum(r["reference_codepoints"] for r in selected)
                   e=sum(r["edits"] for r in selected)
                   summary[f"{variant}-{psm}"]={"edits":e,"codepoints":n,"cer":e/n,"targets":{c:{k:sum(r["targets"][c][k] for r in selected) for k in ("reference","correct","false")} for c in selected[0]["targets"]}}
-          assert summary["retained_stock-3"]["edits"]==632 and summary["retained_stock-6"]["edits"]==888
-          assert summary["retained_stock-3"]["codepoints"]==12419 and summary["retained_stock-6"]["codepoints"]==12419
+          for psm in (3,6):
+              assert all(summary[f"retained_stock-{psm}"][key]==baseline[psm][key] for key in ("edits","codepoints")), "retained aggregate differs from admitted original rows"
           write_json(R/"summary.json",{"scope":"disjoint prior original-source controls; previously exposed to project; no unseen or independent quality acceptance; rights pending; no model distribution","summary":summary})
           print(json.dumps(summary,ensure_ascii=False))
           PY
