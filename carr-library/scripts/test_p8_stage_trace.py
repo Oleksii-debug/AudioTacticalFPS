@@ -1,14 +1,19 @@
 import json
+import socket
 from types import SimpleNamespace
 import unittest
 from observe_p8_ordinary_stages import digest, trace_search, compare_first_pair
+from run_p8_stage_trace import block_python_connection_paths
 
 
 class StageTrace(unittest.TestCase):
-    def run_pipeline(self, *, admit_pair=True, fail=False):
+    def run_pipeline(self, *, admit_pair=True, fail=False, request_fallback=False, actual_fallback=False):
         query, source = 'private-query', 'private-window'
         key = ('workspace', 'edition', 'revision', 'window')
-        hit = dict(edition_id='edition', revision_id='revision', passage_id='window')
+        hit = dict(edition_id='edition', revision_id='revision', passage_id='window',
+                   start=0, end=len(source), raw_quote=source)
+        if actual_fallback:
+            hit['question_fallback'] = True
         # Match the actual public SearchResult attribute contract, separate
         # from the internal thematic dictionary contract.
         public_hit = SimpleNamespace(edition_id='edition', revision='revision',
@@ -38,7 +43,7 @@ class StageTrace(unittest.TestCase):
                                                      selected_edition=True) else []
         ranker = SimpleNamespace(rank=rank, pair_scorer=scorer)
         def search(workspace, q, **options):
-            thematic.search(workspace, (), q)
+            thematic.search(workspace, (), q, question_fallback=request_fallback)
             return hits if ranker.rank(q, ((key, source),), selected_edition_id=options['edition_id']) else ()
         app = SimpleNamespace(semantic_ranker=ranker, search=search)
         run = lambda: trace_search(app, 'workspace', 'edition', query, timeout=1,
@@ -68,7 +73,13 @@ class StageTrace(unittest.TestCase):
         else:
             self.assertEqual(actual, ())
             self.assertEqual(trace['final'], [])
-        self.assertEqual(trace['lexical_calls'][0]['hits'], [hit])
+        self.assertEqual(trace['lexical_calls'][0], dict(question_fallback=request_fallback,
+            hits=[dict(edition_id='edition', revision_id='revision', passage_id='window',
+                       question_fallback=actual_fallback, start=0, end=len(source), quote_sha256=digest(source))]))
+
+    def test_requested_fallback_is_not_actual_fallback(self):
+        self.run_pipeline(request_fallback=True, actual_fallback=False)
+        self.run_pipeline(request_fallback=True, actual_fallback=True)
 
     def test_exact_calls_and_unmodified_result(self):
         self.run_pipeline()
@@ -109,6 +120,32 @@ class FirstPairComparison(unittest.TestCase):
                 live = deepcopy(stages)
                 change(live)
                 self.assertEqual(compare_first_pair(live, first, 0.)['first_difference'], expected)
+
+        for actual_marker in (False, True):
+            with self.subTest(actual_marker=actual_marker):
+                live = deepcopy(stages)
+                live['lexical_calls'].append(dict(question_fallback=True, hits=[dict(question_fallback=actual_marker)]))
+                compared = compare_first_pair(live, first, 0.)
+                self.assertIs(compared['live_corroborated'], actual_marker)
+                self.assertFalse(compared['live_lexical'])
+
+
+class ConnectionGuard(unittest.TestCase):
+    def test_real_socket_targets_are_blocked_and_restored(self):
+        targets = [(socket.socket, 'connect'), (socket.socket, 'connect_ex'),
+                   (socket, 'create_connection'), (socket, 'getaddrinfo')]
+        originals = [getattr(owner, name) for owner, name in targets]
+        with socket.socket() as sock:
+            with self.assertRaisesRegex(RuntimeError, 'sentinel'):
+                with block_python_connection_paths():
+                    for (owner, name), original in zip(targets, originals):
+                        self.assertIsNot(getattr(owner, name), original)
+                    for call in (sock.connect, sock.connect_ex, socket.create_connection, socket.getaddrinfo):
+                        with self.assertRaisesRegex(AssertionError, 'Network forbidden'):
+                            call(None)
+                    raise RuntimeError('sentinel')
+        for (owner, name), original in zip(targets, originals):
+            self.assertIs(getattr(owner, name), original)
 
 
 if __name__ == '__main__':
