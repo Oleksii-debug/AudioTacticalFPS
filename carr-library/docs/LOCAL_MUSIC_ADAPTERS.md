@@ -51,7 +51,7 @@ Direction 5 or Plan 3. The following results belong to distinct exact scopes.
   reopen, required 2/4/6/0 new model calls respectively. Accepted prefixes
   remained unchanged. The resulting 120-second master is 48 kHz stereo
   PCM16, -25.68 LUFS and -11.03 dBTP; measured controller elapsed time
-  3593.42 s and child peak RSS 14741016 KiB. Nine scene joins and eleven
+  3593.42 s and child peak RSS 14741016 KiB. Nine within-scene cue joins and eleven
   master boundaries were measured. The independently reviewed original
   19-member evidence ZIP matches SHA-256
   `fa724e76a1a64b232759d54b2ba7ab644746092371adad540f04023c5fcf90c8`.
