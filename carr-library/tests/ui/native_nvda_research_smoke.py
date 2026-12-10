@@ -608,15 +608,15 @@ def main():
                         help="Exact checkout SHA; requires --owned-source-receipt and --source.")
     parser.add_argument("--speech-output", choices=("espeak", "text"), default="espeak",
                         help="text observes actual NVDA-generated text with its bundled No speech driver; it does not qualify audio")
-    parser.add_argument("--journey", choices=("research", "director"), default="research",
-                        help="Opt-in director acceptance on owned uninstalled source and real eSpeak.")
+    parser.add_argument("--journey", choices=("research", "director", "resources"), default="research",
+                        help="Opt-in director/resource acceptance on owned uninstalled source and real eSpeak.")
     parser.add_argument("--restored-library", action="store_true",
                         help="Use a physically restored 520-edition synthetic library in the owned native journey.")
     parser.add_argument("--ocr-restored-library", action="store_true",
                         help="Use a real scanned PDF as the searched/restored source instead of the TXT fixture.")
     args = parser.parse_args()
-    if args.journey == "director" and args.restored_library:
-        parser.error("Director acceptance uses its own independent public fixture.")
+    if args.journey in ("director", "resources") and args.restored_library:
+        parser.error("Director/resource acceptance uses its own independent public fixture.")
     if args.ocr_restored_library and not args.restored_library:
         parser.error("--ocr-restored-library requires --restored-library")
     output = args.output.resolve()
@@ -642,7 +642,7 @@ def main():
     retirement = {}
     resources = ExitStack()
     event_reader = read_events
-    director_watchdog = args.journey == "director"
+    director_watchdog = args.journey in ("director", "resources")
     if director_watchdog:
         # Windows accessibility COM can raise handled exceptions on native
         # threads with no Python state. Their exception handler must not walk
@@ -654,8 +654,8 @@ def main():
         if sys.platform != "win32":
             raise RuntimeError("This acceptance requires actual Windows.")
         owned = owned_source_options(args)
-        if args.journey == "director" and (not owned or args.mode == "installed" or args.speech_output != "espeak"):
-            raise ValueError("Director acceptance requires an owned uninstalled source and actual eSpeak.")
+        if args.journey in ("director", "resources") and (not owned or args.mode == "installed" or args.speech_output != "espeak"):
+            raise ValueError("Director/resource acceptance requires an owned uninstalled source and actual eSpeak.")
         if args.restored_library and (not owned or args.mode == "installed"):
             raise ValueError("Restored-library acceptance requires the exact owned source runtime.")
         if owned:
@@ -775,7 +775,7 @@ def main():
                     timer.Stop()
                 except BaseException:
                     failures.append("Scenario timer cleanup also failed: " + traceback.format_exc())
-            if args.journey == "director":
+            if args.journey in ("director", "resources"):
                 wx.CallAfter(unwind_director)
                 return
             # ExitMainLoop does nothing while a modal loop is active in the
@@ -796,10 +796,10 @@ def main():
         class ProbeApp(wx.App):
             def OnExceptionInMainLoop(self):
                 fail(traceback.format_exc())
-                return args.journey == "director"
+                return args.journey in ("director", "resources")
 
         gui = ProbeApp(False)
-        if args.journey == "director":
+        if args.journey in ("director", "resources"):
             gui.SetAssertMode(wx.APP_ASSERT_EXCEPTION)
         simulator = wx.UIActionSimulator()
         foreground = ctypes.windll.user32.GetForegroundWindow
@@ -1772,7 +1772,19 @@ def main():
                 gui.ExitMainLoop()
                 yield from ()
 
-            driver = director_sequence() if args.journey == "director" else sequence()
+            if args.journey == "resources":
+                resource_path = Path(__file__).with_name("native_res06_resource_nvda_flow.py")
+                spec = importlib.util.spec_from_file_location("resource_nvda_flow", resource_path)
+                resource_flow = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(resource_flow)
+                state["resource_keyboard_events"] = actions
+                driver = resource_flow.resource_sequence(wx=wx, frame=frame, library=library,
+                    output=output, report=report, state=state, native=native, foreground=foreground,
+                    event_reader=event_reader, events_path=events_path, identity=identity,
+                    wait=wait, press=press, check=check, named=named, modal=modal,
+                    mark=mark, speech=speech, retire=retire_director_nvda, gui=gui)
+            else:
+                driver = director_sequence() if args.journey == "director" else sequence()
             pending = [None]
 
             def step():
@@ -1796,7 +1808,7 @@ def main():
                     if pending[0] is None:
                         predicate, label, seconds = next(driver)
                         pending[0] = predicate, label, monotonic() + seconds
-                        if args.journey == "director":
+                        if args.journey in ("director", "resources"):
                             print("WAIT: " + ascii(label), flush=True)
                     timers.append(wx.CallLater(120, step))
                 except StopIteration:
@@ -1806,7 +1818,7 @@ def main():
                     fail(traceback.format_exc())
 
             timers.append(wx.CallLater(300, step))
-            limit = 300 if args.journey == "director" else 180
+            limit = 300 if args.journey in ("director", "resources") else 180
             timers.append(wx.CallLater(limit * 1000, fail, f"NVDA keyboard acceptance exceeded {limit} seconds."))
             try:
                 gui.MainLoop()
@@ -1838,6 +1850,10 @@ def main():
                                          "carr_library.audio.asset_favorites", "carr_library.audio.clips",
                                          "carr_library.audio.managed", "carr_library.audio.studio_document",
                                          "carr_library.ui.audio_clips", "carr_library.ui.clip_labels")
+                if args.journey == "resources":
+                    required_modules += ("carr_library.ui.operations_dialog", "carr_library.ui.operations_labels",
+                                         "carr_library.operations.broker", "carr_library.operations.models",
+                                         "carr_library.operations.thermal")
                 report["product_module_sha256"] = support.module_origins(mode, required_modules=required_modules)
     except BaseException:
         report["failures"].append(traceback.format_exc())
