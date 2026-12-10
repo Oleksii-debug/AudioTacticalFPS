@@ -592,6 +592,26 @@ class AcademicLibrary:
             if (not isinstance(ids, (tuple, list)) or len(ids) > MAX_REFERENCES
                     or len(set(ids)) != len(ids)):
                 raise ValueError('Invalid reference export selection.')
+            ids = tuple(_identity(identity) for identity in ids)
+            # Explicit selections share the full-export input budget. Check
+            # every selected row in the same authorized snapshot before any
+            # metadata is decoded, including notes omitted from the output.
+            # Bounded batches avoid SQLite's host-parameter ceiling; they do
+            # not truncate the selection or change its caller-supplied order.
+            size_expr = '+'.join(f'COALESCE(length(CAST({name} AS BLOB)),0)' for name in _COLUMNS)
+            size = 0
+            for start in range(0, len(ids), 256):
+                batch = ids[start:start + 256]
+                count, batch_size = self.db.execute(
+                    f'SELECT COUNT(*),COALESCE(SUM({size_expr}),0) FROM academic_reference '
+                    'WHERE workspace=? AND id IN (' + ','.join('?' for _ in batch) + ')',
+                    (self.workspace, *batch)).fetchone()
+                if count != len(batch):
+                    raise ValueError('The reference is unavailable in this library.')
+                size += batch_size
+                if size > MAX_REFERENCE_SCAN_BYTES:
+                    raise ValueError('Academic reference metadata exceeds the operation limit. '
+                                     'Select fewer references.')
             rows = tuple(self.get(identity) for identity in ids)
         return _export(rows, format, include_notes)
 
