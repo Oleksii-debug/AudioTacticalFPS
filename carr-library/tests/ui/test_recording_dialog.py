@@ -739,6 +739,43 @@ def test_microphone_open_failure_gives_recovery_steps_and_keeps_raw_diagnostic(v
     assert not view.values['saved'].items and view.values['buttons']['start'].enabled
 
 
+@pytest.mark.parametrize('language, connection, access', [
+    ('en', 'microphone is connected', 'desktop apps'),
+    ('uk', 'мікрофон підключено', 'класичних програм'),
+])
+def test_open_error_has_line_navigable_recovery_and_preserves_selected_take(view, language, connection, access):
+    view.values['frame'].ui_language = language
+    view.handlers = handlers(view.values)
+    view.handlers.show_records((view.result,), view.result['id'])
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.progress.fail = Mock()
+    raw = 'Opening the selected Windows microphone failed (1): Undefined external error.'
+    view.service.capture = Mock(side_effect=windows_recording.MicrophoneOpenError(raw))
+    view.handlers.start()
+    view.executor.finish()
+    view.progress.fail.assert_called_once()
+    notice = view.progress.fail.call_args.args[0]
+    lines = notice.splitlines()
+    assert len(lines) >= 3 and connection in lines[0] and access in lines[1]
+    assert ('Refresh microphones' if language == 'en' else 'Оновити список мікрофонів') in lines[2]
+    assert raw not in notice and view.values['status'].GetValue().endswith(raw)
+    assert view.values['saved'].GetSelection() == 0 and len(view.values['saved'].items) == 1
+    assert view.values['microphone'].GetSelection() == 0 and view.service.devices.call_count == 1
+    assert view.values['buttons']['refresh'].enabled and view.values['buttons']['start'].enabled
+    assert view.service.capture.call_count == 1 and not view.executor.pending
+    view.values['dialog'].EndModal.assert_not_called()
+    view.values['player'].play.assert_not_called()
+
+
+def test_monitor_inventory_failure_does_not_offer_microphone_access_steps(view):
+    view.service.monitoring_outputs.side_effect = AudioUnavailable('Monitoring output unavailable.')
+    view.handlers.refresh_outputs()
+    view.executor.finish()
+    assert view.values['status'].GetValue() == 'Monitoring output unavailable.'
+    assert view.progress.events[-1] == 'failed' and not view.captures
+
+
 def test_unrelated_failure_with_same_external_text_is_not_a_microphone_open_error(view):
     view.values['frame'].ui_language = 'uk'
     view.handlers = handlers(view.values)
