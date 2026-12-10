@@ -435,6 +435,12 @@ def retained_research_request(raw_input, frozen, model):
             'The selected input does not match the frozen case.')
     originals = {row['id']: row for row in frozen['sources']}
     require(len(originals) == len(frozen['sources']), 'Repeated frozen source identity.')
+    # The retained input and request may be internally consistent yet attach a
+    # different title or edition to the same original bytes. Bind the only
+    # model-disclosed metadata fields to the frozen catalog import mapping.
+    from scripts.qualify_local_research_answers import source_metadata_bindings
+    labels = {row['source_id']: (row['catalog_title'], row['catalog_edition'])
+              for row in source_metadata_bindings(frozen)}
     require(type(saved['sources']) is list and 1 <= len(saved['sources']) <= local_answers.MAX_SOURCES,
             'The selected input has an invalid source count.')
     sources, editions = [], set()
@@ -451,6 +457,8 @@ def retained_research_request(raw_input, frozen, model):
         require(identity.workspace == saved['workspace'] and identity.edition_id in originals,
                 'A selected input source belongs to a different edition or workspace.')
         original = originals[identity.edition_id]
+        require((anchor.metadata.title, anchor.metadata.edition) == labels[identity.edition_id],
+                'A selected source title or edition differs from its frozen catalog binding.')
         require(identity.asset_sha256 == sha256(original['text'].encode('utf-8')).hexdigest()
                 and anchor.quote and anchor.quote in original['text'],
                 'A selected excerpt differs from its frozen source.')
