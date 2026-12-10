@@ -328,6 +328,32 @@ def test_builtin_chain_is_captured_per_book_and_survives_managed_reopen(preset_v
     assert restored.project(1).original_script == first.source['text']
 
 
+@pytest.mark.parametrize('preset_view', ['en', 'uk'], indirect=True)
+@pytest.mark.parametrize('collision', [0, 1], ids=['dry', 'builtin'])
+def test_saved_preset_with_identical_name_is_distinct_in_choice_and_preview(preset_view, tmp_path, collision):
+    from carr_library.audio.effect_editing import EffectPreset
+    from carr_library.audio.models import Effect
+
+    view = preset_view
+    original = view.effect_preset.items[collision]
+    saved = EffectPreset(original, (Effect('gain', (('gain_db', -7),)),))
+    source = tmp_path / 'private-folder-name.json'
+    source.write_text(saved.to_text(), encoding='utf-8')
+    view.wx.dialog_result, view.wx.selected_path = view.wx.ID_OK, str(source)
+    view.dispatch('preset_load')
+    expected = ('З файлу: ' if view.frame.ui_language == 'uk' else 'From file: ') + original
+    assert view.effect_preset.GetStringSelection() == expected
+    assert view.preset_preview.GetValue().splitlines()[0] == expected
+    assert selected_preset(view) == saved
+    assert view.settings()['role'].effects == saved.effects
+
+    view.effect_preset.SetSelection(collision)
+    view.preset_changed()
+    assert view.effect_preset.GetStringSelection() == original
+    assert view.preset_preview.GetValue().splitlines()[0] == original
+    assert view.settings()['role'].effects != saved.effects
+
+
 def test_loaded_preset_captures_order_parameters_bypass_without_retaining_file(preset_view, library, tmp_path):
     from carr_library.audio.effect_editing import EffectPreset
     from carr_library.audio.models import Effect

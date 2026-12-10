@@ -87,6 +87,7 @@ _BOOK_UK = {
     'Effect preset for the next review': 'Набір ефектів для наступного перегляду',
     'Selected effect preset settings': 'Налаштування вибраного набору ефектів',
     'No effects': 'Без ефектів',
+    'From file: %s': 'З файлу: %s',
     'Choose an effect preset before capture.': 'Перед фіксацією виберіть набір ефектів.',
     'Effect %d: %s': 'Ефект %d: %s',
     'Load saved effect preset...': 'Завантажити збережений набір ефектів...',
@@ -737,8 +738,11 @@ class BookBatchDialog:
             # Book plans retain their immutable typed effects. Replacing this
             # one custom choice cannot change a previously captured review.
             self.effect_presets = (*self.builtin_effect_presets, preset)
+            # A saved name may be identical to a built-in or even "No effects".
+            # Speak its origin first, without revealing the path or renaming the preset.
             self.effect_preset.SetItems([self._text('No effects')]
-                                       + [item.name for item in self.effect_presets])
+                                       + [item.name for item in self.builtin_effect_presets]
+                                       + [self._text('From file: %s') % preset.name])
             self.effect_preset.SetSelection(len(self.effect_presets))
             self.preset_changed()
             self.report('Loaded effect preset. Review its settings before adding or replacing a book.')
@@ -750,7 +754,7 @@ class BookBatchDialog:
             effects = self.selected_effects()
             index = self.effect_preset.GetSelection()
             text = self._text('No effects') if not index else '\n'.join([
-                self.effect_presets[index - 1].name,
+                self.effect_preset.GetStringSelection(),
                 *(self._text('Effect %d: %s') % (number, effect_summary(effect, dialog_language(self.frame)))
                   for number, effect in enumerate(effects, 1))])
         except ValueError as error:
