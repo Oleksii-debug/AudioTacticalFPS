@@ -29,6 +29,7 @@ def source_picker(tmp_path, monkeypatch):
                 self.title, self.label = kwargs.get('title', ''), kwargs.get('label', '')
                 self.value = kwargs.get('value', False if type(self).__name__ == 'CheckBox' else '')
                 self.items = list(kwargs.get('choices', ()))
+                self.style = kwargs.get('style', 0)
                 self.name, self.selection, self.enabled = '', -1, True
                 self.bindings, self.modal_result = {}, None
                 widgets.append(self)
@@ -100,14 +101,23 @@ def test_real_picker_builds_localized_controls_and_accessible_names(source_picke
     assert view.dialog.escape_id == view.wx.ID_CLOSE
     assert not view.buttons['prepare'].enabled and view.buttons['close'].enabled
     assert all('&' not in widget.name for widget in widgets)
-    assert not view.frame.jobs
+    for field in (view.filter, view.books, view.kind, view.first, view.last, view.selected, view.status):
+        label = widgets[widgets.index(field) - 1]
+        assert isinstance(label, view.wx.StaticText) and label.label == field.name
+    assert all(button.name and button.name == button.label for button in view.buttons.values())
+    assert view.status.style & view.wx.TE_MULTILINE and view.status.style & view.wx.TE_READONLY
+    assert view.result is None and not view.frame.jobs
+    view.close()
+    assert view.cancel.is_set() and not view.alive
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
 def test_localized_selection_keeps_exact_source_title_kind_range_and_capture(source_picker, language):
     view, app, workspace, widgets = source_picker(language)
     title = 'Whole document {title} & оригінал'
-    book = app.add_text(workspace, title, 'First.\fSecond.\fThird.')
+    book = app.add_text(workspace, title, 'First.\fДругий & second.\fТретій {last}.')
+    # An existing picker retains its owner's language even if the frame setting changes.
+    view.frame.ui_language = 'uk' if language == 'en' else 'en'
     view.load(None, [])
     assert title in view.books.items[0]
     assert view.rows[0].edition_id == book['edition']
@@ -123,10 +133,11 @@ def test_localized_selection_keeps_exact_source_title_kind_range_and_capture(sou
     assert view.selections[0]['first'] == 2 and view.selections[0]['last'] == 3
     assert view.selected.items == [f'1. {title} — ' + ('Діапазон позицій джерела включно' if language == 'uk' else 'Inclusive source-location range') + ' — 2..3']
     view.capture()
-    assert view.dialog.modal_result == view.wx.ID_OK
+    assert view.dialog.modal_result == view.wx.ID_OK and not view.alive
     item, = view.result['documents']
     assert item['title'] == title and item['kind'] == 'range'
-    assert source_text(view.result) == 'Second.\n\nThird.'
+    assert source_text(view.result) == 'Другий & second.\n\nТретій {last}.'
+    assert item['context']['source_anchor']['quotation_authority'] is False
     assert view.frame.jobs == (
         ['Завантаження джерел перекладу', 'Підготовка точних джерел перекладу в заданому порядку']
         if language == 'uk' else
@@ -134,18 +145,24 @@ def test_localized_selection_keeps_exact_source_title_kind_range_and_capture(sou
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
-def test_non_numeric_source_position_has_actionable_localized_feedback(source_picker, language):
+@pytest.mark.parametrize('first,last', [('two', '3'), ('2', ''), ('3', '2')])
+def test_invalid_source_range_has_actionable_localized_feedback(source_picker, language, first, last):
     view, app, workspace, widgets = source_picker(language)
     app.add_text(workspace, 'Original', 'Exact source.')
     view.load(None, [])
     view.kind.SetSelection(1)
-    view.first.ChangeValue('two')
-    view.last.ChangeValue('3')
+    view.first.ChangeValue(first)
+    view.last.ChangeValue(last)
     view.add()
-    assert not view.selections and not view.busy
-    assert view.status.value == (
-        'Введіть цілі номери позицій для вибраного діапазону або розділу.' if language == 'uk' else
-        'Enter whole-number source positions for the selected range or chapter.')
+    assert not view.selections and not view.busy and view.result is None
+    if (first, last) == ('3', '2'):
+        assert view.status.value == (
+            'Укажіть діапазон позицій джерела з додатними номерами, включно з обома межами.'
+            if language == 'uk' else 'Choose a positive inclusive source-location range.')
+    else:
+        assert view.status.value == (
+            'Введіть цілі номери позицій для вибраного діапазону або розділу.' if language == 'uk' else
+            'Enter whole-number source positions for the selected range or chapter.')
     assert len(view.frame.jobs) == 1
 
 
@@ -166,3 +183,10 @@ def test_owned_feedback_is_localized_and_external_error_payload_stays_literal(so
     view.load(None, [])
     assert view.status.value == payload
     assert not view.busy and view.alive
+
+
+def test_ukrainian_open_admission_requires_an_active_library(source_picker):
+    view, app, workspace, widgets = source_picker('uk')
+    view.frame.active = None
+    with pytest.raises(ValueError, match='Відкрийте бібліотеку й завершіть поточну дію'):
+        TranslationSourcesDialog(view.frame, view.frame)
