@@ -460,7 +460,8 @@ def test_failed_fresh_speech_retains_watermark_focus_and_native_owner_without_ar
     assert 'armed' not in fixture.trace and 'SPACE' not in fixture.trace
 
 
-def modal_command_fixture(*, language='en', fault=None, batch=False, entry_focus=110):
+def modal_command_fixture(*, language='en', fault=None, batch=False, entry_focus=110,
+                          intro_seconds=9.4, button_seconds=None):
     """Use the real bounded pump and speech matcher with a delayed modal intro."""
     title = {'en': 'Audio and video conversion', 'uk': 'Перетворення аудіо й відео'}[language]
     name = {'en': 'Add files', 'uk': 'Додати файли'}[language]
@@ -468,14 +469,15 @@ def modal_command_fixture(*, language='en', fault=None, batch=False, entry_focus
     clock, trace, child_checks = [0.0], [], [0]
     focus_hwnd, extra, on_focus, scheduled = [entry_focus], [], [], []
     start = 1_000_000_000
+    first_seconds = (intro_seconds if batch else 10.06) if button_seconds is None else button_seconds
     arrival = dict(status='PENDING', after=4, clock='time.perf_counter_ns',
-                   started_ns=start, deadline_ns=start + 10_000_000_000, timeout_seconds=10)
+                   started_ns=start, deadline_ns=start + 15_000_000_000, timeout_seconds=15)
     intro = dict(sequence=5, kind='speech', target_pid=77, nvda_pid=88,
-        perf_counter_ns=start + 9_400_000_000,
+        perf_counter_ns=start + int(intro_seconds * 1_000_000_000),
         focus=dict(process_id=77, hwnd=120, role='UNKNOWN', name=None),
         text=[title + '  ', 'dialog  ', 'Initial modal description.'])
     first = dict(sequence=6, kind='speech', target_pid=77, nvda_pid=88,
-        perf_counter_ns=start + (9_400_000_000 if batch else 10_060_000_000),
+        perf_counter_ns=start + int(first_seconds * 1_000_000_000),
         focus=dict(process_id=77, hwnd=110, role='BUTTON', name=caption), text=[caption, 'button'])
     if fault == 'stale-intro':
         intro['sequence'] = arrival['after']
@@ -508,12 +510,11 @@ def modal_command_fixture(*, language='en', fault=None, batch=False, entry_focus
 
     def read_events(path):
         rows = [dict(sequence=4)]
-        if fault != 'absent-intro' and clock[0] >= 9.4:
+        if fault != 'absent-intro' and clock[0] >= intro_seconds:
             rows.append(intro)
-        when = 9.4 if batch else 10.06
-        if fault != 'absent-button' and clock[0] >= when:
+        if fault != 'absent-button' and clock[0] >= first_seconds:
             rows.append(first)
-        if clock[0] >= 9.4:
+        if clock[0] >= intro_seconds:
             rows.extend(extra)
             rows.extend(row for when, row in scheduled if clock[0] >= when)
         return sorted(rows, key=lambda row: row['sequence'])
@@ -522,7 +523,7 @@ def modal_command_fixture(*, language='en', fault=None, batch=False, entry_focus
         if hwnd == 120:
             child_checks[0] += 1
             if fault == 'late-final-check' and child_checks[0] == 2:
-                clock[0] = 10.0
+                clock[0] = 15.0
             return 999 if fault == 'foreign-native-child' else 77
         return 77
 
@@ -551,7 +552,7 @@ def modal_command_fixture(*, language='en', fault=None, batch=False, entry_focus
         monotonic=lambda: clock[0], deadline=180, events=Path('synthetic-events'),
         support=SimpleNamespace(read_events=read_events, spoken=support_namespace['spoken'],
                                 window_pid=window_pid),
-        nvda=SimpleNamespace(pid=88, poll=lambda: None), native=native,
+        nvda=SimpleNamespace(pid=88, poll=lambda: 9 if fault == 'stopped-nvda' else None), native=native,
         frame=SimpleNamespace(IsEnabled=lambda: False), language=language, pid=77,
         gui=SimpleNamespace(Yield=lambda: trace.append('yield')),
         wx=SimpleNamespace(MilliSleep=lambda ms: clock.__setitem__(0, clock[0] + ms / 1000),
@@ -561,7 +562,10 @@ def modal_command_fixture(*, language='en', fault=None, batch=False, entry_focus
     tree = ast.parse(SOURCE.read_text(encoding='utf-8'), filename=str(SOURCE))
     route = next(node for node in tree.body
                  if isinstance(node, ast.FunctionDef) and node.name == 'extra_route')
-    definitions = []
+    definitions = [node for node in tree.body if isinstance(node, ast.Assign)
+                   and any(isinstance(target, ast.Name) and target.id == 'INITIAL_MODAL_READY_SECONDS'
+                           for target in node.targets)]
+    assert len(definitions) == 1
     for function in ('modal_announcement', 'button_focus_continuous', 'verify_modal_arrival', 'pump', 'owned',
                      'button', 'admit_media_arrival'):
         definition, = [node for node in tree.body + route.body
@@ -607,25 +611,32 @@ def test_modal_admission_refuses_absent_stale_or_unowned_announcements(fault):
     fixture = modal_command_fixture(fault=fault)
     with pytest.raises(AssertionError, match='Fresh owned native modal announcement absent'):
         fixture.admit()
-    assert 10 <= fixture.clock[0] < 10.1
+    assert 15 <= fixture.clock[0] < 15.1
     assert fixture.arrival['status'] == 'PENDING'
+    wait = fixture.arrival['wait']
+    assert wait['status'] == 'DEADLINE_EXPIRED' and wait['seconds'] == 15
+    assert wait['started'] == 0 and wait['deadline'] == 15
+    assert wait['finished'] >= wait['deadline'] and wait['dispatches'] > 0
     assert not fixture.report['actions'] and 'focus' not in fixture.trace
 
 
 def test_modal_deadline_cannot_restart_when_the_ready_callback_is_late():
     fixture = modal_command_fixture()
-    fixture.clock[0] = 10.0
+    fixture.clock[0] = 15.0
     with pytest.raises(AssertionError, match='Fresh owned native modal announcement absent'):
         fixture.admit()
-    assert fixture.clock[0] == 10.0 and not fixture.trace
+    assert fixture.clock[0] == 15.0 and not fixture.trace
     assert fixture.arrival['status'] == 'PENDING'
+    assert fixture.arrival['wait'] == {'clock': 'time.monotonic', 'status': 'NOT_STARTED'}
+    assert fixture.arrival['callback_ns'] == fixture.arrival['deadline_ns']
+    assert fixture.arrival['remaining_seconds_before_wait'] == 0
 
 
 def test_modal_final_owner_check_cannot_accept_at_the_deadline():
     fixture = modal_command_fixture(fault='late-final-check')
     with pytest.raises(AssertionError, match='Native modal admission expired'):
         fixture.admit()
-    assert fixture.clock[0] == 10.0 and fixture.arrival['status'] == 'PENDING'
+    assert fixture.clock[0] == 15.0 and fixture.arrival['status'] == 'PENDING'
 
 
 def test_first_button_already_in_the_modal_read_batch_keeps_its_fresh_bound_receipt():
@@ -820,7 +831,7 @@ def test_modal_admission_does_not_weaken_the_first_button_or_its_ten_second_gate
     ('after', 5), ('pid', 999), ('nvda_pid', 999), ('owned_window', 999),
     ('foreground_window', 999), ('focus_window_pid', 999), ('focus_in_modal', False),
     ('parent_disabled', False), ('modal', False), ('title', 'Other dialog'),
-    ('announced_role', 'button'), ('observed_ns', 11_000_000_000),
+    ('announced_role', 'button'), ('observed_ns', 16_000_000_000), ('timeout_seconds', 10),
     ('deadline_ns', 12_000_000_000), ('speech_sequence', 4),
 ])
 def test_modal_receipt_verifier_rejects_relabelled_owner_time_or_speech(field, value):
@@ -844,3 +855,52 @@ def test_modal_receipt_verifier_requires_the_exact_following_first_button(field,
     action[field] = value
     with pytest.raises(AssertionError, match='native modal-arrival speech'):
         fixture.verify(action=action)
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+def test_initial_modal_budget_admits_observed_c90_arrival_before_fresh_command(language):
+    fixture = modal_command_fixture(language=language, intro_seconds=10.0280641,
+                                    button_seconds=10.6)
+    original_deadline = fixture.arrival['deadline_ns']
+    fixture.admit()
+    arrival = fixture.arrival
+    assert 10.0280641 <= fixture.clock[0] < 10.1
+    assert arrival['timeout_seconds'] == 15
+    assert arrival['deadline_ns'] == original_deadline == arrival['started_ns'] + 15_000_000_000
+    assert arrival['wait']['status'] == 'READY'
+    assert arrival['wait']['started'] == 0 and arrival['wait']['deadline'] == 15
+    assert arrival['wait']['finished'] < arrival['wait']['deadline']
+    assert arrival['last_observed_sequence'] == fixture.intro['sequence']
+    fixture.command()
+    admission, = fixture.report['action_admissions']
+    assert 10.6 <= fixture.clock[0] < 10.7
+    assert admission['speech_basis'] == 'current_tail'
+    assert admission['matching_speech_sequence'] == fixture.first['sequence']
+    for wait in (admission['focus_wait'], admission['speech_wait']):
+        assert wait['seconds'] == 10 and wait['deadline'] == wait['started'] + 10
+        assert wait['status'] == 'READY' and wait['finished'] < wait['deadline']
+    fixture.verify()
+
+
+@pytest.mark.parametrize('intro_seconds', [15.0, 15.02])
+def test_initial_modal_budget_refuses_arrival_at_or_after_its_fixed_deadline(intro_seconds):
+    fixture = modal_command_fixture(intro_seconds=intro_seconds, button_seconds=15.5)
+    original_deadline = fixture.arrival['deadline_ns']
+    with pytest.raises(AssertionError, match='Fresh owned native modal announcement absent'):
+        fixture.admit()
+    assert 15 <= fixture.clock[0] < 15.1
+    assert fixture.arrival['deadline_ns'] == original_deadline
+    assert fixture.arrival['wait']['status'] == 'DEADLINE_EXPIRED'
+    assert fixture.arrival['wait']['deadline'] == 15
+    assert not fixture.report['actions'] and 'focus' not in fixture.trace
+
+
+def test_modal_readiness_diagnostic_preserves_owned_nvda_exit_failure():
+    fixture = modal_command_fixture(fault='stopped-nvda')
+    with pytest.raises(AssertionError, match='Owned NVDA stopped'):
+        fixture.admit()
+    wait = fixture.arrival['wait']
+    assert wait['status'] == 'ERROR'
+    assert wait['error'] == 'AssertionError: Owned NVDA stopped.'
+    assert wait['started'] == wait['finished'] == 0 and wait['deadline'] == 15
+    assert fixture.arrival['last_observed_sequence'] == fixture.arrival['after']
+    assert not fixture.report['actions'] and 'focus' not in fixture.trace
