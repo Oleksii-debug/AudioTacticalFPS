@@ -38,7 +38,7 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 3
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -46,9 +46,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p res10-gold-results
-          git rev-parse HEAD | tee res11-source-results/tested-commit.txt
+          git rev-parse HEAD | tee res10-gold-results/tested-commit.txt
           test "$(git rev-parse HEAD)" = "$RES11_TESTED_SHA"
-          git rev-parse HEAD:carr-library/src | tee res11-source-results/source-tree.txt
+          git rev-parse HEAD:carr-library/src | tee res10-gold-results/source-tree.txt
           python - <<'PY'
           import importlib.metadata as metadata
           from pathlib import Path
@@ -69,12 +69,12 @@ jobs:
               raise SystemExit('Application must remain uninstalled.')
           PY
           python -m pip check
-          python -m pip list --format=json > res11-source-results/dependencies.json
+          python -m pip list --format=json > res10-gold-results/dependencies.json
       - name: Verify the complete gold and threshold source contracts without inference
         run: |
           set -euo pipefail
-          test "$(git rev-parse HEAD^)" = "043b9cab6b5c2246665e2e28a325e345a75d9018"
-          test "$(git diff --name-only HEAD^ HEAD)" = ".github/workflows/res11-convergence-source.yml"
+          test "$(git rev-parse HEAD~2)" = "043b9cab6b5c2246665e2e28a325e345a75d9018"
+          test "$(git -C .. diff --name-only 043b9cab6b5c2246665e2e28a325e345a75d9018 HEAD)" = ".github/workflows/res11-convergence-source.yml"
           python scripts/ci_check.py --jobs 2 tests/search/test_res11_evaluation_input_integrity.py tests/search/test_res11_threshold_selection.py tests/search/test_res11_prominence_diagnostic.py tests/search/test_res11_diagnostic_admission.py 2>&1 | tee res10-gold-results/strict-source.txt
           git diff --exit-code HEAD -- src bootstrap tests scripts packaging
       - if: always()
