@@ -1,0 +1,374 @@
+{
+  "schema": "carr-whole-request-wire6-source-checks/1",
+  "status": "SOURCE_IMPLEMENTED_NOT_MODEL_QUALIFIED",
+  "parent_commit": "e9a42fb116d1d5de8534f0a45ffdf29d08bdf2ab",
+  "parent_tree": "19778f17b9951c23ab51e72220864561d869af81",
+  "service": {
+    "before": {
+      "bytes": 30571,
+      "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+      "git_blob_sha1": "902c8c145c7ef12c999243643ae95e993aaf0002"
+    },
+    "after": {
+      "bytes": 32038,
+      "sha256": "16dd09740ffb16b484e65d8a5f3a9d9322e896c2c8ab0da747ff4cfa98b02603",
+      "git_blob_sha1": "327af1a2bceff83ce51d7b9fa78fe99dbbe498ce"
+    }
+  },
+  "prompt_sha256": {
+    "answer_en": {
+      "characters": 2861,
+      "bytes": 2861,
+      "sha256": "dcd3c370bfa6e3cdd0d39b573dd4dbd0d4b06a4121be86372b56eed96035ee35"
+    },
+    "answer_uk": {
+      "characters": 2863,
+      "bytes": 2863,
+      "sha256": "1114db68d9df06745fb518a12ce2953b69cf42d88346076e14a10f40b141aa8d"
+    },
+    "summary_en": {
+      "characters": 3114,
+      "bytes": 3114,
+      "sha256": "da0fd966035319eb0fac2785cfc43ec3913e348e96027bb4509a52158b0e98c5"
+    },
+    "summary_uk": {
+      "characters": 3116,
+      "bytes": 3116,
+      "sha256": "bc025c17dd872c94999a28c7c3f5d2e24b6c0298c565c2c929b6054375bf1401"
+    }
+  },
+  "output_contract": {
+    "schema": "carr-research-draft/6",
+    "stored_schema": "carr-research-draft/1",
+    "root_fields": [
+      "audit",
+      "findings",
+      "schema"
+    ],
+    "audit_evidence_chars": 240,
+    "coverage_fields": [
+      "action_method_order",
+      "attributes_units_editions",
+      "conditions_exceptions",
+      "current_state_or_relation",
+      "intervals"
+    ],
+    "coverage_field_chars": 80,
+    "unresolved_items": 4,
+    "unresolved_item_chars": 40,
+    "audit_total_chars": 800,
+    "findings": 33,
+    "finding_chars": 1800,
+    "basis_refs": 64,
+    "validation_before_abstention": true,
+    "repeated_unresolved_allowed": true,
+    "hidden_audit_answer_credit": false
+  },
+  "service_ast": {
+    "changed_definitions": [
+      "research_prompt",
+      "research_schema",
+      "_parse"
+    ],
+    "identical_definitions": [
+      "_abstention",
+      "_check",
+      "_text",
+      "ResearchSource",
+      "ResearchInput",
+      "ResearchSpan",
+      "research_spans",
+      "ResearchClaim",
+      "ResearchDraft",
+      "prepare_research",
+      "research_request",
+      "_revalidate",
+      "_parse_stored_draft",
+      "generate_research",
+      "render_research",
+      "save_research"
+    ],
+    "added_definitions": [],
+    "removed_definitions": [],
+    "unchanged_generate_through_eof_bytes": 8300,
+    "unchanged_generate_through_eof_sha256": "e90af47bc206de2ada961266ff91a0f8fa0a42315f6bf53a2aaa183cc806c8b7"
+  },
+  "current_test_ast": {
+    "identical_definitions": [
+      "research",
+      "generate",
+      "test_actual_scoped_evidence_is_separate_from_generated_prose",
+      "test_changed_exact_span_changes_the_approved_request_identity",
+      "test_empty_topic_abstains_without_a_model_or_profile",
+      "test_approved_actual_request_uses_its_immutable_mode_prefix",
+      "test_wrong_mode_approval_never_sends_the_different_request",
+      "test_unknown_prompt_mode_is_rejected_before_a_provider_request",
+      "test_original_change_after_consent_is_rejected_before_transmission",
+      "test_source_selection_changed_during_model_call_discards_response",
+      "test_changed_local_profile_cannot_authorize_or_publish",
+      "test_remote_profile_and_other_library_ledger_never_receive_excerpts",
+      "test_stop_and_duplicate_operation_do_not_resend",
+      "test_cancel_after_model_response_does_not_save_or_return_draft",
+      "test_save_creates_ordinary_note_and_reopen_uses_no_model",
+      "test_removed_or_archived_source_topic_cannot_save_after_preview",
+      "test_input_limits_reject_without_silently_truncating",
+      "test_generated_notes_do_not_duplicate_source_budget_or_change_ids",
+      "test_repeated_answers_bind_original_records_without_reference_chains",
+      "two_source_draft",
+      "test_focused_summary_can_cite_only_relevant_selected_source",
+      "test_all_references_survive_restore_and_second_original_is_rechecked",
+      "test_reopen_rejects_missing_or_stale_second_reference_record",
+      "test_editable_note_cannot_remove_immutable_reference_checks",
+      "test_damaged_original_cannot_be_submitted_or_saved",
+      "ActionFrame",
+      "actions",
+      "test_ordinary_research_action_prepares_approves_generates_and_saves",
+      "test_consent_cancel_has_no_model_or_note_side_effect",
+      "test_scope_change_after_preparation_does_not_open_profile_consent",
+      "test_scope_change_after_consent_does_not_transmit",
+      "test_review_close_keeps_current_notes_and_does_not_resend",
+      "test_existing_stop_event_reaches_the_model_request",
+      "test_stop_after_prepare_returns_does_not_open_consent_or_clear_stop",
+      "test_stop_after_generate_returns_does_not_open_review_or_save",
+      "test_new_action_clearing_stop_does_not_revive_an_old_completion",
+      "test_stop_during_modal_does_not_schedule_a_stage_that_clears_stop",
+      "test_reentrant_new_action_invalidates_the_old_modal_result",
+      "test_late_stop_does_not_hide_an_already_committed_save_receipt"
+    ],
+    "removed_original_names": [
+      "part",
+      "test_a_part_cannot_supply_its_own_source_identity_or_citation_field",
+      "test_any_missing_part_abstains_without_requiring_partial_findings_to_be_published",
+      "test_canonical_span_order_cannot_disguise_a_duplicate_part",
+      "test_missing_first_part_does_not_bypass_validation_of_later_parts",
+      "test_part_text_limits_preserve_exact_text_without_trimming",
+      "test_wire5_has_no_model_status_and_host_derives_missing_abstention"
+    ],
+    "added_names": [
+      "finding",
+      "test_a_finding_cannot_supply_its_own_source_identity_or_citation_field",
+      "test_any_missing_link_abstains_without_publishing_partial_findings",
+      "test_canonical_span_order_cannot_disguise_a_duplicate_finding",
+      "test_unresolved_link_does_not_bypass_full_response_validation",
+      "test_whole_request_text_limits_preserve_exact_text_without_trimming",
+      "test_wire6_has_no_model_status_or_rewritten_question_and_host_derives_abstention"
+    ]
+  },
+  "byte_exact_unchanged": {
+    "src/carr_library/providers.py": {
+      "bytes": 100484,
+      "sha256": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6",
+      "git_blob_sha1": "dcecdc2dfc94950d6d46ea65f29d0238546090a3"
+    },
+    "scripts/qualify_local_research_answers.py": {
+      "bytes": 24538,
+      "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+      "git_blob_sha1": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+    },
+    "tests/e2e/test_provider_research_schema.py": {
+      "bytes": 12234,
+      "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+      "git_blob_sha1": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+    },
+    "tests/e2e/test_provider_capabilities.py": {
+      "bytes": 21320,
+      "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+      "git_blob_sha1": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+    },
+    "tests/research/test_historical_wire4_parser.py": {
+      "bytes": 8319,
+      "sha256": "4980f34d65c4b5fbc7d81d3134e6faeab7a139d534e5deeebe2b001853d35435",
+      "git_blob_sha1": "b6f3f98637fc5e20bfd82aa6e7980497b16def45"
+    },
+    "tests/research/test_research_answer_regression.py": {
+      "bytes": 12285,
+      "sha256": "7d723edebd2ba8063afcb2a864bed75a28e381c5ce0e9a6c99b68966bdb72836",
+      "git_blob_sha1": "363f5948bf4c259510604a272b086b8890162f59"
+    },
+    "tests/research/test_source_group_research_auditor.py": {
+      "bytes": 45110,
+      "sha256": "5e3d21cad0bf303333e94089c5d425536c11293b91281e282a70d879a3fbbf4f",
+      "git_blob_sha1": "0cffae35df3b6ef2dd3a0430b5e4fbb4f2577a19"
+    },
+    "tests/research/test_part_grounded_research_auditor.py": {
+      "bytes": 44869,
+      "sha256": "7932dde2af9fcb238ef64be59f5ac97f280d6b1c095fb9f002f731c6fda164d2",
+      "git_blob_sha1": "d4f7496b5aa207aa3ccd5f170d2a548c9e3021ee"
+    },
+    "tests/research/test_research_parts_regression.py": {
+      "bytes": 10552,
+      "sha256": "68bf5be3ca68bb1b5956e9a638caa26d8b6d73145cb9b48944028ea38d442208",
+      "git_blob_sha1": "cc6a037260ee4d6266d4bf7359a35e391126a685"
+    }
+  },
+  "historical_wire5": {
+    "source_commit": "7aa886498bc7093987128554f21948fa9963c599",
+    "fixture": {
+      "bytes": 30571,
+      "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+      "git_blob_sha1": "902c8c145c7ef12c999243643ae95e993aaf0002"
+    },
+    "pure_helpers": [
+      "_text",
+      "_abstention",
+      "research_spans",
+      "_parse"
+    ],
+    "no_old_transport_import": true
+  },
+  "files": {
+    "src/carr_library/research/local_answers.py": {
+      "change": "modified",
+      "before": {
+        "bytes": 30571,
+        "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+        "git_blob_sha1": "902c8c145c7ef12c999243643ae95e993aaf0002"
+      },
+      "after": {
+        "bytes": 32038,
+        "sha256": "16dd09740ffb16b484e65d8a5f3a9d9322e896c2c8ab0da747ff4cfa98b02603",
+        "git_blob_sha1": "327af1a2bceff83ce51d7b9fa78fe99dbbe498ce"
+      }
+    },
+    "tests/research/test_local_answers.py": {
+      "change": "modified",
+      "before": {
+        "bytes": 55232,
+        "sha256": "ed070ea35188e1b1d4efaee14d19e14834f8c9a801f5d1a2c56114b220fe6aef",
+        "git_blob_sha1": "e668835ab480e9688251fe59c94fa52655f58021"
+      },
+      "after": {
+        "bytes": 53459,
+        "sha256": "f479fbe0b5d39b16b660580936eb4937419f974adc9870ec3a450470d89fab2e",
+        "git_blob_sha1": "25607c8db91ca1b54e43eb4b109b18dafe0754bc"
+      }
+    },
+    "tests/research/test_local_answer_qualification.py": {
+      "change": "modified",
+      "before": {
+        "bytes": 16490,
+        "sha256": "308e3451c9cf4176ef799c2bdfd7f694582d333650b3de271b883af5f76decb6",
+        "git_blob_sha1": "35fc5e8a74982d5ec23a2e697e64d0233ec86662"
+      },
+      "after": {
+        "bytes": 16575,
+        "sha256": "7a980b7dd5f6e2c65b9984b86ccd000ec5ff1ab49f517308c3eba24d9b48137c",
+        "git_blob_sha1": "9143436f854991d73c4dfb57488d4f127d866d1e"
+      }
+    },
+    "tests/ui/native_local_research_smoke.py": {
+      "change": "modified",
+      "before": {
+        "bytes": 36219,
+        "sha256": "b588cd2f049d283b8434f831bd35e339d5b1d6981251052e7309a7b1fa6372f4",
+        "git_blob_sha1": "1761e2435b9195a3549651570372e4e510adfbf1"
+      },
+      "after": {
+        "bytes": 36175,
+        "sha256": "1f8c9252e09030515c06b099c8016a8de2a4f159f794823fd106915ad5e92ea2",
+        "git_blob_sha1": "6ba130abd524568108dd28cbfe2f9e4e269f842c"
+      }
+    },
+    "tests/research/fixtures/historical_wire5_local_answers_7aa.py.txt": {
+      "change": "added",
+      "after": {
+        "bytes": 30571,
+        "sha256": "4f0f06e83563624985d9f5949d57bfb60465b55516f7a8778f8550727c92a20f",
+        "git_blob_sha1": "902c8c145c7ef12c999243643ae95e993aaf0002"
+      }
+    },
+    "tests/research/test_historical_wire5_parser.py": {
+      "change": "added",
+      "after": {
+        "bytes": 8567,
+        "sha256": "b59e5aa9f07aae8f07ba00c7e9f27cd4ce6a81f8f3c284f84f50cd6e4d1f126d",
+        "git_blob_sha1": "43d01695b2d0ba3e7f480d0d80cd863a62b86a5e"
+      }
+    },
+    "docs/evidence/res11-local-research-answers-20261209/v10/whole-request-wire6-source-protocol.md": {
+      "change": "added",
+      "after": {
+        "bytes": 6095,
+        "sha256": "cb26d780701be41b2f80953ce82cc05b9c616a31dca464dbb1acfccfad0ad9df",
+        "git_blob_sha1": "24d90f54276c7990991d3bae01d39f76609eb8ae"
+      }
+    },
+    "docs/evidence/res11-local-research-answers-20261209/v10/initial-current-service-tests.log": {
+      "change": "added",
+      "after": {
+        "bytes": 32880,
+        "sha256": "bd08059aeb9e16d1aa2bfed253c16879c92c136a8057617bd819b444d79bc840",
+        "git_blob_sha1": "81c9da6a30dd8ea0f59b5be4bacf355f4f151932"
+      }
+    },
+    "docs/evidence/res11-local-research-answers-20261209/v10/initial-eight-module-tests.log": {
+      "change": "added",
+      "after": {
+        "bytes": 108900,
+        "sha256": "3e14a8bd1c040f125edc8fe0426829b24f45cc52f7e2729346252dfd1c60ce4b",
+        "git_blob_sha1": "b36efe4cc0236b51571462c3389773262fff80d4"
+      }
+    },
+    "docs/evidence/res11-local-research-answers-20261209/v10/failed-git-context-confirmation.log": {
+      "change": "added",
+      "after": {
+        "bytes": 27237,
+        "sha256": "7ee03b37a29f98cdfb1df356f389e47a3349f22bf1a8e50d7034720dbe4eb7d4",
+        "git_blob_sha1": "72a969506512a746f527b02f8e06774182fd3b3a"
+      }
+    },
+    "docs/evidence/res11-local-research-answers-20261209/v10/qualification-shallow-context-confirmation.log": {
+      "change": "added",
+      "after": {
+        "bytes": 2224,
+        "sha256": "f9a9b28d1ea64d0af1e517f55c00fca3b1734dc9cb945d61af33775b76b93e12",
+        "git_blob_sha1": "c6bab2c2e3202705ebda850b492e2546faf86102"
+      }
+    }
+  },
+  "diagnostic_tests": {
+    "final_pass_counts": {
+      "tests/research/test_local_answers.py": 128,
+      "tests/research/test_historical_wire5_parser.py": 42,
+      "tests/research/test_local_answer_qualification.py": 5,
+      "tests/e2e/test_provider_research_schema.py": 62,
+      "tests/e2e/test_provider_capabilities.py": 58,
+      "tests/research/test_historical_wire4_parser.py": 33,
+      "tests/research/test_research_answer_regression.py": 29,
+      "tests/research/test_source_group_research_auditor.py": 39
+    },
+    "total_passed": 396,
+    "remaining_failures": 0,
+    "skipped": 0,
+    "actual_model_calls": 0,
+    "initial_combined_run": {
+      "passed": 393,
+      "failed": 3,
+      "cause": "Diagnostic copy had no valid Git HEAD; qualification tests call git rev-parse HEAD."
+    },
+    "first_metadata_confirmation": {
+      "passed": 2,
+      "failed": 3,
+      "cause": "Depth-unbounded local fetch encountered incomplete preexisting ancestor objects; no valid diagnostic HEAD was established."
+    },
+    "resolved_context": {
+      "head": "1f8f558ffc41e140aa17b225125df8b74d979133",
+      "method": "Read-only depth-one fetch of existing local source into the isolated copy; detached HEAD. Exact e9 baseline overlays and candidate files remain the tested working tree.",
+      "qualification_module_passed": 5,
+      "qualification_assertions_unchanged": true
+    },
+    "logs": [
+      "initial-current-service-tests.log",
+      "initial-eight-module-tests.log",
+      "failed-git-context-confirmation.log",
+      "qualification-shallow-context-confirmation.log"
+    ],
+    "limitations": [
+      "Synthetic transports only; no model inference.",
+      "Working-copy diagnostics, not frozen-source quality qualification.",
+      "Native Windows UI execution not run in this source task."
+    ]
+  },
+  "publication_scope": "Service and necessary tests/protocol only. No provider, qualifier, old auditor, harness, policy, corpus, expected label, quality threshold, default, installer, main or release changes.",
+  "broader_acceptance": "Plan6 remains NOT DONE; actual immutable source/native/model acceptance is separate."
+}

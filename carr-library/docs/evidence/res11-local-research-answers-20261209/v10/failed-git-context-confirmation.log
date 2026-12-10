@@ -1,0 +1,433 @@
+RUN: required suite: tests/research/test_local_answer_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-6f8c-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/37269e3e0ee9/wire6-service/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer] FAILED [ 20%]
+tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary] FAILED [ 40%]
+tests/research/test_local_answer_qualification.py::test_distinct_edition_titles_share_one_declared_work_and_remain_reversible PASSED [ 60%]
+tests/research/test_local_answer_qualification.py::test_shared_work_with_identical_titles_keeps_original_metadata PASSED [ 80%]
+tests/research/test_local_answer_qualification.py::test_late_cohort_setup_failure_prevents_all_model_dispatches_and_keeps_frozen_bytes FAILED [100%]
+
+=================================== FAILURES ===================================
+__ test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer] ___
+
+tmp_path = PosixPath('/tmp/carr-ci-_kdyvs03/pytest/test_actual_library_harness_ex0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f806a32de80>
+positive_mode = 'answer'
+
+    @pytest.mark.parametrize('positive_mode', ['answer', 'summary'])
+    def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, monkeypatch, positive_mode):
+        cases = [dict(id='plumbing-a', language='en', mode=positive_mode,
+            question='How long was the synthetic observation?',
+            sources=[dict(id='source-a', title='Plumbing fixture',
+                text='The synthetic observation lasted 37 minutes. Every result was retained beside the original review log.')],
+            expected_status='answer', expected_claim_substrings=['37'],
+            forbidden_claim_substrings=['EXPECTED_LABEL_SENTINEL'],
+            expected_facts=[dict(meaning='EXPECTED_LABEL_SENTINEL', evidence_ids=['source-a'])]),
+            dict(id='plumbing-b', language='uk', mode='answer',
+            question='Яку температуру виміряли?',
+            sources=[dict(id='source-b', title='Тестова нотатка',
+                text='Вимірювання температури не проводили.')],
+            expected_status='abstain', expected_claim_substrings=[], forbidden_claim_substrings=[])]
+        fixture = tmp_path / 'fixture.json'
+        policy = tmp_path / 'policy.json'
+        fixture.write_text(json.dumps(dict(cases=cases)), encoding='utf-8')
+        policy.write_text(json.dumps(dict(provenance='SYNTHETIC_PLUMBING_ONLY',
+            required_case_count=2, required_languages=['en', 'uk'])), encoding='utf-8')
+        calls = []
+    
+        class SyntheticTransport:
+            def post(self, profile, route, body, headers, **options):
+                wire = json.loads(body)
+                calls.append(wire)
+                # Every case must already have its real imported/authenticated
+                # source input before even the first model dispatch of a cohort.
+                output = Path(qualification._current_test_output)
+                setup = json.loads((output / 'source-setup-preflight.json').read_text())
+                assert setup['status'] == 'PASS' and setup['model_calls'] == 0
+                assert len(setup['cases']) == 2
+                assert all((output / row['directory'] / 'input.json').is_file() for row in setup['cases'])
+                # The second deliberately unsupported claim must remain a failed
+                # result with raw evidence, not be retried or rewritten as abstention.
+                text = ('The synthetic observation lasted 37 minutes.' if len(calls) % 2 == 1
+                        else 'Температура становила 99 градусів.')
+                data = json.loads(wire['messages'][1]['content'])
+                draft = dict(audit=dict(
+                    evidence='The supplied excerpt is the stated basis for this synthetic fixture response.',
+                    request_coverage={key: '' for key in qualification.local_answers.COVERAGE_FIELDS},
+                    unresolved=[]), findings=[dict(basis=[data['sources'][0]['spans'][0]['id']], text=text)],
+                    schema=qualification.local_answers.SCHEMA)
+                return json.dumps(dict(model=profile.model, choices=[dict(index=0,
+                    finish_reason='stop', message=dict(role='assistant', content=json.dumps(draft)))] )).encode()
+    
+        monkeypatch.setattr(qualification, 'DirectTransport', SyntheticTransport)
+        original_prepare = qualification.prepare_cohort
+        def observe_prepare(app, cases, output):
+            monkeypatch.setattr(qualification, '_current_test_output', str(output), raising=False)
+            return original_prepare(app, cases, output)
+        monkeypatch.setattr(qualification, 'prepare_cohort', observe_prepare)
+>       source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/research/test_local_answer_qualification.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:466: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', 'rev-parse', 'HEAD'],)
+kwargs = {'stdout': -1, 'text': True}
+process = <Popen: returncode: 128 args: ['git', 'rev-parse', 'HEAD']>
+stdout = 'HEAD\n', stderr = None, retcode = 128
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: CalledProcessError
+----------------------------- Captured stderr call -----------------------------
+fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+__ test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary] __
+
+tmp_path = PosixPath('/tmp/carr-ci-_kdyvs03/pytest/test_actual_library_harness_ex1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f8069b39d90>
+positive_mode = 'summary'
+
+    @pytest.mark.parametrize('positive_mode', ['answer', 'summary'])
+    def test_actual_library_harness_excludes_labels_and_keeps_raw_failure(tmp_path, monkeypatch, positive_mode):
+        cases = [dict(id='plumbing-a', language='en', mode=positive_mode,
+            question='How long was the synthetic observation?',
+            sources=[dict(id='source-a', title='Plumbing fixture',
+                text='The synthetic observation lasted 37 minutes. Every result was retained beside the original review log.')],
+            expected_status='answer', expected_claim_substrings=['37'],
+            forbidden_claim_substrings=['EXPECTED_LABEL_SENTINEL'],
+            expected_facts=[dict(meaning='EXPECTED_LABEL_SENTINEL', evidence_ids=['source-a'])]),
+            dict(id='plumbing-b', language='uk', mode='answer',
+            question='Яку температуру виміряли?',
+            sources=[dict(id='source-b', title='Тестова нотатка',
+                text='Вимірювання температури не проводили.')],
+            expected_status='abstain', expected_claim_substrings=[], forbidden_claim_substrings=[])]
+        fixture = tmp_path / 'fixture.json'
+        policy = tmp_path / 'policy.json'
+        fixture.write_text(json.dumps(dict(cases=cases)), encoding='utf-8')
+        policy.write_text(json.dumps(dict(provenance='SYNTHETIC_PLUMBING_ONLY',
+            required_case_count=2, required_languages=['en', 'uk'])), encoding='utf-8')
+        calls = []
+    
+        class SyntheticTransport:
+            def post(self, profile, route, body, headers, **options):
+                wire = json.loads(body)
+                calls.append(wire)
+                # Every case must already have its real imported/authenticated
+                # source input before even the first model dispatch of a cohort.
+                output = Path(qualification._current_test_output)
+                setup = json.loads((output / 'source-setup-preflight.json').read_text())
+                assert setup['status'] == 'PASS' and setup['model_calls'] == 0
+                assert len(setup['cases']) == 2
+                assert all((output / row['directory'] / 'input.json').is_file() for row in setup['cases'])
+                # The second deliberately unsupported claim must remain a failed
+                # result with raw evidence, not be retried or rewritten as abstention.
+                text = ('The synthetic observation lasted 37 minutes.' if len(calls) % 2 == 1
+                        else 'Температура становила 99 градусів.')
+                data = json.loads(wire['messages'][1]['content'])
+                draft = dict(audit=dict(
+                    evidence='The supplied excerpt is the stated basis for this synthetic fixture response.',
+                    request_coverage={key: '' for key in qualification.local_answers.COVERAGE_FIELDS},
+                    unresolved=[]), findings=[dict(basis=[data['sources'][0]['spans'][0]['id']], text=text)],
+                    schema=qualification.local_answers.SCHEMA)
+                return json.dumps(dict(model=profile.model, choices=[dict(index=0,
+                    finish_reason='stop', message=dict(role='assistant', content=json.dumps(draft)))] )).encode()
+    
+        monkeypatch.setattr(qualification, 'DirectTransport', SyntheticTransport)
+        original_prepare = qualification.prepare_cohort
+        def observe_prepare(app, cases, output):
+            monkeypatch.setattr(qualification, '_current_test_output', str(output), raising=False)
+            return original_prepare(app, cases, output)
+        monkeypatch.setattr(qualification, 'prepare_cohort', observe_prepare)
+>       source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/research/test_local_answer_qualification.py:64: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:466: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', 'rev-parse', 'HEAD'],)
+kwargs = {'stdout': -1, 'text': True}
+process = <Popen: returncode: 128 args: ['git', 'rev-parse', 'HEAD']>
+stdout = 'HEAD\n', stderr = None, retcode = 128
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: CalledProcessError
+----------------------------- Captured stderr call -----------------------------
+fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+_ test_late_cohort_setup_failure_prevents_all_model_dispatches_and_keeps_frozen_bytes _
+
+tmp_path = PosixPath('/tmp/carr-ci-_kdyvs03/pytest/test_late_cohort_setup_failure0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f80699e1d30>
+
+    def test_late_cohort_setup_failure_prevents_all_model_dispatches_and_keeps_frozen_bytes(tmp_path, monkeypatch):
+        cases = [dict(id='first-ready', language='en', mode='answer', question='What is recorded?',
+            sources=[dict(id='ready-source', title='Ready source', text='A short complete synthetic source.')],
+            expected_status='answer'),
+            dict(id='later-invalid', language='uk', mode='answer', question='Що записано?',
+            sources=[dict(id='repeated-id', title='Перше джерело', text='Перший синтетичний запис.'),
+                     dict(id='repeated-id', title='Друге джерело', text='Другий синтетичний запис.')],
+            expected_status='answer')]
+        fixture, policy = tmp_path / 'fixture.json', tmp_path / 'policy.json'
+        fixture.write_text(json.dumps(dict(cases=cases), ensure_ascii=False), encoding='utf-8')
+        policy.write_text(json.dumps(dict(required_case_count=2, required_languages=['en', 'uk'])), encoding='utf-8')
+        calls = []
+        class NoDispatchTransport:
+            def post(self, *args, **kwargs):
+                calls.append(1)
+                raise AssertionError('No model request is allowed before complete source setup.')
+        monkeypatch.setattr(qualification, 'DirectTransport', NoDispatchTransport)
+>       source = subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/research/test_local_answer_qualification.py:229: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:466: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+input = None, capture_output = False, timeout = None, check = True
+popenargs = (['git', 'rev-parse', 'HEAD'],)
+kwargs = {'stdout': -1, 'text': True}
+process = <Popen: returncode: 128 args: ['git', 'rev-parse', 'HEAD']>
+stdout = 'HEAD\n', stderr = None, retcode = 128
+
+    def run(*popenargs,
+            input=None, capture_output=False, timeout=None, check=False, **kwargs):
+        """Run command with arguments and return a CompletedProcess instance.
+    
+        The returned instance will have attributes args, returncode, stdout and
+        stderr. By default, stdout and stderr are not captured, and those attributes
+        will be None. Pass stdout=PIPE and/or stderr=PIPE in order to capture them,
+        or pass capture_output=True to capture both.
+    
+        If check is True and the exit code was non-zero, it raises a
+        CalledProcessError. The CalledProcessError object will have the return code
+        in the returncode attribute, and output & stderr attributes if those streams
+        were captured.
+    
+        If timeout (seconds) is given and the process takes too long,
+         a TimeoutExpired exception will be raised.
+    
+        There is an optional argument "input", allowing you to
+        pass bytes or a string to the subprocess's stdin.  If you use this argument
+        you may not also use the Popen constructor's "stdin" argument, as
+        it will be used internally.
+    
+        By default, all communication is in bytes, and therefore any "input" should
+        be bytes, and the stdout and stderr will be bytes. If in text mode, any
+        "input" should be a string, and stdout and stderr will be strings decoded
+        according to locale encoding, or by "encoding" if set. Text mode is
+        triggered by setting any of text, encoding, errors or universal_newlines.
+    
+        The other arguments are the same as for the Popen constructor.
+        """
+        if input is not None:
+            if kwargs.get('stdin') is not None:
+                raise ValueError('stdin and input arguments may not both be used.')
+            kwargs['stdin'] = PIPE
+    
+        if capture_output:
+            if kwargs.get('stdout') is not None or kwargs.get('stderr') is not None:
+                raise ValueError('stdout and stderr arguments may not be used '
+                                 'with capture_output.')
+            kwargs['stdout'] = PIPE
+            kwargs['stderr'] = PIPE
+    
+        with Popen(*popenargs, **kwargs) as process:
+            try:
+                stdout, stderr = process.communicate(input, timeout=timeout)
+            except TimeoutExpired as exc:
+                process.kill()
+                if _mswindows:
+                    # Windows accumulates the output in a single blocking
+                    # read() call run on child threads, with the timeout
+                    # being done in a join() on those threads.  communicate()
+                    # _after_ kill() is required to collect that and add it
+                    # to the exception.
+                    exc.stdout, exc.stderr = process.communicate()
+                else:
+                    # POSIX _communicate already populated the output so
+                    # far into the TimeoutExpired exception.
+                    process.wait()
+                raise
+            except:  # Including KeyboardInterrupt, communicate handled that.
+                process.kill()
+                # We don't call process.wait() as .__exit__ does that for us.
+                raise
+            retcode = process.poll()
+            if check and retcode:
+>               raise CalledProcessError(retcode, process.args,
+                                         output=stdout, stderr=stderr)
+E               subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: CalledProcessError
+----------------------------- Captured stderr call -----------------------------
+fatal: ambiguous argument 'HEAD': unknown revision or path not in the working tree.
+Use '--' to separate paths from revisions, like this:
+'git <command> [<revision>...] -- [<file>...]'
+------------- generated xml file: /tmp/carr-ci-_kdyvs03/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.07s call     tests/research/test_local_answer_qualification.py::test_distinct_edition_titles_share_one_declared_work_and_remain_reversible
+0.04s call     tests/research/test_local_answer_qualification.py::test_shared_work_with_identical_titles_keeps_original_metadata
+0.00s call     tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer]
+0.00s call     tests/research/test_local_answer_qualification.py::test_late_cohort_setup_failure_prevents_all_model_dispatches_and_keeps_frozen_bytes
+0.00s call     tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary]
+=========================== short test summary info ============================
+FAILED tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer] - subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+FAILED tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary] - subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+FAILED tests/research/test_local_answer_qualification.py::test_late_cohort_setup_failure_prevents_all_model_dispatches_and_keeps_frozen_bytes - subprocess.CalledProcessError: Command '['git', 'rev-parse', 'HEAD']' returned non-zero exit status 128.
+========================= 3 failed, 2 passed in 0.74s ==========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/research/test_local_answer_qualification.py: junit_passed=2, failed=3, skipped=0, pytest_exit=1, elapsed_seconds=0.97
+Required suites complete: 1; passed=0; failed=1

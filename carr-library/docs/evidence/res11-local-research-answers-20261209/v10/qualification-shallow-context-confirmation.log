@@ -1,0 +1,24 @@
+RUN: required suite: tests/research/test_local_answer_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /tmp/resonance-6f8c-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/37269e3e0ee9/wire6-service/carr-library
+configfile: pyproject.toml
+collecting ... collected 5 items
+
+tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer] PASSED [ 20%]
+tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary] PASSED [ 40%]
+tests/research/test_local_answer_qualification.py::test_distinct_edition_titles_share_one_declared_work_and_remain_reversible PASSED [ 60%]
+tests/research/test_local_answer_qualification.py::test_shared_work_with_identical_titles_keeps_original_metadata PASSED [ 80%]
+tests/research/test_local_answer_qualification.py::test_late_cohort_setup_failure_prevents_all_model_dispatches_and_keeps_frozen_bytes PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-zrs10r7a/junit.xml --------------
+============================= slowest 5 durations ==============================
+1.41s call     tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[summary]
+1.34s call     tests/research/test_local_answer_qualification.py::test_actual_library_harness_excludes_labels_and_keeps_raw_failure[answer]
+0.05s call     tests/research/test_local_answer_qualification.py::test_late_cohort_setup_failure_prevents_all_model_dispatches_and_keeps_frozen_bytes
+0.04s call     tests/research/test_local_answer_qualification.py::test_distinct_edition_titles_share_one_declared_work_and_remain_reversible
+0.04s call     tests/research/test_local_answer_qualification.py::test_shared_work_with_identical_titles_keeps_original_metadata
+============================== 5 passed in 3.50s ===============================
+PASS: tests/research/test_local_answer_qualification.py: junit_passed=5, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.76
+Required suites complete: 1; passed=1; failed=0
