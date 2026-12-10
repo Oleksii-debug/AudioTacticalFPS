@@ -1,0 +1,365 @@
+--- a/.github/workflows/res14-owner-bootstrap.yml
++++ b/.github/workflows/res14-owner-bootstrap.yml
+@@ -6,6 +6,7 @@
+       - resonance/res14-owner-local-current-8780-20261209
+       - res14/helper-unicode-20261209-a617
+       - resonance/finish-477ea96-20261210
++      - resonance/owner-core-recovery-88047-20261210
+       - resonance/res14-owner-bootstrap-qualified-current-8780-*
+   workflow_dispatch:
+     inputs:
+@@ -97,7 +98,7 @@
+           '@
+           python -B -c $code
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+-          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
++          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py tests/reader/test_reader_boundaries.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+           if ($env:RUNNER_OS -eq 'Windows') {
+             python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt
+--- a/.github/workflows/res14-owner-local-package.yml
++++ b/.github/workflows/res14-owner-local-package.yml
+@@ -2,7 +2,7 @@
+ 
+ on:
+   push:
+-    branches: ['resonance/res14-owner-local-current-8780-20261209']
++    branches: ['resonance/res14-owner-local-current-8780-20261209', 'resonance/owner-core-recovery-88047-20261210']
+     paths:
+       - carr-library/**
+       - .github/workflows/res14-owner-local-package.yml
+--- a/carr-library/packaging/OWNER_SETUP.txt
++++ b/carr-library/packaging/OWNER_SETUP.txt
+@@ -18,6 +18,8 @@
+ 
+ Якщо сама програма вже встановилася, а підготовка FFmpeg завершилася помилкою, налаштування повторно перевірить установлені файли. Після успішної перевірки воно покаже шлях запуску програми, окрему команду підготовки аудіо для ручного вибору FFmpeg та журнал помилки. Це ще не завершене налаштування всіх компонентів: готовність голосів і змістового пошуку не підтверджується. Окрема підготовка аудіо не відновлює автоматичне налаштування; для повного повтору відкрийте SetupResonance.cmd і використайте нову папку програми. Якщо перевірка не пройшла, повідомлення з інструкціями запуску не з’явиться; збережені файли й журнал залишаться для перевірки.
+ 
++Якщо після встановлення основної програми підготовка голосів Piper або моделі MiniLM поверне помилку, налаштування дочекається завершення власних процесів і знову перевірить установлені файли. За успішної перевірки повідомлення «Запуск основної програми» міститиме шлях до ResearchLibrary.cmd або ResearchLibrary.exe усередині папки bundle. Цей запуск дозволяє відкрити встановлену програму, але не підключає MiniLM; готовність додаткових голосів не підтверджена. Повна підготовка залишається невдалою, ярлик завершеного встановлення не створюється. Для повного повтору відкрийте SetupResonance.cmd і використайте нову папку програми. Якщо цілісність або завершення процесів не підтверджені, підказки запуску не буде.
++
+ ENGLISH
+ 
+ Extract this entire package into its own local folder. Open SetupResonance.cmd, review the installation plan and type YES. The setup downloads only pinned components, prepares them through the existing builders, installs into a new folder, verifies the application, prepares local FFmpeg and registers three Ukrainian Piper voices through the existing local engine settings. The standalone voice gets the exact required Windows libraries and notices from the already verified local installation. MiniLM is prepared separately for offline multilingual semantic search. The application opens after all nine steps succeed.
+@@ -27,3 +29,5 @@
+ The package contains first-party source/wheel, locks and qualification receipts. Third-party binaries, the CC0 Ukrainian model and Apache-2.0 MiniLM model are obtained only on your computer. Existing voice profiles are preserved, including a previous disabled choice or an invalid profile needing review. Other optional voice/translation models have their own setup. This installer does not claim signed production distribution, manual NVDA acceptance or listening quality.
+ 
+ If the core application installed but FFmpeg preparation failed, setup rechecks the installation before showing the existing application launcher, the separate audio preparation command for manual FFmpeg selection and the failure log. Overall setup still failed; the voices and semantic model are not reported as ready. Separate audio preparation does not resume automatic setup: run SetupResonance.cmd into a new installation folder for a complete retry. If rechecking fails, no launch guidance is offered, and the retained files and log remain available for review.
++
++If Piper or MiniLM preparation returns an error after the core application installed, setup waits for its owned processes to stop and rechecks the installed files. If verification succeeds, the "Open core application" message gives the existing ResearchLibrary.cmd or ResearchLibrary.exe path inside the bundle folder. This launcher opens the installed application without connecting MiniLM; optional voice readiness is not confirmed. Overall setup still failed and no completed-installation shortcut is created. For a complete retry, run SetupResonance.cmd into a new installation folder. No launch guidance is offered if integrity or process cleanup cannot be confirmed.
+--- a/carr-library/packaging/setup_owner.py
++++ b/carr-library/packaging/setup_owner.py
+@@ -282,6 +282,17 @@
+         super().__init__(str(error))
+         self.launcher = launcher
+         self.audio_setup = audio_setup
++        self.receipt = receipt
++        self.log = error.log
++
++
++class _OptionalModelSetupError(RuntimeError):
++    """The installed core was reverified after Piper or MiniLM failed."""
++
++    def __init__(self, error, *, component, launcher, receipt):
++        super().__init__(str(error))
++        self.component = component
++        self.launcher = launcher
+         self.receipt = receipt
+         self.log = error.log
+ 
+@@ -570,16 +581,19 @@
+     return result
+ 
+ 
+-def _verified_audio_recovery(output, recipe, core):
++def _verified_core_recovery(output, recipe, core, *, with_audio, audio_failed=False):
+     """Verify live installed bytes before offering an existing launcher."""
+-    bundle = _installed_owner_bundle(output, recipe, core, with_audio=True, audio_failed=True)
++    bundle = _installed_owner_bundle(output, recipe, core,
++                                     with_audio=with_audio, audio_failed=audio_failed)
+     completed = _audio_installation_witnesses(bundle)
+     raw = _read(bundle / "bundle-manifest.json", MAX_MANIFEST, recipe["local_manifest_sha256"])
+     manifest = _json(raw)
+     files = manifest.get("files")
+     launcher = "ResearchLibrary.exe" if manifest.get("bundled_launcher") else "ResearchLibrary.cmd"
+     redirector = "runtime/Lib/venv/scripts/nt/python.exe"
+-    required = {"install_windows.py", launcher, "SetupLocalAudio.cmd", redirector}
++    required = {"install_windows.py", launcher, redirector}
++    if audio_failed:
++        required.add("SetupLocalAudio.cmd")
+     if type(files) is not dict or not required.issubset(files):
+         raise ValueError("The installed launch and audio setup commands must be sealed.")
+     # CPython's Windows venv copies this sealed launcher. Never run a doubtful
+@@ -596,10 +610,39 @@
+     verifier.verify(bundle, manifest_bytes=raw)
+     if _audio_installation_witnesses(bundle) != completed:
+         raise ValueError("The completed installation changed during audio setup.")
+-    for name in (launcher, "SetupLocalAudio.cmd"):
++    launchers = (launcher, "SetupLocalAudio.cmd") if audio_failed else (launcher,)
++    for name in launchers:
+         _read(bundle / name, MAX_WHEEL, files[name])
+-    _installed_owner_bundle(output, recipe, core, with_audio=True, audio_failed=True)
+-    return bundle / launcher, bundle / "SetupLocalAudio.cmd"
++    _installed_owner_bundle(output, recipe, core,
++                            with_audio=with_audio, audio_failed=audio_failed)
++    return bundle / launcher
++
++
++def _verified_audio_recovery(output, recipe, core):
++    launcher = _verified_core_recovery(output, recipe, core, with_audio=True, audio_failed=True)
++    return launcher, launcher.parent / "SetupLocalAudio.cmd"
++
++
++def _run_optional_model(owner, arguments, work, environment, name, *,
++                        output, recipe, core, with_audio, cwd=None, timeout=600):
++    """Keep a verified core usable when a later, separate model step fails."""
++    components = {"local-ukrainian-voice": "Piper", "voice-registration": "Piper",
++                  "local-semantic-model": "MiniLM", "offline-semantic-inference": "MiniLM"}
++    if name not in components:
++        raise ValueError("Only the separate Piper and MiniLM steps permit model recovery guidance.")
++    try:
++        return _run(owner, arguments, work, environment, name, cwd=cwd, timeout=timeout)
++    except _OwnedChildFailure as error:
++        # _run raises this only after the complete owned process family stopped.
++        # Recheck the core and its original successful helper receipt. Do not
++        # publish an overall completion receipt or a model-enabled launcher.
++        try:
++            launcher = _verified_core_recovery(output, recipe, core, with_audio=with_audio)
++            _read(error.log, MAX_LOG, error.log_sha256)
++        except Exception:
++            raise error
++        raise _OptionalModelSetupError(error, component=components[name], launcher=launcher,
++                                       receipt=output / "local-install-receipt.json") from error
+ 
+ 
+ def _install_owner_bundle(owner, output, recipe, core, work, environment, *, with_audio):
+@@ -738,15 +781,17 @@
+                 raise ValueError("The installed local FFmpeg verification did not complete.")
+             say("8/9. Готуємо три українські голоси Piper.", "8/9. Preparing three Ukrainian Piper voices.")
+             _parents(output.parent)
+-            _run(owner, [installed, "-I", "-B", "-X", "utf8", project / "scripts/prepare_piper_studio_runtime.py",
+-                         "--destination", voice_output], work, environment, "local-ukrainian-voice", cwd=bundle, timeout=600)
++            _run_optional_model(owner, [installed, "-I", "-B", "-X", "utf8", project / "scripts/prepare_piper_studio_runtime.py",
++                         "--destination", voice_output], work, environment, "local-ukrainian-voice",
++                         output=output, recipe=recipe, core=core, with_audio=with_audio, cwd=bundle, timeout=600)
+             registration_source = work / "voice-registration.py"
+             with registration_source.open("xb") as stream:
+                 stream.write(captured["setup_owner.py"])
+             register_voice = "import json,runpy,sys; helper=runpy.run_path(sys.argv[1]); crt=helper['_prepare_voice_crt'](sys.argv[4],sys.argv[2]); result=helper['_voice_for_owner'](crt['manifest'],sys.argv[3]); result['local_crt']=crt; print(json.dumps(result,ensure_ascii=True))"
+-            voice_raw = _run(owner, [installed, "-I", "-B", "-X", "utf8", "-c", register_voice,
++            voice_raw = _run_optional_model(owner, [installed, "-I", "-B", "-X", "utf8", "-c", register_voice,
+                                     registration_source, voice_output / "manifest.json", work, bundle],
+-                             work, environment, "voice-registration", cwd=bundle)
++                             work, environment, "voice-registration", output=output, recipe=recipe,
++                             core=core, with_audio=with_audio, cwd=bundle)
+             voice = _json(voice_raw)
+             if voice["status"] in {"PRESERVED_DISABLED", "EXISTING_PROFILE_NEEDS_REVIEW"}:
+                 say("Попередній профіль голосу збережено. Перегляньте його в налаштуваннях рушіїв програми.",
+@@ -783,10 +828,11 @@
+         model_environment = dict(environment, HF_HUB_OFFLINE="0", HF_HUB_DISABLE_IMPLICIT_TOKEN="1",
+                                  HF_HOME=str(work / "model-hub"), HF_HUB_DOWNLOAD_TIMEOUT="15")
+         model_directory, model_manifest = model_output / "minilm", model_output / "model-manifest.json"
+-        _run(owner, [installed, "-I", "-B", "-X", "utf8", "-c", acquire_model,
++        _run_optional_model(owner, [installed, "-I", "-B", "-X", "utf8", "-c", acquire_model,
+                      project / "packaging/model_bundle.py", model_directory, model_manifest,
+                      work / "model-hub/cache", project / "packaging/MODEL_LICENSE.txt"],
+-             work, model_environment, "local-semantic-model", cwd=bundle, timeout=600)
++             work, model_environment, "local-semantic-model", output=output, recipe=recipe,
++             core=core, with_audio=with_audio, cwd=bundle, timeout=600)
+         verify_model = '''import json,pathlib,sys
+ from carr_library.native_runtime import activate_bundled_runtime
+ native=activate_bundled_runtime()
+@@ -805,9 +851,10 @@
+ print(json.dumps(result))
+ '''
+         semantic_receipt = work / "semantic-ready.json"
+-        _run(owner, [installed, "-I", "-B", "-X", "utf8", "-c", verify_model,
++        _run_optional_model(owner, [installed, "-I", "-B", "-X", "utf8", "-c", verify_model,
+                      model_directory, model_manifest, semantic_receipt],
+-             work, environment, "offline-semantic-inference", cwd=bundle, timeout=180)
++             work, environment, "offline-semantic-inference", output=output, recipe=recipe,
++             core=core, with_audio=with_audio, cwd=bundle, timeout=180)
+         semantic = _json(_read(semantic_receipt, 64000))
+         semantic.update(directory=str(model_directory), manifest=str(model_manifest),
+                         manifest_sha256=_sha(_read(model_manifest, 64000)))
+@@ -1095,6 +1142,17 @@
+         print("Повна підготовка не завершена / Full setup is incomplete.", file=sys.stderr)
+         print("Для повної автоматичної підготовки повторно запустіть SetupResonance.cmd у нову папку встановлення / For full automatic setup, run SetupResonance.cmd again into a new installation folder.", file=sys.stderr)
+         return 1
++    except _OptionalModelSetupError as error:
++        print("Основну програму Resonance встановлено / Core Resonance application is installed.", file=sys.stderr)
++        print("Запуск основної програми / Open core application: " + str(error.launcher), file=sys.stderr)
++        print("Підготовка компонента не завершилася / Component setup failed: " + error.component, file=sys.stderr)
++        print(str(error), file=sys.stderr)
++        print("Журнал встановлення / Setup log: " + str(error.log), file=sys.stderr)
++        print("Звіт встановлення / Installation receipt: " + str(error.receipt), file=sys.stderr)
++        print("Повна підготовка не завершена / Full setup is incomplete.", file=sys.stderr)
++        print("Цей запуск не підключає MiniLM; готовність додаткових голосів не підтверджена / This launcher does not connect MiniLM; optional voice readiness is not confirmed.", file=sys.stderr)
++        print("Для повної автоматичної підготовки повторно запустіть SetupResonance.cmd у нову папку встановлення / For full automatic setup, run SetupResonance.cmd again into a new installation folder.", file=sys.stderr)
++        return 1
+     except Exception as error:
+         print("Installation did not complete: " + str(error), file=sys.stderr)
+         return 1
+--- a/carr-library/tests/packaging/test_owner_bootstrap.py
++++ b/carr-library/tests/packaging/test_owner_bootstrap.py
+@@ -665,6 +665,141 @@
+     assert "Запуск / Open:" not in text and "Separate audio preparation:" not in text
+ 
+ 
++def invoke_optional_model(h, monkeypatch, *, step="local-semantic-model", with_audio=True,
++                          change=lambda: None, cleanup_error=False):
++    # The shipped helper has completed before the separate voice/model step.
++    h.report.update(status="PASS", audio="PASS" if with_audio else "NOT_REQUESTED")
++    h.report.pop("error", None)
++    (h.output / "local-install-receipt.json").write_bytes(encoded(h.report))
++    events = []
++
++    def start(arguments, **options):
++        events.append("start")
++        options["stdout"].write(b"The selected optional model download failed.")
++        change()
++        return SimpleNamespace(returncode=1, poll=lambda: 1)
++
++    def stop(child):
++        events.append("stop")
++        if cleanup_error:
++            raise RuntimeError("The optional model process family remains unconfirmed.")
++
++    owner = SimpleNamespace(start_owned_process=start, stop_owned_process=stop)
++
++    def prepare(*args, **kwargs):
++        setup._run_optional_model(owner, ["never-executed-model-fixture"], h.work, {}, step,
++                                  output=h.output, recipe=h.recipe, core=h.core, with_audio=with_audio)
++        pytest.fail("A failed model must not publish the completed launcher or receipt.")
++
++    monkeypatch.setattr(setup, "prepare", prepare)
++    assert setup.main(["--download", "--work", str(h.work), "--output", str(h.output)]) == 1
++    assert events == ["start", "stop"]
++    assert not (h.work / "result.json").exists()
++    assert not h.output.with_name(h.output.name + "-setup.json").exists()
++    assert not h.output.with_name(h.output.name + "-start.cmd").exists()
++
++
++@pytest.mark.parametrize("step,component,with_audio", [
++    ("local-ukrainian-voice", "Piper", True), ("voice-registration", "Piper", True),
++    ("local-semantic-model", "MiniLM", True), ("local-semantic-model", "MiniLM", False),
++    ("offline-semantic-inference", "MiniLM", True), ("offline-semantic-inference", "MiniLM", False),
++])
++def test_late_model_failure_keeps_verified_core_accessible_without_claiming_completion(
++        failed_audio_installation, monkeypatch, capsys, step, component, with_audio):
++    h = failed_audio_installation
++    before = {p: p.read_bytes() for p in h.bundle.rglob("*") if p.is_file()}
++    invoke_optional_model(h, monkeypatch, step=step, with_audio=with_audio)
++    text = capsys.readouterr().err
++    assert "Core Resonance application is installed." in text
++    assert "Open core application: " + str(h.bundle / "ResearchLibrary.cmd") in text
++    assert "Component setup failed: " + component in text
++    assert str(h.work / (step + ".txt")) in text
++    assert str(h.output / "local-install-receipt.json") in text
++    assert "Full setup is incomplete." in text
++    assert "This launcher does not connect MiniLM" in text
++    assert "SetupResonance.cmd again into a new installation folder" in text
++    assert {p: p.read_bytes() for p in h.bundle.rglob("*") if p.is_file()} == before
++    # Keep the existing successful *core* helper receipt, without manufacturing
++    # a successful overall owner receipt for the failed optional component.
++    assert json.loads((h.output / "local-install-receipt.json").read_bytes())["status"] == "PASS"
++
++
++@pytest.mark.parametrize("change", ["payload", "launcher", "verifier", "interpreter", "marker",
++                                   "manifest", "receipt", "receipt-cleanup", "missing-redirector"])
++def test_model_failure_never_advertises_changed_or_unconfirmed_core(
++        failed_audio_installation, monkeypatch, capsys, change):
++    h = failed_audio_installation
++
++    def alter():
++        selected = {"payload": "README.txt", "launcher": "ResearchLibrary.cmd",
++                    "verifier": "install_windows.py", "interpreter": ".venv/Scripts/python.exe",
++                    "marker": ".venv/.installation-complete", "manifest": "bundle-manifest.json"}
++        if change in selected:
++            (h.bundle / selected[change]).write_bytes(b"changed during failed optional model setup")
++        elif change.startswith("receipt"):
++            h.report["process_cleanup" if change == "receipt-cleanup" else "installation"] = "UNCONFIRMED"
++            (h.output / "local-install-receipt.json").write_bytes(encoded(h.report))
++        else:
++            (h.bundle / "runtime/Lib/venv/scripts/nt/python.exe").unlink()
++
++    invoke_optional_model(h, monkeypatch, change=alter)
++    text = capsys.readouterr().err
++    assert "Installation did not complete" in text
++    assert "Core Resonance application is installed" not in text
++    assert "Open core application:" not in text
++
++
++def test_model_failure_with_unconfirmed_process_cleanup_has_no_launch_guidance(
++        failed_audio_installation, monkeypatch, capsys):
++    invoke_optional_model(failed_audio_installation, monkeypatch, cleanup_error=True)
++    text = capsys.readouterr().err
++    assert "Installation did not complete" in text
++    assert "Core Resonance application is installed" not in text
++    assert "Open core application:" not in text
++
++
++def test_model_recovery_refuses_a_changed_retained_failure_log(
++        failed_audio_installation, monkeypatch, capsys):
++    h = failed_audio_installation
++    original = setup._verified_core_recovery
++
++    def verify(*args, **kwargs):
++        launcher = original(*args, **kwargs)
++        (h.work / "local-semantic-model.txt").write_bytes(b"Changed retained failure log.")
++        return launcher
++
++    monkeypatch.setattr(setup, "_verified_core_recovery", verify)
++    invoke_optional_model(h, monkeypatch)
++    text = capsys.readouterr().err
++    assert "Installation did not complete" in text
++    assert "Open core application:" not in text
++
++
++def test_optional_model_success_preserves_child_result_and_does_not_run_recovery(
++        failed_audio_installation, monkeypatch):
++    h = failed_audio_installation
++    events = []
++
++    def start(arguments, **options):
++        events.append("start")
++        options["stdout"].write(b'{"status":"PREPARED"}\n')
++        return SimpleNamespace(returncode=0, poll=lambda: 0)
++
++    owner = SimpleNamespace(start_owned_process=start, stop_owned_process=lambda child: events.append("stop"))
++    monkeypatch.setattr(setup, "_verified_core_recovery", lambda *a, **k: pytest.fail("Successful model needs no recovery."))
++    raw = setup._run_optional_model(owner, ["inert-success"], h.work, {}, "local-semantic-model",
++                                    output=h.output, recipe=h.recipe, core=h.core, with_audio=True)
++    assert raw == b'{"status":"PREPARED"}\n' and events == ["start", "stop"]
++
++
++def test_core_installation_failures_cannot_enter_optional_model_recovery(failed_audio_installation):
++    h = failed_audio_installation
++    owner = SimpleNamespace(start_owned_process=lambda *a, **k: pytest.fail("No core step dispatch from model helper."))
++    with pytest.raises(ValueError, match="Only the separate Piper and MiniLM"):
++        setup._run_optional_model(owner, [], h.work, {}, "local-install", output=h.output,
++                                  recipe=h.recipe, core=h.core, with_audio=True)
++
++
+ @pytest.mark.parametrize("field,value", [
+     ("schema", True), ("status", "FAIL"), ("installation", "NOT_RUN"),
+     ("audio", "PREPARED"), ("process_cleanup", "UNKNOWN"),
+--- a/carr-library/tests/reader/test_reader_boundaries.py
++++ b/carr-library/tests/reader/test_reader_boundaries.py
+@@ -10,11 +10,16 @@
+     ('en', 15, 'en-US', {'uk': object()}, None),
+     ('en', 10, 'EN_us', {'uk': object()}, None),
+     ('de', 9, 'en-US', {'uk': object()}, None),
+-    ('fr', float('nan'), 'en-US', {'uk': object()}, None),
+-], ids=['assigned', 'default', 'normalized-default', 'ambiguous', 'nonfinite'])
++], ids=['assigned', 'default', 'normalized-default', 'ambiguous'])
+ def test_resolved_language(monkeypatch, language, margin, locale, routes, expected):
+     monkeypatch.setattr(routing, '_ranker', lambda: lambda _: [(language, margin), ('xx', 0)])
+     assert routing.resolve_language('A sufficiently long synthetic passage.', locale, routes) == expected
++
++
++def test_nonfinite_ranking_never_selects_the_default_voice(monkeypatch):
++    monkeypatch.setattr(routing, '_ranker', lambda: lambda _: [('fr', float('nan')), ('xx', 0)])
++    with pytest.raises(ValueError, match='invalid ranking.*explicitly selected voice'):
++        routing.resolve_language('A sufficiently long synthetic passage.', 'en-US', {'uk': object()})
+ 
+ 
+ @pytest.mark.parametrize('language', ['de', 'fr', 'ja', 'uk'])

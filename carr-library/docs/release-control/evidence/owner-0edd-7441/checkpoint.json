@@ -1,0 +1,96 @@
+{
+  "observed_utc": "2026-12-10T08:33:17Z",
+  "status": "IN_PROGRESS",
+  "scope": "Frozen 0edd owner-delivery material checkpoint; no common-candidate election or CEU promotion",
+  "frozen_application": {
+    "sha": "0edd3c9b053ea98fad2e62a40763ee7cd1817af7",
+    "tree": "e78c76047111929d503567251d094d8abd563c83",
+    "parents": [
+      "4d1254b7a04ec0b1ce82bc5ee1ac3b075ece7cf2",
+      "7e91ebe044d8d2e517700e56a521181e749d6195"
+    ],
+    "pr": 3862,
+    "independent_readback": "6/6 exact blobs and exact tree/parents"
+  },
+  "new_runs": {
+    "application": {
+      "id": 48504157166,
+      "jobs": [
+        {
+          "id": 149005638062,
+          "name": "installed-ocr-package",
+          "status": "queued",
+          "conclusion": null
+        }
+      ]
+    },
+    "bootstrap_source": {
+      "id": 48504157189,
+      "jobs": [
+        {
+          "id": 149005638019,
+          "name": "ubuntu-24.04 / bootstrap source",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 149005638476,
+          "name": "windows-2022 / bootstrap source",
+          "status": "queued",
+          "conclusion": null
+        },
+        {
+          "id": 149005640748,
+          "name": "Actual owner CMD / separately qualified application",
+          "status": "completed",
+          "conclusion": "skipped"
+        }
+      ]
+    }
+  },
+  "previous_source": {
+    "sha": "4d1254b7a04ec0b1ce82bc5ee1ac3b075ece7cf2",
+    "run": 48501576171,
+    "windows": {
+      "job": 148996895128,
+      "modules": 4,
+      "passed": 247,
+      "failed": 0,
+      "skipped": 0
+    },
+    "linux": {
+      "job": 148996894593,
+      "modules": 3,
+      "passed": 194,
+      "failed": 0,
+      "skipped": 0
+    },
+    "actual_owner_job": {
+      "id": 148996897598,
+      "conclusion": "skipped"
+    },
+    "scope": "Prior source-only checks. The Windows result contains the three shared source modules plus 53 platform-specific helper cases; totals are not added as distinct product cases and are not results for 0edd.",
+    "original_zips": "prior-source/verified-artifacts.json"
+  },
+  "controller": {
+    "branch": "resonance/res14-owner-bootstrap-qualified-current-8780-88047-20261210",
+    "current_head": "0d59633958bf970478efa001be4eae28d581c1e6",
+    "existing_run": 48501741369,
+    "existing_application": "4d1254b7a04ec0b1ce82bc5ee1ac3b075ece7cf2",
+    "existing_application_run": 48501576098,
+    "staged_only": true,
+    "target_application": "0edd3c9b053ea98fad2e62a40763ee7cd1817af7",
+    "target_application_run": 48504157166,
+    "staged_details": "controller/staged-controller.json"
+  },
+  "preserved": {
+    "registry_status": "D17-B IN_PROGRESS",
+    "elected_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+    "D17A": "Already accepted historical/successor scopes unchanged",
+    "D17C": "BLOCKED; signed final Windows acceptance unchanged",
+    "original_failures": true,
+    "original_model_quality_rights_physical_manual_signing_gates": true,
+    "whole_criterion_promoted": false
+  },
+  "next_action": "Read exact 0edd source and full application primary results. Fix actual failures without weakening gates. After successful exact application qualification, re-read and reuse the existing 88047 bootstrap branch with the staged two-pin binding; require actual ordinary owner installation and original handoff-byte verification. Keep original common-candidate, quality, signing and manual criteria open."
+}

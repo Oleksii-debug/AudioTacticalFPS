@@ -1,0 +1,154 @@
+{
+  "verdict": "ACCEPT_SCOPED",
+  "pr": 3862,
+  "head": "4d1254b7a04ec0b1ce82bc5ee1ac3b075ece7cf2",
+  "reviewed_receiver": "7e91ebe044d8d2e517700e56a521181e749d6195",
+  "source_run": {
+    "id": 48501576171,
+    "status": "completed",
+    "conclusion": "success",
+    "checks": [
+      {
+        "os": "Windows 2022",
+        "job": 148996895128,
+        "modules": [
+          {
+            "module": "tests/packaging/test_owner_bootstrap.py",
+            "passed": 135,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/packaging/test_res10_core_delivery.py",
+            "passed": 45,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/reader/test_reader_boundaries.py",
+            "passed": 14,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/packaging/test_local_install_setup.py",
+            "passed": 53,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          }
+        ],
+        "total_passed": 247,
+        "primary_log_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501576171/job/148996895128"
+      },
+      {
+        "os": "Ubuntu 24.04",
+        "job": 148996894593,
+        "modules": [
+          {
+            "module": "tests/packaging/test_owner_bootstrap.py",
+            "passed": 135,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/packaging/test_res10_core_delivery.py",
+            "passed": 45,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          },
+          {
+            "module": "tests/reader/test_reader_boundaries.py",
+            "passed": 14,
+            "failed": 0,
+            "skipped": 0,
+            "pytest_exit": 0
+          }
+        ],
+        "total_passed": 194,
+        "primary_log_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501576171/job/148996894593"
+      }
+    ],
+    "actual_owner_install_job": {
+      "id": 148996897598,
+      "status": "completed",
+      "conclusion": "skipped"
+    }
+  },
+  "artifacts": [
+    {
+      "id": 16381490067,
+      "name": "res14-owner-bootstrap-source-ubuntu-24.04-4d1254b7a04ec0b1ce82bc5ee1ac3b075ece7cf2",
+      "bytes": 6075,
+      "sha256": "sha256:3fc5f96b73fbba4d7a9a3715f1c5ac19279fb581bd808da5d715a35f6e5b8d74",
+      "source_only": true,
+      "downloaded_and_verified": true,
+      "original_zip": "prior-source/linux-original.zip",
+      "verified_against": "API size/SHA256, ZIP CRC, exact bootstrap commit, full source module results"
+    },
+    {
+      "id": 16380124626,
+      "name": "res14-owner-bootstrap-source-windows-2022-4d1254b7a04ec0b1ce82bc5ee1ac3b075ece7cf2",
+      "bytes": 24465,
+      "sha256": "sha256:711289eddf7b916eb1cf56176e7b6d031e72697064b9ad5e956fe15676e6346d",
+      "source_only": true,
+      "downloaded_and_verified": true,
+      "original_zip": "prior-source/windows-original.zip",
+      "verified_against": "API size/SHA256, ZIP CRC, exact bootstrap commit, full source module results"
+    }
+  ],
+  "review_scope": [
+    "All 19 newly added optional-model recovery cases and original core-receipt/process/manifest/interpreter verification paths read.",
+    "Only allowed Piper/MiniLM child steps can enter recovery, after nonzero exit and confirmed owned-process cleanup.",
+    "Original exact receipt, source/tree/wheel/manifest binding, retained payload, interpreter redirector, marker, launcher and failure log are checked before guidance.",
+    "Unknown cleanup, tampered input or timeout retain generic failure; overall setup returns 1 and creates no completed setup receipt or shortcut.",
+    "Successful optional steps return original result; existing FFmpeg-specific launcher/audio setup verification remains strict.",
+    "NaN reader test now asserts the already accepted production invalid-ranking ValueError and actionable selected-voice guidance."
+  ],
+  "merge_resolution": {
+    "base": "bf527c4b2223d6e4fb6a3e636162cb31d5e595be",
+    "receiver_ahead": 17,
+    "receiver_changed_paths": 39,
+    "overlap": [
+      ".github/workflows/res14-owner-bootstrap.yml",
+      "carr-library/packaging/setup_owner.py"
+    ],
+    "preserve": [
+      "Both added branch selectors",
+      "Both current sparse test manifests and source/owner-install test commands",
+      "Incoming reader-boundary source command addition",
+      "Incoming optional-model recovery and every new test",
+      "Current OWNER_SOURCE_PATTERNS and --no-cone sparse invocation"
+    ],
+    "proposed_files": "Exact published six postimages at PR #3862 / commit 0edd3c9b; identities in composition-readback.json.",
+    "tree_manifest": "composition-readback.json",
+    "diff": "receiver-delta.patch"
+  },
+  "delivery": {
+    "selected_existing_lane": "resonance/owner-core-recovery-88047-20261210",
+    "reason": "Closest existing active lane with reviewed recovery fix, current-reader test correction and successful two-OS source qualification; local successor composes the frozen integrated receiver instead of creating another delivery branch.",
+    "prior_app_run": 48501576098,
+    "prior_app_has_html_merge": false,
+    "successor_required": true,
+    "bootstrap_action": "After exact successor application qualification succeeds, bind an existing bootstrap controller to that exact application SHA and run; source-only bootstrap success is insufficient.",
+    "old_other_controller": {
+      "commit": "4b567d45531973ee834421de54d934d03951c40b",
+      "run": 48501396354,
+      "waits_for_application": "f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+      "waits_for_run": 48501153890,
+      "contains_html_merge": false
+    },
+    "concurrency": "Both source workflows key concurrency to commit SHA and cancel-in-progress:false; successor publication does not cancel previous jobs.",
+    "actions_taken": "Read-only remote review; local proposed six-file merge only. No package job, remote branch mutation, cancellation or external comment."
+  },
+  "limits": [
+    "No completed actual owner installer for 4d1254b",
+    "No actual optional-model failure recovery on native Windows claimed from synthetic source tests",
+    "No all-product or original-plan DONE promotion"
+  ]
+}
