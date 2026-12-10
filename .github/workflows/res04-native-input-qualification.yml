@@ -1,0 +1,307 @@
+name: RES04 native input qualification
+
+on:
+  push:
+    branches: ['res04/native-owned-input-20261210']
+    paths: ['carr-library/**', '.github/workflows/res04-native-input-qualification.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res04-native-input-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-input:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Identify exact source and absent owned directories
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res04-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
+          $sha | Set-Content res04-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content res04-results/source-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
+          $work = Join-Path $env:RUNNER_TEMP ('res04-native-input-' + $suffix)
+          $venv = Join-Path $env:RUNNER_TEMP ('res04-source-python-' + $suffix)
+          if ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $venv)) {
+            throw 'Both owned runtime directories must be absent.'
+          }
+          "NVDA_SOURCE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NVDA_SOURCE_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare pinned third party dependencies without building or installing the application
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -m venv $env:NVDA_SOURCE_VENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object res04-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          import importlib.metadata as metadata
+          import json
+          from pathlib import Path
+          import platform
+          import sys
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          # -I ignores PYTHONUTF8; the command-line mode must survive isolation.
+          assert sys.flags.utf8_mode == 1 and sys.stdout.encoding.lower().replace('-', '') == 'utf8'
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "src"), str(root)]
+          import carr_library
+          import bootstrap
+          assert Path(carr_library.__file__).resolve() == root / "src/carr_library/__init__.py"
+          assert Path(bootstrap.__file__).resolve() == root / "bootstrap/__init__.py"
+          print(json.dumps(dict(python=sys.version, windows=platform.platform(),
+                                application_build="NOT_RUN", application_installed=False,
+                                source=str(root), native_nvda="NOT_RUN")))
+          '@ | & $python -I -B -X utf8 - | Tee-Object res04-results/source-runtime.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content res04-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare the separately pinned FFmpeg runtime for actual player audio
+        id: runtime
+        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $python = $env:NVDA_SOURCE_PYTHON
+          $audioRoot = Join-Path $env:RUNNER_TEMP ('res04-ffmpeg-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT)
+          if (Test-Path -LiteralPath $audioRoot) { throw 'Audio preparation requires an absent owned directory.' }
+          New-Item -ItemType Directory $audioRoot | Out-Null
+          $pin = @'
+          import json, sys
+          from pathlib import Path
+          root = Path('.').resolve(strict=True)
+          sys.path.insert(0, str(root / 'src'))
+          from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL, FFMPEG_ARCHIVE_SHA256, FFMPEG_ARCHIVE_BYTES
+          print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL, sha256=FFMPEG_ARCHIVE_SHA256, size=FFMPEG_ARCHIVE_BYTES)))
+          '@ | & $python -I -B -X utf8 - | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $audioRoot 'ffmpeg-pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive identity mismatch.' }
+          $audioBin = Join-Path $audioRoot 'audio-runtime'
+          & $python -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $audioBin --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $audioBin 'ffmpeg-runtime.json') -Destination res04-results/ffmpeg-runtime.json
+          $binary = Join-Path $audioBin 'ffmpeg.exe'
+          "CARR_FFMPEG=$binary" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          $audioBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          & $binary -version | Set-Content res04-results/ffmpeg-version.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require input binding refusals and actual edit mix export contracts
+        id: contracts
+        if: ${{ always() && steps.dependencies.outcome == 'success' && steps.runtime.outcome == 'success' }}
+        timeout-minutes: 3
+        run: |
+          @'
+          from hashlib import sha256
+          import importlib.metadata as metadata
+          import json
+          from pathlib import Path
+          import sys
+          import unittest
+          root = Path(".").resolve(strict=True)
+          assert sys.flags.isolated and sys.dont_write_bytecode
+          assert not list(metadata.distributions(name="universal-research-library"))
+          sys.path[:0] = [str(root / "scripts"), str(root / "src"), str(root)]
+          import test_res04_native_input_qualification as tests
+          result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromModule(tests))
+          files = ("carr-library/scripts/qualify_res04_native_input.py",
+                   "carr-library/scripts/test_res04_native_input_qualification.py",
+                   ".github/workflows/res04-native-input-qualification.yml")
+          verdict = dict(tests=result.testsRun, failures=len(result.failures), errors=len(result.errors),
+                         skipped=len(result.skipped), expected_failures=len(result.expectedFailures),
+                         unexpected_successes=len(result.unexpectedSuccesses),
+                         files_sha256={name: sha256((root.parent / name).read_bytes()).hexdigest() for name in files},
+                         actual_windows_input="NOT_RUN_IN_THIS_STEP")
+          Path("res04-results/source-contracts.json").write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(verdict), flush=True)
+          assert result.testsRun == 12 and result.wasSuccessful()
+          assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object res04-results/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Qualify the installed signed WDK tool and held copy
+        id: native_contracts
+        if: ${{ always() && steps.contracts.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory res04-results 2>&1 | Tee-Object res04-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare owned signed audio and pinned portable prerequisites
+        id: prepare
+        if: ${{ always() && steps.contracts.outcome == 'success' && steps.native_contracts.outcome == 'success' }}
+        timeout-minutes: 8
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory res04-results -PythonExecutable $env:NVDA_SOURCE_PYTHON 2>&1 | Tee-Object res04-results/preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require actual native recording controls editing mix exports and bound playback
+        id: native
+        if: ${{ always() && steps.prepare.outcome == 'success' && steps.runtime.outcome == 'success' && steps.contracts.outcome == 'success' }}
+        timeout-minutes: 10
+        run: |
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/qualify_res04_native_input.py --nvda-receipt res04-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --ffmpeg $env:CARR_FFMPEG --report res04-results/native/result.json 2>&1 | Tee-Object res04-results/native-console.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove only the temporary audio endpoint owned by this attempt
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $code = 1
+          try {
+            pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory res04-results -CleanupAudio 2>&1 | Tee-Object res04-results/cleanup.txt
+            $code = $LASTEXITCODE
+          } finally {
+            foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+              $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
+              if (Test-Path -LiteralPath $path -PathType Leaf) {
+                Copy-Item -LiteralPath $path -Destination (Join-Path 'res04-results' $leaf)
+              }
+            }
+          }
+          if ($code -ne 0) { exit $code }
+      - name: Preserve all outcomes and require complete measurements and owned cleanup
+        if: always()
+        env:
+          IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          RUNTIME_OUTCOME: ${{ steps.runtime.outcome }}
+          NATIVE_CONTRACTS_OUTCOME: ${{ steps.native_contracts.outcome }}
+          PREPARATION_OUTCOME: ${{ steps.prepare.outcome }}
+          NATIVE_OUTCOME: ${{ steps.native.outcome }}
+          CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force res04-results | Out-Null
+          $outcomes = [ordered]@{
+            lane = 'RES04_NATIVE_INPUT_QUALIFICATION_20261210'
+            source_commit = $env:EXPECTED_SOURCE
+            source_identity = $env:IDENTITY_OUTCOME
+            dependency_runtime = $env:DEPENDENCIES_OUTCOME
+            source_contracts = $env:CONTRACTS_OUTCOME
+            pinned_ffmpeg_runtime = $env:RUNTIME_OUTCOME
+            native_devcon_contracts = $env:NATIVE_CONTRACTS_OUTCOME
+            signed_prerequisites = $env:PREPARATION_OUTCOME
+            actual_native_input = $env:NATIVE_OUTCOME
+            owned_audio_cleanup = $env:CLEANUP_OUTCOME
+            application_build = 'NOT_RUN'
+            application_install = 'NOT_RUN'
+            native_nvda = 'NOT_RUN'
+            physical_microphone = 'NOT_RUN'
+            physical_keyboard = 'NOT_RUN'
+            dry_monitoring = 'NOT_RUN'
+            listening_quality = 'NOT_RUN'
+            model_inference = 'NOT_RUN'
+            whole_D04_acceptance = 'NOT_CLAIMED'
+          }
+          $outcomes | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 res04-results/outcomes.json
+          foreach ($gate in @($env:IDENTITY_OUTCOME, $env:DEPENDENCIES_OUTCOME, $env:CONTRACTS_OUTCOME, $env:RUNTIME_OUTCOME, $env:NATIVE_CONTRACTS_OUTCOME, $env:PREPARATION_OUTCOME, $env:NATIVE_OUTCOME, $env:CLEANUP_OUTCOME)) {
+            if ($gate -cne 'success') { throw 'A required native input or owned cleanup gate did not pass.' }
+          }
+          $audio = Get-Content -LiteralPath res04-results/nvda-audio.json -Raw | ConvertFrom-Json
+          if ($audio.status -cne 'PASS' -or $audio.cleanup -cne 'PASS') { throw 'Actual signed fixture preparation and owned cleanup are required.' }
+          @'
+          from hashlib import sha256
+          import json
+          import os
+          from pathlib import Path
+          import sys
+          root = Path(".").resolve(strict=True)
+          sys.path.insert(0, str(root / "scripts"))
+          import qualify_res04_native_input as probe
+          results = root / "res04-results"
+          report = json.loads((results / "native/result.json").read_text(encoding="utf-8"))
+          assert report["status"] == "PASS" and report["source_commit"] == os.environ["EXPECTED_SOURCE"]
+          assert report["native_input"] == "ACTUAL_OWNED_CAPTURE"
+          for name in ("physical_operator", "physical_microphone", "native_nvda", "dry_monitoring",
+                       "listening_quality", "model_inference"):
+              assert report[name] == "NOT_RUN"
+          assert not report["postflight"]["errors"]
+          assert report["input_binding_before"] == report["input_binding_after"]
+          take = report["capture"]["record"]
+          measured = probe.validate_take(take)
+          assert measured == report["capture"]["measured"]
+          assert probe.verify_mix(report["production"]["wav"]) == report["production"]["measured_mix"]
+          assert report["cancelled_capture"]["status"] == "PASS"
+          assert report["cancelled_capture"]["before"] == report["cancelled_capture"]["after"]
+          assert report["capture"]["worker_alive"] is False
+          assert report["cancelled_capture"]["worker_alive"] is False
+          assert report["capture"]["new_service_reopen"] == "PASS"
+          assert report["postflight"]["microphone_policy"]["status"] == "UNCHANGED"
+          assert report["postflight"]["source"]["commit"] == os.environ["EXPECTED_SOURCE"]
+          contracts = json.loads((results / "source-contracts.json").read_text(encoding="utf-8"))
+          for name, digest in contracts["files_sha256"].items():
+              assert sha256((root.parent / name).read_bytes()).hexdigest() == digest
+          artifact_files = {
+              str(path.relative_to(results)): dict(bytes=path.stat().st_size, sha256=probe.digest(path))
+              for path in sorted(results.rglob("*")) if path.is_file()
+          }
+          (results / "retained-files.json").write_text(
+              json.dumps(dict(status="PASS", files=artifact_files), ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8")
+          print("PASS: real owned input controls, saved edits, full PCM mix, WAV/MP3, bound playback, cleanup and exact source.")
+          '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD -- src bootstrap scripts tests packaging pyproject.toml ../.github/workflows/res04-native-input-qualification.yml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Expose bounded failure diagnostics
+        if: always()
+        run: |
+          $path = 'res04-results/native/result.json'
+          if (Test-Path -LiteralPath $path -PathType Leaf) {
+            $result = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
+            [ordered]@{ status = $result.status; error = $result.error; notes = $result.error_notes; traceback = $result.traceback; postflight = $result.postflight } | ConvertTo-Json -Depth 8
+          }
+      - name: Retain exact source actual generated audio and measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res04-native-input-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res04-results/
+          if-no-files-found: error
+          retention-days: 7

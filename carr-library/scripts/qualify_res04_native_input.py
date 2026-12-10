@@ -394,6 +394,12 @@ def capture_take(service, selected, report):
         if 'error' in outcomes:
             raise outcomes['error']
         require('record' in outcomes, 'No actual retained recording was returned.')
+        phases = [row['state'] for row in notices]
+        require(phases.count('recording') == 2 and phases.count('paused') == 1
+                and phases[-1] == 'finalizing'
+                and phases.index('recording') < phases.index('paused')
+                < len(phases) - 1 - phases[::-1].index('recording'),
+                'Actual input did not acknowledge recording, pause, resume, and finalization in order.')
         report.update(states=notices, progress_seconds=progress, worker_cleanup='JOINED',
                       record=outcomes['record'], options=asdict(options))
         return outcomes['record']
