@@ -146,3 +146,111 @@ def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=No
         assert len(mutations) == 1
         assert not output.exists()
     assert not list(tmp_path.glob('.omnivoice-avx2-render-*'))
+
+
+@pytest.mark.parametrize('probe', [1, 2])
+@pytest.mark.parametrize('mutation', [
+    'manifest.json', 'sample.wav', 'sample.txt', 'extra', 'hardlink', 'oversize',
+    'toolkit-manifest', 'base-model', 'tokenizer-model', 'dll', 'interpreter', 'stop', 'none',
+])
+def test_separate_family_profile_rechecks_exact_runtime_and_private_bytes(
+        tmp_path, monkeypatch, probe, mutation):
+    # Synthetic small assets exercise the actual toolkit/profile manifest,
+    # hashing, cancellation and atomic publication paths. No DLL is loaded.
+    toolkit = tmp_path / 'toolkit'
+    toolkit.mkdir()
+    assets = {}
+    for name in avx.contract.ASSETS:
+        asset = toolkit / name
+        asset.parent.mkdir(parents=True, exist_ok=True)
+        data = ('synthetic source-only fixture: ' + name).encode('ascii')
+        asset.write_bytes(data)
+        assets[name] = {'bytes': len(data), 'sha256': sha256(data).hexdigest()}
+    monkeypatch.setattr(avx.contract, 'ASSETS', assets)
+    python = tmp_path / 'fixture-python.exe'
+    python.write_bytes(b'synthetic interpreter identity only')
+    monkeypatch.setattr(avx, 'sys', SimpleNamespace(executable=str(python)))
+    files = {name: row['sha256'] for name, row in assets.items()}
+    settings = avx.contract.TOOLKIT_SETTINGS
+    toolkit_manifest = toolkit / avx.contract.TOOLKIT_MANIFEST
+    jobs.atomic_json(toolkit_manifest, dict(schema_version=1, engine=avx.ENGINE,
+        model_id=avx.contract.FAMILY, revision=avx.digest({'files': files, 'settings': settings}),
+        files=files, settings=settings, license=avx.contract.LICENSE,
+        license_accepted=True, trusted_weights=True, personal_noncommercial=True))
+    reference = tmp_path / 'reference.wav'
+    with wave.open(str(reference), 'wb') as stream:
+        stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\x11\x12' * 72000)
+    reference_bytes = reference.read_bytes()
+    target = tmp_path / 'published'
+    external = tmp_path / 'external-late'
+    original_publish = avx.publish_noreplace
+    stage = None
+    calls = 0
+
+    def stop():
+        nonlocal calls
+        if stage is None:
+            return False
+        calls += 1
+        if calls != probe:
+            return False
+        if mutation == 'stop':
+            return True
+        if mutation == 'none':
+            return False
+        if mutation == 'extra':
+            (stage / 'unreviewed.txt').write_bytes(b'extra')
+        elif mutation == 'hardlink':
+            asset = stage / avx.TRANSCRIPT
+            external.write_bytes(asset.read_bytes())
+            asset.unlink()
+            os.link(external, asset)
+        elif mutation == 'oversize':
+            with (stage / avx.TRANSCRIPT).open('r+b') as stream:
+                stream.truncate(avx.MAX_REFERENCE_BYTES + 16001)
+        else:
+            asset = {
+                'toolkit-manifest': toolkit_manifest,
+                'base-model': toolkit / 'models/omnivoice-base-Q4_K_M.gguf',
+                'tokenizer-model': toolkit / 'models/omnivoice-tokenizer-Q4_K_M.gguf',
+                'dll': toolkit / 'native/libomnivoice.dll',
+                'interpreter': python,
+            }.get(mutation, stage / mutation)
+            # Same-size in-place mutation; no directory-entry replacement.
+            with asset.open('r+b') as stream:
+                byte = stream.read(1)
+                stream.seek(0)
+                stream.write(bytes([byte[0] ^ 1]))
+        return False
+
+    def publish(source_dir, destination, **kwargs):
+        nonlocal stage
+        stage = source_dir
+        return original_publish(source_dir, destination, **kwargs)
+
+    monkeypatch.setattr(avx, 'publish_noreplace', publish)
+
+    def prepare():
+        return avx.prepare_profile(reference, 'Public synthetic reference.', toolkit, target,
+            name='Fixture profile', languages=('en', 'uk'), authorized=True,
+            cancelled=stop, return_manifest_sha=True)
+
+    if mutation == 'none':
+        path, checksum = prepare()
+        assert path == target / 'manifest.json'
+        assert sha256(path.read_bytes()).hexdigest() == checksum
+        assert (target / avx.WAV).read_bytes() == reference_bytes
+        assert (target / avx.TRANSCRIPT).read_text() == 'Public synthetic reference.'
+        assert calls == 2
+    else:
+        expected = InterruptedError if mutation == 'stop' else ModelManifestError
+        with pytest.raises(expected):
+            prepare()
+        assert not target.exists()
+        assert calls == probe
+    assert reference.read_bytes() == reference_bytes
+    assert not list(tmp_path.glob('.omnivoice-avx2-profile-*'))
+    if mutation == 'hardlink':
+        assert external.read_bytes() == b'Public synthetic reference.'
+        assert external.stat().st_nlink == 1
