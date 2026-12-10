@@ -305,8 +305,8 @@
     "source_and_native_cohort_counts_not_additive": true
   },
   "initial_modal_readiness_successor": {
-    "status": "SOURCE_REVIEWED_EXACT_NATIVE_IN_PROGRESS",
-    "updated_utc": "2026-12-10T00:49:46Z",
+    "status": "DONE_BOUNDED_AUTOMATED_NATIVE_RECEIVED",
+    "updated_utc": "2026-12-10T01:03:16Z",
     "source": "d3705d589792bbd4e27c8a51bdde67e396543dba",
     "tree": "efc433b17506f1fb7039b06e34cba372279933a4",
     "parent": "c90c8c74c16b285f07fd600a032b1582d230dc3c",
@@ -342,8 +342,111 @@
       "Retain primary owned-NVDA-exit error and modal wait evidence"
     ],
     "local_tests": "NOT_RUN_EXECUTOR_OFFLINE",
-    "native_acceptance": "PENDING_EXACT_RUN",
+    "native_acceptance": "PASS_EN_UK_EXACT_SOURCE",
     "source_review_not_execution": true,
-    "no_original_ceu_or_whole_plan_promotion": true
+    "no_original_ceu_or_whole_plan_promotion": true,
+    "executed_source_gates": {
+      "required_contracts": 486,
+      "product_modules": 16,
+      "product_passed": 666,
+      "keyboard_passed": 90,
+      "failures": 0,
+      "skipped": 0,
+      "wdk_checks": 16,
+      "cohorts_overlap": true
+    },
+    "actual_native_review": {
+      "run_id": 48442946360,
+      "job_id": 148799121252,
+      "conclusion": "success",
+      "primary_log_read_once": true,
+      "languages": {
+        "en": {
+          "status": "PASS",
+          "modal_timeout_seconds": 15,
+          "callback_seconds_after_start": 0.4365145,
+          "modal_observed_seconds_after_start": 9.8351752,
+          "wait_seconds": 14.5633965,
+          "dispatches": 428,
+          "wait_status": "READY",
+          "last_observed_sequence": 45,
+          "first_speech_basis": "current_tail",
+          "entry_tail": 45,
+          "speech_sequence": 50,
+          "observed_tail": 50,
+          "actions": 15,
+          "pickers": 3,
+          "returns": 2,
+          "nvda_pid": 7584,
+          "owned_exit_code": 0,
+          "forced_termination": false
+        },
+        "uk": {
+          "status": "PASS",
+          "modal_timeout_seconds": 15,
+          "callback_seconds_after_start": 0.4304235,
+          "modal_observed_seconds_after_start": 9.2739803,
+          "wait_seconds": 14.5695033,
+          "dispatches": 405,
+          "wait_status": "READY",
+          "last_observed_sequence": 45,
+          "first_speech_basis": "current_tail",
+          "entry_tail": 45,
+          "speech_sequence": 50,
+          "observed_tail": 50,
+          "actions": 15,
+          "pickers": 3,
+          "returns": 2,
+          "nvda_pid": 3208,
+          "owned_exit_code": 0,
+          "forced_termination": false
+        }
+      },
+      "command_bounds_seconds": 10,
+      "both_retirements": {
+        "dispatch": "native_main_loop",
+        "frame_destroyed": true,
+        "progress_closed": true,
+        "progress_timer_stopped": true,
+        "main_loop_running": true
+      },
+      "retained_output_verifiers": "SUCCESS",
+      "owned_endpoint_cleanup": "SUCCESS",
+      "artifact": {
+        "id": 16351613905,
+        "size_bytes": 43530366,
+        "api_and_upload_log_sha256": "715f970e98ef2778ab7dfe1e685314bf612317c119c86ddf430248aa78e366af",
+        "upload_announced_files": 69
+      },
+      "direct_original_zip_crc_pcm_reinspection_by_root": "NOT_RUN_EXECUTOR_OFFLINE",
+      "native_same_batch_reuse_branch": "NOT_EXERCISED",
+      "product_latency_improvement": "NOT_CLAIMED",
+      "old_c90_failure": "UNCHANGED"
+    },
+    "receiving": {
+      "status": "DONE",
+      "commit": "3c1d41475e2542d1296d8c2cba460957d46c1d8c",
+      "tree": "42ad13ad665707fb45cbb9803edb1ccec3327203",
+      "first_parent": "3a0c0afc8603a1425bb4238f63cb6c393ae7bef0",
+      "second_parent": "d3705d589792bbd4e27c8a51bdde67e396543dba",
+      "method": "Expected-current-receiver fast-forward of reviewed two-parent merge; no force",
+      "exact_changed_paths": [
+        "carr-library/scripts/windows_res08_native_picker_export.py",
+        "carr-library/scripts/qualification/res08/test_native_picker_keyboard.py"
+      ],
+      "both_full_postimages_equal_qualified_source": true,
+      "all_other_current_receiver_leaves_preserved": true,
+      "full_nontruncated_receiver_diff_verified": true,
+      "public_parent_tree_and_postimages_verified": true,
+      "receiver_ref_readback": "3c1d41475e2542d1296d8c2cba460957d46c1d8c",
+      "pr": 3737,
+      "pr_state": "closed",
+      "pr_merged": true,
+      "pr_merge_commit": "3c1d41475e2542d1296d8c2cba460957d46c1d8c",
+      "merged_at": "2026-12-10T00:59:58Z",
+      "whole_receiving_head_native_execution": "NOT_RUN",
+      "original_whole_plan_promotions": 0,
+      "elected_common_candidate_carry": "PENDING"
+    }
   }
 }
