@@ -235,6 +235,8 @@ _UK = {
     "Reverb uses four reflections. Pitch and tempo are separate controls.": "Реверберація використовує чотири відбиття. Висота тону й темп регулюються окремо.",
     "Reverb pre-delay": "Попередня затримка реверберації",
     "Reverb damping": "Демпфування реверберації",
+    "Gate hold": "Утримання гейта",
+    "Gate hold keeps the linked detector open after its last threshold crossing; release follows the selected interval. Zero uses the original gate.": "Утримання гейта зберігає спільний детектор відкритим після останнього перетину порога; відпускання починається після вибраного інтервалу. Нуль використовує початковий гейт.",
     "Reverb uses four reflections. Pre-delay shifts only reflections; damping reduces their high frequencies. Zero keeps the original response. Pitch and tempo are separate controls.": "Реверберація використовує чотири відбиття. Попередня затримка зміщує лише відбиття, а демпфування послаблює їхні високі частоти. Нуль зберігає початковий відгук. Висота тону й темп регулюються окремо.",
     "Master dry/wet uses a linear blend from 0 (dry) to 1 (fully processed), with no automatic gain normalization.": "Співвідношення dry/wet майстер-доріжки — лінійне змішування від 0 (сухий сигнал) до 1 (повністю оброблений), без автоматичної нормалізації підсилення.",
     "The master uses a 0.95 safety ceiling. Tempo and pitch remain role-only before timing is measured.": "Майстер-доріжка має захисну межу 0.95. Темп і висота тону застосовуються лише до ролей до вимірювання тривалості.",

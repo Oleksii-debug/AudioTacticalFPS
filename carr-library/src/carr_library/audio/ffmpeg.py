@@ -394,7 +394,31 @@ def effect_filters(effects, *, sample_rate=48000):
                 selected += f":ratio={p['ratio']:.8f}"
             if 'reduction_db' in p:
                 selected += f":range={10 ** (p['reduction_db'] / 20):.10f}"
-            filters.append(selected)
+            hold = p.get('hold_ms', 0)
+            if hold:
+                # The product supplies mono or stereo here. FFmpeg val(1)
+                # reads the final available channel for mono. Use the linked
+                # absolute input as a detector, not as audible output. Track
+                # the last threshold crossing (sample index + 1; zero means
+                # never triggered), with constant memory across frame blocks.
+                # A held detector is above the native soft knee; the native
+                # sidechain gate still owns attack, release, ratio and range.
+                label = f'carr_gt{index}'
+                detector = (
+                    'st(0,(abs(val(0))+abs(val(1)))/2);'
+                    f'st(1,if(gte(ld(0),{threshold:.10f}),n+1,ld(1)));'
+                    f'if(gt(ld(1),0)*lte(n+1-ld(1),{hold:.8f}*s/1000),'
+                    f'max(ld(0),{threshold * 2:.10f}),ld(0))'
+                )
+                options = selected.removeprefix('agate=')
+                filters.append(
+                    f'asplit=2[{label}main][{label}detector];'
+                    f"[{label}detector]aeval=exprs='{detector}':c=mono[{label}side];"
+                    f'[{label}main][{label}side]sidechaingate={options}'
+                )
+            else:
+                # Zero/omitted hold is the byte-identical historical graph.
+                filters.append(selected)
         elif effect.kind == 'compressor':
             threshold = 10 ** (p.get('threshold_db', -20) / 20)
             selected = f"acompressor=threshold={threshold:.10f}:ratio={p.get('ratio', 3):.8f}:attack={p.get('attack_ms', 20):.8f}:release={p.get('release_ms', 250):.8f}"
