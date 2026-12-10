@@ -1,0 +1,445 @@
+From 74e295e7aef0a08b893cf79298c4b1ea25c8ad81 Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Thu, 10 Dec 2026 07:48:04 +0000
+Subject: [PATCH] fix(res10): admit immutable stock observations before OCR
+ diagnostics
+
+---
+ .../res10-historic-model-preflight.yml        |  89 +++++++----
+ .../README_UK.md                              |  36 +++++
+ .../baseline-tests-final.xml                  |   1 +
+ .../baseline-tests-initial.xml                |  30 ++++
+ .../original-baseline-replay.json             |  31 ++++
+ .../source-preservation-review.json           |  24 +++
+ .../test_res10_historical_archive_baseline.py | 146 ++++++++++++++++++
+ 7 files changed, 326 insertions(+), 31 deletions(-)
+ create mode 100644 carr-library/docs/evidence/res10-archive-baseline-admission-20261210/README_UK.md
+ create mode 100644 carr-library/docs/evidence/res10-archive-baseline-admission-20261210/baseline-tests-final.xml
+ create mode 100644 carr-library/docs/evidence/res10-archive-baseline-admission-20261210/baseline-tests-initial.xml
+ create mode 100644 carr-library/docs/evidence/res10-archive-baseline-admission-20261210/original-baseline-replay.json
+ create mode 100644 carr-library/docs/evidence/res10-archive-baseline-admission-20261210/source-preservation-review.json
+ create mode 100644 carr-library/tests/extract/test_res10_historical_archive_baseline.py
+
+diff --git a/.github/workflows/res10-historic-model-preflight.yml b/.github/workflows/res10-historic-model-preflight.yml
+index 00c26b2..dbe60e3 100644
+--- a/.github/workflows/res10-historic-model-preflight.yml
++++ b/.github/workflows/res10-historic-model-preflight.yml
+@@ -55,6 +55,62 @@ jobs:
+               return data
+           def write_json(path,value):
+               path.write_text(json.dumps(value,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
++          def normalize(s): return " ".join(s.split())
++          def align(a,b):
++              # Exact codepoint Levenshtein, deterministic backtrace for diagnostic class counts.
++              n,m=len(a),len(b)
++              d=[list(range(m+1))]
++              for i,x in enumerate(a,1):
++                  row=[i]; prev=d[-1]
++                  for j,y in enumerate(b,1):
++                      row.append(min(prev[j]+1,row[-1]+1,prev[j-1]+(x!=y)))
++                  d.append(row)
++              edits=d[n][m]; i,j=n,m; pairs=[]
++              while i or j:
++                  if i and j and d[i][j]==d[i-1][j-1]+(a[i-1]!=b[j-1]):
++                      pairs.append((a[i-1],b[j-1]));i-=1;j-=1
++                  elif i and d[i][j]==d[i-1][j]+1:
++                      pairs.append((a[i-1],""));i-=1
++                  else:
++                      pairs.append(("",b[j-1]));j-=1
++              return edits,{f"U+{ord(c):04X}":{"reference":a.count(c),"correct":sum(x==y==c for x,y in pairs),"false":sum(y==c and x!=c for x,y in pairs)} for c in "Ґґ’ʼ'—–"}
++          def archived_stock_baseline(scans, admitted):
++              # This is an identity check of retained observations, not a quality
++              # threshold. Admit every archived row before any new OCR call.
++              baseline={psm:{"edits":0,"codepoints":0} for psm in (3,6)}
++              for scan in scans:
++                  source=admitted[scan.parent.name]
++                  reference=(scan.parent/"reference.txt").read_bytes()
++                  assert digest(scan.read_bytes())==source["scan_sha256"], "retained raster changed"
++                  assert digest(reference)==source["reference_sha256"], "retained reference changed"
++                  ref=normalize(reference.decode("utf-8"))
++                  observations=source["observations"]
++                  assert (len(observations)==2
++                          and all(type(o["psm"]) is int for o in observations)
++                          and {o["psm"] for o in observations}=={3,6}), "retained PSM observations differ"
++                  for prior in observations:
++                      psm=prior["psm"]
++                      assert (type(prior["errors"]) is int and prior["errors"]>=0
++                              and type(prior["characters"]) is int and prior["characters"]>0), "invalid retained counts"
++                      output=(scan.parent/f"psm{psm}.txt").read_bytes()
++                      assert digest(output)==prior["actual_sha256"], "retained output changed"
++                      edits,_=align(ref,normalize(output.decode("utf-8")))
++                      assert (edits==prior["errors"] and len(ref)==prior["characters"]), "retained row metrics differ"
++                      baseline[psm]["edits"]+=prior["errors"]
++                      baseline[psm]["codepoints"]+=prior["characters"]
++              return baseline
++          controls=pathlib.Path("controls/real-scan-evidence")
++          archive=json.loads((controls/"report.json").read_text(encoding="utf-8"))
++          assert archive["planned"]==16 and archive["acquired"]==15
++          assert archive["engine"]==(R/"engine.txt").read_text().splitlines()[0]
++          assert archive["model_sha256"]["ukr"]==(R/"stock-model.sha256").read_text().split()[0]
++          admitted={f'{row["group"]:02}-{row["lang"]}-{row["page"]:03}':row for row in archive["rows"] if row["lang"]=="uk" and row["status"]=="ACQUIRED_AND_MEASURED"}
++          scans=sorted(controls.glob("*-uk-*/scan.png"))
++          assert [p.parent.name for p in scans]==["00-uk-006","00-uk-008","00-uk-010","00-uk-012","01-uk-010","01-uk-012","01-uk-014","01-uk-016"]
++          assert set(admitted)=={p.parent.name for p in scans}
++          assert len({r["original_sha256"] for r in admitted.values()})==2
++          baseline=archived_stock_baseline(scans,admitted)
++          write_json(R/"retained-stock-baseline.json",{"source_report_sha256":digest((controls/"report.json").read_bytes()),"observations":2*len(scans),"baseline":baseline})
+           api=origin+"api/models/"+repo+"/revision/96010ccf323500cb719dd86c200ab1ff5966ba26?blobs=true"
+           raw=get(api,2_000_000)
+           (R/"upstream-model.json").write_bytes(raw)
+@@ -88,35 +144,6 @@ jobs:
+               variants[variant]={"path":str(folder),"sha256":expected,"size":size,
+                 "targets":{f"U+{ord(c):04X}":c in symbols for c in "Ґґ’ʼ'—–"}}
+           write_json(R/"model-identities.json",{"repository":repo,"revision":rev,"license_declared":"apache-2.0","training_source_rights_independently_verified":False,"variants":variants})
+-          def normalize(s): return " ".join(s.split())
+-          def align(a,b):
+-              # Exact codepoint Levenshtein, deterministic backtrace for diagnostic class counts.
+-              n,m=len(a),len(b)
+-              d=[list(range(m+1))]
+-              for i,x in enumerate(a,1):
+-                  row=[i]; prev=d[-1]
+-                  for j,y in enumerate(b,1):
+-                      row.append(min(prev[j]+1,row[-1]+1,prev[j-1]+(x!=y)))
+-                  d.append(row)
+-              edits=d[n][m]; i,j=n,m; pairs=[]
+-              while i or j:
+-                  if i and j and d[i][j]==d[i-1][j-1]+(a[i-1]!=b[j-1]):
+-                      pairs.append((a[i-1],b[j-1]));i-=1;j-=1
+-                  elif i and d[i][j]==d[i-1][j]+1:
+-                      pairs.append((a[i-1],""));i-=1
+-                  else:
+-                      pairs.append(("",b[j-1]));j-=1
+-              return edits,{f"U+{ord(c):04X}":{"reference":a.count(c),"correct":sum(x==y==c for x,y in pairs),"false":sum(y==c and x!=c for x,y in pairs)} for c in "Ґґ’ʼ'—–"}
+-          controls=pathlib.Path("controls/real-scan-evidence")
+-          archive=json.loads((controls/"report.json").read_text(encoding="utf-8"))
+-          assert archive["planned"]==16 and archive["acquired"]==15
+-          assert archive["engine"]==(R/"engine.txt").read_text().splitlines()[0]
+-          assert archive["model_sha256"]["ukr"]==(R/"stock-model.sha256").read_text().split()[0]
+-          admitted={f'{row["group"]:02}-{row["lang"]}-{row["page"]:03}':row for row in archive["rows"] if row["lang"]=="uk" and row["status"]=="ACQUIRED_AND_MEASURED"}
+-          scans=sorted(controls.glob("*-uk-*/scan.png"))
+-          assert [p.parent.name for p in scans]==["00-uk-006","00-uk-008","00-uk-010","00-uk-012","01-uk-010","01-uk-012","01-uk-014","01-uk-016"]
+-          assert set(admitted)=={p.parent.name for p in scans}
+-          assert len({r["original_sha256"] for r in admitted.values()})==2
+           rows=[]
+           for scan in scans:
+               before=digest(scan.read_bytes())
+@@ -153,8 +180,8 @@ jobs:
+                   n=sum(r["reference_codepoints"] for r in selected)
+                   e=sum(r["edits"] for r in selected)
+                   summary[f"{variant}-{psm}"]={"edits":e,"codepoints":n,"cer":e/n,"targets":{c:{k:sum(r["targets"][c][k] for r in selected) for k in ("reference","correct","false")} for c in selected[0]["targets"]}}
+-          assert summary["retained_stock-3"]["edits"]==632 and summary["retained_stock-6"]["edits"]==888
+-          assert summary["retained_stock-3"]["codepoints"]==12419 and summary["retained_stock-6"]["codepoints"]==12419
++          for psm in (3,6):
++              assert all(summary[f"retained_stock-{psm}"][key]==baseline[psm][key] for key in ("edits","codepoints")), "retained aggregate differs from admitted original rows"
+           write_json(R/"summary.json",{"scope":"disjoint prior original-source controls; previously exposed to project; no unseen or independent quality acceptance; rights pending; no model distribution","summary":summary})
+           print(json.dumps(summary,ensure_ascii=False))
+           PY
+diff --git a/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/README_UK.md b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/README_UK.md
+new file mode 100644
+index 0000000..d48c049
+--- /dev/null
++++ b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/README_UK.md
+@@ -0,0 +1,36 @@
++# OCR: приймання незмінних початкових спостережень до нових запусків
++
++Підготовлене виправлення діагностичного workflow з бази
++`4bb9a537e522cb2b4d387048d6fb42df09885c22`.
++Нових викликів OCR, завантажень моделей або віддалених записів цей внесок не робив.
++
++Початковий запуск `48486638194` залишається **FAIL**: після 32 фактичних викликів
++помилкова вручну записана сума початкових помилок зупинила створення підсумку.
++Його артефакти та якісні відмови не замінені.
++
++Новий код перед завантаженням моделей перевіряє всі збережені зображення,
++еталонні тексти й обидва режими PSM, звіряє хеші та повторно обчислює кожний
++показник з оригінальних байтів. Суми походять від цих перевірених рядків.
++Кандидатні OCR-виклики виконуються лише після повного приймання джерела.
++Чинні завантаження, фіксація моделей, ліцензійні обмеження, нативні команди,
++метрики, окремі квитанції й агрегування збережені без зміни.
++
++## Виконані перевірки
++
++- 21 офлайновий тест: **PASS**, без помилок і пропусків; змінені байти,
++  неправильні числові поля, відсутній або повторений PSM відхиляються.
++- Первинний ZIP `16251893114` має SHA-256
++  `4f4706167b2b0c1cd17770ec7e6c69dec08ee21723a01d352fa377903345a02d`;
++  повторно перевірено CRC і всі 151 записи його маніфесту.
++- Точна нова функція офлайн прийняла всі 16 первинних спостережень восьми
++  українських сторінок: **646 / 12419** для PSM 3 і **914 / 12419** для PSM 6.
++  Первинна помилкова перевірка `632/888` на цих самих сумах справді відхиляється.
++- У першому варіанті нашого малого тестового прикладу помилково очікували
++  42 замість 45 символів: звіт 19 PASS / 2 FAIL залишено окремо від виправленого
++  фінального звіту. Пороги та тексти первинного OCR-корпусу не змінювалися.
++
++Це виправлення достовірності й порядку діагностики. Воно не підтверджує якість
++розпізнавання, права на сторонні ваги або завершення D10-B. Повторний запуск
++незмінних 32 OCR-викликів не потрібен; внесок слід приймати разом із наступною
++обґрунтовано відмінною діагностикою. Не публікувати в гілку з автоматичним
++запуском старого workflow лише заради повторення вже наявного результату.
+diff --git a/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/baseline-tests-final.xml b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/baseline-tests-final.xml
+new file mode 100644
+index 0000000..de087a0
+--- /dev/null
++++ b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/baseline-tests-final.xml
+@@ -0,0 +1 @@
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="21" time="0.185" timestamp="2026-12-10T07:45:38.529510+00:00" hostname="406030158929"><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_rows_determine_totals_without_manual_baseline" time="0.008" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_observation_order_does_not_change_frozen_baseline" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[0-errors]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[0-characters]" time="0.006" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[1-errors]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[1-characters]" time="0.006" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[scan.png-retained raster changed]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[reference.txt-retained reference changed]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[psm3.txt-retained output changed]" time="0.006" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[psm6.txt-retained output changed]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[missing]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[duplicate]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[extra]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[wrong_type]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[errors-True]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[errors--1]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[errors-0.0]" time="0.025" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[characters-True]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[characters-0]" time="0.006" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[characters-1.0]" time="0.006" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_all_baseline_admission_precedes_download_and_native_execution" time="0.004" /></testsuite></testsuites>
+\ No newline at end of file
+diff --git a/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/baseline-tests-initial.xml b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/baseline-tests-initial.xml
+new file mode 100644
+index 0000000..1f57e1a
+--- /dev/null
++++ b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/baseline-tests-initial.xml
+@@ -0,0 +1,30 @@
++<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="21" time="0.178" timestamp="2026-12-10T07:44:56.754944+00:00" hostname="406030158929"><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_rows_determine_totals_without_manual_baseline" time="0.006"><failure message="AssertionError: assert {3: {'codepoi..., 'edits': 2}} == {3: {'codepoi..., 'edits': 2}}&#10;  &#10;  Differing items:&#10;  {3: {'codepoints': 45, 'edits': 1}} != {3: {'codepoints': 42, 'edits': 1}}&#10;  {6: {'codepoints': 45, 'edits': 2}} != {6: {'codepoints': 42, 'edits': 2}}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_original_rows_determine_t0')
++
++    def test_original_rows_determine_totals_without_manual_baseline(tmp_path):
++        scans, admitted = _controls(tmp_path)
++&gt;       assert _helper()(scans, admitted) == {
++            3: {'edits': 1, 'codepoints': 42},
++            6: {'edits': 2, 'codepoints': 42},
++        }
++E       AssertionError: assert {3: {'codepoi..., 'edits': 2}} == {3: {'codepoi..., 'edits': 2}}
++E         
++E         Differing items:
++E         {3: {'codepoints': 45, 'edits': 1}} != {3: {'codepoints': 42, 'edits': 1}}
++E         {6: {'codepoints': 45, 'edits': 2}} != {6: {'codepoints': 42, 'edits': 2}}
++E         Use -v to get more diff
++
++carr-library/tests/extract/test_res10_historical_archive_baseline.py:68: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_observation_order_does_not_change_frozen_baseline" time="0.005"><failure message="AssertionError: assert {'codepoints': 45, 'edits': 1} == {'codepoints': 42, 'edits': 1}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'codepoints': 45} != {'codepoints': 42}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_observation_order_does_no0')
++
++    def test_observation_order_does_not_change_frozen_baseline(tmp_path):
++        scans, admitted = _controls(tmp_path)
++        for source in admitted.values():
++            source['observations'].reverse()
++&gt;       assert _helper()(scans, admitted)[3] == {'edits': 1, 'codepoints': 42}
++E       AssertionError: assert {'codepoints': 45, 'edits': 1} == {'codepoints': 42, 'edits': 1}
++E         
++E         Omitting 1 identical items, use -vv to show
++E         Differing items:
++E         {'codepoints': 45} != {'codepoints': 42}
++E         Use -v to get more diff
++
++carr-library/tests/extract/test_res10_historical_archive_baseline.py:78: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[0-errors]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[0-characters]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[1-errors]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[1-characters]" time="0.006" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[scan.png-retained raster changed]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[reference.txt-retained reference changed]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[psm3.txt-retained output changed]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[psm6.txt-retained output changed]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[missing]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[duplicate]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[extra]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[wrong_type]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[errors-True]" time="0.016" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[errors--1]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[errors-0.0]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[characters-True]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[characters-0]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[characters-1.0]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_all_baseline_admission_precedes_download_and_native_execution" time="0.003" /></testsuite></testsuites>
+\ No newline at end of file
+diff --git a/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/original-baseline-replay.json b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/original-baseline-replay.json
+new file mode 100644
+index 0000000..536c8db
+--- /dev/null
++++ b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/original-baseline-replay.json
+@@ -0,0 +1,31 @@
++{
++  "scope": "Offline exact new helper against independently hashed original archive; no native inference or model acquisition",
++  "source_commit": "4bb9a537e522cb2b4d387048d6fb42df09885c22",
++  "archive_id": 16251893114,
++  "archive_sha256": "4f4706167b2b0c1cd17770ec7e6c69dec08ee21723a01d352fa377903345a02d",
++  "source_report_sha256": "15705bd8df518770dd36266dd426d2d449a0ba8934b8c1ffb54ebea7b222f221",
++  "source_manifest_entries_verified": 151,
++  "original_rows_verified": 16,
++  "pages": 8,
++  "baseline": {
++    "3": {
++      "edits": 646,
++      "codepoints": 12419
++    },
++    "6": {
++      "edits": 914,
++      "codepoints": 12419
++    }
++  },
++  "original_aggregate_assertion_fails": true,
++  "new_helper_seconds": 12.687318043000005,
++  "new_native_calls": 0,
++  "model_downloads": 0,
++  "threshold_changes": 0,
++  "limitations": [
++    "Original OCR run48486638194 remains FAIL.",
++    "No OCR quality, rights admission, unseen corpus or D10-B DONE is claimed.",
++    "Initial unit fixture expected42 rather than45 codepoints; its 2FAIL/19PASS report is retained and corrected final result is separate.",
++    "First ZIP-manifest check used unnormalized ./ path and failed before verification; corrected PurePosixPath form subsequently verified151 entries."
++  ]
++}
+diff --git a/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/source-preservation-review.json b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/source-preservation-review.json
+new file mode 100644
+index 0000000..8a9baba
+--- /dev/null
++++ b/carr-library/docs/evidence/res10-archive-baseline-admission-20261210/source-preservation-review.json
+@@ -0,0 +1,24 @@
++{
++  "base_sha": "4bb9a537e522cb2b4d387048d6fb42df09885c22",
++  "workflow_sha256": "b2c11fcb412b6386db9a55c95cd9d719dc362a2fb11a8582e1e28d7122def3ef",
++  "all_previous_helper_functions_ast_identical": [
++    "align",
++    "digest",
++    "get",
++    "normalize",
++    "write_json"
++  ],
++  "quarantine_download_pin_license_and_charset_block_byte_identical": true,
++  "native_execution_per_call_receipt_and_aggregation_block_byte_identical": true,
++  "admission_before_models_downloaded": true,
++  "removed_values_kind": "Incorrect hand-transcribed expected baseline identity totals; not quality thresholds",
++  "original_historical_fail_retained": 48486638194,
++  "quality_scope_literal_unchanged": true,
++  "native_calls_executed_by_this_lane": 0,
++  "unit_test_result": {
++    "passed": 21,
++    "failed": 0,
++    "errors": 0,
++    "skipped": 0
++  }
++}
+diff --git a/carr-library/tests/extract/test_res10_historical_archive_baseline.py b/carr-library/tests/extract/test_res10_historical_archive_baseline.py
+new file mode 100644
+index 0000000..caeca2b
+--- /dev/null
++++ b/carr-library/tests/extract/test_res10_historical_archive_baseline.py
+@@ -0,0 +1,146 @@
++"""Offline receipt admission for the quarantined historical-model diagnostic.
++
++No model, native OCR process, network request, or quality-threshold adjustment.
++The workflow's exact helper is evaluated independently of its executable body.
++"""
++import ast
++import copy
++import hashlib
++from pathlib import Path
++import textwrap
++
++import pytest
++
++
++WORKFLOW = (Path(__file__).resolve().parents[3] / '.github' / 'workflows'
++            / 'res10-historic-model-preflight.yml')
++
++
++def _source():
++    value = WORKFLOW.read_text(encoding='utf-8')
++    return textwrap.dedent(value.split("python -B - <<'PY'\n", 1)[1]
++                          .split('\n          PY', 1)[0])
++
++
++def _helper():
++    module = ast.parse(_source())
++    names = {'digest', 'normalize', 'align', 'archived_stock_baseline'}
++    body = [node for node in module.body
++            if isinstance(node, ast.FunctionDef) and node.name in names]
++    assert {node.name for node in body} == names
++    namespace = {'hashlib': hashlib}
++    exec(compile(ast.Module(body=body, type_ignores=[]), str(WORKFLOW), 'exec'), namespace)
++    return namespace['archived_stock_baseline']
++
++
++def _digest(value):
++    return hashlib.sha256(value).hexdigest()
++
++
++def _controls(tmp_path):
++    scans, admitted = [], {}
++    for index, reference in enumerate(('Ґедзь — пʼять.\nSecond line.\n', 'A measured report.\n')):
++        root = tmp_path / str(index)
++        root.mkdir()
++        scan = root / 'scan.png'
++        scan.write_bytes(b'opaque raster identity ' + str(index).encode())
++        raw_reference = reference.encode('utf-8')
++        (root / 'reference.txt').write_bytes(raw_reference)
++        observations = []
++        for psm in (3, 6):
++            output = reference.replace('Ґ', 'Г')
++            if psm == 6:
++                output = output.replace('—', '-')
++            raw = output.encode('utf-8')
++            (root / f'psm{psm}.txt').write_bytes(raw)
++            observations.append(dict(psm=psm, errors=(1 if psm == 3 else 2) if index == 0 else 0,
++                                     characters=len(' '.join(reference.split())),
++                                     actual_sha256=_digest(raw)))
++        admitted[root.name] = dict(scan_sha256=_digest(scan.read_bytes()),
++                                   reference_sha256=_digest(raw_reference),
++                                   observations=observations)
++        scans.append(scan)
++    return scans, admitted
++
++
++def test_original_rows_determine_totals_without_manual_baseline(tmp_path):
++    scans, admitted = _controls(tmp_path)
++    assert _helper()(scans, admitted) == {
++        3: {'edits': 1, 'codepoints': 45},
++        6: {'edits': 2, 'codepoints': 45},
++    }
++
++
++def test_observation_order_does_not_change_frozen_baseline(tmp_path):
++    scans, admitted = _controls(tmp_path)
++    for source in admitted.values():
++        source['observations'].reverse()
++    assert _helper()(scans, admitted)[3] == {'edits': 1, 'codepoints': 45}
++
++
++@pytest.mark.parametrize('field', ['errors', 'characters'])
++@pytest.mark.parametrize('observation', [0, 1])
++def test_wrong_archived_metric_is_refused_before_candidate_work(tmp_path, field, observation):
++    scans, admitted = _controls(tmp_path)
++    admitted['1']['observations'][observation][field] += 1
++    with pytest.raises(AssertionError, match='retained row metrics differ'):
++        _helper()(scans, admitted)
++
++
++@pytest.mark.parametrize('name,message', [
++    ('scan.png', 'retained raster changed'),
++    ('reference.txt', 'retained reference changed'),
++    ('psm3.txt', 'retained output changed'),
++    ('psm6.txt', 'retained output changed'),
++])
++def test_changed_last_source_payload_is_refused(tmp_path, name, message):
++    scans, admitted = _controls(tmp_path)
++    file = scans[-1].parent / name
++    file.write_bytes(file.read_bytes() + b' changed')
++    with pytest.raises(AssertionError, match=message):
++        _helper()(scans, admitted)
++
++
++@pytest.mark.parametrize('kind', ['missing', 'duplicate', 'extra', 'wrong_type'])
++def test_psm_inventory_requires_exactly_one_of_each_mode(tmp_path, kind):
++    scans, admitted = _controls(tmp_path)
++    observations = admitted['1']['observations']
++    if kind == 'missing':
++        observations.pop()
++    elif kind == 'duplicate':
++        observations[1] = copy.deepcopy(observations[0])
++    elif kind == 'extra':
++        observations.append(copy.deepcopy(observations[0]))
++    else:
++        observations[0]['psm'] = 3.0
++    with pytest.raises(AssertionError, match='retained PSM observations differ'):
++        _helper()(scans, admitted)
++
++
++@pytest.mark.parametrize('field,value', [
++    ('errors', True), ('errors', -1), ('errors', 0.0),
++    ('characters', True), ('characters', 0), ('characters', 1.0),
++])
++def test_original_metric_counts_are_exact_nonnegative_integers(tmp_path, field, value):
++    scans, admitted = _controls(tmp_path)
++    admitted['1']['observations'][0][field] = value
++    with pytest.raises(AssertionError, match='invalid retained counts'):
++        _helper()(scans, admitted)
++
++
++def test_all_baseline_admission_precedes_download_and_native_execution():
++    module = ast.parse(_source())
++    call = next(node for node in module.body if isinstance(node, ast.Assign)
++                and isinstance(node.value, ast.Call)
++                and isinstance(node.value.func, ast.Name)
++                and node.value.func.id == 'archived_stock_baseline')
++    native_or_network_calls = [node for node in ast.walk(module)
++                              if isinstance(node, ast.Call) and (
++                                  isinstance(node.func, ast.Name) and node.func.id == 'get'
++                                  or isinstance(node.func, ast.Attribute)
++                                  and isinstance(node.func.value, ast.Name)
++                                  and node.func.value.id == 'subprocess'
++                                  and node.func.attr == 'run')]
++    assert native_or_network_calls
++    assert all(call.lineno < node.lineno for node in native_or_network_calls)
++
+-- 
+2.56.1
+

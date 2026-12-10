@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="21" time="0.178" timestamp="2026-12-10T07:44:56.754944+00:00" hostname="406030158929"><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_rows_determine_totals_without_manual_baseline" time="0.006"><failure message="AssertionError: assert {3: {'codepoi..., 'edits': 2}} == {3: {'codepoi..., 'edits': 2}}&#10;  &#10;  Differing items:&#10;  {3: {'codepoints': 45, 'edits': 1}} != {3: {'codepoints': 42, 'edits': 1}}&#10;  {6: {'codepoints': 45, 'edits': 2}} != {6: {'codepoints': 42, 'edits': 2}}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_original_rows_determine_t0')
+
+    def test_original_rows_determine_totals_without_manual_baseline(tmp_path):
+        scans, admitted = _controls(tmp_path)
+&gt;       assert _helper()(scans, admitted) == {
+            3: {'edits': 1, 'codepoints': 42},
+            6: {'edits': 2, 'codepoints': 42},
+        }
+E       AssertionError: assert {3: {'codepoi..., 'edits': 2}} == {3: {'codepoi..., 'edits': 2}}
+E         
+E         Differing items:
+E         {3: {'codepoints': 45, 'edits': 1}} != {3: {'codepoints': 42, 'edits': 1}}
+E         {6: {'codepoints': 45, 'edits': 2}} != {6: {'codepoints': 42, 'edits': 2}}
+E         Use -v to get more diff
+
+carr-library/tests/extract/test_res10_historical_archive_baseline.py:68: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_observation_order_does_not_change_frozen_baseline" time="0.005"><failure message="AssertionError: assert {'codepoints': 45, 'edits': 1} == {'codepoints': 42, 'edits': 1}&#10;  &#10;  Omitting 1 identical items, use -vv to show&#10;  Differing items:&#10;  {'codepoints': 45} != {'codepoints': 42}&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-13/test_observation_order_does_no0')
+
+    def test_observation_order_does_not_change_frozen_baseline(tmp_path):
+        scans, admitted = _controls(tmp_path)
+        for source in admitted.values():
+            source['observations'].reverse()
+&gt;       assert _helper()(scans, admitted)[3] == {'edits': 1, 'codepoints': 42}
+E       AssertionError: assert {'codepoints': 45, 'edits': 1} == {'codepoints': 42, 'edits': 1}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'codepoints': 45} != {'codepoints': 42}
+E         Use -v to get more diff
+
+carr-library/tests/extract/test_res10_historical_archive_baseline.py:78: AssertionError</failure></testcase><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[0-errors]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[0-characters]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[1-errors]" time="0.005" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_wrong_archived_metric_is_refused_before_candidate_work[1-characters]" time="0.006" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[scan.png-retained raster changed]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[reference.txt-retained reference changed]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[psm3.txt-retained output changed]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_changed_last_source_payload_is_refused[psm6.txt-retained output changed]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[missing]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[duplicate]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[extra]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_psm_inventory_requires_exactly_one_of_each_mode[wrong_type]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[errors-True]" time="0.016" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[errors--1]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[errors-0.0]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[characters-True]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[characters-0]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_original_metric_counts_are_exact_nonnegative_integers[characters-1.0]" time="0.004" /><testcase classname="tests.extract.test_res10_historical_archive_baseline" name="test_all_baseline_admission_precedes_download_and_native_execution" time="0.003" /></testsuite></testsuites>
