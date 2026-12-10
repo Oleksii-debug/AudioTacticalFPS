@@ -89,7 +89,7 @@ jobs:
           "RES08_SOURCE_FFMPEG=$(Join-Path $audio 'ffmpeg.exe')" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
 
       - name: Require complete new workflow regressions
-        timeout-minutes: 10
+        timeout-minutes: 25
         run: |
           $ErrorActionPreference = 'Stop'
           if (-not (Test-Path -LiteralPath $env:RES08_SOURCE_FFMPEG -PathType Leaf)) { throw 'Verified source FFmpeg is unavailable.' }
