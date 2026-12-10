@@ -102,6 +102,10 @@ def export_results(service, identity, destination, *, formats=None, expected_com
         # Match the supervisor's namespace -> job -> standalone-worker lock order.
         with jobs.project_lock(root / DIRECTORY), jobs.project_lock(job), ExitStack() as guards:
             guards.enter_context(jobs.project_lock(job / 'logs', lock_name='.worker-v5.lock'))
+            # Recover under the locks already owned here. completed() would
+            # otherwise try to acquire these non-reentrant locks a second time.
+            from .transcription_service import _recover_archival
+            _recover_archival(job, cancelled=cancelled)
             summary = service.completed(identity, cancelled=cancelled)
             if (expected_completion_sha256 is not None and
                     summary['completion_sha256'] != expected_completion_sha256):

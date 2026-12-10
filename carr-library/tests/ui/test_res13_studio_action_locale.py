@@ -21,7 +21,7 @@ def harness(locale, controller):
         _error=lambda exc: pytest.fail(str(exc)),
     )
 
-    def run(label, action, done):
+    def run(label, action, done, **kwargs):
         events.append(('canonical-job', label))
         done(action())
     dialog._run = run
@@ -85,7 +85,7 @@ def test_clip_result_preserves_canonical_request_and_focus(monkeypatch, locale, 
 
 @pytest.mark.parametrize('locale', ['en', 'uk'])
 @pytest.mark.parametrize('kind', ['epub', 'daisy-2.02'])
-def test_publication_metadata_and_receipt_remain_verbatim(monkeypatch, locale, kind):
+def test_publication_metadata_and_receipt_remain_verbatim(monkeypatch, tmp_path, locale, kind):
     from carr_library.research import export_file
     filename = 'Книга {1}&.epub' if kind == 'epub' else 'Книга {1}&.zip'
     path = Path(filename)
@@ -100,7 +100,10 @@ def test_publication_metadata_and_receipt_remain_verbatim(monkeypatch, locale, k
         published.append((path, kw))
         return record
 
-    controller = SimpleNamespace(language='sk-SK', private_root=Path('library'), publish_book=publish)
+    controller = audio_studio.StudioController(private_root=tmp_path / 'library')
+    controller.new('Exact literal source', title='Reviewed book')
+    controller.language = 'sk-SK'
+    controller.publish_book = publish
     dialog, events = harness(locale, controller)
     monkeypatch.setattr(audio_publication, 'show_publication_options',
                         lambda *args, **kw: options)

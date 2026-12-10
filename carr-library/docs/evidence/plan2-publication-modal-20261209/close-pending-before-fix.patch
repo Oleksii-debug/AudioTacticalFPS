@@ -1,0 +1,22 @@
+--- a/carr-library/src/carr_library/ui/audio_studio.py
++++ b/carr-library/src/carr_library/ui/audio_studio.py
+@@ -1979,7 +1979,7 @@
+                     getattr(self, '_save_edit_generation', 0), getattr(self, '_script_dirty', False))
+ 
+         def current():
+-            if (self.closed or self.parent is not frame or self.dialog is not window
++            if (self.closed or self.close_pending or self.parent is not frame or self.dialog is not window
+                     or self.controller is not controller or self.cancelled is not stop
+                     or getattr(self, '_publication_request', None) is not request
+                     or getattr(frame, '_closing', False) or getattr(frame, 'library', None) is not library
+@@ -1993,9 +1993,7 @@
+                 return False
+ 
+         def visible_current():
+-            # Pending Close revokes presentation, but the same accepted worker
+-            # must still settle through _run and reach its ordinary close path.
+-            if self.close_pending or not current():
++            if not current():
+                 return False
+             try:
+                 deleted = getattr(window, 'IsBeingDeleted', None)

@@ -1,0 +1,262 @@
+{
+  "schema": "res15-independent-native-primary-review/1",
+  "reviewer": "plan5_work",
+  "status": "ACCEPT_SCOPED_NATIVE_SOURCE",
+  "run_id": 48418578885,
+  "source_commit": "e0350fa66395e90e0cda7832219d451d3e681601",
+  "accepted_scope": "Automated native Director to detached Audio Studio flow in EN/UK, exact source imports, localized save/discard/cancel, owned NVDA/eSpeak synthesizer-input evidence, separately verified endpoint loopback WAV capture and orderly shutdown.",
+  "artifacts": [
+    {
+      "artifact_id": 16341658655,
+      "language": "en",
+      "archive_sha256": "63c8e7d0905df1b842a099e90bcbc77b4de8636fb702c1453fa021640d2c43f5",
+      "archive_crc": "PASS",
+      "native_result": "PASS",
+      "native_checkpoint_entries": 318,
+      "unique_checkpoint_labels": 112,
+      "native_failures": 0,
+      "keyboard_event_count": 221,
+      "source_contracts": {
+        "modules": 16,
+        "unique_tests": 491,
+        "raw_ok_outcomes": 491,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "synthetic_failure_messages_explained": true,
+        "raw_sha256": "a867971b31cfd0f1c41e143a08e408e9be0a92b6c9dff7c6003b044f2b05673c"
+      },
+      "source_identity": {
+        "source_commit": "e0350fa66395e90e0cda7832219d451d3e681601",
+        "source_tree": "f48005086802ad19eab08b04569ef0540b9185a4",
+        "initial_module_observations": 3,
+        "final_distinct_modules": 316,
+        "all_sha256_match_exact_commit": true,
+        "initial_modules_unchanged": true,
+        "audio_studio_sha256": "b2c23fc27190242de2962694851ed9fc713f063b395f17e8aeba7eb7414c415f",
+        "media_conversion_sha256": "f6ce40e9d75274d62168620ebe83985c946af85f2e72d8fb461ed6716db1cd1c",
+        "document_conversion_sha256": "2721093feb1299a7c995dddd7c5abcf1bf5d5b1bc5e44e1880722e0fa3d21340",
+        "module_map_sha256": "e5ec20382718e4275b92bd5c3787b3e3bd115ca09537f841a123fd50bf789852",
+        "probe_and_owned_support_match": true,
+        "diagnostic_helpers_match": true
+      },
+      "nvda": {
+        "version": "2026.3.2",
+        "owned_pid": 576,
+        "existing_nvda": "ABSENT",
+        "synth": "espeak",
+        "voice": "en",
+        "executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871",
+        "portable_receipt_hash_verified": true,
+        "profile_and_observer_hashes_verified": true
+      },
+      "speech": {
+        "records": 697,
+        "sha256": "f1406dc8b596328c3b3666e9f5212603e826707249f9e68b5ff591c081c1e22d",
+        "synth_speech_events": 219,
+        "qualified_assertions": 19,
+        "all_assertions_bound_to_owned_nvda_and_product_focus": true,
+        "exact_actual_text_and_required_labels_verified": true
+      },
+      "studio": {
+        "choices": [
+          "cancel",
+          "discard",
+          "save"
+        ],
+        "localized_button_captions_verified": true,
+        "cancel_preservation_checks_present": true,
+        "copies": {
+          "saved": {
+            "artifact": "director-saved-project.json",
+            "sha256": "c2f760f457e3dd2361a184e21ef41952c359692762b5245a470a6f866426f77e",
+            "project_id": "eae540b28d8f4fbf83247985e9d644b0",
+            "edit_count": 1,
+            "original_source_preserved": true,
+            "reading_digest_verified": true
+          },
+          "discarded": {
+            "artifact": "director-discarded-project.json",
+            "sha256": "09537d1fe1cf2915ee7f785204137752d1d3f30b35526dcd8b224f223fa0ca97",
+            "project_id": "eacf2c6fb41d495cadefa04e7b5bde54",
+            "edit_count": 0,
+            "original_source_preserved": true,
+            "reading_digest_verified": true
+          }
+        },
+        "shutdown": {
+          "status": "PASS",
+          "owned_pid": 576,
+          "forced_termination": false,
+          "window_handle": 131542,
+          "request": "WM_QUIT to owned PID window",
+          "exit_code": 0
+        }
+      },
+      "endpoint_wav": {
+        "status": "PASS",
+        "endpoint_id": "{0.0.0.00000000}.{a93d764d-4220-4793-ab8e-151a030672ad}",
+        "before_after_identity_matches": true,
+        "wav_bytes": 17314640,
+        "wav_sha256": "707cd2ecc82c3745d5a88acb75d748808715caf06c0ae7fa10835dc0ad2817e0",
+        "pcm_sha256": "05641f009fd2f17a5e79256b810b525ba9dadb1fa0fdaa293dd72ab97c1cdb28",
+        "all_packet_hashes_verified": true,
+        "packet_count": 4509,
+        "nonzero_samples": 2665120,
+        "peak_normalized": 0.7481765747070312,
+        "capture_errors": [],
+        "owned_cleanup": "PASS",
+        "speaker_or_process_identity": "NOT_ESTABLISHED",
+        "physical_hearing": "NOT_RUN"
+      },
+      "audio_session_diagnostic": {
+        "status": "OBSERVED",
+        "returncode": 0,
+        "sample_count": 47,
+        "error": null,
+        "audio_acceptance": "NOT_ESTABLISHED",
+        "family_quiescent": true,
+        "receipt_hash_verified": true
+      },
+      "result_json_sha256": "893316645c4e6d1c525756e55a468594aa32da0ea230d8ab4dff11774f7fbe61",
+      "director_exit_code": 0,
+      "workflow_outcomes": "SUCCESS",
+      "physical_keyboard": "NOT_RUN",
+      "manual_listening": "NOT_RUN",
+      "application_build": "NOT_RUN",
+      "application_install": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "production_synthesis": "NOT_RUN"
+    },
+    {
+      "artifact_id": 16341593819,
+      "language": "uk",
+      "archive_sha256": "7fe1db4a006e042603294bc4f349be5d6d623756e6ef26a3a3264158624063d0",
+      "archive_crc": "PASS",
+      "native_result": "PASS",
+      "native_checkpoint_entries": 318,
+      "unique_checkpoint_labels": 112,
+      "native_failures": 0,
+      "keyboard_event_count": 221,
+      "source_contracts": {
+        "modules": 16,
+        "unique_tests": 491,
+        "raw_ok_outcomes": 491,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "synthetic_failure_messages_explained": true,
+        "raw_sha256": "6e9b266e0e5f6ce9f5fa651f5f8031035a12bbc757c42b70baf483004a9aaecf"
+      },
+      "source_identity": {
+        "source_commit": "e0350fa66395e90e0cda7832219d451d3e681601",
+        "source_tree": "f48005086802ad19eab08b04569ef0540b9185a4",
+        "initial_module_observations": 3,
+        "final_distinct_modules": 316,
+        "all_sha256_match_exact_commit": true,
+        "initial_modules_unchanged": true,
+        "audio_studio_sha256": "b2c23fc27190242de2962694851ed9fc713f063b395f17e8aeba7eb7414c415f",
+        "media_conversion_sha256": "f6ce40e9d75274d62168620ebe83985c946af85f2e72d8fb461ed6716db1cd1c",
+        "document_conversion_sha256": "2721093feb1299a7c995dddd7c5abcf1bf5d5b1bc5e44e1880722e0fa3d21340",
+        "module_map_sha256": "e5ec20382718e4275b92bd5c3787b3e3bd115ca09537f841a123fd50bf789852",
+        "probe_and_owned_support_match": true,
+        "diagnostic_helpers_match": true
+      },
+      "nvda": {
+        "version": "2026.3.2",
+        "owned_pid": 1016,
+        "existing_nvda": "ABSENT",
+        "synth": "espeak",
+        "voice": "uk",
+        "executable_sha256": "23cadc236ad260d237c3ae3e6f2f3a58fc669f8bde6d9529a680a5a921037871",
+        "portable_receipt_hash_verified": true,
+        "profile_and_observer_hashes_verified": true
+      },
+      "speech": {
+        "records": 699,
+        "sha256": "08d797b55968d34f6819aba3fc6770749952c34ad11d46ba6d3e984ae83e0744",
+        "synth_speech_events": 220,
+        "qualified_assertions": 19,
+        "all_assertions_bound_to_owned_nvda_and_product_focus": true,
+        "exact_actual_text_and_required_labels_verified": true
+      },
+      "studio": {
+        "choices": [
+          "cancel",
+          "discard",
+          "save"
+        ],
+        "localized_button_captions_verified": true,
+        "cancel_preservation_checks_present": true,
+        "copies": {
+          "saved": {
+            "artifact": "director-saved-project.json",
+            "sha256": "e95f06b013d314c0ee834f8e044d6b4d517762329ab30fb9df7a7a6b0c4f6798",
+            "project_id": "f8699434472547599b40ad979c89ab79",
+            "edit_count": 1,
+            "original_source_preserved": true,
+            "reading_digest_verified": true
+          },
+          "discarded": {
+            "artifact": "director-discarded-project.json",
+            "sha256": "381514ed792421005d3f7d425de1129584096251e826bafca334fb11a5247669",
+            "project_id": "0c856be5a54b49a4a66b2e77e633e49b",
+            "edit_count": 0,
+            "original_source_preserved": true,
+            "reading_digest_verified": true
+          }
+        },
+        "shutdown": {
+          "status": "PASS",
+          "owned_pid": 1016,
+          "forced_termination": false,
+          "window_handle": 131656,
+          "request": "WM_QUIT to owned PID window",
+          "exit_code": 0
+        }
+      },
+      "endpoint_wav": {
+        "status": "PASS",
+        "endpoint_id": "{0.0.0.00000000}.{e0d9a5cd-c81a-4b36-ba9f-68e148591fcb}",
+        "before_after_identity_matches": true,
+        "wav_bytes": 18535760,
+        "wav_sha256": "97d0ec8da7bfaadf40a23af7f9abeed147a9f33fb8d03e3ad030497aac827225",
+        "pcm_sha256": "274553fe7e683b621342b7e493be347687d13459490c1ce676515cf19d17e707",
+        "all_packet_hashes_verified": true,
+        "packet_count": 4827,
+        "nonzero_samples": 2826752,
+        "peak_normalized": 0.8697662353515625,
+        "capture_errors": [],
+        "owned_cleanup": "PASS",
+        "speaker_or_process_identity": "NOT_ESTABLISHED",
+        "physical_hearing": "NOT_RUN"
+      },
+      "audio_session_diagnostic": {
+        "status": "DIAGNOSTIC_ERROR",
+        "returncode": 1,
+        "sample_count": 47,
+        "error": "InventoryError: Render-endpoint inventory exceeded its time bound.",
+        "audio_acceptance": "NOT_ESTABLISHED",
+        "family_quiescent": true,
+        "receipt_hash_verified": true
+      },
+      "result_json_sha256": "5446d752595a53735c555e437ccca6f5a6983204752e579c8efd25bbc199f759",
+      "director_exit_code": 0,
+      "workflow_outcomes": "SUCCESS",
+      "physical_keyboard": "NOT_RUN",
+      "manual_listening": "NOT_RUN",
+      "application_build": "NOT_RUN",
+      "application_install": "NOT_RUN",
+      "model_inference": "NOT_RUN",
+      "production_synthesis": "NOT_RUN"
+    }
+  ],
+  "qualifications": [
+    "UK optional audio-session diagnostic timed out after 47 samples (returncode 1); retain DIAGNOSTIC_ERROR. This is separate from the successful native journey and verified endpoint WAV, and does not establish process-to-audio attribution.",
+    "The 318 checkpoint entries include repeated navigation checks (112 unique labels); do not describe them as 318 unique test cases.",
+    "491 source-contract tests are the same set executed once per locale; printed synthetic FAIL lines are expected failure-path fixture output, not unittest failures.",
+    "No subtitle route is exercised by this Director journey; neither transcription_subtitles nor transcription_subtitle_editor appears in the loaded production-module set.",
+    "Physical keyboard, manual NVDA/hearing, model inference, production synthesis and whole-plan completion remain unaccepted."
+  ],
+  "review_method": "Original ZIP hashes/CRC; exact Git e035 module/probe/helper bytes; raw unittest outcomes; source-owned speech sequence/focus/text identity; saved/discarded project bytes and edit digests; raw WAV format/data/sample/packet hashes; outcome and shutdown records. No tests or native journey rerun; no archive extraction or repository edits."
+}

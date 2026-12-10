@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "source_commit": "313c411cf4fc9e2498a16626a5f8e4909d4c57eb",
+  "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48419438340",
+  "attempt": 1,
+  "evidence": "GitHub job steps, complete job logs and artifact metadata retrieved; ZIP contents not independently downloaded for this receipt.",
+  "linux": {
+    "job_id": 148716359692,
+    "conclusion": "success",
+    "required_source_modules": 15,
+    "source_tests_passed": 475,
+    "source_tests_failed": 0,
+    "source_tests_skipped": 0,
+    "artifact_id": 16342161625,
+    "artifact_bytes": 302112,
+    "artifact_sha256_from_github": "ded4329cfd39f916f048310030c44c7c739d5f7952e72938f3988fa521a49b36"
+  },
+  "windows": {
+    "job_id": 148716360336,
+    "conclusion": "failure",
+    "required_source_modules": 15,
+    "source_tests_passed": 475,
+    "source_tests_failed": 0,
+    "source_tests_skipped": 0,
+    "native_en": "FAIL before wx creation",
+    "native_uk": "FAIL before wx creation",
+    "native_error": "ModuleNotFoundError: No module named 'bootstrap'",
+    "native_error_import": "carr_library.application -> carr_library.ingest.pipeline -> bootstrap.vendor.cairn_extractors.hasher",
+    "native_checks_completed": 0,
+    "artifact_id": 16343490477,
+    "artifact_bytes": 307685,
+    "artifact_sha256_from_github": "912739a3efa08183d80f8281d6262028c0206aa67b27fe1e7c9fd40f81e6fab0"
+  },
+  "diagnosis": "The probe used isolated Python and admitted src without the second project-root bootstrap package required by the real application. This is a probe environment failure, not evidence that native reader acceptance passed or failed.",
+  "correction_scope": "Admit the exact committed project root alongside src and attest every loaded bootstrap module against that commit's inventory before and after the unchanged native scenario.",
+  "native_checks_required_per_language": 36,
+  "native_deadline_seconds": 30,
+  "speech_synthesis": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "application_build": "NOT_RUN",
+  "application_installation": "NOT_RUN"
+}

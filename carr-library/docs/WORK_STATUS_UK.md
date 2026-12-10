@@ -1,5 +1,38 @@
 # Реєстр виконання «Резонансу»
 
+## DONE — чотири виправлення, exact 43d63 Windows-приймання та спільне зведення
+
+[PR #3769](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3769) злитий як **5da1b11e9ba3a4df44fb364b3de38dea73b914ce** з точними parents cf7ca211 + перевірений 43d63. Незалежний readback підтвердив усе merged дерево і збереження 15 наших та 27 інших вхідних файлів коду/тестів/workflow.
+
+1. **DONE:** незмінний текст Read aloud, source location, CRLF/emoji offsets і відсутність прихованого збереження.
+2. **DONE:** редагування, Preview і звичайне збереження сценарію під час поточного read-only пошуку голосів, зі збереженням publication authority та відмови застарілим callbacks.
+3. **DONE:** точна остання причина resource timeout без зміни резервів чи дедлайну.
+4. **DONE:** окремий 10-секундний allowance одного SAPI inventory request, owned cleanup до fallback і скасування без fallback; synthesis allowance 300 секунд збережений.
+
+Фактичний exact-source [run 48429212387](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429212387) SUCCESS: **676 PASS / 19 повних модулів** у Linux source, Windows source та Windows installed, 0 FAIL/SKIP. Source native reader **36 EN + 36 UK**; справжній SAPI source/installed — по одному case із двома сценаріями, ті самі два канонічні голоси ordinary/fallback. Кожен із 20 installed invocations перевірив 524 Python-файли. Це не 2028 різних portable cases.
+
+Окремий exact43d63 [director 48429222222](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429222222) SUCCESS EN/UK: по **288 native checks і 19 фактичних NVDA speech observations**, незмінний 30-секундний gate, Save/Discard/Cancel та звичайний owned shutdown. Source-only/planning-only і відсутність physical/manual приймання збережені. Старий 86dd UK FAIL нижче залишається історичною невдачею; його pending correction замінене цим новим прийнятим джерелом, без переписування первинного результату.
+
+[Повний closeout, початкові й кінцеві журнали, незалежні огляди та доступний файл](acceptance/resfinish-usability-7d77-20261209/README_UK.md). Новий [wheel artifact 16347227386](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48429212387/artifacts/16347227386) — точний43d63 application package, WHL SHA256 07a5b125cad0e6d6f2fbbc6826526679d6967ca8f958e822af8c8d1a269addfa, 596 source payloads / 613 RECORD rows. Повний Windows installer та ціле merged desktop цим пакетом не прийняті; окремі dependency/native/model payloads не включені. Початкові full-plan/quality/manual стани не підвищуються; нових повних планів тут немає.
+
+
+
+## 2026-12-09 — DONE: три виправлені сценарії читалки, студії й очікування ресурсів
+
+Приймання стосується трьох конкретних змін [PR #3769](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3769) на точному джерелі `86dd75ccb737ea3c41a58180de31f1f963db47a9`. Фактичний [запуск 48424207009](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424207009) завершив обидва jobs **SUCCESS**: ті самі **18 повних модулів, 646 PASS, 0 FAIL/SKIP** перевірені з джерела на Linux і Windows, а потім з установленого application wheel на Windows. Це 646 вибраних контрактів у трьох умовах виконання; число різних тестів не збільшується до 1938.
+
+1. **DONE — точний текст і позиція читання.** Нормалізація CRLF у Windows-полі не змінює незредагований оригінал або його source location. Виділення після емодзі й переносів рядка зберігає точні позиції; читання не виконує прихованого збереження. Початкова регресія 2 FAIL виправлена, чотири повні модулі — 128 PASS.
+2. **DONE — сценарій доступний під час пошуку голосів.** Поточний read-only discovery дозволяє редагування, Preview, Save/Save As/Save All/autosave; рендеринг і заміна проєкту залишаються послідовними. Скасовані/застарілі відповіді не перезаписують поточний вибір. Початкові 9 FAIL виправлені; вісім повних модулів — 257 PASS.
+3. **DONE — точна причина тайм-ауту ресурсів.** Після останнього очікування збережена причина недопуску, зокрема резерв вільного місця. Дедлайн, резерви й скасування незмінні. Початкові 2 FAIL виправлені, весь модуль — 56 PASS; точні файли незалежно прийняті.
+
+Native reader на Windows у запуску `48424207009`: **EN 36/36 PASS і UK 36/36 PASS**, незмінений 30-секундний ліміт для кожного запуску. Справжні wx.TextCtrl і native button event передали точний оригінал або явно відредаговану копію, source location, виділення й курсор; прихованого збереження немає, власні вікна прибрані. Обидві перевірки виконані з джерела до встановлення застосунку. Перехоплена лише межа відкриття live reader, тому installed native UI, TTS, NVDA й фізична клавіатура цим probe не приймалися.
+
+Application wheel `universal_research_library-0.2.0.dev3-py3-none-any.whl` фактично зібрано без мережі й dependency build, звірено з точним Git і встановлено в ізольований Windows Python 3.11.9. У кожному з 18 installed модулів перевірено походження та байти всіх **523 Python-файлів**; `pip check` пройшов. [Незалежний огляд](acceptance/resfinish-usability-7d77-20261209/run-48424207009/independent-wheel-review.json) прийняв точний [артефакт 16343922687](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424207009/artifacts/16343922687), усі 612 RECORD entries і 595 source payload files. SHA256 wheel: `e38cf2c555b1a3c9ceb102bd47fe39e717077e25db2050634ba2c631af1b1fe1`. Пакет потребує окремих сумісних залежностей; повний автономний Windows-інсталятор у цьому scope не зібраний.
+
+**FAIL залишається відкритим:** окремий [NVDA director 48424213607](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424213607) на тому самому `86dd75` має EN PASS (288 перевірок) і UK FAIL після 59 виконаних перевірок: `Studio voice discovery settled` не завершився за 30 секунд. Фактична доступність редагування сценарію вже пройшла; snapshot показує очікування дочірнього SAPI-процесу. Його внутрішня причина не встановлена. [Первинний UK result, повний журнал і похідна діагностика](acceptance/resfinish-usability-7d77-20261209/native-director-run-48424213607/evidence-receipt.json) збережені. Наступна дія — окреме виправлення обмеженого очікування списку SAPI-голосів із cleanup і повторною кваліфікацією зміненого джерела; чинний native ліміт зберігається. Раніший EN/UK PASS director `48419514396` на `313c411` залишається історичним доказом і не замінює цей FAIL.
+
+[Підсумок доказів exact 86dd75](acceptance/resfinish-usability-7d77-20261209/README_UK.md) посилається на збережені оригінальні source/installed журнали й native JSON. Попередні невдачі reader probe `48419438340` (bootstrap import) і `48421958554` (помилкове припущення probe про край виділення) збережені; виправлення probe не послабили 36 умов або 30 секунд. За [зафіксованим control e05a93e](acceptance/resfinish-usability-20261209/control-snapshot-e05a.json) повністю **DONE 1/8 початкових планів — план 7**. Ці три виправлення додають **0 повних планів**. Повна поставка й весь продукт залишаються **IN_PROGRESS**; release-control цим записом не змінено.
+
 ## 2026-12-09 — DONE: три вимоги до компонентів планів 5, 6 і 8
 
 1. **План 5, документи — DONE.** Авторські розриви сторінки та колонки DOCX зберігають межі слів у звичайному імпорті, пошуку, preview і після повторного відкриття. Первинний файл/SHA незмінні; жодної вигаданої фізичної сторінки або перевіреної цитати. Повні 14 модулів: 198 PASS на кожній ОС.
@@ -845,3 +878,47 @@ DONE: усі109 finite-plan bindings,6 consumer pins, попередні239 bulk
 **DONE — склад і обов’язкові перевірки.** 109 finite pins, шість active bulk pins і561 payload-файл відповідають фактичній збірці. Усі240 selector occurrences збережені; collection6879=6761+118, це ще не виконаний Windows bulk. Owner recipe зберігає42 recovery/Save All, всі49 поточних модулів у source та installed, native EN/UK epochs, installer й owned NVDA. Усі13 PowerShell scripts розібрані без помилок.
 
 **IN_PROGRESS — новий готовий Windows-комплект.** Тільки фактичний новий workflow result та його архів можуть завершити цей етап; queued/cancelled не є PASS. Попередні завершені Windows-квитанції збережені під власними source commits. Версія0.2.0.dev3 і правила ліцензування збережені.
+
+
+## DONE_SOURCE_TWO_OS — PR #3776: узгоджене завершення розділів планів 4, 5 та 8
+
+[PR #3776](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3776) фактично merged як `b73294faec309faf5ce61b3362a057478e8ac6c3` у receiver. Кваліфіковане джерело `0ebe7041b94d8ee623033bb2bb929aa0200fb6d8`, tree `3e126438d12b58da755be236f2182b6520455672`. У фінальному merge всі п’ять зачеплених виробничих файлів побайтово незмінні.
+
+Послідовно прийнято:
+
+1. **DONE_SOURCE_TWO_OS — план 4, вимова:** пізніший літеральний збіг не губиться після перекриття; незмінна семантика regex. 105 перевірок на ОС.
+2. **DONE_SOURCE_TWO_OS — план 4, клавіатурні налаштування:** історичні назви команд, явне збереження, імпорт/експорт і збереження конкурентних змін. 204 перевірки на ОС.
+3. **DONE_SOURCE_TWO_OS — план 5, сумісність перекладу:** точні URL та ідентифікатори, історичні схеми, pause/resume і backup/restore. 526 перевірок на ОС.
+4. **DONE_SOURCE_TWO_OS — план 8, перевірка медіа перед оновленням:** таймаут зупиняє фактичне потокове читання до міграції та публікації квитанції. 72 перевірки на ОС.
+
+[Фінальний run 48425153522](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48425153522): **19 повних модулів, 907 PASS на Windows 2022 та окремо 907 PASS на Ubuntu 24.04, 0 FAIL/SKIP**; Python 3.11. Windows job `148736651673`, Ubuntu job `148736651340`. Обидві перевірки незмінності source/test inputs — PASS. Це 907 унікальних випадків, виконаних на двох ОС; повтори й subtests не додаються.
+
+Артефакти: Windows `16345785855`, SHA256 `364a33d8fa96a299e7136490ad691a0b0996280909c2f83710a5aaf566fe13f2`; Ubuntu `16345291141`, SHA256 `60768f76dabfb0793ea39bfdf82447a664033f32895fc2fb6fa82f7c8ddf5aa0`. Первинні FAIL, точні команди та проміжні результати 844/884/381 збережені у `docs/evidence/canonical-completion-bfef-20261209/` і PR; вони не переписані як нові окремі успіхи.
+
+Паралельне приймання канонічних pronunciation/keyboard/Qwen змін іншими працівниками збережено й не зараховане повторно. Обидві групи регресій та обидві явні реєстрації історичних loopback suites залишені.
+
+**Цілі оригінальні плани 4, 5 та 8 — OPEN; нових whole-plan DONE цим записом — 0.** Попередній DONE плану 7 збережений. Фізичний звук, ручна NVDA, незалежна акустична/мовна якість, final installed package, signed release та решта первинних обов’язкових вимог тут не заявляються завершеними.
+
+## 2026-12-09 — DONE: точне перейменування бібліотек і відновлення архівованих тем; новий маршрут встановлення
+
+**DONE — вихідний код і звичайні сценарії двох операцій.** Перейменування прив’язане до початкової папки й перевіреного запису; архівовану дослідницьку тему можна явно відновити зі збереженням цитат, нотаток і первинних документів. Скасування й зміна контексту не записують сторонні зміни. Українські та англійські елементи керування включені.
+
+**DONE — вихідні перевірки зведеного складу:** 428 PASS, 0 FAIL/SKIP у 16 повних модулях Linux; 18 вкладених підперевірок окремо не додаються. [Первинний звіт і точні хеші](acceptance/completion-20261209/source-qualification.json).
+
+**IN_PROGRESS — фактичне Windows-встановлення нового онлайн-комплекту.** Точні NumPy/PDFium відсутні в архіві й отримуються на цільовому ПК після підтвердження; незмінний повний маніфест, чинний інсталятор і заборони поширення збережені. Source roundtrip і незалежний огляд PASS; Windows build/install ще NOT_RUN у цьому записі. [Обсяг завершених робіт](COMPLETION_20261209_UK.md), [порядок встановлення](ONLINE_OWNER_INSTALL_UK.md). Повні плани, ручне NVDA й якість моделей не позначаються DONE цим записом.
+
+## DONE_INSTALLED_SNAPSHOT — актуальний продукт у тому самому Windows-інсталяторі
+
+SWARM_LANE_KEY: RESFINAL_BFEF_CURRENT_CORE_OWNER_SETUP_COMPOSITION
+CLAIM_SCOPE: композиція поточного receiver з готовим онлайн-інсталятором і приймання точного спільного пакета.
+UPSTREAM_IDENTITY: receiver `cf7ca2115f5483c4ba2a45ae7a5c95e481291597` + installer `9296acd982f4bf9dfa920cb35ec27ea9d019c8dc`.
+PURPOSE: включити всі п’ять прийнятих виробничих файлів PR #3776 у фактично встановлюваний Windows-пакет.
+
+**DONE — зведення, складання, фактичне встановлення та автоматизований запуск точного пакета.** [PR #3792](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3792) merged як `d442caa3c31c4e92687fea29d2804f46dafe3a7c`. [Run 48431394886](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48431394886), job `148758647027`, SUCCESS для source `45c8258fd56b0f23defb4dcd98cca8468dc67157`, tree `34b5e7c6e302ffac76f670fd683491cd4b6edc89`.
+
+20 повних source-модулів: **545 PASS, 0 FAIL, 0 SKIP**. Справжні NO/YES і встановлення успішні; усі сім керованих запусків завершені з exit 0. Installed pip/native/self-test/launchers/desktop PASS; 23 desktop checks, українське wxMSW-вікно, нормальне закриття, SQLite integrity. Незалежно звірено **299/299** SHA256 установлених модулів із точним git source та фінальну незмінність переданого комплекту.
+
+[Перевірений Windows-комплект](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48431394886/artifacts/16346938686) містить `Resonance-Online-Windows-45c8258fd56b.zip` (660670498 bytes; SHA256 `c30850548f91fcc7018f3235ea7541247b0dad497c29e0d4243bfb7f4ae0a8b2`). Усю квитанцію, метадані обох артефактів та точні байти всіх 47 первинних evidence entries збережено в [INSTALLED_PACKAGE.json](evidence/current-product-bfef-45c8258/INSTALLED_PACKAGE.json).
+
+Прийнятий інсталятор та його мінімальні input/UTF-8 виправлення належать окремому owner PR #3757; тут виконано їх композицію з поточним кодом. Ця квитанція стосується саме 45c8258 і не підміняє приймання пізніших змін receiver. FFmpeg підготовлено й перевірено, фізичне відтворення в цьому запуску не виконувалося. Ручна NVDA, фізична клавіатура/пристрої та якість моделей залишаються NOT_RUN. **Нових повністю закритих оригінальних планів — 0; попередній DONE Plan7 повторно не зараховується.**
+

@@ -16,6 +16,7 @@ from carr_library.ui import media_conversion as ui
 class Control:
     def __init__(self, value=''):
         self.value, self.selection, self.items, self.enabled = value, -1, [], True
+        self.focus = SimpleNamespace(window=None)
     def GetValue(self):
         return self.value
     def SetValue(self, value):
@@ -31,6 +32,12 @@ class Control:
         self.items, self.selection = list(values), -1
     def Enable(self, enabled=True):
         self.enabled = bool(enabled)
+    def IsEnabled(self):
+        return self.enabled
+    def SetFocus(self):
+        self.focus.window = self
+    def HasFocus(self):
+        return self.focus.window is self
     def SetInsertionPoint(self, position):
         pass
 
@@ -134,6 +141,11 @@ def view_fixture(tmp_path, language='en'):
              'preset_load', 'preset_save', 'new', 'refresh', 'load', 'prepare', 'start',
              'pause', 'stop', 'verify', 'export', 'close')
     view.buttons = {name: Control() for name in names}
+    focus = SimpleNamespace(window=None)
+    for control in (*view.buttons.values(), view.status, view.outputs):
+        control.focus = focus
+    view.dialog = SimpleNamespace(IsShown=lambda: True, IsModal=lambda: True,
+                                  IsActive=lambda: True)
     view.session = view._make_session(Mock())
     def finish(*, deliver=True):
         frame.finish(deliver=deliver)
@@ -331,7 +343,6 @@ def test_native_handlers_keep_final_content_checks_cancellable(
     destination = tmp_path / 'exported-audio'
     if operation == 'export':
         view.summary = dict(completed=3, total=3)
-        view.dialog = object()
 
         class Choice:
             def __init__(self, value):
@@ -870,3 +881,301 @@ def test_res08_admitted_output_operation_replaces_or_invalidates_evidence(
     else:
         assert view.summary is not previous and view.summary['completed'] == 1
         assert view.outputs.items and view.buttons['export'].enabled
+
+
+
+def export_focus_fixture(tmp_path):
+    view, finish = view_fixture(tmp_path)
+    view.current_job = 'a' * 32
+    view.summary = dict(completed=1, total=1)
+    view.controls()
+    trace = []
+
+    class Choice:
+        def __init__(self, kind, value):
+            self.kind, self.value = kind, value
+        def ShowModal(self):
+            trace.append(('show', self.kind))
+            return 1
+        def GetPath(self):
+            return self.value
+        def GetValue(self):
+            return self.value
+        def Destroy(self):
+            trace.append(('destroy', self.kind))
+
+    view.wx.ID_OK = 1
+    view.wx.DD_DEFAULT_STYLE, view.wx.DD_DIR_MUST_EXIST = 0, 1
+    view.wx.DirDialog = lambda *a, **k: Choice('parent', str(tmp_path))
+    view.wx.TextEntryDialog = lambda *a, **k: Choice('name', 'Результат Ω')
+    view.service.export = Mock(return_value=tmp_path / 'Результат Ω')
+    original = view.frame.run_job
+
+    def submit(*args, **kwargs):
+        assert trace == [('show', 'parent'), ('destroy', 'parent'),
+                         ('show', 'name'), ('destroy', 'name')]
+        if view.dialog.IsShown() and view.dialog.IsModal() and view.dialog.IsActive():
+            assert view.status.HasFocus()
+        trace.append(('submit', 'export'))
+        return original(*args, **kwargs)
+
+    view.frame.run_job = submit
+    view.buttons['export'].SetFocus()
+    return view, finish, trace
+
+
+@pytest.mark.parametrize('synchronous', [False, True])
+def test_export_retires_both_modals_before_dispatch_and_returns_owned_focus(tmp_path, synchronous):
+    view, finish, trace = export_focus_fixture(tmp_path)
+    if synchronous:
+        submit = view.frame.run_job
+        def immediate(*args, **kwargs):
+            submit(*args, **kwargs)
+            view.frame.finish()
+        view.frame.run_job = immediate
+    view.export()
+    if not synchronous:
+        assert view.session.busy and view.status.HasFocus()
+        assert not view.buttons['export'].IsEnabled()
+        finish()
+    assert not view.session.busy and view.buttons['export'].IsEnabled()
+    assert view.buttons['export'].HasFocus()
+    assert 'Verified audio and provenance exported' in view.status.value
+    view.service.export.assert_called_once()
+    assert trace[-1] == ('submit', 'export')
+
+
+@pytest.mark.parametrize('interruption', ['user-control', 'other-application', 'hidden', 'nonmodal',
+                                          'library-change', 'worker-error'])
+def test_export_completion_respects_user_focus_and_current_owner(tmp_path, interruption):
+    view, finish, trace = export_focus_fixture(tmp_path)
+    view.export()
+    if interruption == 'user-control':
+        view.buttons['close'].SetFocus()
+    elif interruption == 'other-application':
+        view.dialog.IsActive = lambda: False
+    elif interruption == 'hidden':
+        view.dialog.IsShown = lambda: False
+    elif interruption == 'nonmodal':
+        view.dialog.IsModal = lambda: False
+    elif interruption == 'library-change':
+        view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+    elif interruption == 'worker-error':
+        view.service.export.side_effect = ValueError('Synthetic export failure')
+    finish()
+    assert not view.buttons['export'].HasFocus()
+    if interruption == 'user-control':
+        assert view.buttons['close'].HasFocus()
+    elif interruption == 'worker-error':
+        assert view.status.HasFocus() and 'Synthetic export failure' in view.status.value
+    elif interruption == 'library-change':
+        assert view.session.closed
+
+
+def test_stale_export_completion_cannot_replace_newer_status_or_focus(tmp_path):
+    view, finish, trace = export_focus_fixture(tmp_path)
+    view.export()
+    finish()
+    old_generation = view.session.generation
+    view.session.generation += 1
+    view.status.ChangeValue('Newer operation')
+    view.status.SetFocus()
+    view._exported(view.current_job, old_generation)
+    assert view.status.value == 'Newer operation' and view.status.HasFocus()
+
+
+@pytest.mark.parametrize('interruption', ['other-application', 'hidden', 'nonmodal', 'library-change'])
+def test_export_modal_teardown_cannot_focus_an_inactive_or_retired_owner(tmp_path, interruption):
+    view, finish, trace = export_focus_fixture(tmp_path)
+    original = view.wx.TextEntryDialog
+
+    def chooser(*args, **kwargs):
+        dialog = original(*args, **kwargs)
+        destroy = dialog.Destroy
+        def dismissed():
+            destroy()
+            if interruption == 'other-application':
+                view.dialog.IsActive = lambda: False
+            elif interruption == 'hidden':
+                view.dialog.IsShown = lambda: False
+            elif interruption == 'nonmodal':
+                view.dialog.IsModal = lambda: False
+            else:
+                view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+        dialog.Destroy = dismissed
+        return dialog
+
+    view.wx.TextEntryDialog = chooser
+    view.export()
+    assert not view.status.HasFocus()
+    if interruption == 'library-change':
+        assert not view.session.busy and view.frame.pending is None
+        view.service.export.assert_not_called()
+    else:
+        finish()
+        assert not view.status.HasFocus()
+
+
+
+def export_view(tmp_path, *, hook=lambda view, phase: None, accepted=True):
+    view, finish = view_fixture(tmp_path)
+    view.dialog = Mock()
+    view.current_job = 'a' * 32
+    view.definition = {'id': view.current_job, 'inputs': [{}]}
+    view.summary = {'id': view.current_job, 'completed': 1, 'total': 1, 'outputs': []}
+    view.service.export = Mock(return_value=tmp_path / 'Аудіо Ω')
+    dialogs = []
+
+    class Picker:
+        def __init__(self, phase):
+            self.phase = phase
+            self.destroyed = False
+            dialogs.append(self)
+
+        def ShowModal(self):
+            hook(view, self.phase)
+            return 1 if accepted else 0
+
+        def GetPath(self):
+            return str(tmp_path)
+
+        def GetValue(self):
+            return 'Аудіо Ω'
+
+        def Destroy(self):
+            self.destroyed = True
+            hook(view, self.phase + '-destroy')
+
+    view.wx.ID_OK = 1
+    view.wx.DD_DEFAULT_STYLE = view.wx.DD_DIR_MUST_EXIST = 0
+    view.wx.DirDialog = lambda *args, **kwargs: Picker('parent')
+    view.wx.TextEntryDialog = lambda *args, **kwargs: Picker('name')
+    return view, finish, dialogs
+
+
+@pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+@pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+    def replace(view, at):
+        if at != phase:
+            return
+        if change == 'job':
+            view.current_job = 'b' * 32
+            view.definition = {'id': view.current_job, 'inputs': [{}]}
+        elif change == 'review':
+            view.summary = dict(view.summary)
+        else:
+            # A different operation may settle during a native modal loop.
+            view.session.generation += 1
+        view.status.ChangeValue('Newer review remains selected')
+
+    view, _, dialogs = export_view(tmp_path, hook=replace)
+    view.export()
+    assert view.frame.calls == []
+    view.service.export.assert_not_called()
+    assert view.status.value == 'Newer review remains selected'
+    assert all(picker.destroyed for picker in dialogs)
+
+
+@pytest.mark.parametrize('state', ['busy', 'working', 'closed', 'closing', 'incomplete'])
+def test_media_export_refuses_unavailable_or_incomplete_review_before_picker(tmp_path, state):
+    view, _, dialogs = export_view(tmp_path)
+    if state == 'busy':
+        view.session.busy = True
+    elif state == 'working':
+        view.frame.working = True
+    elif state == 'closed':
+        view.session.closed = True
+    elif state == 'closing':
+        view.frame._closing = True
+    else:
+        view.summary['completed'] = 0
+    view.export()
+    assert dialogs == []
+    assert view.frame.calls == []
+    view.service.export.assert_not_called()
+
+
+def test_media_export_modal_reentry_dispatches_only_one_reviewed_job(tmp_path):
+    entered = False
+
+    def reenter(view, phase):
+        nonlocal entered
+        if phase == 'parent' and not entered:
+            entered = True
+            view.export()
+
+    view, finish, dialogs = export_view(tmp_path, hook=reenter)
+    view.export()
+    assert len(dialogs) == 2
+    assert all(picker.destroyed for picker in dialogs)
+    assert len(view.frame.calls) == 1
+    finish()
+    assert view.service.export.call_count == 1
+    assert view.service.export.call_args.args == ('a' * 32, tmp_path / 'Аудіо Ω')
+
+
+def test_media_export_cancellation_releases_modal_for_next_explicit_attempt(tmp_path):
+    view, finish, dialogs = export_view(tmp_path, accepted=False)
+    summary = view.summary
+    view.export()
+    assert len(dialogs) == 1 and dialogs[0].destroyed
+    assert view.frame.calls == [] and view.summary is summary
+    view.wx.DirDialog = lambda *args, **kwargs: SimpleNamespace(
+        ShowModal=lambda: 1, GetPath=lambda: str(tmp_path), Destroy=lambda: None)
+    view.wx.TextEntryDialog = lambda *args, **kwargs: SimpleNamespace(
+        ShowModal=lambda: 1, GetValue=lambda: 'Аудіо Ω', Destroy=lambda: None)
+    view.export()
+    assert len(view.frame.calls) == 1
+    finish()
+    view.service.export.assert_called_once()
+
+
+@pytest.mark.parametrize('change', ['library', 'job', 'definition', 'review',
+                                    'generation', 'working', 'close-requested'])
+def test_export_focus_callback_cannot_replace_the_review_before_dispatch(tmp_path, change):
+    view, _, dialogs = export_view(tmp_path)
+    focus = view.status.SetFocus
+
+    def dispatched_focus():
+        assert len(dialogs) == 2 and all(picker.destroyed for picker in dialogs)
+        focus()
+        if change == 'library':
+            view.frame.library = SimpleNamespace(root=tmp_path / 'different')
+        elif change == 'job':
+            view.current_job = 'b' * 32
+        elif change == 'definition':
+            view.definition = dict(view.definition)
+        elif change == 'review':
+            view.summary = dict(view.summary)
+        elif change == 'generation':
+            view.session.generation += 1
+        elif change == 'working':
+            view.frame.working = True
+        elif change == 'close-requested':
+            view.session.close_requested = True
+        view.status.ChangeValue('Newer review remains selected after native focus')
+
+    view.status.SetFocus = dispatched_focus
+    view.export()
+    assert view.frame.calls == [] and view.frame.pending is None
+    view.service.export.assert_not_called()
+    assert view.status.value == 'Newer review remains selected after native focus'
+    assert not view._export_modal
+
+
+def test_export_focus_callback_reentry_cannot_open_another_pair_of_pickers(tmp_path):
+    view, finish, dialogs = export_view(tmp_path)
+    focus = view.status.SetFocus
+
+    def dispatched_focus():
+        focus()
+        view.export()
+
+    view.status.SetFocus = dispatched_focus
+    view.export()
+    assert len(dialogs) == 2 and all(picker.destroyed for picker in dialogs)
+    assert len(view.frame.calls) == 1 and not view._export_modal
+    finish()
+    view.service.export.assert_called_once()
+    assert view.buttons['export'].HasFocus()

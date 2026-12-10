@@ -44,6 +44,7 @@ _CONVERSION_UK = {
     "Select installed Calibre ebook-convert executable": "Виберіть установлений виконуваний файл Calibre ebook-convert",
     "Calibre book converter|ebook-convert.exe;ebook-convert|All files|*": "Конвертер книжок Calibre|ebook-convert.exe;ebook-convert|Усі файли|*",
     "An operation is already running. Wait or choose Cancel current operation.": "Операція вже виконується. Зачекайте або виберіть «Скасувати поточну операцію».",
+    "Document conversion cancelled; no new completed derivative was published.": "Перетворення документів скасовано; нову завершену похідну копію не опубліковано.",
     "Choose documents for new reading text": "Виберіть документи для нового тексту читання",
     "Selected legacy documents and raster images": "Вибрані документи старих форматів і растрові зображення",
     "Supported documents": "Підтримувані документи",
@@ -132,17 +133,18 @@ def open_completed_documents(frame, results, *, library, active,
     from .narration_editor import open_narration_editor
     from ..reader.narration import NarrationStore
     from .productivity import NarrationActions
-    tr = dialog_translator(frame, _HANDOFF_UK)
     actions = NarrationActions(frame)
 
     def guard():
-        actions._guard(library, active, tr)
+        # A worker's diagnostic is translated only when the UI delivers it.
+        actions._guard(library, active, lambda message: message)
 
     def check_cancelled():
         if frame.cancel_event.is_set():
             raise InterruptedError('Opening the reading copy was cancelled.')
 
     def failed(error):
+        tr = dialog_translator(frame, _HANDOFF_UK)
         frame.report(tr('Converted files were kept. The reading copy could not open: {error}',
                         error=tr(str(error))))
 
@@ -170,7 +172,7 @@ def open_completed_documents(frame, results, *, library, active,
             open_narration_editor(frame, NarrationStore(library.root), project,
                 guard=guard, on_ready=on_reader_ready)
 
-        return frame.run_job(tr('Checking completed reading text'), prepare, done=opened, failed=failed)
+        return frame.run_job('Checking completed reading text', prepare, done=opened, failed=failed)
     except Exception as error:
         failed(error)
 
@@ -212,124 +214,173 @@ def show_formats(frame):
     show_text(frame, tr('Reading document formats'), formats_text(frame))
 
 
-def choose_pandoc(frame):
-    """Selecting a document never activates an executable from its contents."""
+def _conversion_scope(frame):
+    library = getattr(frame, 'library', None)
+    return (library, getattr(library, 'root', None), getattr(frame, 'active', None),
+            getattr(frame, 'cancel_event', None))
+
+
+def _owns_conversion_scope(frame, scope):
+    library, private_root, active, cancel_event = scope
+    return (not getattr(frame, '_closing', False)
+            and getattr(frame, 'library', None) is library
+            and getattr(library, 'root', None) == private_root
+            and getattr(frame, 'active', None) == active
+            and getattr(frame, 'cancel_event', None) is cancel_event)
+
+
+def _conversion_ready(frame, scope, tr, *, explain_busy=False):
+    # A successor library or operation owns its own status messages. Only the
+    # initial user action may explain an already-busy frame.
+    if not _owns_conversion_scope(frame, scope):
+        return False
+    if getattr(frame, 'working', False) or getattr(frame, 'busy', False):
+        if explain_busy:
+            frame.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
+        return False
+    return True
+
+
+def _choose_conversion_executable(frame, title, wildcard):
     import wx
     tr = dialog_translator(frame, _CONVERSION_UK)
-    dialog = wx.FileDialog(frame, tr('Select installed Pandoc executable for sandboxed RTF reading'),
-        wildcard=tr('Local executable|*.exe;*|All files|*'), style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
+    scope = _conversion_scope(frame)
+    if not _conversion_ready(frame, scope, tr, explain_busy=True):
+        return None
+    dialog = wx.FileDialog(frame, tr(title), wildcard=tr(wildcard),
+        style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
     try:
-        if dialog.ShowModal() != wx.ID_OK:
+        if not _conversion_ready(frame, scope, tr):
             return None
-        return Path(dialog.GetPath())
+        if dialog.ShowModal() != wx.ID_OK or not _conversion_ready(frame, scope, tr):
+            return None
+        selected = Path(dialog.GetPath())
     finally:
         dialog.Destroy()
+    return selected if _conversion_ready(frame, scope, tr) else None
+
+
+def choose_pandoc(frame):
+    """Selecting a document never activates an executable from its contents."""
+    return _choose_conversion_executable(frame,
+        'Select installed Pandoc executable for sandboxed RTF reading',
+        'Local executable|*.exe;*|All files|*')
 
 
 def choose_office(frame):
-    import wx
-    tr = dialog_translator(frame, _CONVERSION_UK)
-    dialog = wx.FileDialog(frame, tr('Select installed LibreOffice program/soffice executable'),
-        wildcard=tr('LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*'),
-        style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-    try:
-        if dialog.ShowModal() != wx.ID_OK:
-            return None
-        return Path(dialog.GetPath())
-    finally:
-        dialog.Destroy()
+    return _choose_conversion_executable(frame,
+        'Select installed LibreOffice program/soffice executable',
+        'LibreOffice program executable|soffice.exe;soffice.com;soffice|All files|*')
 
 
 def choose_calibre(frame):
-    import wx
-    tr = dialog_translator(frame, _CONVERSION_UK)
-    dialog = wx.FileDialog(frame, tr('Select installed Calibre ebook-convert executable'),
-        wildcard=tr('Calibre book converter|ebook-convert.exe;ebook-convert|All files|*'),
-        style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST)
-    try:
-        if dialog.ShowModal() != wx.ID_OK:
-            return None
-        return Path(dialog.GetPath())
-    finally:
-        dialog.Destroy()
+    return _choose_conversion_executable(frame,
+        'Select installed Calibre ebook-convert executable',
+        'Calibre book converter|ebook-convert.exe;ebook-convert|All files|*')
 
 
 def convert_documents(frame):
+    # A native modal loop can deliver another queued menu or keyboard event.
+    if getattr(frame, '_document_conversion_modal_active', False):
+        return
+    frame._document_conversion_modal_active = True
+    try:
+        return _convert_documents(frame)
+    finally:
+        frame._document_conversion_modal_active = False
+
+
+def _convert_documents(frame):
     import wx
     from .desktop_app import show_text
     from .ocr_options import choose_model_config, choose_ocr_config
 
     tr = dialog_translator(frame, _CONVERSION_UK)
-    if getattr(frame, '_closing', False):
+    scope = _conversion_scope(frame)
+    library, private_root, active, cancel_event = scope
+
+    def current(*, explain_busy=False):
+        return _conversion_ready(frame, scope, tr, explain_busy=explain_busy)
+
+    if not current(explain_busy=True):
         return
-    if getattr(frame, 'working', False):
-        frame.report(tr('An operation is already running. Wait or choose Cancel current operation.'))
-        return
-    dialog = wx.FileDialog(frame, tr('Choose documents for new reading text'),
-                           wildcard=(tr('Selected legacy documents and raster images') + '|*.azw;*.azw3;*.chm;*.djvu;*.lit;*.mobi;*.prc;*.tcr;*.doc;*.ppt;*.xls;*.wpd;*.pdb;*.rtf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.webp|'
-                                     + file_dialog_wildcard().replace('Supported documents', tr('Supported documents'), 1)),
-                           style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE)
     try:
-        if dialog.ShowModal() != wx.ID_OK:
+        dialog = wx.FileDialog(frame, tr('Choose documents for new reading text'),
+                               wildcard=(tr('Selected legacy documents and raster images') + '|*.azw;*.azw3;*.chm;*.djvu;*.lit;*.mobi;*.prc;*.tcr;*.doc;*.ppt;*.xls;*.wpd;*.pdb;*.rtf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.webp|'
+                                         + file_dialog_wildcard().replace('Supported documents', tr('Supported documents'), 1)),
+                               style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE)
+        try:
+            if not current():
+                return
+            if dialog.ShowModal() != wx.ID_OK or not current():
+                return
+            sources = tuple(Path(value) for value in dialog.GetPaths())
+        finally:
+            dialog.Destroy()
+        if not current() or not sources:
             return
-        sources = tuple(Path(value) for value in dialog.GetPaths())
-    finally:
-        dialog.Destroy()
-    if not sources:
-        return
-    if len(sources) > ConversionBudget().max_files:
-        frame.report(tr('Choose at most 1,000 documents in one conversion batch.'))
-        return
-    output_dialog = wx.DirDialog(frame, tr('Choose the folder for new reading files and provenance reports'))
-    try:
-        if output_dialog.ShowModal() != wx.ID_OK:
+        if len(sources) > ConversionBudget().max_files:
+            frame.report(tr('Choose at most 1,000 documents in one conversion batch.'))
             return
-        destination = Path(output_dialog.GetPath())
-    finally:
-        output_dialog.Destroy()
-    try:
-        library = getattr(frame, 'library', None)
-        active = getattr(frame, 'active', None)
-        if library is not None and destination.resolve().is_relative_to(Path(library.root).resolve()):
+        output_dialog = wx.DirDialog(frame, tr('Choose the folder for new reading files and provenance reports'))
+        try:
+            if not current():
+                return
+            if output_dialog.ShowModal() != wx.ID_OK or not current():
+                return
+            destination = Path(output_dialog.GetPath())
+        finally:
+            output_dialog.Destroy()
+        if not current():
+            return
+        if library is not None and destination.resolve().is_relative_to(Path(private_root).resolve()):
             raise ValueError('Choose an output folder outside the research library. Import a finished reading copy explicitly if needed.')
         image_ocr = any(path.suffix.casefold() in IMAGES for path in sources)
-        config = (choose_model_config(frame, preset_root=getattr(library, 'root', None))
+        config = (choose_model_config(frame, preset_root=private_root)
                   if image_ocr else choose_ocr_config(frame, sources))
-        if config is None:
+        if config is None or not current():
             return
         pandoc = None
         if any(path.suffix.casefold() == '.rtf' for path in sources):
             pandoc = choose_pandoc(frame)
-            if pandoc is None:
+            if pandoc is None or not current():
                 return
         office = None
         if any(path.suffix.casefold() in OFFICE_SUFFIXES for path in sources):
             office = choose_office(frame)
-            if office is None:
+            if office is None or not current():
                 return
         calibre = None
         if any(path.suffix.casefold() in CALIBRE_SUFFIXES for path in sources):
             calibre = choose_calibre(frame)
-            if calibre is None:
+            if calibre is None or not current():
                 return
         converter = ConversionService(destination, input_roots=sources, ocr_config=config,
                                       pandoc=pandoc, image_ocr=image_ocr, office=office, calibre=calibre)
     except Exception as error:
-        translate = dialog_translator(frame, _CONVERSION_UK)
-        frame.report(translate('Document conversion could not start. {error}', error=translate(str(error))))
+        if current():
+            translate = dialog_translator(frame, _CONVERSION_UK)
+            frame.report(translate('Document conversion could not start. {error}', error=translate(str(error))))
         return
 
     completed = []
 
+    def stopped():
+        return cancel_event.is_set() or not _owns_conversion_scope(frame, scope)
+
     def operation():
+        if not _owns_conversion_scope(frame, scope):
+            raise InterruptedError('Document conversion cancelled; no new completed derivative was published.')
         options = {}
         if library is not None:
             from ..operations import ResourceBroker
-            options['broker'] = ResourceBroker.for_app(library.root, cancelled=frame.cancel_event.is_set)
-        return converter.extract_many(sources, cancelled=frame.cancel_event.is_set,
+            options['broker'] = ResourceBroker.for_app(private_root, cancelled=stopped)
+        return converter.extract_many(sources, cancelled=stopped,
                                       progress=lambda number, result: completed.append(result), **options)
 
     def done(results):
+        if not _owns_conversion_scope(frame, scope):
+            return
         if results and library is not None:
             open_completed_documents(frame, results, library=library, active=active)
             return
@@ -342,6 +393,8 @@ def convert_documents(frame):
         show_text(frame, translate('Document conversion complete'), '\n'.join(lines))
 
     def failed(error):
+        if not _owns_conversion_scope(frame, scope):
+            return
         translate = dialog_translator(frame, _CONVERSION_UK)
         summary = (translate('Already completed: {count} file/report pair(s) in {destination}',
                              count=len(completed), destination=destination) if completed else
@@ -349,7 +402,8 @@ def convert_documents(frame):
         frame.report(translate('Document conversion stopped: {error}', error=translate(str(error))) + '\n' + summary)
 
     # DesktopFrame owns the worker, Cancel event and close-safe callback guards.
-    frame.run_job('Converting reading documents', operation, done=done, failed=failed)
+    if current():
+        frame.run_job('Converting reading documents', operation, done=done, failed=failed)
 
 
 _BRAILLE_UK = {

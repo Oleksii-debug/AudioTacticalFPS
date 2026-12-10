@@ -1,0 +1,404 @@
+RUN: required suite: tests/ui/test_studio_voice_discovery_editing.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ac2e24efb669/plan5-conversion-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-7d77-studio/carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/ui/test_studio_voice_discovery_editing.py::test_slow_discovery_keeps_editing_and_real_save_available PASSED [  8%]
+tests/ui/test_studio_voice_discovery_editing.py::test_save_all_commits_current_draft_while_discovery_stays_pending PASSED [ 16%]
+tests/ui/test_studio_voice_discovery_editing.py::test_autosave_preserves_edit_without_finishing_inventory PASSED [ 25%]
+tests/ui/test_studio_voice_discovery_editing.py::test_discovery_does_not_admit_a_second_worker_or_project_replacement PASSED [ 33%]
+tests/ui/test_studio_voice_discovery_editing.py::test_cancelled_inventory_cannot_replace_the_current_voice_list PASSED [ 41%]
+tests/ui/test_studio_voice_discovery_editing.py::test_late_inventory_cannot_replace_another_controllers_choices PASSED [ 50%]
+tests/ui/test_studio_voice_discovery_editing.py::test_close_waits_for_discovery_cleanup_then_honors_unsaved_decision PASSED [ 58%]
+tests/ui/test_studio_voice_discovery_editing.py::test_mutating_operation_cannot_borrow_previous_discovery_edit_permission PASSED [ 66%]
+tests/ui/test_studio_voice_discovery_editing.py::test_initial_discovery_keeps_unsaved_explicit_voice_selection PASSED [ 75%]
+tests/ui/test_studio_voice_discovery_editing.py::test_explicit_reload_does_not_take_focus_after_intervening_edit PASSED [ 83%]
+tests/ui/test_studio_voice_discovery_editing.py::test_cancel_after_worker_return_before_ui_acceptance_preserves_choices PASSED [ 91%]
+tests/ui/test_studio_voice_discovery_editing.py::test_cancelled_reloaded_registry_never_replaces_previous_registry PASSED [100%]
+
+- generated xml file: /home/agent/resonance-7d77-tests/carr-ci-2vtyltc2/junit.xml -
+============================= slowest 5 durations ==============================
+0.03s call     tests/ui/test_studio_voice_discovery_editing.py::test_slow_discovery_keeps_editing_and_real_save_available
+0.01s call     tests/ui/test_studio_voice_discovery_editing.py::test_explicit_reload_does_not_take_focus_after_intervening_edit
+0.00s call     tests/ui/test_studio_voice_discovery_editing.py::test_save_all_commits_current_draft_while_discovery_stays_pending
+0.00s call     tests/ui/test_studio_voice_discovery_editing.py::test_autosave_preserves_edit_without_finishing_inventory
+0.00s setup    tests/ui/test_studio_voice_discovery_editing.py::test_slow_discovery_keeps_editing_and_real_save_available
+============================== 12 passed in 0.37s ==============================
+PASS: tests/ui/test_studio_voice_discovery_editing.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.60
+RUN: required suite: tests/ui/test_audio_studio.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ac2e24efb669/plan5-conversion-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-7d77-studio/carr-library
+configfile: pyproject.toml
+collecting ... collected 66 items
+
+tests/ui/test_audio_studio.py::test_untouched_new_studio_project_has_no_unsaved_changes PASSED [  1%]
+tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state PASSED [  3%]
+tests/ui/test_audio_studio.py::test_project_never_imports_an_executable_or_remote_mode PASSED [  4%]
+tests/ui/test_audio_studio.py::test_save_conflict_disk_failure_cancel_preserve_old_project PASSED [  6%]
+tests/ui/test_audio_studio.py::test_recovery_is_bound_to_exact_saved_base_and_does_not_claim_commit PASSED [  7%]
+tests/ui/test_audio_studio.py::test_recovery_refuses_unrelated_file_and_external_changes PASSED [  9%]
+tests/ui/test_audio_studio.py::test_private_outputs_and_network_destinations_fail_before_renderer PASSED [ 10%]
+tests/ui/test_audio_studio.py::test_controller_passes_cancel_and_progress_and_checks_real_output_path PASSED [ 12%]
+tests/ui/test_audio_studio.py::test_controller_rejects_incomplete_service_and_concurrent_render PASSED [ 13%]
+tests/ui/test_audio_studio.py::test_readable_preview_and_voice_choices_no_wx_dependency PASSED [ 15%]
+tests/ui/test_audio_studio.py::test_literal_mode_preserves_source_that_looks_like_script PASSED [ 16%]
+tests/ui/test_audio_studio.py::test_saved_interpretation_and_legacy_projects_are_unambiguous PASSED [ 18%]
+tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[narration] PASSED [ 19%]
+tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[script] PASSED [ 21%]
+tests/ui/test_audio_studio.py::test_original_imported_file_cannot_be_replaced_by_project_or_reading_export PASSED [ 22%]
+tests/ui/test_audio_studio.py::test_saved_reading_copy_requires_its_exact_save_digest_before_studio_mutation PASSED [ 24%]
+tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original PASSED [ 25%]
+tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision PASSED [ 27%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save] PASSED [ 28%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save_as] PASSED [ 30%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[recovery] PASSED [ 31%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[reading_copy] PASSED [ 33%]
+tests/ui/test_audio_studio.py::test_invalid_new_project_does_not_replace_current_draft PASSED [ 34%]
+tests/ui/test_audio_studio.py::test_selecting_ffmpeg_refreshes_only_owned_runtime_registry PASSED [ 36%]
+tests/ui/test_audio_studio.py::test_controller_voice_discovery_forwards_cancel_to_local_registry PASSED [ 37%]
+tests/ui/test_audio_studio.py::test_output_folder_uses_shared_local_drive_guard_before_accepting PASSED [ 39%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[save_as] PASSED [ 40%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[recovery] PASSED [ 42%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[reading_copy] PASSED [ 43%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[CON.json] PASSED [ 45%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json:stream] PASSED [ 46%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json.] PASSED [ 48%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-save_as] PASSED [ 50%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-export_copy] PASSED [ 51%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-save_as] PASSED [ 53%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-export_copy] PASSED [ 54%]
+tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[save_as] PASSED [ 56%]
+tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[export_copy] PASSED [ 57%]
+tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[save_as] PASSED [ 59%]
+tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[export_copy] PASSED [ 60%]
+tests/ui/test_audio_studio.py::test_reading_copy_captures_before_hashing_an_existing_destination PASSED [ 62%]
+tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[save_as] PASSED [ 63%]
+tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[reading_copy] PASSED [ 65%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[reading-copy] PASSED [ 66%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[project-save-as] PASSED [ 68%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[text-open] PASSED [ 69%]
+tests/ui/test_audio_studio.py::test_assistant_plan_opens_as_an_exact_editable_studio_project PASSED [ 71%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-8-] PASSED [ 72%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-8-\xef\xbb\xbf] PASSED [ 74%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-16-le-\xff\xfe] PASSED [ 75%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-16-be-\xfe\xff] PASSED [ 77%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-32-le-\xff\xfe\x00\x00] PASSED [ 78%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-32-be-\x00\x00\xfe\xff] PASSED [ 80%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-8-] PASSED [ 81%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-8-\xef\xbb\xbf] PASSED [ 83%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-16-le-\xff\xfe] PASSED [ 84%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-16-be-\xfe\xff] PASSED [ 86%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-32-le-\xff\xfe\x00\x00] PASSED [ 87%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-32-be-\x00\x00\xfe\xff] PASSED [ 89%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xffbad] PASSED [ 90%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xff\xfeA] PASSED [ 92%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xfe\xffA] PASSED [ 93%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xff\xfe\x00\x00A] PASSED [ 95%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\x00\x00\xfe\xffA] PASSED [ 96%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xff\xfe\x00\x00\x00\x00\x11\x00] PASSED [ 98%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\x00\x00\xfe\xff\x00\x00\xd8\x00] PASSED [100%]
+
+- generated xml file: /home/agent/resonance-7d77-tests/carr-ci-nvjiqfqv/junit.xml -
+============================= slowest 5 durations ==============================
+0.13s call     tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision
+0.06s call     tests/ui/test_audio_studio.py::test_literal_mode_preserves_source_that_looks_like_script
+0.03s call     tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state
+0.02s call     tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original
+0.01s call     tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[narration]
+============================== 66 passed in 0.66s ==============================
+PASS: tests/ui/test_audio_studio.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.88
+RUN: required suite: tests/ui/test_audio_studio_entry_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ac2e24efb669/plan5-conversion-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-7d77-studio/carr-library
+configfile: pyproject.toml
+collecting ... collected 50 items
+
+tests/ui/test_audio_studio_entry_locale.py::test_open_preserves_empty_project_identity_and_root[en] PASSED [  2%]
+tests/ui/test_audio_studio_entry_locale.py::test_open_preserves_empty_project_identity_and_root[uk] PASSED [  4%]
+tests/ui/test_audio_studio_entry_locale.py::test_open_refusal_keeps_existing_guard_and_localizes_owned_notice[working-en] PASSED [  6%]
+tests/ui/test_audio_studio_entry_locale.py::test_open_refusal_keeps_existing_guard_and_localizes_owned_notice[working-uk] PASSED [  8%]
+tests/ui/test_audio_studio_entry_locale.py::test_open_refusal_keeps_existing_guard_and_localizes_owned_notice[busy-en] PASSED [ 10%]
+tests/ui/test_audio_studio_entry_locale.py::test_open_refusal_keeps_existing_guard_and_localizes_owned_notice[busy-uk] PASSED [ 12%]
+tests/ui/test_audio_studio_entry_locale.py::test_open_refusal_keeps_existing_guard_and_localizes_owned_notice[_closing-en] PASSED [ 14%]
+tests/ui/test_audio_studio_entry_locale.py::test_open_refusal_keeps_existing_guard_and_localizes_owned_notice[_closing-uk] PASSED [ 16%]
+tests/ui/test_audio_studio_entry_locale.py::test_open_failure_preserves_literal_external_detail[en] PASSED [ 18%]
+tests/ui/test_audio_studio_entry_locale.py::test_open_failure_preserves_literal_external_detail[uk] PASSED [ 20%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[working-en] PASSED [ 22%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[working-uk] PASSED [ 24%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[busy-en] PASSED [ 26%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[busy-uk] PASSED [ 28%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[_closing-en] PASSED [ 30%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[_closing-uk] PASSED [ 32%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[no_panel-en] PASSED [ 34%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[no_panel-uk] PASSED [ 36%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[workspace-en] PASSED [ 38%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[workspace-uk] PASSED [ 40%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[not_ready-en] PASSED [ 42%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[not_ready-uk] PASSED [ 44%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[no_edition-en] PASSED [ 46%]
+tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[no_edition-uk] PASSED [ 48%]
+tests/ui/test_audio_studio_entry_locale.py::test_real_source_read_preserves_literal_pages_revision_and_canonical_job_key[en] PASSED [ 50%]
+tests/ui/test_audio_studio_entry_locale.py::test_real_source_read_preserves_literal_pages_revision_and_canonical_job_key[uk] PASSED [ 52%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[closing-en] PASSED [ 54%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[closing-uk] PASSED [ 56%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[library-en] PASSED [ 58%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[library-uk] PASSED [ 60%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[no_active-en] PASSED [ 62%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[no_active-uk] PASSED [ 64%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[workspace-en] PASSED [ 66%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[workspace-uk] PASSED [ 68%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[panel-en] PASSED [ 70%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[panel-uk] PASSED [ 72%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[selection-en] PASSED [ 74%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[selection-uk] PASSED [ 76%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[cancel-en] PASSED [ 78%]
+tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[cancel-uk] PASSED [ 80%]
+tests/ui/test_audio_studio_entry_locale.py::test_async_failure_uses_captured_language_and_preserves_unknown_diagnostics[False-en] PASSED [ 82%]
+tests/ui/test_audio_studio_entry_locale.py::test_async_failure_uses_captured_language_and_preserves_unknown_diagnostics[False-uk] PASSED [ 84%]
+tests/ui/test_audio_studio_entry_locale.py::test_async_failure_uses_captured_language_and_preserves_unknown_diagnostics[True-en] PASSED [ 86%]
+tests/ui/test_audio_studio_entry_locale.py::test_async_failure_uses_captured_language_and_preserves_unknown_diagnostics[True-uk] PASSED [ 88%]
+tests/ui/test_audio_studio_entry_locale.py::test_shared_progress_preserves_job_identity_and_translates_owned_cancel_reason[en] PASSED [ 90%]
+tests/ui/test_audio_studio_entry_locale.py::test_shared_progress_preserves_job_identity_and_translates_owned_cancel_reason[uk] PASSED [ 92%]
+tests/ui/test_audio_studio_entry_locale.py::test_initial_voice_notice_localizes_only_owned_caption_and_keeps_details_and_ids[False-en] PASSED [ 94%]
+tests/ui/test_audio_studio_entry_locale.py::test_initial_voice_notice_localizes_only_owned_caption_and_keeps_details_and_ids[False-uk] PASSED [ 96%]
+tests/ui/test_audio_studio_entry_locale.py::test_initial_voice_notice_localizes_only_owned_caption_and_keeps_details_and_ids[True-en] PASSED [ 98%]
+tests/ui/test_audio_studio_entry_locale.py::test_initial_voice_notice_localizes_only_owned_caption_and_keeps_details_and_ids[True-uk] PASSED [100%]
+
+- generated xml file: /home/agent/resonance-7d77-tests/carr-ci-roinsyf2/junit.xml -
+============================= slowest 5 durations ==============================
+0.10s setup    tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[library-uk]
+0.06s setup    tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[library-en]
+0.04s setup    tests/ui/test_audio_studio_entry_locale.py::test_open_preserves_empty_project_identity_and_root[en]
+0.03s setup    tests/ui/test_audio_studio_entry_locale.py::test_late_delivery_rejects_changed_owner_and_keeps_captured_language[cancel-en]
+0.02s setup    tests/ui/test_audio_studio_entry_locale.py::test_selected_source_refusal_retains_scope_and_selection_guards[no_edition-uk]
+============================== 50 passed in 1.30s ==============================
+PASS: tests/ui/test_audio_studio_entry_locale.py: junit_passed=50, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.52
+RUN: required suite: tests/ui/test_save_all_current_drafts.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ac2e24efb669/plan5-conversion-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-7d77-studio/carr-library
+configfile: pyproject.toml
+collecting ... collected 3 items
+
+tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits PASSED [ 33%]
+tests/ui/test_save_all_current_drafts.py::test_studio_conflict_retains_the_other_writer_and_saves_other_open_drafts PASSED [ 66%]
+tests/ui/test_save_all_current_drafts.py::test_running_studio_job_is_reported_as_pending_without_a_concurrent_save PASSED [100%]
+
+- generated xml file: /home/agent/resonance-7d77-tests/carr-ci-ey872wvm/junit.xml -
+============================= slowest 5 durations ==============================
+0.03s call     tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits
+0.01s call     tests/ui/test_save_all_current_drafts.py::test_studio_conflict_retains_the_other_writer_and_saves_other_open_drafts
+0.01s call     tests/ui/test_save_all_current_drafts.py::test_running_studio_job_is_reported_as_pending_without_a_concurrent_save
+0.00s setup    tests/ui/test_save_all_current_drafts.py::test_save_all_writes_current_managed_studio_and_reading_copy_without_source_edits
+0.00s setup    tests/ui/test_save_all_current_drafts.py::test_running_studio_job_is_reported_as_pending_without_a_concurrent_save
+============================== 3 passed in 0.38s ===============================
+PASS: tests/ui/test_save_all_current_drafts.py: junit_passed=3, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.59
+RUN: required suite: tests/ui/test_audio_playback_controls.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ac2e24efb669/plan5-conversion-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-7d77-studio/carr-library
+configfile: pyproject.toml
+collecting ... collected 75 items
+
+tests/ui/test_audio_playback_controls.py::test_pause_toggle_uses_the_current_worker_state[playing-pause] PASSED [  1%]
+tests/ui/test_audio_playback_controls.py::test_pause_toggle_uses_the_current_worker_state[paused-resume] PASSED [  2%]
+tests/ui/test_audio_playback_controls.py::test_relative_navigation_clamps_to_the_real_audio_duration[4--10-0] PASSED [  4%]
+tests/ui/test_audio_playback_controls.py::test_relative_navigation_clamps_to_the_real_audio_duration[74-10-80] PASSED [  5%]
+tests/ui/test_audio_playback_controls.py::test_relative_navigation_clamps_to_the_real_audio_duration[40--10-30] PASSED [  6%]
+tests/ui/test_audio_playback_controls.py::test_invalid_seek_text_does_not_reach_the_player PASSED [  8%]
+tests/ui/test_audio_playback_controls.py::test_timer_updates_position_without_focus_or_duplicate_error_announcements PASSED [  9%]
+tests/ui/test_audio_playback_controls.py::test_failed_playback_cleanup_cannot_start_a_render_or_leave_the_ui_busy PASSED [ 10%]
+tests/ui/test_audio_playback_controls.py::test_failed_close_keeps_dialog_and_recovery_timer_available PASSED [ 12%]
+tests/ui/test_audio_playback_controls.py::test_new_project_cannot_replace_context_while_the_previous_driver_is_busy PASSED [ 13%]
+tests/ui/test_audio_playback_controls.py::test_play_uses_pcm_master_and_the_explicit_selected_output_device PASSED [ 14%]
+tests/ui/test_audio_playback_controls.py::test_rendered_master_rejects_missing_or_invalid_output_choice[-1-inventory0] PASSED [ 16%]
+tests/ui/test_audio_playback_controls.py::test_rendered_master_rejects_missing_or_invalid_output_choice[2-inventory1] PASSED [ 17%]
+tests/ui/test_audio_playback_controls.py::test_rendered_master_rejects_missing_or_invalid_output_choice[0-inventory2] PASSED [ 18%]
+tests/ui/test_audio_playback_controls.py::test_rendered_master_rejects_missing_or_invalid_output_choice[True-inventory3] PASSED [ 20%]
+tests/ui/test_audio_playback_controls.py::test_rendered_master_rejects_missing_or_invalid_output_choice[0.0-inventory4] PASSED [ 21%]
+tests/ui/test_audio_playback_controls.py::test_rendered_master_rejects_missing_or_invalid_output_choice[None-inventory5] PASSED [ 22%]
+tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_never_retargets_output[selection] PASSED [ 24%]
+tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_never_retargets_output[inventory-value] PASSED [ 25%]
+tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_never_retargets_output[inventory-owner] PASSED [ 26%]
+tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_never_retargets_output[selector-owner] PASSED [ 28%]
+tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_never_retargets_output[player-owner] PASSED [ 29%]
+tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_never_retargets_output[native-owner] PASSED [ 30%]
+tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_never_retargets_output[closed] PASSED [ 32%]
+tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_honors_unchanged_explicit_output[0-None] PASSED [ 33%]
+tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_honors_unchanged_explicit_output[1-7] PASSED [ 34%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[-1-inventory0-False] PASSED [ 36%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[-1-inventory0-True] PASSED [ 37%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[2-inventory1-False] PASSED [ 38%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[2-inventory1-True] PASSED [ 40%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[0-inventory2-False] PASSED [ 41%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[0-inventory2-True] PASSED [ 42%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[True-inventory3-False] PASSED [ 44%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[True-inventory3-True] PASSED [ 45%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[0.0-inventory4-False] PASSED [ 46%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[0.0-inventory4-True] PASSED [ 48%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[None-inventory5-False] PASSED [ 49%]
+tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[None-inventory5-True] PASSED [ 50%]
+tests/ui/test_audio_playback_controls.py::test_play_passes_sorted_chapters_and_markers_as_atomic_frame_navigation PASSED [ 52%]
+tests/ui/test_audio_playback_controls.py::test_invalid_navigation_metadata_never_starts_playback[chapter0-None] PASSED [ 53%]
+tests/ui/test_audio_playback_controls.py::test_invalid_navigation_metadata_never_starts_playback[chapter1-None] PASSED [ 54%]
+tests/ui/test_audio_playback_controls.py::test_invalid_navigation_metadata_never_starts_playback[chapter2-marker2] PASSED [ 56%]
+tests/ui/test_audio_playback_controls.py::test_invalid_navigation_metadata_never_starts_playback[chapter3-marker3] PASSED [ 57%]
+tests/ui/test_audio_playback_controls.py::test_invalid_runtime_is_explained_without_blocking_the_runtime_chooser PASSED [ 58%]
+tests/ui/test_audio_playback_controls.py::test_existing_external_player_reports_playing_completion_and_failure_truthfully PASSED [ 60%]
+tests/ui/test_audio_playback_controls.py::test_timer_polls_queue_and_exposes_repeat_and_sleep_without_taking_focus PASSED [ 61%]
+tests/ui/test_audio_playback_controls.py::test_playlist_poll_failure_is_visible_once_without_escaping_timer PASSED [ 62%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_exact_segment_selection_without_rebuilding[1] PASSED [ 64%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_exact_segment_selection_without_rebuilding[2] PASSED [ 65%]
+tests/ui/test_audio_playback_controls.py::test_refresh_resets_selection_only_for_a_new_segment_binding[recording] PASSED [ 66%]
+tests/ui/test_audio_playback_controls.py::test_refresh_resets_selection_only_for_a_new_segment_binding[segment_authority] PASSED [ 68%]
+tests/ui/test_audio_playback_controls.py::test_refresh_resets_selection_only_for_a_new_segment_binding[empty] PASSED [ 69%]
+tests/ui/test_audio_playback_controls.py::test_refresh_rebuilds_changed_labels_without_losing_exact_selection PASSED [ 70%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[uk-8000] PASSED [ 72%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[uk-44100] PASSED [ 73%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[uk-48000] PASSED [ 74%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[uk-96000] PASSED [ 76%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[uk-192000] PASSED [ 77%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[en-8000] PASSED [ 78%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[en-44100] PASSED [ 80%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[en-48000] PASSED [ 81%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[en-96000] PASSED [ 82%]
+tests/ui/test_audio_playback_controls.py::test_rounded_segment_labels_are_distinguishable_without_changing_unique_labels[en-192000] PASSED [ 84%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[None-1-unchanged-1-1] PASSED [ 85%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[None-2-unchanged-2-1] PASSED [ 86%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-1-unchanged-1-1] PASSED [ 88%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-unchanged-2-1] PASSED [ 89%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-active-change-1-2] PASSED [ 90%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-replacement-0-2] PASSED [ 92%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-reorder-0-2] PASSED [ 93%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-new-owner-0-2] PASSED [ 94%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-empty--1-2] PASSED [ 96%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-changed-labels-2-2] PASSED [ 97%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-invalid-selection-0-1] PASSED [ 98%]
+tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-invalid-active-0-2] PASSED [100%]
+
+- generated xml file: /home/agent/resonance-7d77-tests/carr-ci-af0dn8gh/junit.xml -
+============================= slowest 5 durations ==============================
+0.03s call     tests/ui/test_audio_playback_controls.py::test_independent_studio_rejects_invalid_output_before_borrowing_player[-1-inventory0-False]
+0.00s call     tests/ui/test_audio_playback_controls.py::test_deferred_rendered_master_never_retargets_output[native-owner]
+0.00s call     tests/ui/test_audio_playback_controls.py::test_play_passes_sorted_chapters_and_markers_as_atomic_frame_navigation
+0.00s setup    tests/ui/test_audio_playback_controls.py::test_refresh_preserves_pending_recording_only_for_same_queue[0-2-invalid-active-0-2]
+0.00s call     tests/ui/test_audio_playback_controls.py::test_rendered_master_rejects_missing_or_invalid_output_choice[0.0-inventory4]
+============================== 75 passed in 0.31s ==============================
+PASS: tests/ui/test_audio_playback_controls.py: junit_passed=75, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.53
+RUN: required suite: tests/ui/test_managed_playback_queue.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ac2e24efb669/plan5-conversion-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-7d77-studio/carr-library
+configfile: pyproject.toml
+collecting ... collected 20 items
+
+tests/ui/test_managed_playback_queue.py::test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement PASSED [  5%]
+tests/ui/test_managed_playback_queue.py::test_save_all_keeps_dirty_cursor_after_failed_durable_publication PASSED [ 10%]
+tests/ui/test_managed_playback_queue.py::test_later_observed_position_is_not_erased_by_older_save_completion PASSED [ 15%]
+tests/ui/test_managed_playback_queue.py::test_failed_thread_admission_cannot_replay_queue_write_after_later_submission PASSED [ 20%]
+tests/ui/test_managed_playback_queue.py::test_restore_is_inert_and_explicit_resume_uses_fresh_output_choice PASSED [ 25%]
+tests/ui/test_managed_playback_queue.py::test_external_player_unknown_cursor_refuses_resume_without_fabricated_position PASSED [ 30%]
+tests/ui/test_managed_playback_queue.py::test_autosave_uses_same_worker_without_stopping_current_playback PASSED [ 35%]
+tests/ui/test_managed_playback_queue.py::test_project_switch_discards_in_memory_activation_only_after_bounded_save PASSED [ 40%]
+tests/ui/test_managed_playback_queue.py::test_library_switch_revokes_queued_write_and_still_settles_save_all PASSED [ 45%]
+tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[closed-before-worker] PASSED [ 50%]
+tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[closed-after-commit] PASSED [ 55%]
+tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[stale] PASSED [ 60%]
+tests/ui/test_managed_playback_queue.py::test_lost_window_still_settles_save_all_once_after_the_accepted_future[destroyed] PASSED [ 65%]
+tests/ui/test_managed_playback_queue.py::test_native_completion_observer_failure_cannot_leave_save_all_waiting PASSED [ 70%]
+tests/ui/test_managed_playback_queue.py::test_save_all_adopts_committed_receipt_and_requires_review_without_repeating_write PASSED [ 75%]
+tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[success] PASSED [ 80%]
+tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed] PASSED [ 85%]
+tests/ui/test_managed_playback_queue.py::test_append_postcommit_failure_keeps_receipt_without_auto_install_or_retry PASSED [ 90%]
+tests/ui/test_managed_playback_queue.py::test_historical_cursor_is_explicit_and_remains_inert_until_resume PASSED [ 95%]
+tests/ui/test_managed_playback_queue.py::test_destroyed_native_window_cannot_receive_save_all_failure_focus PASSED [100%]
+
+- generated xml file: /home/agent/resonance-7d77-tests/carr-ci-cs6dn_l7/junit.xml -
+============================= slowest 5 durations ==============================
+0.17s setup    tests/ui/test_managed_playback_queue.py::test_historical_cursor_is_explicit_and_remains_inert_until_resume
+0.12s call     tests/ui/test_managed_playback_queue.py::test_historical_cursor_is_explicit_and_remains_inert_until_resume
+0.09s setup    tests/ui/test_managed_playback_queue.py::test_save_all_acknowledges_only_after_actual_commit_and_ui_settlement
+0.09s setup    tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[success]
+0.08s setup    tests/ui/test_managed_playback_queue.py::test_save_as_flushes_original_queue_before_controller_path_changes[failed]
+============================== 20 passed in 3.03s ==============================
+PASS: tests/ui/test_managed_playback_queue.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.31
+RUN: required suite: tests/ui/test_res13_studio_progress_titles.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ac2e24efb669/plan5-conversion-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-7d77-studio/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Discovering installed local voices-\u041f\u043e\u0448\u0443\u043a \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0445 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0438\u0445 \u0433\u043e\u043b\u043e\u0441\u0456\u0432] PASSED [ 14%]
+tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Reviewing Ukrainian word stress-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u043d\u0430\u0433\u043e\u043b\u043e\u0441\u0456\u0432 \u0432 \u0443\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0438\u0445 \u0441\u043b\u043e\u0432\u0430\u0445] PASSED [ 28%]
+tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Preparing local KX-47 voice processing-\u041f\u0456\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0457 \u043e\u0431\u0440\u043e\u0431\u043a\u0438 \u0433\u043e\u043b\u043e\u0441\u0443 KX-47] PASSED [ 42%]
+tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Verifying saved audiobook bytes and provenance-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u0431\u0430\u0439\u0442\u0456\u0432 \u0456 \u043f\u043e\u0445\u043e\u0434\u0436\u0435\u043d\u043d\u044f \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u043e\u0457 \u0430\u0443\u0434\u0456\u043e\u043a\u043d\u0438\u0436\u043a\u0438] PASSED [ 57%]
+tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Loading saved audiobook receipts-\u0417\u0430\u0432\u0430\u043d\u0442\u0430\u0436\u0435\u043d\u043d\u044f \u043a\u0432\u0438\u0442\u0430\u043d\u0446\u0456\u0439 \u0437\u0431\u0435\u0440\u0435\u0436\u0435\u043d\u0438\u0445 \u0430\u0443\u0434\u0456\u043e\u043a\u043d\u0438\u0436\u043e\u043a] PASSED [ 71%]
+tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Rendering locally. Completed chunks can be reused after cancellation or restart.-\u041b\u043e\u043a\u0430\u043b\u044c\u043d\u0438\u0439 \u0440\u0435\u043d\u0434\u0435\u0440\u0438\u043d\u0433. \u0417\u0430\u0432\u0435\u0440\u0448\u0435\u043d\u0456 \u0444\u0440\u0430\u0433\u043c\u0435\u043d\u0442\u0438 \u043c\u043e\u0436\u043d\u0430 \u043f\u043e\u0432\u0442\u043e\u0440\u043d\u043e \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u0430\u0442\u0438 \u043f\u0456\u0441\u043b\u044f \u0441\u043a\u0430\u0441\u0443\u0432\u0430\u043d\u043d\u044f \u0430\u0431\u043e \u043f\u0435\u0440\u0435\u0437\u0430\u043f\u0443\u0441\u043a\u0443.] PASSED [ 85%]
+tests/ui/test_res13_studio_progress_titles.py::test_all_literal_studio_job_titles_have_both_presentations PASSED [100%]
+
+- generated xml file: /home/agent/resonance-7d77-tests/carr-ci-e6nh2ri9/junit.xml -
+============================= slowest 5 durations ==============================
+0.10s call     tests/ui/test_res13_studio_progress_titles.py::test_all_literal_studio_job_titles_have_both_presentations
+0.00s setup    tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Discovering installed local voices-\u041f\u043e\u0448\u0443\u043a \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0445 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0438\u0445 \u0433\u043e\u043b\u043e\u0441\u0456\u0432]
+0.00s setup    tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Reviewing Ukrainian word stress-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430 \u043d\u0430\u0433\u043e\u043b\u043e\u0441\u0456\u0432 \u0432 \u0443\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0438\u0445 \u0441\u043b\u043e\u0432\u0430\u0445]
+0.00s setup    tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Preparing local KX-47 voice processing-\u041f\u0456\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u043e\u0457 \u043e\u0431\u0440\u043e\u0431\u043a\u0438 \u0433\u043e\u043b\u043e\u0441\u0443 KX-47]
+0.00s teardown tests/ui/test_res13_studio_progress_titles.py::test_literal_studio_progress_caption[Discovering installed local voices-\u041f\u043e\u0448\u0443\u043a \u0443\u0441\u0442\u0430\u043d\u043e\u0432\u043b\u0435\u043d\u0438\u0445 \u043b\u043e\u043a\u0430\u043b\u044c\u043d\u0438\u0445 \u0433\u043e\u043b\u043e\u0441\u0456\u0432]
+============================== 7 passed in 0.30s ===============================
+PASS: tests/ui/test_res13_studio_progress_titles.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.56
+RUN: required suite: tests/ui/test_nvda_director_modal_cleanup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/ac2e24efb669/plan5-conversion-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/agent/resonance-7d77-studio/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorModalCleanupTests::test_child_before_parent_even_if_parent_is_foreground PASSED [  4%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorModalCleanupTests::test_empty_returns_none PASSED [  8%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorModalCleanupTests::test_known_stack_independent_of_enumeration PASSED [ 12%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorModalCleanupTests::test_parent_only_after_child_has_returned PASSED [ 16%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorModalCleanupTests::test_unknown_foreground_error_before_known_child PASSED [ 20%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorModalCleanupTests::test_unknown_modal_fallback PASSED [ 25%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorPlanSpeechTests::test_accepts_localized_native_name_and_spoken_caption 
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorPlanSpeechTests::test_accepts_localized_native_name_and_spoken_caption PASSED [ 29%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorPlanSpeechTests::test_rejects_another_control_and_editable_control PASSED [ 33%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorPlanSpeechTests::test_rejects_correct_name_when_only_value_contains_caption PASSED [ 37%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorPlanSpeechTests::test_rejects_ffmpeg_name_even_when_value_contains_english_plan PASSED [ 41%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorNativePromptTests::test_exact_owned_native_child PASSED [ 45%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorNativePromptTests::test_rejects_other_process PASSED [ 50%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorNativePromptTests::test_rejects_parent_or_missing_handle 
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorNativePromptTests::test_rejects_parent_or_missing_handle PASSED [ 54%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorNativePromptTests::test_rejects_unrelated_owner PASSED [ 58%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorNativePromptTests::test_rejects_wrong_caption PASSED [ 62%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorChoiceButtonTests::test_contradictory_id_rejected PASSED [ 66%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorChoiceButtonTests::test_duplicate_caption_rejected PASSED [ 70%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorChoiceButtonTests::test_known_id_with_wrong_language_rejected PASSED [ 75%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorChoiceButtonTests::test_missing_handle_rejected PASSED [ 79%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorChoiceButtonTests::test_native_and_toolkit_ids_and_mnemonic PASSED [ 83%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorChoiceButtonTests::test_native_zero_ids_both_locales PASSED [ 87%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorBoundedUnwindTests::test_never_reenters_same_modal_and_stops_after_bound PASSED [ 91%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorBoundedUnwindTests::test_next_parent_can_close_only_after_selection_changes PASSED [ 95%]
+tests/ui/test_nvda_director_modal_cleanup.py::DirectorDiagnosticsTests::test_native_fault_diagnostics_leave_other_threads_to_the_hang_watchdog PASSED [100%]
+
+- generated xml file: /home/agent/resonance-7d77-tests/carr-ci-r88pz3kg/junit.xml -
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/test_nvda_director_modal_cleanup.py::DirectorDiagnosticsTests::test_native_fault_diagnostics_leave_other_threads_to_the_hang_watchdog
+0.00s call     tests/ui/test_nvda_director_modal_cleanup.py::DirectorPlanSpeechTests::test_accepts_localized_native_name_and_spoken_caption
+0.00s call     tests/ui/test_nvda_director_modal_cleanup.py::DirectorNativePromptTests::test_rejects_parent_or_missing_handle
+0.00s setup    tests/ui/test_nvda_director_modal_cleanup.py::DirectorModalCleanupTests::test_child_before_parent_even_if_parent_is_foreground
+0.00s setup    tests/ui/test_nvda_director_modal_cleanup.py::DirectorBoundedUnwindTests::test_never_reenters_same_modal_and_stops_after_bound
+==================== 24 passed, 6 subtests passed in 0.15s =====================
+PASS: tests/ui/test_nvda_director_modal_cleanup.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.39
+Required suites complete: 8; passed=8; failed=0

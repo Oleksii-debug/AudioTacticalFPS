@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "failed_run": 48425156245,
+  "failed_source": "21a7ef982ed8e4bc8df443343aae8aa6ad2e87df",
+  "source_passed_cases": 507,
+  "source_failed_cases": 2,
+  "source_skipped_cases": 0,
+  "assembly": "NOT_RUN",
+  "diagnostic_run": 48426643465,
+  "diagnostic_source": "9b302786927d13b9c4bb2538d068de3b9ee57fb9",
+  "diagnostic_tree": "ddec048c80687662e84c3deacd7c14b285ac1a56",
+  "diagnostic_status": "DIAGNOSTIC_COMPLETE",
+  "input_only_pass": 7,
+  "retained_bad_prelude_fail": 4,
+  "all_native_families_settled": true,
+  "causal_finding": "With chcp stdin file offset advanced from0to7 before Python and EOF resulted. Redirect only chcp stdin from NUL; both transport modes then deliver YES at input offset0.",
+  "product_correction": "Add <nul only to both existing chcp invocations; preserve Python interactive consent, exact input, owned processes and all receipt gates.",
+  "product_acceptance": "PENDING_FULL_INSTALL"
+}

@@ -843,41 +843,77 @@ class MediaConversionDialog:
             kind='verify')
 
     def export(self, event=None):
-        if self.current_job is None or self.summary is None:
+        identity, definition, summary = self.current_job, self.definition, self.summary
+        generation = self.session.generation
+
+        def current():
+            return (self.session.current() and not self.session.close_requested
+                    and not self.session.busy and not getattr(self.frame, 'working', False)
+                    and self.session.generation == generation
+                    and self.current_job == identity and self.definition is definition
+                    and self.summary is summary)
+
+        if (getattr(self, '_export_modal', False) or identity is None or summary is None
+                or summary['completed'] != summary['total'] or not current()):
             return
-        chooser = self.wx.DirDialog(self.dialog, self._t('Choose the parent of a new export folder'),
-            style=self.wx.DD_DEFAULT_STYLE | self.wx.DD_DIR_MUST_EXIST)
+        # Native selection and destruction may process pending callbacks. Keep
+        # both choices bound to the exact review that opened the export action.
+        self._export_modal = True
         try:
-            if chooser.ShowModal() != self.wx.ID_OK:
+            chooser = self.wx.DirDialog(self.dialog, self._t('Choose the parent of a new export folder'),
+                style=self.wx.DD_DEFAULT_STYLE | self.wx.DD_DIR_MUST_EXIST)
+            try:
+                if not current() or chooser.ShowModal() != self.wx.ID_OK or not current():
+                    return
+                parent = local_path(chooser.GetPath(), exists=True)
+                parent_info = regular(parent, directory=True)
+                parent_identity = (parent_info.st_dev, parent_info.st_ino)
+            finally:
+                chooser.Destroy()
+            if not current():
                 return
-            self.session.guard()
-            parent = local_path(chooser.GetPath(), exists=True)
-            parent_info = regular(parent, directory=True)
-            parent_identity = (parent_info.st_dev, parent_info.st_ino)
-        except Exception as error:
-            self.report(self._t(_error_text(error, self._t)))
-            return
-        finally:
-            chooser.Destroy()
-        name_dialog = self.wx.TextEntryDialog(self.dialog, self._t('New output folder name; existing folders are refused'),
-                                              self._t('Export verified audio'), self._t('Converted audio'))
-        try:
-            if name_dialog.ShowModal() != self.wx.ID_OK:
+            name_dialog = self.wx.TextEntryDialog(self.dialog, self._t('New output folder name; existing folders are refused'),
+                                                  self._t('Export verified audio'), self._t('Converted audio'))
+            try:
+                if not current() or name_dialog.ShowModal() != self.wx.ID_OK or not current():
+                    return
+                from ..audio.paths import filename_component
+                name = filename_component(name_dialog.GetValue())
+            finally:
+                name_dialog.Destroy()
+            if not current():
                 return
-            from ..audio.paths import filename_component
-            name = filename_component(name_dialog.GetValue())
             destination = Path(parent) / name
-            identity = self.current_job
+            # Both native pickers have retired before Export becomes unavailable.
+            # Keep progress readable, then return to the same owned command.
+            if self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive():
+                self.status.SetFocus()
+            # Focus changes can dispatch callbacks just like native modal exit.
+            # Do not let them replace the review bound to this export action.
+            if not current():
+                return
+            expected_generation = generation + 1
             self.session.submit(self._t('Exporting independent verified audio files'),
                 lambda: self.service.export(identity, destination, cancelled=self.session.stopped,
                                             content_cancelled=self.session.stopped,
                                             parent_identity=parent_identity),
-                lambda path: self.report(self._t('Verified audio and provenance exported to the selected new folder.')),
-                kind='export', total=self.summary['total'])
+                lambda path: self._exported(identity, expected_generation),
+                kind='export', total=summary['total'])
         except Exception as error:
-            self.report(self._t(_error_text(error, self._t)))
+            if current():
+                self.report(self._t(_error_text(error, self._t)))
         finally:
-            name_dialog.Destroy()
+            self._export_modal = False
+
+    def _exported(self, identity, generation):
+        if (not self.session.current() or self.session.busy
+                or self.session.generation != generation or self.current_job != identity):
+            return
+        self.report(self._t('Verified audio and provenance exported to the selected new folder.'))
+        if (self.dialog.IsShown() and self.dialog.IsModal() and self.dialog.IsActive()
+                and self.status.HasFocus()
+                and self.buttons['export'].IsEnabled()):
+            self.buttons['export'].SetFocus()
 
     def close(self, event=None):
         closed = self.session.request_close()

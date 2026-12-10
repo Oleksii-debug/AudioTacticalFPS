@@ -32,7 +32,8 @@ class Dialogs:
         self.seen_shows.append((title, text))
 
 
-def open_view(monkeypatch, store, project, language, ready, *, dialogs=None, files=(), studio_factory=None):
+def open_view(monkeypatch, store, project, language, ready, *, dialogs=None, files=(),
+              studio_factory=None, guard=lambda: None):
     ids, queue = itertools.count(1), []
     seen = NS(buttons=[], texts=[], files=[], dialogs=[], timers=[])
     paths = iter(files)
@@ -114,7 +115,7 @@ def open_view(monkeypatch, store, project, language, ready, *, dialogs=None, fil
     def on_ready(dialog, controller, controls):
         seen.controller, seen.controls = controller, controls
         ready(seen, dialog, controller, controls)
-    result = ui.open_narration_editor(parent, store, project, dialogs=dialogs or Dialogs(),
+    result = ui.open_narration_editor(parent, store, project, dialogs=dialogs or Dialogs(), guard=guard,
         on_ready=on_ready, studio_factory=studio_factory,
         appearance_factory=lambda *args, **kwargs: NS(notice='', close=lambda: None))
     assert seen.dialogs[0].destroyed
@@ -362,3 +363,61 @@ def test_current_save_failure_reasons_keep_literal_labels_and_diagnostics(langua
     assert summary.cancelled and summary.saved == ('Saved {literal}',)
     if language == 'en':
         assert result == summary.message()
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action,english,ukrainian', [
+    ('save', '', ''),
+    ('audio_studio', 'Audio Studio was not opened or could not finish: ',
+     'Аудіостудія не відкрилася або не змогла завершити роботу: '),
+    ('close', 'Reading copy remains open because saving did not complete. ',
+     'Копія для читання залишається відкритою, оскільки збереження не завершилося. '),
+    ('autosave', 'Recovery draft could not be saved. Your editor remains open: ',
+     'Не вдалося зберегти чернетку для відновлення. Редактор залишається відкритим: '),
+], ids=['save', 'audio-studio', 'close', 'autosave'])
+@pytest.mark.parametrize('error_type,diagnostic,localized', [
+    (ValueError, 'The library changed. Open the reading copy again.',
+     'Бібліотека змінилася. Відкрийте копію для читання знову.'),
+    (InterruptedError, 'Opening the reading copy was cancelled.',
+     'Відкриття копії для читання скасовано.'),
+], ids=['scope-changed', 'cancelled'])
+def test_owned_guard_failure_is_localized_by_editor_and_retry_preserves_source(
+        monkeypatch, tmp_path, language, action, english, ukrainian,
+        error_type, diagnostic, localized):
+    root = tmp_path / 'library'
+    root.mkdir()
+    store = NarrationStore(root)
+    original = 'Original {literal} Ω / Knižnica'
+    project = new_project(original)
+    refused = False
+    edited = 'Retained reading edit {literal} Ω'
+
+    def guard():
+        if refused:
+            raise error_type(diagnostic)
+
+    def ready(seen, dialog, controller, controls):
+        nonlocal refused
+        controls['editor'].SetValue(edited)
+        refused = True
+        if action == 'autosave':
+            dialog.handlers['timer'](None)
+        else:
+            controls[action].handlers['button']()
+        expected = ukrainian + localized if language == 'uk' else english + diagnostic
+        assert controls['status'].GetValue() == expected
+        assert not dialog.destroyed and controls['editor'].GetValue() == edited
+        assert controller.pending_text == original
+        assert controller.project.original_text == original and controller.saved_digest is None
+        assert not (root / 'narration-projects').exists()
+        refused = False
+        controls['save'].handlers['button']()
+        assert controls['status'].GetValue() == (
+            'Проєкт читання збережено. Початкове джерело не змінено.' if language == 'uk'
+            else 'Reading project saved. Original source unchanged.')
+        controls['close'].handlers['button']()
+
+    result, _ = open_view(monkeypatch, store, project, language, ready,
+                          dialogs=Dialogs(choices=(0,)), guard=guard)
+    saved, _ = store.load(project.id)
+    assert saved == result and saved.original_text == original and saved.current_text == edited

@@ -54,7 +54,7 @@ def edit_terminology(parent, t, fragments, previous):
                           style=wx.TE_MULTILINE | wx.TE_READONLY)
     left = field('Exact &source phrase', wx.TextCtrl, value='')
     right = field('Approved &target phrase', wx.TextCtrl, value='')
-    entries = field('Reviewed &terms', wx.ListBox, 1, choices=[])
+    entries = field('Reviewed ter&ms', wx.ListBox, 1, choices=[])
     status = field('Terminology status', wx.TextCtrl, style=wx.TE_READONLY)
     actions = wx.BoxSizer(wx.HORIZONTAL)
 
@@ -129,7 +129,7 @@ def edit_terminology(parent, t, fragments, previous):
     button('&Add term', add)
     button('&Remove selected term', remove)
     button('C&lear terms', clear)
-    button('&Accept terminology', accept, wx.ID_OK)
+    button('Acce&pt terminology', accept, wx.ID_OK)
     button('Cancel', lambda event: dialog.EndModal(wx.ID_CANCEL), wx.ID_CANCEL)
     layout.Add(actions, 0, wx.EXPAND)
     dialog.SetSizer(layout)

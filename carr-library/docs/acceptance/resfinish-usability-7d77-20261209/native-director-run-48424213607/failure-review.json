@@ -1,0 +1,421 @@
+{
+  "schema": 1,
+  "kind": "derived_read_only_original_artifact_review",
+  "run_id": 48424213607,
+  "run_attempt": 1,
+  "run_status": "FAIL",
+  "source_commit": "86dd75ccb737ea3c41a58180de31f1f963db47a9",
+  "prior_accepted_source_commit": "313c411cf4fc9e2498a16626a5f8e4909d4c57eb",
+  "artifacts": [
+    {
+      "locale": "uk",
+      "artifact_id": 16342299024,
+      "job_id": 148733334499,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424213607/artifacts/16342299024",
+      "reported_status": "FAIL",
+      "checks": 59,
+      "failures": [
+        "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\tests\\ui\\native_nvda_research_smoke.py\", line 1498, in step\n    raise TimeoutError(label)\nTimeoutError: Studio voice discovery settled\n"
+      ],
+      "source_commit": "86dd75ccb737ea3c41a58180de31f1f963db47a9",
+      "source_tree": "5c4d63a97ed876fe4740d495842030e5569fee6f",
+      "files": [
+        {
+          "path": "uk-original.zip",
+          "bytes": 2474675,
+          "sha256": "73018fa5c651dafdc130f300ee9ee757f01a8517b0e3e15573d1ab36da956c2a"
+        },
+        {
+          "path": "uk-original.log",
+          "bytes": 339342,
+          "sha256": "375f16ca00e313e5526e8b2d621881c41c0d8563f9c60476fa6d4c11f8d0bc79"
+        },
+        {
+          "path": "uk/director-uk/result.json",
+          "bytes": 1430009,
+          "sha256": "91741fe0795dd48061e0c7c22e373bdceb3de65c97254178c9d96bf0d569349a"
+        }
+      ],
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 6332,
+        "forced_termination": false,
+        "window_handle": 459246,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      }
+    },
+    {
+      "locale": "en",
+      "artifact_id": 16344825617,
+      "job_id": 148733334970,
+      "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48424213607/artifacts/16344825617",
+      "reported_status": "PASS",
+      "checks": 288,
+      "failures": [],
+      "source_commit": "86dd75ccb737ea3c41a58180de31f1f963db47a9",
+      "source_tree": "5c4d63a97ed876fe4740d495842030e5569fee6f",
+      "files": [
+        {
+          "path": "en-original.zip",
+          "bytes": 4777752,
+          "sha256": "936bf38a5db60ad46690e38dad4b0304003c135157cdb1b6c177df33221a1381"
+        },
+        {
+          "path": "en-original.log",
+          "bytes": 352537,
+          "sha256": "e19732bfa3164536edd701cb743bec7d892df195485c6a0823111019e9b0522a"
+        },
+        {
+          "path": "en/director-en/result.json",
+          "bytes": 1382064,
+          "sha256": "ab71e1c02d1cd23d433226f647ddc664e1c2476a41936381b1c02134b30132e5"
+        }
+      ],
+      "nvda_shutdown": {
+        "status": "PASS",
+        "owned_pid": 5712,
+        "forced_termination": false,
+        "window_handle": 131260,
+        "request": "WM_QUIT to owned PID window",
+        "exit_code": 0
+      }
+    }
+  ],
+  "uk_first_failure": {
+    "label": "Studio voice discovery settled",
+    "wait_started_utc": "2026-12-09T22:50:57.8288240Z",
+    "failed_utc": "2026-12-09T22:51:27.8268886Z",
+    "probe_seconds": 30,
+    "actual_editable_script_check": "PASS",
+    "snapshot": {
+      "threads": [
+        {
+          "name": "audio-studio_0",
+          "ident": 7020,
+          "stack": [
+            {
+              "file": "carr_library/audio/engines.py",
+              "function": "_run",
+              "line": 277
+            },
+            {
+              "file": "carr_library/audio/engines.py",
+              "function": "_call",
+              "line": 351
+            },
+            {
+              "file": "carr_library/audio/engines.py",
+              "function": "voices",
+              "line": 415
+            },
+            {
+              "file": "carr_library/audio/engines.py",
+              "function": "_invoke",
+              "line": 103
+            },
+            {
+              "file": "carr_library/audio/engines.py",
+              "function": "voices",
+              "line": 1145
+            },
+            {
+              "file": "carr_library/ui/audio_studio.py",
+              "function": "voices",
+              "line": 318
+            },
+            {
+              "file": "carr_library/ui/audio_studio.py",
+              "function": "<lambda>",
+              "line": 1376
+            },
+            {
+              "file": "carr_library/ui/audio_studio.py",
+              "function": "observed_action",
+              "line": 1268
+            },
+            {
+              "file": "concurrent/futures/thread.py",
+              "function": "run",
+              "line": 58
+            },
+            {
+              "file": "concurrent/futures/thread.py",
+              "function": "_worker",
+              "line": 83
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "run",
+              "line": 982
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "_bootstrap_inner",
+              "line": 1045
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "_bootstrap",
+              "line": 1002
+            }
+          ],
+          "stack_truncated": false
+        },
+        {
+          "name": "MainThread",
+          "ident": 1008,
+          "stack": [
+            {
+              "file": "tests/ui/native_nvda_research_smoke.py",
+              "function": "director_voice_discovery_snapshot",
+              "line": 122
+            },
+            {
+              "file": "tests/ui/native_nvda_research_smoke.py",
+              "function": "step",
+              "line": 1493
+            },
+            {
+              "file": "site-packages/wx/core.py",
+              "function": "Notify",
+              "line": 3550
+            },
+            {
+              "file": "site-packages/wx/core.py",
+              "function": "Notify",
+              "line": 2338
+            },
+            {
+              "file": "carr_library/ui/audio_studio.py",
+              "function": "show",
+              "line": 2987
+            },
+            {
+              "file": "carr_library/ui/audio_studio.py",
+              "function": "open_plan",
+              "line": 3048
+            },
+            {
+              "file": "carr_library/ui/assistant_dialog.py",
+              "function": "apply",
+              "line": 483
+            },
+            {
+              "file": "site-packages/wx/core.py",
+              "function": "<lambda>",
+              "line": 3425
+            },
+            {
+              "file": "carr_library/ui/assistant_dialog.py",
+              "function": "show_assistant",
+              "line": 1217
+            },
+            {
+              "file": "carr_library/ui/assistant_dialog.py",
+              "function": "<lambda>",
+              "line": 1235
+            },
+            {
+              "file": "site-packages/wx/core.py",
+              "function": "MainLoop",
+              "line": 2254
+            },
+            {
+              "file": "tests/ui/native_nvda_research_smoke.py",
+              "function": "main",
+              "line": 1515
+            },
+            {
+              "file": "tests/ui/native_nvda_research_smoke.py",
+              "function": "<module>",
+              "line": 1637
+            }
+          ],
+          "stack_truncated": false
+        },
+        {
+          "name": "library_0",
+          "ident": 2676,
+          "stack": [
+            {
+              "file": "concurrent/futures/thread.py",
+              "function": "_worker",
+              "line": 81
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "run",
+              "line": 982
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "_bootstrap_inner",
+              "line": 1045
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "_bootstrap",
+              "line": 1002
+            }
+          ],
+          "stack_truncated": false
+        },
+        {
+          "name": "local-assistant_0",
+          "ident": 3108,
+          "stack": [
+            {
+              "file": "concurrent/futures/thread.py",
+              "function": "_worker",
+              "line": 81
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "run",
+              "line": 982
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "_bootstrap_inner",
+              "line": 1045
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "_bootstrap",
+              "line": 1002
+            }
+          ],
+          "stack_truncated": false
+        },
+        {
+          "name": "owned-wasapi-loopback",
+          "ident": 788,
+          "stack": [
+            {
+              "file": "carr-library/scripts/windows_wasapi_capture.py",
+              "function": "_capture_session",
+              "line": 511
+            },
+            {
+              "file": "carr-library/scripts/windows_wasapi_capture.py",
+              "function": "capture_endpoint",
+              "line": 567
+            },
+            {
+              "file": "carr-library/scripts/windows_wasapi_capture.py",
+              "function": "_run",
+              "line": 588
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "run",
+              "line": 982
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "_bootstrap_inner",
+              "line": 1045
+            },
+            {
+              "file": "x64/Lib/threading.py",
+              "function": "_bootstrap",
+              "line": 1002
+            }
+          ],
+          "stack_truncated": false
+        }
+      ],
+      "controls": [
+        {
+          "type": "Button",
+          "handle": 66614,
+          "name": "Скасувати операцію студії",
+          "parent_handle": 66506,
+          "shown": true,
+          "enabled": true,
+          "this_enabled": true,
+          "unavailable": "TypeError"
+        },
+        {
+          "type": "Dialog",
+          "handle": 524630,
+          "name": "dialog",
+          "parent_handle": 66178,
+          "shown": true,
+          "enabled": true,
+          "this_enabled": true,
+          "unavailable": "TypeError"
+        },
+        {
+          "type": "Dialog",
+          "handle": 131954,
+          "name": "Локальний асистент — перегляд і виконання обмеженого плану",
+          "parent_handle": 66178,
+          "shown": true,
+          "enabled": false,
+          "this_enabled": false,
+          "unavailable": "TypeError"
+        }
+      ],
+      "limits": {
+        "threads": 16,
+        "frames_per_thread": 24,
+        "controls": 96
+      },
+      "threads_truncated": false,
+      "controls_truncated": false
+    }
+  },
+  "unchanged_files": [
+    {
+      "path": "carr-library/src/carr_library/audio/engines.py",
+      "unchanged_from_prior_accepted_source": true,
+      "sha256": "327b79b99158e83f969086c0c05c327d8419fa779fb67d61c9638482f00b33a9"
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "unchanged_from_prior_accepted_source": true,
+      "sha256": "95abc98c48d318d1721ccf892a108ad7a6ca0c1ebb3e8ceaf7b287ff73366716"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/capture_process.py",
+      "unchanged_from_prior_accepted_source": true,
+      "sha256": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/model_manifest.py",
+      "unchanged_from_prior_accepted_source": true,
+      "sha256": "df9fbdaf07da5b7265555b894404318e4938e7a928a5b4f1f985b3932dd1d9d4"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/sapi_native_worker.py",
+      "unchanged_from_prior_accepted_source": true,
+      "sha256": "faab05c418873d244eee691bdc8cd69c3d031cff2680ee68322b6baa68f561cd"
+    },
+    {
+      "path": ".github/workflows/res06-nvda-director-source.yml",
+      "unchanged_from_prior_accepted_source": true,
+      "sha256": "1efaeb9b6277c0d48dbd1fd2bff1d8f7f2466bcd1ce63f37cdb851cfdb8f1bce"
+    }
+  ],
+  "observed_loaded_hashes": {
+    "carr_library.audio.capture_process": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d",
+    "carr_library.ui.audio_studio": "40352a1be7945f1691a1b43de2cf7a57d1da7068e1082d7659b7341dc5d56b6f",
+    "carr_library.audio.engines": "327b79b99158e83f969086c0c05c327d8419fa779fb67d61c9638482f00b33a9",
+    "carr_library.runtime_settings": "95abc98c48d318d1721ccf892a108ad7a6ca0c1ebb3e8ceaf7b287ff73366716"
+  },
+  "findings": [
+    "The product discovery worker was polling a still-running owned PowerShell SAPI5 child inside engines._run; the Python GUI event loop remained responsive enough to record the timeout snapshot.",
+    "The worker had passed admission and reached the unchanged engine discovery path. The current snapshot is not in publication, Save permission, still_current or GUI result callback code.",
+    "Default SAPI5 discovery uses the same 300-second timeout as synthesis. The existing timeout-triggered native fallback had not been reached by this 30-second gate.",
+    "The EN job on the exact same source passed 288 checks, with two discovery settlements in approximately 9.93 and 1.00 seconds.",
+    "COM 0x8001010d was logged in both EN PASS and UK FAIL and cannot independently establish root cause."
+  ],
+  "limits": [
+    "The snapshot does not contain child-process internals or architecture. It cannot determine whether the 64-bit or 32-bit SAPI PowerShell route was waiting or why the child did not exit.",
+    "This evidence leaves the exact current Ukrainian native director gate FAIL. It does not replace that run with prior accepted evidence.",
+    "No product edits, changed thresholds, workflow retry or waiver were performed by this review."
+  ],
+  "candidate_product_scope": "A separately bounded SAPI inventory deadline with owned-family cleanup, cooperative cancellation and existing fallback; keep synthesis time allowance and native probe threshold unchanged. Requires implementation review and fresh exact-source native qualification."
+}

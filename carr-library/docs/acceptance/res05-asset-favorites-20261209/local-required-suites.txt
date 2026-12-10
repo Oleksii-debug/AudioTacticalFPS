@@ -1,0 +1,682 @@
+RUN: required suite: tests/audio/test_res05_asset_favorites.py
+RUN: required suite: tests/ui/test_res05_favorite_picker.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 7 items
+
+tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[0-en] PASSED [ 14%]
+tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[0-uk] PASSED [ 28%]
+tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[1-en] PASSED [ 42%]
+tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[1-uk] PASSED [ 57%]
+tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[None-en] PASSED [ 71%]
+tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[None-uk] PASSED [ 85%]
+tests/ui/test_res05_favorite_picker.py::test_empty_library_and_initial_cancel_never_request_audio_use PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-bx2_79ss/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[0-en]
+0.00s setup    tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[0-en]
+0.00s call     tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[0-uk]
+0.00s call     tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[1-uk]
+0.00s call     tests/ui/test_res05_favorite_picker.py::test_picker_discloses_exact_notices_and_requires_explicit_use[1-en]
+============================== 7 passed in 0.09s ===============================
+PASS: tests/ui/test_res05_favorite_picker.py: junit_passed=7, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.33
+RUN: required suite: tests/ui/test_res13_marker_publication.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 151 items
+
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_actions_are_named_native_requests[favorite-en] PASSED [  0%]
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_actions_are_named_native_requests[favorite-uk] PASSED [  1%]
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_actions_are_named_native_requests[browse_favorites-en] PASSED [  1%]
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_actions_are_named_native_requests[browse_favorites-uk] PASSED [  2%]
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_actions_are_named_native_requests[remove_favorite-en] PASSED [  3%]
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_actions_are_named_native_requests[remove_favorite-uk] PASSED [  3%]
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_nested_cancel_cannot_commit_a_late_request[fields-en] PASSED [  4%]
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_nested_cancel_cannot_commit_a_late_request[fields-uk] PASSED [  5%]
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_nested_cancel_cannot_commit_a_late_request[owner-en] PASSED [  5%]
+tests/ui/test_res13_marker_publication.py::test_audio_favorite_nested_cancel_cannot_commit_a_late_request[owner-uk] PASSED [  6%]
+tests/ui/test_res13_marker_publication.py::test_marker_names_mnemonics_and_unchanged_request[en] PASSED [  7%]
+tests/ui/test_res13_marker_publication.py::test_marker_names_mnemonics_and_unchanged_request[uk] PASSED [  7%]
+tests/ui/test_res13_marker_publication.py::test_marker_invalid_form_reports_and_does_not_accept[abc-Name-\u0412\u0432\u0435\u0434\u0456\u0442\u044c \u043f\u043e\u0437\u0438\u0446\u0456\u044e \u043c\u0456\u0442\u043a\u0438 \u044f\u043a \u0441\u043a\u0456\u043d\u0447\u0435\u043d\u043d\u0435 \u0447\u0438\u0441\u043b\u043e.] PASSED [  8%]
+tests/ui/test_res13_marker_publication.py::test_marker_invalid_form_reports_and_does_not_accept[nan-Name-\u041f\u043e\u0437\u0438\u0446\u0456\u044f \u043c\u0456\u0442\u043a\u0438 \u043c\u0430\u0454 \u0431\u0443\u0442\u0438 \u0441\u043a\u0456\u043d\u0447\u0435\u043d\u043d\u0438\u043c \u0447\u0438\u0441\u043b\u043e\u043c] PASSED [  9%]
+tests/ui/test_res13_marker_publication.py::test_marker_invalid_form_reports_and_does_not_accept[-1-Name-\u041f\u043e\u0437\u0438\u0446\u0456\u044f \u043c\u0456\u0442\u043a\u0438 \u043c\u0430\u0454 \u0431\u0443\u0442\u0438 \u0441\u043a\u0456\u043d\u0447\u0435\u043d\u043d\u0438\u043c \u0447\u0438\u0441\u043b\u043e\u043c] PASSED [  9%]
+tests/ui/test_res13_marker_publication.py::test_marker_invalid_form_reports_and_does_not_accept[1--\u041d\u0430\u0437\u0432\u0430 \u043c\u0456\u0442\u043a\u0438 \u043c\u0430\u0454 \u043c\u0456\u0441\u0442\u0438\u0442\u0438] PASSED [ 10%]
+tests/ui/test_res13_marker_publication.py::test_marker_invalid_form_reports_and_does_not_accept[1-a\nb-\u041d\u0430\u0437\u0432\u0430 \u043c\u0456\u0442\u043a\u0438 \u043c\u0430\u0454 \u0431\u0443\u0442\u0438 \u0432 \u043e\u0434\u043d\u043e\u043c\u0443 \u0440\u044f\u0434\u043a\u0443.] PASSED [ 11%]
+tests/ui/test_res13_marker_publication.py::test_marker_invalid_form_reports_and_does_not_accept[1-a\x01b-\u041d\u0430\u0437\u0432\u0430 \u043c\u0456\u0442\u043a\u0438 \u043c\u0456\u0441\u0442\u0438\u0442\u044c \u043a\u0435\u0440\u0456\u0432\u043d\u0438\u0439 \u0441\u0438\u043c\u0432\u043e\u043b.] PASSED [ 11%]
+tests/ui/test_res13_marker_publication.py::test_publication_interface_language_independent_of_book_language[epub-en] PASSED [ 12%]
+tests/ui/test_res13_marker_publication.py::test_publication_interface_language_independent_of_book_language[epub-uk] PASSED [ 13%]
+tests/ui/test_res13_marker_publication.py::test_publication_interface_language_independent_of_book_language[daisy-2.02-en] PASSED [ 13%]
+tests/ui/test_res13_marker_publication.py::test_publication_interface_language_independent_of_book_language[daisy-2.02-uk] PASSED [ 14%]
+tests/ui/test_res13_marker_publication.py::test_publication_invalid_form_no_output[epub-not a tag---\u0412\u0438\u0431\u0435\u0440\u0456\u0442\u044c \u043a\u043e\u0434 \u043c\u043e\u0432\u0438] PASSED [ 15%]
+tests/ui/test_res13_marker_publication.py::test_publication_invalid_form_no_output[epub-uk-a\x01b--\u0406\u043c\u2019\u044f \u0430\u0432\u0442\u043e\u0440\u0430 \u043d\u0435\u043c\u043e\u0436\u043b\u0438\u0432\u043e] PASSED [ 15%]
+tests/ui/test_res13_marker_publication.py::test_publication_invalid_form_no_output[daisy-2.02-zh-Hant--Publisher-DAISY 2.02 \u043f\u043e\u0442\u0440\u0435\u0431\u0443\u0454] PASSED [ 16%]
+tests/ui/test_res13_marker_publication.py::test_publication_invalid_form_no_output[daisy-2.02-uk---\u0412\u043a\u0430\u0436\u0456\u0442\u044c \u0432\u0438\u0434\u0430\u0432\u0446\u044f \u0434\u043b\u044f DAISY 2.02.] PASSED [ 17%]
+tests/ui/test_res13_marker_publication.py::test_publication_invalid_form_no_output[daisy-2.02-uk--  -\u0412\u043a\u0430\u0436\u0456\u0442\u044c \u0432\u0438\u0434\u0430\u0432\u0446\u044f \u0434\u043b\u044f DAISY 2.02.] PASSED [ 17%]
+tests/ui/test_res13_marker_publication.py::test_publication_invalid_form_no_output[daisy-2.02-uk--a\x01b-\u041d\u0430\u0437\u0432\u0443 \u0432\u0438\u0434\u0430\u0432\u0446\u044f \u043d\u0435\u043c\u043e\u0436\u043b\u0438\u0432\u043e] PASSED [ 18%]
+tests/ui/test_res13_marker_publication.py::test_cancel_keeps_original_marker_and_no_publication PASSED [ 19%]
+tests/ui/test_res13_marker_publication.py::test_reopen_reads_current_frame_language PASSED [ 19%]
+tests/ui/test_res13_marker_publication.py::test_parent_chain_cycle_or_missing_language_falls_back_to_english PASSED [ 20%]
+tests/ui/test_res13_marker_publication.py::test_res13_native_label_creation_order_and_status[clip-en] PASSED [ 21%]
+tests/ui/test_res13_marker_publication.py::test_res13_native_label_creation_order_and_status[clip-uk] PASSED [ 21%]
+tests/ui/test_res13_marker_publication.py::test_res13_native_label_creation_order_and_status[marker-en] PASSED [ 22%]
+tests/ui/test_res13_marker_publication.py::test_res13_native_label_creation_order_and_status[marker-uk] PASSED [ 23%]
+tests/ui/test_res13_marker_publication.py::test_res13_native_label_creation_order_and_status[epub-en] PASSED [ 23%]
+tests/ui/test_res13_marker_publication.py::test_res13_native_label_creation_order_and_status[epub-uk] PASSED [ 24%]
+tests/ui/test_res13_marker_publication.py::test_res13_native_label_creation_order_and_status[daisy-2.02-en] PASSED [ 25%]
+tests/ui/test_res13_marker_publication.py::test_res13_native_label_creation_order_and_status[daisy-2.02-uk] PASSED [ 25%]
+tests/ui/test_res13_marker_publication.py::test_res13_clip_fields_and_mnemonics_keep_canonical_edit[en] PASSED [ 26%]
+tests/ui/test_res13_marker_publication.py::test_res13_clip_fields_and_mnemonics_keep_canonical_edit[uk] PASSED [ 27%]
+tests/ui/test_res13_marker_publication.py::test_publication_duplicate_confirm_cannot_replace_settled_metadata[en-epub] PASSED [ 27%]
+tests/ui/test_res13_marker_publication.py::test_publication_duplicate_confirm_cannot_replace_settled_metadata[en-daisy-2.02] PASSED [ 28%]
+tests/ui/test_res13_marker_publication.py::test_publication_duplicate_confirm_cannot_replace_settled_metadata[uk-epub] PASSED [ 29%]
+tests/ui/test_res13_marker_publication.py::test_publication_duplicate_confirm_cannot_replace_settled_metadata[uk-daisy-2.02] PASSED [ 29%]
+tests/ui/test_res13_marker_publication.py::test_publication_deferred_confirm_after_cancel_is_inert[en-epub] PASSED [ 30%]
+tests/ui/test_res13_marker_publication.py::test_publication_deferred_confirm_after_cancel_is_inert[en-daisy-2.02] PASSED [ 31%]
+tests/ui/test_res13_marker_publication.py::test_publication_deferred_confirm_after_cancel_is_inert[uk-epub] PASSED [ 31%]
+tests/ui/test_res13_marker_publication.py::test_publication_deferred_confirm_after_cancel_is_inert[uk-daisy-2.02] PASSED [ 32%]
+tests/ui/test_res13_marker_publication.py::test_publication_delayed_ready_after_destroy_is_inert[epub-en] PASSED [ 33%]
+tests/ui/test_res13_marker_publication.py::test_publication_delayed_ready_after_destroy_is_inert[epub-uk] PASSED [ 33%]
+tests/ui/test_res13_marker_publication.py::test_publication_delayed_ready_after_destroy_is_inert[daisy-2.02-en] PASSED [ 34%]
+tests/ui/test_res13_marker_publication.py::test_publication_delayed_ready_after_destroy_is_inert[daisy-2.02-uk] PASSED [ 35%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_duplicate_command[add-en] PASSED [ 35%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_duplicate_command[add-uk] PASSED [ 36%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_duplicate_command[edit-en] PASSED [ 37%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_duplicate_command[edit-uk] PASSED [ 37%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_duplicate_command[remove-en] PASSED [ 38%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_duplicate_command[remove-uk] PASSED [ 39%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_deferred_command_after_cancel[add-en] PASSED [ 39%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_deferred_command_after_cancel[add-uk] PASSED [ 40%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_deferred_command_after_cancel[edit-en] PASSED [ 41%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_deferred_command_after_cancel[edit-uk] PASSED [ 41%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_deferred_command_after_cancel[remove-en] PASSED [ 42%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_deferred_command_after_cancel[remove-uk] PASSED [ 43%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_delayed_ready_after_destroy[en] PASSED [ 43%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_delayed_ready_after_destroy[uk] PASSED [ 44%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_cancel_during_current_check[False-en] PASSED [ 45%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_cancel_during_current_check[False-uk] PASSED [ 45%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_cancel_during_current_check[True-en] PASSED [ 46%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_cancel_during_current_check[True-uk] PASSED [ 47%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_late_selection_is_inert[scene-en] PASSED [ 47%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_late_selection_is_inert[scene-uk] PASSED [ 48%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_late_selection_is_inert[marker-en] PASSED [ 49%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_late_selection_is_inert[marker-uk] PASSED [ 49%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_invalid_then_valid[en] PASSED [ 50%]
+tests/ui/test_res13_marker_publication.py::test_marker_single_settlement_invalid_then_valid[uk] PASSED [ 50%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetName-epub-en] PASSED [ 51%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetName-epub-uk] PASSED [ 52%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetName-daisy-2.02-en] PASSED [ 52%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetName-daisy-2.02-uk] PASSED [ 53%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[CreateStdDialogButtonSizer-epub-en] PASSED [ 54%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[CreateStdDialogButtonSizer-epub-uk] PASSED [ 54%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[CreateStdDialogButtonSizer-daisy-2.02-en] PASSED [ 55%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[CreateStdDialogButtonSizer-daisy-2.02-uk] PASSED [ 56%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetSizer-epub-en] PASSED [ 56%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetSizer-epub-uk] PASSED [ 57%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetSizer-daisy-2.02-en] PASSED [ 58%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetSizer-daisy-2.02-uk] PASSED [ 58%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[Bind-epub-en] PASSED [ 59%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[Bind-epub-uk] PASSED [ 60%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[Bind-daisy-2.02-en] PASSED [ 60%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[Bind-daisy-2.02-uk] PASSED [ 61%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetFocus-epub-en] PASSED [ 62%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetFocus-epub-uk] PASSED [ 62%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetFocus-daisy-2.02-en] PASSED [ 63%]
+tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetFocus-daisy-2.02-uk] PASSED [ 64%]
+tests/ui/test_res13_marker_publication.py::test_publication_cancel_during_validation_does_not_touch_closed_dialog[False-epub-en] PASSED [ 64%]
+tests/ui/test_res13_marker_publication.py::test_publication_cancel_during_validation_does_not_touch_closed_dialog[False-epub-uk] PASSED [ 65%]
+tests/ui/test_res13_marker_publication.py::test_publication_cancel_during_validation_does_not_touch_closed_dialog[False-daisy-2.02-en] PASSED [ 66%]
+tests/ui/test_res13_marker_publication.py::test_publication_cancel_during_validation_does_not_touch_closed_dialog[False-daisy-2.02-uk] PASSED [ 66%]
+tests/ui/test_res13_marker_publication.py::test_publication_cancel_during_validation_does_not_touch_closed_dialog[True-epub-en] PASSED [ 67%]
+tests/ui/test_res13_marker_publication.py::test_publication_cancel_during_validation_does_not_touch_closed_dialog[True-epub-uk] PASSED [ 68%]
+tests/ui/test_res13_marker_publication.py::test_publication_cancel_during_validation_does_not_touch_closed_dialog[True-daisy-2.02-en] PASSED [ 68%]
+tests/ui/test_res13_marker_publication.py::test_publication_cancel_during_validation_does_not_touch_closed_dialog[True-daisy-2.02-uk] PASSED [ 69%]
+tests/ui/test_res13_marker_publication.py::test_publication_hidden_msw_dialog_cannot_settle_again[False-epub-en] PASSED [ 70%]
+tests/ui/test_res13_marker_publication.py::test_publication_hidden_msw_dialog_cannot_settle_again[False-epub-uk] PASSED [ 70%]
+tests/ui/test_res13_marker_publication.py::test_publication_hidden_msw_dialog_cannot_settle_again[False-daisy-2.02-en] PASSED [ 71%]
+tests/ui/test_res13_marker_publication.py::test_publication_hidden_msw_dialog_cannot_settle_again[False-daisy-2.02-uk] PASSED [ 72%]
+tests/ui/test_res13_marker_publication.py::test_publication_hidden_msw_dialog_cannot_settle_again[True-epub-en] PASSED [ 72%]
+tests/ui/test_res13_marker_publication.py::test_publication_hidden_msw_dialog_cannot_settle_again[True-epub-uk] PASSED [ 73%]
+tests/ui/test_res13_marker_publication.py::test_publication_hidden_msw_dialog_cannot_settle_again[True-daisy-2.02-en] PASSED [ 74%]
+tests/ui/test_res13_marker_publication.py::test_publication_hidden_msw_dialog_cannot_settle_again[True-daisy-2.02-uk] PASSED [ 74%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_deferred_action[add-en] PASSED [ 75%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_deferred_action[add-uk] PASSED [ 76%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_deferred_action[edit-en] PASSED [ 76%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_deferred_action[edit-uk] PASSED [ 77%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_deferred_action[remove-en] PASSED [ 78%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_deferred_action[remove-uk] PASSED [ 78%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_during_current_check[False-en] PASSED [ 79%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_during_current_check[False-uk] PASSED [ 80%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_during_current_check[True-en] PASSED [ 80%]
+tests/ui/test_res13_marker_publication.py::test_marker_hidden_msw_during_current_check[True-uk] PASSED [ 81%]
+tests/ui/test_res13_marker_publication.py::test_hidden_msw_selection_cannot_mutate_editor[marker-scene-en] PASSED [ 82%]
+tests/ui/test_res13_marker_publication.py::test_hidden_msw_selection_cannot_mutate_editor[marker-scene-uk] PASSED [ 82%]
+tests/ui/test_res13_marker_publication.py::test_hidden_msw_selection_cannot_mutate_editor[marker-marker-en] PASSED [ 83%]
+tests/ui/test_res13_marker_publication.py::test_hidden_msw_selection_cannot_mutate_editor[marker-marker-uk] PASSED [ 84%]
+tests/ui/test_res13_marker_publication.py::test_hidden_msw_selection_cannot_mutate_editor[clip-scene-en] PASSED [ 84%]
+tests/ui/test_res13_marker_publication.py::test_hidden_msw_selection_cannot_mutate_editor[clip-scene-uk] PASSED [ 85%]
+tests/ui/test_res13_marker_publication.py::test_hidden_msw_selection_cannot_mutate_editor[clip-clip-en] PASSED [ 86%]
+tests/ui/test_res13_marker_publication.py::test_hidden_msw_selection_cannot_mutate_editor[clip-clip-uk] PASSED [ 86%]
+tests/ui/test_res13_marker_publication.py::test_clip_hidden_msw_settles_once[edit-en] PASSED [ 87%]
+tests/ui/test_res13_marker_publication.py::test_clip_hidden_msw_settles_once[edit-uk] PASSED [ 88%]
+tests/ui/test_res13_marker_publication.py::test_clip_hidden_msw_settles_once[remove-en] PASSED [ 88%]
+tests/ui/test_res13_marker_publication.py::test_clip_hidden_msw_settles_once[remove-uk] PASSED [ 89%]
+tests/ui/test_res13_marker_publication.py::test_clip_hidden_msw_cancel_rejects_late_action[en] PASSED [ 90%]
+tests/ui/test_res13_marker_publication.py::test_clip_hidden_msw_cancel_rejects_late_action[uk] PASSED [ 90%]
+tests/ui/test_res13_marker_publication.py::test_clip_failed_setup_destroys_owned_window[SetName-en] PASSED [ 91%]
+tests/ui/test_res13_marker_publication.py::test_clip_failed_setup_destroys_owned_window[SetName-uk] PASSED [ 92%]
+tests/ui/test_res13_marker_publication.py::test_clip_failed_setup_destroys_owned_window[SetSizer-en] PASSED [ 92%]
+tests/ui/test_res13_marker_publication.py::test_clip_failed_setup_destroys_owned_window[SetSizer-uk] PASSED [ 93%]
+tests/ui/test_res13_marker_publication.py::test_clip_failed_setup_destroys_owned_window[Bind-en] PASSED [ 94%]
+tests/ui/test_res13_marker_publication.py::test_clip_failed_setup_destroys_owned_window[Bind-uk] PASSED [ 94%]
+tests/ui/test_res13_marker_publication.py::test_clip_failed_setup_destroys_owned_window[SetFocus-en] PASSED [ 95%]
+tests/ui/test_res13_marker_publication.py::test_clip_failed_setup_destroys_owned_window[SetFocus-uk] PASSED [ 96%]
+tests/ui/test_res13_marker_publication.py::test_clip_delayed_ready_after_destroy[en] PASSED [ 96%]
+tests/ui/test_res13_marker_publication.py::test_clip_delayed_ready_after_destroy[uk] PASSED [ 97%]
+tests/ui/test_res13_marker_publication.py::test_clip_nested_picker_does_not_allow_reentrant_action[en] PASSED [ 98%]
+tests/ui/test_res13_marker_publication.py::test_clip_nested_picker_does_not_allow_reentrant_action[uk] PASSED [ 98%]
+tests/ui/test_res13_marker_publication.py::test_clip_nested_picker_after_parent_cancel[en] PASSED [ 99%]
+tests/ui/test_res13_marker_publication.py::test_clip_nested_picker_after_parent_cancel[uk] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-s019kv_6/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.01s call     tests/ui/test_res13_marker_publication.py::test_publication_interface_language_independent_of_book_language[epub-en]
+0.01s call     tests/ui/test_res13_marker_publication.py::test_audio_favorite_actions_are_named_native_requests[favorite-en]
+0.00s call     tests/ui/test_res13_marker_publication.py::test_clip_failed_setup_destroys_owned_window[SetSizer-en]
+0.00s call     tests/ui/test_res13_marker_publication.py::test_publication_invalid_form_no_output[daisy-2.02-zh-Hant--Publisher-DAISY 2.02 \u043f\u043e\u0442\u0440\u0435\u0431\u0443\u0454]
+0.00s setup    tests/ui/test_res13_marker_publication.py::test_publication_setup_failure_destroys_owned_dialog[SetSizer-daisy-2.02-uk]
+============================= 151 passed in 0.23s ==============================
+PASS: tests/ui/test_res13_marker_publication.py: junit_passed=151, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+RUN: required suite: tests/audio/test_res03_clip_scope.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 34 items
+
+tests/audio/test_res03_clip_scope.py::test_scope_changes[project_id-project-b] PASSED [  2%]
+tests/audio/test_res03_clip_scope.py::test_scope_changes[source_reference-value1] PASSED [  5%]
+tests/audio/test_res03_clip_scope.py::test_scope_changes[source_sha256-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb] PASSED [  8%]
+tests/audio/test_res03_clip_scope.py::test_scope_changes[source_id-source-b] PASSED [ 11%]
+tests/audio/test_res03_clip_scope.py::test_scope_changes[script-changed] PASSED [ 14%]
+tests/audio/test_res03_clip_scope.py::test_scope_changes[title-new title] PASSED [ 17%]
+tests/audio/test_res03_clip_scope.py::test_scope_changes[voice-new voice] PASSED [ 20%]
+tests/audio/test_res03_clip_scope.py::test_scope_changes[language-uk] PASSED [ 23%]
+tests/audio/test_res03_clip_scope.py::test_scope_changes[input_kind-text] PASSED [ 26%]
+tests/audio/test_res03_clip_scope.py::test_replaced_folder PASSED        [ 29%]
+tests/audio/test_res03_clip_scope.py::test_unchanged PASSED              [ 32%]
+tests/audio/test_res03_clip_scope.py::test_unscoped_compatible PASSED    [ 35%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_selection-controller] PASSED [ 38%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_selection-draft] PASSED [ 41%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_selection-cancel] PASSED [ 44%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_selection-close] PASSED [ 47%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_selection-script] PASSED [ 50%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[after_modal-controller] PASSED [ 52%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[after_modal-draft] PASSED [ 55%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[after_modal-cancel] PASSED [ 58%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[after_modal-close] PASSED [ 61%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[after_modal-script] PASSED [ 64%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_acceptance-controller] PASSED [ 67%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_acceptance-draft] PASSED [ 70%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_acceptance-cancel] PASSED [ 73%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_acceptance-close] PASSED [ 76%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_acceptance-script] PASSED [ 79%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_playback-controller] PASSED [ 82%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_playback-draft] PASSED [ 85%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_playback-cancel] PASSED [ 88%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_playback-close] PASSED [ 91%]
+tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_playback-script] PASSED [ 94%]
+tests/audio/test_res03_clip_scope.py::test_current_dialog[preview] PASSED [ 97%]
+tests/audio/test_res03_clip_scope.py::test_current_dialog[edit] PASSED   [100%]
+
+------------- generated xml file: /tmp/carr-ci-877pf9q3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s call     tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_playback-script]
+0.00s setup    tests/audio/test_res03_clip_scope.py::test_scope_changes[project_id-project-b]
+0.00s setup    tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_acceptance-draft]
+0.00s setup    tests/audio/test_res03_clip_scope.py::test_stale_dialog[after_modal-script]
+0.00s setup    tests/audio/test_res03_clip_scope.py::test_stale_dialog[before_acceptance-controller]
+============================== 34 passed in 0.19s ==============================
+PASS: tests/audio/test_res03_clip_scope.py: junit_passed=34, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40
+RUN: required suite: tests/ui/test_res13_studio_action_locale.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/audio/test_res05_asset_favorites.py::test_favorite_preserves_exact_recipe_controls_original_and_saved_reopen PASSED [  4%]
+tests/audio/test_res05_asset_favorites.py::test_cross_project_reuse_keeps_independent_pcm_notices_and_one_favorite PASSED [  9%]
+tests/audio/test_res05_asset_favorites.py::test_removed_clip_favorite_survives_complete_relocation_and_reuse PASSED [ 14%]
+tests/audio/test_res05_asset_favorites.py::test_removing_favorite_keeps_clip_audio_and_requires_save PASSED [ 19%]
+tests/audio/test_res05_asset_favorites.py::test_changed_or_unavailable_favorite_is_rejected_before_draft_mutation[metadata] PASSED [ 23%]
+tests/audio/test_res05_asset_favorites.py::test_changed_or_unavailable_favorite_is_rejected_before_draft_mutation[audio] PASSED [ 28%]
+tests/audio/test_res05_asset_favorites.py::test_changed_or_unavailable_favorite_is_rejected_before_draft_mutation[missing] PASSED [ 33%]
+tests/audio/test_res05_asset_favorites.py::test_changed_or_unavailable_favorite_is_rejected_before_draft_mutation[linked] PASSED [ 38%]
+tests/audio/test_res05_asset_favorites.py::test_cancel_stale_completion_and_failed_save_preserve_committed_state PASSED [ 42%]
+tests/audio/test_res05_asset_favorites.py::test_invalid_metadata_is_refused_without_losing_previous_favorites[rights] PASSED [ 47%]
+tests/audio/test_res05_asset_favorites.py::test_invalid_metadata_is_refused_without_losing_previous_favorites[unknown] PASSED [ 52%]
+tests/audio/test_res05_asset_favorites.py::test_invalid_metadata_is_refused_without_losing_previous_favorites[checksum] PASSED [ 57%]
+tests/audio/test_res05_asset_favorites.py::test_invalid_metadata_is_refused_without_losing_previous_favorites[recipe] PASSED [ 61%]
+tests/audio/test_res05_asset_favorites.py::test_invalid_metadata_is_refused_without_losing_previous_favorites[duplicate] PASSED [ 66%]
+tests/audio/test_res05_asset_favorites.py::test_invalid_metadata_is_refused_without_losing_previous_favorites[track] PASSED [ 71%]
+tests/audio/test_res05_asset_favorites.py::test_old_document_schemas_keep_their_original_fields_and_unknown_refusal[1] PASSED [ 76%]
+tests/audio/test_res05_asset_favorites.py::test_old_document_schemas_keep_their_original_fields_and_unknown_refusal[2] PASSED [ 80%]
+tests/audio/test_res05_asset_favorites.py::test_old_document_schemas_keep_their_original_fields_and_unknown_refusal[3] PASSED [ 85%]
+tests/audio/test_res05_asset_favorites.py::test_wrong_recipe_and_absent_rights_do_not_acknowledge_favorite PASSED [ 90%]
+tests/audio/test_res05_asset_favorites.py::test_ordinary_studio_action_uses_worker_and_refuses_a_replaced_modal_owner[False] PASSED [ 95%]
+tests/audio/test_res05_asset_favorites.py::test_ordinary_studio_action_uses_worker_and_refuses_a_replaced_modal_owner[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ozy4o1fh/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.26s call     tests/audio/test_res05_asset_favorites.py::test_removed_clip_favorite_survives_complete_relocation_and_reuse
+0.05s setup    tests/audio/test_res05_asset_favorites.py::test_favorite_preserves_exact_recipe_controls_original_and_saved_reopen
+0.03s call     tests/audio/test_res05_asset_favorites.py::test_cross_project_reuse_keeps_independent_pcm_notices_and_one_favorite
+0.03s call     tests/audio/test_res05_asset_favorites.py::test_ordinary_studio_action_uses_worker_and_refuses_a_replaced_modal_owner[False]
+0.02s setup    tests/audio/test_res05_asset_favorites.py::test_wrong_recipe_and_absent_rights_do_not_acknowledge_favorite
+============================== 21 passed in 1.21s ==============================
+PASS: tests/audio/test_res05_asset_favorites.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.45
+RUN: required suite: tests/audio/test_clips.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 23 items
+
+tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[True-en] PASSED [  4%]
+tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[True-uk] PASSED [  8%]
+tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[False-en] PASSED [ 13%]
+tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[False-uk] PASSED [ 17%]
+tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[True-en] PASSED [ 21%]
+tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[True-uk] PASSED [ 26%]
+tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[False-en] PASSED [ 30%]
+tests/ui/test_res13_studio_action_locale.py::test_clip_result_preserves_canonical_request_and_focus[False-uk] PASSED [ 34%]
+tests/ui/test_res13_studio_action_locale.py::test_publication_metadata_and_receipt_remain_verbatim[epub-en] PASSED [ 39%]
+tests/ui/test_res13_studio_action_locale.py::test_publication_metadata_and_receipt_remain_verbatim[epub-uk] PASSED [ 43%]
+tests/ui/test_res13_studio_action_locale.py::test_publication_metadata_and_receipt_remain_verbatim[daisy-2.02-en] PASSED [ 47%]
+tests/ui/test_res13_studio_action_locale.py::test_publication_metadata_and_receipt_remain_verbatim[daisy-2.02-uk] PASSED [ 52%]
+tests/ui/test_res13_studio_action_locale.py::test_reading_copy_requires_existing_approval[True-en] PASSED [ 56%]
+tests/ui/test_res13_studio_action_locale.py::test_reading_copy_requires_existing_approval[True-uk] PASSED [ 60%]
+tests/ui/test_res13_studio_action_locale.py::test_reading_copy_requires_existing_approval[False-en] PASSED [ 65%]
+tests/ui/test_res13_studio_action_locale.py::test_reading_copy_requires_existing_approval[False-uk] PASSED [ 69%]
+tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Applying the scene marker edit] PASSED [ 73%]
+tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Reading current scene markers] PASSED [ 78%]
+tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Preparing selected clip preview] PASSED [ 82%]
+tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Retaining and checking the clip edit] PASSED [ 86%]
+tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Reading chapter clip settings] PASSED [ 91%]
+tests/ui/test_res13_studio_action_locale.py::test_progress_caption_agrees_with_studio_without_changing_canonical_key[Verifying and publishing the completed audiobook] PASSED [ 95%]
+tests/ui/test_res13_studio_action_locale.py::test_known_error_localizes_and_unknown_error_keeps_diagnostics PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-kbu1dgia/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.00s setup    tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[True-en]
+0.00s setup    tests/ui/test_res13_studio_action_locale.py::test_publication_metadata_and_receipt_remain_verbatim[daisy-2.02-uk]
+0.00s call     tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[True-en]
+0.00s setup    tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[True-uk]
+0.00s setup    tests/ui/test_res13_studio_action_locale.py::test_marker_action_preserves_job_id_and_localizes_result[False-en]
+============================== 23 passed in 0.14s ==============================
+PASS: tests/ui/test_res13_studio_action_locale.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.38
+RUN: required suite: tests/ui/test_audio_clips.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/ui/test_audio_clips.py::test_parameter_form_keeps_explicit_zero_and_optional_duration PASSED [ 11%]
+tests/ui/test_audio_clips.py::test_invalid_native_form_values_are_not_silently_clamped[nan] PASSED [ 22%]
+tests/ui/test_audio_clips.py::test_invalid_native_form_values_are_not_silently_clamped[empty-selection] PASSED [ 33%]
+tests/ui/test_audio_clips.py::test_invalid_native_form_values_are_not_silently_clamped[negative-start] PASSED [ 44%]
+tests/ui/test_audio_clips.py::test_invalid_native_form_values_are_not_silently_clamped[gain] PASSED [ 55%]
+tests/ui/test_audio_clips.py::test_invalid_native_form_values_are_not_silently_clamped[overlapping-fades] PASSED [ 66%]
+tests/ui/test_audio_clips.py::test_invalid_native_form_values_are_not_silently_clamped[invalid-number] PASSED [ 77%]
+tests/ui/test_audio_clips.py::test_clip_input_references_survive_complete_backup_restore_without_reparsing_narration PASSED [ 88%]
+tests/ui/test_audio_clips.py::test_late_clip_result_cannot_change_replaced_script_or_project_folder PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-pd07egzl/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.19s call     tests/ui/test_audio_clips.py::test_clip_input_references_survive_complete_backup_restore_without_reparsing_narration
+0.00s call     tests/ui/test_audio_clips.py::test_late_clip_result_cannot_change_replaced_script_or_project_folder
+0.00s setup    tests/ui/test_audio_clips.py::test_late_clip_result_cannot_change_replaced_script_or_project_folder
+0.00s setup    tests/ui/test_audio_clips.py::test_clip_input_references_survive_complete_backup_restore_without_reparsing_narration
+0.00s call     tests/ui/test_audio_clips.py::test_parameter_form_keeps_explicit_zero_and_optional_duration
+============================== 9 passed in 0.44s ===============================
+PASS: tests/ui/test_audio_clips.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.79
+RUN: required suite: tests/audio/test_managed_projects.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/audio/test_managed_projects.py::test_first_save_is_owned_atomic_and_listed PASSED [  9%]
+tests/audio/test_managed_projects.py::test_relocated_project_and_recovery_cannot_write_into_old_library PASSED [ 18%]
+tests/audio/test_managed_projects.py::test_library_writer_and_draft_lock_prevent_partial_saves PASSED [ 27%]
+tests/audio/test_managed_projects.py::test_cancel_and_disk_failure_preserve_committed_project PASSED [ 36%]
+tests/audio/test_managed_projects.py::test_external_modification_and_cross_project_paths_are_rejected PASSED [ 45%]
+tests/audio/test_managed_projects.py::test_managed_save_as_detaches_output_without_touching_original PASSED [ 54%]
+tests/audio/test_managed_projects.py::test_private_paths_are_not_external_audio_destinations PASSED [ 63%]
+tests/audio/test_managed_projects.py::test_managed_hardlinked_document_rejected PASSED [ 72%]
+tests/audio/test_managed_projects.py::test_project_id_must_match_saved_directory_before_state_changes PASSED [ 81%]
+tests/audio/test_managed_projects.py::test_first_managed_save_survives_process_exit_without_link_alias PASSED [ 90%]
+tests/audio/test_managed_projects.py::test_first_managed_save_never_overwrites_a_final_publication_collision PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-kn71_94t/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.14s call     tests/audio/test_managed_projects.py::test_first_managed_save_survives_process_exit_without_link_alias
+0.02s call     tests/audio/test_managed_projects.py::test_first_save_is_owned_atomic_and_listed
+0.01s call     tests/audio/test_managed_projects.py::test_relocated_project_and_recovery_cannot_write_into_old_library
+0.01s call     tests/audio/test_managed_projects.py::test_library_writer_and_draft_lock_prevent_partial_saves
+0.00s call     tests/audio/test_managed_projects.py::test_cancel_and_disk_failure_preserve_committed_project
+============================== 11 passed in 0.35s ==============================
+PASS: tests/audio/test_managed_projects.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62
+RUN: required suite: tests/ui/test_audio_studio.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 66 items
+
+tests/ui/test_audio_studio.py::test_untouched_new_studio_project_has_no_unsaved_changes PASSED [  1%]
+tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state PASSED [  3%]
+tests/ui/test_audio_studio.py::test_project_never_imports_an_executable_or_remote_mode PASSED [  4%]
+tests/ui/test_audio_studio.py::test_save_conflict_disk_failure_cancel_preserve_old_project PASSED [  6%]
+tests/ui/test_audio_studio.py::test_recovery_is_bound_to_exact_saved_base_and_does_not_claim_commit PASSED [  7%]
+tests/ui/test_audio_studio.py::test_recovery_refuses_unrelated_file_and_external_changes PASSED [  9%]
+tests/ui/test_audio_studio.py::test_private_outputs_and_network_destinations_fail_before_renderer PASSED [ 10%]
+tests/ui/test_audio_studio.py::test_controller_passes_cancel_and_progress_and_checks_real_output_path PASSED [ 12%]
+tests/ui/test_audio_studio.py::test_controller_rejects_incomplete_service_and_concurrent_render PASSED [ 13%]
+tests/ui/test_audio_studio.py::test_readable_preview_and_voice_choices_no_wx_dependency PASSED [ 15%]
+tests/ui/test_audio_studio.py::test_literal_mode_preserves_source_that_looks_like_script PASSED [ 16%]
+tests/ui/test_audio_studio.py::test_saved_interpretation_and_legacy_projects_are_unambiguous PASSED [ 18%]
+tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[narration] PASSED [ 19%]
+tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[script] PASSED [ 21%]
+tests/ui/test_audio_studio.py::test_original_imported_file_cannot_be_replaced_by_project_or_reading_export PASSED [ 22%]
+tests/ui/test_audio_studio.py::test_saved_reading_copy_requires_its_exact_save_digest_before_studio_mutation PASSED [ 24%]
+tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original PASSED [ 25%]
+tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision PASSED [ 27%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save] PASSED [ 28%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[save_as] PASSED [ 30%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[recovery] PASSED [ 31%]
+tests/ui/test_audio_studio.py::test_late_writer_before_export_preflight_is_preserved[reading_copy] PASSED [ 33%]
+tests/ui/test_audio_studio.py::test_invalid_new_project_does_not_replace_current_draft PASSED [ 34%]
+tests/ui/test_audio_studio.py::test_selecting_ffmpeg_refreshes_only_owned_runtime_registry PASSED [ 36%]
+tests/ui/test_audio_studio.py::test_controller_voice_discovery_forwards_cancel_to_local_registry PASSED [ 37%]
+tests/ui/test_audio_studio.py::test_output_folder_uses_shared_local_drive_guard_before_accepting PASSED [ 39%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[save_as] PASSED [ 40%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[recovery] PASSED [ 42%]
+tests/ui/test_audio_studio.py::test_final_new_destination_publication_never_overwrites_a_late_writer[reading_copy] PASSED [ 43%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[CON.json] PASSED [ 45%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json:stream] PASSED [ 46%]
+tests/ui/test_audio_studio.py::test_new_studio_file_keeps_export_filename_guards[project.json.] PASSED [ 48%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-save_as] PASSED [ 50%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[declined-export_copy] PASSED [ 51%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-save_as] PASSED [ 53%]
+tests/ui/test_audio_studio.py::test_studio_native_replacement_requires_separate_bound_consent[confirmed-export_copy] PASSED [ 54%]
+tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[save_as] PASSED [ 56%]
+tests/ui/test_audio_studio.py::test_studio_native_confirmation_cannot_approve_another_writers_new_bytes[export_copy] PASSED [ 57%]
+tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[save_as] PASSED [ 59%]
+tests/ui/test_audio_studio.py::test_studio_new_destination_remains_absent_bound_after_picker[export_copy] PASSED [ 60%]
+tests/ui/test_audio_studio.py::test_reading_copy_captures_before_hashing_an_existing_destination PASSED [ 62%]
+tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[save_as] PASSED [ 63%]
+tests/ui/test_audio_studio.py::test_studio_destination_approval_keeps_selected_parent_identity[reading_copy] PASSED [ 65%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[reading-copy] PASSED [ 66%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[project-save-as] PASSED [ 68%]
+tests/ui/test_audio_studio.py::test_studio_picker_only_selects_path_before_separate_replacement_question[text-open] PASSED [ 69%]
+tests/ui/test_audio_studio.py::test_assistant_plan_opens_as_an_exact_editable_studio_project PASSED [ 71%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-8-] PASSED [ 72%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-8-\xef\xbb\xbf] PASSED [ 74%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-16-le-\xff\xfe] PASSED [ 75%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-16-be-\xfe\xff] PASSED [ 77%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-32-le-\xff\xfe\x00\x00] PASSED [ 78%]
+tests/ui/test_audio_studio.py::test_res03_file_import_preserves_exact_unicode[utf-32-be-\x00\x00\xfe\xff] PASSED [ 80%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-8-] PASSED [ 81%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-8-\xef\xbb\xbf] PASSED [ 83%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-16-le-\xff\xfe] PASSED [ 84%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-16-be-\xfe\xff] PASSED [ 86%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-32-le-\xff\xfe\x00\x00] PASSED [ 87%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_embedded_nul[utf-32-be-\x00\x00\xfe\xff] PASSED [ 89%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xffbad] PASSED [ 90%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xff\xfeA] PASSED [ 92%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xfe\xffA] PASSED [ 93%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xff\xfe\x00\x00A] PASSED [ 95%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\x00\x00\xfe\xffA] PASSED [ 96%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\xff\xfe\x00\x00\x00\x00\x11\x00] PASSED [ 98%]
+tests/ui/test_audio_studio.py::test_res03_file_import_rejects_malformed_unicode[\x00\x00\xfe\xff\x00\x00\xd8\x00] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-dg61gwle/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.06s call     tests/ui/test_audio_studio.py::test_selected_book_import_uses_exact_pages_and_retains_revision
+0.01s call     tests/ui/test_audio_studio.py::test_save_open_preserves_immutable_source_and_derivative_and_dirty_state
+0.01s call     tests/ui/test_audio_studio.py::test_literal_mode_preserves_source_that_looks_like_script
+0.01s call     tests/ui/test_audio_studio.py::test_recovery_filename_cannot_replace_an_imported_original
+0.01s call     tests/ui/test_audio_studio.py::test_output_options_preserve_the_script_and_recover_on_reopen[script]
+============================== 66 passed in 0.38s ==============================
+PASS: tests/ui/test_audio_studio.py: junit_passed=66, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.60
+RUN: required suite: tests/audio/test_input_asset_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 17 items
+
+tests/audio/test_input_asset_backup.py::test_saved_and_recovery_input_bytes_survive_new_root_without_unrelated_files[project-zip] PASSED [  5%]
+tests/audio/test_input_asset_backup.py::test_saved_and_recovery_input_bytes_survive_new_root_without_unrelated_files[library-backup] PASSED [ 11%]
+tests/audio/test_input_asset_backup.py::test_missing_or_damaged_referenced_input_prevents_completed_backup[missing-project-zip-EFFECT.WAV] PASSED [ 17%]
+tests/audio/test_input_asset_backup.py::test_missing_or_damaged_referenced_input_prevents_completed_backup[missing-project-zip-effect.bin] PASSED [ 23%]
+tests/audio/test_input_asset_backup.py::test_missing_or_damaged_referenced_input_prevents_completed_backup[missing-library-backup-EFFECT.WAV] PASSED [ 29%]
+tests/audio/test_input_asset_backup.py::test_missing_or_damaged_referenced_input_prevents_completed_backup[missing-library-backup-effect.bin] PASSED [ 35%]
+tests/audio/test_input_asset_backup.py::test_missing_or_damaged_referenced_input_prevents_completed_backup[truncated-project-zip-EFFECT.WAV] PASSED [ 41%]
+tests/audio/test_input_asset_backup.py::test_missing_or_damaged_referenced_input_prevents_completed_backup[truncated-project-zip-effect.bin] PASSED [ 47%]
+tests/audio/test_input_asset_backup.py::test_missing_or_damaged_referenced_input_prevents_completed_backup[truncated-library-backup-EFFECT.WAV] PASSED [ 52%]
+tests/audio/test_input_asset_backup.py::test_missing_or_damaged_referenced_input_prevents_completed_backup[truncated-library-backup-effect.bin] PASSED [ 58%]
+tests/audio/test_input_asset_backup.py::test_required_input_is_not_silently_omitted_when_audio_folder_was_not_selected PASSED [ 64%]
+tests/audio/test_input_asset_backup.py::test_literal_narration_does_not_treat_bracketed_text_as_an_input_reference PASSED [ 70%]
+tests/audio/test_input_asset_backup.py::test_resigned_archives_cannot_publish_damaged_or_unrelated_input_assets[truncated] PASSED [ 76%]
+tests/audio/test_input_asset_backup.py::test_resigned_archives_cannot_publish_damaged_or_unrelated_input_assets[unreferenced] PASSED [ 82%]
+tests/audio/test_input_asset_backup.py::test_restored_input_runs_through_real_ffmpeg_without_original_assets[EFFECT.WAV] PASSED [ 88%]
+tests/audio/test_input_asset_backup.py::test_restored_input_runs_through_real_ffmpeg_without_original_assets[effect.bin] PASSED [ 94%]
+tests/audio/test_input_asset_backup.py::test_resigned_library_cannot_restore_orphan_inputs_without_their_project PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-1rr0lhr_/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.67s call     tests/audio/test_input_asset_backup.py::test_restored_input_runs_through_real_ffmpeg_without_original_assets[effect.bin]
+0.58s call     tests/audio/test_input_asset_backup.py::test_restored_input_runs_through_real_ffmpeg_without_original_assets[EFFECT.WAV]
+0.17s call     tests/audio/test_input_asset_backup.py::test_saved_and_recovery_input_bytes_survive_new_root_without_unrelated_files[library-backup]
+0.08s call     tests/audio/test_input_asset_backup.py::test_resigned_library_cannot_restore_orphan_inputs_without_their_project
+0.04s call     tests/audio/test_input_asset_backup.py::test_saved_and_recovery_input_bytes_survive_new_root_without_unrelated_files[project-zip]
+============================== 17 passed in 1.94s ==============================
+PASS: tests/audio/test_input_asset_backup.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.39
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/04e260502900/plan6-schema-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/04e260502900/res05-asset-favorites/carr-library
+configfile: pyproject.toml
+collecting ... collected 162 items
+
+tests/audio/test_clips.py::test_version_one_serialization_remains_the_exact_existing_contract PASSED [  0%]
+tests/audio/test_clips.py::test_version_two_roundtrip_keeps_clip_identity_and_literal_mode_never_parses_it PASSED [  1%]
+tests/audio/test_clips.py::test_invalid_clip_controls_fail_before_processing[boolean] PASSED [  1%]
+tests/audio/test_clips.py::test_invalid_clip_controls_fail_before_processing[nan] PASSED [  2%]
+tests/audio/test_clips.py::test_invalid_clip_controls_fail_before_processing[zero-duration] PASSED [  3%]
+tests/audio/test_clips.py::test_invalid_clip_controls_fail_before_processing[pan] PASSED [  3%]
+tests/audio/test_clips.py::test_invalid_clip_controls_fail_before_processing[gain] PASSED [  4%]
+tests/audio/test_clips.py::test_invalid_clip_controls_fail_before_processing[overlapping-fades] PASSED [  4%]
+tests/audio/test_clips.py::test_invalid_clip_controls_fail_before_processing[track] PASSED [  5%]
+tests/audio/test_clips.py::test_invalid_clip_controls_fail_before_processing[path] PASSED [  6%]
+tests/audio/test_clips.py::test_clip_count_and_sample_trim_bounds_are_not_silent_clamps PASSED [  6%]
+tests/audio/test_clips.py::test_editor_retains_independent_pcm_and_preserves_unrelated_crlf_draft PASSED [  7%]
+tests/audio/test_clips.py::test_cancel_and_alias_refusal_leave_source_and_script_unchanged PASSED [  8%]
+tests/audio/test_clips.py::test_removing_last_clip_keeps_its_chapter_and_source_asset PASSED [  8%]
+tests/audio/test_clips.py::test_controller_refuses_stale_edit_and_output_root_then_uses_existing_undo PASSED [  9%]
+tests/audio/test_clips.py::test_retained_input_retries_post_move_directory_durability_before_acknowledging PASSED [  9%]
+tests/audio/test_clips.py::test_copy_paste_preserves_retained_bytes_and_saved_controls PASSED [ 10%]
+tests/audio/test_clips.py::test_cut_paste_keeps_empty_chapter_and_original_asset PASSED [ 11%]
+tests/audio/test_clips.py::test_split_then_reverse_selected_join_keeps_exact_source_and_timeline_samples[8000] PASSED [ 11%]
+tests/audio/test_clips.py::test_split_then_reverse_selected_join_keeps_exact_source_and_timeline_samples[16000] PASSED [ 12%]
+tests/audio/test_clips.py::test_split_then_reverse_selected_join_keeps_exact_source_and_timeline_samples[44100] PASSED [ 12%]
+tests/audio/test_clips.py::test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades[-1] PASSED [ 13%]
+tests/audio/test_clips.py::test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades[0] PASSED [ 14%]
+tests/audio/test_clips.py::test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades[2] PASSED [ 14%]
+tests/audio/test_clips.py::test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades[3] PASSED [ 15%]
+tests/audio/test_clips.py::test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades[nan] PASSED [ 16%]
+tests/audio/test_clips.py::test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades[True] PASSED [ 16%]
+tests/audio/test_clips.py::test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades[1e-06] PASSED [ 17%]
+tests/audio/test_clips.py::test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades[0.1] PASSED [ 17%]
+tests/audio/test_clips.py::test_split_refuses_empty_samples_outside_bounds_and_cuts_inside_fades[1.9] PASSED [ 18%]
+tests/audio/test_clips.py::test_join_refuses_a_gap_mismatched_processing_or_an_interior_fade[change0] PASSED [ 19%]
+tests/audio/test_clips.py::test_join_refuses_a_gap_mismatched_processing_or_an_interior_fade[change1] PASSED [ 19%]
+tests/audio/test_clips.py::test_join_refuses_a_gap_mismatched_processing_or_an_interior_fade[change2] PASSED [ 20%]
+tests/audio/test_clips.py::test_join_refuses_a_gap_mismatched_processing_or_an_interior_fade[change3] PASSED [ 20%]
+tests/audio/test_clips.py::test_join_refuses_a_gap_mismatched_processing_or_an_interior_fade[change4] PASSED [ 21%]
+tests/audio/test_clips.py::test_join_refuses_a_gap_mismatched_processing_or_an_interior_fade[change5] PASSED [ 22%]
+tests/audio/test_clips.py::test_paste_requires_the_unchanged_copied_asset_in_its_original_project[changed-audio] PASSED [ 22%]
+tests/audio/test_clips.py::test_paste_requires_the_unchanged_copied_asset_in_its_original_project[different-project] PASSED [ 23%]
+tests/audio/test_clips.py::test_paste_requires_the_unchanged_copied_asset_in_its_original_project[missing-copy] PASSED [ 24%]
+tests/audio/test_clips.py::test_clipboard_and_split_cannot_bypass_the_existing_scene_limit PASSED [ 24%]
+tests/audio/test_clips.py::test_cancelled_cut_never_changes_the_draft_or_retained_source PASSED [ 25%]
+tests/audio/test_clips.py::test_controller_accepts_clipboard_only_after_stale_draft_guard_and_reuses_undo PASSED [ 25%]
+tests/audio/test_clips.py::test_opening_a_saved_project_clears_the_session_clipboard PASSED [ 26%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\n-[duration\t0.5]] PASSED [ 27%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\n-[ duration 0.5 ]] PASSED [ 27%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\n-["duration" 0.5]] PASSED [ 28%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\n-['duration' '0.5']] PASSED [ 29%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\n-[du"ration" 0.5]] PASSED [ 29%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\n-[duration 0.5]] PASSED [ 30%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\r\n-[duration\t0.5]] PASSED [ 30%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\r\n-[ duration 0.5 ]] PASSED [ 31%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\r\n-["duration" 0.5]] PASSED [ 32%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\r\n-['duration' '0.5']] PASSED [ 32%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\r\n-[du"ration" 0.5]] PASSED [ 33%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\r\n-[duration 0.5]] PASSED [ 33%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\u2028-[duration\t0.5]] PASSED [ 34%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\u2028-[ duration 0.5 ]] PASSED [ 35%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\u2028-["duration" 0.5]] PASSED [ 35%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\u2028-['duration' '0.5']] PASSED [ 36%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\u2028-[du"ration" 0.5]] PASSED [ 37%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[duration-\u2028-[duration 0.5]] PASSED [ 37%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\n-[duration\t0.5]] PASSED [ 38%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\n-[ duration 0.5 ]] PASSED [ 38%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\n-["duration" 0.5]] PASSED [ 39%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\n-['duration' '0.5']] PASSED [ 40%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\n-[du"ration" 0.5]] PASSED [ 40%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\n-[duration 0.5]] PASSED [ 41%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\r\n-[duration\t0.5]] PASSED [ 41%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\r\n-[ duration 0.5 ]] PASSED [ 42%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\r\n-["duration" 0.5]] PASSED [ 43%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\r\n-['duration' '0.5']] PASSED [ 43%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\r\n-[du"ration" 0.5]] PASSED [ 44%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\r\n-[duration 0.5]] PASSED [ 45%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\u2028-[duration\t0.5]] PASSED [ 45%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\u2028-[ duration 0.5 ]] PASSED [ 46%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\u2028-["duration" 0.5]] PASSED [ 46%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\u2028-['duration' '0.5']] PASSED [ 47%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\u2028-[du"ration" 0.5]] PASSED [ 48%]
+tests/audio/test_clips.py::test_res04_duration_edit_follows_parser_grammar[crossfade-\u2028-[duration 0.5]] PASSED [ 48%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[-0.25-8000] PASSED [ 49%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[-0.25-16000] PASSED [ 50%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[-0.25-22050] PASSED [ 50%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[-0.25-24000] PASSED [ 51%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[-0.25-44100] PASSED [ 51%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[-0.25-48000] PASSED [ 52%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[-0.25-96000] PASSED [ 53%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0-8000] PASSED [ 53%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0-16000] PASSED [ 54%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0-22050] PASSED [ 54%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0-24000] PASSED [ 55%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0-44100] PASSED [ 56%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0-48000] PASSED [ 56%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0-96000] PASSED [ 57%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0.25-8000] PASSED [ 58%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0.25-16000] PASSED [ 58%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0.25-22050] PASSED [ 59%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0.25-24000] PASSED [ 59%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0.25-44100] PASSED [ 60%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0.25-48000] PASSED [ 61%]
+tests/audio/test_clips.py::test_split_refuses_fractional_source_sample[0.25-96000] PASSED [ 61%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[new-8000] PASSED [ 62%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[new-16000] PASSED [ 62%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[new-22050] PASSED [ 63%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[new-24000] PASSED [ 64%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[new-44100] PASSED [ 64%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[new-48000] PASSED [ 65%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[new-96000] PASSED [ 66%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[reuse-8000] PASSED [ 66%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[reuse-16000] PASSED [ 67%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[reuse-22050] PASSED [ 67%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[reuse-24000] PASSED [ 68%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[reuse-44100] PASSED [ 69%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[reuse-48000] PASSED [ 69%]
+tests/audio/test_clips.py::test_res04_retention_stop_at_final_directory_settlement[reuse-96000] PASSED [ 70%]
+tests/audio/test_clips.py::test_res04_retention_keeps_pcm_admitted_during_final_directory_settlement[source-new] PASSED [ 70%]
+tests/audio/test_clips.py::test_res04_retention_keeps_pcm_admitted_during_final_directory_settlement[source-reuse] PASSED [ 71%]
+tests/audio/test_clips.py::test_res04_retention_keeps_pcm_admitted_during_final_directory_settlement[target-new] PASSED [ 72%]
+tests/audio/test_clips.py::test_res04_retention_keeps_pcm_admitted_during_final_directory_settlement[target-reuse] PASSED [ 72%]
+tests/audio/test_clips.py::test_res04_retention_settlement_normal_receipt[new] PASSED [ 73%]
+tests/audio/test_clips.py::test_res04_retention_settlement_normal_receipt[reuse] PASSED [ 74%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-seal-8000] PASSED [ 74%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-seal-16000] PASSED [ 75%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-seal-22050] PASSED [ 75%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-seal-24000] PASSED [ 76%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-seal-44100] PASSED [ 77%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-seal-48000] PASSED [ 77%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-seal-96000] PASSED [ 78%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-get-8000] PASSED [ 79%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-get-16000] PASSED [ 79%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-get-22050] PASSED [ 80%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-get-24000] PASSED [ 80%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-get-44100] PASSED [ 81%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-get-48000] PASSED [ 82%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-get-96000] PASSED [ 82%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-seal-8000] PASSED [ 83%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-seal-16000] PASSED [ 83%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-seal-22050] PASSED [ 84%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-seal-24000] PASSED [ 85%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-seal-44100] PASSED [ 85%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-seal-48000] PASSED [ 86%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-seal-96000] PASSED [ 87%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-get-8000] PASSED [ 87%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-get-16000] PASSED [ 88%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-get-22050] PASSED [ 88%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-get-24000] PASSED [ 89%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-get-44100] PASSED [ 90%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-get-48000] PASSED [ 90%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-get-96000] PASSED [ 91%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-seal-8000] PASSED [ 91%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-seal-16000] PASSED [ 92%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-seal-22050] PASSED [ 93%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-seal-24000] PASSED [ 93%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-seal-44100] PASSED [ 94%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-seal-48000] PASSED [ 95%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-seal-96000] PASSED [ 95%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-get-8000] PASSED [ 96%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-get-16000] PASSED [ 96%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-get-22050] PASSED [ 97%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-get-24000] PASSED [ 98%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-get-44100] PASSED [ 98%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-get-48000] PASSED [ 99%]
+tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-get-96000] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vthqmhqr/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.23s call     tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-get-44100]
+0.16s call     tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-get-96000]
+0.15s call     tests/audio/test_clips.py::test_res04_preview_cache_settlement[rewrite-restored-mtime-get-24000]
+0.15s call     tests/audio/test_clips.py::test_res04_preview_cache_settlement[replace-get-22050]
+0.15s call     tests/audio/test_clips.py::test_res04_preview_cache_settlement[unchanged-seal-44100]
+============================= 162 passed in 6.39s ==============================
+PASS: tests/audio/test_clips.py: junit_passed=162, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.61
+Required suites complete: 10; passed=10; failed=0

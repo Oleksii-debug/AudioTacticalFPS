@@ -144,18 +144,19 @@ class OwnedShutdownTests(unittest.TestCase):
         return SimpleNamespace(FindWindowW=Mock(return_value=hwnd),
                                PostMessageW=Mock(return_value=posts))
 
-    def test_verified_window_receives_quit_and_normal_exit_is_recorded(self):
+    def test_verified_window_receives_close_and_normal_exit_is_recorded(self):
         process, native, observed = OwnedProcess(), self.native(), {}
         with patch.object(support, "window_pid", return_value=process.pid):
             support.shutdown_owned_nvda(process, native, observed)
-        native.PostMessageW.assert_called_once_with(68, 0x0012, 0, 0)
+        native.FindWindowW.assert_called_once_with('wxWindowNR', 'NVDA')
+        native.PostMessageW.assert_called_once_with(68, 0x0010, 0, 0)
         self.assertEqual(process.terminated, 0)
         self.assertEqual(process.waits, [15])
         self.assertEqual(observed, dict(status="PASS", owned_pid=process.pid,
             forced_termination=False, window_handle=68,
-            request="WM_QUIT to owned PID window", exit_code=0))
+            request="WM_CLOSE to owned PID window", exit_code=0))
 
-    def test_foreign_window_is_never_sent_quit_and_only_owned_handle_is_terminated(self):
+    def test_foreign_window_is_never_sent_close_and_only_owned_handle_is_terminated(self):
         process, native, observed = OwnedProcess(), self.native(), {}
         with patch.object(support, "window_pid", return_value=9999), \
              self.assertRaisesRegex(AssertionError, "not owned"):
@@ -175,7 +176,22 @@ class OwnedShutdownTests(unittest.TestCase):
         self.assertEqual(process.terminated, 1)
         self.assertEqual(observed["status"], "FAIL")
 
-    def test_rejected_quit_is_failure_even_when_owned_fallback_stops_process(self):
+    def test_compatibility_message_window_cannot_substitute_for_main_frame(self):
+        process, native, observed = OwnedProcess(), self.native(), {}
+        windows = {('wxWindowClassNR', 'NVDA'): 91}
+        native.FindWindowW.side_effect = lambda cls, title: windows.get((cls, title), 0)
+        with patch.object(support, "window_pid", return_value=process.pid) as owner, \
+             self.assertRaisesRegex(AssertionError, "not owned"):
+            support.shutdown_owned_nvda(process, native, observed)
+        native.FindWindowW.assert_called_once_with('wxWindowNR', 'NVDA')
+        owner.assert_not_called()
+        native.PostMessageW.assert_not_called()
+        self.assertEqual(process.terminated, 1)
+        self.assertEqual(process.waits, [10])
+        self.assertEqual(observed, dict(status="FAIL", owned_pid=process.pid,
+            forced_termination=True, exit_code=-15))
+
+    def test_rejected_close_is_failure_even_when_owned_fallback_stops_process(self):
         process, native, observed = OwnedProcess(), self.native(posts=False), {}
         with patch.object(support, "window_pid", return_value=process.pid), \
              self.assertRaisesRegex(AssertionError, "Could not close"):
@@ -203,14 +219,19 @@ class OwnedShutdownTests(unittest.TestCase):
             self.assertEqual(process.terminated, 0)
             self.assertEqual(observed["status"], "FAIL")
 
-    def test_nonzero_graceful_exit_is_not_passed_or_sent_another_quit(self):
-        process, native, observed = OwnedProcess(exit_code=7), self.native(), {}
-        with patch.object(support, "window_pid", return_value=process.pid), \
-             self.assertRaisesRegex(AssertionError, "successfully"):
-            support.shutdown_owned_nvda(process, native, observed)
-        self.assertEqual(native.PostMessageW.call_count, 1)
-        self.assertEqual(process.terminated, 0)
-        self.assertEqual(observed["status"], "FAIL")
+    def test_nonzero_exit_is_retained_without_pass_or_another_close(self):
+        for code in (7, 0xC0000005):
+            with self.subTest(code=code):
+                process, native, observed = OwnedProcess(exit_code=code), self.native(), {}
+                with patch.object(support, "window_pid", return_value=process.pid), \
+                     self.assertRaisesRegex(AssertionError, "successfully"):
+                    support.shutdown_owned_nvda(process, native, observed)
+                native.PostMessageW.assert_called_once_with(68, 0x0010, 0, 0)
+                self.assertEqual(process.waits, [15])
+                self.assertEqual(process.terminated, 0)
+                self.assertEqual(observed, dict(status="FAIL", owned_pid=process.pid,
+                    forced_termination=False, window_handle=68,
+                    request="WM_CLOSE to owned PID window", exit_code=code))
 
 
 class DirectorLiveShutdownTests(unittest.TestCase):
@@ -455,6 +476,129 @@ class NativeFailureRegressionTests(unittest.TestCase):
         self.assertEqual(failures, ["original director error"])
         self.assertEqual(actions, ["timer stopped", unwind])
         self.assertTrue(state["failed"])
+
+
+class DirectorDiscoveryDiagnosticTests(unittest.TestCase):
+    def test_live_worker_stack_is_read_without_locals_or_interrupting_the_job(self):
+        entered, release = Event(), Event()
+
+        def discovery_wait():
+            private_value = "synthetic private value must not enter the receipt"
+            entered.set()
+            release.wait()
+            return private_value
+
+        with ThreadPoolExecutor(max_workers=1, thread_name_prefix="audio-studio") as executor:
+            future = executor.submit(discovery_wait)
+            try:
+                self.assertTrue(entered.wait(2))
+                observed = research.director_voice_discovery_snapshot([])
+                worker, = [row for row in observed["threads"]
+                           if row["name"].startswith("audio-studio")]
+                self.assertIn("discovery_wait", [row["function"] for row in worker["stack"]])
+                self.assertNotIn("synthetic private value", research.json.dumps(observed))
+                self.assertFalse(future.done())
+                self.assertFalse(release.is_set())
+            finally:
+                release.set()
+            self.assertEqual(future.result(2), "synthetic private value must not enter the receipt")
+
+    def test_native_state_is_read_without_values_or_control_mutation(self):
+        parent = SimpleNamespace(GetHandle=lambda: 81)
+        control = SimpleNamespace(GetHandle=lambda: 82, GetName=lambda: "Script",
+            GetParent=lambda: parent, IsShown=lambda: True, IsEnabled=lambda: False,
+            IsThisEnabled=lambda: True, GetChildren=lambda: [],
+            GetValue=Mock(side_effect=AssertionError("private value read")), Enable=Mock(), SetFocus=Mock())
+        observed = research.director_voice_discovery_snapshot([control], waiting_control=control)
+        self.assertEqual(observed["controls"], [dict(type="SimpleNamespace", handle=82,
+            name="Script", parent_handle=81, shown=True, enabled=False, this_enabled=True)])
+        control.GetValue.assert_not_called()
+        control.Enable.assert_not_called()
+        control.SetFocus.assert_not_called()
+
+    def test_control_walk_is_bounded_and_survives_cycles_and_destroyed_windows(self):
+        def control(handle, children):
+            return SimpleNamespace(GetHandle=lambda: handle, GetName=lambda: "control" * 100,
+                GetParent=lambda: None, IsShown=lambda: True, IsEnabled=lambda: False,
+                IsThisEnabled=lambda: False, GetChildren=lambda: children)
+        children = []
+        root = control(1, children)
+        destroyed = SimpleNamespace(GetParent=Mock(side_effect=RuntimeError("private error text")))
+        children.extend([root, destroyed] + [control(index, []) for index in range(2, 200)])
+        observed = research.director_voice_discovery_snapshot([root])
+        self.assertLessEqual(len(observed["threads"]), 16)
+        self.assertTrue(all(len(row["stack"]) <= 24 for row in observed["threads"]))
+        self.assertLessEqual(len(observed["controls"]), 96)
+        self.assertTrue(observed["controls_truncated"])
+        self.assertEqual(sum(row.get("handle") == 1 for row in observed["controls"]), 1)
+        self.assertIn({"type": "SimpleNamespace", "unavailable": "RuntimeError"}, observed["controls"])
+        self.assertTrue(all(len(row.get("name", "")) <= 160 for row in observed["controls"]))
+        self.assertNotIn("private error text", research.json.dumps(observed))
+
+    def step_fixture(self, *, ready=False, journey="director", label="Studio voice discovery settled"):
+        failures, report = [], {"status": "RUNNING", "checks": []}
+        snapshot = Mock(return_value={"threads": [], "controls": []})
+        native = SimpleNamespace(CallLater=Mock())
+        class WaitingControl:
+            def IsEnabled(self):
+                return ready
+        control = WaitingControl()
+        namespace = dict(failures=failures, report=report,
+            pending=[(control.IsEnabled, label, 0)], args=SimpleNamespace(journey=journey),
+            state={"director_modal_stack": [object()]}, monotonic=lambda: 1,
+            director_voice_discovery_snapshot=snapshot,
+            driver=iter([(lambda: False, "next gate", 30)]), timers=[], wx=native,
+            traceback=research.traceback, fail=failures.append)
+        tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
+        node, = [n for n in ast.walk(tree) if isinstance(n, ast.FunctionDef) and n.name == "step"]
+        exec(compile(ast.Module(body=[node], type_ignores=[]), research.__file__, "exec"), namespace)
+        return namespace, snapshot
+
+    def test_timeout_records_snapshot_and_keeps_original_failure(self):
+        namespace, snapshot = self.step_fixture()
+        namespace["step"]()
+        snapshot.assert_called_once_with(namespace["state"]["director_modal_stack"],
+                                         waiting_control=namespace["pending"][0][0].__self__)
+        self.assertEqual(namespace["report"]["voice_discovery_timeout"], snapshot.return_value)
+        self.assertIn("TimeoutError: Studio voice discovery settled", namespace["failures"][0])
+        self.assertEqual(namespace["report"]["checks"], [])
+        namespace["wx"].CallLater.assert_not_called()
+
+    def test_snapshot_error_cannot_replace_the_original_timeout(self):
+        namespace, snapshot = self.step_fixture()
+        snapshot.side_effect = RuntimeError("private diagnostic failure")
+        namespace["step"]()
+        self.assertEqual(namespace["report"]["voice_discovery_timeout"], {"unavailable": "RuntimeError"})
+        self.assertIn("TimeoutError: Studio voice discovery settled", namespace["failures"][0])
+        self.assertNotIn("private diagnostic failure", namespace["failures"][0])
+
+    def test_composed_discovery_predicate_retains_the_exact_pending_control(self):
+        namespace, snapshot = self.step_fixture()
+        cancel_control = object()
+        namespace["state"]["director_voice_discovery_control"] = cancel_control
+        namespace["pending"][0] = (lambda: False, "Studio voice discovery settled", 0)
+        namespace["step"]()
+        snapshot.assert_called_once_with(namespace["state"]["director_modal_stack"],
+                                         waiting_control=cancel_control)
+        self.assertIn("TimeoutError: Studio voice discovery settled", namespace["failures"][0])
+        self.assertEqual(namespace["report"]["checks"], [])
+        namespace["wx"].CallLater.assert_not_called()
+
+    def test_success_and_unrelated_timeouts_do_not_collect_diagnostic(self):
+        for options in ({"ready": True}, {"journey": "research"}, {"label": "another gate"}):
+            with self.subTest(options=options):
+                namespace, snapshot = self.step_fixture(**options)
+                namespace["step"]()
+                snapshot.assert_not_called()
+                self.assertNotIn("voice_discovery_timeout", namespace["report"])
+                if options.get("ready"):
+                    self.assertEqual(namespace["failures"], [])
+                    self.assertEqual(namespace["report"]["checks"], ["Studio voice discovery settled"])
+                    self.assertEqual(namespace["pending"][0][2], 31)
+                    namespace["wx"].CallLater.assert_called_once()
+                else:
+                    self.assertIn("TimeoutError:", namespace["failures"][0])
+                    namespace["wx"].CallLater.assert_not_called()
 
 
 class NativeSearchPageTests(unittest.TestCase):
@@ -1317,6 +1461,210 @@ class NativeSearchContinuationTests(unittest.TestCase):
             self.assertTrue(hit.result.verified)
             self.assertEqual(service.copy(hit, 'quote'), research.QUOTE)
             self.assertEqual(restored.assets.resolve(source['asset']).read_bytes(), original)
+
+
+class DirectorFavoriteEvidenceTests(unittest.TestCase):
+    """Real saved PCM/documents qualify the verifier, never a native UI claim."""
+
+    def setUp(self):
+        import json
+        from hashlib import sha256
+        from carr_library.application import LibraryApp
+        from carr_library.audio.managed import ManagedProjects
+        self.root = Path(self.enterContext(TemporaryDirectory()))
+        app = LibraryApp(self.root / "library")
+        app.create_workspace("Native favorite verifier fixture")
+        studio, source, recipe = research.director_favorite_fixture(app, self.root)
+        self.studio, self.source, self.recipe = studio, source, recipe
+        self.original = source.read_bytes()
+        self.evidence = dict(status="PASS", fixture="owned synthetic PCM; no generation",
+            routes=["save", "reuse", "remove", "reopen"], project_id=studio.project_id,
+            source_preserved=True, reopened_by_keyboard=True, artifacts={})
+
+        def retain(leaf, data):
+            (self.root / leaf).write_bytes(data)
+            self.evidence["artifacts"][leaf] = sha256(data).hexdigest()
+
+        self.retain = retain
+
+        def edit(request):
+            editor = studio.clip_editor(studio.clip_snapshot())
+            studio.accept_clip_edit(studio.prepare_clip_edit(editor, request))
+            studio.save()
+
+        retain("favorite-baseline.json", studio.project_path.read_bytes())
+        clip, = studio.plan().scenes[0].clips
+        self.assertEqual(studio.asset_favorites, [])
+        edit(dict(action="favorite", scene_id="scene-000001", clip_id=clip.id,
+            fields=dict(name=research.FAVORITE_NAME, rights=research.FAVORITE_RIGHTS,
+                        provenance=research.FAVORITE_SOURCE, recipe_path=str(recipe))))
+        retain("favorite-saved.json", studio.project_path.read_bytes())
+        selected, = ManagedProjects(app.root).audio_favorites()
+        edit(dict(action="add_favorite", scene_id="scene-000001", position=.5, selected=selected))
+        retain("favorite-reused.json", studio.project_path.read_bytes())
+        favorite, = studio.asset_favorites
+        edit(dict(action="remove_favorite", scene_id="scene-000001", favorite_id=favorite["id"]))
+        retain("favorite-removed.json", studio.project_path.read_bytes())
+        retain("favorite-original.wav", source.read_bytes())
+        retain("favorite-retained.wav", (studio.output_dir / "assets" / clip.asset).read_bytes())
+        retain("favorite-recipe.json", recipe.read_bytes())
+
+    def test_exact_saved_original_controls_notices_recipe_and_removal_are_required(self):
+        self.assertTrue(research.verify_director_favorites(self.root, self.evidence))
+        self.assertEqual(self.source.read_bytes(), self.original)
+        self.assertTrue(self.recipe.read_bytes().endswith(b"\r\n"))
+
+    def test_favorable_report_flags_cannot_replace_missing_or_changed_artifacts(self):
+        path = self.root / "favorite-saved.json"
+        original = path.read_bytes()
+        path.write_bytes(original + b" ")
+        with self.assertRaises(AssertionError):
+            research.verify_director_favorites(self.root, self.evidence)
+        path.unlink()
+        with self.assertRaises(FileNotFoundError):
+            research.verify_director_favorites(self.root, self.evidence)
+
+    def test_updated_artifact_digest_cannot_hide_changed_rights_provenance_recipe_or_controls(self):
+        import json
+        leaf = "favorite-saved.json"
+        original = (self.root / leaf).read_bytes()
+        cases = (("rights", "Unreviewed replacement"), ("provenance", "Unreviewed source"),
+                 ("recipe", None), ("sha256", "a" * 64))
+        for field, value in cases:
+            with self.subTest(field=field):
+                payload = json.loads(original)
+                payload["asset_favorites"][0][field] = value
+                self.retain(leaf, json.dumps(payload).encode("utf-8"))
+                with self.assertRaises((AssertionError, ValueError)):
+                    research.verify_director_favorites(self.root, self.evidence)
+        payload = json.loads(original)
+        payload["asset_favorites"][0]["clip"]["pan"] = -.25
+        self.retain(leaf, json.dumps(payload).encode("utf-8"))
+        with self.assertRaises(AssertionError):
+            research.verify_director_favorites(self.root, self.evidence)
+
+    def test_removal_cannot_drop_a_clip_or_leave_favorite_metadata(self):
+        for replacement in ("favorite-baseline.json", "favorite-reused.json"):
+            with self.subTest(replacement=replacement):
+                self.retain("favorite-removed.json", (self.root / replacement).read_bytes())
+                with self.assertRaises(AssertionError):
+                    research.verify_director_favorites(self.root, self.evidence)
+
+    def test_retained_pcm_must_match_original_even_with_updated_declared_hash(self):
+        self.retain("favorite-retained.wav", self.original[:-2] + b"\x00\x00")
+        with self.assertRaises(AssertionError):
+            research.verify_director_favorites(self.root, self.evidence)
+
+    def test_native_scope_requires_each_route_and_exact_success_flags(self):
+        for key, value in (("status", "NOT_RUN"), ("reopened_by_keyboard", "true"),
+                           ("source_preserved", False), ("routes", ["save", "reuse"])):
+            with self.subTest(key=key), self.assertRaises(AssertionError):
+                research.verify_director_favorites(self.root, {**self.evidence, key: value})
+
+
+class DirectorFavoriteChoiceTests(unittest.TestCase):
+    def test_editable_script_does_not_replace_finished_voice_discovery(self):
+        tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
+        favorite, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+                     and node.name == "favorite_sequence"]
+        wait_call, = [node for node in ast.walk(favorite) if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name) and node.func.id == "wait"
+            and len(node.args) == 3 and isinstance(node.args[1], ast.Constant)
+            and node.args[1].value == "Studio voice discovery settled"]
+        self.assertEqual(ast.literal_eval(wait_call.args[2]), 30)
+        for enabled, busy in ((False, False), (False, True), (True, True), (True, False)):
+            with self.subTest(script_enabled=enabled, cancel_enabled=busy):
+                namespace = dict(script=SimpleNamespace(IsEnabled=lambda: enabled),
+                                 discovery_cancel=SimpleNamespace(IsEnabled=lambda: busy))
+                predicate = eval(compile(ast.Expression(wait_call.args[0]), research.__file__, "eval"), namespace)
+                self.assertEqual(predicate(), enabled and not busy)
+
+    def fixture(self, values, *, selected=-1):
+        class ListBox:
+            def __init__(self): self.selected = selected
+            def GetCount(self): return len(values)
+            def GetString(self, index): return values[index]
+            def GetSelection(self): return self.selected
+        control = ListBox()
+        shown, keys, observations = [True], [], []
+        chooser = SimpleNamespace(IsShown=lambda: shown[0])
+        def check(name, condition):
+            if not condition: raise AssertionError(name)
+        def wait(predicate, label, timeout=12):
+            yield predicate, label, timeout
+        def walk(target, stage):
+            self.assertIs(target, control)
+            observations.append(("walk", stage))
+            yield lambda: True, "native focus boundary fixture", 3
+        def press(key):
+            keys.append(key)
+            if key == 1: control.selected = 0
+            elif key == 2: control.selected += 1
+            elif key == 3: shown[0] = False
+        def speech(stage, required, assertion):
+            observations.append(("speech", stage, required, assertion))
+            yield lambda: True, "synthetic speech boundary; not native acceptance", 12
+        namespace = dict(wait=wait, walk=walk, press=press, speech=speech, check=check,
+            modal=lambda caption: chooser if shown[0] else None, text=lambda caption: caption,
+            descendants=lambda dialog: [control],
+            wx=SimpleNamespace(ListBox=ListBox, WXK_HOME=1, WXK_DOWN=2, WXK_RETURN=3))
+        tree = ast.parse(Path(research.__file__).read_text(encoding="utf-8"))
+        favorite, = [node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+                     and node.name == "favorite_sequence"]
+        choice, = [node for node in favorite.body if isinstance(node, ast.FunctionDef) and node.name == "choice"]
+        exec(compile(ast.Module(body=[choice], type_ignores=[]), research.__file__, "exec"), namespace)
+        return namespace["choice"], control, keys, observations
+
+    def drive(self, generator):
+        for predicate, label, _ in generator:
+            self.assertTrue(predicate(), label)
+
+    def test_exact_choice_is_reached_by_native_keys_before_fresh_speech_and_submit(self):
+        choice, control, keys, observations = self.fixture(["Other", research.FAVORITE_NAME])
+        self.drive(choice("Choose", lambda value: value == research.FAVORITE_NAME,
+                          "fixture", "favorite remove choice"))
+        self.assertEqual(keys, [1, 2, 3])
+        self.assertEqual(control.GetSelection(), 1)
+        self.assertEqual(observations[-1], ("speech", "fixture", [research.FAVORITE_NAME], "favorite remove choice"))
+
+    def test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit(self):
+        # Native SingleChoiceDialog already selects its first entry. The real
+        # UK failure recorded focus speech intent, then Home cancelled the
+        # pending synth utterance without changing that selection.
+        for values in ([research.FAVORITE_NAME], [research.FAVORITE_NAME, "Cancel"]):
+            with self.subTest(values=values):
+                choice, control, keys, observations = self.fixture(values, selected=0)
+                generator = choice("Choose", lambda value: value == research.FAVORITE_NAME,
+                                   "fresh-consent", "favorite explicit use")
+                for predicate, label, timeout in generator:
+                    self.assertTrue(predicate(), label)
+                    if label == "synthetic speech boundary; not native acceptance":
+                        self.assertEqual(timeout, 12)
+                        self.assertEqual(keys, [])
+                        self.assertEqual(control.GetSelection(), 0)
+                        break
+                else:
+                    self.fail("The fresh synth-speech gate must run before Enter.")
+                self.drive(generator)
+                self.assertEqual(keys, [3])
+                self.assertEqual(observations[-1], ("speech", "fresh-consent",
+                    [research.FAVORITE_NAME], "favorite explicit use"))
+
+    def test_first_choice_still_uses_home_when_another_item_is_selected(self):
+        choice, control, keys, observations = self.fixture([research.FAVORITE_NAME, "Other"], selected=1)
+        self.drive(choice("Choose", lambda value: value == research.FAVORITE_NAME,
+                          "fixture", "favorite explicit use"))
+        self.assertEqual(keys, [1, 3])
+        self.assertEqual(control.GetSelection(), 0)
+        self.assertEqual(observations[-1], ("speech", "fixture", [research.FAVORITE_NAME], "favorite explicit use"))
+
+    def test_empty_oversized_absent_or_ambiguous_choice_cannot_send_input(self):
+        for values in ([], [research.FAVORITE_NAME] * 9, ["Other"], [research.FAVORITE_NAME] * 2):
+            with self.subTest(values=values):
+                choice, _, keys, observations = self.fixture(values)
+                with self.assertRaises(AssertionError):
+                    self.drive(choice("Choose", lambda value: value == research.FAVORITE_NAME, "fixture"))
+                self.assertEqual((keys, observations), ([], []))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,118 @@
+name: RES-15 reviewed publication and conversion source corrections
+
+on:
+  pull_request:
+    branches: [res14/receive-product-privacy-https-20261208]
+    paths:
+      - '.github/workflows/res15-publication-conversion-source.yml'
+      - 'carr-library/scripts/qualification/res15/publication_conversion_cases.json'
+      - 'carr-library/src/carr_library/ui/audio_studio.py'
+      - 'carr-library/src/carr_library/ui/media_conversion.py'
+      - 'carr-library/src/carr_library/ui/document_conversion.py'
+      - 'carr-library/src/carr_library/ui/transcription_subtitle_editor.py'
+      - 'carr-library/src/carr_library/ui/transcription_dialog.py'
+      - 'carr-library/src/carr_library/transcription_subtitles.py'
+      - 'carr-library/tests/ui/test_audio_publication.py'
+      - 'carr-library/tests/ui/test_res13_studio_action_locale.py'
+      - 'carr-library/tests/ui/test_media_conversion.py'
+      - 'carr-library/tests/ui/test_transcription_subtitle_editor.py'
+      - 'carr-library/tests/ui/test_transcription_dialog.py'
+      - 'carr-library/tests/conversion/test_conversion_ui.py'
+      - 'carr-library/tests/test_transcription_subtitles.py'
+      - 'carr-library/tests/test_transcription_subtitle_safety.py'
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'resonance/res15-publication-conversion-ac2e-20261209'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      SOURCE_TESTED_SHA: ${{ github.event.pull_request.head.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Prepare only the dependencies required by the complete selected source modules
+        run: |
+          set -euo pipefail
+          mkdir -p publication-conversion-results
+          test "$(git rev-parse HEAD)" = "$SOURCE_TESTED_SHA"
+          git rev-parse HEAD > publication-conversion-results/source-commit.txt
+          git rev-parse HEAD:carr-library/src > publication-conversion-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > publication-conversion-results/test-tree.txt
+          python -m pip install --only-binary=:all: pytest==9.0.2 defusedxml==0.7.1 filelock==3.29.0 platformdirs==4.10.0 python-docx==1.2.0 pypdf==7.1.1 Pillow==13.0.0 pypdfium2==5.13.0
+          python -m pip check
+          python -m pip list --format=json > publication-conversion-results/dependencies.json
+          python - <<'PY'
+          import importlib.metadata as m
+          import json, os, platform, sys
+          from pathlib import Path
+          assert not list(m.distributions(name='universal-research-library'))
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(Path('src').resolve()), str(Path.cwd()))) + '\n')
+          Path('publication-conversion-results/environment.json').write_text(json.dumps({
+              'python': sys.version, 'platform': platform.platform(),
+              'scope': 'Reviewed publication, conversion and subtitle export corrections within original Plans 2, 4 and 5',
+              'application_build': 'NOT_RUN', 'application_installation': 'NOT_RUN',
+              'model_inference': 'NOT_RUN', 'native_wx_nvda': 'NOT_RUN',
+              'physical_devices': 'NOT_RUN', 'whole_plans': 'NOT_ACCEPTED'
+          }, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Require every original case in all fifteen complete affected modules
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, re, subprocess, sys
+          from pathlib import Path
+          import carr_library
+          assert Path(carr_library.__file__).resolve().is_relative_to(Path('src').resolve())
+          expected = json.loads(Path('scripts/qualification/res15/publication_conversion_cases.json').read_text(encoding='utf-8'))
+          output = Path('publication-conversion-results/source-tests.txt')
+          with output.open('wb') as stream:
+              process = subprocess.run([sys.executable, '-B', 'scripts/ci_check.py', '--jobs', '2', *expected], stdout=stream, stderr=subprocess.STDOUT)
+          raw = output.read_text(encoding='utf-8')
+          rows = re.findall(r'^PASS: (.+?): junit_passed=(\d+), failed=0, skipped=0, pytest_exit=0, elapsed_seconds=[0-9.]+$', raw, re.MULTILINE)
+          observed = {path: int(count) for path, count in rows}
+          accepted = process.returncode == 0 and len(rows) == len(expected) and observed == expected and not re.search(r'^FAIL:', raw, re.MULTILINE)
+          receipt = {'status': 'PASS' if accepted else 'FAIL', 'returncode': process.returncode,
+                     'expected_modules': expected, 'observed_modules': observed,
+                     'passed': sum(observed.values()), 'complete_modules': len(observed),
+                     'whole_plan_acceptance': False}
+          Path('publication-conversion-results/source-receipt.json').write_text(json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
+          print(raw)
+          assert accepted, 'The full selected source contract set did not complete unchanged.'
+          PY
+          test "$(git rev-parse HEAD)" = "$SOURCE_TESTED_SHA"
+          git -C .. diff --exit-code HEAD -- carr-library/src carr-library/tests carr-library/scripts .github
+      - name: Preserve original source outcomes even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: publication-conversion-${{ matrix.os }}-${{ github.event.pull_request.head.sha }}
+          path: carr-library/publication-conversion-results/
+          if-no-files-found: error
+          retention-days: 7

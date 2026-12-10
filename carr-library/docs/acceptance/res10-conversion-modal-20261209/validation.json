@@ -1,0 +1,183 @@
+{
+  "scope": "Document conversion modal, originating library/root/workspace and cancellation-owner lifetime; local source qualification only",
+  "base_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/ui/document_conversion.py",
+      "git_blob": "1509cd6c2ceed64778931700f943b582ac53b3df",
+      "sha256": "2721093feb1299a7c995dddd7c5abcf1bf5d5b1bc5e44e1880722e0fa3d21340"
+    },
+    {
+      "path": "carr-library/tests/conversion/test_conversion_ui.py",
+      "git_blob": "7cc6da0f155185dca22b5056cf26bd93ca3f57a8",
+      "sha256": "ee996b8a99923b26f83dcc1a9a5b1fd32e4b0a0491f38cefe2ca36d522278a6c"
+    }
+  ],
+  "verification": {
+    "original_unchanged_ui_module": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    },
+    "initial_environment": {
+      "passed": 30,
+      "failed": 2,
+      "reason": "filelock not yet installed; fixed environment, no test changes"
+    },
+    "new_regressions_before_production_fix": {
+      "passed": 2,
+      "failed": 35,
+      "skipped": 0
+    },
+    "first_full_suite": {
+      "passed": 259,
+      "failed": 2,
+      "skipped": 0,
+      "reason": "pypdfium2 not yet installed; dependency installed without source changes"
+    },
+    "final_full_suite": {
+      "passed": 267,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 12.668,
+      "modules": {
+        "tests.conversion.test_conversion_ui": 75,
+        "tests.conversion.test_conversion": 43,
+        "tests.conversion.test_publication_text_identity": 12,
+        "tests.conversion.test_reading_handoff": 8,
+        "tests.ui.test_res13_braille_dialog": 129
+      }
+    },
+    "interrupted_attempt": {
+      "exit_code": 120,
+      "reason": "shared ENOSPC incident; empty log, no PASS inferred"
+    }
+  },
+  "source_test_command": "PYTHONDONTWRITEBYTECODE=1 python -m pytest -q tests/conversion/test_conversion_ui.py tests/conversion/test_conversion.py tests/conversion/test_publication_text_identity.py tests/conversion/test_reading_handoff.py tests/ui/test_res13_braille_dialog.py --junitxml=plan5-full-after-ready.xml",
+  "python": "Python 3.12.16",
+  "dependencies": [
+    {
+      "name": "defusedxml",
+      "version": "0.7.1"
+    },
+    {
+      "name": "filelock",
+      "version": "3.29.0"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1"
+    },
+    {
+      "name": "lxml",
+      "version": "6.2.1"
+    },
+    {
+      "name": "packaging",
+      "version": "26.4"
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0"
+    },
+    {
+      "name": "pip",
+      "version": "26.2.2"
+    },
+    {
+      "name": "platformdirs",
+      "version": "4.10.0"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0"
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0"
+    },
+    {
+      "name": "pypdf",
+      "version": "7.1.1"
+    },
+    {
+      "name": "pypdfium2",
+      "version": "5.13.0"
+    },
+    {
+      "name": "pytest",
+      "version": "9.0.2"
+    },
+    {
+      "name": "python-docx",
+      "version": "1.2.0"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    }
+  ],
+  "artifacts": [
+    {
+      "name": "plan5-ui-baseline.xml.gz",
+      "uncompressed_sha256": "f21d738c474bd256645054bfcb7c78e85e82d865adb671827f91ac30cca12601",
+      "compressed_sha256": "9a1cef19890c16a570c88702f5e4a74b562437bd2436e85861c1a61039b156aa",
+      "uncompressed_bytes": 11911
+    },
+    {
+      "name": "plan5-ui-baseline-ready.xml.gz",
+      "uncompressed_sha256": "bd2c4afe91f788fdc8df4a84f92a311af4bcb01034e2579d6dcce0771c63a91e",
+      "compressed_sha256": "6b36b71de72fda3afdab0225d4a95a24eb24d9417c84c7bd545ec1107318d034",
+      "uncompressed_bytes": 9311
+    },
+    {
+      "name": "plan5-new-regressions-before.xml.gz",
+      "uncompressed_sha256": "99d58559d4987621e05f4435b9d00b883bfaec72ce09acbd2f72f6b954a289de",
+      "compressed_sha256": "1f6765178e87ad5ec5369dd012d2b2b376d953905667b9debf60ef4a8fc3783d",
+      "uncompressed_bytes": 74978
+    },
+    {
+      "name": "plan5-new-regressions-before.log.gz",
+      "uncompressed_sha256": "1916167865b206e2456df6b4b7f8d1456943f3b13d64ac2139d95dd468cb86b4",
+      "compressed_sha256": "ead9a3b32e66c60474dc91bccb13764ce1996f43f41686b7e5fb06f81e1d8738",
+      "uncompressed_bytes": 61967
+    },
+    {
+      "name": "plan5-ui-after.xml.gz",
+      "uncompressed_sha256": "55e78761b235752cbff9f185d73b8da85704c09a14a2808df8ccac343dab12fb",
+      "compressed_sha256": "22ae9534536c4c5deb634ab53d0a26624e7f05246468928b9d193c36056751a8",
+      "uncompressed_bytes": 14939
+    },
+    {
+      "name": "plan5-full-after.xml.gz",
+      "uncompressed_sha256": "7d434b7bb7145b4408f2ff95265129e9de845573b480ad9403307021ca3faa2b",
+      "compressed_sha256": "0d98cc0ab824460b17e0c6b8da12a0fcc254b19d7f1d1a52991e0c4fc009b116",
+      "uncompressed_bytes": 50379
+    },
+    {
+      "name": "plan5-full-after.log.gz",
+      "uncompressed_sha256": "c213e72b023c73c064a6b577f79dc215cbf877493dc23cb900a9c24f7e3fc53d",
+      "compressed_sha256": "1957753cab453180d36a5b3a0b15e7288106f078145369ef1525a030f3bd735d",
+      "uncompressed_bytes": 7544
+    },
+    {
+      "name": "plan5-full-after-ready.xml.gz",
+      "uncompressed_sha256": "f21339e6852ebc45296b10366aadcdae494558d1db08fbff0b77216b6bf4d338",
+      "compressed_sha256": "a78ccd0b2eff8a9f911c17c57851a2a29065a7cc914d6f4c8c6992996944456a",
+      "uncompressed_bytes": 44295
+    },
+    {
+      "name": "plan5-full-after-ready.log.gz",
+      "uncompressed_sha256": "6290302711720fe82027258c6d2e6164f8b5bc0e2ebf2a85841f2bc4c15bf12f",
+      "compressed_sha256": "7bca9b279aecfcc29af3820ca269654233bf2bd4fb3479a7ded874fcbd75737d",
+      "uncompressed_bytes": 341
+    }
+  ],
+  "limitations": [
+    "Controlled wx widgets and worker callbacks, not actual Windows keyboard or NVDA",
+    "Actual conversion tests use temporary synthetic source documents and pinned readers",
+    "No model call, external vendor call, final application install or release qualification",
+    "Original Plan5 model quality and native acceptance remain open"
+  ]
+}

@@ -50,6 +50,16 @@ SEALED_HELPERS = (
 _RETAINED_PROCESSES = []
 
 
+class _OptionalAudioSetupError(RuntimeError):
+    """The application is still verified, but the optional audio step failed."""
+
+    def __init__(self, error, *, launcher, audio_setup, receipt):
+        super().__init__(str(error))
+        self.launcher = launcher
+        self.audio_setup = audio_setup
+        self.receipt = receipt
+
+
 def _unique(items):
     result = {}
     for key, value in items:
@@ -299,7 +309,9 @@ def _clean_environment():
     env = {key: value for key, value in os.environ.items()
            if not key.upper().startswith(("PYTHON", "PIP_", "CARR_"))
            and key.upper() not in ("SSLKEYLOGFILE", "VIRTUAL_ENV")}
-    env.update(PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", PYTHONSAFEPATH="1",
+    # ensurepip starts another interpreter without forwarding our -X utf8 flag.
+    # Set our own UTF-8 policy after removing inherited Python overrides.
+    env.update(PYTHONUTF8="1", PYTHONDONTWRITEBYTECODE="1", PYTHONNOUSERSITE="1", PYTHONSAFEPATH="1",
                PIP_NO_INDEX="1", PIP_CONFIG_FILE=os.devnull, ORT_DISABLE_TELEMETRY="1",
                HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", TRANSFORMERS_OFFLINE="1",
                DO_NOT_TRACK="1")
@@ -404,6 +416,30 @@ def _receipt(output, owned, report):
         os.fsync(stream.fileno())
 
 
+def _verified_recovery_paths(plan, bundle, completed):
+    """Recheck the live installation before offering its launch/retry paths.
+
+    A saved receipt is not installation authority. Bind the bundle to the
+    successful install's manifest and retain its completion/interpreter files.
+    """
+    installer = plan["installer"]
+    raw = completed["manifest"]
+    installer._read_metadata(bundle, bundle / "bundle-manifest.json", installer.MAX_MANIFEST,
+                             expected=hashlib.sha256(raw).hexdigest())
+    installer.verify(bundle, manifest_bytes=raw)
+    for name, (identity, digest) in completed["witnesses"].items():
+        path = bundle / name
+        if (_identity(_plain(path)) != identity
+                or installer._file_digest(bundle, path) != digest):
+            raise ValueError("The completed installation changed during audio setup.")
+    manifest = installer._manifest(bundle, raw)
+    launcher = "ResearchLibrary.exe" if manifest.get("bundled_launcher") else "ResearchLibrary.cmd"
+    if not {launcher, "SetupLocalAudio.cmd"}.issubset(manifest["files"]):
+        raise ValueError("The installed launch or audio setup command is not sealed.")
+    _unchanged(plan)
+    return str(bundle / launcher), str(bundle / "SetupLocalAudio.cmd")
+
+
 def _install(plan, output, *, with_audio=False):
     _require_host(plan)
     output = _output(output, plan["root"])
@@ -433,6 +469,7 @@ def _install(plan, output, *, with_audio=False):
         "inputs": list(plan["inputs"]), "steps": [], "process_cleanup": "CONFIRMED",
         "public_signing": "NOT_PROVIDED",
     }
+    completed = None
     try:
         work.mkdir(mode=0o700)
         downloads = work / "downloads"
@@ -482,11 +519,19 @@ def _install(plan, output, *, with_audio=False):
         installer.verify(bundle)
         _unchanged(plan)
         report["installation"] = "PASS"
-        report["installed_manifest_sha256"] = hashlib.sha256(
-            installer._read_metadata(bundle, bundle / "bundle-manifest.json", installer.MAX_MANIFEST)).hexdigest()
+        installed_manifest = installer._read_metadata(
+            bundle, bundle / "bundle-manifest.json", installer.MAX_MANIFEST)
+        report["installed_manifest_sha256"] = hashlib.sha256(installed_manifest).hexdigest()
         report["launcher"] = str(bundle / ("ResearchLibrary.exe" if attached.get("bundled_launcher")
                                          else "ResearchLibrary.cmd"))
         if with_audio:
+            completed = {
+                "manifest": installed_manifest,
+                "witnesses": {
+                    name: (_identity(_plain(bundle / name)), installer._file_digest(bundle, bundle / name))
+                    for name in (".venv/.installation-complete", ".venv/Scripts/python.exe")
+                },
+            }
             report["audio"] = "FAIL"
             audio = output / "audio"
             _run([bundle / ".venv/Scripts/python.exe", "-I", "-B", "-X", "utf8",
@@ -505,6 +550,21 @@ def _install(plan, output, *, with_audio=False):
         report["error"] = type(error).__name__ + ": " + str(error)
         if isinstance(error, KeyboardInterrupt):
             report["status"] = "INTERRUPTED"
+        if (isinstance(error, Exception) and completed is not None
+                and report["installation"] == "PASS" and report["audio"] == "FAIL"
+                and report["process_cleanup"] == "CONFIRMED"):
+            try:
+                launcher, audio_setup = _verified_recovery_paths(plan, bundle, completed)
+            except Exception as recovery_error:
+                report["launch_recovery"] = "UNCONFIRMED"
+                report["launch_recovery_error"] = type(recovery_error).__name__ + ": " + str(recovery_error)
+            else:
+                report["launch_recovery"] = "VERIFIED"
+                # The finally block must publish the original failed receipt
+                # successfully before this outcome reaches the command line.
+                raise _OptionalAudioSetupError(
+                    error, launcher=launcher, audio_setup=audio_setup,
+                    receipt=str(output / "local-install-receipt.json")) from error
         raise
     finally:
         _receipt(output, owned, report)
@@ -562,6 +622,14 @@ def main(argv=None):
     except KeyboardInterrupt:
         print("\nInterrupted. Keep the new folder and logs; retry with a different new folder.", file=sys.stderr)
         return 130
+    except _OptionalAudioSetupError as error:
+        print("Resonance встановлено / Resonance is installed.", file=sys.stderr)
+        print("Запуск / Open: " + error.launcher, file=sys.stderr)
+        print("Підготовка FFmpeg не завершилася / FFmpeg setup failed: " + str(error), file=sys.stderr)
+        print("Повторіть лише підготовку аудіо / Retry only audio setup: " + error.audio_setup,
+              file=sys.stderr)
+        print("Звіт і журнали збережено / Receipt and logs retained: " + error.receipt, file=sys.stderr)
+        return 1
     except Exception as error:
         print("Local installation failed: " + type(error).__name__ + ": " + str(error), file=sys.stderr)
         print("Keep any new folder and its receipt/logs. Choose a new folder for a retry.", file=sys.stderr)

@@ -155,6 +155,7 @@ _UNITS = {'items': 'од.', 'steps': 'кроків', 'files': 'файлів', 'p
 # These exact internal messages are shared by playback and recording admission.
 # Keep the service exception and unknown external diagnostic text untouched.
 _MEDIA_HANDOFF_UK = {
+    'The Windows microphone stopped to preserve its disk reserve.': 'Запис із мікрофона зупинено, щоб зберегти резерв вільного місця на диску.',
     'Stop the microphone recording and confirm cleanup before starting playback.': 'Зупиніть запис із мікрофона та підтвердьте звільнення ресурсів перед початком відтворення.',
     'Progress audio has not released its device. Playback was not started.': 'Звукові повідомлення про перебіг не звільнили пристрій. Відтворення не розпочато.',
     'The recording quiet reservation must be explicit.': 'Резервування тиші для запису має бути явним.',

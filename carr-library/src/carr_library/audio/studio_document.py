@@ -29,13 +29,15 @@ def validate_output_settings(value, *, source_reference=None):
 def document_output_settings(payload, *, invalid_message):
     """Validate the versioned fields and return any explicit overrides."""
     version = payload.get('version') if type(payload) is dict else None
-    if type(version) is not int or version not in (1, 2, 3):
+    if type(version) is not int or version not in (1, 2, 3, 4):
         raise ValueError(invalid_message)
     keys = _STUDIO_KEYS.copy()
     if version >= 2:
         keys.add('input_kind')
-    if version == 3:
+    if version >= 3:
         keys.add('output_settings')
+    if version == 4:
+        keys.add('asset_favorites')
     if (set(payload) != keys or payload['kind'] != 'research-audio-studio'
             or payload['mode'] != 'LOCAL ONLY'):
         raise ValueError(invalid_message)
@@ -44,8 +46,11 @@ def document_output_settings(payload, *, invalid_message):
     if version < 3:
         return {}
     settings = validate_output_settings(payload['output_settings'], source_reference=payload['source_reference'])
-    if not settings:
+    if version == 3 and not settings:
         raise ValueError('The saved Audio Studio output settings are empty.')
+    if version == 4:
+        from .asset_favorites import validate_favorites
+        validate_favorites(payload['asset_favorites'])
     return settings
 
 

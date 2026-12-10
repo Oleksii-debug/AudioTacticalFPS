@@ -1,0 +1,48 @@
+Source under test: exact initial05dc2340cd921ce8fea6dc0936f262f2d1131bd0 native probe.
+Expected negative regression; this is not native execution or acceptance.
+Terminal trailing spaces normalized; failure content unchanged.
+
+test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit (<run_path>.DirectorFavoriteChoiceTests.test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit) ...
+  test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit (<run_path>.DirectorFavoriteChoiceTests.test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit) (values=['NVDA synthetic motif']) ... FAIL
+  test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit (<run_path>.DirectorFavoriteChoiceTests.test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit) (values=['NVDA synthetic motif', 'Cancel']) ... FAIL
+
+======================================================================
+FAIL: test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit (<run_path>.DirectorFavoriteChoiceTests.test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit) (values=['NVDA synthetic motif'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/04e260502900/res05-favorites-ci-fix/carr-library/tests/ui/test_nvda_owned_research.py", line 1610, in test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit
+    self.assertEqual(keys, [])
+AssertionError: Lists differ: [1] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+1
+
+- [1]
+?  -
+
++ []
+
+======================================================================
+FAIL: test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit (<run_path>.DirectorFavoriteChoiceTests.test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit) (values=['NVDA synthetic motif', 'Cancel'])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/04e260502900/res05-favorites-ci-fix/carr-library/tests/ui/test_nvda_owned_research.py", line 1610, in test_selected_default_waits_for_fresh_synth_before_any_redundant_key_or_submit
+    self.assertEqual(keys, [])
+AssertionError: Lists differ: [1] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+1
+
+- [1]
+?  -
+
++ []
+
+----------------------------------------------------------------------
+Ran 1 test in 0.076s
+
+FAILED (failures=2)
+
+EXPECTED RED confirmed: two initially-selected chooser subcases fail before Enter.

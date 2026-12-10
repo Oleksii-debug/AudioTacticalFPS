@@ -144,6 +144,8 @@ def test_all_outputs_convert_once_before_mutation(make_state, tmp_path):
 
 
 class Control:
+    focused = None
+
     def __init__(self, value=None):
         self.value = value
         self.enabled = True
@@ -161,7 +163,10 @@ class Control:
         self.selection = value
     def SetItems(self, items):
         self.items = items
+    def HasFocus(self):
+        return Control.focused is self
     def SetFocus(self):
+        Control.focused = self
         self.focus_count += 1
 
 
@@ -410,6 +415,7 @@ def test_measured_approval_requires_full_current_selection(make_state, change):
     view.measured = (reviewed, 'approval', 'review')
     view.controls()
     assert view.buttons['duration_publish'].enabled
+    view.buttons['duration_publish'].SetFocus()
     if change == 'selection':
         view.selected.selection = 1
     elif change == 'part':
@@ -428,6 +434,7 @@ def test_measured_approval_requires_full_current_selection(make_state, change):
         assert view.measured is None
     view.controls()
     assert not view.buttons['duration_publish'].enabled
+    assert view.report_box.HasFocus()
 
 
 def test_unprepared_preview_cannot_invoke_run(make_state):

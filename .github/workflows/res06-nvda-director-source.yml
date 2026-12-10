@@ -12,6 +12,9 @@ on:
       - 'carr-library/src/carr_library/runtime_settings.py'
       - 'carr-library/src/carr_library/ui/assistant*.py'
       - 'carr-library/src/carr_library/ui/audio_studio*.py'
+      - 'carr-library/src/carr_library/ui/audio_clips.py'
+      - 'carr-library/src/carr_library/ui/clip_labels.py'
+      - 'carr-library/src/carr_library/ui/studio_labels.py'
       - 'carr-library/src/carr_library/ui/desktop_app.py'
       - 'carr-library/src/carr_library/ui/job_control_state.py'
       - 'carr-library/src/carr_library/ui/progress_labels.py'
@@ -211,7 +214,7 @@ jobs:
         run: |
           pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory nvda-source-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -SourceCommit $env:EXPECTED_SOURCE 2>&1 | Tee-Object nvda-source-results/preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Require actual director NVDA keyboard and eSpeak in this isolated locale
+      - name: Require actual director and saved-audio NVDA keyboard and eSpeak in this isolated locale
         id: director
         if: ${{ always() && steps.prepare.outcome == 'success' }}
         timeout-minutes: 8
@@ -284,6 +287,7 @@ jobs:
             real_model_inference = 'NOT_RUN'
             production_synthesis = 'NOT_RUN'
             studio_save_prompt = 'REQUIRED_IN_DIRECTOR_REPORT'
+            studio_favorites = 'REQUIRED_NATIVE_SAVE_REUSE_REMOVE_REOPEN'
             manual_nvda = 'NOT_RUN'
             physical_keyboard = 'NOT_RUN'
             physical_hearing = 'NOT_RUN'
@@ -297,16 +301,26 @@ jobs:
           @'
           from hashlib import sha256
           import importlib.metadata as metadata
+          import importlib.util
           import json
           import os
           from pathlib import Path
           root = Path(".").resolve(strict=True)
+          import sys
+          sys.path[:0] = [str(root / "src"), str(root)]
+          spec = importlib.util.spec_from_file_location("native_director_artifact_verifier",
+              root / "tests/ui/native_nvda_research_smoke.py")
+          probe = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(probe)
           results = root / "nvda-source-results"
           assert not list(metadata.distributions(name="universal-research-library"))
           expected = os.environ["EXPECTED_SOURCE"]
           required_modules = {"bootstrap", "carr_library.application", "carr_library.ui.desktop_app",
                               "carr_library.ui.assistant_dialog", "carr_library.ui.audio_studio",
-                              "carr_library.assistant.service", "carr_library.assistant.production"}
+                              "carr_library.assistant.service", "carr_library.assistant.production",
+                              "carr_library.audio.asset_favorites", "carr_library.audio.clips",
+                              "carr_library.audio.managed", "carr_library.audio.studio_document",
+                              "carr_library.ui.audio_clips", "carr_library.ui.clip_labels"}
           required_speech = {"assistant output folder", "assistant goal", "assistant preview action",
                              "optional local model action", "assistant review", "explicit run action",
                              "open Studio 1", "Studio editable script 1", "Studio read-only plan 1",
@@ -315,6 +329,7 @@ jobs:
                              "Studio save question cancel", "Studio save button cancel",
                              "Studio save question discard", "Studio save button discard",
                              "Studio save question save", "Studio save button save"}
+          required_speech.update(probe.FAVORITE_SPEECH)
           for language in (os.environ["DIRECTOR_LANGUAGE"],):
               directory = results / ("director-" + language)
               report = json.loads((directory / "result.json").read_text(encoding="utf-8"))
@@ -327,6 +342,7 @@ jobs:
               assert report["director_plan_only"] is True and report["model_inference"] == "NOT_RUN"
               assert report["production_synthesis"] == "NOT_RUN"
               assert report["studio_save_prompt"] == "PASS"
+              assert probe.verify_director_favorites(directory, report["studio_favorites"])
               assert report["studio_close_method"] == "native_save_discard_cancel"
               choices = report["studio_close_choices"]
               assert [row["choice"] for row in choices] == ["cancel", "discard", "save"]
@@ -381,6 +397,14 @@ jobs:
                                  and "READONLY" in row["focus"]["states"]
                                  and " ".join(row["text"].split()).casefold().startswith(name.split(";")[0].casefold())
                                  for row in rows)
+                  if assertion["name"] == "favorite rights review":
+                      name = ("Review saved audio and rights" if language == "en"
+                              else "Перегляд збереженого аудіо та прав")
+                      assert assertion["focus_name"] == name
+                      assert type(assertion["focus_handle"]) is int and assertion["focus_handle"] > 0
+                      assert all(row["focus"]["window_handle"] == assertion["focus_handle"]
+                                 and row["focus"]["name"] == name
+                                 and "READONLY" in row["focus"]["states"] for row in rows)
                   joined = " ".join(assertion["actual_text"]).casefold()
                   assert all(part.casefold() in joined for part in assertion["required_text"])
               audio = report["loopback_render_audio"]

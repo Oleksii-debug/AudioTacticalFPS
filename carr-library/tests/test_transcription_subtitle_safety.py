@@ -226,3 +226,106 @@ def test_edited_export_cancels_receipt_serialization(project, tmp_path, monkeypa
     assert not state['completed']
     assert not target.exists()
     assert not list(tmp_path.glob('.subtitle-export-*'))
+
+
+
+@pytest.mark.parametrize('index', [0, 1, 2])
+def test_visible_zero_duration_is_not_published_as_webvtt(project, tmp_path, index):
+    cue = project['cues'][index]
+    cue['end_ms'] = cue['start_ms']
+    before = deepcopy(project)
+    with pytest.raises(edits.WebVttTimingError) as error:
+        edits.render(project, 'vtt')
+    assert error.value.cue_id == cue['id']
+    assert json.loads(edits.render(project, 'json')) == before
+    assert cue['text'] in edits.render(project, 'txt').decode()
+    with pytest.raises(edits.SrtTimingError) as srt_error:
+        edits.render(project, 'srt')
+    assert srt_error.value.cue_id == cue['id']
+    root = tmp_path / 'library'
+    root.mkdir()
+    with pytest.raises(edits.WebVttTimingError):
+        edits.export_project(project, tmp_path / 'invalid', private_root=root)
+    assert not (tmp_path / 'invalid').exists()
+    assert not list(tmp_path.glob('.subtitle-export-*'))
+    assert project == before
+
+
+def test_hidden_zero_duration_and_positive_overlap_remain_valid_webvtt(project):
+    project['cues'][0].update(end_ms=100, text=' \n\t')
+    project['cues'][1].update(end_ms=4500)
+    output = edits.render(project, 'vtt').decode()
+    assert '00:00:00.100 --> 00:00:00.100' not in output
+    assert '00:00:01.500 --> 00:00:04.500' in output
+    assert '00:00:04.000 --> 00:00:05.000' in output
+    assert output.count(' --> ') == 2
+
+
+def test_webvtt_after_explicit_timing_correction(project):
+    project['cues'][0]['end_ms'] = project['cues'][0]['start_ms']
+    corrected = edits.revise_cue(project, 0, text=project['cues'][0]['text'],
+                                 start_ms=100, end_ms=101, speakers=[])
+    assert '00:00:00.100 --> 00:00:00.101' in edits.render(corrected, 'vtt').decode()
+    assert project['cues'][0]['end_ms'] == 100
+
+
+def test_webvtt_timing_preflight_polls_cancellation(project):
+    calls = []
+    def cancelled():
+        calls.append(True)
+        return len(calls) == 2
+    with pytest.raises(InterruptedError):
+        edits.require_webvtt_timing(project, cancelled=cancelled)
+    assert len(calls) == 2
+
+
+
+@pytest.mark.parametrize('index', [0, 1, 2])
+def test_srt_only_export_rejects_visible_zero_before_staging(project, tmp_path, monkeypatch, index):
+    cue = project['cues'][index]
+    cue['end_ms'] = cue['start_ms']
+    before = deepcopy(project)
+    root = tmp_path / 'library'
+    root.mkdir()
+
+    def unexpected_stage(*args, **kwargs):
+        pytest.fail('A collapsed visible cue must be rejected before staging.')
+
+    monkeypatch.setattr(edits, 'mkdtemp', unexpected_stage)
+    with pytest.raises(edits.SrtTimingError) as error:
+        edits.export_project(project, tmp_path / 'invalid', private_root=root, formats=('srt',))
+    assert error.value.cue_id == cue['id']
+    assert not (tmp_path / 'invalid').exists()
+    assert project == before
+
+
+def test_srt_hidden_zero_and_positive_overlap_are_preserved(project):
+    project['cues'][0].update(end_ms=100, text=' \n\t', speakers=['Олена'])
+    project['cues'][1]['end_ms'] = 4500
+    output = edits.render(project, 'srt').decode()
+    assert 'Олена' not in output
+    assert '00:00:01,500 --> 00:00:04,500' in output
+    assert '00:00:04,000 --> 00:00:05,000' in output
+    assert output.count(' --> ') == 2
+
+
+def test_srt_manual_one_millisecond_correction_preserves_source(project, tmp_path):
+    project['cues'][0]['end_ms'] = 100
+    corrected = edits.revise_cue(project, 0, text=project['cues'][0]['text'],
+                                 start_ms=100, end_ms=101, speakers=[])
+    root = tmp_path / 'library'
+    root.mkdir()
+    target = tmp_path / 'corrected'
+    edits.export_project(corrected, target, private_root=root, formats=('srt',))
+    assert '00:00:00,100 --> 00:00:00,101' in (target / 'transcript.srt').read_text('utf-8')
+    assert project['cues'][0]['end_ms'] == 100
+
+
+def test_srt_timing_preflight_polls_cancellation(project):
+    calls = []
+    def cancelled():
+        calls.append(True)
+        return len(calls) == 2
+    with pytest.raises(InterruptedError):
+        edits.require_srt_timing(project, cancelled=cancelled)
+    assert len(calls) == 2

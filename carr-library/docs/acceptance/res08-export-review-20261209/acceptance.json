@@ -1,0 +1,69 @@
+{
+  "schema": "res08-reviewed-export-source/1",
+  "status": "PASS",
+  "base_sha": "a0d170d0dcdf2136c7d98b94f7b38f9a5ed39a92",
+  "implementation_sha": "56ecb7aed2434129fad3f2aaace5b89e159ec129",
+  "source_files": {
+    "carr-library/src/carr_library/ui/media_conversion.py": "f6ce40e9d75274d62168620ebe83985c946af85f2e72d8fb461ed6716db1cd1c",
+    "carr-library/tests/ui/test_media_conversion.py": "52cb618e6460a90ca72d0ef907c8961bd80d59510a7552ac57407af0b3f325d4"
+  },
+  "environment": {
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "pytest": "9.0.2"
+  },
+  "baseline": {
+    "failed": 18,
+    "passed": 1,
+    "deselected": 135,
+    "scope": "New modal-ownership regression cases against unchanged receiver production"
+  },
+  "fixed": {
+    "passed": 176,
+    "failed": 0,
+    "skipped": 0,
+    "modules": [
+      "tests/ui/test_media_conversion.py",
+      "tests/audio/test_res08_export_stop.py"
+    ]
+  },
+  "independent_review": "ACCEPT_SCOPED; twelve exception ownership cases",
+  "command": "PYTHONPATH=src python -m pytest -q tests/ui/test_media_conversion.py tests/audio/test_res08_export_stop.py",
+  "setup_attempt": "The first baseline collection lacked filelock; preserved separately as an environment error, not product evidence. Actual reproduction followed with pinned filelock 3.29.0.",
+  "not_run": [
+    "Native Windows wx modal handling",
+    "Physical keyboard, audio output and human NVDA",
+    "New final build or installation",
+    "Whole Plan 4 acceptance"
+  ],
+  "evidence": {
+    "baseline.log": {
+      "bytes": 26333,
+      "sha256": "c152750698a418ecef00c7c7e9458a0473dd010189bec53652709be12b888772"
+    },
+    "baseline.xml": {
+      "bytes": 30419,
+      "sha256": "aee6221ac23de0aeb9fdaae51cd04df950d0c19ce9c20db10d1b4e4c9ea9eec2"
+    },
+    "fixed.log": {
+      "bytes": 260,
+      "sha256": "559f891a87fafaa95619527782859f1f77a687a0132d328aa96f2112ae8de534"
+    },
+    "fixed.xml": {
+      "bytes": 51273,
+      "sha256": "7478505787558b495e1eb1af46f6fc192e903cd23847c9c690e169215ff4d6c1"
+    },
+    "independent-review.json": {
+      "bytes": 2118,
+      "sha256": "d8ca2cf697ce0338a0a0d8b77e647bdf7faa6dbd0dbfc7c97b0eda943f5a696a"
+    },
+    "initial-import-error.log": {
+      "bytes": 1553,
+      "sha256": "68b900833b8a5af6058c64f099ac58050ce830baff0e5a5a824a991d6627c85e"
+    },
+    "initial-import-error.xml": {
+      "bytes": 1583,
+      "sha256": "784bd154b10aed0abfd255492fa54df09f4110f3d6cc7486442d9cf33c0060ef"
+    }
+  }
+}

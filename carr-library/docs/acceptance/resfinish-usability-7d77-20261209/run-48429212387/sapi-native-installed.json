@@ -1,0 +1,109 @@
+{
+  "schema": "sapi5-real-inventory/1",
+  "status": "PASS",
+  "source_commit": "43d63a9a55488bc33fcc0baf5f3c3cf696bb3785",
+  "phase": "installed",
+  "python": "3.11.9 (tags/v3.11.9:de54cf5, Apr  2 2024, 10:12:12) [MSC v.1938 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.20348-SP0",
+  "engine_path": "D:\\a\\_temp\\resfinish-usability-python-48429212387-1\\Lib\\site-packages\\carr_library\\audio\\engines.py",
+  "engine_sha256": "cbd20f8314aab8ab87a6ca207675dc904094878e98e67f7d90a1e6562ae96a55",
+  "speech_synthesis": "NOT_RUN",
+  "nvda": "NOT_RUN",
+  "physical_keyboard": "NOT_RUN",
+  "physical_listening": "NOT_RUN",
+  "controlled_fault": "Only the second engine primary call raises TimeoutError.",
+  "cases": [
+    {
+      "case": "ordinary",
+      "elapsed_seconds": 0.40599999999994907,
+      "uses_native_worker": false,
+      "inventory_timeout_seconds": 10.0,
+      "synthesis_timeout_seconds": 300.0,
+      "voices": [
+        {
+          "id": "sapi5:a4a21a4d14ca43b3714c2898",
+          "name": "Microsoft David Desktop",
+          "languages": [
+            "en-US"
+          ],
+          "engine": "sapi5",
+          "available": true,
+          "reason": "",
+          "controls": [
+            "rate",
+            "volume"
+          ],
+          "license": "Installed separately; voice-specific terms apply",
+          "revision": "4.0.0.0"
+        },
+        {
+          "id": "sapi5:dac5df3cd814aa727e5b904b",
+          "name": "Microsoft Zira Desktop",
+          "languages": [
+            "en-US"
+          ],
+          "engine": "sapi5",
+          "available": true,
+          "reason": "",
+          "controls": [
+            "rate",
+            "volume"
+          ],
+          "license": "Installed separately; voice-specific terms apply",
+          "revision": "4.0.0.0"
+        }
+      ],
+      "controlled_primary_calls": []
+    },
+    {
+      "case": "primary-timeout-real-native-fallback",
+      "elapsed_seconds": 0.23499999999989996,
+      "uses_native_worker": true,
+      "inventory_timeout_seconds": 10.0,
+      "synthesis_timeout_seconds": 300.0,
+      "voices": [
+        {
+          "id": "sapi5:a4a21a4d14ca43b3714c2898",
+          "name": "Microsoft David Desktop - English (United States)",
+          "languages": [
+            "en-US"
+          ],
+          "engine": "sapi5",
+          "available": true,
+          "reason": "",
+          "controls": [
+            "rate",
+            "volume"
+          ],
+          "license": "Installed separately; voice-specific terms apply",
+          "revision": "native-comtypes/1"
+        },
+        {
+          "id": "sapi5:dac5df3cd814aa727e5b904b",
+          "name": "Microsoft Zira Desktop - English (United States)",
+          "languages": [
+            "en-US"
+          ],
+          "engine": "sapi5",
+          "available": true,
+          "reason": "",
+          "controls": [
+            "rate",
+            "volume"
+          ],
+          "license": "Installed separately; voice-specific terms apply",
+          "revision": "native-comtypes/1"
+        }
+      ],
+      "controlled_primary_calls": [
+        {
+          "operation": "voices"
+        }
+      ]
+    }
+  ],
+  "common_canonical_voice_ids": [
+    "sapi5:a4a21a4d14ca43b3714c2898",
+    "sapi5:dac5df3cd814aa727e5b904b"
+  ]
+}

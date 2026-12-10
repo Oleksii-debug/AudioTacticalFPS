@@ -1,0 +1,457 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="18" skipped="0" tests="19" time="0.654" timestamp="2026-12-09T21:53:53.636115+00:00" hostname="0c39c4e8e89d"><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[job-parent]" time="0.003"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts0')
+phase = 'parent', change = 'job'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[job-parent-destroy]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts1')
+phase = 'parent-destroy', change = 'job'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[job-name]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts2')
+phase = 'name', change = 'job'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[job-name-destroy]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts3')
+phase = 'name-destroy', change = 'job'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[review-parent]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts4')
+phase = 'parent', change = 'review'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[review-parent-destroy]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts5')
+phase = 'parent-destroy', change = 'review'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[review-name]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts6')
+phase = 'name', change = 'review'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[review-name-destroy]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts7')
+phase = 'name-destroy', change = 'review'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[operation-parent]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts8')
+phase = 'parent', change = 'operation'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[operation-parent-destroy]" time="0.002"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts9')
+phase = 'parent-destroy', change = 'operation'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[operation-name]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts10')
+phase = 'name', change = 'operation'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_never_adopts_another_review_during_modal_selection[operation-name-destroy]" time="0.001"><failure message="AssertionError: assert [('Exporting ...t': 'files'})] == []&#10;  &#10;  Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_never_adopts11')
+phase = 'name-destroy', change = 'operation'
+
+    @pytest.mark.parametrize('phase', ['parent', 'parent-destroy', 'name', 'name-destroy'])
+    @pytest.mark.parametrize('change', ['job', 'review', 'operation'])
+    def test_media_export_never_adopts_another_review_during_modal_selection(tmp_path, phase, change):
+        def replace(view, at):
+            if at != phase:
+                return
+            if change == 'job':
+                view.current_job = 'b' * 32
+                view.definition = {'id': view.current_job, 'inputs': [{}]}
+            elif change == 'review':
+                view.summary = dict(view.summary)
+            else:
+                # A different operation may settle during a native modal loop.
+                view.session.generation += 1
+            view.status.ChangeValue('Newer review remains selected')
+    
+        view, _, dialogs = export_view(tmp_path, hook=replace)
+        view.export()
+&gt;       assert view.frame.calls == []
+E       AssertionError: assert [('Exporting ...t': 'files'})] == []
+E         
+E         Left contains one more item: ('Exporting independent verified audio files', {'progress_total': 1, 'progress_unit': 'files'})
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:929: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_refuses_unavailable_or_incomplete_review_before_picker[busy]" time="0.001"><failure message="assert [&lt;test_media_...7fd4eb42fd70&gt;] == []&#10;  &#10;  Left contains 2 more items, first extra item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb42fb60&gt;&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_refuses_unav0')
+state = 'busy'
+
+    @pytest.mark.parametrize('state', ['busy', 'working', 'closed', 'closing', 'incomplete'])
+    def test_media_export_refuses_unavailable_or_incomplete_review_before_picker(tmp_path, state):
+        view, _, dialogs = export_view(tmp_path)
+        if state == 'busy':
+            view.session.busy = True
+        elif state == 'working':
+            view.frame.working = True
+        elif state == 'closed':
+            view.session.closed = True
+        elif state == 'closing':
+            view.frame._closing = True
+        else:
+            view.summary['completed'] = 0
+        view.export()
+&gt;       assert dialogs == []
+E       assert [&lt;test_media_...7fd4eb42fd70&gt;] == []
+E         
+E         Left contains 2 more items, first extra item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb42fb60&gt;
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:949: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_refuses_unavailable_or_incomplete_review_before_picker[working]" time="0.001"><failure message="assert [&lt;test_media_...7fd4eb438590&gt;] == []&#10;  &#10;  Left contains 2 more items, first extra item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb438380&gt;&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_refuses_unav1')
+state = 'working'
+
+    @pytest.mark.parametrize('state', ['busy', 'working', 'closed', 'closing', 'incomplete'])
+    def test_media_export_refuses_unavailable_or_incomplete_review_before_picker(tmp_path, state):
+        view, _, dialogs = export_view(tmp_path)
+        if state == 'busy':
+            view.session.busy = True
+        elif state == 'working':
+            view.frame.working = True
+        elif state == 'closed':
+            view.session.closed = True
+        elif state == 'closing':
+            view.frame._closing = True
+        else:
+            view.summary['completed'] = 0
+        view.export()
+&gt;       assert dialogs == []
+E       assert [&lt;test_media_...7fd4eb438590&gt;] == []
+E         
+E         Left contains 2 more items, first extra item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb438380&gt;
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:949: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_refuses_unavailable_or_incomplete_review_before_picker[closed]" time="0.001"><failure message="assert [&lt;test_media_...7fd4eb42d7c0&gt;] == []&#10;  &#10;  Left contains one more item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb42d7c0&gt;&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_refuses_unav2')
+state = 'closed'
+
+    @pytest.mark.parametrize('state', ['busy', 'working', 'closed', 'closing', 'incomplete'])
+    def test_media_export_refuses_unavailable_or_incomplete_review_before_picker(tmp_path, state):
+        view, _, dialogs = export_view(tmp_path)
+        if state == 'busy':
+            view.session.busy = True
+        elif state == 'working':
+            view.frame.working = True
+        elif state == 'closed':
+            view.session.closed = True
+        elif state == 'closing':
+            view.frame._closing = True
+        else:
+            view.summary['completed'] = 0
+        view.export()
+&gt;       assert dialogs == []
+E       assert [&lt;test_media_...7fd4eb42d7c0&gt;] == []
+E         
+E         Left contains one more item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb42d7c0&gt;
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:949: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_refuses_unavailable_or_incomplete_review_before_picker[closing]" time="0.001"><failure message="assert [&lt;test_media_...7fd4eb424710&gt;] == []&#10;  &#10;  Left contains one more item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb424710&gt;&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_refuses_unav3')
+state = 'closing'
+
+    @pytest.mark.parametrize('state', ['busy', 'working', 'closed', 'closing', 'incomplete'])
+    def test_media_export_refuses_unavailable_or_incomplete_review_before_picker(tmp_path, state):
+        view, _, dialogs = export_view(tmp_path)
+        if state == 'busy':
+            view.session.busy = True
+        elif state == 'working':
+            view.frame.working = True
+        elif state == 'closed':
+            view.session.closed = True
+        elif state == 'closing':
+            view.frame._closing = True
+        else:
+            view.summary['completed'] = 0
+        view.export()
+&gt;       assert dialogs == []
+E       assert [&lt;test_media_...7fd4eb424710&gt;] == []
+E         
+E         Left contains one more item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb424710&gt;
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:949: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_refuses_unavailable_or_incomplete_review_before_picker[incomplete]" time="0.001"><failure message="assert [&lt;test_media_...7fd4eb41ed50&gt;] == []&#10;  &#10;  Left contains 2 more items, first extra item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb41c560&gt;&#10;  Use -v to get more diff">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_refuses_unav4')
+state = 'incomplete'
+
+    @pytest.mark.parametrize('state', ['busy', 'working', 'closed', 'closing', 'incomplete'])
+    def test_media_export_refuses_unavailable_or_incomplete_review_before_picker(tmp_path, state):
+        view, _, dialogs = export_view(tmp_path)
+        if state == 'busy':
+            view.session.busy = True
+        elif state == 'working':
+            view.frame.working = True
+        elif state == 'closed':
+            view.session.closed = True
+        elif state == 'closing':
+            view.frame._closing = True
+        else:
+            view.summary['completed'] = 0
+        view.export()
+&gt;       assert dialogs == []
+E       assert [&lt;test_media_...7fd4eb41ed50&gt;] == []
+E         
+E         Left contains 2 more items, first extra item: &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb41c560&gt;
+E         Use -v to get more diff
+
+tests/ui/test_media_conversion.py:949: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_modal_reentry_dispatches_only_one_reviewed_job" time="0.002"><failure message="assert 4 == 2&#10; +  where 4 = len([&lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb41c740&gt;, &lt;test_media_conversion.export_view.&lt;loc...locals&gt;.Picker object at 0x7fd4eb41eea0&gt;, &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb41cd40&gt;])">tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-9/test_media_export_modal_reentr0')
+
+    def test_media_export_modal_reentry_dispatches_only_one_reviewed_job(tmp_path):
+        entered = False
+    
+        def reenter(view, phase):
+            nonlocal entered
+            if phase == 'parent' and not entered:
+                entered = True
+                view.export()
+    
+        view, finish, dialogs = export_view(tmp_path, hook=reenter)
+        view.export()
+&gt;       assert len(dialogs) == 2
+E       assert 4 == 2
+E        +  where 4 = len([&lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb41c740&gt;, &lt;test_media_conversion.export_view.&lt;loc...locals&gt;.Picker object at 0x7fd4eb41eea0&gt;, &lt;test_media_conversion.export_view.&lt;locals&gt;.Picker object at 0x7fd4eb41cd40&gt;])
+
+tests/ui/test_media_conversion.py:965: AssertionError</failure></testcase><testcase classname="tests.ui.test_media_conversion" name="test_media_export_cancellation_releases_modal_for_next_explicit_attempt" time="0.001" /></testsuite></testsuites>

@@ -14,7 +14,11 @@ def preference_file():
 
 def selected_directory(settings=None):
     path = Path(settings) if settings is not None else preference_file()
-    if not path.exists():
+    # A missing settings file means first run; a dangling link or a failed
+    # lookup is not permission to substitute a different library.
+    try:
+        path.lstat()
+    except FileNotFoundError:
         return None
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 64_000:
         raise ValueError('The desktop settings file is invalid.')

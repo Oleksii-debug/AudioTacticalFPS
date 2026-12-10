@@ -475,7 +475,10 @@ def show_recording(frame, *, on_selected=None):
                     return
 
                 def operation(report):
-                    player.close()
+                    # Confirm output silence without disposing the dialog's
+                    # reusable Windows player. Saved takes use it for preview;
+                    # permanent close belongs to the modal cleanup below.
+                    player.stop()
                     return service.capture(device_id, title=requested_title, options=options,
                         cancelled=operation_cancelled, stop_requested=stopped.is_set,
                         progress=report, pause_requested=paused.is_set,
@@ -538,14 +541,22 @@ def show_recording(frame, *, on_selected=None):
         index = saved.GetSelection()
         if busy or not current() or not 0 <= index < len(records):
             return
-        selected_id = records[index]['id']
+        selected = records[index]
+        selected_id = selected['id']
         generation += 1
+        current_generation = generation
         cancel_content_request()
         cancelled.clear()
-        current_generation = generation
         def complete(value):
             nonlocal selected_result
-            if operation_cancelled() or generation != current_generation:
+            if operation_cancelled() or closing or generation != current_generation:
+                raise AudioCancelled('Saved recording selection cancelled before use.')
+            # The native choice read may re-enter Close or selection handlers.
+            # Do not publish a verified row that is no longer the user's choice.
+            selection = saved.GetSelection()
+            if (operation_cancelled() or closing or generation != current_generation
+                    or selection != index or not 0 <= index < len(records)
+                    or records[index] is not selected or selected['id'] != selected_id):
                 raise AudioCancelled('Saved recording selection cancelled before use.')
             if on_selected is not None:
                 on_selected(value)

@@ -82,7 +82,7 @@ def _allowed(name):
         return True
     if re.fullmatch('audio/cache/' + _HEX + r'\.(wav|json|mid|music\.json)', name):
         return True
-    if re.fullmatch('audio/renders/' + _HEX + r'/[^/]+\.(wav|mp3|flac|ogg|opus|aac|m4a|m4b|aiff|wma|srt|vtt|json|ffmeta|mid)', name):
+    if re.fullmatch('audio/renders/' + _HEX + r'/[^/]+\.(wav|mp3|flac|ogg|opus|aac|m4a|m4b|aiff|wma|srt|vtt|lrc|json|ffmeta|mid)', name):
         return True
     return False
 
@@ -187,12 +187,15 @@ def _read_json(path, *, budget=MANIFEST_BUDGET, expected_identity=None, expected
 
 def _asset_references(project, *, file_budget, cancelled):
     """Read only sound directives, keeping unrelated unfinished edits portable."""
+    from .asset_favorites import validate_favorites
+    names = {row['clip']['asset'] for row in validate_favorites(project.get('asset_favorites', []))}
+    if len(names) > file_budget:
+        raise ValueError('Sound inputs exceed the snapshot file budget.')
     legacy_kind = 'narration' if project['source_reference'] is not None else 'script'
     if project.get('input_kind', legacy_kind) != 'script':
-        return set()
+        return names
     from .models import Sound, Clip
     from .production import parse_script
-    names = set()
     draft = NarrationDraft.from_dict(project['draft'])
     for line in draft.text.splitlines():
         check_cancelled(cancelled)
