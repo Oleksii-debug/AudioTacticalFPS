@@ -323,6 +323,117 @@ class ContextGatewayTest(unittest.TestCase):
             thread.join(3)
 
 
+    def test_source_only_export_protocol_survives_history_and_restore(self):
+        from hashlib import sha256
+        from carr_library.application import LibraryApp
+        from carr_library.assistant.translation import (
+            TranslationService, language_approval, translation_approval)
+        from carr_library.assistant.translation_state import HYMT_SCHEMA, HYMT_LEGACY_SCHEMA
+        from carr_library.library_backup import create_backup, restore_backup, verify_backup
+        from carr_library.providers import ProfileStore
+        calls = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args): pass
+            def emit(self, value):
+                raw = json.dumps(value, ensure_ascii=False).encode('utf-8')
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Content-Length', str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+            def do_GET(self):
+                calls.append((self.path, None))
+                self.emit([{'code':'en','name':'English','targets':['uk']},
+                           {'code':'uk','name':'Ukrainian','targets':['en']}])
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+                calls.append((self.path, body))
+                self.emit({'translatedText': 'DERIVED ' + body['q']})
+
+        class NoVault:
+            def get(self, *args): raise AssertionError('No local credential lookup.')
+            def put(self, *args): raise AssertionError('No local credential write.')
+            def delete(self, *args): raise AssertionError('No local credential delete.')
+
+        server = HTTPServer(('127.0.0.1', 0), Handler)
+        thread = Thread(target=server.serve_forever, kwargs={'poll_interval': .01}, daemon=True)
+        thread.start()
+        resolve = socket.getaddrinfo
+        def exact_loopback(host, port, *args, **kwargs):
+            if host != '127.0.0.1' or port != server.server_port:
+                raise AssertionError('No unapproved destination in the export test.')
+            return resolve(host, port, *args, **kwargs)
+        try:
+            with patch('socket.getaddrinfo', side_effect=exact_loopback), tempfile.TemporaryDirectory() as tmp:
+                app = LibraryApp(Path(tmp) / 'library')
+                profiles = ProfileStore(app.root / 'api-connections.json', NoVault())
+                p = profiles.save(profile(server.server_port))
+                gateway = ProviderGateway(BudgetLedger(app.root / 'api-operations.sqlite'), vault=NoVault())
+                service = TranslationService(app.root, profiles=profiles, gateway=gateway)
+                service.refresh_languages(p, approval=language_approval(p))
+                finished = []
+                for schema in (HYMT_LEGACY_SCHEMA, HYMT_SCHEMA):
+                    for source, target, original in (
+                        ('en', 'uk', 'Spring inspection 17.'),
+                        ('uk', 'en', 'Весняний огляд 17.'),
+                    ):
+                        with self.subTest(schema=schema, source=source):
+                            approval = translation_approval(p, original, source, target, 0)
+                            identity = service.submit(p, original, source, target, approval=approval)
+                            job = service.jobs.load(identity)
+                            self.assertEqual(job['schema'], HYMT_SCHEMA)
+                            # /6 and /7 share the original source-only request inventory.
+                            if schema != HYMT_SCHEMA:
+                                job['schema'] = schema
+                                service.jobs.save(job)
+                            before = len(calls)
+                            self.assertEqual(service.resume(identity)['status'], 'complete')
+                            self.assertEqual(calls[before:], [('/translate', {
+                                'q': original, 'source': source, 'target': target, 'format': 'text'})])
+                            self.assertTrue(all(row['estimate_micros'] == 0
+                                                for row in gateway.ledger.report(identity)))
+                            out = Path(tmp) / ('export-' + identity)
+                            service.export(identity, out)
+                            manifest = json.loads((out / 'translation-provenance.json').read_bytes())
+                            self.assertEqual(manifest['schema'], 'carr-translation-export/4')
+                            self.assertEqual(manifest['local_protocol'],
+                                             'Hy-MT3 selected loopback /translate; source-only request')
+                            self.assertEqual(manifest['local_runtime_identity'], 'not attested by the local API')
+                            self.assertEqual(manifest['model'], p.model)
+                            self.assertEqual(manifest['source_sha256'], sha256(original.encode('utf-8')).hexdigest())
+                            self.assertFalse(manifest['quotation_authority'])
+                            self.assertEqual(manifest['decoded_receipt_evidence'], ['ledger-bound'])
+                            self.assertEqual((out / 'original.txt').read_bytes(), original.encode('utf-8'))
+                            finished.append((identity, manifest, out, service.jobs.path(identity).read_bytes()))
+                snapshot = Path(tmp) / 'complete-backup'
+                restored_root = Path(tmp) / 'restored'
+                receipt = create_backup(app, snapshot)
+                verify_backup(snapshot, receipt)
+                restore_backup(snapshot, restored_root, receipt)
+                restored = TranslationService(restored_root)
+                before = len(calls)
+                for identity, manifest, out, saved in finished:
+                    self.assertEqual(restored.jobs.path(identity).read_bytes(), saved)
+                    self.assertEqual(restored.gateway.ledger.report(identity), [])
+                    recovered = Path(tmp) / ('recovered-' + identity)
+                    restored.export(identity, recovered)
+                    report = json.loads((recovered / 'translation-provenance.json').read_bytes())
+                    self.assertEqual(report['decoded_receipt_evidence'], ['checkpoint-only'])
+                    self.assertEqual(report['local_protocol'], manifest['local_protocol'])
+                    self.assertEqual(report['local_runtime_identity'], manifest['local_runtime_identity'])
+                    self.assertEqual(report['files'], manifest['files'])
+                    for name, digest in manifest['files'].items():
+                        payload = (recovered / name).read_bytes()
+                        self.assertEqual(payload, (out / name).read_bytes())
+                        self.assertEqual(sha256(payload).hexdigest(), digest)
+                self.assertEqual(len(finished), 4)
+                self.assertEqual(len(calls), before)
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(3)
+
     def test_context_job_pause_resume_and_export(self):
         self._exercise_context_job(backup=False)
 
