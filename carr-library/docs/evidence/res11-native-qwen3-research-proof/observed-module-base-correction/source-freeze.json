@@ -1,0 +1,342 @@
+{
+  "schema": "res11-observed-legacy-builtin-authority-correction/1",
+  "status": "SOURCE_READY_PENDING_INDEPENDENT_REVIEW_AND_EXISTING_CI",
+  "donor": {
+    "donor": "9ddddc3e8396301fc68479cd5a6fc8b49fceea45",
+    "tree": "5554b6843c44434f237aacdbb7058f7542b7397a",
+    "parent": "1c19db32cb859820b271a179445dbfc22241687d",
+    "files": [
+      {
+        "path": "carr-library/scripts/native_local_research_model_smoke.py",
+        "blob_sha": "3cc28aea6d489f422137c44775b35b23f8d7bd0f",
+        "bytes": 82630,
+        "sha256": "d1bb8803cffa72183fadb17e4951ad4c488f4879f69f7db51a337e1bba3f91de",
+        "previous_blob": "4ce3390c85e0f8ac88ab8f6b8b6365ffaca038f2"
+      },
+      {
+        "path": "carr-library/tests/research/test_native_local_research_model_smoke.py",
+        "blob_sha": "3c1f67fc5a7f1155aea23a38dc6b0baf209dbad6",
+        "bytes": 31278,
+        "sha256": "dd01ae20c916323089500e59c8e38f06326a1a763287b4efc35faa56971edca4",
+        "previous_blob": "b066a0bbf9d84c276e36950ea3f7655bb76dc4ce"
+      }
+    ]
+  },
+  "original_failure": {
+    "source": "766ba7bcb1a2be9713725c3846b28bec543a2bb1",
+    "run": 48481659631,
+    "attempt": 1,
+    "archive": "0714f08a8856c2bd4cb2349c3131769efe7d4f19",
+    "stderr": "87ff164cd9dcd315c08a9370efd587bb6d4ea031",
+    "status": "FAIL_PRESERVED"
+  },
+  "observed_diagnostic": {
+    "source": "a52daf20afd838b731ab6a4a297a339416c3fd13",
+    "run": 48485240309,
+    "job": 148942365721,
+    "attempt": 1,
+    "archive": "1c19db32cb859820b271a179445dbfc22241687d",
+    "receipt_blob": "58f1beea679ea510ab17046b435514196ff6747a",
+    "receipt_bytes": 50784,
+    "receipt_sha256": "28b524b6b568352057b8c0d39c7c25067a7d1ca38367c41249cd40e75fd16afc",
+    "status": "DIAGNOSTIC_ONLY",
+    "read_all_rows": 23,
+    "model_calls": 0,
+    "firewall_operations": 0
+  },
+  "actual_cause": "The system Utility and Management manifest modules report ModuleBase=PSHOME, while their Path retains the exact absolute module .psd1. Their ten owned commands report the same module metadata. The old directory-only expected base rejected these legitimate identities. CimCmdlets and NetSecurity already satisfied the old module-directory base guard.",
+  "change": {
+    "allowlist": "Exactly the two case-sensitive builtin names Microsoft.PowerShell.Utility and Microsoft.PowerShell.Management.",
+    "module_identity": "Count=1 and exact Name preserved; expected ModuleBase becomes exact validated PSHOME only for the two allowlisted names. Their returned ModuleType must also be Manifest and their returned Path must equal the exact absolute imported system manifest.",
+    "command_identity": "Count=1, exact owner and non-null module retained; the same name-specific base rule applies. The two builtin command.Module objects must also retain exact Manifest type and absolute expected manifest Path.",
+    "other_modules": "CimCmdlets and NetSecurity retain the old exact system Modules/<name> base. No blanket PSHOME or arbitrary system-prefix admission. CimCmdlets' observed Path is a GAC DLL, so the new manifest-Path requirement is deliberately confined to the two observed builtin manifests.",
+    "unchanged_imports": "The exact four absolute manifest paths, missing-file refusal and Import-Module call are unchanged.",
+    "unchanged_lookup": "The complete17-entry command owner map and Get-Command expression are unchanged.",
+    "unchanged_production": "Only the existing bootstrap literal changes. All Python functions, source/runtime/resource guards, controller, native workflow, model, provider, call/time budgets, cleanup and process ownership paths remain exact.",
+    "tests": "Existing22 test functions/69 parameterized controls and every assertion are preserved. Only module_context's module/command builtin-base values are updated to reflect the actual diagnostic. No new suite, platform dependency, negative-control execution claim or extra model gate is introduced."
+  },
+  "validation": {
+    "source_inverse_exact": true,
+    "test_inverse_exact": true,
+    "original_firewall_literal": {
+      "bytes": 6533,
+      "sha256": "8fce01c85d8ff63e5e88e6b24e1fc6cc3282049d3218cb4eb7be36bb07d9d0f3",
+      "exact_bytes_preserved": true
+    },
+    "exact_postimage_readbacks": "Required before final handoff; no execution performed here.",
+    "actual_record_policy_calculation": {
+      "scope": "Calculation over the frozen diagnostic fields, not execution of the new PowerShell source.",
+      "rows": [
+        {
+          "kind": "module",
+          "name": "Microsoft.PowerShell.Utility",
+          "module_name": "Microsoft.PowerShell.Utility",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "module",
+          "name": "Microsoft.PowerShell.Management",
+          "module_name": "Microsoft.PowerShell.Management",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "module",
+          "name": "CimCmdlets",
+          "module_name": "CimCmdlets",
+          "old_guard": true,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets",
+          "builtin_manifest_path_required": false,
+          "observed_manifest_type": null,
+          "observed_manifest_path": null,
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "module",
+          "name": "NetSecurity",
+          "module_name": "NetSecurity",
+          "old_guard": true,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+          "builtin_manifest_path_required": false,
+          "observed_manifest_type": null,
+          "observed_manifest_path": null,
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Get-FileHash",
+          "module_name": "Microsoft.PowerShell.Utility",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "ConvertTo-Json",
+          "module_name": "Microsoft.PowerShell.Utility",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "ConvertFrom-Json",
+          "module_name": "Microsoft.PowerShell.Utility",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Compare-Object",
+          "module_name": "Microsoft.PowerShell.Utility",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Sort-Object",
+          "module_name": "Microsoft.PowerShell.Utility",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Select-Object",
+          "module_name": "Microsoft.PowerShell.Utility",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Utility\\Microsoft.PowerShell.Utility.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Get-Item",
+          "module_name": "Microsoft.PowerShell.Management",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Get-Content",
+          "module_name": "Microsoft.PowerShell.Management",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Test-Path",
+          "module_name": "Microsoft.PowerShell.Management",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Join-Path",
+          "module_name": "Microsoft.PowerShell.Management",
+          "old_guard": false,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0",
+          "builtin_manifest_path_required": true,
+          "observed_manifest_type": "Manifest",
+          "observed_manifest_path": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\Microsoft.PowerShell.Management\\Microsoft.PowerShell.Management.psd1",
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Get-CimInstance",
+          "module_name": "CimCmdlets",
+          "old_guard": true,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\CimCmdlets",
+          "builtin_manifest_path_required": false,
+          "observed_manifest_type": null,
+          "observed_manifest_path": null,
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Get-NetFirewallProfile",
+          "module_name": "NetSecurity",
+          "old_guard": true,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+          "builtin_manifest_path_required": false,
+          "observed_manifest_type": null,
+          "observed_manifest_path": null,
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Set-NetFirewallProfile",
+          "module_name": "NetSecurity",
+          "old_guard": true,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+          "builtin_manifest_path_required": false,
+          "observed_manifest_type": null,
+          "observed_manifest_path": null,
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Get-NetFirewallRule",
+          "module_name": "NetSecurity",
+          "old_guard": true,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+          "builtin_manifest_path_required": false,
+          "observed_manifest_type": null,
+          "observed_manifest_path": null,
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Get-NetFirewallApplicationFilter",
+          "module_name": "NetSecurity",
+          "old_guard": true,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+          "builtin_manifest_path_required": false,
+          "observed_manifest_type": null,
+          "observed_manifest_path": null,
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "New-NetFirewallRule",
+          "module_name": "NetSecurity",
+          "old_guard": true,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+          "builtin_manifest_path_required": false,
+          "observed_manifest_type": null,
+          "observed_manifest_path": null,
+          "new_policy_predicate_on_recorded_fields": true
+        },
+        {
+          "kind": "command",
+          "name": "Remove-NetFirewallRule",
+          "module_name": "NetSecurity",
+          "old_guard": true,
+          "observed_module_base": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\Modules\\NetSecurity",
+          "builtin_manifest_path_required": false,
+          "observed_manifest_type": null,
+          "observed_manifest_path": null,
+          "new_policy_predicate_on_recorded_fields": true
+        }
+      ],
+      "all21_new_predicates_pass": true,
+      "old_failed_rows": 12
+    },
+    "existing_gate": "The unchanged Windows workflow executes all69 source controls, actual legacy syntax/read-only preflight and the reviewed ordinary route in its original order. This donor does not invoke that workflow.",
+    "native_execution": "NOT_RUN",
+    "model_calls": 0,
+    "quality_evaluation_calls": 0
+  },
+  "exact_source_replacements": [
+    {
+      "old": "$env:PSModulePath = $res11SystemModuleRoot\n$res11ModuleRecords = @()",
+      "replacement": "$env:PSModulePath = $res11SystemModuleRoot\n$res11BuiltinManifestNames = @('Microsoft.PowerShell.Utility','Microsoft.PowerShell.Management')\n$res11ModuleRecords = @()"
+    },
+    {
+      "old": "    $res11Imported = @(Import-Module -Name $res11ModuleManifest -PassThru -ErrorAction Stop)\n    if ($res11Imported.Count -ne 1 -or $res11Imported[0].Name -cne $res11ModuleName -or\n        $res11Imported[0].ModuleBase -ine $res11ModuleBase) {\n        throw 'A native helper module resolved outside its absolute system module directory'\n    }\n",
+      "replacement": "    $res11Imported = @(Import-Module -Name $res11ModuleManifest -PassThru -ErrorAction Stop)\n    $res11IsBuiltinManifest = $res11BuiltinManifestNames -ccontains $res11ModuleName\n    $res11ExpectedModuleBase = $res11ModuleBase\n    if ($res11IsBuiltinManifest) { $res11ExpectedModuleBase = $res11ModuleHome }\n    if ($res11Imported.Count -ne 1 -or $res11Imported[0].Name -cne $res11ModuleName -or\n        $res11Imported[0].ModuleBase -ine $res11ExpectedModuleBase) {\n        throw 'A native helper module resolved outside its absolute system module directory'\n    }\n    if ($res11IsBuiltinManifest -and ([string]$res11Imported[0].ModuleType -cne 'Manifest' -or\n        $res11Imported[0].Path -ine $res11ModuleManifest)) {\n        throw 'A native builtin module did not retain its exact absolute system manifest'\n    }\n"
+    },
+    {
+      "old": "    $res11ExpectedBase = [IO.Path]::Combine($res11SystemModuleRoot, $res11Owner.Value)\n    if ($res11Command.Count -ne 1 -or $res11Command[0].ModuleName -cne $res11Owner.Value -or\n        $null -eq $res11Command[0].Module -or $res11Command[0].Module.ModuleBase -ine $res11ExpectedBase) {\n        throw 'A required native helper command did not resolve to its exact system module'\n    }\n",
+      "replacement": "    $res11ExpectedBase = [IO.Path]::Combine($res11SystemModuleRoot, $res11Owner.Value)\n    $res11ExpectedManifest = [IO.Path]::Combine($res11ExpectedBase, $res11Owner.Value + '.psd1')\n    $res11IsBuiltinManifest = $res11BuiltinManifestNames -ccontains $res11Owner.Value\n    if ($res11IsBuiltinManifest) { $res11ExpectedBase = $res11ModuleHome }\n    if ($res11Command.Count -ne 1 -or $res11Command[0].ModuleName -cne $res11Owner.Value -or\n        $null -eq $res11Command[0].Module -or $res11Command[0].Module.ModuleBase -ine $res11ExpectedBase) {\n        throw 'A required native helper command did not resolve to its exact system module'\n    }\n    if ($res11IsBuiltinManifest -and ([string]$res11Command[0].Module.ModuleType -cne 'Manifest' -or\n        $res11Command[0].Module.Path -ine $res11ExpectedManifest)) {\n        throw 'A required native command did not retain its exact absolute builtin manifest'\n    }\n"
+    }
+  ],
+  "exact_fixture_replacements": [
+    {
+      "old": "'module_base': str(module_root / name),",
+      "replacement": "'module_base': str(module_root.parent if name in (\n                         'Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management')\n                         else module_root / name),"
+    },
+    {
+      "old": "'module_base': str(module_root / owner)} for name, owner in owners.items()]",
+      "replacement": "'module_base': str(module_root.parent if owner in (\n                          'Microsoft.PowerShell.Utility', 'Microsoft.PowerShell.Management')\n                          else module_root / owner)} for name, owner in owners.items()]"
+    }
+  ],
+  "author_actions": {
+    "source_execution": 0,
+    "tests_run": 0,
+    "branch_publication": 0,
+    "workflow_runs": 0,
+    "resource_downloads": 0,
+    "model_calls": 0
+  }
+}
