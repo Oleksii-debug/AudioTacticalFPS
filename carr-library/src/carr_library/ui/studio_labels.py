@@ -383,6 +383,7 @@ _UK = {
     'Apply speech settings': 'Застосувати параметри мовлення',
     'Enter speech volume from 0 to 100, using a decimal point.': 'Введіть гучність мовлення від 0 до 100, використовуючи десяткову крапку.',
     'Selected-text speech settings applied. Save the project to retain them.': 'Параметри мовлення виділеного тексту застосовано. Збережіть проєкт, щоб зберегти їх.',
+    'Speech settings are unchanged. No voice assignment was added.': 'Параметри мовлення не змінилися. Окремий голос не призначено.',
     'Rate {rate}; pitch {pitch}; volume {volume}%': 'Швидкість {rate}; висота {pitch}; гучність {volume}%',
     'Manage selected-text voices...': 'Керувати голосами виділеного тексту...',
     'Manage selected-text voices': 'Керування голосами виділеного тексту',

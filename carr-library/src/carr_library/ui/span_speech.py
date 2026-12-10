@@ -185,7 +185,13 @@ def show_span_speech(studio):
                 or binding != (controller.project_id, controller.input_kind, controller.span_voices,
                                controller.voice, controller.language, getattr(studio, '_save_edit_generation', 0))):
             raise ValueError('The Studio text or project changed. Review selected voices again.')
-        require_speech_controls(replace(selection, **settings), metadata.get('controls') or (), tr=tr)
+        updated = replace(selection, **settings)
+        require_speech_controls(updated, metadata.get('controls') or (), tr=tr)
+        # A no-op must not turn an inherited voice into a fixed assignment,
+        # invalidate a completed render or lock the draft against text edits.
+        if existing is None and not updated.has_speech_settings:
+            studio._message(tr('Speech settings are unchanged. No voice assignment was added.'), focus=True)
+            return
         if controller.assign_span_voice(start, end, voice, language=selection.language, **settings):
             studio._changed()
         studio._message(tr('Selected-text speech settings applied. Save the project to retain them.'), focus=True)

@@ -2044,6 +2044,7 @@ class AudioStudioDialog:
                         or controller.draft is not draft or controller.script != source
                         or self._script_dirty or rows != current_rows
                         or capabilities != voice_snapshot(self.voice_rows)
+                        or selected_source_offsets(self.script, source) != (start, end)
                         or binding != (controller.project_id, controller.input_kind, controller.span_voices,
                                        controller.voice, controller.language,
                                        getattr(self, '_save_edit_generation', 0))):

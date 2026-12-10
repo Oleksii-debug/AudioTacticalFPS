@@ -231,6 +231,63 @@ class SpanSpeechTests(unittest.TestCase):
             self.assertFalse(studio.changes)
             self.assertIn('не підтримує', str(studio.errors[-1]))
 
+    def test_default_apply_on_unassigned_range_keeps_render_and_editable_draft(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            private = root / 'private'
+            private.mkdir()
+            controller = StudioController(private_root=private)
+            controller.new(self.source, source_id=self.draft.source_id)
+            controller.configure(voice='fixture:voice')
+            path = controller.save(root / 'studio.json')
+            saved, before = path.read_bytes(), controller.to_dict()
+            result = controller.result = {'output': 'earlier completed master'}
+            studio = studio_harness(controller, self.start, self.end, [asdict(SpeechFixture().voices()[0])])
+            with patch('carr_library.ui.span_speech.choose_speech_settings',
+                       return_value={'rate': 0, 'pitch': 0, 'volume': 1.0}):
+                show_span_speech(studio)
+            self.assertFalse(studio.errors)
+            self.assertFalse(studio.changes)
+            self.assertIn('Окремий голос не призначено', studio.messages[-1])
+            self.assertIsNone(controller.span_voices)
+            self.assertIs(controller.result, result)
+            self.assertFalse(controller.dirty)
+            self.assertEqual(controller.to_dict(), before)
+            self.assertEqual(path.read_bytes(), saved)
+            self.assertTrue(controller.edit_script(self.source + ' New reading text.'))
+
+    def test_moving_selection_during_either_voice_review_refuses_old_range(self):
+        for moved_at in (1, 2):
+            with self.subTest(moved_at=moved_at), TemporaryDirectory() as folder:
+                root = Path(folder)
+                private = root / 'private'
+                private.mkdir()
+                controller = StudioController(private_root=private)
+                controller.new(self.source, source_id=self.draft.source_id)
+                controller.configure(voice='fixture:voice')
+                controller.assign_span_voice(self.start, self.end, 'fixture:voice', language='uk', rate=2)
+                path = controller.save(root / 'studio.json')
+                saved, before = path.read_bytes(), controller.to_dict()
+                result = controller.result = {'output': 'earlier completed master'}
+                studio = studio_harness(controller, self.start, self.end, [asdict(SpeechFixture().voices()[0])])
+                calls = []
+
+                def choose(*args):
+                    calls.append(True)
+                    if len(calls) == moved_at:
+                        studio.script.selection = (0, 5)
+                    return 0
+
+                with patch('carr_library.ui.research_actions.NativeDialogs.choose', side_effect=choose):
+                    AudioStudioDialog.choose_span_voice(studio)
+                self.assertEqual(len(calls), moved_at)
+                self.assertIn('changed', str(studio.errors[-1]))
+                self.assertFalse(studio.changes)
+                self.assertIs(controller.result, result)
+                self.assertFalse(controller.dirty)
+                self.assertEqual(controller.to_dict(), before)
+                self.assertEqual(path.read_bytes(), saved)
+
     def test_sapi_default_capabilities_are_bound_to_its_installed_adapter(self):
         rows = [asdict(Voice('sapi5:token', 'Installed voice', ('en',), 'sapi5')),
                 asdict(Voice('other:voice', 'Other voice', ('en',), 'other', controls=('pitch',)))]
