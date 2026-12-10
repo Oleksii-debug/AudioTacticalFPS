@@ -45,13 +45,17 @@ def _list_intro(line):
 # clause. Never guess a speaker from a name or assign unmarked quoted titles.
 _QUOTE = re.compile(r'“([^“”«»\n]+)”|«([^“”«»\n]+)»|"([^"“”«»\n]+)"')
 _WORD = r"[^\W\d_]+(?:[-’'][^\W\d_]+)*"
+# Multiword reporting subjects must use explicit capitalized EN/UK name tokens.
+# Keep single-word reporting subjects and never infer identity from the name.
+_NAME_WORD = r"[A-ZА-ЯІЇЄҐ][^\W\d_]*(?:[-’'][^\W\d_]+)*"
+_SPEAKER = rf"(?:{_WORD}|(?-i:{_NAME_WORD}(?:\s+{_NAME_WORD}){{1,2}}))"
 _REPORT_EN = r"(?:said|asked|answered|replied|whispered|shouted|exclaimed|murmured)"
 _REPORT_UK = r"(?:сказав|сказала|запитав|запитала|відповів|відповіла|прошепотів|прошепотіла|вигукнув|вигукнула|мовив|мовила|промовив|промовила)"
 _REPORT_BEFORE = re.compile(
-    rf"(?:{_WORD}\s+{_REPORT_EN}|{_WORD}\s+{_REPORT_UK})\s*[:,]\s*$", re.IGNORECASE)
+    rf"(?:{_SPEAKER}\s+{_REPORT_EN}|{_SPEAKER}\s+{_REPORT_UK})\s*[:,]\s*$", re.IGNORECASE)
 _REPORT_AFTER = re.compile(
-    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_WORD}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_WORD}|"
-    rf"{_WORD}\s+{_REPORT_UK}|{_REPORT_UK}\s+{_WORD})\s*[.!?…]\s*$", re.IGNORECASE)
+    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_SPEAKER}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_SPEAKER}|"
+    rf"{_SPEAKER}\s+{_REPORT_UK}|{_REPORT_UK}\s+{_SPEAKER})\s*[.!?…]\s*$", re.IGNORECASE)
 
 
 def _attributed_quote(line):
@@ -164,6 +168,7 @@ def suggest(source):
             counts[value[0]] = counts.get(value[0], 0) + 1
     turns, offset = [], 0
     list_context = False
+    list_started = False
     for index, raw in enumerate(lines):
         body = raw.rstrip('\r\n')
         line = body.strip()
@@ -173,11 +178,15 @@ def suggest(source):
         if dash:
             if list_context:
                 value = None
+                list_started = True
             else:
                 spoken, after = _dash_attribution(dash.group(2).strip())
                 value = ('Dialogue', spoken)
-        else:
+        elif line or list_started:
+            # Blank lines before the first list item are normal in documents.
+            # After an item, a blank line still ends the contiguous dash run.
             list_context = _list_intro(line)
+            list_started = False
         if not dash and value:
             label = value[0]
             neighbors = named[max(0, index - 1):index] + named[index + 1:index + 2]
