@@ -728,7 +728,7 @@ class WholeRequestAuditorTests(unittest.TestCase):
 
     def test_resource_successor_alias_changes_only_the_model_and_approval_identity(self):
         from unittest.mock import patch
-        self.assertEqual(audit.MODEL, 'qwen3-30b-a3b-instruct-2507-iq3_xxs')
+        self.assertEqual(audit.MODEL, 'qwen3-4b-instruct-2507-q8_0')
         wire, spans, document, prompt, schema = audit.expected_request(self.selected, self.frozen)
         fingerprint = audit.request_fingerprint(prompt, document, schema)
         with patch.object(audit, 'MODEL', 'qwen2.5-7b-instruct-q4_k_m'):
@@ -753,33 +753,6 @@ class WholeRequestAuditorTests(unittest.TestCase):
             self.assertTrue(any('Original wire differs' in error
                                 for error in report['cases'][0]['errors']))
 
-
-
-    def test_moe_resource_keeps_the_exact_4b_protocol_and_only_changes_model_identity(self):
-        from unittest.mock import patch
-        wire, spans, document, prompt, schema = audit.expected_request(self.selected, self.frozen)
-        fingerprint = audit.request_fingerprint(prompt, document, schema)
-        with patch.object(audit, 'MODEL', 'qwen3-4b-instruct-2507-q8_0'):
-            prior, prior_spans, prior_document, prior_prompt, prior_schema = audit.expected_request(
-                self.selected, self.frozen)
-            prior_fingerprint = audit.request_fingerprint(prior_prompt, prior_document, prior_schema)
-        self.assertEqual(dict(wire, model='qwen3-4b-instruct-2507-q8_0'), prior)
-        self.assertEqual((document, prompt, schema), (prior_document, prior_prompt, prior_schema))
-        self.assertEqual(list(spans), list(prior_spans))
-        self.assertNotEqual(fingerprint, prior_fingerprint)
-        self.assertEqual(wire['max_tokens'], 1536)
-
-    def test_original_4b_alias_cannot_be_relabelled_as_a_moe_first_response(self):
-        with tempfile.TemporaryDirectory(prefix='qwen3-moe-alias-inert-') as tmp:
-            root = Path(tmp)
-            args = inert_cohort(root, self.frozen)
-            request = audit.read(root/'case-01/request.json')
-            request['model'] = 'qwen3-4b-instruct-2507-q8_0'
-            write(root/'case-01/request.json', request)
-            report = audit.audit(args)
-            self.assertEqual(report['mechanical_verdict'], 'FAIL')
-            self.assertTrue(any('Original wire differs' in error
-                                for error in report['cases'][0]['errors']))
 
     def test_reasoning_rejects_nonprintable_unicode_without_repair(self):
         for bad in ('x\u00ad','x\u200b','x\u200d','x\u202e','x\ufeff','x\u2028',

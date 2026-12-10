@@ -1,4 +1,4 @@
-"""Frozen nine exposed prerequisites for one prospective MoE resource successor.
+"""Frozen nine exposed prerequisites for the ordinary4B proof-prompt successor.
 
 The existing qualifier owns every product operation and model attempt. This
 module only binds inputs, invokes one unchanged ten-case run, and audits first
@@ -15,8 +15,6 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-
-from scripts import research_model_resource_preflight as resource_preflight
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -85,6 +83,9 @@ PRIOR_NINE = {"source_commit": "bd277d25982bb1f6baf7d83052ab16211fc20368", "run_
 REASONED_INTAKE = {"path":"docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/root-intake.json","sha256":"2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374"}
 REASONED_REVIEWS = [{"path":"docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v1-v5.json","sha256":"21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94"},{"path":"docs/release-control/evidence/plan6-first-reasoned-sourcefix-0ffaf-20261209/independent-review-v6-v9.json","sha256":"e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4"}]
 PRIOR_REASONED = {"source_commit":"0ffaf1c895e7e71aeb9b3b23def407e016275fd7","run_id":48469461751,"run_attempt":1,"status":"FAIL","requests":90,"responses":90,"automatic_passes":85,"independent_accepted":78,"meaning_failures":12,"saved_drafts":90,"protocol_rejections":0,"backup_restores":9,"archive_commit":"5d6f49208e4d99748da9fd164654cd12a6fbe3d1","original_intake_sha256":"2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374","independent_review_sha256":["21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94","e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4"],"outputs_replaced":False}
+MOE_INTAKE = {"path":"docs/release-control/evidence/plan6-first-moe-e68ea-20261210/complete-original-intake.json","sha256":"37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08"}
+MOE_REVIEW = {"path":"docs/release-control/evidence/plan6-first-moe-e68ea-20261210/independent-first90-review.json","sha256":"733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97"}
+PRIOR_MOE = {"source_commit":"e68ea3e1e909eba6a05a8ab0be795bd353012e93","run_id":48479765022,"run_attempt":1,"status":"FAIL","model":"qwen3-30b-a3b-instruct-2507-iq3_xxs","requests":90,"responses":90,"automatic_passes":79,"independent_accepted":76,"meaning_failures":14,"backup_restores":9,"archive_commit":"66784d23df91a03451298dadf8a65e753c28da23","original_intake_sha256":"37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08","independent_review_sha256":"733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97","outputs_replaced":False}
 SOURCE_LABEL_CHANGE = {"source_pr": 3770, "source_commit": "ee3c83dbea134f81682584512688187ebeee8bf3", "fields": ["title", "edition"], "combined_source_and_label_bytes": 24000, "max_sources": 32, "private_notes_or_locators_disclosed": False, "ordinary_consent_discloses_labels": True, "frozen_catalog_metadata_binding": True}
 PROTOCOL_CHANGE = {"previous_draft_schema": "carr-research-draft/6", "draft_schema": "carr-research-draft/7", "audit_fields": ["reasoning", "verdict"], "reasoning_max_chars": 800, "verdicts": ["answer", "abstain"], "whole_response_validation_before_verdict": True, "stored_draft_schema": "carr-research-draft/1", "provider_model_runtime_unchanged": True, "strict_text_validation_unchanged": True, "findings_and_source_bounds_unchanged": True}
 RESOURCE_CHANGE = dict(previous_claims=33, claims=33, max_sources=32,
@@ -96,14 +97,14 @@ RESEARCH_WIRE = dict(draft_schema='carr-research-draft/7',
                      assessment_reference='whole_original_request_reasoned_verdict', max_output_tokens=1536)
 SERVER_PARAMETERS = ('--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 '
                      '--n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536')
-MODEL_FILENAME = 'Qwen_Qwen3-30B-A3B-Instruct-2507-IQ3_XXS.gguf'
+MODEL_FILENAME = 'Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf'
 MODEL_IDENTITY = {
-    "name": "qwen3-30b-a3b-instruct-2507-iq3_xxs",
+    "name": "qwen3-4b-instruct-2507-q8_0",
     "server_version": "6000 (4762ad73)",
     "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
     "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
     "weight_sha256": [
-        "292daa2b66aec59d075532d0bcf05010bf4a3b012a4216c28dc021b73d1e9ab4"
+        "260b5b5b6ad73e44df81a43ea1f5c11c37007b6bac18eb3cd2016e8667c19662"
     ],
     "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
     "server_n_predict": 1536
@@ -121,7 +122,8 @@ INVENTORY_PATHS = ('src', 'bootstrap', 'scripts', 'tests/research', 'tests/reade
     '../.github/workflows/res11-request-scope-research.yml',
     '../.github/workflows/res11-qwen3-research-regression.yml',
     '../.github/workflows/res11-reasoned-research-regression.yml',
-    '../.github/workflows/res11-moe-research-regression.yml')
+    '../.github/workflows/res11-moe-research-regression.yml',
+    '../.github/workflows/res11-proof-research-regression.yml')
 
 
 def require(condition, message):
@@ -205,8 +207,6 @@ def load_campaign(root, path, digest):
             'The research server cap or frozen execution parameters changed.')
     require(campaign['model'] == MODEL_IDENTITY,
             'The single fixed Qwen3 resource or approved b6000 runtime identity changed.')
-    require(campaign['model_resource_preflight'] == resource_preflight.POLICY,
-            'The prospective resource requires its unchanged physical, commit, cgroup, disk and pointer gates.')
     require(campaign['policy']['sha256'] == POLICY_SHA256, 'The original acceptance policy changed.')
     policy = decode(bound_file(root, campaign['policy']))
     require(policy['required_case_count'] == 10 and set(policy['required_languages']) == {'en', 'uk'},
@@ -279,6 +279,12 @@ def load_campaign(root, path, digest):
                 'The complete original reasoned first90 failure and both independent reviews must remain bound.')
     require(campaign['prior_reasoned_first90'] == PRIOR_REASONED,
             'The original reasoned first90 failure may not be replaced or relabelled.')
+    for required in (MOE_INTAKE, MOE_REVIEW):
+        require(any(item['path'] == required['path'] and item['sha256'] == required['sha256']
+                    for item in preserved),
+                'The complete first30B originals and final independent review must remain bound.')
+    require(campaign['prior_moe_first90'] == PRIOR_MOE,
+            'The original first30B failure may not be replaced or relabelled.')
     require(campaign['source_label_change'] == SOURCE_LABEL_CHANGE,
             'Authenticated title and edition labels need the exact reviewed request and consent scope.')
     require(campaign['protocol_change'] == PROTOCOL_CHANGE,
@@ -446,13 +452,6 @@ def execute_one(root, campaign, digest, source, cohort_id, output, *, evaluator=
 
 
 def audit_runtime(output, campaign):
-    identity = read_json(output / 'artifact-info.json')
-    pointer = read_raw(output / 'resource-lfs-pointer.txt', limit=2048)
-    for phase, name in (('before-acquisition', 'resource-preflight.json'),
-                        ('before-load', 'resource-preflight-before-load.json')):
-        resource_preflight.verify_receipt(read_json(output / name), pointer,
-            source=identity['source_commit'], campaign_sha256=identity['campaign_sha256'],
-            cohort=identity['cohort_id'], phase=phase)
     expected = campaign['model']
     require(read_raw(output / 'server-parameters.txt').decode().strip() == expected['server_parameters'],
             'Actual server parameters differ from the frozen campaign.')
@@ -685,7 +684,7 @@ def audit_cohort(campaign, fixtures, digest, source, cohort_id, output, *, execu
 
 
 def artifact_name(source, cohort_id):
-    return 'res11-moe-cohort-' + source + '-' + cohort_id
+    return 'res11-reasoned-cohort-' + source + '-' + cohort_id
 
 
 def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, source_job_result, matrix_job_result):

@@ -61,7 +61,8 @@ def frozen(tmp_path):
              campaign.WIRE6_REVIEW, campaign.WIRE6_INTAKE,
              campaign.WIRE7_INTAKE, campaign.WIRE4_INTAKE, campaign.WIRE4_REVIEW,
              campaign.QWEN3_INTAKE, campaign.QWEN3_REVIEW, campaign.NINE_CAPTURE,
-             campaign.REASONED_INTAKE, *campaign.REASONED_REVIEWS)],
+             campaign.REASONED_INTAKE, *campaign.REASONED_REVIEWS,
+             campaign.MOE_INTAKE, campaign.MOE_REVIEW)],
         prior_wire4_first70=dict(campaign.PRIOR_WIRE4),
         prior_wire5_first70=dict(campaign.PRIOR_WIRE5),
         prior_wire6_first70=dict(campaign.PRIOR_WIRE6),
@@ -69,7 +70,7 @@ def frozen(tmp_path):
         prior_qwen3_first70=dict(campaign.PRIOR_QWEN3),
         prior_nine_cohorts=dict(campaign.PRIOR_NINE),
         prior_reasoned_first90=deepcopy(campaign.PRIOR_REASONED),
-        model_resource_preflight=deepcopy(campaign.resource_preflight.POLICY),
+        prior_moe_first90=deepcopy(campaign.PRIOR_MOE),
         source_label_change=deepcopy(campaign.SOURCE_LABEL_CHANGE),
         protocol_change=deepcopy(campaign.PROTOCOL_CHANGE),
         research_wire=dict(campaign.RESEARCH_WIRE),
@@ -102,10 +103,30 @@ def test_all_nine_exact_original_labels_remain_exposed(frozen):
     assert {c['id']:c['sha256'] for c in spec['cohorts']}==campaign.KNOWN_CORPORA
     assert sum(len(v) for v in fixtures.values())==90
     assert spec['schedule']['max_parallel']==7
-    assert campaign.artifact_name(SOURCE, 'regression-v1') == 'res11-moe-cohort-' + SOURCE + '-regression-v1'
+    assert campaign.artifact_name(SOURCE, 'regression-v1') == 'res11-reasoned-cohort-' + SOURCE + '-regression-v1'
     assert spec['fresh_cases']==0 and spec['production_acceptance'] is False
 
 @pytest.mark.parametrize('mutate',[
+    lambda s:s['prior_reasoned_first90'].update(status='PASS'),
+    lambda s:s['prior_reasoned_first90'].update(outputs_replaced=True),
+    lambda s:s['prior_reasoned_first90'].update(independent_accepted=85),
+    lambda s:s['prior_reasoned_first90'].update(meaning_failures=0),
+    lambda s:s['prior_reasoned_first90'].update(archive_commit='0'*40),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.REASONED_INTAKE['path']]),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.REASONED_REVIEWS[0]['path']]),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.REASONED_REVIEWS[1]['path']]),
+    lambda s:s['prior_moe_first90'].update(status='PASS'),
+    lambda s:s['prior_moe_first90'].update(outputs_replaced=True),
+    lambda s:s['prior_moe_first90'].update(independent_accepted=79),
+    lambda s:s['prior_moe_first90'].update(meaning_failures=0),
+    lambda s:s['prior_moe_first90'].update(archive_commit='0'*40),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.MOE_INTAKE['path']]),
+    lambda s:s.update(preserved_evidence=
+        [item for item in s['preserved_evidence'] if item['path'] != campaign.MOE_REVIEW['path']]),
     lambda s:s['preserved_evidence'].clear(),
     lambda s:s['preserved_evidence'].append(dict(s['preserved_evidence'][0])),
     lambda s:s['preserved_evidence'][0].update(sha256='0'*64),
@@ -174,22 +195,6 @@ def test_all_nine_exact_original_labels_remain_exposed(frozen):
     lambda s:s['protocol_change'].update(whole_response_validation_before_verdict=False),
     lambda s:s['protocol_change'].update(strict_text_validation_unchanged=False),
     lambda s:s['protocol_change']['verdicts'].append('partial'),
-    lambda s:s['prior_reasoned_first90'].update(status='PASS'),
-    lambda s:s['prior_reasoned_first90'].update(outputs_replaced=True),
-    lambda s:s['prior_reasoned_first90'].update(independent_accepted=85),
-    lambda s:s['prior_reasoned_first90'].update(meaning_failures=0),
-    lambda s:s['prior_reasoned_first90'].update(archive_commit='0'*40),
-    lambda s:s['preserved_evidence'].__setitem__(slice(None),
-        [item for item in s['preserved_evidence'] if item['path'] != campaign.REASONED_INTAKE['path']]),
-    lambda s:s['preserved_evidence'].__setitem__(slice(None),
-        [item for item in s['preserved_evidence'] if item['path'] != campaign.REASONED_REVIEWS[0]['path']]),
-    lambda s:s['preserved_evidence'].__setitem__(slice(None),
-        [item for item in s['preserved_evidence'] if item['path'] != campaign.REASONED_REVIEWS[1]['path']]),
-    lambda s:s['model_resource_preflight'].update(required_available_memory_bytes=1),
-    lambda s:s['model_resource_preflight'].update(retries=1),
-    lambda s:s['model_resource_preflight'].update(host_settings_changed=True),
-    lambda s:s['model_resource_preflight']['resource'].update(sha256='0'*64),
-    lambda s:s['model'].update(name='qwen3-4b-instruct-2507-q8_0'),
     lambda s:s['policy'].update(sha256='0'*64),
 ])
 def test_exposure_bounds_previous_failure_and_policy_cannot_be_relabelled(frozen,mutate):
@@ -270,30 +275,6 @@ def test_empty_aggregate_preserves_incomplete_failure_and_no_product_acceptance(
 def _inert_runtime_receipts(root):
     """Only small fabricated receipt files; no runtime or weights are loaded."""
     model = deepcopy(campaign.MODEL_IDENTITY)
-    gate = campaign.resource_preflight
-    identity = dict(source_commit=SOURCE, campaign_sha256=DIGEST, cohort_id='regression-v1')
-    put(root/'artifact-info.json', identity)
-    (root/'resource-lfs-pointer.txt').write_bytes(gate.POINTER)
-    host = dict(platform='linux', observed_at='INERT_SYNTHETIC_OBSERVATION',
-        disk=dict(path='/inert', free_bytes=64*1024**3, used_bytes=0, total_bytes=64*1024**3),
-        meminfo_raw='MemTotal: 67108864 kB\nMemAvailable: 33554432 kB\nCommitLimit: 33554432 kB\nCommitted_AS: 0 kB\n',
-        overcommit_memory_raw='2\n',
-        cgroup=dict(version=2, membership_raw='0::/job\n',
-            mountinfo_raw='31 24 0:27 / /sys/fs/cgroup rw - cgroup2 cgroup rw\n',
-            controllers_raw='cpu memory\n', root='/sys/fs/cgroup', entries=[
-                dict(path='/sys/fs/cgroup/job', kind='OBSERVED',
-                     maximum_raw='max\n', current_raw='0\n'),
-                dict(path='/sys/fs/cgroup', kind='GLOBAL_ROOT_WITHOUT_MEMORY_FILES',
-                     maximum_raw=None, current_raw=None)]))
-    for phase, name in (('before-acquisition', 'resource-preflight.json'),
-                        ('before-load', 'resource-preflight-before-load.json')):
-        put(root/name, dict(schema=gate.SCHEMA, status='PASS', source_commit=SOURCE,
-            campaign_sha256=DIGEST, cohort='regression-v1', phase=phase,
-            policy=deepcopy(gate.POLICY), resource=deepcopy(gate.RESOURCE),
-            inference_calls=0, weight_downloads=0, retries=0, host_settings_changed=False,
-            metadata_requests=1 if phase=='before-acquisition' else 0,
-            pointer_sha256=sha256(gate.POINTER).hexdigest(), pointer_bytes=len(gate.POINTER),
-            host=deepcopy(host), assessment=gate.assess_host(host, acquired=phase=='before-load')))
     (root/'server-parameters.txt').write_text(model['server_parameters']+'\n', encoding='utf-8')
     (root/'server-executable.sha256').write_text(
         model['server_executable_sha256']+'  llama-server\n', encoding='utf-8')
@@ -308,7 +289,7 @@ def _inert_runtime_receipts(root):
 def test_fixed_one_file_resource_receipt_preserves_the_runtime_and_namespace_audits(tmp_path):
     spec = _inert_runtime_receipts(tmp_path)
     assert len(spec['model']['weight_sha256']) == 1
-    assert spec['model']['name'] == 'qwen3-30b-a3b-instruct-2507-iq3_xxs'
+    assert spec['model']['name'] == 'qwen3-4b-instruct-2507-q8_0'
     campaign.audit_runtime(tmp_path, spec)
 
 @pytest.mark.parametrize('mutation', ['retired-extra-shard', 'retired-filename', 'wrong-digest', 'missing-after'])
@@ -327,26 +308,6 @@ def test_one_file_runtime_audit_rejects_partial_or_relabelled_model_receipts(tmp
     else:
         (tmp_path/'model-after.txt').write_text('runtime.zip: OK\n', encoding='utf-8')
     with pytest.raises(ValueError, match='model input|Model inputs'):
-        campaign.audit_runtime(tmp_path, spec)
-
-
-@pytest.mark.parametrize('filename', ['resource-preflight.json', 'resource-preflight-before-load.json'])
-@pytest.mark.parametrize('mutation', ['missing', 'source', 'physical', 'claimed-pass', 'policy'])
-def test_runtime_receipt_requires_both_original_host_fit_decisions(tmp_path, filename, mutation):
-    spec = _inert_runtime_receipts(tmp_path)
-    path = tmp_path/filename
-    if mutation == 'missing':
-        path.unlink()
-    else:
-        value = json.loads(path.read_text(encoding='utf-8'))
-        if mutation == 'source': value['source_commit'] = 'c'*40
-        elif mutation == 'physical':
-            value['host']['meminfo_raw'] = value['host']['meminfo_raw'].replace(
-                'MemAvailable: 33554432', 'MemAvailable: 1')
-        elif mutation == 'claimed-pass': value['status'] = 'FAIL'
-        else: value['policy']['workspace_reserve_bytes'] = 0
-        put(path, value)
-    with pytest.raises((ValueError, FileNotFoundError)):
         campaign.audit_runtime(tmp_path, spec)
 
 
