@@ -113,6 +113,12 @@ class SelectionAndResults(unittest.TestCase):
         self.assertEqual(len(repeated), 2)
         self.assertEqual({key: Counter(value for _, value in plans['A'])[key] for key in repeated}, repeated)
 
+    def test_all_canonical_union_selectors_resolve_to_retained_source_modules(self):
+        plans = M.partition([*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS])
+        for _, selector in plans['A'] + plans['B']:
+            with self.subTest(selector=selector):
+                self.assertTrue((M.ROOT / selector.split('::', 1)[0]).is_file())
+
     def test_final_extension_cannot_replace_duplicate_or_expand_the_retained_prefix(self):
         arguments = [*M.ORIGINAL_OPTIONS, *M.BASE_SELECTORS]
         required = M.FINAL_ADDITIONAL_SUITES
