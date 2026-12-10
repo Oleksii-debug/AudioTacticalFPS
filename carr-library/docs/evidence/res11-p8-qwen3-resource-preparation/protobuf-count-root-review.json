@@ -1,0 +1,46 @@
+{
+  "schema": "res11-p8-protobuf-count-root-review/1",
+  "decision": "APPROVED_FIRST_CORRECTED_PREPARATION",
+  "source": "3cf2331f3393ceaa65e89d3afb03b8e42d196994",
+  "tree": "49ad5516f3dbd4496ed7b57f6f502c8db512dc38",
+  "first_failure": {
+    "source": "d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8",
+    "run": 48480244483,
+    "attempt": 1,
+    "archive": "0643bf98072740308e1140d89343018652fd5599",
+    "inference_calls": 0,
+    "publisher_payloads": 0,
+    "controls_run": 37,
+    "assertion_failures": 0,
+    "error_records": 18,
+    "passing_control_functions": 22,
+    "control_functions_with_errors": 15,
+    "first_error": "RepeatedScalarContainer does not implement .count()."
+  },
+  "correction": {
+    "path": "carr-library/scripts/prepare_p8_qwen3_scoring_head.py",
+    "old_blob": "6dee373a226a003edb8da22ddad1474d333a2c7e",
+    "new_blob": "ad049fe91cfc784cb6e513be3ed649a6877627c6",
+    "sha256": "27b79e59f3226cbe82f1b1c3c3ac88e5989d5e94f397a4d7fd0f963b0ef722ee",
+    "bytes": 80565,
+    "from": "scale.input.count(quantizer.output[1])",
+    "to": "list(scale.input).count(quantizer.output[1])",
+    "exact_inverse": "All80559originalbytes recovered; all37controls andworkflowunchanged.",
+    "meaning": "List conversion supplies the standard sequence count API without changing element order, tail selection or multiplicity requirement."
+  },
+  "author_freeze": {
+    "blob": "b23a77f7720cc6997e0aa948f35e09d302dc8ca3",
+    "sha256": "76dc274e72775b5b193a0426294226499a924e0283957fd324cdb0e775947182"
+  },
+  "unchanged": {
+    "graph_resource": true,
+    "tokenizer": true,
+    "quantization_math": true,
+    "quality_or_thresholds": true,
+    "process_or_byte_bounds": true,
+    "workflow": "dd03ca182cd04ec62bf7d0ff2691bb03220079a0",
+    "controls": 37
+  },
+  "scope": "One first attempt of a concretely corrected source. Zero inference; actual graph compatibility and quality remain unestablished.",
+  "plan6": "NOT_DONE"
+}

@@ -1,0 +1,192 @@
+{
+  "schema": "carr-p8-protobuf-container-correction-freeze/1",
+  "status": "SOURCE_CORRECTION_READY_FOR_PARENT_REVIEW",
+  "failed_first_source": {
+    "commit": "d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8",
+    "tree": "88bb2d77322bce4f8525fb5ffe16a74cb2477dca",
+    "run_id": 48480244483,
+    "run_attempt": 1,
+    "job_id": 148925762560,
+    "conclusion": "failure",
+    "publisher_requests": 0,
+    "model_calls": 0,
+    "quality_evaluations": 0
+  },
+  "first_failure_archive": {
+    "commit": "0643bf98072740308e1140d89343018652fd5599",
+    "tree": "056726a87fb6156cee8b2a110933e79f85690a06",
+    "parent": "d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8",
+    "scope": "Exactly six evidence additions; no original source change.",
+    "evidence_prefix": "carr-library/docs/release-control/evidence/plan6-first-p8-preparation-controls-d45f-20261209",
+    "files": [
+      {
+        "path": "original-job.log",
+        "blob": "6609776a39d1bd1b93e0548aa4e65d9a8ac58d96",
+        "bytes": 70624,
+        "sha256": "f90a452581bd04ef168e1f520921ab0907ee53b9fbdf6aff6fb3bfe1e0e0d890"
+      },
+      {
+        "path": "original-run-api.json",
+        "blob": "c69ebe83a14f4e96549f17e0172638b7543b0dbd",
+        "bytes": 13637,
+        "sha256": "b88965316d4287f7724964c52ada889a3127c901307aba5425cd63c24a2dfc08"
+      },
+      {
+        "path": "original-jobs-api.json",
+        "blob": "d2c9afd0e7ef9d7aaee7253926971eb042449f5f",
+        "bytes": 3290,
+        "sha256": "90dab90918ef90fe230fe8ce8904b90fc11f8fef995ba557f7c4ed915a6a3a89"
+      },
+      {
+        "path": "original-artifacts-api.json",
+        "blob": "dd29ed8d40655f15639afb99c9b151aaf7f547a7",
+        "bytes": 842,
+        "sha256": "61453d5c2a4ba92b0224b3e960d95f90791bfffd4c52ab23fe497c0803906ddb"
+      },
+      {
+        "path": "inert-controls-from-job-log.json",
+        "blob": "27620f2c1712e2d28e81d12f9727af5f2b83762c",
+        "bytes": 389,
+        "sha256": "1ce52f57e8bb121edec3ddcabe6efae7efb17ff2f029b6136620b5dedc5c243d"
+      },
+      {
+        "path": "intake-and-diagnosis.json",
+        "blob": "a4296e2ed405ea6fe306b67d17eb69ee2f3324db",
+        "bytes": 9826,
+        "sha256": "ef60ed23abdb545cde6fc35abd01ae1f0300d7054939b7e736cef8cfe913ba94"
+      }
+    ]
+  },
+  "corrected_source": {
+    "commit": "3cf2331f3393ceaa65e89d3afb03b8e42d196994",
+    "tree": "49ad5516f3dbd4496ed7b57f6f502c8db512dc38",
+    "parent": "0643bf98072740308e1140d89343018652fd5599",
+    "scope": "Exactly one modified source file, one line added and one removed.",
+    "path": "carr-library/scripts/prepare_p8_qwen3_scoring_head.py",
+    "original": {
+      "blob": "6dee373a226a003edb8da22ddad1474d333a2c7e",
+      "bytes": 80559,
+      "sha256": "bd20785d27b70747ded597fa12ebf12c1a6ab49ad61f7772f23f83fa5a3d2df4"
+    },
+    "corrected": {
+      "blob": "ad049fe91cfc784cb6e513be3ed649a6877627c6",
+      "bytes": 80565,
+      "sha256": "27b79e59f3226cbe82f1b1c3c3ac88e5989d5e94f397a4d7fd0f963b0ef722ee"
+    },
+    "replacement": {
+      "count": 1,
+      "before": "scale.input.count(quantizer.output[1])",
+      "after": "list(scale.input).count(quantizer.output[1])"
+    }
+  },
+  "workflow_unchanged": {
+    "path": ".github/workflows/res11-p8-qwen3-resource-preparation.yml",
+    "blob": "dd03ca182cd04ec62bf7d0ff2691bb03220079a0",
+    "bytes": 4441,
+    "sha256": "dc31ddd4a823378d26e6ef79378eb1da6d2a0bd823272094f2806438a7c23ee6"
+  },
+  "exact_change_reason": "The first mandatory inert controls encountered 18 error records at the same unsupported protobuf RepeatedScalarContainer.count call. Explicit conversion to list supplies the intended count operation without changing the assertion or graph contract.",
+  "first_controls": {
+    "declared_functions": 37,
+    "executed_functions": 37,
+    "passed_functions": 22,
+    "functions_with_errors": 15,
+    "error_records": 18,
+    "assertion_failures": 0,
+    "skipped": 0,
+    "exception": "AttributeError: 'google._upb._message.RepeatedScalarContainer' object has no attribute 'count'",
+    "reader_versions": {
+      "ml_dtypes": "0.5.4",
+      "numpy": "2.3.5",
+      "onnx": "1.20.1",
+      "protobuf": "6.33.2",
+      "typing_extensions": "4.15.0"
+    }
+  },
+  "validation": {
+    "archive_exact_six_additions": true,
+    "corrected_exact_one_modified_file": true,
+    "one_addition_one_deletion": true,
+    "inverse_source_bytes_equal": true,
+    "self_test_suffix_bytes_equal": true,
+    "controls": 37
+  },
+  "remote_readbacks": [
+    {
+      "path": "original-job.log",
+      "blob": "6609776a39d1bd1b93e0548aa4e65d9a8ac58d96",
+      "bytes": 70624,
+      "sha256": "f90a452581bd04ef168e1f520921ab0907ee53b9fbdf6aff6fb3bfe1e0e0d890",
+      "exact_readback": true
+    },
+    {
+      "path": "original-run-api.json",
+      "blob": "c69ebe83a14f4e96549f17e0172638b7543b0dbd",
+      "bytes": 13637,
+      "sha256": "b88965316d4287f7724964c52ada889a3127c901307aba5425cd63c24a2dfc08",
+      "exact_readback": true
+    },
+    {
+      "path": "original-jobs-api.json",
+      "blob": "d2c9afd0e7ef9d7aaee7253926971eb042449f5f",
+      "bytes": 3290,
+      "sha256": "90dab90918ef90fe230fe8ce8904b90fc11f8fef995ba557f7c4ed915a6a3a89",
+      "exact_readback": true
+    },
+    {
+      "path": "original-artifacts-api.json",
+      "blob": "dd29ed8d40655f15639afb99c9b151aaf7f547a7",
+      "bytes": 842,
+      "sha256": "61453d5c2a4ba92b0224b3e960d95f90791bfffd4c52ab23fe497c0803906ddb",
+      "exact_readback": true
+    },
+    {
+      "path": "inert-controls-from-job-log.json",
+      "blob": "27620f2c1712e2d28e81d12f9727af5f2b83762c",
+      "bytes": 389,
+      "sha256": "1ce52f57e8bb121edec3ddcabe6efae7efb17ff2f029b6136620b5dedc5c243d",
+      "exact_readback": true
+    },
+    {
+      "path": "intake-and-diagnosis.json",
+      "blob": "a4296e2ed405ea6fe306b67d17eb69ee2f3324db",
+      "bytes": 9826,
+      "sha256": "ef60ed23abdb545cde6fc35abd01ae1f0300d7054939b7e736cef8cfe913ba94",
+      "exact_readback": true
+    },
+    {
+      "path": "corrected_script",
+      "blob": "ad049fe91cfc784cb6e513be3ed649a6877627c6",
+      "bytes": 80565,
+      "sha256": "27b79e59f3226cbe82f1b1c3c3ac88e5989d5e94f397a4d7fd0f963b0ef722ee",
+      "exact_readback": true
+    }
+  ],
+  "unchanged_contracts": [
+    "All 37 inert control functions and their subtests are byte-identical.",
+    "All graph acquisition and metadata pins are byte-identical.",
+    "Graph head transformation, whole-hidden quantization, output columns, scale/zero handling and failure rules are byte-identical apart from the container compatibility expression.",
+    "The prospective midpoint selection rule is byte-identical; no score, cutoff, or quality result exists.",
+    "420 second acquisition, 240 second transform, 900 second child, 8 GiB address and 6 GiB scratch bounds are byte-identical.",
+    "Workflow, dependencies, zero-inference boundary and artifact retention are byte-identical."
+  ],
+  "evidence_limits": {
+    "original_artifact_zip": "Metadata pin only; its body has not been received. The complete original decoded job log and final APIs are preserved, and the controls JSON is explicitly a derived stdout-line copy.",
+    "actual_graph_abi": "NOT_OBSERVED",
+    "actual_graph_tail": "NOT_OBSERVED",
+    "derived_graph_identity": "NOT_CREATED",
+    "corrected_native_tests": "NOT_RUN",
+    "graph_acquisition": "NOT_RUN_FOR_CORRECTED_SOURCE",
+    "quality_acceptance": "NOT_ASSESSED",
+    "production_activation": false
+  },
+  "author_actions": {
+    "new_branches": 0,
+    "workflow_publications": 0,
+    "workflow_dispatches": 0,
+    "original_reruns": 0,
+    "model_calls": 0,
+    "publisher_resource_acquisitions": 0
+  },
+  "review_request": "Root should independently reconstruct the exact one-expression inverse and compare the immutable child. If approved, publish a fresh source for its first unchanged mandatory controls and bounded zero-inference preparation; do not replace or rerun the original failure."
+}
