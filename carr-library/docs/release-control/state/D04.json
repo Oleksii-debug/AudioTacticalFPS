@@ -429,21 +429,25 @@
         {
           "id": "plan2-selected-span-voice-core-3821",
           "status": "IN_PROGRESS",
-          "candidate_sha": "03d570f094eb50665cc061fb53528ac9f24d4c79",
+          "candidate_sha": "5fc3f204e61f6c459e9467a6d86480f4acc6bdcb",
           "upstream_sha": "4fd58357f090046c83b0fa08db2495242b9e303f",
-          "verified_scope": "Original V3-04 bullet 3, distinct from #3814 dialogue suggestions. Initial bf733a250fbad1ceba54bb49553b8ed3c4ed9a05 Linux primary CI logs: 42 PASS (7 selected-span/35 existing production), 0 fail/skip, actual FFmpeg synthetic voice routing and unaffected cache reuse; Windows pending at observation. Successor 03d570f adds ordinary Studio v5 persisted source-bound voice record, shared document/backup admission, local voice chooser assignment/removal and UA/EN labels, source-bound save/reopen, rejects approximate/cross-page or split combining/CRLF/ZWJ boundaries; active overrides require explicit removal before text/mode edits. Successor tests and source CI pending. No new whole CEU, integration, actual native keyboard/NVDA, voice quality or full backup restore acceptance.",
+          "verified_scope": "Original V3-04 bullet 3, distinct from #3814 dialogue suggestions. Initial bf733a250fbad1ceba54bb49553b8ed3c4ed9a05 Linux primary CI logs: 42 PASS (7 selected-span/35 existing production), 0 fail/skip, actual FFmpeg synthetic voice routing and unaffected cache reuse; Windows pending at observation. Successor 03d570f adds ordinary Studio v5 persisted source-bound voice record, shared document/backup admission, local voice chooser assignment/removal and UA/EN labels, source-bound save/reopen, rejects approximate/cross-page or split combining/CRLF/ZWJ boundaries; active overrides require explicit removal before text/mode edits. Successor tests and source CI pending. No new whole CEU, integration, actual native keyboard/NVDA, voice quality or full backup restore acceptance.\nExact 03d570f successor source qualification accepted: 66 Studio + 9 span voices + 35 production = 110 strict PASS per OS, zero failed/skipped. Primary logs jobs148875036720/148875037060 and independently downloaded original ZIPs CRC/size/SHA256 verified. Windows16363077276 size10452 sha256 c7680b49ed54efec49e896d87f89461bb377bd5f9f51f8a5e43c04d6cfb664b1; Linux16362303213 size6459 sha256 2de71d5d3e690c1a277797b823b0ed1b18a7f6f20ba1eedfcb6ab488a56657e9; both source tree9915287210e1f23286498572175703d7c1e61025, exact tested commit, strict transcript. Added actual backup ZIP creation, restore to separate folder, saved and changed recovery span voices, relocated output, immutable original and no-replace regression to existing PR at 5fc3f204e61f6c459e9467a6d86480f4acc6bdcb (test-only successor), run48470534906 queued at observation. Not yet integration or a whole CEU.",
           "evidence_urls": [
             "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3821",
             "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48464342890",
             "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48464342890/job/148872395479",
             "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/03d570f094eb50665cc061fb53528ac9f24d4c79",
-            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48464950510"
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48464950510",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48464950510/job/148875036720",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48464950510/job/148875037060",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/5fc3f204e61f6c459e9467a6d86480f4acc6bdcb",
+            "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48470534906"
           ],
           "pending_pr": 3821,
-          "pending_run": 48464950510,
-          "blocker": "Successor strict CI pending; full backup/recovery, actual native keyboard EN/UK and real local voice admission/quality not qualified. #3814 overlaps Studio controller/labels but not feature scope; reconcile before merge.",
-          "next_action": "Consume exact initial and successor source receipts, inspect strict logs and artifact bytes if accessible. Qualify full backup/restore and native keyboard/voice admission on permitted environment, reconcile #3814 without duplicate patch, remove temporary workflow before integration. Keep D04-A DONE and D04-B/C evidence intact.",
-          "updated_utc": "2026-12-10T03:30:00Z",
+          "pending_run": 48470534906,
+          "blocker": "Actual snapshot/recovery test pending; ordinary native keyboard EN/UK and real local voice admission/quality unqualified; #3814 overlaps Studio controller/labels; book-audio-part remains excluded.",
+          "next_action": "Consume 48470534906 without repeating accepted 03d570f source scope; fix actual failures, qualify native selected-text choose/remove/save/reopen, reconcile #3814 overlapping paths and remove temporary workflow before merge. No physical/manual or CEU promotion.",
+          "updated_utc": "2026-12-10T04:16:00Z",
           "whole_criterion_promoted": false,
           "whole_plan_promoted": false
         }
