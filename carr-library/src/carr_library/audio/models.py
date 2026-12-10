@@ -167,6 +167,7 @@ class Role:
     pitch: int = 0
     volume: float = 1.0
     effects: tuple[Effect, ...] = ()
+    stem_channels: int = 2
 
     def __post_init__(self):
         text(self.name, 'Role name', 80)
@@ -175,6 +176,8 @@ class Role:
         text(self.voice, 'Voice', 2048)
         text(self.language, 'Language', 80)
         number(self.pan, -1, 1, 'Pan')
+        if type(self.stem_channels) is not int or self.stem_channels not in (1, 2):
+            raise ValueError('Choose one or two channels for the independent role stem.')
         if type(self.rate) is not int or type(self.pitch) is not int:
             raise ValueError('Speech rate and pitch must be integers.')
         number(self.rate, -10, 10, 'Speech rate')
@@ -185,7 +188,8 @@ class Role:
 
     @classmethod
     def from_dict(cls, value):
-        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects'), 'role')
+        value = _strict(value, ('name', 'voice', 'language', 'pan', 'rate', 'pitch', 'volume', 'effects',
+                               'stem_channels'), 'role')
         return cls(**{**value, 'effects': tuple(Effect.from_dict(e) for e in value.get('effects', ()))})
 
 
@@ -602,6 +606,10 @@ class ProductionPlan:
 
     def to_dict(self):
         data = asdict(self)
+        for role, original in zip(data['roles'], self.roles):
+            if original.stem_channels == 2:
+                # Preserve all legacy plan bytes and content-cache identities.
+                role.pop('stem_channels')
         if self.schema_version < 4:
             data.pop('markers')
             data.pop('audio_schema_version')

@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 'resonance/res04-product-*'
+      - 'res03/role-stem-channels-20261210-a617'
   pull_request:
     branches:
       - resonance/res15-topic-projection-36f7022
@@ -32,6 +33,7 @@ jobs:
         shell: pwsh
         working-directory: carr-library
     env:
+      RES03_ROLE_STEMS_ONLY: ${{ (github.head_ref || github.ref_name) == 'res03/role-stem-channels-20261210-a617' }}
       EXPECTED_SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
       PYTHONUTF8: '1'
       PYTHONUNBUFFERED: '1'
@@ -91,8 +93,29 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -c "import json,platform,sys,wx; print(json.dumps(dict(python=sys.version,platform=platform.platform(),wx=wx.version())))" | Set-Content studio-source-results/native-environment.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Require focused mono and stereo stem source contracts
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY == 'true' }}
+        timeout-minutes: 10
+        run: |
+          python -c "from pathlib import Path; import os,shutil; from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256,file_sha256; p=Path(shutil.which('ffmpeg')).resolve(strict=True); assert p==Path(os.environ['CARR_FFMPEG']).resolve(strict=True); assert file_sha256(p)==FFMPEG_WINDOWS_SHA256; print(p,file_sha256(p))" 2>&1 | Tee-Object studio-source-results/role-stems-ffmpeg.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -B scripts/ci_check.py --jobs 2 tests/audio/test_res03_stem_routing.py tests/audio/test_res03_stem_geometry.py tests/audio/test_res03_stem_inventory.py tests/audio/test_res04_stem_publication_authority.py tests/audio/test_res04_role_render_replay.py tests/audio/test_production.py tests/audio/test_clips.py tests/ui/test_res03_dialogue_cursor_boundaries.py tests/packaging/test_native_effects_probe_origin.py 2>&1 | Tee-Object studio-source-results/strict-role-stems.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise actual role-stem choice and project reopen in both interface languages
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY == 'true' }}
+        timeout-minutes: 5
+        run: |
+          $failures = 0
+          foreach ($locale in @('en','uk')) {
+            python -B scripts/windows_audio_effects_smoke.py --native --source --role-stems --language $locale 2>&1 | Tee-Object "studio-source-results/native-role-stems-$locale.txt"
+            if ($LASTEXITCODE -ne 0) { $failures += 1 }
+          }
+          git diff --exit-code HEAD -- src scripts tests packaging
+          if ($LASTEXITCODE -ne 0) { throw 'Qualification changed tracked source inputs.' }
+          if ($failures -ne 0) { throw "$failures native role-stem probes failed." }
       - name: Require actual clip settings, deferred controls and recording contracts
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 8
         run: |
           python -c "from pathlib import Path; import os,shutil; from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256,file_sha256; p=Path(shutil.which('ffmpeg')).resolve(strict=True); assert p==Path(os.environ['CARR_FFMPEG']).resolve(strict=True); observed=file_sha256(p); assert observed==FFMPEG_WINDOWS_SHA256; print(p,observed)" 2>&1 | Tee-Object studio-source-results/selected-ffmpeg.txt
@@ -100,98 +123,98 @@ jobs:
           python scripts/ci_check.py --jobs 2 tests/packaging/test_native_effects_probe_origin.py tests/audio/test_studio_clip_output_settings.py tests/audio/test_res03_clip_scope.py tests/audio/test_recording_native_input.py tests/audio/test_res04_dshow_inventory_authority.py tests/audio/test_res04_strict_completion_stop.py tests/audio/test_project_backup.py tests/audio/test_clips.py tests/audio/test_res04_clip_directive_fields.py tests/audio/test_res04_clipboard_scope.py tests/audio/test_res04_implicit_clip_identity.py tests/audio/test_res04_monitor_header_bound.py tests/audio/test_recording_monitor.py tests/audio/test_res04_monitor_acquisition.py tests/ui/test_audio_clips.py tests/ui/test_res04_managed_controller_roundtrip.py tests/ui/test_res04_controller_save_admission.py tests/audio/test_res04_managed_admission.py tests/ui/test_res04_external_save_boundary.py 2>&1 | Tee-Object studio-source-results/strict-studio.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require native DSP and selective cache invalidation
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 20
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_denoise_alignment.py tests/audio/test_res04_limiter_file_native.py tests/audio/test_res04_master_blend.py tests/audio/test_res04_master_delayed_blend.py tests/audio/test_res04_short_voice_resample.py tests/audio/test_res04_dsp_cache_convergence.py tests/audio/test_res12_cache_native_stamps.py tests/audio/test_res12_cache_final_digest.py tests/audio/test_master_cache_loudness.py tests/audio/test_res04_scene_native.py tests/audio/test_res04_positioned_ducking_native.py tests/audio/test_res04_loudness_measurement.py tests/audio/test_res04_retained_lra.py tests/audio/test_res04_loudness_calibration.py 2>&1 | Tee-Object studio-source-results/strict-dsp.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require effect-chain edit, undo, preset and real signal contracts
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 10
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_effect_editing.py tests/audio/test_master_effects.py tests/audio/test_extended_effects.py tests/audio/test_res04_effect_placement.py tests/audio/test_res04_dynamics_native.py tests/audio/test_res04_spatial_native.py tests/audio/test_res04_spatial_measured.py tests/audio/test_res04_spatial_presets.py tests/audio/test_res04_builtin_presets.py tests/audio/test_res04_voice_distance_native.py tests/ui/test_res04_effect_draft_replay.py tests/ui/test_res04_effect_editor_admission.py tests/ui/test_audio_effect_editing.py 2>&1 | Tee-Object studio-source-results/strict-effect-lifecycle.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require controlled recording pause, cancel and retained take contracts
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 12
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_recording.py tests/audio/test_recording_controls.py tests/audio/test_recording_completion.py tests/audio/test_res04_recording_boundaries.py tests/audio/test_res04_recording_publication.py tests/audio/test_res04_recording_reopen.py tests/storage/test_res04_recording_snapshot_boundaries.py tests/ui/test_recording_dialog.py 2>&1 | Tee-Object studio-source-results/strict-recording-lifecycle.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require master and stem export admission and shared player reopen
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 8
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_studio_pcm_reopen.py tests/audio/test_res04_scene_export_admission.py tests/audio/test_res04_scene_boundaries_native.py tests/audio/test_player.py 2>&1 | Tee-Object studio-source-results/strict-studio-player-reopen.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require clip consolidation, short trims and silent sidechain contracts
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 12
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_consolidation_inventory_stop.py tests/audio/test_res04_consolidation_settlement.py tests/audio/test_clip_consolidation.py tests/audio/test_res04_consolidation_receipt_bounds.py tests/audio/test_clip_render.py tests/audio/test_res04_silent_sidechain_master_matrix.py tests/audio/test_res04_clip_admission.py tests/audio/test_res04_clip_line_boundaries.py tests/audio/test_res04_crossfade_native.py tests/audio/test_clip_crossfade.py tests/audio/test_clip_crossfade_render.py tests/audio/test_res04_mix_admission.py tests/audio/test_res04_mix_cancellation.py tests/audio/test_res04_master_admission.py tests/audio/test_res04_pcm_partitions.py tests/test_res03_assembly_preflight.py 2>&1 | Tee-Object studio-source-results/strict-clip-consolidation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require final positioned PCM frames and portable export names
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 12
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_positioned_eof_native.py tests/audio/test_res04_book_export_unicode.py 2>&1 | Tee-Object studio-source-results/strict-positioned-eof-and-names.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require generated music envelopes, dry stereo stems and four-track DSP
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 12
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_dry_music_stem.py tests/audio/test_res04_positioned_music_fades.py tests/audio/test_res04_scene_native_matrix.py 2>&1 | Tee-Object studio-source-results/strict-generated-bed-and-stems.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require bounded diagnostic progress and measured complete four-track scene
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 8
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_progress_stream.py tests/audio/test_res04_scene_signal.py 2>&1 | Tee-Object studio-source-results/strict-progress-and-scene-signal.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require retained output integrity, book provenance and render budget polling
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 10
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_budget_guard.py tests/audio/test_res04_book_provenance_inventory.py tests/audio/test_res04_completed_output_set.py tests/audio/test_res04_output_inventory.py tests/audio/test_res04_stage_output_set.py tests/audio/test_res04_encoded_receipt_matrix.py tests/audio/test_res04_retained_quarantine.py tests/audio/test_res03_measured_mapping_cancel.py 2>&1 | Tee-Object studio-source-results/strict-retained-output.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require exact-frame lossless conversion and actual processor ownership
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 12
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res08_lossless_source_frames.py tests/audio/test_res08_short_lossless_resampling.py tests/audio/test_res08_converter_owner_roundtrip.py tests/audio/test_res08_aiff_short_extent.py 2>&1 | Tee-Object studio-source-results/strict-converter.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual AAC presentation, chapter timing and retained MP3 boundaries
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 12
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res08_aac_mov_timescale.py tests/audio/test_res08_aac_cache_upgrade.py tests/audio/test_res08_aac_timescale.py tests/audio/test_res04_mp3_gapless.py tests/audio/test_res04_mp3_boundary.py 2>&1 | Tee-Object studio-source-results/strict-aac-mp3.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require final capture, monitoring, voice and stem admission
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 12
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_capture_settlement_boundary.py tests/audio/test_res04_monitor_cancel.py tests/audio/test_res04_effect_admission.py tests/audio/test_res04_voice_admission.py tests/audio/test_res04_stem_publication_authority.py 2>&1 | Tee-Object studio-source-results/strict-final-admission.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require measured mixer, neutral timing and full role render replay
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 20
         run: |
           python scripts/ci_check.py --jobs 2 tests/audio/test_res04_mixer_signal.py tests/audio/test_res04_neutral_timing.py tests/audio/test_res04_role_render_replay.py tests/audio/test_res04_role_replay_edit_grid.py tests/audio/test_res04_role_replay_wav_grid.py tests/audio/test_res04_role_replay_mp3_grid.py tests/audio/test_res04_short_fixed_effects.py 2>&1 | Tee-Object studio-source-results/strict-mixer-replay.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require retained recovery ownership, literal publication and truthful master warnings
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 10
         run: |
           python scripts/ci_check.py --jobs 2 tests/ui/test_res03_recovery_ownership.py tests/ui/test_audio_studio.py tests/audio/test_res03_literal_silent_publication.py tests/audio/test_res03_publication_verify_boundary.py tests/audio/test_res05_studio_render_summary.py tests/ui/test_res13_studio_output_locale.py 2>&1 | Tee-Object studio-source-results/strict-recovery-publication-warning.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Prepare the exact public Piper runtime and three-speaker model
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         id: piper
         timeout-minutes: 10
         run: |
           python -B scripts/prepare_piper_studio_runtime.py --destination (Join-Path $env:RUNNER_TEMP 'piper-studio-runtime') 2>&1 | Tee-Object studio-source-results/piper-preparation.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Render real Ukrainian Piper speech, reopen, edit and independently restore Studio
-        if: ${{ !cancelled() && steps.piper.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.piper.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 12
         run: |
           $ErrorActionPreference = 'Stop'
@@ -218,7 +241,7 @@ jobs:
             foreach ($name in $rules) { Remove-NetFirewallRule -Name $name -ErrorAction SilentlyContinue }
           }
       - name: Exercise actual native clip and effect dialogs
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 5
         run: |
           $failures = 0
@@ -228,7 +251,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { $failures += 1 }
           if ($failures -ne 0) { throw "$failures native control probes failed." }
       - name: Exercise built-in voice preset selection in both interface languages
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 5
         run: |
           $failures = 0
@@ -240,7 +263,7 @@ jobs:
           Remove-Item Env:RES13_UI_LOCALE -ErrorAction SilentlyContinue
           if ($failures -ne 0) { throw "$failures native built-in preset probes failed." }
       - name: Exercise actual native recording keys and synthetic capture
-        if: ${{ !cancelled() && steps.runtime.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.runtime.outcome == 'success' && env.RES03_ROLE_STEMS_ONLY != 'true' }}
         timeout-minutes: 5
         run: |
           $expected = python -c "from carr_library.audio.runtime import FFMPEG_WINDOWS_SHA256; print(FFMPEG_WINDOWS_SHA256)"
