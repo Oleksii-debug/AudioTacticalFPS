@@ -1,0 +1,369 @@
+{
+  "schema": 1,
+  "kind": "derived-original-owner-prerequisite-failure",
+  "status": "FAIL",
+  "source_commit": "ae98c6eaf3777fc76cb1d5753341603661d2c3cb",
+  "run_id": 48501234008,
+  "job_id": 148995774342,
+  "original_log_bytes": 349155,
+  "original_log_sha256": "a545ae67c899499ca8c41936932cedceb242e0cd7575b3e7ed5b4e160886dfb9",
+  "original_source_group": {
+    "modules": 20,
+    "passed": 798,
+    "failed": 0,
+    "skipped": 0
+  },
+  "changed_source_group": {
+    "modules": 12,
+    "passed": 431,
+    "failed": 4,
+    "skipped": 0
+  },
+  "failed_module": "tests/audio/test_res06_book_deadline.py",
+  "observations": {
+    "actual_book_elapsed_seconds": 6.046,
+    "actual_batch_elapsed_seconds": 6.078,
+    "accepted_parts_each": 0,
+    "synthetic_speech_calls_each": 1,
+    "next_part_observer_reached": false,
+    "original_deadline_seconds": 6,
+    "acknowledged_export_fixture_seconds": 5,
+    "acknowledged_export_failures": "RenderCancelled in real renderer before export acknowledgement callback; the patched outer clock does not freeze the renderer real clock"
+  },
+  "source_gate_wall_seconds": 472,
+  "source_gate_timeout_seconds": 720,
+  "step_timeout_exceeded": false,
+  "native_span_voices": "NOT_RUN",
+  "assembly": "NOT_RUN",
+  "installed_qualification": "NOT_RUN",
+  "compact_bootstrap_controller": "NOT_RUN",
+  "first_party_artifact_upload_failure": "Secondary: assembly was not run, so no first-party wheel/proof files existed",
+  "native_director_other_run": {
+    "run_id": 48501240630,
+    "status": "PASS",
+    "unchanged_scope": "exact-source native EN/UK director only"
+  },
+  "modules": [
+    {
+      "timestamp_utc": "2026-12-10T08:11:29.9177376Z",
+      "status": "PASS",
+      "module": "tests/packaging/test_res10_private_package.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.58
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:11:34.9745215Z",
+      "status": "PASS",
+      "module": "tests/packaging/test_res10_core_delivery.py",
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 5.05
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:12:09.6107807Z",
+      "status": "PASS",
+      "module": "tests/ui/test_federated_search.py",
+      "passed": 198,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 34.64
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:12:16.5472584Z",
+      "status": "PASS",
+      "module": "tests/ui/test_federated_labels.py",
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 6.94
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:12:40.6379248Z",
+      "status": "PASS",
+      "module": "tests/search/test_federated.py",
+      "passed": 90,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 24.09
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:12:42.2287722Z",
+      "status": "PASS",
+      "module": "tests/search/test_federated_epub.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.59
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:12:50.0147040Z",
+      "status": "PASS",
+      "module": "tests/search/test_federated_independent.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.78
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:12:57.3651178Z",
+      "status": "PASS",
+      "module": "tests/search/test_federated_pagination.py",
+      "passed": 9,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 7.36
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:12:58.4230632Z",
+      "status": "PASS",
+      "module": "tests/ui/test_search_panel_accessibility.py",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.05
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:13:00.0965839Z",
+      "status": "PASS",
+      "module": "tests/ui/test_res13_desktop_search_locale.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.67
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:15:25.0794117Z",
+      "status": "PASS",
+      "module": "tests/ui/test_res11_exact_edition_search.py",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 145.0
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:15:26.1377114Z",
+      "status": "PASS",
+      "module": "tests/ui/test_desktop_query_jobs.py",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.05
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:15:29.5674270Z",
+      "status": "PASS",
+      "module": "tests/ui/test_desktop_result_modes.py",
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 3.42
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:15:50.5116659Z",
+      "status": "PASS",
+      "module": "tests/ui/test_search_paging.py",
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 20.95
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:16:36.2103673Z",
+      "status": "PASS",
+      "module": "tests/ui/test_reading_desk_actions.py",
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 45.7
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:16:48.5985346Z",
+      "status": "PASS",
+      "module": "tests/reader/test_reading_desk.py",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 12.39
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:16:51.3428861Z",
+      "status": "PASS",
+      "module": "tests/e2e/test_epub_reading_desk.py",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 2.74
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:16:52.4140228Z",
+      "status": "PASS",
+      "module": "tests/audio/test_engine_boundaries.py",
+      "passed": 34,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.08
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:16:57.3196970Z",
+      "status": "PASS",
+      "module": "tests/audio/test_engine_profiles.py",
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 4.89
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:16:59.2503224Z",
+      "status": "PASS",
+      "module": "tests/audio/test_piper_windows_paths.py",
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.94
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:17:18.9315178Z",
+      "status": "PASS",
+      "module": "tests/extract/test_document_formats_xml.py",
+      "passed": 148,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.28
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:17:53.6208991Z",
+      "status": "PASS",
+      "module": "tests/e2e/test_extended_document_workflows.py",
+      "passed": 37,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 35.98
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:17:54.3244761Z",
+      "status": "PASS",
+      "module": "tests/audio/test_res03_book_dispatch_stop.py",
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.7
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:17:55.2554443Z",
+      "status": "PASS",
+      "module": "tests/audio/test_res03_resource_cancel.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.92
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:18:36.9125575Z",
+      "status": "FAIL",
+      "module": "tests/audio/test_res06_book_deadline.py",
+      "passed": 5,
+      "failed": 4,
+      "skipped": 0,
+      "pytest_exit": 1,
+      "elapsed_seconds": 78.0
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:18:37.7256538Z",
+      "status": "PASS",
+      "module": "tests/audio/test_res03_render_stop.py",
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.81
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:18:38.6788054Z",
+      "status": "PASS",
+      "module": "tests/audio/test_res03_batch_run.py",
+      "passed": 59,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.95
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:18:39.5839270Z",
+      "status": "PASS",
+      "module": "tests/audio/test_res03_book_admission.py",
+      "passed": 28,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 0.91
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:18:51.7145455Z",
+      "status": "PASS",
+      "module": "tests/audio/test_res03_batch_stop.py",
+      "passed": 35,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 56.47
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:18:52.9041254Z",
+      "status": "PASS",
+      "module": "tests/audio/test_res03_retained_stop.py",
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 1.19
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:23:50.4817454Z",
+      "status": "PASS",
+      "module": "tests/audio/test_res03_book_error_receipts.py",
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 310.89
+    },
+    {
+      "timestamp_utc": "2026-12-10T08:24:53.1256369Z",
+      "status": "PASS",
+      "module": "tests/audio/test_book_batch.py",
+      "passed": 33,
+      "failed": 0,
+      "skipped": 0,
+      "pytest_exit": 0,
+      "elapsed_seconds": 360.24
+    }
+  ],
+  "interpretation": "The original FAIL is retained. The next fix and run must be recorded separately; successful subsets do not qualify this entire owner run."
+}

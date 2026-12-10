@@ -46,3 +46,37 @@ execution and final archive were **NOT_RUN / NOT_CREATED** at this capture.
 
 No alternate installer, receipt conversion, archive-flattening helper, release
 mutation or rerun of an older application was introduced by this evidence work.
+
+## Original owner run FAIL — retained at 08:24:58 UTC
+
+Run `48501234008` subsequently completed **FAIL** on the unchanged exact
+application above. The first 20 full source modules passed all 798 cases. The
+additional 12 full modules completed with 431 passes and four failures, zero
+skips. All four failures are in the new `test_res06_book_deadline.py`; both
+complete XLSX modules passed all 185 cases on Windows Python 3.11.
+
+The actual six-second book/batch allowances stopped before the first export was
+accepted: observed elapsed times were 6.046 and 6.078 seconds, zero accepted
+parts and one synthetic speech call each. Consequently the fixtures did not
+reach their expected next-part observer. The two acknowledged-export fixtures
+also retained a five-second real renderer allowance despite their frozen outer
+book clock and received `RenderCancelled` before their export callback. These
+are the original observed failures; any fixture correction and later successful
+run must remain separately identified.
+
+The changed source step ran for 472 seconds within its original 720-second cap.
+It was not a workflow timeout. All twelve modules completed. The retained source
+log records the exact per-module counts and durations; the longest two were
+`test_res03_book_error_receipts.py` at 310.89 seconds and `test_book_batch.py` at
+360.24 seconds under the existing two-worker runner.
+
+Native selected-span EN/UK, assembly, installed qualification and compact
+bootstrap were **NOT_RUN**. The first-party evidence upload subsequently failed
+because assembly had not created a wheel or qualification files. The separate
+source-diagnostics upload succeeded: artifact `16382601167`, 18,124 bytes,
+SHA256 `dbd45f9c7d7b2ea7d3a6430e6f0e56d427b52fb9496c6f0c76a022137164665a`.
+
+`application-failed-job.log` retains the full original UTF-8 bytes and
+`application-failed-*-api.json` retain the terminal run, jobs and artifact
+responses. `application-failure-summary.json` is derived. The earlier native
+director EN/UK success remains valid only for its separately recorded scope.
