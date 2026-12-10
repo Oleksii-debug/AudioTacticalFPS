@@ -1,4 +1,4 @@
-name: RES-09 post-release public bilingual source-only diagnostic
+name: RES-09 targeted correction of four linguistic failures
 on:
   pull_request:
     branches: [res14/receive-product-privacy-https-20261208]
@@ -88,7 +88,7 @@ jobs:
           $project = Join-Path $env:GITHUB_WORKSPACE 'canonical/carr-library'
           $canonical = Join-Path $env:GITHUB_WORKSPACE 'canonical'
           if ((git -C $canonical rev-parse HEAD) -cne '406c56932951965e9b460f559653dd225f8a6a57') { throw 'Unexpected exact receiver.' }
-          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/docs/acceptance/res09-postrelease-public-20261209/production_probe.py'
+          $controller = Join-Path $env:GITHUB_WORKSPACE 'control/carr-library/docs/acceptance/res09-postrelease-public-20261209/correction_probe.py'
           $deps = @'
           import importlib.metadata as m, pathlib, struct, subprocess, sys, tomllib
           assert sys.version_info[:3] == (3, 11, 18) and struct.calcsize('P') == 8
@@ -122,7 +122,7 @@ jobs:
           spec=importlib.util.spec_from_file_location('production_probe',controller)
           m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
           from carr_library.providers import ProviderProfile, translation_request, _local_translation_wire
-          assert m.validate_cases()==14
+          assert m.validate_cases()==12
           spec=importlib.util.spec_from_file_location('production_setup',root/'packaging/setup_local_translation.py')
           helper=importlib.util.module_from_spec(spec); spec.loader.exec_module(helper)
           support=helper.context_inputs()
@@ -132,12 +132,15 @@ jobs:
           protocol=helper._protocol(support)
           p=ProviderProfile(id='local-translator',name='Synthetic',provider='libretranslate-local',
               endpoint='http://127.0.0.1:18090',model=m.FAMILY,capabilities=('translation',),local=True)
-          for case,source,target,q,reference,source_url,reference_url,date in m.CASES:
-              request=translation_request(p,q,source,target)
+          for case,source,target,q,focused,historical in m.CASES:
+              terms=tuple(tuple(pair) for pair in m.TERMS[case])
+              request=translation_request(p,q,source,target,terms=terms)
               route,body=_local_translation_wire(p,request)
-              assert route=='/translate'
-              assert json.loads(json.dumps(body))=={'q':q,'source':source,'target':target,'format':'text'}
-              assert reference!=q
+              assert route=='/translate-terminology-v1'
+              assert json.loads(json.dumps(body))=={'q':q,'source':source,'target':target,'format':'text','terms':m.TERMS[case]}
+              assert request.fingerprint(p)!=translation_request(p,q,source,target).fingerprint(p)
+              prompt=protocol.terminology_user_prompt(q,source+'-'+target,terms)
+              assert prompt.endswith(q) and prompt.startswith('Reference the following translations:')
               print(case,source,target,len(q.encode('utf-8')))
           '@
             $preflight | python -I -B -X utf8 - $project $controller
@@ -186,7 +189,7 @@ jobs:
           }
           $rows | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $evidence 'asset-hashes-before.json') -Encoding utf8
           @{status='PASS';phase='pinned acquisition and independent hashes';candidate='406c56932951965e9b460f559653dd225f8a6a57'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $evidence 'preparation-status.json') -Encoding utf8
-      - name: Actual production unassisted bridge under owned firewall rules
+      - name: Actual production terminology bridge under owned firewall rules
         timeout-minutes: 190
         run: |
           $ErrorActionPreference = 'Stop'
@@ -218,8 +221,8 @@ jobs:
             }
             Verify-Offline 'firewall-before.json'
             $receiver = Join-Path $env:GITHUB_WORKSPACE 'canonical'
-            python -I -B -X utf8 (Join-Path $control 'res09-postrelease-public-20261209/production_probe.py') --canonical $receiver --wire $receiver --gateway $receiver --manifest (Join-Path $runtime 'local-translator-runtime.json') --output (Join-Path $evidence 'pair') --allow-loopback
-            if ($LASTEXITCODE -ne 0) { throw 'Actual production unassisted qualification failed.' }
+            python -I -B -X utf8 (Join-Path $control 'res09-postrelease-public-20261209/correction_probe.py') --canonical $receiver --wire $receiver --gateway $receiver --manifest (Join-Path $runtime 'local-translator-runtime.json') --output (Join-Path $evidence 'pair') --allow-loopback
+            if ($LASTEXITCODE -ne 0) { throw 'Actual production terminology qualification failed.' }
             Verify-Offline 'firewall-after.json'
             $before = @(Get-Content -LiteralPath (Join-Path $evidence 'asset-hashes-before.json') -Raw | ConvertFrom-Json)
             foreach ($item in $before) {
@@ -252,7 +255,7 @@ jobs:
             if (@(Compare-Object ($profiles | Sort-Object Name) (@(Get-NetFirewallProfile | Select-Object Name,Enabled) | Sort-Object Name) -Property Name,Enabled).Count -ne 0) { throw 'Profile restoration failed.' }
             @{status='PASS'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $e 'firewall-cleanup.json')
           }
-      - name: Retain only bounded textual public-source evidence
+      - name: Retain only bounded textual synthetic evidence
         if: always()
         id: admission
         run: |
