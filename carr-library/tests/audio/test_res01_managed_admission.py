@@ -77,7 +77,7 @@ def alias():
     def admitted(voice, cancelled, *, publish=None):
         yield None, None, {'voice_id': 'fixture:one', 'languages': ['uk', 'en-us', 'ja']}, None, None
         if publish is not None:
-            publish()
+            publish(lambda: None)
 
     engine._admitted = admitted
     return engine, calls
