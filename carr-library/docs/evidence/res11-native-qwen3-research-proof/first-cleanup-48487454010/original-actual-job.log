@@ -1,0 +1,827 @@
+﻿2026-12-10T06:28:35.5348846Z Current runner version: '2.338.2'
+2026-12-10T06:28:35.5585815Z ##[group]Runner Image Provisioner
+2026-12-10T06:28:35.5586657Z Hosted Compute Agent
+2026-12-10T06:28:35.5587184Z Version: 20261111.635
+2026-12-10T06:28:35.5587772Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T06:28:35.5588502Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T06:28:35.5589116Z Worker ID: {edbba749-e4ff-44e6-966b-d9994dd85358}
+2026-12-10T06:28:35.5589789Z Region: centralus
+2026-12-10T06:28:35.5590327Z Cloud: Azure
+2026-12-10T06:28:35.5590802Z ##[endgroup]
+2026-12-10T06:28:35.5592115Z ##[group]Operating System
+2026-12-10T06:28:35.5592721Z Microsoft Windows Server 2022
+2026-12-10T06:28:35.5593306Z 10.0.20348
+2026-12-10T06:28:35.5593764Z Datacenter
+2026-12-10T06:28:35.5594209Z ##[endgroup]
+2026-12-10T06:28:35.5594722Z ##[group]Runner Image
+2026-12-10T06:28:35.5595237Z Image: windows-2022
+2026-12-10T06:28:35.5595740Z Version: 20261129.381.1
+2026-12-10T06:28:35.5597102Z Included Software: https://github.com/actions/runner-images/blob/win22/20261129.381/images/windows/Windows2022-Readme.md
+2026-12-10T06:28:35.5598649Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261129.381
+2026-12-10T06:28:35.5599541Z ##[endgroup]
+2026-12-10T06:28:35.5600562Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T06:28:35.5602388Z Contents: read
+2026-12-10T06:28:35.5602991Z Metadata: read
+2026-12-10T06:28:35.5603485Z ##[endgroup]
+2026-12-10T06:28:35.5605498Z Secret source: Actions
+2026-12-10T06:28:35.5606419Z Cache mode: write
+2026-12-10T06:28:35.5607079Z Prepare workflow directory
+2026-12-10T06:28:35.6598137Z Prepare all required actions
+2026-12-10T06:28:35.6671958Z Getting action download info
+2026-12-10T06:28:36.0774427Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T06:28:36.2372359Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-10T06:28:36.4260560Z Download action repository 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093' (SHA:d3f86a106a0bac45b974a628896c90dbdf5c8093)
+2026-12-10T06:28:36.9073483Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T06:28:37.3098755Z Complete job name: first-ordinary-model-route
+2026-12-10T06:28:37.5400939Z ##[group]Run git config --global core.autocrlf false
+2026-12-10T06:28:37.5402651Z [36;1mgit config --global core.autocrlf false[0m
+2026-12-10T06:28:37.7455511Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T06:28:37.7457234Z env:
+2026-12-10T06:28:37.7458223Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:37.7459458Z   PYTHONPATH: src;.
+2026-12-10T06:28:37.7460282Z   PYTHONUTF8: 1
+2026-12-10T06:28:37.7461100Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:28:37.7462011Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:28:37.7463052Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:28:37.7464098Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:28:37.7465093Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:28:37.7465948Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:28:37.7466874Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:28:37.7467783Z   DO_NOT_TRACK: 1
+2026-12-10T06:28:37.7468581Z   OMP_NUM_THREADS: 2
+2026-12-10T06:28:37.7469466Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:28:37.7470340Z ##[endgroup]
+2026-12-10T06:28:39.0491964Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T06:28:39.0492566Z with:
+2026-12-10T06:28:39.0492852Z   ref: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:39.0493236Z   persist-credentials: false
+2026-12-10T06:28:39.0493571Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T06:28:39.0496821Z   token: ***
+2026-12-10T06:28:39.0497075Z   ssh-strict: true
+2026-12-10T06:28:39.0497329Z   ssh-user: git
+2026-12-10T06:28:39.0497579Z   clean: true
+2026-12-10T06:28:39.0499596Z   sparse-checkout-cone-mode: true
+2026-12-10T06:28:39.0499977Z   fetch-depth: 1
+2026-12-10T06:28:39.0500232Z   fetch-tags: false
+2026-12-10T06:28:39.0500492Z   show-progress: true
+2026-12-10T06:28:39.0500747Z   lfs: false
+2026-12-10T06:28:39.0500986Z   submodules: false
+2026-12-10T06:28:39.0501278Z   set-safe-directory: true
+2026-12-10T06:28:39.0501579Z   allow-unsafe-pr-checkout: false
+2026-12-10T06:28:39.0501903Z env:
+2026-12-10T06:28:39.0502257Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:39.0502678Z   PYTHONPATH: src;.
+2026-12-10T06:28:39.0502933Z   PYTHONUTF8: 1
+2026-12-10T06:28:39.0503184Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:28:39.0503470Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:28:39.0503784Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:28:39.0504123Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:28:39.0504439Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:28:39.0504697Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:28:39.0504994Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:28:39.0505280Z   DO_NOT_TRACK: 1
+2026-12-10T06:28:39.0505533Z   OMP_NUM_THREADS: 2
+2026-12-10T06:28:39.0505809Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:28:39.0506084Z ##[endgroup]
+2026-12-10T06:28:39.2070122Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T06:28:39.2071748Z ##[group]Getting Git version info
+2026-12-10T06:28:39.2072230Z Working directory is 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-10T06:28:39.3120488Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T06:28:39.3439652Z git version 2.56.1.windows.1
+2026-12-10T06:28:39.3486268Z ##[endgroup]
+2026-12-10T06:28:39.3497039Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\68d18046-5016-4956-bedc-f2577428ae13\.gitconfig'
+2026-12-10T06:28:39.3520648Z Temporarily overriding HOME='D:\a\_temp\68d18046-5016-4956-bedc-f2577428ae13' before making global git config changes
+2026-12-10T06:28:39.3521600Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T06:28:39.3531095Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T06:28:39.3833506Z Deleting the contents of 'D:\a\AudioTacticalFPS\AudioTacticalFPS'
+2026-12-10T06:28:39.3837825Z ##[group]Determining repository object format
+2026-12-10T06:28:39.3839815Z ##[endgroup]
+2026-12-10T06:28:39.3840283Z ##[group]Initializing the repository
+2026-12-10T06:28:39.3849097Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T06:28:39.6943732Z Initialized empty Git repository in D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T06:28:39.6998779Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T06:28:39.7823301Z ##[endgroup]
+2026-12-10T06:28:39.7823696Z ##[group]Disabling automatic garbage collection
+2026-12-10T06:28:39.7838162Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-10T06:28:39.8236613Z ##[endgroup]
+2026-12-10T06:28:39.8236985Z ##[group]Setting up auth
+2026-12-10T06:28:39.8237995Z Removing SSH command configuration
+2026-12-10T06:28:39.8254303Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T06:28:39.8566755Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T06:28:41.2536088Z Removing HTTP extra header
+2026-12-10T06:28:41.2551791Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T06:28:41.2859986Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T06:28:41.7899734Z Removing includeIf entries pointing to credentials config files
+2026-12-10T06:28:41.7910223Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T06:28:41.8197738Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T06:28:42.3097590Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-10T06:28:42.3448066Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D:\a\_temp\git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config
+2026-12-10T06:28:42.3761522Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D:\a\_temp\git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config
+2026-12-10T06:28:42.4162734Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config
+2026-12-10T06:28:42.4491876Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config
+2026-12-10T06:28:42.4787721Z ##[endgroup]
+2026-12-10T06:28:42.4800247Z ##[group]Fetching the repository
+2026-12-10T06:28:42.4801653Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:53.2345439Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T06:28:53.2346289Z  * branch            2e56f3e2325284ce1340d7b442cbeca740bd115f -> FETCH_HEAD
+2026-12-10T06:28:53.2393751Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse --verify --quiet 2e56f3e2325284ce1340d7b442cbeca740bd115f^{object}
+2026-12-10T06:28:53.2731248Z 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:53.2763065Z ##[endgroup]
+2026-12-10T06:28:53.2763707Z ##[group]Determining the checkout info
+2026-12-10T06:28:53.2764363Z ##[endgroup]
+2026-12-10T06:28:53.2772923Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-10T06:28:53.3225534Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-10T06:28:53.3531532Z ##[group]Checking out the ref
+2026-12-10T06:28:53.3539988Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:54.4373718Z Updating files:  33% (2397/7261)
+2026-12-10T06:28:54.4579229Z Updating files:  34% (2469/7261)
+2026-12-10T06:28:54.4798540Z Updating files:  35% (2542/7261)
+2026-12-10T06:28:54.5000907Z Updating files:  36% (2614/7261)
+2026-12-10T06:28:54.5153697Z Updating files:  37% (2687/7261)
+2026-12-10T06:28:54.5323930Z Updating files:  38% (2760/7261)
+2026-12-10T06:28:54.5587914Z Updating files:  39% (2832/7261)
+2026-12-10T06:28:54.5752684Z Updating files:  40% (2905/7261)
+2026-12-10T06:28:54.5921213Z Updating files:  41% (2978/7261)
+2026-12-10T06:28:54.6116392Z Updating files:  42% (3050/7261)
+2026-12-10T06:28:54.6263435Z Updating files:  43% (3123/7261)
+2026-12-10T06:28:54.6562186Z Updating files:  44% (3195/7261)
+2026-12-10T06:28:54.6787532Z Updating files:  45% (3268/7261)
+2026-12-10T06:28:54.6964941Z Updating files:  46% (3341/7261)
+2026-12-10T06:28:54.7307933Z Updating files:  47% (3413/7261)
+2026-12-10T06:28:54.7606860Z Updating files:  48% (3486/7261)
+2026-12-10T06:28:54.7873003Z Updating files:  49% (3558/7261)
+2026-12-10T06:28:54.8666591Z Updating files:  50% (3631/7261)
+2026-12-10T06:28:55.0170833Z Updating files:  51% (3704/7261)
+2026-12-10T06:28:55.1501771Z Updating files:  52% (3776/7261)
+2026-12-10T06:28:55.2303963Z Updating files:  53% (3849/7261)
+2026-12-10T06:28:55.3854608Z Updating files:  54% (3921/7261)
+2026-12-10T06:28:55.4189691Z Updating files:  55% (3994/7261)
+2026-12-10T06:28:55.5010340Z Updating files:  55% (4025/7261)
+2026-12-10T06:28:55.5273131Z Updating files:  56% (4067/7261)
+2026-12-10T06:28:55.5461701Z Updating files:  57% (4139/7261)
+2026-12-10T06:28:55.5708642Z Updating files:  58% (4212/7261)
+2026-12-10T06:28:55.5908432Z Updating files:  59% (4284/7261)
+2026-12-10T06:28:55.6067678Z Updating files:  60% (4357/7261)
+2026-12-10T06:28:55.6244482Z Updating files:  61% (4430/7261)
+2026-12-10T06:28:55.6429610Z Updating files:  62% (4502/7261)
+2026-12-10T06:28:55.6607376Z Updating files:  63% (4575/7261)
+2026-12-10T06:28:55.6798821Z Updating files:  64% (4648/7261)
+2026-12-10T06:28:55.7000052Z Updating files:  65% (4720/7261)
+2026-12-10T06:28:55.7160468Z Updating files:  66% (4793/7261)
+2026-12-10T06:28:55.7345381Z Updating files:  67% (4865/7261)
+2026-12-10T06:28:55.7519520Z Updating files:  68% (4938/7261)
+2026-12-10T06:28:55.7717119Z Updating files:  69% (5011/7261)
+2026-12-10T06:28:55.7903024Z Updating files:  70% (5083/7261)
+2026-12-10T06:28:55.8084605Z Updating files:  71% (5156/7261)
+2026-12-10T06:28:55.8235677Z Updating files:  72% (5228/7261)
+2026-12-10T06:28:55.8393856Z Updating files:  73% (5301/7261)
+2026-12-10T06:28:55.8554841Z Updating files:  74% (5374/7261)
+2026-12-10T06:28:55.8699313Z Updating files:  75% (5446/7261)
+2026-12-10T06:28:55.8832593Z Updating files:  76% (5519/7261)
+2026-12-10T06:28:55.8971337Z Updating files:  77% (5591/7261)
+2026-12-10T06:28:55.9106111Z Updating files:  78% (5664/7261)
+2026-12-10T06:28:55.9244531Z Updating files:  79% (5737/7261)
+2026-12-10T06:28:55.9393510Z Updating files:  80% (5809/7261)
+2026-12-10T06:28:55.9549018Z Updating files:  81% (5882/7261)
+2026-12-10T06:28:55.9700717Z Updating files:  82% (5955/7261)
+2026-12-10T06:28:55.9843203Z Updating files:  83% (6027/7261)
+2026-12-10T06:28:56.0003700Z Updating files:  84% (6100/7261)
+2026-12-10T06:28:56.0172947Z Updating files:  85% (6172/7261)
+2026-12-10T06:28:56.0336743Z Updating files:  86% (6245/7261)
+2026-12-10T06:28:56.0493330Z Updating files:  87% (6318/7261)
+2026-12-10T06:28:56.0672928Z Updating files:  88% (6390/7261)
+2026-12-10T06:28:56.0813619Z Updating files:  89% (6463/7261)
+2026-12-10T06:28:56.0970651Z Updating files:  90% (6535/7261)
+2026-12-10T06:28:56.1122662Z Updating files:  91% (6608/7261)
+2026-12-10T06:28:56.1277832Z Updating files:  92% (6681/7261)
+2026-12-10T06:28:56.1429580Z Updating files:  93% (6753/7261)
+2026-12-10T06:28:56.1576510Z Updating files:  94% (6826/7261)
+2026-12-10T06:28:56.1773548Z Updating files:  95% (6898/7261)
+2026-12-10T06:28:56.2387248Z Updating files:  96% (6971/7261)
+2026-12-10T06:28:56.2552218Z Updating files:  97% (7044/7261)
+2026-12-10T06:28:56.2705772Z Updating files:  98% (7116/7261)
+2026-12-10T06:28:56.2871741Z Updating files:  99% (7189/7261)
+2026-12-10T06:28:56.2872258Z Updating files: 100% (7261/7261)
+2026-12-10T06:28:56.2872530Z Updating files: 100% (7261/7261), done.
+2026-12-10T06:28:56.3046414Z Note: switching to '2e56f3e2325284ce1340d7b442cbeca740bd115f'.
+2026-12-10T06:28:56.3046913Z 
+2026-12-10T06:28:56.3047218Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T06:28:56.3048033Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T06:28:56.3049126Z state without impacting any branches by switching back to a branch.
+2026-12-10T06:28:56.3049613Z 
+2026-12-10T06:28:56.3049919Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T06:28:56.3050632Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T06:28:56.3050915Z 
+2026-12-10T06:28:56.3051037Z   git switch -c <new-branch-name>
+2026-12-10T06:28:56.3051230Z 
+2026-12-10T06:28:56.3051321Z Or undo this operation with:
+2026-12-10T06:28:56.3051488Z 
+2026-12-10T06:28:56.3051731Z   git switch -
+2026-12-10T06:28:56.3051849Z 
+2026-12-10T06:28:56.3052069Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T06:28:56.3052416Z 
+2026-12-10T06:28:56.3052660Z HEAD is now at 2e56f3e res11: validate observed Windows builtin manifest identities
+2026-12-10T06:28:56.3308146Z ##[endgroup]
+2026-12-10T06:28:56.3748335Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-10T06:28:56.4031977Z 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:56.4066225Z ##[group]Removing auth
+2026-12-10T06:28:56.4066528Z Removing SSH command configuration
+2026-12-10T06:28:56.4079805Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T06:28:56.4382050Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T06:28:56.9689296Z Removing HTTP extra header
+2026-12-10T06:28:56.9691133Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T06:28:57.0131346Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T06:28:57.5278986Z Removing includeIf entries pointing to credentials config files
+2026-12-10T06:28:57.5286644Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T06:28:57.5576360Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T06:28:57.5577224Z includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T06:28:57.5577953Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T06:28:57.5578392Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T06:28:57.5612471Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T06:28:57.5886165Z D:\a\_temp\git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config
+2026-12-10T06:28:57.5921503Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git.path D\:\\a\\_temp\\git\-credentials\-87faae99\-8944\-4d80\-bfa4\-b90eeedfbfa7\.config
+2026-12-10T06:28:57.6219244Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T06:28:57.6484417Z D:\a\_temp\git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config
+2026-12-10T06:28:57.6518638Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-87faae99\-8944\-4d80\-bfa4\-b90eeedfbfa7\.config
+2026-12-10T06:28:57.6817450Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T06:28:57.7082193Z /github/runner_temp/git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config
+2026-12-10T06:28:57.7121586Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-87faae99\-8944\-4d80\-bfa4\-b90eeedfbfa7\.config
+2026-12-10T06:28:57.7435079Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T06:28:57.7689710Z /github/runner_temp/git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config
+2026-12-10T06:28:57.7723698Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-87faae99\-8944\-4d80\-bfa4\-b90eeedfbfa7\.config
+2026-12-10T06:28:57.8017723Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T06:28:58.3256648Z Removing credentials config 'D:\a\_temp\git-credentials-87faae99-8944-4d80-bfa4-b90eeedfbfa7.config'
+2026-12-10T06:28:58.3267355Z ##[endgroup]
+2026-12-10T06:28:58.3505480Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T06:28:58.3505881Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T06:28:58.3506312Z [36;1mNew-Item -ItemType Directory res11-native-qwen3-proof-results | Out-Null[0m
+2026-12-10T06:28:58.3506756Z [36;1m$sha = (git rev-parse HEAD).Trim()[0m
+2026-12-10T06:28:58.3507219Z [36;1mif ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong source checkout' }[0m
+2026-12-10T06:28:58.3507804Z [36;1m$sha | Set-Content res11-native-qwen3-proof-results/source-commit.txt[0m
+2026-12-10T06:28:58.3546199Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T06:28:58.3546551Z env:
+2026-12-10T06:28:58.3546789Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:58.3547098Z   PYTHONPATH: src;.
+2026-12-10T06:28:58.3547288Z   PYTHONUTF8: 1
+2026-12-10T06:28:58.3547467Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:28:58.3547678Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:28:58.3547927Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:28:58.3548179Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:28:58.3548401Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:28:58.3548586Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:28:58.3548800Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:28:58.3549008Z   DO_NOT_TRACK: 1
+2026-12-10T06:28:58.3549178Z   OMP_NUM_THREADS: 2
+2026-12-10T06:28:58.3549363Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:28:58.3549556Z ##[endgroup]
+2026-12-10T06:28:58.7859586Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-10T06:28:58.7860102Z with:
+2026-12-10T06:28:58.7860313Z   python-version: 3.11.9
+2026-12-10T06:28:58.7860546Z   architecture: x64
+2026-12-10T06:28:58.7860742Z   check-latest: false
+2026-12-10T06:28:58.7863704Z   token: ***
+2026-12-10T06:28:58.7864033Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-10T06:28:58.7864440Z   update-environment: true
+2026-12-10T06:28:58.7864663Z   allow-prereleases: false
+2026-12-10T06:28:58.7864872Z   freethreaded: false
+2026-12-10T06:28:58.7865055Z env:
+2026-12-10T06:28:58.7865279Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:58.7865592Z   PYTHONPATH: src;.
+2026-12-10T06:28:58.7865768Z   PYTHONUTF8: 1
+2026-12-10T06:28:58.7865944Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:28:58.7866152Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:28:58.7866390Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:28:58.7866670Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:28:58.7866902Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:28:58.7867090Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:28:58.7867304Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:28:58.7867515Z   DO_NOT_TRACK: 1
+2026-12-10T06:28:58.7867688Z   OMP_NUM_THREADS: 2
+2026-12-10T06:28:58.7867876Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:28:58.7868074Z ##[endgroup]
+2026-12-10T06:28:58.9304508Z ##[group]Installed versions
+2026-12-10T06:28:58.9348542Z Successfully set up CPython (3.11.9)
+2026-12-10T06:28:58.9349269Z ##[endgroup]
+2026-12-10T06:28:58.9658932Z ##[group]Run actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+2026-12-10T06:28:58.9659534Z with:
+2026-12-10T06:28:58.9659994Z   name: res11-native-qwen3-prerequisites-2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:58.9660512Z   path: D:\a\_temp/res11-native-qwen3-prerequisites
+2026-12-10T06:28:58.9660806Z   merge-multiple: false
+2026-12-10T06:28:58.9661043Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T06:28:58.9661305Z   run-id: 48487454010
+2026-12-10T06:28:58.9661487Z env:
+2026-12-10T06:28:58.9661708Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:58.9662219Z   PYTHONPATH: src;.
+2026-12-10T06:28:58.9662412Z   PYTHONUTF8: 1
+2026-12-10T06:28:58.9662598Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:28:58.9662808Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:28:58.9663045Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:28:58.9663296Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:28:58.9663552Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:28:58.9663739Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:28:58.9663954Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:28:58.9664163Z   DO_NOT_TRACK: 1
+2026-12-10T06:28:58.9664344Z   OMP_NUM_THREADS: 2
+2026-12-10T06:28:58.9664533Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:28:58.9664825Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:28:58.9665291Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T06:28:58.9665745Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:28:58.9666152Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:28:58.9666553Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:28:58.9666867Z ##[endgroup]
+2026-12-10T06:28:59.1353559Z Downloading single artifact
+2026-12-10T06:28:59.1591620Z (node:2492) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-10T06:28:59.1593014Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-10T06:28:59.3367464Z Preparing to download the following artifacts:
+2026-12-10T06:28:59.3369105Z - res11-native-qwen3-prerequisites-2e56f3e2325284ce1340d7b442cbeca740bd115f (ID: 16372494286, Size: 44689, Expected Digest: sha256:815b1172e056a7d2ffa498d08717cbbeaefae2a235962ba49ef4a279a30dbbea)
+2026-12-10T06:28:59.5209898Z Redirecting to blob download url: https://productionresultssa5.blob.core.windows.net/actions-results/35153024-97bc-8c17-9da0-63b6f90189a8/workflow-job-run-dec2d205-cd3f-5ef6-b2a2-dd3ad0382763/artifacts/17fb126f73e69796b7e183873ec012fdb18e8867bda02e223f435d985916f87e.zip
+2026-12-10T06:28:59.5211397Z Starting download of artifact to: D:\a\_temp\res11-native-qwen3-prerequisites
+2026-12-10T06:28:59.6883211Z (node:2492) [DEP0005] DeprecationWarning: Buffer() is deprecated due to security and usability issues. Please use the Buffer.alloc(), Buffer.allocUnsafe(), or Buffer.from() methods instead.
+2026-12-10T06:28:59.7333699Z SHA256 digest of downloaded artifact is 815b1172e056a7d2ffa498d08717cbbeaefae2a235962ba49ef4a279a30dbbea
+2026-12-10T06:28:59.7334830Z Artifact download completed successfully.
+2026-12-10T06:28:59.7335138Z Total of 1 artifact(s) downloaded
+2026-12-10T06:28:59.7341593Z Download artifact has finished successfully
+2026-12-10T06:28:59.7584628Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T06:28:59.7585137Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T06:28:59.7585559Z [36;1m$lockPath = 'packaging/windows-python.json'[0m
+2026-12-10T06:28:59.7586514Z [36;1mif ((Get-FileHash -LiteralPath $lockPath -Algorithm SHA256).Hash.ToLowerInvariant() -cne '5b182edde45a20c40e879e3f5d933ad34433ede426806e86c7b4417df1a8491b') { throw 'Pinned Python source lock changed' }[0m
+2026-12-10T06:28:59.7587518Z [36;1m$lock = Get-Content -LiteralPath $lockPath -Raw | ConvertFrom-Json[0m
+2026-12-10T06:28:59.7588051Z [36;1m$archive = Join-Path $env:RUNNER_TEMP 'res11-native-source-python-3.11.18.tar.gz'[0m
+2026-12-10T06:28:59.7588623Z [36;1m$runtime = Join-Path $env:RUNNER_TEMP 'res11-native-source-python-3.11.18'[0m
+2026-12-10T06:28:59.7589408Z [36;1mif ((Test-Path -LiteralPath $archive) -or (Test-Path -LiteralPath $runtime)) { throw 'Pinned Python preparation refuses to reuse an existing target' }[0m
+2026-12-10T06:28:59.7590710Z [36;1mcurl.exe --fail --location --proto '=https' --proto-redir '=https' --max-redirs 4 --connect-timeout 30 --max-time 240 --max-filesize 25470122 --header 'Accept-Encoding: identity' --output $archive $lock.download.url[0m
+2026-12-10T06:28:59.7591826Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:28:59.7592110Z [36;1m@'[0m
+2026-12-10T06:28:59.7592336Z [36;1mimport hashlib, json, pathlib, sys, tarfile[0m
+2026-12-10T06:28:59.7592716Z [36;1marchive, target, evidence = map(pathlib.Path, sys.argv[1:4])[0m
+2026-12-10T06:28:59.7593087Z [36;1mif archive.stat().st_size != 25470122:[0m
+2026-12-10T06:28:59.7593468Z [36;1m    raise ValueError('Pinned standalone Python archive size changed.')[0m
+2026-12-10T06:28:59.7593858Z [36;1mwith archive.open('rb') as stream:[0m
+2026-12-10T06:28:59.7594200Z [36;1m    digest = hashlib.file_digest(stream, 'sha256').hexdigest()[0m
+2026-12-10T06:28:59.7594694Z [36;1mif digest != 'f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f':[0m
+2026-12-10T06:28:59.7595246Z [36;1m    raise ValueError('Pinned standalone Python archive checksum changed.')[0m
+2026-12-10T06:28:59.7595632Z [36;1mtarget.mkdir(exist_ok=False)[0m
+2026-12-10T06:28:59.7595924Z [36;1mwith tarfile.open(archive, 'r:gz') as payload:[0m
+2026-12-10T06:28:59.7596228Z [36;1m    members = payload.getmembers()[0m
+2026-12-10T06:28:59.7596603Z [36;1m    if len(members) > 50000 or sum(m.size for m in members) > 512 * 1024 * 1024:[0m
+2026-12-10T06:28:59.7597108Z [36;1m        raise ValueError('Python archive exceeds the existing packaging bounds.')[0m
+2026-12-10T06:28:59.7597507Z [36;1m    for member in members:[0m
+2026-12-10T06:28:59.7597782Z [36;1m        parts = pathlib.Path(member.name).parts[0m
+2026-12-10T06:28:59.7598251Z [36;1m        if not parts or parts[0] != 'python' or '..' in parts or not (member.isfile() or member.isdir()):[0m
+2026-12-10T06:28:59.7598803Z [36;1m            raise ValueError('Unexpected pinned Python archive member.')[0m
+2026-12-10T06:28:59.7599206Z [36;1m    payload.extractall(target, filter='data')[0m
+2026-12-10T06:28:59.7599623Z [36;1mresult = dict(schema='res11-source-python-preparation/1', status='PASS',[0m
+2026-12-10T06:28:59.7600172Z [36;1m    target='cpython-3.11.18-windows-x86_64-none', archive_bytes=archive.stat().st_size,[0m
+2026-12-10T06:28:59.7600769Z [36;1m    archive_sha256=digest, members=len(members), unpacked_bytes=sum(m.size for m in members),[0m
+2026-12-10T06:28:59.7601408Z [36;1m    python=str(target / 'python/python.exe'), application_built=False, application_installed=False,[0m
+2026-12-10T06:28:59.7601898Z [36;1m    model_calls=0, automatic_retry=False)[0m
+2026-12-10T06:28:59.7602283Z [36;1mraw = (json.dumps(result, sort_keys=True, indent=2) + '\n').encode('utf-8')[0m
+2026-12-10T06:28:59.7602805Z [36;1mwith (evidence / 'standalone-python-preparation.json').open('xb') as stream:[0m
+2026-12-10T06:28:59.7603216Z [36;1m    stream.write(raw)[0m
+2026-12-10T06:28:59.7606476Z [36;1mprint(raw.decode('utf-8'), end='')[0m
+2026-12-10T06:28:59.7606970Z [36;1m'@ | python -B - $archive $runtime 'res11-native-qwen3-proof-results'[0m
+2026-12-10T06:28:59.7607408Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:28:59.7607817Z [36;1m$pinnedPython = Join-Path $runtime 'python/python.exe'[0m
+2026-12-10T06:28:59.7609207Z [36;1m& $pinnedPython -B -c "import json,platform,struct,sys; assert sys.version_info[:3] == (3,11,18); assert sys.platform == 'win32' and struct.calcsize('P') == 8; print(json.dumps(dict(python=sys.version,executable=sys.executable,platform=platform.platform())))" | Tee-Object res11-native-qwen3-proof-results/standalone-python-runtime.json[0m
+2026-12-10T06:28:59.7610542Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:28:59.7611079Z [36;1m"CARR_PINNED_SOURCE_PYTHON=$pinnedPython" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-10T06:28:59.7699694Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T06:28:59.7700037Z env:
+2026-12-10T06:28:59.7700305Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:28:59.7700622Z   PYTHONPATH: src;.
+2026-12-10T06:28:59.7700971Z   PYTHONUTF8: 1
+2026-12-10T06:28:59.7701154Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:28:59.7701379Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:28:59.7701615Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:28:59.7701874Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:28:59.7702103Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:28:59.7702291Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:28:59.7702505Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:28:59.7702708Z   DO_NOT_TRACK: 1
+2026-12-10T06:28:59.7702886Z   OMP_NUM_THREADS: 2
+2026-12-10T06:28:59.7703074Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:28:59.7703362Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:28:59.7703804Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T06:28:59.7704301Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:28:59.7704717Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:28:59.7705106Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:28:59.7705421Z ##[endgroup]
+2026-12-10T06:29:00.3402881Z   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+2026-12-10T06:29:00.3403789Z                                  Dload  Upload  Total   Spent   Left   Speed
+2026-12-10T06:29:00.3404049Z 
+2026-12-10T06:29:00.4722131Z   0      0   0      0   0      0      0      0                              0
+2026-12-10T06:29:00.4723286Z   0      0   0      0   0      0      0      0                              0
+2026-12-10T06:29:00.4723758Z   0      0   0      0   0      0      0      0                              0
+2026-12-10T06:29:00.6353984Z 
+2026-12-10T06:29:00.9527054Z   0      0   0      0   0      0      0      0                              0
+2026-12-10T06:29:00.9527880Z 100 24.29M 100 24.29M   0      0 33.77M      0                              0
+2026-12-10T06:29:00.9528385Z 100 24.29M 100 24.29M   0      0 33.76M      0                              0
+2026-12-10T06:29:00.9528876Z 100 24.29M 100 24.29M   0      0 33.76M      0                              0
+2026-12-10T06:29:05.3282929Z {
+2026-12-10T06:29:05.3283279Z   "application_built": false,
+2026-12-10T06:29:05.3283678Z   "application_installed": false,
+2026-12-10T06:29:05.3284028Z   "archive_bytes": 25470122,
+2026-12-10T06:29:05.3284618Z   "archive_sha256": "f31751f4a8483f5ac7cd77ad83f8dfb80d9f2a7245bff1585e27516c777fb46f",
+2026-12-10T06:29:05.3285365Z   "automatic_retry": false,
+2026-12-10T06:29:05.3285709Z   "members": 4019,
+2026-12-10T06:29:05.3285986Z   "model_calls": 0,
+2026-12-10T06:29:05.3286483Z   "python": "D:\\a\\_temp\\res11-native-source-python-3.11.18\\python\\python.exe",
+2026-12-10T06:29:05.3288255Z   "schema": "res11-source-python-preparation/1",
+2026-12-10T06:29:05.3288730Z   "status": "PASS",
+2026-12-10T06:29:05.3289076Z   "target": "cpython-3.11.18-windows-x86_64-none",
+2026-12-10T06:29:05.3289516Z   "unpacked_bytes": 71734531
+2026-12-10T06:29:05.3289836Z }
+2026-12-10T06:29:05.5196718Z {"python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "executable": "D:\\a\\_temp\\res11-native-source-python-3.11.18\\python\\python.exe", "platform": "Windows-10-10.0.20348-SP0"}
+2026-12-10T06:29:05.5766170Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T06:29:05.5766662Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T06:29:05.5767134Z [36;1m$venv = Join-Path $env:RUNNER_TEMP 'res11-native-qwen3-actual-venv'[0m
+2026-12-10T06:29:05.5767583Z [36;1m& $env:CARR_PINNED_SOURCE_PYTHON -B -m venv $venv[0m
+2026-12-10T06:29:05.5767935Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:29:05.5768295Z [36;1m$python = Join-Path $venv 'Scripts/python.exe'[0m
+2026-12-10T06:29:05.5768827Z [36;1m& $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock[0m
+2026-12-10T06:29:05.5769337Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:29:05.5769863Z [36;1m& $python -B -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock[0m
+2026-12-10T06:29:05.5771225Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:29:05.5771594Z [36;1m& $python -B -m pip check[0m
+2026-12-10T06:29:05.5771902Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:29:05.5774091Z [36;1m& $python -B -c "import carr_library,importlib.metadata as m,pathlib,platform,sys,wx,json; root=pathlib.Path('.').resolve(); assert sys.version_info[:3] == (3,11,18); assert platform.machine().upper() in ('AMD64','X86_64'); assert pathlib.Path(carr_library.__file__).resolve().is_relative_to(root/'src'); assert not list(m.distributions(name='universal-research-library')); print(json.dumps(dict(source=str(pathlib.Path(carr_library.__file__).resolve()),python=sys.version,windows=platform.platform(),wx=wx.version(),application_installed=False)))" | Tee-Object res11-native-qwen3-proof-results/source-runtime.json[0m
+2026-12-10T06:29:05.5776269Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:29:05.5776795Z [36;1m& $python -B -m pip list --format=json | Set-Content res11-native-qwen3-proof-results/dependencies.json[0m
+2026-12-10T06:29:05.5777325Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:29:05.5777789Z [36;1m"CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append[0m
+2026-12-10T06:29:05.5817745Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T06:29:05.5818082Z env:
+2026-12-10T06:29:05.5818329Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:29:05.5818641Z   PYTHONPATH: src;.
+2026-12-10T06:29:05.5818837Z   PYTHONUTF8: 1
+2026-12-10T06:29:05.5819018Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:29:05.5819228Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:29:05.5819471Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:29:05.5819719Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:29:05.5819941Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:29:05.5820135Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:29:05.5820360Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:29:05.5820571Z   DO_NOT_TRACK: 1
+2026-12-10T06:29:05.5820751Z   OMP_NUM_THREADS: 2
+2026-12-10T06:29:05.5820941Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:29:05.5821234Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:29:05.5821687Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T06:29:05.5822134Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:29:05.5822532Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:29:05.5822923Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:29:05.5823397Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-native-source-python-3.11.18\python\python.exe
+2026-12-10T06:29:05.5823811Z ##[endgroup]
+2026-12-10T06:29:12.6619427Z Collecting comtypes==1.5.0 (from -r packaging/windows-cp311.lock (line 2))
+2026-12-10T06:29:12.7137264Z   Downloading comtypes-1.5.0-py3-none-any.whl (325 kB)
+2026-12-10T06:29:12.8440575Z Collecting defusedxml==0.7.1 (from -r packaging/windows-cp311.lock (line 5))
+2026-12-10T06:29:12.8564018Z   Downloading defusedxml-0.7.1-py2.py3-none-any.whl (25 kB)
+2026-12-10T06:29:13.0037549Z Collecting filelock==3.29.0 (from -r packaging/windows-cp311.lock (line 7))
+2026-12-10T06:29:13.0169265Z   Downloading filelock-3.29.0-py3-none-any.whl (39 kB)
+2026-12-10T06:29:13.3279155Z Collecting lxml==6.1.3 (from -r packaging/windows-cp311.lock (line 10))
+2026-12-10T06:29:13.3416588Z   Downloading lxml-6.1.3-cp311-cp311-win_amd64.whl (4.0 MB)
+2026-12-10T06:29:13.5189207Z      ---------------------------------------- 4.0/4.0 MB 24.0 MB/s  0:00:00
+2026-12-10T06:29:13.7405721Z Collecting numpy==2.4.6 (from -r packaging/windows-cp311.lock (line 187))
+2026-12-10T06:29:13.7533707Z   Downloading numpy-2.4.6-cp311-cp311-win_amd64.whl (12.6 MB)
+2026-12-10T06:29:13.9755864Z      ---------------------------------------- 12.6/12.6 MB 56.6 MB/s  0:00:00
+2026-12-10T06:29:14.1831560Z Collecting pillow==13.0.0 (from -r packaging/windows-cp311.lock (line 260))
+2026-12-10T06:29:14.1947888Z   Downloading pillow-13.0.0-cp311-cp311-win_amd64.whl (7.3 MB)
+2026-12-10T06:29:14.2828490Z      ---------------------------------------- 7.3/7.3 MB 90.0 MB/s  0:00:00
+2026-12-10T06:29:14.3399976Z Collecting platformdirs==4.10.0 (from -r packaging/windows-cp311.lock (line 344))
+2026-12-10T06:29:14.3517115Z   Downloading platformdirs-4.10.0-py3-none-any.whl (22 kB)
+2026-12-10T06:29:14.4047540Z Collecting pypdf==7.1.1 (from -r packaging/windows-cp311.lock (line 347))
+2026-12-10T06:29:14.4162015Z   Downloading pypdf-7.1.1-py3-none-any.whl (421 kB)
+2026-12-10T06:29:14.5397858Z Collecting pypdfium2==5.13.0 (from -r packaging/windows-cp311.lock (line 350))
+2026-12-10T06:29:14.5525997Z   Downloading pypdfium2-5.13.0-py3-none-win_amd64.whl (3.9 MB)
+2026-12-10T06:29:14.6052225Z      ---------------------------------------- 3.9/3.9 MB 77.1 MB/s  0:00:00
+2026-12-10T06:29:14.6438305Z Collecting python-docx==1.2.0 (from -r packaging/windows-cp311.lock (line 373))
+2026-12-10T06:29:14.6570951Z   Downloading python_docx-1.2.0-py3-none-any.whl (252 kB)
+2026-12-10T06:29:14.7070312Z Collecting typing-extensions==4.16.0 (from -r packaging/windows-cp311.lock (line 376))
+2026-12-10T06:29:14.7193841Z   Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-10T06:29:14.7876746Z Collecting wxpython==4.2.4 (from -r packaging/windows-cp311.lock (line 379))
+2026-12-10T06:29:14.8061465Z   Downloading wxpython-4.2.4-cp311-cp311-win_amd64.whl (16.5 MB)
+2026-12-10T06:29:14.9280829Z      ---------------------------------------- 16.5/16.5 MB 148.0 MB/s  0:00:00
+2026-12-10T06:29:14.9758798Z Collecting bibtexparser==2.1.0 (from -r packaging/windows-cp311.lock (line 409))
+2026-12-10T06:29:14.9874863Z   Downloading bibtexparser-2.1.0-py3-none-any.whl (50 kB)
+2026-12-10T06:29:15.0459224Z Collecting pylatexenc==2.11 (from -r packaging/windows-cp311.lock (line 411))
+2026-12-10T06:29:15.0572543Z   Downloading pylatexenc-2.11-py2.py3-none-any.whl (137 kB)
+2026-12-10T06:29:15.1225464Z Collecting quickjs-ng==0.18.0.2 (from -r packaging/windows-cp311.lock (line 413))
+2026-12-10T06:29:15.1374623Z   Downloading quickjs_ng-0.18.0.2-cp310-abi3-win_amd64.whl (401 kB)
+2026-12-10T06:29:15.3648886Z Collecting cryptography==50.0.2 (from -r packaging/windows-cp311.lock (line 417))
+2026-12-10T06:29:15.3770416Z   Downloading cryptography-50.0.2-cp311-abi3-win_amd64.whl (3.8 MB)
+2026-12-10T06:29:15.4183714Z      ---------------------------------------- 3.8/3.8 MB 75.8 MB/s  0:00:00
+2026-12-10T06:29:15.5486812Z Collecting cffi==2.1.1 (from -r packaging/windows-cp311.lock (line 419))
+2026-12-10T06:29:15.5614523Z   Downloading cffi-2.1.1-cp311-cp311-win_amd64.whl (185 kB)
+2026-12-10T06:29:15.6076127Z Collecting pycparser==3.12 (from -r packaging/windows-cp311.lock (line 421))
+2026-12-10T06:29:15.6189613Z   Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+2026-12-10T06:29:15.7639599Z Installing collected packages: pylatexenc, typing-extensions, quickjs-ng, pypdfium2, pypdf, pycparser, platformdirs, pillow, numpy, lxml, filelock, defusedxml, comtypes, bibtexparser, wxpython, python-docx, cffi, cryptography
+2026-12-10T06:29:21.6689335Z 
+2026-12-10T06:29:21.6704733Z Successfully installed bibtexparser-2.1.0 cffi-2.1.1 comtypes-1.5.0 cryptography-50.0.2 defusedxml-0.7.1 filelock-3.29.0 lxml-6.1.3 numpy-2.4.6 pillow-13.0.0 platformdirs-4.10.0 pycparser-3.12 pylatexenc-2.11 pypdf-7.1.1 pypdfium2-5.13.0 python-docx-1.2.0 quickjs-ng-0.18.0.2 typing-extensions-4.16.0 wxpython-4.2.4
+2026-12-10T06:29:23.3273564Z Collecting pytest==9.0.2 (from -r packaging/windows-sync-test-cp311.lock (line 3))
+2026-12-10T06:29:23.3908647Z   Downloading pytest-9.0.2-py3-none-any.whl (374 kB)
+2026-12-10T06:29:23.5113650Z Collecting pluggy==1.7.0 (from -r packaging/windows-sync-test-cp311.lock (line 5))
+2026-12-10T06:29:23.5242172Z   Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+2026-12-10T06:29:23.5693282Z Collecting iniconfig==2.3.1 (from -r packaging/windows-sync-test-cp311.lock (line 7))
+2026-12-10T06:29:23.5818300Z   Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+2026-12-10T06:29:23.6341728Z Collecting Pygments==2.21.0 (from -r packaging/windows-sync-test-cp311.lock (line 9))
+2026-12-10T06:29:23.6466310Z   Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+2026-12-10T06:29:23.7776179Z      ---------------------------------------- 1.3/1.3 MB 9.1 MB/s  0:00:00
+2026-12-10T06:29:23.8154091Z Collecting colorama==0.4.6 (from -r packaging/windows-sync-test-cp311.lock (line 11))
+2026-12-10T06:29:23.8274851Z   Downloading colorama-0.4.6-py2.py3-none-any.whl (25 kB)
+2026-12-10T06:29:23.9830349Z Collecting setuptools==84.2.1 (from -r packaging/windows-sync-test-cp311.lock (line 13))
+2026-12-10T06:29:23.9954722Z   Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+2026-12-10T06:29:24.0646463Z      ---------------------------------------- 876.3/876.3 kB 13.4 MB/s  0:00:00
+2026-12-10T06:29:24.1356096Z Collecting wheel==0.48.0 (from -r packaging/windows-sync-test-cp311.lock (line 15))
+2026-12-10T06:29:24.1478146Z   Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+2026-12-10T06:29:24.8134771Z Collecting packaging==26.4 (from -r packaging/windows-sync-test-cp311.lock (line 17))
+2026-12-10T06:29:24.8265793Z   Downloading packaging-26.4-py3-none-any.whl (140 kB)
+2026-12-10T06:29:24.9255459Z Installing collected packages: setuptools, Pygments, pluggy, packaging, iniconfig, colorama, wheel, pytest
+2026-12-10T06:29:24.9262392Z   Attempting uninstall: setuptools
+2026-12-10T06:29:24.9284998Z     Found existing installation: setuptools 79.0.1
+2026-12-10T06:29:25.0259776Z     Uninstalling setuptools-79.0.1:
+2026-12-10T06:29:25.1366815Z       Successfully uninstalled setuptools-79.0.1
+2026-12-10T06:29:27.1274031Z 
+2026-12-10T06:29:27.1289907Z Successfully installed Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pytest-9.0.2 setuptools-84.2.1 wheel-0.48.0
+2026-12-10T06:29:27.8532425Z No broken requirements found.
+2026-12-10T06:29:28.2811729Z {"source": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\src\\carr_library\\__init__.py", "python": "3.11.18 (main, Nov 11 2026, 00:17:57) [MSC v.1944 64 bit (AMD64)]", "windows": "Windows-10-10.0.20348-SP0", "wx": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "application_installed": false}
+2026-12-10T06:29:28.9758417Z ##[group]Run $prior = Join-Path $env:RUNNER_TEMP 'res11-native-qwen3-prerequisites'
+2026-12-10T06:29:28.9759201Z [36;1m$prior = Join-Path $env:RUNNER_TEMP 'res11-native-qwen3-prerequisites'[0m
+2026-12-10T06:29:28.9760221Z [36;1m$runtime = Join-Path $env:RUNNER_TEMP 'res11-native-qwen3-owned-resource'[0m
+2026-12-10T06:29:28.9761806Z [36;1m& $env:CARR_SOURCE_PYTHON -B scripts/native_local_research_model_smoke.py acquire --expected-source $env:EXPECTED_SOURCE --native-prerequisites $prior --preflight (Join-Path $prior 'preflight/preflight.json') --runtime-root $runtime --output res11-native-qwen3-proof-results/acquisition 2>&1 | Tee-Object res11-native-qwen3-proof-results/first-acquisition.txt[0m
+2026-12-10T06:29:28.9763480Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:29:28.9804604Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T06:29:28.9804953Z env:
+2026-12-10T06:29:28.9805233Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:29:28.9805551Z   PYTHONPATH: src;.
+2026-12-10T06:29:28.9805737Z   PYTHONUTF8: 1
+2026-12-10T06:29:28.9805917Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:29:28.9806134Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:29:28.9806372Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:29:28.9806622Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:29:28.9806843Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:29:28.9807035Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:29:28.9807246Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:29:28.9807450Z   DO_NOT_TRACK: 1
+2026-12-10T06:29:28.9807784Z   OMP_NUM_THREADS: 2
+2026-12-10T06:29:28.9807978Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:29:28.9808261Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:29:28.9808702Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T06:29:28.9809140Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:29:28.9809540Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:29:28.9809933Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:29:28.9810412Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-native-source-python-3.11.18\python\python.exe
+2026-12-10T06:29:28.9810972Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-native-qwen3-actual-venv\Scripts\python.exe
+2026-12-10T06:29:28.9811350Z ##[endgroup]
+2026-12-10T06:30:14.5533525Z {"schema": "carr-native-research-model-execution/1", "action": "acquire", "status": "PASS", "source_before": {"source_commit": "2e56f3e2325284ce1340d7b442cbeca740bd115f", "source_sha256": {"packaging/setup_local_research_model.py": "561c58146e4bc77fef4bd65e0d72852cb484c3943512aa97c82c1ac8efce6338", "packaging/research-model-setup/source-lock.json": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10", "src/carr_library/research/local_model_profile.py": "910267791d67acffc24eb36ea344fc44de4acf7e6b6e6ae32eddefd7c56905c0", "src/carr_library/research/local_answers.py": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525", "src/carr_library/ui/research_answers.py": "d2084b52820e55de69ac085e49e80cdac984c9f193615c4ff697ab7bec5b8f49", "src/carr_library/ui/desktop_app.py": "b39f65742a238c95473175c396a55967db35abdb46aa8332389479bc05461998", "src/carr_library/providers.py": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6", "src/carr_library/audio/capture_process.py": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d", "scripts/ci_check.py": "956ff8a9e5a08bfbaeed9d92e7450f0a4dd84cb1adea94087c9137f224918360", "tests/ui/native_local_research_smoke.py": "6a229b796a48f79fac38315a6c6a97b2090ad0b0374b56761676d637fb18e32e", "tests/ui/native_federated_provider_smoke.py": "d013470d5025a2fc1902d79717f0e62d7de5ac10a13055e64c3c941d94ed014d", "tests/ui/probe_literature_matrix_providers.py": "d21b11a410d5b78d52a9e5470a6cbc866fc4c15f6b337a5460799132b7eb884b", "scripts/native_local_research_model_smoke.py": "d1bb8803cffa72183fadb17e4951ad4c488f4879f69f7db51a337e1bba3f91de"}, "application_installed": false}, "preflight": {"bytes": 8184, "sha256": "11b04db2314be035a0b86307a9e2d23971536ea3b59fb505e82d966871a750f6"}, "maximum_model_posts": 2, "semantic_quality": "NOT_ASSESSED", "fresh_quality_credit": false, "installer": "NOT_RUN", "application_installed": false, "physical_keyboard": "NOT_RUN", "human_nvda": "NOT_RUN", "automatic_retry": false, "preparation": {"status": "PREPARED", "manifest": "D:\\a\\_temp\\res11-native-qwen3-owned-resource\\research-model-runtime.json", "endpoint": "http://127.0.0.1:18089", "model_alias": "qwen3-4b-instruct-2507-q8_0", "registered": false}, "model_calls": 0, "source_after": {"source_commit": "2e56f3e2325284ce1340d7b442cbeca740bd115f", "source_sha256": {"packaging/setup_local_research_model.py": "561c58146e4bc77fef4bd65e0d72852cb484c3943512aa97c82c1ac8efce6338", "packaging/research-model-setup/source-lock.json": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10", "src/carr_library/research/local_model_profile.py": "910267791d67acffc24eb36ea344fc44de4acf7e6b6e6ae32eddefd7c56905c0", "src/carr_library/research/local_answers.py": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525", "src/carr_library/ui/research_answers.py": "d2084b52820e55de69ac085e49e80cdac984c9f193615c4ff697ab7bec5b8f49", "src/carr_library/ui/desktop_app.py": "b39f65742a238c95473175c396a55967db35abdb46aa8332389479bc05461998", "src/carr_library/providers.py": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6", "src/carr_library/audio/capture_process.py": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d", "scripts/ci_check.py": "956ff8a9e5a08bfbaeed9d92e7450f0a4dd84cb1adea94087c9137f224918360", "tests/ui/native_local_research_smoke.py": "6a229b796a48f79fac38315a6c6a97b2090ad0b0374b56761676d637fb18e32e", "tests/ui/native_federated_provider_smoke.py": "d013470d5025a2fc1902d79717f0e62d7de5ac10a13055e64c3c941d94ed014d", "tests/ui/probe_literature_matrix_providers.py": "d21b11a410d5b78d52a9e5470a6cbc866fc4c15f6b337a5460799132b7eb884b", "scripts/native_local_research_model_smoke.py": "d1bb8803cffa72183fadb17e4951ad4c488f4879f69f7db51a337e1bba3f91de"}, "application_installed": false}}
+2026-12-10T06:30:14.5967099Z ##[group]Run $prior = Join-Path $env:RUNNER_TEMP 'res11-native-qwen3-prerequisites'
+2026-12-10T06:30:14.5967842Z [36;1m$prior = Join-Path $env:RUNNER_TEMP 'res11-native-qwen3-prerequisites'[0m
+2026-12-10T06:30:14.5968385Z [36;1m$runtime = Join-Path $env:RUNNER_TEMP 'res11-native-qwen3-owned-resource'[0m
+2026-12-10T06:30:14.5969963Z [36;1m& $env:CARR_SOURCE_PYTHON -B scripts/native_local_research_model_smoke.py prove --expected-source $env:EXPECTED_SOURCE --native-prerequisites $prior --preflight (Join-Path $prior 'preflight/preflight.json') --runtime-root $runtime --output res11-native-qwen3-proof-results/ordinary-route 2>&1 | Tee-Object res11-native-qwen3-proof-results/first-ordinary-route.txt[0m
+2026-12-10T06:30:14.5971467Z [36;1mif ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }[0m
+2026-12-10T06:30:14.6012810Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T06:30:14.6013161Z env:
+2026-12-10T06:30:14.6013662Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:30:14.6014003Z   PYTHONPATH: src;.
+2026-12-10T06:30:14.6014201Z   PYTHONUTF8: 1
+2026-12-10T06:30:14.6014395Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:30:14.6014622Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:30:14.6014866Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:30:14.6015124Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:30:14.6015351Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:30:14.6015559Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:30:14.6015770Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:30:14.6015983Z   DO_NOT_TRACK: 1
+2026-12-10T06:30:14.6016160Z   OMP_NUM_THREADS: 2
+2026-12-10T06:30:14.6016347Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:30:14.6016638Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:30:14.6017081Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T06:30:14.6017521Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:30:14.6017937Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:30:14.6018340Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:30:14.6018833Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-native-source-python-3.11.18\python\python.exe
+2026-12-10T06:30:14.6019385Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-native-qwen3-actual-venv\Scripts\python.exe
+2026-12-10T06:30:14.6019772Z ##[endgroup]
+2026-12-10T06:32:24.0307827Z PASS: shared command registry owns localized menu
+2026-12-10T06:32:24.0313987Z PASS: research keyboard target is a concrete enabled native command
+2026-12-10T06:32:24.0327727Z PASS: research command belongs to one native Academic menu
+2026-12-10T06:32:24.0328525Z PASS: both locales preserve the native Academic A mnemonic
+2026-12-10T06:32:24.0329735Z PASS: native Academic command IDs have no unsigned-short alias
+2026-12-10T06:32:24.0333213Z PASS: Alt+A opened the actual Academic menu
+2026-12-10T06:32:24.0335946Z PASS: research command occurs once in a bounded native menu
+2026-12-10T06:32:24.0338618Z PASS: native menu inventory preserves the complete enabled wx command order
+2026-12-10T06:32:24.0340995Z PASS: native menu highlight identifies the exact research command
+2026-12-10T06:32:24.0343519Z PASS: ordinary native research command handled
+2026-12-10T06:32:24.0346141Z PASS: native question and task accessible names
+2026-12-10T06:32:24.0350727Z PASS: native question receives keyboard focus
+2026-12-10T06:32:24.0353222Z PASS: native Escape closes the question without a model or notebook change
+2026-12-10T06:32:24.0355449Z PASS: shared command registry owns localized menu
+2026-12-10T06:32:24.0358121Z PASS: research keyboard target is a concrete enabled native command
+2026-12-10T06:32:24.0360432Z PASS: research command belongs to one native Academic menu
+2026-12-10T06:32:24.0362765Z PASS: both locales preserve the native Academic A mnemonic
+2026-12-10T06:32:24.0365208Z PASS: native Academic command IDs have no unsigned-short alias
+2026-12-10T06:32:24.0369423Z PASS: Alt+A opened the actual Academic menu
+2026-12-10T06:32:24.0370209Z PASS: research command occurs once in a bounded native menu
+2026-12-10T06:32:24.0371990Z PASS: native menu inventory preserves the complete enabled wx command order
+2026-12-10T06:32:24.0374415Z PASS: native menu highlight identifies the exact research command
+2026-12-10T06:32:24.0376763Z PASS: ordinary native research command handled
+2026-12-10T06:32:24.0379342Z PASS: native question and task accessible names
+2026-12-10T06:32:24.0382929Z PASS: native question receives keyboard focus
+2026-12-10T06:32:24.0385245Z PASS: native clipboard is available for exact synthetic Unicode input
+2026-12-10T06:32:24.0387153Z PASS: native clipboard receives the exact synthetic question
+2026-12-10T06:32:24.0389722Z PASS: question-consent-cancel: actual providers preserve native focus
+2026-12-10T06:32:24.0392084Z PASS: task-consent-cancel: actual providers preserve native focus
+2026-12-10T06:32:24.0394998Z PASS: native enabled button: Гаразд (&O)
+2026-12-10T06:32:24.0396264Z PASS: native button event handled
+2026-12-10T06:32:24.0398506Z PASS: native local profile accessible name
+2026-12-10T06:32:24.0401361Z PASS: native profile picker exposes one concrete model list
+2026-12-10T06:32:24.0403866Z PASS: native enabled button: Гаразд (&O)
+2026-12-10T06:32:24.0406065Z PASS: native button event handled
+2026-12-10T06:32:24.0408468Z PASS: exact consent is native readonly text
+2026-12-10T06:32:24.0410587Z PASS: consent includes exact source but excludes notes
+2026-12-10T06:32:24.0412886Z PASS: consent-consent-cancel: actual providers preserve native focus
+2026-12-10T06:32:24.0415834Z PASS: native enabled button: Скасувати
+2026-12-10T06:32:24.0417731Z PASS: native button event handled
+2026-12-10T06:32:24.0419961Z PASS: consent Cancel sent no request
+2026-12-10T06:32:24.0422366Z PASS: shared command registry owns localized menu
+2026-12-10T06:32:24.0424852Z PASS: research keyboard target is a concrete enabled native command
+2026-12-10T06:32:24.0427150Z PASS: research command belongs to one native Academic menu
+2026-12-10T06:32:24.0429408Z PASS: both locales preserve the native Academic A mnemonic
+2026-12-10T06:32:24.0431743Z PASS: native Academic command IDs have no unsigned-short alias
+2026-12-10T06:32:24.0433996Z PASS: Alt+A opened the actual Academic menu
+2026-12-10T06:32:24.0436418Z PASS: research command occurs once in a bounded native menu
+2026-12-10T06:32:24.0438991Z PASS: native menu inventory preserves the complete enabled wx command order
+2026-12-10T06:32:24.0441190Z PASS: native menu highlight identifies the exact research command
+2026-12-10T06:32:24.0443045Z PASS: ordinary native research command handled
+2026-12-10T06:32:24.0445332Z PASS: native question and task accessible names
+2026-12-10T06:32:24.0447591Z PASS: native question receives keyboard focus
+2026-12-10T06:32:24.0450015Z PASS: native clipboard is available for exact synthetic Unicode input
+2026-12-10T06:32:24.0451975Z PASS: native clipboard receives the exact synthetic question
+2026-12-10T06:32:24.0454647Z PASS: question-save: actual providers preserve native focus
+2026-12-10T06:32:24.0456604Z PASS: task-save: actual providers preserve native focus
+2026-12-10T06:32:24.0458695Z PASS: native enabled button: Гаразд (&O)
+2026-12-10T06:32:24.0460481Z PASS: native button event handled
+2026-12-10T06:32:24.0462711Z PASS: native local profile accessible name
+2026-12-10T06:32:24.0464909Z PASS: native profile picker exposes one concrete model list
+2026-12-10T06:32:24.0467088Z PASS: native enabled button: Гаразд (&O)
+2026-12-10T06:32:24.0468916Z PASS: native button event handled
+2026-12-10T06:32:24.0470818Z PASS: exact consent is native readonly text
+2026-12-10T06:32:24.0473163Z PASS: consent includes exact source but excludes notes
+2026-12-10T06:32:24.0475529Z PASS: consent-save: actual providers preserve native focus
+2026-12-10T06:32:24.0477694Z PASS: native enabled button: Створити локально (&L)
+2026-12-10T06:32:24.0480661Z PASS: native button event handled
+2026-12-10T06:32:24.0481936Z PASS: generated draft has native accessible name and readonly focus
+2026-12-10T06:32:24.0484056Z PASS: generated judgment and authentic originals remain distinct
+2026-12-10T06:32:24.0486001Z PASS: preview has not changed existing notebook
+2026-12-10T06:32:24.0488348Z PASS: generated draft: actual providers preserve native focus
+2026-12-10T06:32:24.0491546Z PASS: native enabled button: Зберегти як нову дослідницьку нотатку (&N)
+2026-12-10T06:32:24.0493309Z PASS: native button event handled
+2026-12-10T06:32:24.0496062Z PASS: new saved draft preserves original note and exact source
+2026-12-10T06:32:24.0498036Z PASS: saved note reopens without another model request
+2026-12-10T06:32:24.0500002Z PASS: shared command registry owns localized menu
+2026-12-10T06:32:24.0502000Z PASS: research keyboard target is a concrete enabled native command
+2026-12-10T06:32:24.0503925Z PASS: research command belongs to one native Academic menu
+2026-12-10T06:32:24.0505970Z PASS: both locales preserve the native Academic A mnemonic
+2026-12-10T06:32:24.0508125Z PASS: native Academic command IDs have no unsigned-short alias
+2026-12-10T06:32:24.0509936Z PASS: Alt+A opened the actual Academic menu
+2026-12-10T06:32:24.0511981Z PASS: research command occurs once in a bounded native menu
+2026-12-10T06:32:24.0514067Z PASS: native menu inventory preserves the complete enabled wx command order
+2026-12-10T06:32:24.0515956Z PASS: native menu highlight identifies the exact research command
+2026-12-10T06:32:24.0517846Z PASS: ordinary native research command handled
+2026-12-10T06:32:24.0519757Z PASS: native question and task accessible names
+2026-12-10T06:32:24.0521686Z PASS: native question receives keyboard focus
+2026-12-10T06:32:24.0523776Z PASS: native clipboard is available for exact synthetic Unicode input
+2026-12-10T06:32:24.0525749Z PASS: native clipboard receives the exact synthetic question
+2026-12-10T06:32:24.0527859Z PASS: question-stop: actual providers preserve native focus
+2026-12-10T06:32:24.0529697Z PASS: task-stop: actual providers preserve native focus
+2026-12-10T06:32:24.0531558Z PASS: native enabled button: Гаразд (&O)
+2026-12-10T06:32:24.0533300Z PASS: native button event handled
+2026-12-10T06:32:24.0536175Z PASS: native local profile accessible name
+2026-12-10T06:32:24.0538945Z PASS: native profile picker exposes one concrete model list
+2026-12-10T06:32:24.0541578Z PASS: native enabled button: Гаразд (&O)
+2026-12-10T06:32:24.0544767Z PASS: native button event handled
+2026-12-10T06:32:24.0547996Z PASS: exact consent is native readonly text
+2026-12-10T06:32:24.0550626Z PASS: consent includes exact source but excludes notes
+2026-12-10T06:32:24.0553203Z PASS: consent-stop: actual providers preserve native focus
+2026-12-10T06:32:24.0556207Z PASS: native enabled button: Створити локально (&L)
+2026-12-10T06:32:24.0558680Z PASS: native button event handled
+2026-12-10T06:32:24.0561158Z PASS: second actual request was sent before native Stop
+2026-12-10T06:32:24.0563777Z PASS: the first Stop attempt still has an active original request
+2026-12-10T06:32:24.0566163Z PASS: existing native Stop control is enabled
+2026-12-10T06:32:24.0569034Z PASS: native enabled button: Скасувати поточну операцію
+2026-12-10T06:32:24.0571370Z PASS: native button event handled
+2026-12-10T06:32:24.0574168Z PASS: the first actual Stop cancelled the ordinary request
+2026-12-10T06:32:24.0576829Z PASS: Stop publishes no additional draft and performs no retry
+2026-12-10T06:32:24.0579443Z PASS: all original bytes remain unchanged
+2026-12-10T06:32:24.0582394Z PASS: ordinary frame restores scope and current operation controls
+2026-12-10T06:32:24.0584757Z PASS: completed Stop restores readable native status focus
+2026-12-10T06:32:24.0587280Z PASS: restored library scope: actual providers preserve native focus
+2026-12-10T06:32:24.0589343Z PASS: every keyboard button activation reached its native handler
+2026-12-10T06:32:24.0591541Z PASS: every native menu attempt opened and selected its exact command
+2026-12-10T06:32:24.1213722Z {"status": "PASS", "language": "uk", "platform": "Windows", "wx_version": "4.2.4 msw (phoenix) wxWidgets 3.2.8", "checks": ["shared command registry owns localized menu", "research keyboard target is a concrete enabled native command", "research command belongs to one native Academic menu", "both locales preserve the native Academic A mnemonic", "native Academic command IDs have no unsigned-short alias", "Alt+A opened the actual Academic menu", "research command occurs once in a bounded native menu", "native menu inventory preserves the complete enabled wx command order", "native menu highlight identifies the exact research command", "ordinary native research command handled", "native question and task accessible names", "native question receives keyboard focus", "native Escape closes the question without a model or notebook change", "shared command registry owns localized menu", "research keyboard target is a concrete enabled native command", "research command belongs to one native Academic menu", "both locales preserve the native Academic A mnemonic", "native Academic command IDs have no unsigned-short alias", "Alt+A opened the actual Academic menu", "research command occurs once in a bounded native menu", "native menu inventory preserves the complete enabled wx command order", "native menu highlight identifies the exact research command", "ordinary native research command handled", "native question and task accessible names", "native question receives keyboard focus", "native clipboard is available for exact synthetic Unicode input", "native clipboard receives the exact synthetic question", "question-consent-cancel: actual providers preserve native focus", "task-consent-cancel: actual providers preserve native focus", "native enabled button: Гаразд (&O)", "native button event handled", "native local profile accessible name", "native profile picker exposes one concrete model list", "native enabled button: Гаразд (&O)", "native button event handled", "exact consent is native readonly text", "consent includes exact source but excludes notes", "consent-consent-cancel: actual providers preserve native focus", "native enabled button: Скасувати", "native button event handled", "consent Cancel sent no request", "shared command registry owns localized menu", "research keyboard target is a concrete enabled native command", "research command belongs to one native Academic menu", "both locales preserve the native Academic A mnemonic", "native Academic command IDs have no unsigned-short alias", "Alt+A opened the actual Academic menu", "research command occurs once in a bounded native menu", "native menu inventory preserves the complete enabled wx command order", "native menu highlight identifies the exact research command", "ordinary native research command handled", "native question and task accessible names", "native question receives keyboard focus", "native clipboard is available for exact synthetic Unicode input", "native clipboard receives the exact synthetic question", "question-save: actual providers preserve native focus", "task-save: actual providers preserve native focus", "native enabled button: Гаразд (&O)", "native button event handled", "native local profile accessible name", "native profile picker exposes one concrete model list", "native enabled button: Гаразд (&O)", "native button event handled", "exact consent is native readonly text", "consent includes exact source but excludes notes", "consent-save: actual providers preserve native focus", "native enabled button: Створити локально (&L)", "native button event handled", "generated draft has native accessible name and readonly focus", "generated judgment and authentic originals remain distinct", "preview has not changed existing notebook", "generated draft: actual providers preserve native focus", "native enabled button: Зберегти як нову дослідницьку нотатку (&N)", "native button event handled", "new saved draft preserves original note and exact source", "saved note reopens without another model request", "shared command registry owns localized menu", "research keyboard target is a concrete enabled native command", "research command belongs to one native Academic menu", "both locales preserve the native Academic A mnemonic", "native Academic command IDs have no unsigned-short alias", "Alt+A opened the actual Academic menu", "research command occurs once in a bounded native menu", "native menu inventory preserves the complete enabled wx command order", "native menu highlight identifies the exact research command", "ordinary native research command handled", "native question and task accessible names", "native question receives keyboard focus", "native clipboard is available for exact synthetic Unicode input", "native clipboard receives the exact synthetic question", "question-stop: actual providers preserve native focus", "task-stop: actual providers preserve native focus", "native enabled button: Гаразд (&O)", "native button event handled", "native local profile accessible name", "native profile picker exposes one concrete model list", "native enabled button: Гаразд (&O)", "native button event handled", "exact consent is native readonly text", "consent includes exact source but excludes notes", "consent-stop: actual providers preserve native focus", "native enabled button: Створити локально (&L)", "native button event handled", "second actual request was sent before native Stop", "the first Stop attempt still has an active original request", "existing native Stop control is enabled", "native enabled button: Скасувати поточну операцію", "native button event handled", "the first actual Stop cancelled the ordinary request", "Stop publishes no additional draft and performs no retry", "all original bytes remain unchanged", "ordinary frame restores scope and current operation controls", "completed Stop restores readable native status focus", "restored library scope: actual providers preserve native focus", "every keyboard button activation reached its native handler", "every native menu attempt opened and selected its exact command"], "errors": [], "native_keyboard": "wx.UIActionSimulator; exact owned foreground only", "keyboard_events": [{"key": 65, "modifiers": 1, "owner_hwnd": 196886}, {"key": 313, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 13, "modifiers": 0, "owner_hwnd": 196886}, {"key": 27, "modifiers": 0, "owner_hwnd": 131814}, {"key": 65, "modifiers": 1, "owner_hwnd": 196886}, {"key": 313, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 13, "modifiers": 0, "owner_hwnd": 196886}, {"key": 65, "modifiers": 2, "owner_hwnd": 262886}, {"key": 86, "modifiers": 2, "owner_hwnd": 262886}, {"key": 9, "modifiers": 0, "owner_hwnd": 262886}, {"key": 313, "modifiers": 0, "owner_hwnd": 262886}, {"key": 9, "modifiers": 0, "owner_hwnd": 262886}, {"key": 32, "modifiers": 0, "owner_hwnd": 262886}, {"key": 313, "modifiers": 0, "owner_hwnd": 328422}, {"key": 9, "modifiers": 0, "owner_hwnd": 328422}, {"key": 32, "modifiers": 0, "owner_hwnd": 328422}, {"key": 9, "modifiers": 0, "owner_hwnd": 197364}, {"key": 9, "modifiers": 0, "owner_hwnd": 197364}, {"key": 32, "modifiers": 0, "owner_hwnd": 197364}, {"key": 65, "modifiers": 1, "owner_hwnd": 196886}, {"key": 313, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 13, "modifiers": 0, "owner_hwnd": 196886}, {"key": 65, "modifiers": 2, "owner_hwnd": 328436}, {"key": 86, "modifiers": 2, "owner_hwnd": 328436}, {"key": 9, "modifiers": 0, "owner_hwnd": 328436}, {"key": 313, "modifiers": 0, "owner_hwnd": 328436}, {"key": 9, "modifiers": 0, "owner_hwnd": 328436}, {"key": 32, "modifiers": 0, "owner_hwnd": 328436}, {"key": 313, "modifiers": 0, "owner_hwnd": 393972}, {"key": 9, "modifiers": 0, "owner_hwnd": 393972}, {"key": 32, "modifiers": 0, "owner_hwnd": 393972}, {"key": 9, "modifiers": 0, "owner_hwnd": 197378}, {"key": 32, "modifiers": 0, "owner_hwnd": 197378}, {"key": 9, "modifiers": 0, "owner_hwnd": 131522}, {"key": 32, "modifiers": 0, "owner_hwnd": 131522}, {"key": 65, "modifiers": 1, "owner_hwnd": 196886}, {"key": 313, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 317, "modifiers": 0, "owner_hwnd": 196886}, {"key": 13, "modifiers": 0, "owner_hwnd": 196886}, {"key": 65, "modifiers": 2, "owner_hwnd": 262594}, {"key": 86, "modifiers": 2, "owner_hwnd": 262594}, {"key": 9, "modifiers": 0, "owner_hwnd": 262594}, {"key": 313, "modifiers": 0, "owner_hwnd": 262594}, {"key": 9, "modifiers": 0, "owner_hwnd": 262594}, {"key": 32, "modifiers": 0, "owner_hwnd": 262594}, {"key": 313, "modifiers": 0, "owner_hwnd": 328130}, {"key": 9, "modifiers": 0, "owner_hwnd": 328130}, {"key": 32, "modifiers": 0, "owner_hwnd": 328130}, {"key": 9, "modifiers": 0, "owner_hwnd": 459496}, {"key": 32, "modifiers": 0, "owner_hwnd": 459496}, {"key": 9, "modifiers": 0, "owner_hwnd": 196886}, {"key": 32, "modifiers": 0, "owner_hwnd": 196886}, {"key": 9, "modifiers": 4, "owner_hwnd": 196886}, {"key": 9, "modifiers": 4, "owner_hwnd": 196886}, {"key": 9, "modifiers": 4, "owner_hwnd": 196886}], "button_key_activations": [{"hwnd": 131818, "id": 5100, "observed": true}, {"hwnd": 197356, "id": 5100, "observed": true}, {"hwnd": 66306, "id": 5101, "observed": true}, {"hwnd": 459494, "id": 5100, "observed": true}, {"hwnd": 328442, "id": 5100, "observed": true}, {"hwnd": 262890, "id": 5100, "observed": true}, {"hwnd": 262914, "id": 5100, "observed": true}, {"hwnd": 328432, "id": 5100, "observed": true}, {"hwnd": 262852, "id": 5100, "observed": true}, {"hwnd": 262910, "id": 5100, "observed": true}, {"hwnd": 131518, "id": -31955, "observed": true}], "native_menus": [{"epoch": 1, "caption": "Академічна бібліотека (&A)", "target": -31943, "opened": true, "closed": true, "highlighted": null, "selected": -31943, "highlights": [-31961, -31960, -31959, -31947, -31946, -31945, -31944, -31943], "native_target": 33593, "top_index": 4, "menu_bar": 131515, "hmenu": 197033, "native_observations": [{"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 1, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 0, "in_menu": false, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 0, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 128, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33575], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 128, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33576], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 128, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33577], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 128, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33589], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 128, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33590], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 128, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33591], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 128, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33592], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 128, "kind": 0, "submenu": 0}], "highlighted": [33593], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 131814, "flags": 1, "active_hwnd": 131814, "focus_hwnd": 66282, "menu_owner_hwnd": 0, "in_menu": false, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 0, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}], "path": [-31961, -31960, -31959, -31947, -31946, -31945, -31944, -31943]}, {"epoch": 2, "caption": "Академічна бібліотека (&A)", "target": -31943, "opened": true, "closed": true, "highlighted": null, "selected": -31943, "highlights": [-31961, -31960, -31959, -31947, -31946, -31945, -31944, -31943], "native_target": 33593, "top_index": 4, "menu_bar": 131515, "hmenu": 197033, "native_observations": [{"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 1, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 0, "in_menu": false, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 0, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 128, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33575], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 128, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33576], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 128, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33577], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 128, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33589], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 128, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33590], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 128, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33591], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 128, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33592], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 128, "kind": 0, "submenu": 0}], "highlighted": [33593], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 262886, "flags": 1, "active_hwnd": 262886, "focus_hwnd": 131826, "menu_owner_hwnd": 0, "in_menu": false, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 0, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}], "path": [-31961, -31960, -31959, -31947, -31946, -31945, -31944, -31943]}, {"epoch": 3, "caption": "Академічна бібліотека (&A)", "target": -31943, "opened": true, "closed": true, "highlighted": null, "selected": -31943, "highlights": [-31961, -31960, -31959, -31947, -31946, -31945, -31944, -31943], "native_target": 33593, "top_index": 4, "menu_bar": 131515, "hmenu": 197033, "native_observations": [{"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 1, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 0, "in_menu": false, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 0, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 128, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33575], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 128, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33576], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 128, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33577], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 128, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33589], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 128, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33590], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 128, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33591], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 128, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33592], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 128, "kind": 0, "submenu": 0}], "highlighted": [33593], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 328436, "flags": 1, "active_hwnd": 328436, "focus_hwnd": 131840, "menu_owner_hwnd": 0, "in_menu": false, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 0, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}], "path": [-31961, -31960, -31959, -31947, -31946, -31945, -31944, -31943]}, {"epoch": 4, "caption": "Академічна бібліотека (&A)", "target": -31943, "opened": true, "closed": true, "highlighted": null, "selected": -31943, "highlights": [-31961, -31960, -31959, -31947, -31946, -31945, -31944, -31943], "native_target": 33593, "top_index": 4, "menu_bar": 131515, "hmenu": 197033, "native_observations": [{"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 1, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 0, "in_menu": false, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 0, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 128, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33575], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 128, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33576], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 128, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33577], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 128, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33589], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 128, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33590], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 128, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33591], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 128, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [33592], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 196886, "flags": 5, "active_hwnd": 196886, "focus_hwnd": 131506, "menu_owner_hwnd": 196886, "in_menu": true, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 128, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 128, "kind": 0, "submenu": 0}], "highlighted": [33593], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}, {"owner_hwnd": 196886, "thread": 1424, "process": 3976, "calling_thread": 1424, "foreground_hwnd": 262594, "flags": 1, "active_hwnd": 262594, "focus_hwnd": 328450, "menu_owner_hwnd": 0, "in_menu": false, "menu_bar": 131515, "menu": 197033, "top_index": 4, "top_state": 0, "items": [{"position": 0, "identity": 33575, "state": 0, "kind": 0, "submenu": 0}, {"position": 1, "identity": 33576, "state": 0, "kind": 0, "submenu": 0}, {"position": 2, "identity": 33577, "state": 0, "kind": 0, "submenu": 0}, {"position": 3, "identity": 33589, "state": 0, "kind": 0, "submenu": 0}, {"position": 4, "identity": 33590, "state": 0, "kind": 0, "submenu": 0}, {"position": 5, "identity": 33591, "state": 0, "kind": 0, "submenu": 0}, {"position": 6, "identity": 33592, "state": 0, "kind": 0, "submenu": 0}, {"position": 7, "identity": 33593, "state": 0, "kind": 0, "submenu": 0}], "highlighted": [], "traversable": [33575, 33576, 33577, 33589, 33590, 33591, 33592, 33593]}], "path": [-31961, -31960, -31959, -31947, -31946, -31945, -31944, -31943]}], "native_providers": [{"state": "question-consent-cancel", "status": "PASS", "targets": [{"control": "question-consent-cancel", "hwnd": 131826, "expected_name": "Запитання або тема підсумку", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Скільки хвилин тривало спостереження?", "expected_readonly": false, "value_pattern": "multiline"}], "rows": [{"control": "question-consent-cancel", "hwnd": 131826, "expected_name": "Запитання або тема підсумку", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Скільки хвилин тривало спостереження?", "expected_readonly": false, "value_pattern": "multiline", "uia": {"result": "OBSERVED", "name": "Запитання або тема підсумку", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Скільки хвилин тривало спостереження?", "complete": true, "utf16_units": 37, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Скільки хвилин тривало спостереження?", "complete": true, "utf16_units": 37, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Запитання або тема підсумку", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Скільки хвилин тривало спостереження?", "complete": true, "utf16_units": 37, "limit": 16384}}}]}, {"state": "task-consent-cancel", "status": "PASS", "targets": [{"control": "task-consent-cancel", "hwnd": 131824, "expected_name": "Дослідницьке завдання", "expected_uia_role": 50003, "expected_msaa_role": 46, "expected_focus": true}], "rows": [{"control": "task-consent-cancel", "hwnd": 131824, "expected_name": "Дослідницьке завдання", "expected_uia_role": 50003, "expected_msaa_role": 46, "expected_focus": true, "uia": {"result": "OBSERVED", "name": "Дослідницьке завдання", "role": 50003, "enabled": true, "focusable": true, "has_focus": true}, "msaa": {"result": "OBSERVED", "name": "Дослідницьке завдання", "role": 46, "state": 1049604}}]}, {"state": "consent-consent-cancel", "status": "PASS", "targets": [{"control": "consent-consent-cancel", "hwnd": 66302, "expected_name": "Точні уривки, дозволені для цього локального запиту", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\n\nСкільки хвилин тривало спостереження?\n\nE1:\nНазва джерела: Original edition\nВидання: First\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "expected_readonly": true, "value_pattern": "multiline"}], "rows": [{"control": "consent-consent-cancel", "hwnd": 66302, "expected_name": "Точні уривки, дозволені для цього локального запиту", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\n\nСкільки хвилин тривало спостереження?\n\nE1:\nНазва джерела: Original edition\nВидання: First\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "expected_readonly": true, "value_pattern": "multiline", "uia": {"result": "OBSERVED", "name": "Точні уривки, дозволені для цього локального запиту", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\nE1:\r\nНазва джерела: Original edition\r\nВидання: First\r\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "complete": true, "utf16_units": 357, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\nE1:\r\nНазва джерела: Original edition\r\nВидання: First\r\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "complete": true, "utf16_units": 357, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Точні уривки, дозволені для цього локального запиту", "role": 42, "state": 1048644, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\nE1:\r\nНазва джерела: Original edition\r\nВидання: First\r\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "complete": true, "utf16_units": 357, "limit": 16384}}}]}, {"state": "question-save", "status": "PASS", "targets": [{"control": "question-save", "hwnd": 131840, "expected_name": "Запитання або тема підсумку", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Скільки хвилин тривало спостереження?", "expected_readonly": false, "value_pattern": "multiline"}], "rows": [{"control": "question-save", "hwnd": 131840, "expected_name": "Запитання або тема підсумку", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Скільки хвилин тривало спостереження?", "expected_readonly": false, "value_pattern": "multiline", "uia": {"result": "OBSERVED", "name": "Запитання або тема підсумку", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Скільки хвилин тривало спостереження?", "complete": true, "utf16_units": 37, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Скільки хвилин тривало спостереження?", "complete": true, "utf16_units": 37, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Запитання або тема підсумку", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Скільки хвилин тривало спостереження?", "complete": true, "utf16_units": 37, "limit": 16384}}}]}, {"state": "task-save", "status": "PASS", "targets": [{"control": "task-save", "hwnd": 131836, "expected_name": "Дослідницьке завдання", "expected_uia_role": 50003, "expected_msaa_role": 46, "expected_focus": true}], "rows": [{"control": "task-save", "hwnd": 131836, "expected_name": "Дослідницьке завдання", "expected_uia_role": 50003, "expected_msaa_role": 46, "expected_focus": true, "uia": {"result": "OBSERVED", "name": "Дослідницьке завдання", "role": 50003, "enabled": true, "focusable": true, "has_focus": true}, "msaa": {"result": "OBSERVED", "name": "Дослідницьке завдання", "role": 46, "state": 1049604}}]}, {"state": "consent-save", "status": "PASS", "targets": [{"control": "consent-save", "hwnd": 262896, "expected_name": "Точні уривки, дозволені для цього локального запиту", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\n\nСкільки хвилин тривало спостереження?\n\nE1:\nНазва джерела: Original edition\nВидання: First\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "expected_readonly": true, "value_pattern": "multiline"}], "rows": [{"control": "consent-save", "hwnd": 262896, "expected_name": "Точні уривки, дозволені для цього локального запиту", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\n\nСкільки хвилин тривало спостереження?\n\nE1:\nНазва джерела: Original edition\nВидання: First\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "expected_readonly": true, "value_pattern": "multiline", "uia": {"result": "OBSERVED", "name": "Точні уривки, дозволені для цього локального запиту", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\nE1:\r\nНазва джерела: Original edition\r\nВидання: First\r\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "complete": true, "utf16_units": 357, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\nE1:\r\nНазва джерела: Original edition\r\nВидання: First\r\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "complete": true, "utf16_units": 357, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Точні уривки, дозволені для цього локального запиту", "role": 42, "state": 1048644, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\nE1:\r\nНазва джерела: Original edition\r\nВидання: First\r\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "complete": true, "utf16_units": 357, "limit": 16384}}}]}, {"state": "generated draft", "status": "PASS", "targets": [{"control": "generated draft", "hwnd": 131778, "expected_name": "Згенерована дослідницька чернетка та оригінальні докази", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Дослідницька чернетка — згенероване судження, не перевірена цитата.\n\nСкільки хвилин тривало спостереження?\n\n1. Спостереження тривало 37 хвилин. [E1]\n\nПеревірені оригінальні уривки та посилання\n\nE1: Unknown author, Original edition, edition First, Segment 1 (unpaginated)\nТочний текст (оборотне JSON-подання): \"The synthetic reed observation lasted 37 minutes. No temperature was recorded.\"\nedition=638811b3edcf486bae3d271afb0ff65b; revision=a2d4cdd7b6663f67ff357c10fcbe9ee2ff1a377d2a645b8af9c172281422c0f5; raw-sha256=d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe; offsets=[0,78)\n\nЛокальна модель: qwen3-4b-instruct-2507-q8_0\noperation=37263819316748d994d1d7ed3dda9e91\nrequest-sha256=6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338\n\nТочність посилання не підтверджує правильність згенерованого судження.", "expected_readonly": true, "value_pattern": "multiline"}], "rows": [{"control": "generated draft", "hwnd": 131778, "expected_name": "Згенерована дослідницька чернетка та оригінальні докази", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Дослідницька чернетка — згенероване судження, не перевірена цитата.\n\nСкільки хвилин тривало спостереження?\n\n1. Спостереження тривало 37 хвилин. [E1]\n\nПеревірені оригінальні уривки та посилання\n\nE1: Unknown author, Original edition, edition First, Segment 1 (unpaginated)\nТочний текст (оборотне JSON-подання): \"The synthetic reed observation lasted 37 minutes. No temperature was recorded.\"\nedition=638811b3edcf486bae3d271afb0ff65b; revision=a2d4cdd7b6663f67ff357c10fcbe9ee2ff1a377d2a645b8af9c172281422c0f5; raw-sha256=d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe; offsets=[0,78)\n\nЛокальна модель: qwen3-4b-instruct-2507-q8_0\noperation=37263819316748d994d1d7ed3dda9e91\nrequest-sha256=6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338\n\nТочність посилання не підтверджує правильність згенерованого судження.", "expected_readonly": true, "value_pattern": "multiline", "uia": {"result": "OBSERVED", "name": "Згенерована дослідницька чернетка та оригінальні докази", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Дослідницька чернетка — згенероване судження, не перевірена цитата.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\n1. Спостереження тривало 37 хвилин. [E1]\r\n\r\nПеревірені оригінальні уривки та посилання\r\n\r\nE1: Unknown author, Original edition, edition First, Segment 1 (unpaginated)\r\nТочний текст (оборотне JSON-подання): \"The synthetic reed observation lasted 37 minutes. No temperature was recorded.\"\r\nedition=638811b3edcf486bae3d271afb0ff65b; revision=a2d4cdd7b6663f67ff357c10fcbe9ee2ff1a377d2a645b8af9c172281422c0f5; raw-sha256=d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe; offsets=[0,78)\r\n\r\nЛокальна модель: qwen3-4b-instruct-2507-q8_0\r\noperation=37263819316748d994d1d7ed3dda9e91\r\nrequest-sha256=6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338\r\n\r\nТочність посилання не підтверджує правильність згенерованого судження.", "complete": true, "utf16_units": 855, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Дослідницька чернетка — згенероване судження, не перевірена цитата.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\n1. Спостереження тривало 37 хвилин. [E1]\r\n\r\nПеревірені оригінальні уривки та посилання\r\n\r\nE1: Unknown author, Original edition, edition First, Segment 1 (unpaginated)\r\nТочний текст (оборотне JSON-подання): \"The synthetic reed observation lasted 37 minutes. No temperature was recorded.\"\r\nedition=638811b3edcf486bae3d271afb0ff65b; revision=a2d4cdd7b6663f67ff357c10fcbe9ee2ff1a377d2a645b8af9c172281422c0f5; raw-sha256=d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe; offsets=[0,78)\r\n\r\nЛокальна модель: qwen3-4b-instruct-2507-q8_0\r\noperation=37263819316748d994d1d7ed3dda9e91\r\nrequest-sha256=6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338\r\n\r\nТочність посилання не підтверджує правильність згенерованого судження.", "complete": true, "utf16_units": 855, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Згенерована дослідницька чернетка та оригінальні докази", "role": 42, "state": 1048644, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Дослідницька чернетка — згенероване судження, не перевірена цитата.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\n1. Спостереження тривало 37 хвилин. [E1]\r\n\r\nПеревірені оригінальні уривки та посилання\r\n\r\nE1: Unknown author, Original edition, edition First, Segment 1 (unpaginated)\r\nТочний текст (оборотне JSON-подання): \"The synthetic reed observation lasted 37 minutes. No temperature was recorded.\"\r\nedition=638811b3edcf486bae3d271afb0ff65b; revision=a2d4cdd7b6663f67ff357c10fcbe9ee2ff1a377d2a645b8af9c172281422c0f5; raw-sha256=d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe; offsets=[0,78)\r\n\r\nЛокальна модель: qwen3-4b-instruct-2507-q8_0\r\noperation=37263819316748d994d1d7ed3dda9e91\r\nrequest-sha256=6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338\r\n\r\nТочність посилання не підтверджує правильність згенерованого судження.", "complete": true, "utf16_units": 855, "limit": 16384}}}]}, {"state": "question-stop", "status": "PASS", "targets": [{"control": "question-stop", "hwnd": 328450, "expected_name": "Запитання або тема підсумку", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Скільки хвилин тривало спостереження?", "expected_readonly": false, "value_pattern": "multiline"}], "rows": [{"control": "question-stop", "hwnd": 328450, "expected_name": "Запитання або тема підсумку", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Скільки хвилин тривало спостереження?", "expected_readonly": false, "value_pattern": "multiline", "uia": {"result": "OBSERVED", "name": "Запитання або тема підсумку", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Скільки хвилин тривало спостереження?", "complete": true, "utf16_units": 37, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Скільки хвилин тривало спостереження?", "complete": true, "utf16_units": 37, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Запитання або тема підсумку", "role": 42, "state": 1048580, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Скільки хвилин тривало спостереження?", "complete": true, "utf16_units": 37, "limit": 16384}}}]}, {"state": "task-stop", "status": "PASS", "targets": [{"control": "task-stop", "hwnd": 262342, "expected_name": "Дослідницьке завдання", "expected_uia_role": 50003, "expected_msaa_role": 46, "expected_focus": true}], "rows": [{"control": "task-stop", "hwnd": 262342, "expected_name": "Дослідницьке завдання", "expected_uia_role": 50003, "expected_msaa_role": 46, "expected_focus": true, "uia": {"result": "OBSERVED", "name": "Дослідницьке завдання", "role": 50003, "enabled": true, "focusable": true, "has_focus": true}, "msaa": {"result": "OBSERVED", "name": "Дослідницьке завдання", "role": 46, "state": 1049604}}]}, {"state": "consent-stop", "status": "PASS", "targets": [{"control": "consent-stop", "hwnd": 262912, "expected_name": "Точні уривки, дозволені для цього локального запиту", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\n\nСкільки хвилин тривало спостереження?\n\nE1:\nНазва джерела: Original edition\nВидання: First\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "expected_readonly": true, "value_pattern": "multiline"}], "rows": [{"control": "consent-stop", "hwnd": 262912, "expected_name": "Точні уривки, дозволені для цього локального запиту", "expected_uia_role": 50004, "expected_msaa_role": 42, "expected_focus": true, "expected_value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\n\nСкільки хвилин тривало спостереження?\n\nE1:\nНазва джерела: Original edition\nВидання: First\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "expected_readonly": true, "value_pattern": "multiline", "uia": {"result": "OBSERVED", "name": "Точні уривки, дозволені для цього локального запиту", "role": 50004, "enabled": true, "focusable": true, "has_focus": true, "value_observation": {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\nE1:\r\nНазва джерела: Original edition\r\nВидання: First\r\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "complete": true, "utf16_units": 357, "limit": 16384, "attempts": [{"result": "UNAVAILABLE", "method": "IUIAutomationTextPattern.DocumentRange.GetText", "reason": "The provider returned no value or requested pattern."}, {"result": "OBSERVED", "method": "IUIAutomationValuePattern.CurrentValue", "value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\nE1:\r\nНазва джерела: Original edition\r\nВидання: First\r\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "complete": true, "utf16_units": 357, "limit": 16384}]}}, "msaa": {"result": "OBSERVED", "name": "Точні уривки, дозволені для цього локального запиту", "role": 42, "state": 1048644, "value_observation": {"result": "OBSERVED", "method": "IAccessible.accValue(CHILDID_SELF)", "value": "Надіслати ці назви джерел, позначення видань, збережені уривки й запитання до http://127.0.0.1:18089/v1 для моделі qwen3-4b-instruct-2507-q8_0? Дослідницькі нотатки не передаються.\r\n\r\nСкільки хвилин тривало спостереження?\r\n\r\nE1:\r\nНазва джерела: Original edition\r\nВидання: First\r\nThe synthetic reed observation lasted 37 minutes. No temperature was recorded.", "complete": true, "utf16_units": 357, "limit": 16384}}}]}, {"state": "restored library scope", "status": "PASS", "targets": [{"control": "restored library scope", "hwnd": 131266, "expected_name": "Бібліотека й тема дослідження", "expected_uia_role": 50003, "expected_msaa_role": 46, "expected_focus": true}], "rows": [{"control": "restored library scope", "hwnd": 131266, "expected_name": "Бібліотека й тема дослідження", "expected_uia_role": 50003, "expected_msaa_role": 46, "expected_focus": true, "uia": {"result": "OBSERVED", "name": "Бібліотека й тема дослідження", "role": 50003, "enabled": true, "focusable": true, "has_focus": true}, "msaa": {"result": "OBSERVED", "name": "Бібліотека й тема дослідження", "role": 46, "state": 1049604}}]}], "wx_menu_events": [{"kind": "open", "phase": "opening", "identity": 0, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "opening", "identity": -31961, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-1", "identity": -31960, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-2", "identity": -31959, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-3", "identity": -31947, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-4", "identity": -31946, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-5", "identity": -31945, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-6", "identity": -31944, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-7", "identity": -31943, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "close", "phase": "invoking", "identity": 0, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "open", "phase": "opening", "identity": 0, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "opening", "identity": -31961, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-1", "identity": -31960, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-2", "identity": -31959, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-3", "identity": -31947, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-4", "identity": -31946, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-5", "identity": -31945, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-6", "identity": -31944, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-7", "identity": -31943, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "close", "phase": "invoking", "identity": 0, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "open", "phase": "opening", "identity": 0, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "opening", "identity": -31961, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-1", "identity": -31960, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-2", "identity": -31959, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-3", "identity": -31947, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-4", "identity": -31946, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-5", "identity": -31945, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-6", "identity": -31944, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-7", "identity": -31943, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "close", "phase": "invoking", "identity": 0, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "open", "phase": "opening", "identity": 0, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "opening", "identity": -31961, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-1", "identity": -31960, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-2", "identity": -31959, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-3", "identity": -31947, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-4", "identity": -31946, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-5", "identity": -31945, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-6", "identity": -31944, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "highlight", "phase": "down-7", "identity": -31943, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}, {"kind": "close", "phase": "invoking", "identity": 0, "target_wrapper_match": true, "top_indices": [4], "hmenu": null}], "native_menu_cleanup": [], "native_scenario_seconds": 109.156, "probe_sha256": "d1bb8803cffa72183fadb17e4951ad4c488f4879f69f7db51a337e1bba3f91de", "provider_observer_sha256": "d21b11a410d5b78d52a9e5470a6cbc866fc4c15f6b337a5460799132b7eb884b", "provider_validator_sha256": "d013470d5025a2fc1902d79717f0e62d7de5ac10a13055e64c3c941d94ed014d", "model_transport": "ORDINARY_DIRECTTRANSPORT_LOOPBACK", "actual_model": "FIRST_ORIGINAL_POSTS_RETAINED", "model_post_count": 2, "maximum_model_posts": 2, "first_stop_outcome_retried": false, "semantic_quality": "NOT_ASSESSED", "fresh_quality_credit": false, "application_installed": false, "installer": "NOT_RUN", "observer_violations": [], "windows_native": "PASS", "physical_keyboard": "NOT_RUN", "nvda": "NOT_RUN", "source_sha256": {"carr_library.research.local_answers": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525", "carr_library.ui.research_answers": "d2084b52820e55de69ac085e49e80cdac984c9f193615c4ff697ab7bec5b8f49", "carr_library.ui.desktop_app": "b39f65742a238c95473175c396a55967db35abdb46aa8332389479bc05461998"}}
+2026-12-10T06:32:24.1717578Z {"schema": "carr-native-research-model-execution/1", "action": "prove", "status": "FAIL", "source_before": {"source_commit": "2e56f3e2325284ce1340d7b442cbeca740bd115f", "source_sha256": {"packaging/setup_local_research_model.py": "561c58146e4bc77fef4bd65e0d72852cb484c3943512aa97c82c1ac8efce6338", "packaging/research-model-setup/source-lock.json": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10", "src/carr_library/research/local_model_profile.py": "910267791d67acffc24eb36ea344fc44de4acf7e6b6e6ae32eddefd7c56905c0", "src/carr_library/research/local_answers.py": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525", "src/carr_library/ui/research_answers.py": "d2084b52820e55de69ac085e49e80cdac984c9f193615c4ff697ab7bec5b8f49", "src/carr_library/ui/desktop_app.py": "b39f65742a238c95473175c396a55967db35abdb46aa8332389479bc05461998", "src/carr_library/providers.py": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6", "src/carr_library/audio/capture_process.py": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d", "scripts/ci_check.py": "956ff8a9e5a08bfbaeed9d92e7450f0a4dd84cb1adea94087c9137f224918360", "tests/ui/native_local_research_smoke.py": "6a229b796a48f79fac38315a6c6a97b2090ad0b0374b56761676d637fb18e32e", "tests/ui/native_federated_provider_smoke.py": "d013470d5025a2fc1902d79717f0e62d7de5ac10a13055e64c3c941d94ed014d", "tests/ui/probe_literature_matrix_providers.py": "d21b11a410d5b78d52a9e5470a6cbc866fc4c15f6b337a5460799132b7eb884b", "scripts/native_local_research_model_smoke.py": "d1bb8803cffa72183fadb17e4951ad4c488f4879f69f7db51a337e1bba3f91de"}, "application_installed": false}, "preflight": {"bytes": 8184, "sha256": "11b04db2314be035a0b86307a9e2d23971536ea3b59fb505e82d966871a750f6"}, "maximum_model_posts": 2, "semantic_quality": "NOT_ASSESSED", "fresh_quality_credit": false, "installer": "NOT_RUN", "application_installed": false, "physical_keyboard": "NOT_RUN", "human_nvda": "NOT_RUN", "automatic_retry": false, "error_type": "ValueError", "error": "The ordinary model or owned firewall cleanup did not complete successfully.", "traceback": "Traceback (most recent call last):\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\native_local_research_model_smoke.py\", line 1346, in worker\n    with recorder.observing(), OrdinaryServer(controller,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\native_local_research_model_smoke.py\", line 749, in __exit__\n    require(quiet and self.error is None and firewall_error is None,\n  File \"D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\scripts\\native_local_research_model_smoke.py\", line 47, in require\n    raise ValueError(message)\nValueError: The ordinary model or owned firewall cleanup did not complete successfully.\n", "original_calls": [{"ordinal": 1, "profile": {"id": "local-research-qwen3", "name": "Local research (Qwen3)", "provider": "openai-compatible", "endpoint": "http://127.0.0.1:18089/v1", "model": "qwen3-4b-instruct-2507-q8_0", "capabilities": ["llm"], "credential_ref": null, "local": true}, "route": "/chat/completions", "started": 231.968, "status": "RETURNED_ORIGINAL_BYTES", "sent": true, "request": {"file": "request-1.json", "bytes": 4894, "sha256": "aefe4c02e63cddb5342893164c0c0f8c846171bbdffd7e9ee6100febee3c6b2c"}, "sent_at": 231.984, "peer": ["127.0.0.1", 18089], "original_response_retained": true, "response": {"file": "response-1.json", "bytes": 1289, "sha256": "66c85bb39fab15359b0f6e4e0d5a5bb1f72ef4c5e610f660ef68a606f3a17069"}, "finished": 328.625}, {"ordinal": 2, "profile": {"id": "local-research-qwen3", "name": "Local research (Qwen3)", "provider": "openai-compatible", "endpoint": "http://127.0.0.1:18089/v1", "model": "qwen3-4b-instruct-2507-q8_0", "capabilities": ["llm"], "credential_ref": null, "local": true}, "route": "/chat/completions", "started": 332.625, "status": "ERROR", "sent": true, "request": {"file": "request-2.json", "bytes": 4894, "sha256": "aefe4c02e63cddb5342893164c0c0f8c846171bbdffd7e9ee6100febee3c6b2c"}, "sent_at": 332.625, "peer": ["127.0.0.1", 18089], "error_type": "ProviderError", "error": "Provider operation cancelled; reconcile any possible charge before retrying.", "cancelled_observed": true, "response": "NOT_RETURNED_BY_ORDINARY_TRANSPORT", "finished": 332.828}], "original_approvals": [{"approval": {"job_id": "0721f38512ca4157a01b4aef8f5be6ef", "profile_fingerprint": "594aa217faa4c26db82f51aeacc1debd169c4702f36ab00365f892bce6d7469c", "request_hashes": ["6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338"], "budget_micros": 0, "max_calls": 1, "currency": "USD", "mode": "LOCAL_ONLY", "allow_loopback": true}, "operation_id": "37263819316748d994d1d7ed3dda9e91", "profile_fingerprint": "594aa217faa4c26db82f51aeacc1debd169c4702f36ab00365f892bce6d7469c", "request_fingerprint": "6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338"}, {"approval": {"job_id": "67c8d837ce1f461785082cff109f6ba0", "profile_fingerprint": "594aa217faa4c26db82f51aeacc1debd169c4702f36ab00365f892bce6d7469c", "request_hashes": ["6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338"], "budget_micros": 0, "max_calls": 1, "currency": "USD", "mode": "LOCAL_ONLY", "allow_loopback": true}, "operation_id": "d18659f4fa8b4a3eb0fb4d588dccd9d6", "profile_fingerprint": "594aa217faa4c26db82f51aeacc1debd169c4702f36ab00365f892bce6d7469c", "request_fingerprint": "6f803ddf46f76c0242dea16c47e8d1b4b2472f4f4516ceb03e4a00a2968ab338"}], "observer_violations": [], "model_posts_sent": 2, "source_after": {"source_commit": "2e56f3e2325284ce1340d7b442cbeca740bd115f", "source_sha256": {"packaging/setup_local_research_model.py": "561c58146e4bc77fef4bd65e0d72852cb484c3943512aa97c82c1ac8efce6338", "packaging/research-model-setup/source-lock.json": "1211721f33f9621485fb8c2de164ff0d96484889e926138c42b90354abac9c10", "src/carr_library/research/local_model_profile.py": "910267791d67acffc24eb36ea344fc44de4acf7e6b6e6ae32eddefd7c56905c0", "src/carr_library/research/local_answers.py": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525", "src/carr_library/ui/research_answers.py": "d2084b52820e55de69ac085e49e80cdac984c9f193615c4ff697ab7bec5b8f49", "src/carr_library/ui/desktop_app.py": "b39f65742a238c95473175c396a55967db35abdb46aa8332389479bc05461998", "src/carr_library/providers.py": "d9cb670dfdd6a69e8e710cc6b85a498da3a8987562a740bdd4b20feb81a438f6", "src/carr_library/audio/capture_process.py": "4ce96a3719b192e810a60a863c3353221008a399d3f2ce55792ca6e144e64c5d", "scripts/ci_check.py": "956ff8a9e5a08bfbaeed9d92e7450f0a4dd84cb1adea94087c9137f224918360", "tests/ui/native_local_research_smoke.py": "6a229b796a48f79fac38315a6c6a97b2090ad0b0374b56761676d637fb18e32e", "tests/ui/native_federated_provider_smoke.py": "d013470d5025a2fc1902d79717f0e62d7de5ac10a13055e64c3c941d94ed014d", "tests/ui/probe_literature_matrix_providers.py": "d21b11a410d5b78d52a9e5470a6cbc866fc4c15f6b337a5460799132b7eb884b", "scripts/native_local_research_model_smoke.py": "d1bb8803cffa72183fadb17e4951ad4c488f4879f69f7db51a337e1bba3f91de"}, "application_installed": false}}
+2026-12-10T06:32:24.2267685Z [31;1mCannot restore an unbound original firewall profile inventory[0m
+2026-12-10T06:32:24.2287632Z [31;1mAt line:149 char:13[0m
+2026-12-10T06:32:24.2296125Z [31;1m+             throw 'Cannot restore an unbound original firewall profil ...[0m
+2026-12-10T06:32:24.2303893Z [31;1m+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-10T06:32:24.2312338Z [31;1m    + CategoryInfo          : OperationStopped: (Cannot restore ...ofile inventory:String) [], RuntimeException[0m
+2026-12-10T06:32:24.2319850Z [31;1m    + FullyQualifiedErrorId : Cannot restore an unbound original firewall profile inventory[0m
+2026-12-10T06:32:24.2333905Z [31;1m [0m
+2026-12-10T06:32:25.0984318Z [31;1mCannot restore an unbound original firewall profile inventory[0m
+2026-12-10T06:32:25.0992273Z [31;1mAt line:149 char:13[0m
+2026-12-10T06:32:25.1000255Z [31;1m+             throw 'Cannot restore an unbound original firewall profil ...[0m
+2026-12-10T06:32:25.1007847Z [31;1m+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~[0m
+2026-12-10T06:32:25.1015915Z [31;1m    + CategoryInfo          : OperationStopped: (Cannot restore ...ofile inventory:String) [], RuntimeException[0m
+2026-12-10T06:32:25.1023931Z [31;1m    + FullyQualifiedErrorId : Cannot restore an unbound original firewall profile inventory[0m
+2026-12-10T06:32:25.1033109Z [31;1m [0m
+2026-12-10T06:32:25.1645860Z ##[error]Process completed with exit code 1.
+2026-12-10T06:32:25.1787704Z ##[group]Run $ErrorActionPreference = 'Stop'
+2026-12-10T06:32:25.1788141Z [36;1m$ErrorActionPreference = 'Stop'[0m
+2026-12-10T06:32:25.1788819Z [36;1mif (!(Test-Path -LiteralPath res11-native-qwen3-proof-results)) { New-Item -ItemType Directory res11-native-qwen3-proof-results | Out-Null }[0m
+2026-12-10T06:32:25.1789687Z [36;1mgit diff --exit-code HEAD -- 2>&1 | Tee-Object res11-native-qwen3-proof-results/source-after.txt[0m
+2026-12-10T06:32:25.1790157Z [36;1m$code = $LASTEXITCODE[0m
+2026-12-10T06:32:25.1792035Z [36;1m[ordered]@{source=$env:EXPECTED_SOURCE;run=$env:GITHUB_RUN_ID;attempt=$env:GITHUB_RUN_ATTEMPT;maximum_model_posts=2;automatic_retry=$false;semantic_quality='NOT_ASSESSED';fresh_quality_credit=$false;application_installed=$false;installer='NOT_RUN';physical_keyboard='NOT_RUN';human_nvda='NOT_RUN';native_firewall='Owned verified llama-server path; before and after checks; process-quiescent cleanup; see original receipts.'} | ConvertTo-Json -Depth 5 | Set-Content res11-native-qwen3-proof-results/proof-scope.json[0m
+2026-12-10T06:32:25.1793909Z [36;1mif ($code -ne 0) { exit $code }[0m
+2026-12-10T06:32:25.1835166Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+2026-12-10T06:32:25.1835511Z env:
+2026-12-10T06:32:25.1835758Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:32:25.1836074Z   PYTHONPATH: src;.
+2026-12-10T06:32:25.1836269Z   PYTHONUTF8: 1
+2026-12-10T06:32:25.1836452Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:32:25.1836670Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:32:25.1836910Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:32:25.1837176Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:32:25.1837413Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:32:25.1837597Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:32:25.1837808Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:32:25.1838017Z   DO_NOT_TRACK: 1
+2026-12-10T06:32:25.1838190Z   OMP_NUM_THREADS: 2
+2026-12-10T06:32:25.1838378Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:32:25.1838664Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:32:25.1839108Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T06:32:25.1839535Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:32:25.1839917Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:32:25.1840299Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:32:25.1840775Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-native-source-python-3.11.18\python\python.exe
+2026-12-10T06:32:25.1841321Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-native-qwen3-actual-venv\Scripts\python.exe
+2026-12-10T06:32:25.1841860Z ##[endgroup]
+2026-12-10T06:32:25.6819567Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T06:32:25.6820053Z with:
+2026-12-10T06:32:25.6820442Z   name: res11-native-qwen3-first-ordinary-route-2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:32:25.6820966Z   path: carr-library/res11-native-qwen3-proof-results/
+2026-12-10T06:32:25.6821272Z   if-no-files-found: error
+2026-12-10T06:32:25.6821486Z   retention-days: 14
+2026-12-10T06:32:25.6821679Z   compression-level: 6
+2026-12-10T06:32:25.6821872Z   overwrite: false
+2026-12-10T06:32:25.6822062Z   include-hidden-files: false
+2026-12-10T06:32:25.6822284Z   archive: true
+2026-12-10T06:32:25.6822459Z env:
+2026-12-10T06:32:25.6822685Z   EXPECTED_SOURCE: 2e56f3e2325284ce1340d7b442cbeca740bd115f
+2026-12-10T06:32:25.6822987Z   PYTHONPATH: src;.
+2026-12-10T06:32:25.6823174Z   PYTHONUTF8: 1
+2026-12-10T06:32:25.6823357Z   PYTHONUNBUFFERED: 1
+2026-12-10T06:32:25.6823581Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T06:32:25.6823841Z   PYTEST_DISABLE_PLUGIN_AUTOLOAD: 1
+2026-12-10T06:32:25.6824084Z   PIP_DISABLE_PIP_VERSION_CHECK: 1
+2026-12-10T06:32:25.6824304Z   HF_HUB_OFFLINE: 1
+2026-12-10T06:32:25.6824484Z   TRANSFORMERS_OFFLINE: 1
+2026-12-10T06:32:25.6824697Z   HF_HUB_DISABLE_TELEMETRY: 1
+2026-12-10T06:32:25.6824902Z   DO_NOT_TRACK: 1
+2026-12-10T06:32:25.6825073Z   OMP_NUM_THREADS: 2
+2026-12-10T06:32:25.6825263Z   OPENBLAS_NUM_THREADS: 1
+2026-12-10T06:32:25.6825547Z   pythonLocation: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:32:25.6825978Z   PKG_CONFIG_PATH: C:\hostedtoolcache\windows\Python\3.11.9\x64/lib/pkgconfig
+2026-12-10T06:32:25.6826409Z   Python_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:32:25.6826793Z   Python2_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:32:25.6827185Z   Python3_ROOT_DIR: C:\hostedtoolcache\windows\Python\3.11.9\x64
+2026-12-10T06:32:25.6828253Z   CARR_PINNED_SOURCE_PYTHON: D:\a\_temp\res11-native-source-python-3.11.18\python\python.exe
+2026-12-10T06:32:25.6829072Z   CARR_SOURCE_PYTHON: D:\a\_temp\res11-native-qwen3-actual-venv\Scripts\python.exe
+2026-12-10T06:32:25.6829462Z ##[endgroup]
+2026-12-10T06:32:25.8779921Z With the provided path, there will be 55 files uploaded
+2026-12-10T06:32:25.8785527Z Artifact name is valid!
+2026-12-10T06:32:25.8787372Z Root directory input is valid!
+2026-12-10T06:32:26.1627877Z Uploading artifact: res11-native-qwen3-first-ordinary-route-2e56f3e2325284ce1340d7b442cbeca740bd115f.zip
+2026-12-10T06:32:26.1670646Z Beginning upload of artifact content to blob storage
+2026-12-10T06:32:26.4608246Z Uploaded bytes 72044
+2026-12-10T06:32:26.4988033Z Finished uploading artifact content to blob storage!
+2026-12-10T06:32:26.4989433Z SHA256 digest of uploaded artifact is f850ddda2787aa9b138a5077915d02739321f5fcedd891e132af042f7e4b01cc
+2026-12-10T06:32:26.4990372Z Finalizing artifact upload
+2026-12-10T06:32:26.9280500Z Artifact res11-native-qwen3-first-ordinary-route-2e56f3e2325284ce1340d7b442cbeca740bd115f successfully finalized. Artifact ID 16372448493
+2026-12-10T06:32:26.9281848Z Artifact res11-native-qwen3-first-ordinary-route-2e56f3e2325284ce1340d7b442cbeca740bd115f has been successfully uploaded! Final size is 72044 bytes. Artifact ID is 16372448493
+2026-12-10T06:32:26.9286881Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48487454010/artifacts/16372448493
+2026-12-10T06:32:26.9590206Z Post job cleanup.
+2026-12-10T06:32:27.1501589Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-10T06:32:27.1775256Z git version 2.56.1.windows.1
+2026-12-10T06:32:27.1826691Z Copying 'C:\Users\runneradmin\.gitconfig' to 'D:\a\_temp\5ffc946b-7d4f-4a0f-bd2a-fedc3819ecb2\.gitconfig'
+2026-12-10T06:32:27.1847209Z Temporarily overriding HOME='D:\a\_temp\5ffc946b-7d4f-4a0f-bd2a-fedc3819ecb2' before making global git config changes
+2026-12-10T06:32:27.1848493Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T06:32:27.1858815Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\AudioTacticalFPS\AudioTacticalFPS
+2026-12-10T06:32:27.2152679Z Removing SSH command configuration
+2026-12-10T06:32:27.2162745Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T06:32:27.2453694Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-10T06:32:27.7189188Z Removing HTTP extra header
+2026-12-10T06:32:27.7199682Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T06:32:27.7508561Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-10T06:32:28.2173237Z Removing includeIf entries pointing to credentials config files
+2026-12-10T06:32:28.2184526Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T06:32:28.2484572Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-10T06:32:28.7657985Z Cleaning up orphan processes
+2026-12-10T06:32:28.8259764Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
