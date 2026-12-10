@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "component": "pr3910-installed-dialogue-fixture-importlib-collection",
+  "status": "DONE",
+  "scope": "Resolve the existing dialogue CORPUS fixture during pytest importlib collection. Exactly one test import changed; all corpus data, assertions, product code, workflow gates and installed identity checks are unchanged.",
+  "source": {
+    "base": "37978e135a4215421dcaebee36eb9845f287f3d2",
+    "published_commit": "52c6d56a7b6bfe4e172fb2fb93f2ed87833593d9",
+    "tested_local_commit": "ed56b7383c468cf20dd90d700728727b30aec73a",
+    "identical_whole_tree": "c36e3dbd7a8e5b495ba1ec19d94c4310889d24be",
+    "integrated_commit": "f7abd994369c49a064161959b7386cfd6f76e551",
+    "integrated_postimage_exact": true,
+    "path": "carr-library/tests/audio/test_res03_dialogue_explicit_prose.py",
+    "git_blob": "146b3c155f1e26b41eb4926f37c34b47d25e0af5",
+    "sha256": "1a98994986397807a153761698e4d1bc24f78b41a3d39a297ee3e092c53742dc",
+    "before_import": "from test_res03_dialogue_document_context import CORPUS",
+    "after_import": "from tests.audio.test_res03_dialogue_document_context import CORPUS"
+  },
+  "original_windows_failures": [
+    {
+      "run": 48500968591,
+      "job": 148994893858,
+      "sha": "3ced64d48ff4b0adfe8b0b4d1edeed9a0c7dfdb8",
+      "status": "FAIL",
+      "stage": "Require actual installed Piper Studio, independent restoration and exact exports offline",
+      "primary_log": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500968591/job/148994893858",
+      "result": "Added composition modules: 14 passed and 1 failed collection. Explicit-prose module line 8 raised ModuleNotFoundError: No module named 'test_res03_dialogue_document_context'. The overall Windows application qualification failed."
+    },
+    {
+      "run": 48501499946,
+      "job": 148996645673,
+      "sha": "6fa46b67577659db5cffd1aa3390c98a92b1eb18",
+      "status": "FAIL",
+      "stage": "Admit the exact successful application run before obtaining its artifact",
+      "primary_log": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501499946/job/148996645673",
+      "result": "The exact owner correctly refused the failed prerequisite application run. No accepted owner package was produced by this attempt."
+    }
+  ],
+  "qualification": {
+    "platform": "Linux source; installed pytest collection flags reproduced on source, without claiming an installed Windows package run",
+    "modules": [
+      "tests/audio/test_res03_dialogue_explicit_prose.py",
+      "tests/audio/test_res03_dialogue_document_context.py"
+    ],
+    "source_environment": "PYTHONPATH=/workspace/scratch/3a6f438b1432/d0106-deps:src PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python -B -m pytest",
+    "before": {
+      "status": "FAIL",
+      "collection_flags": "-o pythonpath=. --import-mode=importlib",
+      "module": "tests/audio/test_res03_dialogue_explicit_prose.py",
+      "errors": 1,
+      "reason": "Same ModuleNotFoundError at line 8",
+      "junit": "before.xml",
+      "sha256": "6265d14ad67b0d36608c874d92006b539a6a9405748841c98346148a78cad9cc"
+    },
+    "importlib": {
+      "status": "PASS",
+      "collection_flags": "-o pythonpath=. --import-mode=importlib",
+      "tests_passed": 13,
+      "subtests_passed": 54,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.422,
+      "junit": "importlib.xml",
+      "sha256": "de37e8ad57d5ec9a7e12bd58d687c7fcbde0a9ecd2a7f7a482e39751c31c1659"
+    },
+    "ordinary": {
+      "status": "PASS",
+      "tests_passed": 13,
+      "subtests_passed": 54,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 0.413,
+      "junit": "ordinary.xml",
+      "sha256": "12f521d4bd09ac85c5452df55f21e3da8d00adf059af45f71f871c6091361dfa"
+    },
+    "independent_source_review": "PASS",
+    "diff_check": "PASS"
+  },
+  "pr": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3910",
+  "limits": {
+    "new_installed_application": "NOT_RUN",
+    "new_owner_build": "NOT_RUN",
+    "native_windows": "NOT_RUN",
+    "whole_criterion_promoted": false,
+    "whole_plan_promoted": false,
+    "common_candidate_changed": false,
+    "next_action": "Consume the integrated fixture correction in the existing active owner/application composition and retain all original gates."
+  }
+}
