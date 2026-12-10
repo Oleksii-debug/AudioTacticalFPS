@@ -1,0 +1,255 @@
+{
+  "schema": "res11-research-model-entrypoint-source-fix-independent-review/1",
+  "status": "APPROVED_NARROW_SOURCE_FOR_ROOT_CI_PUBLICATION_PENDING_EXECUTION",
+  "reviewer": "/root/p7_ordinary_finish",
+  "author": "/root",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "candidate": {
+    "commit": "9c5c286a3d89c8b56b04c2793a3a3d7418d7f395",
+    "tree": "23b6765973a6fff35fefb0f3e7f031d3d29ffa0b",
+    "parent": "ece95458a5b6acbb241ab837f2ce229347c1b09e",
+    "commit_tree_parent_readback": "MATCH"
+  },
+  "publication_scope": {
+    "owner": "root",
+    "branch": "res11/plan6-research-model-entrypoint-20261209",
+    "expected_existing_head": "ece95458a5b6acbb241ab837f2ce229347c1b09e",
+    "reviewer_publication": "NOT_PERFORMED",
+    "acceptance": "This review permits source qualification to proceed; it does not attest CI, native, model or delivery success."
+  },
+  "parent_product_review": {
+    "blob": "ca85b2a20ee86da824e662f6caa6682d318dde67",
+    "bytes": 25349,
+    "sha256": "3bb71c47ef196221893af4451e619828bee968a45e34057bdffaba1227341d5a",
+    "status": "PRODUCTION_SOURCE_APPROVED_FIRST_CI_FAILED",
+    "current_delta_preserves_all_production_postimages": true
+  },
+  "preparation": {
+    "blob": "d0fc85ef956eddeaefce8d2b53850cdf77366385",
+    "bytes": 4998,
+    "sha256": "c71033b9618a219f41db91fba30c21a943215bbe5d68f408c5d28b70462c6b23"
+  },
+  "exact_delta": {
+    "modified_existing_files": 2,
+    "added_evidence_files": 7,
+    "deleted_files": 0,
+    "unexpected_files": 0,
+    "source_files": [
+      {
+        "path": ".github/workflows/res11-research-model-entrypoint.yml",
+        "prior_blob": "88b9b0f7a8757a2e30b6b7f0812647b97c481ab2",
+        "bytes": 9391,
+        "sha256": "9e38145c71d93bf585068d55fe7562fc74d979a076419769a877a3f49889f6a6",
+        "blob": "413fd1513352f3dc3fb2c3c63cf5a02c9a1260d4"
+      },
+      {
+        "path": "carr-library/tests/ui/test_api_connections_locale.py",
+        "prior_blob": "1c64a792666fffa88b629d417e12baa45fc7bc2a",
+        "bytes": 37386,
+        "sha256": "34350661bbbb5ceab26cbea11e2d530181a7cf8626bb382a806d84341a768207",
+        "blob": "9cd832c4dbf77eb2983b68436b0548640d32b47c"
+      }
+    ],
+    "evidence_files": [
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/linux-source.log",
+        "blob": "88d10b1078c9fa5ddb7114ddd88d6d6869001d29"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/original-artifacts.json",
+        "blob": "780c713412f401cfe6ac33785a01dcdb67e3116d"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/original-jobs.json",
+        "blob": "100928f13eb5ffb73bd2ea27fc0f93244f192a22"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/original-run.json",
+        "blob": "8d825975891c3528ba0419dc18c827531a518a4d"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/windows-source.log",
+        "blob": "d54a0e4fa9982e0def3ca235f53b6d91bec9f7f7"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/independent-ui-source-review.json",
+        "blob": "ca85b2a20ee86da824e662f6caa6682d318dde67"
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/sourcefix-preparation.json",
+        "blob": "d0fc85ef956eddeaefce8d2b53850cdf77366385"
+      }
+    ]
+  },
+  "source_findings": [
+    {
+      "change": "Isolated source interpreter",
+      "verdict": "PASS_SOURCE",
+      "evidence": "Both source OS jobs create a per-job venv under RUNNER_TEMP without --system-site-packages. Windows uses Scripts/python.exe and Linux uses bin/python. The same interpreter installs the unchanged project dependency lists, runs the unchanged pip check, records dependencies, verifies source import/no installed application, and executes both suite groups. No package requirement is relaxed to accommodate host pipx."
+    },
+    {
+      "change": "Explicit narrow loopback execution",
+      "verdict": "PASS_SOURCE",
+      "evidence": "The single already eligible tests/packaging/test_local_research_model_setup.py runs alone with --allow-loopback. The other ten source suites run in a separate invocation without that flag. ci_check.py and its exact allowlist/network enforcement are unchanged in this successor; no additional guard or directory exception is introduced."
+    },
+    {
+      "change": "Complete failure aggregation",
+      "verdict": "PASS_SOURCE",
+      "evidence": "Both pipelines are independent if ! conditions under set -euo pipefail, so ordinary failure of the first group does not skip the second. Either failed pipeline or source git-diff check sets source_status=1; the final exit returns that status. Both outputs remain in one log through tee then tee -a."
+    },
+    {
+      "change": "Native-only menu placement",
+      "verdict": "PASS_SOURCE",
+      "evidence": "Only the duplicate lightweight-source invocation of test_res13_dynamic_menu_registration.py is removed. The complete native-entrypoint job is byte-identical, including both EN/UK native synthetic-provider journeys and the same dynamic-menu suite. It still depends on success of the entire source OS matrix."
+    },
+    {
+      "change": "Correct no-password assertion",
+      "verdict": "PASS_SOURCE",
+      "evidence": "Exactly one expression changes from requiring no style bits to requiring that TE_PASSWORD is absent. The existing fixture exposes view.wx and distinct bit constants, so ordinary OK/CANCEL flags remain valid while a password-style friendly-name field still fails. No product dialog or other assertion changes."
+    },
+    {
+      "change": "First failure custody",
+      "verdict": "PASS_READBACK",
+      "evidence": "Both original full logs and raw run/jobs API bodies are byte-identical to this reviewer's separate first read. The fifth raw artifact API snapshot binds the two first-source artifacts to ece95458. The corrected parent source review and preparation are committed as exact evidence additions. The first run remains FAIL; no artifact ZIP/member equality is claimed."
+    }
+  ],
+  "static_checks": {
+    "scope": {
+      "modified": 2,
+      "added": 7,
+      "unexpected": 0
+    },
+    "source_hashes": [
+      {
+        "path": ".github/workflows/res11-research-model-entrypoint.yml",
+        "blob": "413fd1513352f3dc3fb2c3c63cf5a02c9a1260d4",
+        "bytes": 9391,
+        "sha256": "9e38145c71d93bf585068d55fe7562fc74d979a076419769a877a3f49889f6a6"
+      },
+      {
+        "path": "carr-library/tests/ui/test_api_connections_locale.py",
+        "blob": "9cd832c4dbf77eb2983b68436b0548640d32b47c",
+        "bytes": 37386,
+        "sha256": "34350661bbbb5ceab26cbea11e2d530181a7cf8626bb382a806d84341a768207"
+      }
+    ],
+    "native_job_byte_exact": true,
+    "test_only_expected_password_bit_change": true,
+    "fixture_exposes_real_test_wx_constant": true,
+    "source_suite_count": 11,
+    "unique_source_suites": 11,
+    "source_suites": [
+      "tests/packaging/test_local_research_model_setup.py",
+      "tests/research/test_local_model_profile.py",
+      "tests/test_installed_setup.py",
+      "tests/ui/test_engine_settings.py",
+      "tests/ui/test_api_connections.py",
+      "tests/ui/test_api_connections_locale.py",
+      "tests/ui/test_local_research_model_route.py",
+      "tests/ui/test_res13_main_menu_caption_coverage.py",
+      "tests/research/test_local_answers.py",
+      "tests/ui/test_research_actions.py",
+      "tests/ui/test_desktop_handlers.py"
+    ],
+    "controller_only_loopback": true,
+    "offline_suites": 10,
+    "dynamic_menu_absent_from_lightweight_source": true,
+    "dynamic_menu_retained_native": true,
+    "venv_without_system_site_packages": true,
+    "pip_check_retained_and_venv_bound": true,
+    "project_dependency_list_unchanged": true,
+    "source_import_and_not_installed_assertions_retained": true,
+    "both_invocations_use_same_venv": true,
+    "aggregate_exit_failure_preserved": true,
+    "product_controller_ci_check_unchanged": true,
+    "first_fail_logs_exact_to_independent_read": true,
+    "source_fix_execution": "NOT_RUN_BY_REVIEWER"
+  },
+  "original_failure": {
+    "run_id": 48470540193,
+    "attempt": 1,
+    "source": "ece95458a5b6acbb241ab837f2ce229347c1b09e",
+    "conclusion": "failure",
+    "windows": "Dependency pip-check failed before tests.",
+    "linux": {
+      "required_suites": 12,
+      "passed_suites": 9,
+      "failed_suites": 3,
+      "controller_failures": 14,
+      "preset_assertion_failures": 2,
+      "wx_collection_failure": 1
+    },
+    "native_entrypoint": "SKIPPED",
+    "original_readbacks": [
+      {
+        "key": "windows-log",
+        "bytes": 38179,
+        "sha256": "ce9ebf730bb48ceaf6a3eb73ecc6ff969f158444f6b0d032a0928545c57660e0",
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/windows-source.log",
+        "blob": "d54a0e4fa9982e0def3ca235f53b6d91bec9f7f7",
+        "readback": "MATCH",
+        "matches_independent_first_read": true
+      },
+      {
+        "key": "linux-log",
+        "bytes": 241624,
+        "sha256": "97024312b90b0f7bb12f59dfd468cfba28007813e23f95430106ae0211bf4bfa",
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/linux-source.log",
+        "blob": "88d10b1078c9fa5ddb7114ddd88d6d6869001d29",
+        "readback": "MATCH",
+        "matches_independent_first_read": true
+      },
+      {
+        "key": "run-api",
+        "bytes": 13605,
+        "sha256": "cab42f77d5709eec4178a0d705f05004fefbce80afe4ea3e0aae19482efb75a2",
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/original-run.json",
+        "blob": "8d825975891c3528ba0419dc18c827531a518a4d",
+        "readback": "MATCH",
+        "matches_independent_first_read": true
+      },
+      {
+        "key": "jobs-api",
+        "bytes": 6892,
+        "sha256": "0a633310c33b6d28a4d7f69c041928f36b7aa9ac51b278f1bb9fda4b498fb048",
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/original-jobs.json",
+        "blob": "100928f13eb5ffb73bd2ea27fc0f93244f192a22",
+        "readback": "MATCH",
+        "matches_independent_first_read": true
+      },
+      {
+        "key": "artifacts-api",
+        "bytes": 1651,
+        "sha256": "3a7f1418666b1caca4782c574fa64badaf93fdff36c45c8b94b3b042452ec59d",
+        "path": "carr-library/docs/release-control/evidence/plan6-research-model-entrypoint-20261209/first-source-failure/original-artifacts.json",
+        "blob": "780c713412f401cfe6ac33785a01dcdb67e3116d",
+        "readback": "MATCH",
+        "matches_independent_first_read": "NOT_PREVIOUSLY_READ"
+      }
+    ],
+    "artifact_metadata_count": 2,
+    "original_archive_zip_downloaded": false,
+    "archive_member_equality_claimed": false,
+    "failure_reclassified_or_replaced": false
+  },
+  "unchanged": [
+    "Every product/UI/controller/profile/provider implementation file",
+    "Controller tests and all negative controls",
+    "ci_check.py, strict offline/numeric-loopback guard and existing resource limits",
+    "Project dependency requirements and pip-check gate",
+    "Complete native-entrypoint job",
+    "The parent research service, parser, approval, Stop, save/reopen, model bounds and quality policy",
+    "Earlier model outputs, failures and original evidence"
+  ],
+  "execution": {
+    "reviewer_python_or_ci_execution": "NOT_RUN",
+    "successor_ci": "NOT_RUN_AT_REVIEW",
+    "model_calls": 0,
+    "model_or_runtime_assets_downloaded": 0,
+    "application_builds": 0,
+    "application_installs": 0
+  },
+  "blockers": [],
+  "required_existing_followup": "Root may publish this exact reviewed source to its existing CI branch with the declared expected old head. New first-attempt source and unchanged native checks must establish their own results; the failed original remains retained.",
+  "whole_plan_acceptance": "NOT_DECIDED"
+}
