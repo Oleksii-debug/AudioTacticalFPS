@@ -9,6 +9,7 @@ from ..audio.capture_types import AudioBudget
 from ..audio.playback_processing import PlaybackControls
 from ..audio.playback import output_devices
 from ..audio.jobs import checked_directory
+from ..audio.models import speech_language
 from ..reader.language_routing import language_base
 from ..reader.live_speech import (MODES, SpeechPositionStore, SpeechSelection, SpeechSession,
                                  SpeechSettings, select_range, text_hash, MAX_TEXT_CHARACTERS)
@@ -246,6 +247,8 @@ class LiveReadingDialog:
         self.dialog.SetEscapeId(wx.ID_CLOSE)
         self.dialog.Bind(wx.EVT_CLOSE, self.close)
         self.dialog.Bind(wx.EVT_WINDOW_DESTROY, self._native_destroyed)
+        self._language_edited = False
+        self.language.Bind(wx.EVT_TEXT, self._on_language_edit)
         self.voice.Bind(wx.EVT_CHOICE, self._voice_controls)
         self.timer = wx.Timer(self.dialog)
         self.dialog.Bind(wx.EVT_TIMER, self.tick, self.timer)
@@ -418,10 +421,33 @@ class LiveReadingDialog:
                 control.ChangeValue(default)
         return states
 
+    def _on_language_edit(self, event):
+        # Keep even an empty field or a retyped default across voice refreshes.
+        self._language_edited = True
+        event.Skip()
+
+    def _fill_voice_language(self, event):
+        index = self.voice.GetSelection()
+        if (self._language_edited or event.GetEventObject() is not self.voice
+                or event.GetSelection() != index or not 0 <= index < len(self.voice_rows)):
+            return
+        voice = self.voice_rows[index]
+        if not voice.available or len(voice.languages) != 1:
+            return
+        try:
+            locale = speech_language(voice.languages[0])
+        except ValueError:
+            return
+        # wx.ChangeValue does not emit EVT_TEXT. A later explicit voice choice
+        # can still update this suggestion until the user edits it.
+        self.language.ChangeValue(locale)
+
     def _voice_controls(self, event=None):
         if self.closed or not self.native_alive:
             return
         idle = self.session is None and self.future is None and not self.close_pending
+        if idle and not self.cleanup_pending and event is not None and self.voice.IsEnabled():
+            self._fill_voice_language(event)
         self._apply_enabled(self._voice_states(idle),
                             self.voice if self.voice.IsEnabled() else self.status)
 
