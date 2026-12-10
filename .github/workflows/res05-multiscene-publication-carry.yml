@@ -19,6 +19,7 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 6
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
@@ -26,7 +27,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git rev-parse HEAD)" = "$TESTED_SHA"
-          test "$(git rev-parse HEAD~4)" = "b87a972ecd0ab070d8e88f8e37deedfba0e98f50"
+          test "$(git rev-parse HEAD~5)" = "b87a972ecd0ab070d8e88f8e37deedfba0e98f50"
           python -B carr-library/scripts/test_ci_apt.py
           bash carr-library/scripts/res05_ci_apt.sh /etc/apt ffmpeg libsndfile1
           python -m pip install --only-binary=:all: --no-cache-dir filelock==3.29.0
