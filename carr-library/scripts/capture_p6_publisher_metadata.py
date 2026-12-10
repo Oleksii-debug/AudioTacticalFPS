@@ -244,18 +244,31 @@ def main():
             raw = fetch(path, root_url + path, maximum, file_bindings[path])
             if path == 'README.md':
                 text, header = frontmatter(raw)
-                require(re.search(r'(?m)^base_model:\s*[\'"]?'
-                                  + re.escape(BASE_REPOSITORY) + r'[\'"]?\s*$', header)
-                        and 'https://huggingface.co/' + BASE_REPOSITORY in text,
-                        'The pinned derivative card does not identify the reviewed official base.')
+                declarations = [line for line in header.splitlines()
+                                if line.startswith('base_model:')]
+                require(len(declarations) <= 1, 'The optional derivative base-model declaration is duplicated.')
+                declaration = declarations[0].partition(':')[2].strip(' \t') if declarations else None
+                require(declaration is None or declaration in
+                        (BASE_REPOSITORY, "'" + BASE_REPOSITORY + "'", '"' + BASE_REPOSITORY + '"'),
+                        'The optional derivative base-model declaration differs from the reviewed official base.')
+                require(re.search(r'https://huggingface\.co/' + re.escape(BASE_REPOSITORY)
+                                  + r'(?=[\s)\]>]|$)', text),
+                        'The pinned derivative card does not link the reviewed official base.')
                 own_license = re.search(r'(?m)^license:\s*([^\n\r]+)$', header)
-                report['license_provenance'].update(derivative_identifies_base=True,
+                report['license_provenance'].update(derivative_card_links_base=True,
+                    derivative_base_model_declaration=declaration,
                     derivative_card='README.md', derivative_card_sha256=sha256(raw).hexdigest(),
                     derivative_own_license_declaration=own_license.group(1).strip() if own_license else None)
             else:
                 value = decode(raw)
                 require(type(value) is dict, 'Publisher metadata JSON must be an object.')
                 if path == 'config.json':
+                    require(value.get('_name_or_path') == BASE_REPOSITORY,
+                            'The pinned derivative config does not identify the reviewed official base.')
+                    require(report['license_provenance'].get('derivative_card_links_base') is True,
+                            'The derivative card and config must agree on the reviewed official base.')
+                    report['license_provenance'].update(derivative_identifies_base=True,
+                        derivative_config='config.json', derivative_config_sha256=sha256(raw).hexdigest())
                     report['config_summary'] = {key: value.get(key) for key in
                         ('architectures', 'model_type', 'id2label', 'num_hidden_layers',
                          'hidden_size', 'vocab_size', 'max_position_embeddings', 'unpad_inputs',
