@@ -1,0 +1,64 @@
+RUN: required suite: tests/search/test_plan6_p6_native_consistency.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\res11-p6-diagnostic-venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 45 items
+
+tests/search/test_plan6_p6_native_consistency.py::test_real_originals_remain_failed_and_select_only_two_exposed_rows PASSED [  2%]
+tests/search/test_plan6_p6_native_consistency.py::test_changed_original_bytes_are_rejected_before_any_model[fixture] PASSED [  4%]
+tests/search/test_plan6_p6_native_consistency.py::test_changed_original_bytes_are_rejected_before_any_model[features] PASSED [  6%]
+tests/search/test_plan6_p6_native_consistency.py::test_changed_original_bytes_are_rejected_before_any_model[selection] PASSED [  8%]
+tests/search/test_plan6_p6_native_consistency.py::test_changed_original_bytes_are_rejected_before_any_model[replay] PASSED [ 11%]
+tests/search/test_plan6_p6_native_consistency.py::test_changed_original_bytes_are_rejected_before_any_model[qualification] PASSED [ 13%]
+tests/search/test_plan6_p6_native_consistency.py::test_text_capture_preserves_unicode_case_punctuation_and_crlf PASSED [ 15%]
+tests/search/test_plan6_p6_native_consistency.py::test_large_text_keeps_exact_hash_without_unbounded_preview PASSED [ 17%]
+tests/search/test_plan6_p6_native_consistency.py::test_complete_int64_tensor_capture_preserves_raw_values_and_bytes PASSED [ 20%]
+tests/search/test_plan6_p6_native_consistency.py::test_float32_tensor_capture_retains_exact_raw_logit_bits PASSED [ 22%]
+tests/search/test_plan6_p6_native_consistency.py::test_nonfinite_native_output_is_preserved_for_original_validation PASSED [ 24%]
+tests/search/test_plan6_p6_native_consistency.py::test_unsupported_tensor_is_marked_unavailable_without_reading_arrays[shape0-int64] PASSED [ 26%]
+tests/search/test_plan6_p6_native_consistency.py::test_unsupported_tensor_is_marked_unavailable_without_reading_arrays[shape1-int64] PASSED [ 28%]
+tests/search/test_plan6_p6_native_consistency.py::test_unsupported_tensor_is_marked_unavailable_without_reading_arrays[shape2-float64] PASSED [ 31%]
+tests/search/test_plan6_p6_native_consistency.py::test_unsupported_tensor_is_marked_unavailable_without_reading_arrays[shape3-int64] PASSED [ 33%]
+tests/search/test_plan6_p6_native_consistency.py::test_native_observer_forwards_identical_arguments_and_result_once PASSED [ 35%]
+tests/search/test_plan6_p6_native_consistency.py::test_second_native_call_is_blocked_before_backend_execution PASSED [ 37%]
+tests/search/test_plan6_p6_native_consistency.py::test_native_error_keeps_input_and_first_failure_across_cleanup_error PASSED [ 40%]
+tests/search/test_plan6_p6_native_consistency.py::test_pair_observer_forwards_original_pair_and_result_objects PASSED [ 42%]
+tests/search/test_plan6_p6_native_consistency.py::test_duplicate_pair_call_is_blocked_before_any_extra_native_call PASSED [ 44%]
+tests/search/test_plan6_p6_native_consistency.py::test_batch_two_is_rejected_before_scoring PASSED [ 46%]
+tests/search/test_plan6_p6_native_consistency.py::test_pair_close_drops_observer_native_reference PASSED [ 48%]
+tests/search/test_plan6_p6_native_consistency.py::test_rank_observer_preserves_raw_strings_candidates_and_return_identity PASSED [ 51%]
+tests/search/test_plan6_p6_native_consistency.py::test_cosine_observer_forwards_vector_and_result_objects_unchanged PASSED [ 53%]
+tests/search/test_plan6_p6_native_consistency.py::test_extra_rank_or_cosine_call_is_blocked[rank] PASSED [ 55%]
+tests/search/test_plan6_p6_native_consistency.py::test_extra_rank_or_cosine_call_is_blocked[cosine] PASSED [ 57%]
+tests/search/test_plan6_p6_native_consistency.py::test_fixed_schedule_releases_direct_scorer_before_two_ordinary_searches PASSED [ 60%]
+tests/search/test_plan6_p6_native_consistency.py::test_first_failed_slot_aborts_remaining_slots_without_retry PASSED [ 62%]
+tests/search/test_plan6_p6_native_consistency.py::test_release_error_does_not_replace_first_observation_error PASSED [ 64%]
+tests/search/test_plan6_p6_native_consistency.py::test_exact_cooperative_deadline_prevents_first_call PASSED [ 66%]
+tests/search/test_plan6_p6_native_consistency.py::test_wrong_slot_order_and_ordinary_before_release_are_rejected PASSED [ 68%]
+tests/search/test_plan6_p6_native_consistency.py::test_no_fifth_slot_can_be_added PASSED [ 71%]
+tests/search/test_plan6_p6_native_consistency.py::test_new_agreement_is_only_diagnostic_and_never_promotes_original PASSED [ 73%]
+tests/search/test_plan6_p6_native_consistency.py::test_unobserved_native_values_remain_null PASSED [ 75%]
+tests/search/test_plan6_p6_native_consistency.py::test_report_size_bound_preserves_last_complete_checkpoint PASSED [ 77%]
+tests/search/test_plan6_p6_native_consistency.py::test_output_refuses_existing_and_original_source_paths PASSED [ 80%]
+tests/search/test_plan6_p6_native_consistency.py::test_main_keeps_partial_first_error_if_final_checkpoint_raises PASSED [ 82%]
+tests/search/test_plan6_p6_native_consistency.py::test_source_inventory_rejects_changed_original_before_capture PASSED [ 84%]
+tests/search/test_plan6_p6_native_consistency.py::test_preflight_requires_own_first_attempt_before_git_or_models PASSED [ 86%]
+tests/search/test_plan6_p6_native_consistency.py::test_session_metadata_marks_unavailable_kernel_details_explicitly PASSED [ 88%]
+tests/search/test_plan6_p6_native_consistency.py::test_error_text_is_bounded_without_replacing_first_error PASSED [ 91%]
+tests/search/test_plan6_p6_native_consistency.py::test_runtime_build_facts_are_passive_and_unavailable_is_explicit PASSED [ 93%]
+tests/search/test_plan6_p6_native_consistency.py::test_real_source_inventory_accepts_both_hash_pinned_zero_byte_modules PASSED [ 95%]
+tests/search/test_plan6_p6_native_consistency.py::test_empty_evidence_remains_rejected_while_source_read_is_explicit PASSED [ 97%]
+tests/search/test_plan6_p6_native_consistency.py::test_unavailable_or_malformed_tensor_hashes_never_become_equal_evidence PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-47gra97t\junit.xml -
+============================= slowest 5 durations =============================
+0.42s call     tests/search/test_plan6_p6_native_consistency.py::test_real_source_inventory_accepts_both_hash_pinned_zero_byte_modules
+0.02s call     tests/search/test_plan6_p6_native_consistency.py::test_real_originals_remain_failed_and_select_only_two_exposed_rows
+0.02s call     tests/search/test_plan6_p6_native_consistency.py::test_changed_original_bytes_are_rejected_before_any_model[qualification]
+0.01s call     tests/search/test_plan6_p6_native_consistency.py::test_changed_original_bytes_are_rejected_before_any_model[replay]
+0.01s call     tests/search/test_plan6_p6_native_consistency.py::test_changed_original_bytes_are_rejected_before_any_model[selection]
+============================= 45 passed in 0.71s ==============================
+PASS: tests/search/test_plan6_p6_native_consistency.py: junit_passed=45, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.38
+Required suites complete: 1; passed=1; failed=0

@@ -1,0 +1,694 @@
+{
+  "schema": "res11-p6-native-diagnostic-original-root-intake/1",
+  "scope": "ORIGINAL_ARTIFACT_CUSTODY_AND_READ_ONLY_NATIVE_TENSOR_REVIEW",
+  "status": "VERIFIED_ORIGINAL_BYTES",
+  "archive_parent": "94db4ad68cc68a72b574b6b6bd24122c50be8f4f",
+  "archive_parent_tree": "eac3dfdc4b975159214970d85605ef0849d437ce",
+  "original": {
+    "source": "5ade22c30fba500984320e1b0f0efedcff45cb59",
+    "run": 48455234191,
+    "attempt": 1,
+    "job": 148841448582,
+    "job_name": "windows-native-diagnostic",
+    "run_conclusion": "success",
+    "artifact_id": 16359251419,
+    "artifact_name": "res11-p6-native-consistency-5ade22c30fba500984320e1b0f0efedcff45cb59",
+    "zip_bytes": 121719,
+    "zip_sha256": "377ac45d67fd307d933309444a07b195da4f176f30a1dac4c117d84556930e66",
+    "zip_blob": "8085c88d5de5d0013e682eef26cd0d79264cef93",
+    "members": 22,
+    "uncompressed_bytes": 363102
+  },
+  "custody": {
+    "source": "94db4ad68cc68a72b574b6b6bd24122c50be8f4f",
+    "run": 48457528310,
+    "attempt": 1,
+    "job": 148849308096,
+    "job_name": "Preserve original diagnostic",
+    "run_conclusion": "success",
+    "raw_job_log": {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/original-job.log",
+      "blob": "74ce2f06da2918a8892bdc0eb75aec7aedb14d54",
+      "bytes": 754202,
+      "sha256": "cd1ef18de7969dbdc697bf02be53be5139292915a08a801287aad16ee67ce686",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    "collector": {
+      "blob": "132762023618d47156bad57539b4096686e204b2",
+      "sha256": "4ca284560cc404e88d2dde198df13d6d3e14a894d1443df02d7b67fb02e80824"
+    },
+    "receiver": {
+      "blob": "5f98f876e1977daa86b25ac2004ea286d14a1b58",
+      "sha256": "8fcba754a38b82e504231a391e6e15d923d043787c86638c10c6e12e0e320b14",
+      "execution": "Exact frozen decoder executed in functions V8",
+      "status": "VERIFIED"
+    },
+    "manifest": {
+      "blob": "6323aee2d9fb4188ad45b2144ffd6a6a51fe7526",
+      "sha256": "d37dcbdeddb0e7ae5afe60a5c168359d2f003e605639a17f71b6b6bbc05441d3"
+    },
+    "native_controls": {
+      "python_passed": 47,
+      "node_passed": 43,
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/native-controls.json",
+      "derived_from_original_raw_log": true
+    },
+    "result": {
+      "artifact_download_attempts": 1,
+      "automatic_retry": false,
+      "custody_run_attempt": 1,
+      "custody_run_id": "48457528310",
+      "elapsed_seconds": 1.636099,
+      "evaluation_calls": 0,
+      "independent_quality": "NOT_ASSESSED_BY_CUSTODY_READER",
+      "manifest_sha256": "d37dcbdeddb0e7ae5afe60a5c168359d2f003e605639a17f71b6b6bbc05441d3",
+      "members_verified": 22,
+      "metadata_requests": 3,
+      "model_calls": 0,
+      "original_attempt": 1,
+      "original_outputs_replaced": false,
+      "original_run": 48455234191,
+      "original_source": "5ade22c30fba500984320e1b0f0efedcff45cb59",
+      "plan6_acceptance": "NOT_DECIDED",
+      "schema": "res11-p6-native-diagnostic-original-custody/1",
+      "selected_members_transferred": 22,
+      "source_commit": "94db4ad68cc68a72b574b6b6bd24122c50be8f4f",
+      "status": "PASS",
+      "stdout_maximum_bytes": 6291456,
+      "verified_artifact": {
+        "bytes": 121719,
+        "id": 16359251419,
+        "job_id": 148841448582,
+        "name": "res11-p6-native-consistency-5ade22c30fba500984320e1b0f0efedcff45cb59",
+        "role": "diagnostic",
+        "sha256": "377ac45d67fd307d933309444a07b195da4f176f30a1dac4c117d84556930e66"
+      }
+    },
+    "process": {
+      "attempts": 1,
+      "automatic_retry": false,
+      "custody_run_attempt": 1,
+      "custody_run_id": "48457528310",
+      "elapsed_seconds": 1.705692,
+      "evaluation_calls": 0,
+      "hard_seconds": 250,
+      "kill_grace_seconds": 10,
+      "manifest_sha256": "d37dcbdeddb0e7ae5afe60a5c168359d2f003e605639a17f71b6b6bbc05441d3",
+      "model_calls": 0,
+      "returncode": 0,
+      "role": "diagnostic",
+      "schema": "res11-p6-native-diagnostic-custody-process/1",
+      "source_commit": "94db4ad68cc68a72b574b6b6bd24122c50be8f4f",
+      "termination_confirmed": true,
+      "timed_out": false
+    },
+    "separate_custody_output_zip_received": false
+  },
+  "integrity": {
+    "method": "Independent SHA-256, byte count, chunk completeness and selected-member CRC; complete ZIP CRC/decompression by frozen stdlib CI collector",
+    "all_original_text_members_preserved": true,
+    "original_zip_repacked": false,
+    "metadata_streams_preserved_exactly": true,
+    "original_member_bom_and_line_endings_preserved": true,
+    "text_readback_paths": 31,
+    "binary_blob_persistence": "Exact original ZIP base64 passed to GitHub create_blob; returned object ID independently matches SHA-1 over Git blob header and exact original bytes. GitHub fetch text-only reader rejects binary ZIP, so no binary readback is claimed.",
+    "independent_tensor_records_verified": 16,
+    "tensor_verification_method": "Each original raw hexadecimal tensor decoded and independently hashed; byte count, shape, little-endian int64/float32 values and recorded SHA-256 all match.",
+    "tensor_verification_path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/tensor-byte-verification.json"
+  },
+  "diagnostic_findings": {
+    "original_json": {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/native-diagnostic.json",
+      "blob": "3b649e462f500b92871d98f5135bbb44c231fb8a",
+      "bytes": 199042,
+      "sha256": "6058ffbe05c8f9a14e1675a2159effea8dae97b7c9dac7d29bd03290ac4dfac8",
+      "verification": "Exact text readback and SHA-256/byte count; independent original Git blob SHA-1."
+    },
+    "original_controls_passed": 45,
+    "status": "DIAGNOSTIC_ONLY",
+    "execution_status": "COMPLETE",
+    "elapsed_seconds": 9.109000000000037,
+    "native_pair_calls": 4,
+    "ordinary_searches_started": 2,
+    "releases": {
+      "direct_pair": true,
+      "ordinary_references": true
+    },
+    "original_replay_status": "FAIL",
+    "original_qualification_status": "INVALID",
+    "comparisons": [
+      {
+        "direct_diagnostic_logit": -2.674276113510132,
+        "first_development_admitted": true,
+        "first_development_cosine": 0.44791081832943785,
+        "first_development_logit": -2.643500566482544,
+        "first_ordinary_admitted": false,
+        "first_results_replaced": false,
+        "native_tensor_bytes_equal_direct_to_ordinary": {
+          "attention_mask": true,
+          "input_ids": true,
+          "token_type_ids": true
+        },
+        "ordinal": 155,
+        "ordinary_diagnostic_admitted": false,
+        "ordinary_diagnostic_logit": -2.674276113510132,
+        "quality_assessed": false,
+        "scope": "DIAGNOSTIC_ONLY"
+      },
+      {
+        "direct_diagnostic_logit": -2.45115327835083,
+        "first_development_admitted": false,
+        "first_development_cosine": 0.3791879514238785,
+        "first_development_logit": -3.0360913276672363,
+        "first_ordinary_admitted": true,
+        "first_results_replaced": false,
+        "native_tensor_bytes_equal_direct_to_ordinary": {
+          "attention_mask": true,
+          "input_ids": true,
+          "token_type_ids": true
+        },
+        "ordinal": 267,
+        "ordinary_diagnostic_admitted": true,
+        "ordinary_diagnostic_logit": -2.45115327835083,
+        "quality_assessed": false,
+        "scope": "DIAGNOSTIC_ONLY"
+      }
+    ],
+    "frozen_cutoff": {
+      "value": -2.643500566482544,
+      "hex": "-0x1.525e3a0000000p+1",
+      "changed": false
+    },
+    "host": {
+      "byte_order": "little",
+      "cpu_feature_bits": {
+        "availability": "UNAVAILABLE",
+        "reason": "No extra native probes or subprocess benchmarks are run."
+      },
+      "environment_threads": {
+        "MKL_NUM_THREADS": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1"
+      },
+      "logical_cpu_count": 4,
+      "machine": "AMD64",
+      "native_kernel_dispatch": {
+        "availability": "UNAVAILABLE",
+        "reason": "No kernel instrumentation is installed."
+      },
+      "processor": {
+        "availability": "AVAILABLE",
+        "source": "platform.processor",
+        "value": "AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD"
+      },
+      "processor_architecture": "AMD64",
+      "processor_identifier": {
+        "availability": "AVAILABLE",
+        "source": "PROCESSOR_IDENTIFIER",
+        "value": "AMD64 Family 25 Model 17 Stepping 1, AuthenticAMD"
+      },
+      "python": "3.11.9",
+      "release": "10",
+      "scope": "DIAGNOSTIC_ONLY",
+      "system": "Windows",
+      "version": "10.0.20348"
+    },
+    "versions": {
+      "fastembed": "0.9.1",
+      "numpy": "2.3.5",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3"
+    },
+    "onnxruntime_build": {
+      "get_available_providers": {
+        "availability": "AVAILABLE",
+        "value": [
+          "AzureExecutionProvider",
+          "CPUExecutionProvider"
+        ]
+      },
+      "get_build_info": {
+        "availability": "AVAILABLE",
+        "value": "ORT Build Info: git-branch=HEAD, git-commit-id=fab30a4, fp8-kv-cache=1, build type=Release"
+      },
+      "get_device": {
+        "availability": "AVAILABLE",
+        "value": "CPU"
+      },
+      "scope": "DIAGNOSTIC_ONLY"
+    },
+    "direct_session": {
+      "get_provider_options": {
+        "availability": "AVAILABLE",
+        "value": {
+          "CPUExecutionProvider": {}
+        }
+      },
+      "get_providers": {
+        "availability": "AVAILABLE",
+        "value": [
+          "CPUExecutionProvider"
+        ]
+      },
+      "scope": "DIAGNOSTIC_ONLY",
+      "selected_native_kernel_isa": {
+        "availability": "UNAVAILABLE",
+        "reason": "Not exposed by the retained public session API."
+      },
+      "session_options": {
+        "availability": "AVAILABLE",
+        "fields": {
+          "enable_cpu_mem_arena": {
+            "availability": "AVAILABLE",
+            "value": "True"
+          },
+          "enable_mem_pattern": {
+            "availability": "AVAILABLE",
+            "value": "True"
+          },
+          "execution_mode": {
+            "availability": "AVAILABLE",
+            "value": "ExecutionMode.ORT_SEQUENTIAL"
+          },
+          "graph_optimization_level": {
+            "availability": "AVAILABLE",
+            "value": "GraphOptimizationLevel.ORT_ENABLE_ALL"
+          },
+          "inter_op_num_threads": {
+            "availability": "AVAILABLE",
+            "value": "1"
+          },
+          "intra_op_num_threads": {
+            "availability": "AVAILABLE",
+            "value": "2"
+          },
+          "use_deterministic_compute": {
+            "availability": "AVAILABLE",
+            "value": "False"
+          }
+        }
+      }
+    },
+    "ordinary_session": {
+      "get_provider_options": {
+        "availability": "AVAILABLE",
+        "value": {
+          "CPUExecutionProvider": {}
+        }
+      },
+      "get_providers": {
+        "availability": "AVAILABLE",
+        "value": [
+          "CPUExecutionProvider"
+        ]
+      },
+      "scope": "DIAGNOSTIC_ONLY",
+      "selected_native_kernel_isa": {
+        "availability": "UNAVAILABLE",
+        "reason": "Not exposed by the retained public session API."
+      },
+      "session_options": {
+        "availability": "AVAILABLE",
+        "fields": {
+          "enable_cpu_mem_arena": {
+            "availability": "AVAILABLE",
+            "value": "True"
+          },
+          "enable_mem_pattern": {
+            "availability": "AVAILABLE",
+            "value": "True"
+          },
+          "execution_mode": {
+            "availability": "AVAILABLE",
+            "value": "ExecutionMode.ORT_SEQUENTIAL"
+          },
+          "graph_optimization_level": {
+            "availability": "AVAILABLE",
+            "value": "GraphOptimizationLevel.ORT_ENABLE_ALL"
+          },
+          "inter_op_num_threads": {
+            "availability": "AVAILABLE",
+            "value": "1"
+          },
+          "intra_op_num_threads": {
+            "availability": "AVAILABLE",
+            "value": "2"
+          },
+          "use_deterministic_compute": {
+            "availability": "AVAILABLE",
+            "value": "False"
+          }
+        }
+      }
+    },
+    "graph_contract": {
+      "inputs": [
+        {
+          "name": "input_ids",
+          "shape": [
+            "batch_size",
+            "sequence_length"
+          ],
+          "type": "tensor(int64)"
+        },
+        {
+          "name": "attention_mask",
+          "shape": [
+            "batch_size",
+            "sequence_length"
+          ],
+          "type": "tensor(int64)"
+        },
+        {
+          "name": "token_type_ids",
+          "shape": [
+            "batch_size",
+            "sequence_length"
+          ],
+          "type": "tensor(int64)"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "logits",
+          "shape": [
+            "batch_size",
+            1
+          ],
+          "type": "tensor(float)"
+        }
+      ],
+      "providers": [
+        "CPUExecutionProvider"
+      ]
+    },
+    "conclusion": "Within this fixed original diagnostic, direct and ordinary execution have exactly equal three-input native tensor bytes and float32 output bytes for each of the two fixed pairs. Both current logits differ from the first development records and preserve the two original admission mismatches.",
+    "limitations": [
+      "CPU feature bits and actual native kernel dispatch are explicitly UNAVAILABLE; neither extra probes nor kernel instrumentation ran.",
+      "The retained original first-development metadata does not establish CPU identity or native input tensor bytes, so no cross-host CPU or native-kernel causal attribution is made.",
+      "use_deterministic_compute=False is recorded session configuration, not evidence of the cause.",
+      "This diagnostic made four bounded native pair calls and two searches originally; this custody/intake makes zero model or evaluator calls.",
+      "Native egress attempts are NOT_MEASURED. Separate retained firewall receipts report rules applied before/after and cleanup PASS with QUIESCENT processes."
+    ]
+  },
+  "preserved_failure_state": {
+    "first_ordinary_replay": "FAIL",
+    "first_ordinary_qualification": "INVALID",
+    "quality_assessment": "NOT_PERFORMED",
+    "production_activation": false,
+    "first_results_replaced": false,
+    "whole_plan_acceptance": "NOT_DECIDED"
+  },
+  "inherited_original_log_and_api": [
+    {
+      "key": "original:log",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/original-job-logs/windows-native-diagnostic.log",
+      "blob": "c5e4955b5c17e2783a3d89904844d4c7dc4e0f3d",
+      "bytes": 107576,
+      "sha256": "793d637933e8393cff68c5f82e98020aa52e6c53078e6da764349e2d77449b8a"
+    },
+    {
+      "key": "original:run-api",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/original-api/run.json",
+      "blob": "adfd9088ebf165c61b8eab2935f15b0b0a549bb5",
+      "bytes": 13562,
+      "sha256": "3ac542ebb42dc85a9b66a3c00a34cee8a96ba31f06e2d3dd1fb8c83ffb9ef5be"
+    },
+    {
+      "key": "original:jobs-api",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/original-api/jobs.json",
+      "blob": "f0e4f28c12d7b438faaae5993a47a5668d00626e",
+      "bytes": 4544,
+      "sha256": "416a5b4552b36b860788964c60c483d9b62c0729f67cd6188d4b0f1f5b930bb6"
+    },
+    {
+      "key": "original:artifacts-api",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/original-api/artifacts.json",
+      "blob": "33c5f034e78d6170e0726e91a24587804ae04624",
+      "bytes": 826,
+      "sha256": "f722073f71dc86f89690b3ac1a9aa6045cf1ef3f0ced17db1a39e5ed4c0074db"
+    }
+  ],
+  "files": [
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/original-artifacts/diagnostic.zip",
+      "kind": "ORIGINAL_ZIP",
+      "blob": "8085c88d5de5d0013e682eef26cd0d79264cef93",
+      "bytes": 121719,
+      "sha256": "377ac45d67fd307d933309444a07b195da4f176f30a1dac4c117d84556930e66",
+      "verification": "Expected Git blob SHA-1 independently computed from exact decoded original bytes equals create_blob response; receiver verified original SHA-256/size. GitHub text-only blob reader rejects binary ZIP."
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/dependencies.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "0c56fef56707fbaeff6aaf7597c3ba509f49a979",
+      "bytes": 2636,
+      "sha256": "db21f5b19a09607e31fb14f1892ef1284b08f15f591ef5e7cab7c79072ae68bb",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/firewall-after.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "737d88a8ccfabfcf4b57edfa99bbc21233f04ea0",
+      "bytes": 428,
+      "sha256": "59e639d94de9c6ee9d4949cdf241aadf5fc3a24c78b1c3aa4fa9af4c53a40766",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/firewall-before.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "fe18ddf6eece5d035d30150a647763e6a23f33bf",
+      "bytes": 428,
+      "sha256": "c955e4ab41d7365bc3d08a88d0a6b97a6d0b31d148886db0d685329703614e71",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/firewall-cleanup-liveness.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "8c5c1a7b6a75a3969e44cbe7832f2790752fd93f",
+      "bytes": 69,
+      "sha256": "276b583401c15073eeab3a4c27ffa338dbc6399cb24a228e9f8daa601c9a5dec",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/firewall-cleanup.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "47eb569a82d5a16dcec120d59fde804765a4ce0c",
+      "bytes": 26,
+      "sha256": "7c1f8ac39d2a23ac445d861b29a255a29096df7649cf5e2dcc37384e2badf5dd",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/firewall-owned.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "3c4afeb1f7339793634e9e071034b49a4673dc41",
+      "bytes": 121,
+      "sha256": "2b8db558336c8c30ac868f941810d6441a6fbee06b89082fb1be07e35548a03a",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/firewall-profiles-before.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "80f6259772bff2faf17c1122fedd18067257cec9",
+      "bytes": 162,
+      "sha256": "419851b69d8da41829d3efa4068062b4cb37a4686933b52d386d9735b849ea8e",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/firewall-programs.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "1d1547c79af49f9426e61da9cb2db2bd1b8fc374",
+      "bytes": 139,
+      "sha256": "9383eefae805ebc65d00e4439a90357ef69edca89522f1e2e391683b6c3776e0",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/model-acquisition.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "ca1b204d6ea0f66197dc0e8be80ae6d4dc256dd1",
+      "bytes": 945,
+      "sha256": "18385df4a919e0997543c11c4968c461ba395f3366a051ff50d5e34dea71b895",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/model-verification.txt",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "d91a4bbf39a43b38f66dd4cb924a057b85860013",
+      "bytes": 34,
+      "sha256": "2e78f96ea9944440d23dcf19179b92b82cfa405d692d2244a2ecba67e069801b",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/native-diagnostic-preflight.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "1907cb36bf3752d23842036267d4f04bee94d440",
+      "bytes": 72010,
+      "sha256": "477370deb82aa5a29931e3972eed9759147dab018e207f7e550a0c6ca8272547",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/native-diagnostic-process.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "c8b349bb101cc4e632c12d4684e49fc917f507fa",
+      "bytes": 806,
+      "sha256": "d065da94d013b891b5eb6c4e9a9b9fd433d7dd88465ad18d0b7aabbbae66c55f",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/native-diagnostic-stderr.txt",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/native-diagnostic-summary.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "d51e751f6130f02f65b538d6bbd85d82fd394cd0",
+      "bytes": 2309,
+      "sha256": "44535270a8bbd90585253a17811f03c058ac51fe480f6b3a0b03cb50d960258e",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/native-diagnostic.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "3b649e462f500b92871d98f5135bbb44c231fb8a",
+      "bytes": 199042,
+      "sha256": "6058ffbe05c8f9a14e1675a2159effea8dae97b7c9dac7d29bd03290ac4dfac8",
+      "verification": "Exact text readback and SHA-256/byte count; independent original Git blob SHA-1."
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/p6-acquisition-process.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "f4dc5932953fcd7ad126be762b5bd21887737b17",
+      "bytes": 371,
+      "sha256": "8bde7edd2f0cc2fd43509ce7853c1434cfebc3eca04abd46dbd1201cc08b1d58",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/p6-acquisition-stderr.txt",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/p6-acquisition-stdout.txt",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "9a345b8f6e1da0d55c655209a201e480d3a16cb5",
+      "bytes": 176,
+      "sha256": "ef65907105fd399f764aec2e36708af0b1373f7da930318965fa00dbaae74665",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/p6-acquisition.json",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "2410c2e1d0b08a1d47e8d3ec111807739d34baa2",
+      "bytes": 76006,
+      "sha256": "c8e77db30d8336233d25472f39488a82dd258e089b3ffbfb61847da4819f9d42",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/source-path.txt",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "9db13e2c0028dc9f6106bda471b158f44c41707f",
+      "bytes": 50,
+      "sha256": "15e98d88960ef48a1c3c528032585a0edcbccc2a68ed1ef0a67df66bcd5d2482",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/strict-diagnostic-controls.txt",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "88d5668c78fabab57e87e7ca82bad7f7dca1d7b5",
+      "bytes": 7302,
+      "sha256": "84fcca7d4c014608300e160eddce700b1bba00a9a8854aad0be4dabbe519c48a",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/tested-commit.txt",
+      "kind": "ORIGINAL_MEMBER",
+      "blob": "a4ae4ff8e4fa42dcb62ba4a6f6830ae47f8e711d",
+      "bytes": 42,
+      "sha256": "16cb13bd0008603f7430c1849bf08df75a0dd0d85de81d4abf8670fe994caed8",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/original-job.log",
+      "kind": "ORIGINAL_CUSTODY_JOB_LOG",
+      "blob": "74ce2f06da2918a8892bdc0eb75aec7aedb14d54",
+      "bytes": 754202,
+      "sha256": "cd1ef18de7969dbdc697bf02be53be5139292915a08a801287aad16ee67ce686",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/terminal-run.json",
+      "kind": "ORIGINAL_TERMINAL_API",
+      "blob": "09b95c77d8abd609566bd6b70ce423742af43e1c",
+      "bytes": 13622,
+      "sha256": "dbf17f52f7395e5d77ef35a68f4c93836ce7c6c3b1cf9856f992169612374312",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/terminal-jobs.json",
+      "kind": "ORIGINAL_TERMINAL_API",
+      "blob": "eb06ea9619ac2fa93d6c8fa84378a2ea67cfcfe6",
+      "bytes": 2845,
+      "sha256": "bd43a8442b96edf19cabb3d3750992d2539703e368433b460b677793c7f58629",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/terminal-artifacts.json",
+      "kind": "ORIGINAL_TERMINAL_API",
+      "blob": "5b92a1d216c144a1308bb19067c6b54f588209a6",
+      "bytes": 860,
+      "sha256": "a28418a006e03dd768c26ce8a9a914b7cfb90c82c692cf28596bb6358f318698",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/transferred-original-api/artifacts.json",
+      "kind": "ORIGINAL_TRANSFERRED_API",
+      "blob": "33c5f034e78d6170e0726e91a24587804ae04624",
+      "bytes": 826,
+      "sha256": "f722073f71dc86f89690b3ac1a9aa6045cf1ef3f0ced17db1a39e5ed4c0074db",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/transferred-original-api/jobs.json",
+      "kind": "ORIGINAL_TRANSFERRED_API",
+      "blob": "f0e4f28c12d7b438faaae5993a47a5668d00626e",
+      "bytes": 4544,
+      "sha256": "416a5b4552b36b860788964c60c483d9b62c0729f67cd6188d4b0f1f5b930bb6",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/transferred-original-api/run.json",
+      "kind": "ORIGINAL_TRANSFERRED_API",
+      "blob": "adfd9088ebf165c61b8eab2935f15b0b0a549bb5",
+      "bytes": 13562,
+      "sha256": "3ac542ebb42dc85a9b66a3c00a34cee8a96ba31f06e2d3dd1fb8c83ffb9ef5be",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/native-controls.json",
+      "kind": "DERIVED_ACTUAL_NATIVE_CONTROLS",
+      "blob": "d0f353d3590bce3316908ff72d37d1f47991ceb4",
+      "bytes": 5257,
+      "sha256": "ee9b848c2fc86cc2d21df7fd1272ddbe21abba5313e29373dec1ef6faf47c9f2",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    },
+    {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/custody/tensor-byte-verification.json",
+      "kind": "DERIVED_TENSOR_BYTE_VERIFICATION",
+      "blob": "bbf6858583025afcd4e95289b054ed748c2296a2",
+      "bytes": 5155,
+      "sha256": "c68b31f3c3fda8c9dab539e0cfbad3d03215663fbb164597c1810d36d8b865e6",
+      "verification": "Exact UTF-8 text readback, SHA-256 and byte count; independent Git blob SHA-1"
+    }
+  ],
+  "new_model_calls": 0,
+  "new_evaluation_calls": 0,
+  "automatic_retry": false,
+  "branch_created": false
+}
