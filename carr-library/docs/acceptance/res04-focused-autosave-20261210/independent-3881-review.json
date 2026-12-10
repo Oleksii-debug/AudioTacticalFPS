@@ -1,0 +1,62 @@
+{
+  "status": "INDEPENDENT_SOURCE_COMPATIBILITY_PASS",
+  "active_product_pr": 3881,
+  "active_product_commit": "3f72326c9d9beee2102379f33255630923547c3f",
+  "common_parent": "d69b282dd1be2d18eea4307e28b15b382bac2e45",
+  "exact_production_blob": "9243b6460ae87841832ef1b13241aa8da5af7449",
+  "supplemental_tests_source": "78b5e5e0ef7a0cf9977dd059c8ba526da03282b5",
+  "superseded_own_runtime": "328c8d5b1098c1d15f73f5a45876f62ccc7a0929; not proposed for integration after collision",
+  "passed": 329,
+  "subtests_passed": 29,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "modules": [
+    "tests/ui/test_studio_autosave_status.py",
+    "tests/ui/test_audio_studio.py",
+    "tests/ui/test_studio_voice_discovery_editing.py",
+    "tests/ui/test_res13_studio_remaining_locale.py",
+    "tests/ui/test_res13_studio_action_locale.py",
+    "tests/ui/test_save_all_current_drafts.py",
+    "tests/ui/test_save_all_receipt_delivery.py",
+    "tests/ui/test_save_all.py",
+    "tests/ui/test_res04_managed_controller_roundtrip.py",
+    "tests/ui/test_res04_external_save_boundary.py",
+    "tests/ui/test_res04_controller_save_admission.py",
+    "tests/audio/test_span_voices.py",
+    "tests/audio/test_span_voice_languages.py"
+  ],
+  "supplemental_test_blobs": {
+    "carr-library/tests/ui/test_studio_autosave_status.py": "5c6f419f97c1d0b2d35e5c9b3b2c66e44ed3e321",
+    "carr-library/tests/ui/test_res13_studio_remaining_locale.py": "9b5df7fca62a1bc835659267092692c3c981976d",
+    "carr-library/tests/ui/test_studio_voice_discovery_editing.py": "494ca232e59e21cedba288b778efe18fb122e25b"
+  },
+  "scope_review": "Owner captures focus after _capture and before synchronous save; both implementations suppress success only. No UI event-loop yield occurs in current persistence path. Existing warnings and errors remain visible. Exact owner runtime, all 18 independent real-filesystem regressions and complete related modules passed.",
+  "execution_precondition": "Git production blob asserted exact before pytest. An initial local splice mismatch was rejected before test execution, then corrected to the exact remote blob.",
+  "native_successor": "Owned by root in existing #3856; our three test files are supplementary diagnostic source only. No second product PR, branch, workflow or native execution created.",
+  "native_acceptance": "NOT_RUN in this independent source gate",
+  "evidence": [
+    {
+      "path": "independent-3881-full-source.xml",
+      "sha256": "676826e834279961257f9042a9422dcb483c37acf34a3ffdaec2c1a131af7098",
+      "bytes": 56623
+    },
+    {
+      "path": "independent-3881-full-source.log",
+      "sha256": "c038717253d863d8a38d864b57b17815b4468f54d035b37bfddd8dc0e512f69c",
+      "bytes": 411
+    }
+  ],
+  "junit_suites": [
+    {
+      "name": "pytest",
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "358",
+      "time": "5.332",
+      "timestamp": "2026-12-10T08:18:42.350721+00:00",
+      "hostname": "406030158929"
+    }
+  ]
+}
