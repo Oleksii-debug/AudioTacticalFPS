@@ -44,6 +44,44 @@ def managed(root):
     (root.parent / 'installation.lease').touch()
 
 
+def test_build_identifier_follows_running_copy_not_another_installation(installed, tmp_path, monkeypatch):
+    managed(installed)
+    other = tmp_path / 'Previous version'
+    other.mkdir()
+    path = installed / 'bundle-manifest.json'
+    original = json.loads(path.read_bytes())
+    (other / path.name).write_text(json.dumps(dict(original, source_commit='f' * 40)))
+    monkeypatch.chdir(other)
+    monkeypatch.setenv('CARR_PROGRAM_DIR', str(other))
+    for commit in ('0123abcde4567890' + '0' * 24, 'a' * 40):
+        raw = json.dumps(dict(original, source_commit=commit)).encode()
+        path.write_bytes(raw)
+        assert setup.installed_build_id() == commit[:12]
+        assert path.read_bytes() == raw
+    (installed / '.venv/.installation-complete').unlink()
+    assert setup.installed_build_id() is None
+
+
+@pytest.mark.parametrize('bad', ['legacy', 'invalid', 'duplicate', 'partial', 'missing', 'broken-marker'])
+def test_unavailable_build_does_not_display_an_invented_or_unchecked_id(installed, bad):
+    path = installed / 'bundle-manifest.json'
+    record = json.loads(path.read_bytes())
+    if bad == 'invalid':
+        path.write_text(json.dumps(dict(record, source_commit='a' * 40 + '\nInjected line')))
+    elif bad == 'duplicate':
+        path.write_text('{"source_commit":"' + 'b' * 40 + '",' +
+                        json.dumps(dict(record, source_commit='a' * 40))[1:])
+    elif bad == 'partial':
+        path.write_text(json.dumps(dict(source_commit='0' * 40)))
+    elif bad == 'missing':
+        path.unlink()
+    elif bad == 'broken-marker':
+        managed(installed)
+        path.write_text(json.dumps(dict(record, source_commit='d' * 40)))
+        (installed.parent / 'managed-install.ini').write_text('state=complete\n')
+    assert setup.installed_build_id() is None
+
+
 def test_fixed_launcher_is_dispatched_with_the_actual_application_lease_held(installed):
     managed(installed)
     before = {path: path.read_bytes() for path in installed.rglob('*') if path.is_file()}

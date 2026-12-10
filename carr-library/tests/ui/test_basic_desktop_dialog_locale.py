@@ -199,18 +199,30 @@ def test_late_export_stop_keeps_original_and_has_localized_failure(route, langua
 
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
-def test_real_installation_self_check_uses_captured_result_language(route, language):
+@pytest.mark.parametrize('build_id', [None, '01234acde567'])
+def test_real_installation_self_check_uses_captured_result_language(route, language, build_id, monkeypatch):
+    from carr_library import installed_setup
+    calls = []
+    def read_build():
+        calls.append(True)
+        return build_id
+    monkeypatch.setattr(installed_setup, 'installed_build_id', read_build)
     r = route
     r.frame.ui_language = language
     r.frame.check_installation(None)
     job, = r.jobs
     assert job.title == 'Checking this installation'
+    assert not calls
     result = job.operation()
     assert result['status'] == 'PASS' and len(result['checks']) == 9
+    assert calls == [True]
     r.frame.ui_language = 'uk' if language == 'en' else 'en'
     job.done(result)
     title, body = r.shown[-1]
     assert title == ('Installation check' if language == 'en' else 'Перевірка встановлення')
+    assert calls == [True]
+    expected_id = (build_id or ('unavailable' if language == 'en' else 'недоступний'))
+    assert body.splitlines()[0] == ('Build ID: ' if language == 'en' else 'Номер збірки: ') + expected_id
     assert body.endswith('All checks passed.' if language == 'en' else 'Усі перевірки пройдено.')
     assert ('exact quotation' if language == 'en' else 'точна цитата') in body
     assert result['native_gui'] == result['windows_nvda'] == 'NOT_RUN'

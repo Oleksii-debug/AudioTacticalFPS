@@ -1840,10 +1840,20 @@ class DesktopFrame(WorkspaceFrame):
 
     def check_installation(self, event):
         from ..__main__ import self_test
+        from ..installed_setup import installed_build_id
         from .desktop_dialog_labels import desktop_dialog_translator
         tr = desktop_dialog_translator(self)
-        self.run_job('Checking this installation', self_test,
-            lambda result: show_text(self, tr('Installation check'), '\n'.join(tr(check) for check in result['checks']) + '\n\n' + tr('All checks passed.')))
+
+        def check():
+            return dict(self_test(), build_id=installed_build_id())
+
+        def report(result):
+            build = tr('Build ID: {build}', build=result['build_id'] or tr('unavailable'))
+            checks = '\n'.join(tr(item) for item in result['checks'])
+            show_text(self, tr('Installation check'),
+                      build + '\n\n' + checks + '\n\n' + tr('All checks passed.'))
+
+        self.run_job('Checking this installation', check, report)
 
     def open_academic_library(self, event):
         from .academic_library_dialog import open_academic_library

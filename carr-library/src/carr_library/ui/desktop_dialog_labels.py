@@ -37,6 +37,8 @@ _UK = {
         'Тему експортовано з цитатами окремо від дослідницьких нотаток.',
     'Export not completed: {error}': 'Експорт не завершено: {error}',
     'Installation check': 'Перевірка встановлення',
+    'Build ID: {build}': 'Номер збірки: {build}',
+    'unavailable': 'недоступний',
     'All checks passed.': 'Усі перевірки пройдено.',
     'original import': 'імпорт оригіналу',
     'scoped search': 'пошук у вибраній області',

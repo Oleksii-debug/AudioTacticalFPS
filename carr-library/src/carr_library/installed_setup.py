@@ -120,6 +120,23 @@ def _running_installation(not_installed=NOT_INSTALLED):
     return root, environment
 
 
+def installed_build_id() -> str | None:
+    """Display the current copy's short build ID, never a release trust decision."""
+    import configparser
+    try:
+        root, environment = _running_installation()
+        with application_lease(prefix=environment):
+            path = root / 'bundle-manifest.json'
+            plain(path)
+            with verified_reader(path):
+                commit = _manifest(root).get('source_commit')
+                return commit[:12] if commit else None
+    except (OSError, ValueError, RuntimeError, configparser.Error):
+        # Source checkouts and older bundles have no reliable build label.
+        # An unavailable label must not suppress the separate functional check.
+        return None
+
+
 def _setup_inventory(root, manifest, *, setup_directory=SETUP_DIRECTORY,
                      launchers=(LAUNCHER,), required=REQUIRED, not_installed=NOT_INSTALLED):
     prefix = setup_directory + '/'
