@@ -1,0 +1,594 @@
+{
+  "schema": "resonance.fixed-receiver-runtime-carry/1",
+  "status": "PASS",
+  "scope": "Fixed common02e versus receiver8fb and exact normal receive57b; read-only compatibility, no new execution.",
+  "common": {
+    "commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+    "root_tree": "928946dacfafc9e667bec36e52fec9755af333c9",
+    "source_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "recursive_entries": 6690,
+    "runtime_blob_count": 598
+  },
+  "receiver": {
+    "commit": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+    "root_tree": "0f947832ef6a55794c7ab47a1041734ac1bc057c",
+    "recursive_entries": 6691,
+    "runtime_blob_count": 588
+  },
+  "merge_base": {
+    "commit": "85fff374c3a62680d025a08f508fe9c1cd8fe873",
+    "public_compare_url": "https://api.github.com/repos/Oleksii-debug/AudioTacticalFPS/compare/8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540...02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+    "common_ahead": 20,
+    "receiver_ahead": 28,
+    "proof": "Six receiver preimages and fourteen common preimages equal the exact public merge-base blobs; ten common additions are absent in receiver/base."
+  },
+  "counts": {
+    "runtime_differences": 30,
+    "elected_common_additions": 10,
+    "elected_common_modifications": 6,
+    "later_receiver_postimages": 14,
+    "three_way_runtime_overlaps": 0
+  },
+  "runtime_mapping": [
+    {
+      "path": "carr-library/src/carr_library/audio/book_audio.py",
+      "common": "e8d8c9dea8d6fc4ca3b8ba025755d83eda0a38a2",
+      "receiver": "0268966958746b8267530ec8c91647c69b3dd544",
+      "merge_base": "e8d8c9dea8d6fc4ca3b8ba025755d83eda0a38a2",
+      "classification": "later_receiver",
+      "selected": "0268966958746b8267530ec8c91647c69b3dd544",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3716,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_batch.py",
+      "common": "bde989a9c88efb44466753b4a6b4b1ced67fc4c8",
+      "receiver": "5dd2fd31cc214f1928cc4317d8bb9af13415726e",
+      "merge_base": "bde989a9c88efb44466753b4a6b4b1ced67fc4c8",
+      "classification": "later_receiver",
+      "selected": "5dd2fd31cc214f1928cc4317d8bb9af13415726e",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3716,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/book_export.py",
+      "common": "dc5c3551a5e94d84855d018711d9876d46bd3977",
+      "receiver": "c59504a00a0614b8058b84948ad5a214cb830014",
+      "merge_base": "dc5c3551a5e94d84855d018711d9876d46bd3977",
+      "classification": "later_receiver",
+      "selected": "c59504a00a0614b8058b84948ad5a214cb830014",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3716,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voice_profiles.py",
+      "common": "af7c7712531ed964533d60000681a9b6079345a3",
+      "receiver": "50e74ee3c855934d9ec7949e51ade89bf665533b",
+      "merge_base": "af7c7712531ed964533d60000681a9b6079345a3",
+      "classification": "later_receiver",
+      "selected": "50e74ee3c855934d9ec7949e51ade89bf665533b",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3713,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/catalog/insights.py",
+      "common": "f139517bfb6b3d5d5d8b0f3a29035dc1dc5d3909",
+      "receiver": "ee4242c89a48ca6f777ff9fcb0e259b2c015a482",
+      "merge_base": "f139517bfb6b3d5d5d8b0f3a29035dc1dc5d3909",
+      "classification": "later_receiver",
+      "selected": "ee4242c89a48ca6f777ff9fcb0e259b2c015a482",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3708,
+      "qualified_postimage": "documented_composed_postimage"
+    },
+    {
+      "path": "carr-library/src/carr_library/library_backup.py",
+      "common": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+      "receiver": "d690d5f3750eebeb11712e432bb30365c058cdb2",
+      "merge_base": "d690d5f3750eebeb11712e432bb30365c058cdb2",
+      "classification": "elected_common_modification",
+      "selected": "8eec429796adee793b6d52b3e8a1367277f23bf6",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_capabilities.py",
+      "common": "d72785c90b266a17227248370987c3ec28077da7",
+      "receiver": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+      "merge_base": "e9edfa06fbf6a3599f4fd2c907a747b900206f0b",
+      "classification": "elected_common_modification",
+      "selected": "d72785c90b266a17227248370987c3ec28077da7",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_history.py",
+      "common": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "7e330ce09496d8ce7999fdb4be8a18fabc862059",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_job_backup.py",
+      "common": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "31792da6c06b0e335b0fe4c06e98431d9b40ff69",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_jobs.py",
+      "common": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "4919ca560831d2fe887fac4a423ef7c78c9a1200",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/provider_ocr.py",
+      "common": "1743d4d68096185900b8d1d6465faa23711c9e58",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "1743d4d68096185900b8d1d6465faa23711c9e58",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "common": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+      "receiver": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+      "merge_base": "1e25483926dd4f657c75cd40cbb64be3f8369506",
+      "classification": "elected_common_modification",
+      "selected": "4aa6ab59acaca3e1d03e2a362e1fff8c258313db",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/runtime_settings.py",
+      "common": "bb13977501d3e621510cb55b60967396344ba688",
+      "receiver": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+      "merge_base": "bb13977501d3e621510cb55b60967396344ba688",
+      "classification": "later_receiver",
+      "selected": "004f847a5147fb2d7e398dba785b04cea36e23e0",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3713,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/transcription_setup.py",
+      "common": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396",
+      "receiver": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+      "merge_base": "03846ef7363f6b00fd584c7f8343ee8ddc3b3396",
+      "classification": "later_receiver",
+      "selected": "c388e89d32d18d24eb94c08c69840c61a6ff3991",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3698,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/academic_actions.py",
+      "common": "5287cff82ad64798726c3b467100478c88462649",
+      "receiver": "357614d529629d3c4500ee400730876964391aa6",
+      "merge_base": "5287cff82ad64798726c3b467100478c88462649",
+      "classification": "later_receiver",
+      "selected": "357614d529629d3c4500ee400730876964391aa6",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3708,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connection_labels.py",
+      "common": "3e88b626f8ddc0f067bd39726211d76c3361b4dc",
+      "receiver": "cd64d7a33f10abd055db6da00b368c478729d738",
+      "merge_base": "cd64d7a33f10abd055db6da00b368c478729d738",
+      "classification": "elected_common_modification",
+      "selected": "3e88b626f8ddc0f067bd39726211d76c3361b4dc",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/api_connections.py",
+      "common": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+      "receiver": "411e70960041c590974c627880c496e2249ffb57",
+      "merge_base": "411e70960041c590974c627880c496e2249ffb57",
+      "classification": "elected_common_modification",
+      "selected": "93aa766b8b3ee85d30e4e6bc5b53b3f207c3480e",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/book_batch_dialog.py",
+      "common": "dccae679c5ebbfa6e59cdfd8c89ac29585f42163",
+      "receiver": "70e1fab7e92cd3200538d24e316e4beb0ac7e718",
+      "merge_base": "dccae679c5ebbfa6e59cdfd8c89ac29585f42163",
+      "classification": "later_receiver",
+      "selected": "70e1fab7e92cd3200538d24e316e4beb0ac7e718",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3712,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/catalog_insights_actions.py",
+      "common": "39f8ad7447deea95493350e38c6a8319715b74b7",
+      "receiver": "d049eb1f8ee7cf27547f3c2241f63ef794eb0dad",
+      "merge_base": "39f8ad7447deea95493350e38c6a8319715b74b7",
+      "classification": "later_receiver",
+      "selected": "d049eb1f8ee7cf27547f3c2241f63ef794eb0dad",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3708,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/portable_sync.py",
+      "common": "6a52170e108663ce1a247bbe8bc64bb1c88014ee",
+      "receiver": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+      "merge_base": "6a52170e108663ce1a247bbe8bc64bb1c88014ee",
+      "classification": "later_receiver",
+      "selected": "9e376ede1cc0c3b875a5bbb80c17b8c37b2ad2b3",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3712,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_audio_tasks.py",
+      "common": "2c4cd0d4a403c34df7d4f6a087696810a2e0e6ac",
+      "receiver": "49f4a39ab7c1d414514805be27c986c0c2ae94dd",
+      "merge_base": "49f4a39ab7c1d414514805be27c986c0c2ae94dd",
+      "classification": "elected_common_modification",
+      "selected": "2c4cd0d4a403c34df7d4f6a087696810a2e0e6ac",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_history_dialog.py",
+      "common": "9f7d53a9b211eded656f0e71e09908030d378b53",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "9f7d53a9b211eded656f0e71e09908030d378b53",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_job_labels.py",
+      "common": "e13506e5d0a6c707ff61a2e73db8bab4c9dcc304",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "e13506e5d0a6c707ff61a2e73db8bab4c9dcc304",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_jobs_dialog.py",
+      "common": "a962949d88fb539d6ca17829cf370a0171bfbe56",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "a962949d88fb539d6ca17829cf370a0171bfbe56",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_ocr_labels.py",
+      "common": "425a1ae0d71a2e625b9cabd0287d5d31761f9e90",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "425a1ae0d71a2e625b9cabd0287d5d31761f9e90",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_ocr_tasks.py",
+      "common": "e7d6cb648d117c455a1eb85fe895abb6f3979bc8",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "e7d6cb648d117c455a1eb85fe895abb6f3979bc8",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/provider_request_input.py",
+      "common": "fe38ae13a878c31d87b39fa0199211380a264aa5",
+      "receiver": null,
+      "merge_base": null,
+      "classification": "elected_common_addition",
+      "selected": "fe38ae13a878c31d87b39fa0199211380a264aa5",
+      "selected_mode": "100644",
+      "selected_from": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+      "owner_pr": null,
+      "qualified_postimage": null
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/research_actions.py",
+      "common": "7230c5b29323b0a8b2403b65488dbf32ed5b5891",
+      "receiver": "9682d04dd73f7bbd02d98ce85efc10a053ada0b7",
+      "merge_base": "7230c5b29323b0a8b2403b65488dbf32ed5b5891",
+      "classification": "later_receiver",
+      "selected": "9682d04dd73f7bbd02d98ce85efc10a053ada0b7",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3708,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/source_review.py",
+      "common": "c4490f9db1f167f500b23d864166a39650a6c0e7",
+      "receiver": "50b6c87c009baad87caff29286a1fb8797fdd1db",
+      "merge_base": "c4490f9db1f167f500b23d864166a39650a6c0e7",
+      "classification": "later_receiver",
+      "selected": "50b6c87c009baad87caff29286a1fb8797fdd1db",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3712,
+      "qualified_postimage": "exact"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/trust_status.py",
+      "common": "c779edde9980902a5acb135755ecb8b9d01b360b",
+      "receiver": "4a0a42ccf0506826d7f672bbcddf44de2dd37294",
+      "merge_base": "c779edde9980902a5acb135755ecb8b9d01b360b",
+      "classification": "later_receiver",
+      "selected": "4a0a42ccf0506826d7f672bbcddf44de2dd37294",
+      "selected_mode": "100644",
+      "selected_from": "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "owner_pr": 3712,
+      "qualified_postimage": "exact"
+    }
+  ],
+  "qualified_receiver_groups": [
+    {
+      "id": "book-pure-stop",
+      "paths": [
+        "audio/book_audio.py",
+        "audio/book_batch.py",
+        "audio/book_export.py"
+      ],
+      "owner_pr": 3716,
+      "qualification_commit": "cfbfb8449fc87b9f6fc08546ec6aeddc16b385ef",
+      "scope": "Pure content cancellation through retained completion, render, batch and export; completed receipts and resumed work retained. No synthesis quality claim.",
+      "evidence": {
+        "run_id": 48348529123,
+        "windows_job": 148462268140,
+        "linux_job": 148462268687,
+        "windows_artifact": 16308865758,
+        "linux_artifact": 16307140856,
+        "source_cases_each": 112,
+        "source_suites_each": 4,
+        "failures": 0,
+        "skips": 0,
+        "adopted_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3716"
+      },
+      "additional_receipt": {
+        "owner_pr": 3714,
+        "qualification_commit": "0411dc825557868d997dc2dcf28e7bf3bb098eae",
+        "run_id": 48348246954,
+        "windows_job": 148461255110,
+        "linux_job": 148461256149,
+        "source_cases_each": 204,
+        "source_suites_each": 11,
+        "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3714#issuecomment-7559732680"
+      }
+    },
+    {
+      "id": "voice-pcm-publication",
+      "paths": [
+        "audio/voice_profiles.py",
+        "runtime_settings.py"
+      ],
+      "owner_pr": 3713,
+      "qualification_commit": "71a7b67e122415bf99e28e49d89b3e25cfa02bd2",
+      "scope": "Exact validated managed/registered PCM bytes are rechecked through final publication and flush. No new voice/model/rights qualification.",
+      "evidence": {
+        "run_id": 48348743988,
+        "windows_job": 148463044872,
+        "linux_job": 148463045523,
+        "source_cases_each": 276,
+        "windows_artifact": 16308375838,
+        "windows_artifact_sha256": "8ef275138297430ed92777ddb5346949a14c6c5018c58f5201ee56c8e340c496",
+        "linux_artifact": 16308345738,
+        "linux_artifact_sha256": "474bfdb31dd7a2db171f1ca0c8e6aadad0147c2933895fb4e930847e8067a91a",
+        "basis": "Existing exact decoded source-job logs and qualified postimage equality."
+      }
+    },
+    {
+      "id": "asr-helper-integrity",
+      "paths": [
+        "transcription_setup.py"
+      ],
+      "owner_pr": 3698,
+      "qualification_commit": "82f50473d16debc1edce405d581a070c7eb1b48d",
+      "scope": "Restore exact shipped supplied-ASR helper SHA256 admission; no fresh ASR inference or runtime transfer.",
+      "evidence": {
+        "run_id": 48348227672,
+        "windows_job": 148461187028,
+        "linux_job": 148461186579,
+        "source_case_groups_each": [
+          39,
+          9,
+          7
+        ],
+        "source_cases_each": 55,
+        "windows_artifact": 16308165464,
+        "windows_artifact_sha256": "323e735c0ecc4d8d326aa3699088e900e680cca73f8885d8ed2a4cbcf3bf2d4f",
+        "linux_artifact": 16307200458,
+        "linux_artifact_sha256": "1d69e82f6dc3db963a90cf604e335f871c0ed45f0b336bed408fd5f0f6cccc65",
+        "helper_bytes": 31633,
+        "helper_sha256": "6dbcef69ae4b274a4a30ef9e23b299a0a1c253c6de62f71f08eb424eb8f409ac",
+        "basis": "Existing exact decoded source-job logs and helper digest readback."
+      }
+    },
+    {
+      "id": "catalog-reference-presentation",
+      "paths": [
+        "catalog/insights.py",
+        "ui/academic_actions.py",
+        "ui/catalog_insights_actions.py",
+        "ui/research_actions.py"
+      ],
+      "owner_pr": 3708,
+      "qualification_commit": "ed5d214c1b79364663226be374c0042cccdfaea3",
+      "scope": "Seven bilingual catalog/reference/export routes; stored original values remain literal. Existing referenced-evidence decoder composition is retained.",
+      "evidence": {
+        "run_id": 48351651763,
+        "windows_job": 148473556412,
+        "source_cases": 173,
+        "native_locales": [
+          "en",
+          "uk"
+        ],
+        "native_cases_each": 16,
+        "native_checks_each": 80,
+        "provider_stages_each": 14,
+        "provider_rows_each": 38,
+        "actual_exports_each": 3,
+        "artifact_id": 16308117601,
+        "artifact_sha256": "9ecbbf34e968b496e76b3f1b45522d88fe022de48bf11a5dc7089bc08a7af529",
+        "adopted_receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3708",
+        "composed_source_cases": 173,
+        "composition_receiver": "9ff117f8f0a626cad2653d7c68cf9e674785a935",
+        "composition_tree": "bc458530118b56395a4fb1053d04618deb58bed3"
+      }
+    },
+    {
+      "id": "remaining-native-dialogs",
+      "paths": [
+        "ui/book_batch_dialog.py",
+        "ui/portable_sync.py",
+        "ui/source_review.py",
+        "ui/trust_status.py"
+      ],
+      "owner_pr": 3712,
+      "qualification_commit": "5b72011bf3482923837061b5ac665133cd3e5bc9",
+      "scope": "Source/trust/book/portable dialog labels, localization and owned focus; existing stores, literal signed/source data, pure Stop caller and snapshot merge preserved. UIA/MSAA native qualification, not NVDA speech.",
+      "evidence": {
+        "run_id": 48359501049,
+        "windows_job": 148501807044,
+        "source_cases": 221,
+        "native_locales": [
+          "en",
+          "uk"
+        ],
+        "native_cases_each": 34,
+        "provider_stages_each": 34,
+        "provider_rows_each": 113,
+        "menu_events_each": 18,
+        "artifact_id": 16312510721,
+        "artifact_bytes": 487746,
+        "artifact_sha256": "dc0c82e22b42a098296c2f2d988d828c70263d3ea6a552a6c22f0a15f305c5d7",
+        "basis": "Existing final strict result and all eight native group outcomes from the decoded exact job log; qualified four postimages equal receiver."
+      }
+    }
+  ],
+  "catalog_composition": {
+    "path": "carr-library/src/carr_library/catalog/insights.py",
+    "original_qualified_blob": "a3226eac51ce3eb383fa38ce693b4c162d1af576",
+    "preserved_composed_blob": "ee4242c89a48ca6f777ff9fcb0e259b2c015a482",
+    "exact_delta": [
+      "Import decode_evidence_snapshot instead of _decode_snapshot.",
+      "Unpack primary, _ = decode_evidence_snapshot(payload, checksum).",
+      "Pass only primary into the existing validate_span."
+    ],
+    "formatter": "Byte-identical to the qualified #3708 formatter; no metadata/source/quotation translation.",
+    "qualification": "Existing #3708 final receiver-composition receipt reports all five complete suites173 PASS; no repeat run here."
+  },
+  "received": {
+    "commit": "57b48a1f26fbf4a70cc2852e8d7dae5cadd11c8f",
+    "parents": [
+      "8fb26b604f8aac0dc5dc5fa0cce0f6ddc31ca540",
+      "02e3e830cd7efaa2677f0e7910cf9d400432ccb0"
+    ],
+    "root_tree": "9e57431ade65e38283b4effd77100ea7d735c310",
+    "source_tree": "21b6cf24632b4f2557fa282ca2ea11ac6e3322dd",
+    "bootstrap_tree": "f0122ae5349f55ccf39137ca85961e230bfc2212",
+    "recursive_entries": 6755,
+    "truncated": false,
+    "runtime_leaf_count": 598,
+    "expected_leaf_count": 598,
+    "exact": true,
+    "mismatches": [],
+    "proof": "All598 actual runtime/bootstrap blobs and modes equal receiver8fb with exactly16 elected common paths applied. All14 later receiver postimages are retained, and every other runtime path is unchanged."
+  },
+  "common_evidence_preserved": {
+    "execution_commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+    "scope": "Existing execution receipts retain their original source identity; they are not relabelled as a new full-head run.",
+    "native_run": 48356398720,
+    "windows_en_job": 148490684059,
+    "windows_uk_job": 148490683490,
+    "checks_each": 1405,
+    "source_review": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/4cf4affe9c76698fc44481b56fc34ce19f80a07a/carr-library/docs/acceptance/plan7-20261209/common-candidate-carry/02e-source-primary-review.json",
+    "ordinary_native_review": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/2ae11a6b2e55f755f5e8d0374ed84affe991853a/carr-library/docs/acceptance/plan7-20261209/settings-native-02e/",
+    "ocr_primary_review": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/da8eb15a7a7b4faa9ee560d17df5797d2169674c/carr-library/docs/acceptance/plan7-20261209/provider-ocr-native-primary-02e/02e-ocr-primary-review.json"
+  },
+  "material_gaps": [],
+  "remaining_separate_gate": "Canonical finite provider-jobs/history native successor is owned and remains separate; this carry record does not mark whole Plan7 DONE.",
+  "execution": {
+    "tests_run": 0,
+    "native_runs_started": 0,
+    "model_calls": 0,
+    "product_edits": 0,
+    "receiver_head_chase": false
+  },
+  "limits": [
+    "The14 carried paths include material PCM/publication, pure Stop and setup-integrity fixes; they are not all cosmetic changes.",
+    "Owner source/native receipts are adopted with their stated scopes. Exact decoded logs were inspected for #3712/#3713/#3698; these artifacts were not downloaded or rehashed again in this carry review.",
+    "No installer, paid provider/model quality, physical keyboard or manual listening acceptance is introduced.",
+    "Historical failed source/native runs remain failed."
+  ]
+}

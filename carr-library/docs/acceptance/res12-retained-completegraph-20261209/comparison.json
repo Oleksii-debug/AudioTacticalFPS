@@ -1,0 +1,791 @@
+{
+  "artifacts": [
+    {
+      "artifact": 16297467061,
+      "platform": "win32",
+      "zip_bytes": 35415,
+      "zip_sha256": "cfaed3e2f8c88c9cadcc835439132c2c5ffa2074bb94d060910013f4c32c8a54"
+    },
+    {
+      "artifact": 16297242816,
+      "platform": "linux",
+      "zip_bytes": 36112,
+      "zip_sha256": "d30132c2cfbbcb2afbfaef87ea5f4b4175e74aacc8bddaa45aeed6efee60fea1"
+    }
+  ],
+  "canonical_intake_sha256": "5cc9e37bc995fe41f07b55a9d518741b978d8dafe9069dcfb77bf580ec25617b",
+  "complete_recovery_fields_equal": true,
+  "distinct_graphs": 4,
+  "every_original_file_rehashed": true,
+  "fresh_inference": "NOT_RUN",
+  "original_artifact": 16296090208,
+  "original_failed_comparison_preserved": true,
+  "original_intake_difference": "Windows CRLF versus Linux LF; every JSON field and original file hash equal",
+  "original_zip_sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+  "os_cases": 8,
+  "physical_power_cut": "NOT_RUN",
+  "previous_model_execution": "Retained original actual model receipts; no new execution in this comparison",
+  "replay_head": "e9cc5cf1d0fd50028b28527d751bd7e6f602d333",
+  "replay_run": 48328006524,
+  "retained_receipts": [
+    [
+      {
+        "abrupt_exit": 73,
+        "actual_asr_saved_inputs": 3,
+        "actual_asr_saved_outputs": 12,
+        "actual_piper_calls_previously_completed": 2,
+        "actual_translation_calls_previously_completed": 3,
+        "actual_translation_model": "Hy-MT3",
+        "asr_completion_sha256": "5adeffc125132efdcbfe0aa3a74e0288d4844ab57d6f3b647f46e451d1d714ad",
+        "boundary": "claim",
+        "canonical_backup_sha256": "609516ef5ee26104c7859d9f851fcdf18a9b8e353bb840596267d11d0ed31f1d",
+        "case": "v1-direct",
+        "exact_audio": "PASS",
+        "exact_citations": "PASS",
+        "fresh_inference": "NOT_RUN",
+        "full_typed_graph": "PASS",
+        "historical_asr": "PASS",
+        "human_listening": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "model_engines_installed_by_workflow": false,
+        "model_runtime_permission_restored": false,
+        "moved_permissions": "PASS",
+        "original_artifact": 16296090208,
+        "original_head": "19af54795b964e31cce5337248550e41f63af11c",
+        "original_payload_unchanged": true,
+        "original_replay": "FAIL: overly broad guard blocked source PDF rendering; retained unchanged",
+        "original_run": 48317896528,
+        "original_zip_sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+        "physical_power_cut": "NOT_RUN",
+        "platform": "win32",
+        "restored_asr_inference_calls": 0,
+        "restored_ocr_calls": 0,
+        "restored_synthesis_calls": 0,
+        "restored_translation_calls": 0,
+        "retained_pdf_page_verification": "PASS",
+        "retained_pdf_render_calls": [
+          {
+            "fingerprint": "d51a2c100a1d6280bfce6f42e8cea18c6afb0dbf0427c0ecdb1c3b23086c093c",
+            "physical": 1,
+            "renderer": "5.13.0/153.0.7999.0/rgb-scale2-v1",
+            "source_sha256": "294a1ee70660197f34a64a10b0e362da6a24a791fccdeb2b4c6b4762274afbd6"
+          }
+        ],
+        "status": "PASS",
+        "translation_provenance": {
+          "fbb093d727fb4736a158f914cd6434a1": {
+            "after_evidence": [
+              "checkpoint-only",
+              "literal",
+              "literal",
+              "checkpoint-only"
+            ],
+            "after_sha256": "1a6a692bd1afc530832bc3990377fe73a4f19e022fe3aec68336c48b74179a3a",
+            "before_evidence": [
+              "ledger-bound",
+              "literal",
+              "literal",
+              "ledger-bound"
+            ],
+            "before_sha256": "47963f08fb816f7a9345222ef1f369f1ec75f5c2e4b6ea6176196a84217025db",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "7d28bbe807c698bbd2951c8c3bbd1d34223f83ae378dccae06c3f201f3fd5193",
+              "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+              "structured-bilingual.html": "a7ea1759fc52e3a827d1ddd91e7bb1d3ade92bf3ecfac12db44024b976014f62",
+              "structured-translation.json": "a870ad6fd14635418743a02a1d725b25d3d0d8ea50ac74f22aa1179255050355",
+              "translated.txt": "173c9f7372bcb30a348c70d72067d352cc1c68f351d2ad1fff1d683427c67655",
+              "translation.narration.json": "de36ceb5818ec88519d8d0dbeeefa12ed32bd14dd9eca0def2323f53bb0a84a6"
+            }
+          },
+          "fc165f2d99264bcfa836f19bcbd8fce5": {
+            "after_evidence": [
+              "checkpoint-only"
+            ],
+            "after_sha256": "541a66528b2a2f35e109fb12fb67c97e9e8a1cbc39c4d24f36121d4e8a76e3ff",
+            "before_evidence": [
+              "ledger-bound"
+            ],
+            "before_sha256": "5048eee8a54b579f724585f9997000db586ff47d915137c42d31113930a99307",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "19c1e5ffa658b6775488145229d676d6b9c8ef4121aa4e50482ad275e0002452",
+              "original.txt": "9fb4bf9a76b5d84ab80ecd6c22c105ee19d21dcb9c767a9dfde29fafbea57a48",
+              "structured-bilingual.html": "d7d9c99c34459eb0bf125b281bae64b119709e6a7113fea8d6afd8648b1eb332",
+              "structured-translation.json": "5c587da13fcd0a836a68ee60001de6ede01bdf24c1f6a82c7e0d2e4bbba18d5f",
+              "translated.txt": "17a4a0726532fa1b8cfb1c4e595d6655944930d8729185962a6c190cb48a64eb",
+              "translation.narration.json": "6660c63d36715fe69d15841a5d73be2438bda33d2dfef783d789808bdde2c534"
+            }
+          }
+        }
+      },
+      {
+        "abrupt_exit": 73,
+        "actual_asr_saved_inputs": 3,
+        "actual_asr_saved_outputs": 12,
+        "actual_piper_calls_previously_completed": 2,
+        "actual_translation_calls_previously_completed": 3,
+        "actual_translation_model": "Hy-MT3",
+        "asr_completion_sha256": "5adeffc125132efdcbfe0aa3a74e0288d4844ab57d6f3b647f46e451d1d714ad",
+        "boundary": "database",
+        "canonical_backup_sha256": "e6988e3c980133375c27e89acfc7606acde1108d69a398eef534492099824cdd",
+        "case": "v1-protected",
+        "exact_audio": "PASS",
+        "exact_citations": "PASS",
+        "fresh_inference": "NOT_RUN",
+        "full_typed_graph": "PASS",
+        "historical_asr": "PASS",
+        "human_listening": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "model_engines_installed_by_workflow": false,
+        "model_runtime_permission_restored": false,
+        "moved_permissions": "PASS",
+        "original_artifact": 16296090208,
+        "original_head": "19af54795b964e31cce5337248550e41f63af11c",
+        "original_payload_unchanged": true,
+        "original_replay": "FAIL: overly broad guard blocked source PDF rendering; retained unchanged",
+        "original_run": 48317896528,
+        "original_zip_sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+        "physical_power_cut": "NOT_RUN",
+        "platform": "win32",
+        "restored_asr_inference_calls": 0,
+        "restored_ocr_calls": 0,
+        "restored_synthesis_calls": 0,
+        "restored_translation_calls": 0,
+        "retained_pdf_page_verification": "PASS",
+        "retained_pdf_render_calls": [
+          {
+            "fingerprint": "6f18c2f89fca22b35728170966d4013d49c41e783210c3acd8bfc4dd61773347",
+            "physical": 1,
+            "renderer": "5.13.0/153.0.7999.0/rgb-scale2-v1",
+            "source_sha256": "7d520cd83746ff71d2fb7a1cc3a6a027e990d2b828330cf75f80bc33e4436469"
+          }
+        ],
+        "status": "PASS",
+        "translation_provenance": {
+          "52ccded83a15482685eec0b94f693a17": {
+            "after_evidence": [
+              "checkpoint-only",
+              "literal",
+              "literal",
+              "checkpoint-only"
+            ],
+            "after_sha256": "2422c990a5aa281eb07f8a5ef9acecb0ff4e2d9071e24ca98f41dfb8d2fc2c7f",
+            "before_evidence": [
+              "ledger-bound",
+              "literal",
+              "literal",
+              "ledger-bound"
+            ],
+            "before_sha256": "10af09e4cc1e233551d4e53f63373895a4e82c1938b8b6b915c5d25d5a046bd3",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "805e9eae6b7f7b310e15b7ae780023111a5f131942cfc0b2ba1e9e2dc529c9c7",
+              "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+              "structured-bilingual.html": "1ce5b95c343fdc7bf504dea8329d163cebbfcf79f633be990a81a8df356bfa9d",
+              "structured-translation.json": "7a8c231d3f0b47ae25d8f6a2bd7c51102185ad1d8f7c650e2e7be7e7612a517a",
+              "translated.txt": "a7428dd33137a14520cfb72b1268bc8c60c56b72c178bc9bc0c27c103c7b3983",
+              "translation.narration.json": "085a38c3c57f7181f447d95cb0177456a87988500242e922a635104b560ed77f"
+            }
+          },
+          "90528f3edf454b8e96902dbfb87829df": {
+            "after_evidence": [
+              "checkpoint-only"
+            ],
+            "after_sha256": "d7e148d2d6147d7228a611d5eaebf995de1a93b001935a731b5eee00b1d79655",
+            "before_evidence": [
+              "ledger-bound"
+            ],
+            "before_sha256": "4898c32b5ad8ae0d9c3c9e1934e145faa4d1d24c878dcbccbea7894d2afe647e",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "19c1e5ffa658b6775488145229d676d6b9c8ef4121aa4e50482ad275e0002452",
+              "original.txt": "9fb4bf9a76b5d84ab80ecd6c22c105ee19d21dcb9c767a9dfde29fafbea57a48",
+              "structured-bilingual.html": "d7d9c99c34459eb0bf125b281bae64b119709e6a7113fea8d6afd8648b1eb332",
+              "structured-translation.json": "2c83b9c96548e2c230715bdb6067ef46bc229eecb99b51166090b84e5429d5ee",
+              "translated.txt": "17a4a0726532fa1b8cfb1c4e595d6655944930d8729185962a6c190cb48a64eb",
+              "translation.narration.json": "6660c63d36715fe69d15841a5d73be2438bda33d2dfef783d789808bdde2c534"
+            }
+          }
+        }
+      },
+      {
+        "abrupt_exit": 73,
+        "actual_asr_saved_inputs": 3,
+        "actual_asr_saved_outputs": 12,
+        "actual_piper_calls_previously_completed": 2,
+        "actual_translation_calls_previously_completed": 3,
+        "actual_translation_model": "Hy-MT3",
+        "asr_completion_sha256": "5adeffc125132efdcbfe0aa3a74e0288d4844ab57d6f3b647f46e451d1d714ad",
+        "boundary": "claim",
+        "canonical_backup_sha256": "bd7a70732d3d8c5015dc3ecdfa794f9c35f44106a744b5a11207e8ae6a51cf77",
+        "case": "v2-direct",
+        "exact_audio": "PASS",
+        "exact_citations": "PASS",
+        "fresh_inference": "NOT_RUN",
+        "full_typed_graph": "PASS",
+        "historical_asr": "PASS",
+        "human_listening": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "model_engines_installed_by_workflow": false,
+        "model_runtime_permission_restored": false,
+        "moved_permissions": "PASS",
+        "original_artifact": 16296090208,
+        "original_head": "19af54795b964e31cce5337248550e41f63af11c",
+        "original_payload_unchanged": true,
+        "original_replay": "FAIL: overly broad guard blocked source PDF rendering; retained unchanged",
+        "original_run": 48317896528,
+        "original_zip_sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+        "physical_power_cut": "NOT_RUN",
+        "platform": "win32",
+        "restored_asr_inference_calls": 0,
+        "restored_ocr_calls": 0,
+        "restored_synthesis_calls": 0,
+        "restored_translation_calls": 0,
+        "retained_pdf_page_verification": "PASS",
+        "retained_pdf_render_calls": [
+          {
+            "fingerprint": "d51a2c100a1d6280bfce6f42e8cea18c6afb0dbf0427c0ecdb1c3b23086c093c",
+            "physical": 1,
+            "renderer": "5.13.0/153.0.7999.0/rgb-scale2-v1",
+            "source_sha256": "da7e4430253bf2a8ce6d6080ba4cd0c19ce4f7f862d8982c4089acd2e5461b02"
+          }
+        ],
+        "status": "PASS",
+        "translation_provenance": {
+          "663de2dce2df49c786416b2a2e625508": {
+            "after_evidence": [
+              "checkpoint-only"
+            ],
+            "after_sha256": "5c7a165e41069dabe0b9d4b1019921f332ac6f60d4eb6d53c1e308c8e45dfd63",
+            "before_evidence": [
+              "ledger-bound"
+            ],
+            "before_sha256": "d892a89812a244b2dc1a17a2e8bc6eb0f59b777c03b1042180ad19412fc4e805",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "19c1e5ffa658b6775488145229d676d6b9c8ef4121aa4e50482ad275e0002452",
+              "original.txt": "9fb4bf9a76b5d84ab80ecd6c22c105ee19d21dcb9c767a9dfde29fafbea57a48",
+              "structured-bilingual.html": "d7d9c99c34459eb0bf125b281bae64b119709e6a7113fea8d6afd8648b1eb332",
+              "structured-translation.json": "e78571ce94c06492debe0bd156973545a15c12ac5473592265dc2916a8a6734e",
+              "translated.txt": "17a4a0726532fa1b8cfb1c4e595d6655944930d8729185962a6c190cb48a64eb",
+              "translation.narration.json": "6660c63d36715fe69d15841a5d73be2438bda33d2dfef783d789808bdde2c534"
+            }
+          },
+          "a2896430411a4aeea5e3b671621d3f15": {
+            "after_evidence": [
+              "checkpoint-only",
+              "literal",
+              "literal",
+              "checkpoint-only"
+            ],
+            "after_sha256": "0efc9294699b834d54c0751bcc05bda9f95be9d17a2e7a21274c1070183f549a",
+            "before_evidence": [
+              "ledger-bound",
+              "literal",
+              "literal",
+              "ledger-bound"
+            ],
+            "before_sha256": "65bfb84e94649b9022ce0fa4bed9a7c083e98408f319c262cf7cedc1e3ae6f7a",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "7d28bbe807c698bbd2951c8c3bbd1d34223f83ae378dccae06c3f201f3fd5193",
+              "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+              "structured-bilingual.html": "a7ea1759fc52e3a827d1ddd91e7bb1d3ade92bf3ecfac12db44024b976014f62",
+              "structured-translation.json": "1749e2203f387f3bbf0737138ebf27f746360b2bfac8ea2fcc61809768943ddb",
+              "translated.txt": "173c9f7372bcb30a348c70d72067d352cc1c68f351d2ad1fff1d683427c67655",
+              "translation.narration.json": "de36ceb5818ec88519d8d0dbeeefa12ed32bd14dd9eca0def2323f53bb0a84a6"
+            }
+          }
+        }
+      },
+      {
+        "abrupt_exit": 73,
+        "actual_asr_saved_inputs": 3,
+        "actual_asr_saved_outputs": 12,
+        "actual_piper_calls_previously_completed": 2,
+        "actual_translation_calls_previously_completed": 3,
+        "actual_translation_model": "Hy-MT3",
+        "asr_completion_sha256": "5adeffc125132efdcbfe0aa3a74e0288d4844ab57d6f3b647f46e451d1d714ad",
+        "boundary": "database",
+        "canonical_backup_sha256": "65e603f22fa925a908f03e18cbec763c2ec96816e0174f7f5515b3c4fc3430df",
+        "case": "v2-protected",
+        "exact_audio": "PASS",
+        "exact_citations": "PASS",
+        "fresh_inference": "NOT_RUN",
+        "full_typed_graph": "PASS",
+        "historical_asr": "PASS",
+        "human_listening": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "model_engines_installed_by_workflow": false,
+        "model_runtime_permission_restored": false,
+        "moved_permissions": "PASS",
+        "original_artifact": 16296090208,
+        "original_head": "19af54795b964e31cce5337248550e41f63af11c",
+        "original_payload_unchanged": true,
+        "original_replay": "FAIL: overly broad guard blocked source PDF rendering; retained unchanged",
+        "original_run": 48317896528,
+        "original_zip_sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+        "physical_power_cut": "NOT_RUN",
+        "platform": "win32",
+        "restored_asr_inference_calls": 0,
+        "restored_ocr_calls": 0,
+        "restored_synthesis_calls": 0,
+        "restored_translation_calls": 0,
+        "retained_pdf_page_verification": "PASS",
+        "retained_pdf_render_calls": [
+          {
+            "fingerprint": "6f18c2f89fca22b35728170966d4013d49c41e783210c3acd8bfc4dd61773347",
+            "physical": 1,
+            "renderer": "5.13.0/153.0.7999.0/rgb-scale2-v1",
+            "source_sha256": "1589554e16b668895c5e498b474119b1d69b4c6411a5860de28654d37eeb3c1f"
+          }
+        ],
+        "status": "PASS",
+        "translation_provenance": {
+          "3e925e030ade4dcb8b9e36334657d4a6": {
+            "after_evidence": [
+              "checkpoint-only",
+              "literal",
+              "literal",
+              "checkpoint-only"
+            ],
+            "after_sha256": "62af36fe81ea0e98d568296211f844c1697abed96e3a3dcdc529db030d22af5b",
+            "before_evidence": [
+              "ledger-bound",
+              "literal",
+              "literal",
+              "ledger-bound"
+            ],
+            "before_sha256": "5d4516e24a9c50e47fccd74910b0bd148454621740242feee7b24698d24f80b0",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "805e9eae6b7f7b310e15b7ae780023111a5f131942cfc0b2ba1e9e2dc529c9c7",
+              "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+              "structured-bilingual.html": "1ce5b95c343fdc7bf504dea8329d163cebbfcf79f633be990a81a8df356bfa9d",
+              "structured-translation.json": "0a9359c160ae26e5a6f14646029c2b45ebc6e07276b7671c3550b5d2aa231ac0",
+              "translated.txt": "a7428dd33137a14520cfb72b1268bc8c60c56b72c178bc9bc0c27c103c7b3983",
+              "translation.narration.json": "085a38c3c57f7181f447d95cb0177456a87988500242e922a635104b560ed77f"
+            }
+          },
+          "b18d105236674591abda3486ba9f5c1f": {
+            "after_evidence": [
+              "checkpoint-only"
+            ],
+            "after_sha256": "ab087df26fcf4feddab2f0934174baac107900e40a4b45991a86a5c16621607d",
+            "before_evidence": [
+              "ledger-bound"
+            ],
+            "before_sha256": "769c3cfdbf098fe0d7e617ddb3d16caebfd309f6c081116b0650e4123d1910e2",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "19c1e5ffa658b6775488145229d676d6b9c8ef4121aa4e50482ad275e0002452",
+              "original.txt": "9fb4bf9a76b5d84ab80ecd6c22c105ee19d21dcb9c767a9dfde29fafbea57a48",
+              "structured-bilingual.html": "d7d9c99c34459eb0bf125b281bae64b119709e6a7113fea8d6afd8648b1eb332",
+              "structured-translation.json": "88a38394373b1e59f16d7295385c4092fc2635d339ba506e0ff2df56ebfdd11f",
+              "translated.txt": "17a4a0726532fa1b8cfb1c4e595d6655944930d8729185962a6c190cb48a64eb",
+              "translation.narration.json": "6660c63d36715fe69d15841a5d73be2438bda33d2dfef783d789808bdde2c534"
+            }
+          }
+        }
+      }
+    ],
+    [
+      {
+        "abrupt_exit": 73,
+        "actual_asr_saved_inputs": 3,
+        "actual_asr_saved_outputs": 12,
+        "actual_piper_calls_previously_completed": 2,
+        "actual_translation_calls_previously_completed": 3,
+        "actual_translation_model": "Hy-MT3",
+        "asr_completion_sha256": "5adeffc125132efdcbfe0aa3a74e0288d4844ab57d6f3b647f46e451d1d714ad",
+        "boundary": "claim",
+        "canonical_backup_sha256": "609516ef5ee26104c7859d9f851fcdf18a9b8e353bb840596267d11d0ed31f1d",
+        "case": "v1-direct",
+        "exact_audio": "PASS",
+        "exact_citations": "PASS",
+        "fresh_inference": "NOT_RUN",
+        "full_typed_graph": "PASS",
+        "historical_asr": "PASS",
+        "human_listening": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "model_engines_installed_by_workflow": false,
+        "model_runtime_permission_restored": false,
+        "moved_permissions": "PASS",
+        "original_artifact": 16296090208,
+        "original_head": "19af54795b964e31cce5337248550e41f63af11c",
+        "original_payload_unchanged": true,
+        "original_replay": "FAIL: overly broad guard blocked source PDF rendering; retained unchanged",
+        "original_run": 48317896528,
+        "original_zip_sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+        "physical_power_cut": "NOT_RUN",
+        "platform": "linux",
+        "restored_asr_inference_calls": 0,
+        "restored_ocr_calls": 0,
+        "restored_synthesis_calls": 0,
+        "restored_translation_calls": 0,
+        "retained_pdf_page_verification": "PASS",
+        "retained_pdf_render_calls": [
+          {
+            "fingerprint": "d51a2c100a1d6280bfce6f42e8cea18c6afb0dbf0427c0ecdb1c3b23086c093c",
+            "physical": 1,
+            "renderer": "5.13.0/153.0.7999.0/rgb-scale2-v1",
+            "source_sha256": "294a1ee70660197f34a64a10b0e362da6a24a791fccdeb2b4c6b4762274afbd6"
+          }
+        ],
+        "status": "PASS",
+        "translation_provenance": {
+          "fbb093d727fb4736a158f914cd6434a1": {
+            "after_evidence": [
+              "checkpoint-only",
+              "literal",
+              "literal",
+              "checkpoint-only"
+            ],
+            "after_sha256": "1a6a692bd1afc530832bc3990377fe73a4f19e022fe3aec68336c48b74179a3a",
+            "before_evidence": [
+              "ledger-bound",
+              "literal",
+              "literal",
+              "ledger-bound"
+            ],
+            "before_sha256": "47963f08fb816f7a9345222ef1f369f1ec75f5c2e4b6ea6176196a84217025db",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "7d28bbe807c698bbd2951c8c3bbd1d34223f83ae378dccae06c3f201f3fd5193",
+              "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+              "structured-bilingual.html": "a7ea1759fc52e3a827d1ddd91e7bb1d3ade92bf3ecfac12db44024b976014f62",
+              "structured-translation.json": "a870ad6fd14635418743a02a1d725b25d3d0d8ea50ac74f22aa1179255050355",
+              "translated.txt": "173c9f7372bcb30a348c70d72067d352cc1c68f351d2ad1fff1d683427c67655",
+              "translation.narration.json": "de36ceb5818ec88519d8d0dbeeefa12ed32bd14dd9eca0def2323f53bb0a84a6"
+            }
+          },
+          "fc165f2d99264bcfa836f19bcbd8fce5": {
+            "after_evidence": [
+              "checkpoint-only"
+            ],
+            "after_sha256": "541a66528b2a2f35e109fb12fb67c97e9e8a1cbc39c4d24f36121d4e8a76e3ff",
+            "before_evidence": [
+              "ledger-bound"
+            ],
+            "before_sha256": "5048eee8a54b579f724585f9997000db586ff47d915137c42d31113930a99307",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "19c1e5ffa658b6775488145229d676d6b9c8ef4121aa4e50482ad275e0002452",
+              "original.txt": "9fb4bf9a76b5d84ab80ecd6c22c105ee19d21dcb9c767a9dfde29fafbea57a48",
+              "structured-bilingual.html": "d7d9c99c34459eb0bf125b281bae64b119709e6a7113fea8d6afd8648b1eb332",
+              "structured-translation.json": "5c587da13fcd0a836a68ee60001de6ede01bdf24c1f6a82c7e0d2e4bbba18d5f",
+              "translated.txt": "17a4a0726532fa1b8cfb1c4e595d6655944930d8729185962a6c190cb48a64eb",
+              "translation.narration.json": "6660c63d36715fe69d15841a5d73be2438bda33d2dfef783d789808bdde2c534"
+            }
+          }
+        }
+      },
+      {
+        "abrupt_exit": 73,
+        "actual_asr_saved_inputs": 3,
+        "actual_asr_saved_outputs": 12,
+        "actual_piper_calls_previously_completed": 2,
+        "actual_translation_calls_previously_completed": 3,
+        "actual_translation_model": "Hy-MT3",
+        "asr_completion_sha256": "5adeffc125132efdcbfe0aa3a74e0288d4844ab57d6f3b647f46e451d1d714ad",
+        "boundary": "database",
+        "canonical_backup_sha256": "e6988e3c980133375c27e89acfc7606acde1108d69a398eef534492099824cdd",
+        "case": "v1-protected",
+        "exact_audio": "PASS",
+        "exact_citations": "PASS",
+        "fresh_inference": "NOT_RUN",
+        "full_typed_graph": "PASS",
+        "historical_asr": "PASS",
+        "human_listening": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "model_engines_installed_by_workflow": false,
+        "model_runtime_permission_restored": false,
+        "moved_permissions": "PASS",
+        "original_artifact": 16296090208,
+        "original_head": "19af54795b964e31cce5337248550e41f63af11c",
+        "original_payload_unchanged": true,
+        "original_replay": "FAIL: overly broad guard blocked source PDF rendering; retained unchanged",
+        "original_run": 48317896528,
+        "original_zip_sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+        "physical_power_cut": "NOT_RUN",
+        "platform": "linux",
+        "restored_asr_inference_calls": 0,
+        "restored_ocr_calls": 0,
+        "restored_synthesis_calls": 0,
+        "restored_translation_calls": 0,
+        "retained_pdf_page_verification": "PASS",
+        "retained_pdf_render_calls": [
+          {
+            "fingerprint": "6f18c2f89fca22b35728170966d4013d49c41e783210c3acd8bfc4dd61773347",
+            "physical": 1,
+            "renderer": "5.13.0/153.0.7999.0/rgb-scale2-v1",
+            "source_sha256": "7d520cd83746ff71d2fb7a1cc3a6a027e990d2b828330cf75f80bc33e4436469"
+          }
+        ],
+        "status": "PASS",
+        "translation_provenance": {
+          "52ccded83a15482685eec0b94f693a17": {
+            "after_evidence": [
+              "checkpoint-only",
+              "literal",
+              "literal",
+              "checkpoint-only"
+            ],
+            "after_sha256": "2422c990a5aa281eb07f8a5ef9acecb0ff4e2d9071e24ca98f41dfb8d2fc2c7f",
+            "before_evidence": [
+              "ledger-bound",
+              "literal",
+              "literal",
+              "ledger-bound"
+            ],
+            "before_sha256": "10af09e4cc1e233551d4e53f63373895a4e82c1938b8b6b915c5d25d5a046bd3",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "805e9eae6b7f7b310e15b7ae780023111a5f131942cfc0b2ba1e9e2dc529c9c7",
+              "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+              "structured-bilingual.html": "1ce5b95c343fdc7bf504dea8329d163cebbfcf79f633be990a81a8df356bfa9d",
+              "structured-translation.json": "7a8c231d3f0b47ae25d8f6a2bd7c51102185ad1d8f7c650e2e7be7e7612a517a",
+              "translated.txt": "a7428dd33137a14520cfb72b1268bc8c60c56b72c178bc9bc0c27c103c7b3983",
+              "translation.narration.json": "085a38c3c57f7181f447d95cb0177456a87988500242e922a635104b560ed77f"
+            }
+          },
+          "90528f3edf454b8e96902dbfb87829df": {
+            "after_evidence": [
+              "checkpoint-only"
+            ],
+            "after_sha256": "d7e148d2d6147d7228a611d5eaebf995de1a93b001935a731b5eee00b1d79655",
+            "before_evidence": [
+              "ledger-bound"
+            ],
+            "before_sha256": "4898c32b5ad8ae0d9c3c9e1934e145faa4d1d24c878dcbccbea7894d2afe647e",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "19c1e5ffa658b6775488145229d676d6b9c8ef4121aa4e50482ad275e0002452",
+              "original.txt": "9fb4bf9a76b5d84ab80ecd6c22c105ee19d21dcb9c767a9dfde29fafbea57a48",
+              "structured-bilingual.html": "d7d9c99c34459eb0bf125b281bae64b119709e6a7113fea8d6afd8648b1eb332",
+              "structured-translation.json": "2c83b9c96548e2c230715bdb6067ef46bc229eecb99b51166090b84e5429d5ee",
+              "translated.txt": "17a4a0726532fa1b8cfb1c4e595d6655944930d8729185962a6c190cb48a64eb",
+              "translation.narration.json": "6660c63d36715fe69d15841a5d73be2438bda33d2dfef783d789808bdde2c534"
+            }
+          }
+        }
+      },
+      {
+        "abrupt_exit": 73,
+        "actual_asr_saved_inputs": 3,
+        "actual_asr_saved_outputs": 12,
+        "actual_piper_calls_previously_completed": 2,
+        "actual_translation_calls_previously_completed": 3,
+        "actual_translation_model": "Hy-MT3",
+        "asr_completion_sha256": "5adeffc125132efdcbfe0aa3a74e0288d4844ab57d6f3b647f46e451d1d714ad",
+        "boundary": "claim",
+        "canonical_backup_sha256": "bd7a70732d3d8c5015dc3ecdfa794f9c35f44106a744b5a11207e8ae6a51cf77",
+        "case": "v2-direct",
+        "exact_audio": "PASS",
+        "exact_citations": "PASS",
+        "fresh_inference": "NOT_RUN",
+        "full_typed_graph": "PASS",
+        "historical_asr": "PASS",
+        "human_listening": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "model_engines_installed_by_workflow": false,
+        "model_runtime_permission_restored": false,
+        "moved_permissions": "PASS",
+        "original_artifact": 16296090208,
+        "original_head": "19af54795b964e31cce5337248550e41f63af11c",
+        "original_payload_unchanged": true,
+        "original_replay": "FAIL: overly broad guard blocked source PDF rendering; retained unchanged",
+        "original_run": 48317896528,
+        "original_zip_sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+        "physical_power_cut": "NOT_RUN",
+        "platform": "linux",
+        "restored_asr_inference_calls": 0,
+        "restored_ocr_calls": 0,
+        "restored_synthesis_calls": 0,
+        "restored_translation_calls": 0,
+        "retained_pdf_page_verification": "PASS",
+        "retained_pdf_render_calls": [
+          {
+            "fingerprint": "d51a2c100a1d6280bfce6f42e8cea18c6afb0dbf0427c0ecdb1c3b23086c093c",
+            "physical": 1,
+            "renderer": "5.13.0/153.0.7999.0/rgb-scale2-v1",
+            "source_sha256": "da7e4430253bf2a8ce6d6080ba4cd0c19ce4f7f862d8982c4089acd2e5461b02"
+          }
+        ],
+        "status": "PASS",
+        "translation_provenance": {
+          "663de2dce2df49c786416b2a2e625508": {
+            "after_evidence": [
+              "checkpoint-only"
+            ],
+            "after_sha256": "5c7a165e41069dabe0b9d4b1019921f332ac6f60d4eb6d53c1e308c8e45dfd63",
+            "before_evidence": [
+              "ledger-bound"
+            ],
+            "before_sha256": "d892a89812a244b2dc1a17a2e8bc6eb0f59b777c03b1042180ad19412fc4e805",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "19c1e5ffa658b6775488145229d676d6b9c8ef4121aa4e50482ad275e0002452",
+              "original.txt": "9fb4bf9a76b5d84ab80ecd6c22c105ee19d21dcb9c767a9dfde29fafbea57a48",
+              "structured-bilingual.html": "d7d9c99c34459eb0bf125b281bae64b119709e6a7113fea8d6afd8648b1eb332",
+              "structured-translation.json": "e78571ce94c06492debe0bd156973545a15c12ac5473592265dc2916a8a6734e",
+              "translated.txt": "17a4a0726532fa1b8cfb1c4e595d6655944930d8729185962a6c190cb48a64eb",
+              "translation.narration.json": "6660c63d36715fe69d15841a5d73be2438bda33d2dfef783d789808bdde2c534"
+            }
+          },
+          "a2896430411a4aeea5e3b671621d3f15": {
+            "after_evidence": [
+              "checkpoint-only",
+              "literal",
+              "literal",
+              "checkpoint-only"
+            ],
+            "after_sha256": "0efc9294699b834d54c0751bcc05bda9f95be9d17a2e7a21274c1070183f549a",
+            "before_evidence": [
+              "ledger-bound",
+              "literal",
+              "literal",
+              "ledger-bound"
+            ],
+            "before_sha256": "65bfb84e94649b9022ce0fa4bed9a7c083e98408f319c262cf7cedc1e3ae6f7a",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "7d28bbe807c698bbd2951c8c3bbd1d34223f83ae378dccae06c3f201f3fd5193",
+              "original.txt": "884710d7743db590e625d4c503da97d31bc9ffcf997e857b99230dbe246aa947",
+              "structured-bilingual.html": "a7ea1759fc52e3a827d1ddd91e7bb1d3ade92bf3ecfac12db44024b976014f62",
+              "structured-translation.json": "1749e2203f387f3bbf0737138ebf27f746360b2bfac8ea2fcc61809768943ddb",
+              "translated.txt": "173c9f7372bcb30a348c70d72067d352cc1c68f351d2ad1fff1d683427c67655",
+              "translation.narration.json": "de36ceb5818ec88519d8d0dbeeefa12ed32bd14dd9eca0def2323f53bb0a84a6"
+            }
+          }
+        }
+      },
+      {
+        "abrupt_exit": 73,
+        "actual_asr_saved_inputs": 3,
+        "actual_asr_saved_outputs": 12,
+        "actual_piper_calls_previously_completed": 2,
+        "actual_translation_calls_previously_completed": 3,
+        "actual_translation_model": "Hy-MT3",
+        "asr_completion_sha256": "5adeffc125132efdcbfe0aa3a74e0288d4844ab57d6f3b647f46e451d1d714ad",
+        "boundary": "database",
+        "canonical_backup_sha256": "65e603f22fa925a908f03e18cbec763c2ec96816e0174f7f5515b3c4fc3430df",
+        "case": "v2-protected",
+        "exact_audio": "PASS",
+        "exact_citations": "PASS",
+        "fresh_inference": "NOT_RUN",
+        "full_typed_graph": "PASS",
+        "historical_asr": "PASS",
+        "human_listening": "NOT_RUN",
+        "linguistic_quality": "NOT_REVIEWED",
+        "model_engines_installed_by_workflow": false,
+        "model_runtime_permission_restored": false,
+        "moved_permissions": "PASS",
+        "original_artifact": 16296090208,
+        "original_head": "19af54795b964e31cce5337248550e41f63af11c",
+        "original_payload_unchanged": true,
+        "original_replay": "FAIL: overly broad guard blocked source PDF rendering; retained unchanged",
+        "original_run": 48317896528,
+        "original_zip_sha256": "a113c710ce94f1624bb5c90f81886aff82ee4837354079125664148fedbfb422",
+        "physical_power_cut": "NOT_RUN",
+        "platform": "linux",
+        "restored_asr_inference_calls": 0,
+        "restored_ocr_calls": 0,
+        "restored_synthesis_calls": 0,
+        "restored_translation_calls": 0,
+        "retained_pdf_page_verification": "PASS",
+        "retained_pdf_render_calls": [
+          {
+            "fingerprint": "6f18c2f89fca22b35728170966d4013d49c41e783210c3acd8bfc4dd61773347",
+            "physical": 1,
+            "renderer": "5.13.0/153.0.7999.0/rgb-scale2-v1",
+            "source_sha256": "1589554e16b668895c5e498b474119b1d69b4c6411a5860de28654d37eeb3c1f"
+          }
+        ],
+        "status": "PASS",
+        "translation_provenance": {
+          "3e925e030ade4dcb8b9e36334657d4a6": {
+            "after_evidence": [
+              "checkpoint-only",
+              "literal",
+              "literal",
+              "checkpoint-only"
+            ],
+            "after_sha256": "62af36fe81ea0e98d568296211f844c1697abed96e3a3dcdc529db030d22af5b",
+            "before_evidence": [
+              "ledger-bound",
+              "literal",
+              "literal",
+              "ledger-bound"
+            ],
+            "before_sha256": "5d4516e24a9c50e47fccd74910b0bd148454621740242feee7b24698d24f80b0",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "805e9eae6b7f7b310e15b7ae780023111a5f131942cfc0b2ba1e9e2dc529c9c7",
+              "original.txt": "907b8f6670047aa757235c10645eb749060233d6adfcff8926a0de1f06693c70",
+              "structured-bilingual.html": "1ce5b95c343fdc7bf504dea8329d163cebbfcf79f633be990a81a8df356bfa9d",
+              "structured-translation.json": "0a9359c160ae26e5a6f14646029c2b45ebc6e07276b7671c3550b5d2aa231ac0",
+              "translated.txt": "a7428dd33137a14520cfb72b1268bc8c60c56b72c178bc9bc0c27c103c7b3983",
+              "translation.narration.json": "085a38c3c57f7181f447d95cb0177456a87988500242e922a635104b560ed77f"
+            }
+          },
+          "b18d105236674591abda3486ba9f5c1f": {
+            "after_evidence": [
+              "checkpoint-only"
+            ],
+            "after_sha256": "ab087df26fcf4feddab2f0934174baac107900e40a4b45991a86a5c16621607d",
+            "before_evidence": [
+              "ledger-bound"
+            ],
+            "before_sha256": "769c3cfdbf098fe0d7e617ddb3d16caebfd309f6c081116b0650e4123d1910e2",
+            "changed_field": "decoded_receipt_evidence",
+            "provider_ledger_restored": false,
+            "status": "PASS",
+            "unchanged_files": {
+              "bilingual.txt": "19c1e5ffa658b6775488145229d676d6b9c8ef4121aa4e50482ad275e0002452",
+              "original.txt": "9fb4bf9a76b5d84ab80ecd6c22c105ee19d21dcb9c767a9dfde29fafbea57a48",
+              "structured-bilingual.html": "d7d9c99c34459eb0bf125b281bae64b119709e6a7113fea8d6afd8648b1eb332",
+              "structured-translation.json": "88a38394373b1e59f16d7295385c4092fc2635d339ba506e0ff2df56ebfdd11f",
+              "translated.txt": "17a4a0726532fa1b8cfb1c4e595d6655944930d8729185962a6c190cb48a64eb",
+              "translation.narration.json": "6660c63d36715fe69d15841a5d73be2438bda33d2dfef783d789808bdde2c534"
+            }
+          }
+        }
+      }
+    ]
+  ],
+  "source_files": 602,
+  "source_tree": "73cbe40e7350e6a367efdd2d41273ecd6f84c6c2",
+  "status": "PASS"
+}

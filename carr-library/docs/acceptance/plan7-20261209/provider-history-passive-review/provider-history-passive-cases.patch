@@ -1,0 +1,99 @@
+From 5855e95195db67be4d0721884a30757f8b55a00c Mon Sep 17 00:00:00 2001
+From: Codex <codex@openai.com>
+Date: Wed, 9 Dec 2026 16:17:45 +0000
+Subject: [PATCH] Test passive provider history through complete restore and
+ rebackup
+
+---
+ .../test_provider_history_passive_restore.py  | 79 +++++++++++++++++++
+ 1 file changed, 79 insertions(+)
+ create mode 100644 carr-library/tests/storage/test_provider_history_passive_restore.py
+
+diff --git a/carr-library/tests/storage/test_provider_history_passive_restore.py b/carr-library/tests/storage/test_provider_history_passive_restore.py
+new file mode 100644
+index 000000000..883be4835
+--- /dev/null
++++ b/carr-library/tests/storage/test_provider_history_passive_restore.py
+@@ -0,0 +1,79 @@
++"""Passive reading preserves interrupted provider history through full recovery."""
++from pathlib import Path
++
++import pytest
++
++from carr_library.application import LibraryApp
++from carr_library import provider_history as history_module
++from carr_library.library_backup import create_backup, restore_backup, verify_backup
++from carr_library.provider_history import DIRECTORY, HISTORY, ProviderHistory
++from carr_library.providers import JobApproval, ProviderProfile, ProviderRequest
++
++
++def files(root):
++    return {path.relative_to(root).as_posix(): path.read_bytes()
++            for path in root.rglob('*') if path.is_file()}
++
++
++@pytest.mark.parametrize('state', ['reserved', 'uncertain'])
++def test_passive_interrupted_history_restore_and_rebackup_never_create_ledger(
++        tmp_path, monkeypatch, state):
++    root = tmp_path / 'original'
++    app = LibraryApp(root)
++    app.create_workspace('Authored passive history fixture')
++    profile = ProviderProfile('passive-profile', 'Synthetic local account',
++        'openai-compatible', 'http://127.0.0.1:18089/v1', 'synthetic-local', ('llm',), local=True)
++    request = ProviderRequest('llm', 'Authored history data; no transport is called.')
++    approval = JobApproval('passive-job', profile.fingerprint,
++        (request.fingerprint(profile),), budget_micros=0, max_calls=1,
++        mode='LOCAL_ONLY', allow_loopback=True)
++    history = ProviderHistory(root)
++    assert not (root / 'api-operations.sqlite').exists()
++    history.prepare(profile, request, approval, 'passive-operation', 0,
++                    tmp_path / 'never-published.txt')
++    # Explicit preparation keeps the existing implicit-constructor write API.
++    history.ledger.reserve('passive-operation', approval, request.fingerprint(profile), 0)
++    if state == 'uncertain':
++        history.ledger.finish('passive-operation')
++    before = files(root)
++    connect = history_module.sqlite3.connect
++    reads = []
++
++    def readonly_connect(database, *args, **kwargs):
++        assert database == (root / 'api-operations.sqlite').as_uri() + '?mode=ro'
++        assert kwargs.get('uri') is True
++        reads.append(database)
++        return connect(database, *args, **kwargs)
++
++    def forbidden(*args, **kwargs):
++        raise AssertionError('Passive restored history attempted ledger initialization or access.')
++
++    with monkeypatch.context() as patch:
++        patch.setattr(history_module, 'BudgetLedger', forbidden)
++        patch.setattr(history_module.sqlite3, 'connect', readonly_connect)
++        row, = ProviderHistory(root).records()
++    assert row['state'] == state and row['original_ledger'] and row['can_reconcile']
++    assert len(reads) == 1 and files(root) == before
++
++    backup = tmp_path / 'backup'
++    checksum = create_backup(app, backup)
++    verify_backup(backup, checksum)
++    original_history = (backup / 'sidecars' / DIRECTORY / HISTORY).read_bytes()
++    restored = restore_backup(backup, tmp_path / 'restored', checksum)
++    for generation in range(2):
++        before = files(restored)
++        assert 'api-operations.sqlite' not in before
++        with monkeypatch.context() as patch:
++            patch.setattr(history_module, 'BudgetLedger', forbidden)
++            patch.setattr(history_module.sqlite3, 'connect', forbidden)
++            row, = ProviderHistory(restored).records()
++        assert row['state'] == state and not row['original_ledger'] and not row['can_reconcile']
++        assert files(restored) == before
++        assert (restored / DIRECTORY / HISTORY).read_bytes() == original_history
++        if generation == 0:
++            rebackup = tmp_path / 'rebackup'
++            checksum = create_backup(LibraryApp(restored), rebackup)
++            verify_backup(rebackup, checksum)
++            assert not (restored / 'api-operations.sqlite').exists()
++            assert (rebackup / 'sidecars' / DIRECTORY / HISTORY).read_bytes() == original_history
++            restored = restore_backup(rebackup, tmp_path / 'restored-again', checksum)
+-- 
+2.56.1
+

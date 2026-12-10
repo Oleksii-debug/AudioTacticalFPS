@@ -1,0 +1,115 @@
+RUN: required suite: tests/e2e/test_provider_history_passive.py
+RUN: required suite: tests/e2e/test_provider_jobs.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7e8cb88debf3/provider-history-passive-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 4 items
+
+tests/e2e/test_provider_history_passive.py::test_empty_history_view_creates_no_database_or_state PASSED [ 25%]
+tests/e2e/test_provider_history_passive.py::test_restored_history_is_readable_without_new_authority_or_changed_bytes PASSED [ 50%]
+tests/e2e/test_provider_history_passive.py::test_current_history_read_does_not_initialize_or_migrate_existing_ledger PASSED [ 75%]
+tests/e2e/test_provider_history_passive.py::test_reconciliation_checks_binding_after_the_actual_operation_lock PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-rqc8e3qq/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.18s call     tests/e2e/test_provider_history_passive.py::test_restored_history_is_readable_without_new_authority_or_changed_bytes
+0.01s call     tests/e2e/test_provider_history_passive.py::test_current_history_read_does_not_initialize_or_migrate_existing_ledger
+0.01s call     tests/e2e/test_provider_history_passive.py::test_reconciliation_checks_binding_after_the_actual_operation_lock
+0.00s call     tests/e2e/test_provider_history_passive.py::test_empty_history_view_creates_no_database_or_state
+0.00s setup    tests/e2e/test_provider_history_passive.py::test_empty_history_view_creates_no_database_or_state
+============================== 4 passed in 0.97s ===============================
+PASS: tests/e2e/test_provider_history_passive.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.33
+RUN: required suite: tests/storage/test_provider_jobs_backup.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7e8cb88debf3/provider-history-passive-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 25 items
+
+tests/e2e/test_provider_jobs.py::test_actual_hybrid_list_has_one_review_exact_independent_payloads_and_no_replay PASSED [  4%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[LOCAL_ONLY-profiles0] PASSED [  8%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[LOCAL_ONLY-profiles1] PASSED [ 12%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[APPROVED_REMOTE-profiles2] PASSED [ 16%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[APPROVED_REMOTE-profiles3] PASSED [ 20%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[HYBRID-profiles4] PASSED [ 24%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[HYBRID-profiles5] PASSED [ 28%]
+tests/e2e/test_provider_jobs.py::test_modes_are_real_execution_constraints_before_any_dispatch[AUTO-profiles6] PASSED [ 32%]
+tests/e2e/test_provider_jobs.py::test_review_and_resume_require_explicit_exact_consent PASSED [ 36%]
+tests/e2e/test_provider_jobs.py::test_changed_profile_and_folder_are_refused_before_sending PASSED [ 40%]
+tests/e2e/test_provider_jobs.py::test_plan_limits_duplicates_and_local_estimate_are_checked PASSED [ 44%]
+tests/e2e/test_provider_jobs.py::test_pause_after_a_completed_step_and_fresh_resume_never_replays_it PASSED [ 48%]
+tests/e2e/test_provider_jobs.py::test_uncertain_step_stops_batch_and_confirmed_no_charge_does_not_resend PASSED [ 52%]
+tests/e2e/test_provider_jobs.py::test_real_process_death_after_reservation_blocks_replay PASSED [ 56%]
+tests/e2e/test_provider_jobs.py::test_real_preparation_death_keeps_review_inactive_and_other_plans_visible PASSED [ 60%]
+tests/e2e/test_provider_jobs.py::test_completed_response_retained_before_export_failure_is_recovered_without_call PASSED [ 64%]
+tests/e2e/test_provider_jobs.py::test_private_retention_failure_preserves_raw_and_public_output_without_claiming_success PASSED [ 68%]
+tests/e2e/test_provider_jobs.py::test_response_type_keeps_raw_when_every_private_result_write_fails PASSED [ 72%]
+tests/e2e/test_provider_jobs.py::test_tampered_retained_result_never_allows_replay[raw] PASSED [ 76%]
+tests/e2e/test_provider_jobs.py::test_tampered_retained_result_never_allows_replay[result] PASSED [ 80%]
+tests/e2e/test_provider_jobs.py::test_copied_history_and_results_remain_readable_without_transferring_permission PASSED [ 84%]
+tests/e2e/test_provider_jobs.py::test_history_is_nonsecret_and_predispatch_failure_cannot_reserve PASSED [ 88%]
+tests/e2e/test_provider_jobs.py::test_snapshot_guards_refuse_active_plan_and_retain_all_completed_artifacts PASSED [ 92%]
+tests/e2e/test_provider_jobs.py::test_canonical_audio_and_ocr_codec_preserve_exact_fingerprints_and_rights PASSED [ 96%]
+tests/e2e/test_provider_jobs.py::test_tampered_payload_or_operation_is_refused_before_restart PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-ul2v119w/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.16s call     tests/e2e/test_provider_jobs.py::test_real_preparation_death_keeps_review_inactive_and_other_plans_visible
+0.16s call     tests/e2e/test_provider_jobs.py::test_real_process_death_after_reservation_blocks_replay
+0.12s call     tests/e2e/test_provider_jobs.py::test_actual_hybrid_list_has_one_review_exact_independent_payloads_and_no_replay
+0.06s call     tests/e2e/test_provider_jobs.py::test_uncertain_step_stops_batch_and_confirmed_no_charge_does_not_resend
+0.06s call     tests/e2e/test_provider_jobs.py::test_private_retention_failure_preserves_raw_and_public_output_without_claiming_success
+============================== 25 passed in 1.48s ==============================
+PASS: tests/e2e/test_provider_jobs.py: junit_passed=25, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.78
+RUN: required suite: tests/storage/test_provider_history_passive_restore.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7e8cb88debf3/provider-history-passive-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 2 items
+
+tests/storage/test_provider_history_passive_restore.py::test_passive_interrupted_history_restore_and_rebackup_never_create_ledger[reserved] PASSED [ 50%]
+tests/storage/test_provider_history_passive_restore.py::test_passive_interrupted_history_restore_and_rebackup_never_create_ledger[uncertain] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-a0bzss3l/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.27s call     tests/storage/test_provider_history_passive_restore.py::test_passive_interrupted_history_restore_and_rebackup_never_create_ledger[reserved]
+0.22s call     tests/storage/test_provider_history_passive_restore.py::test_passive_interrupted_history_restore_and_rebackup_never_create_ledger[uncertain]
+0.00s setup    tests/storage/test_provider_history_passive_restore.py::test_passive_interrupted_history_restore_and_rebackup_never_create_ledger[reserved]
+0.00s setup    tests/storage/test_provider_history_passive_restore.py::test_passive_interrupted_history_restore_and_rebackup_never_create_ledger[uncertain]
+0.00s teardown tests/storage/test_provider_history_passive_restore.py::test_passive_interrupted_history_restore_and_rebackup_never_create_ledger[reserved]
+============================== 2 passed in 0.78s ===============================
+PASS: tests/storage/test_provider_history_passive_restore.py: junit_passed=2, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.06
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/8db6b4e9f1e9/plan7-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/7e8cb88debf3/provider-history-passive-review/carr-library
+configfile: pyproject.toml
+collecting ... collected 11 items
+
+tests/storage/test_provider_jobs_backup.py::test_real_reservation_death_full_backup_restore_rebackup_preserves_uncertainty PASSED [  9%]
+tests/storage/test_provider_jobs_backup.py::test_snapshot_does_not_observe_unrelated_ledger_or_rebind_copied_history PASSED [ 18%]
+tests/storage/test_provider_jobs_backup.py::test_snapshot_refuses_changed_original_operation_binding_without_mutating_history PASSED [ 27%]
+tests/storage/test_provider_jobs_backup.py::test_real_full_backup_preserves_complete_pending_uncertain_and_reopens_inert PASSED [ 36%]
+tests/storage/test_provider_jobs_backup.py::test_active_job_and_history_update_refuse_complete_backup_without_publishing PASSED [ 45%]
+tests/storage/test_provider_jobs_backup.py::test_missing_changed_or_orphan_results_cannot_enter_accepted_backup[missing-result] PASSED [ 54%]
+tests/storage/test_provider_jobs_backup.py::test_missing_changed_or_orphan_results_cannot_enter_accepted_backup[changed-raw] PASSED [ 63%]
+tests/storage/test_provider_jobs_backup.py::test_missing_changed_or_orphan_results_cannot_enter_accepted_backup[orphan-response] PASSED [ 72%]
+tests/storage/test_provider_jobs_backup.py::test_missing_changed_or_orphan_results_cannot_enter_accepted_backup[missing-history] PASSED [ 81%]
+tests/storage/test_provider_jobs_backup.py::test_complete_backup_rechecks_inventory_after_capture PASSED [ 90%]
+tests/storage/test_provider_jobs_backup.py::test_partial_preparation_and_unaccepted_raw_survive_without_becoming_completed PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-eugweu0s/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.58s call     tests/storage/test_provider_jobs_backup.py::test_real_full_backup_preserves_complete_pending_uncertain_and_reopens_inert
+0.49s call     tests/storage/test_provider_jobs_backup.py::test_real_reservation_death_full_backup_restore_rebackup_preserves_uncertainty
+0.28s call     tests/storage/test_provider_jobs_backup.py::test_active_job_and_history_update_refuse_complete_backup_without_publishing
+0.19s call     tests/storage/test_provider_jobs_backup.py::test_snapshot_does_not_observe_unrelated_ledger_or_rebind_copied_history
+0.18s call     tests/storage/test_provider_jobs_backup.py::test_partial_preparation_and_unaccepted_raw_survive_without_becoming_completed
+============================== 11 passed in 2.74s ==============================
+PASS: tests/storage/test_provider_jobs_backup.py: junit_passed=11, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.07
+Required suites complete: 4; passed=4; failed=0

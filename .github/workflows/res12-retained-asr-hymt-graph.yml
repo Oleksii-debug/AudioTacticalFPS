@@ -1,0 +1,44 @@
+name: RES-12 frozen cross-OS actual graph comparison
+on:
+  push:
+    branches: [resonance/res12-retained-asr-graph-20261209]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare-frozen-passing-replays:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Acquire only three exact existing evidence archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = Oleksii-debug/AudioTacticalFPS
+          test "$(git rev-parse HEAD:carr-library/src)" = 73cbe40e7350e6a367efdd2d41273ecd6f84c6c2
+          mkdir retained-comparison
+          for entry in 16296090208:36087827:original 16297467061:35415:windows 16297242816:36112:linux; do
+            IFS=: read -r artifact maximum name <<< "$entry"
+            curl --fail --silent --show-error --location --retry 2 --max-time 180 --max-filesize "$maximum" \
+              -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+              "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact/zip" \
+              --output "retained-comparison/$name.zip"
+          done
+      - name: Rehash all primary bytes and compare every complete saved-graph result
+        run: |
+          set -euo pipefail
+          python3 -I -B carr-library/scripts/qualification/res12/compare_retained_replay.py \
+            retained-comparison/original.zip retained-comparison/windows.zip \
+            retained-comparison/linux.zip retained-comparison/comparison.json
+          git diff --exit-code
+          git diff --cached --exit-code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res12-retained-replay-comparison-${{ github.sha }}
+          path: retained-comparison/comparison.json
+          if-no-files-found: error
+          retention-days: 7
