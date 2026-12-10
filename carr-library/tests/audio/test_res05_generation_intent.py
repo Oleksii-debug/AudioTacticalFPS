@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 from carr_library.ui import audio_generation as generation
+from carr_library.operations import ResourceLimits
 
 
 FULL = ['mode', 'engine', 'mood', 'manifest', 'fields', 'direction', 'target']
@@ -17,6 +18,7 @@ class Harness:
         self.sound, self.engine, self.hook = sound, engine, hook
         self.calls, self.jobs, self.messages, self.errors, self.renders = [], [], [], [], []
         self.broker_calls = []
+        self.limits = ResourceLimits()
         self.parent = SimpleNamespace(IsBeingDeleted=lambda: False)
         self.controller = SimpleNamespace(ffmpeg='original-ffmpeg', _resource_broker=self.broker)
         self.studio = SimpleNamespace(busy=False, closed=False, controller=self.controller,
@@ -67,7 +69,7 @@ class Harness:
         @contextmanager
         def reserve(*args, **kwargs):
             yield SimpleNamespace(cancelled=cancelled)
-        return SimpleNamespace(limits=object(), reserve=reserve)
+        return SimpleNamespace(limits=self.limits, reserve=reserve)
 
     def render(self, target, **settings):
         self.renders.append((target, settings))
@@ -306,7 +308,7 @@ def test_deferred_generation_observes_cancellation_at_admission(monkeypatch, sou
 
     def broker(**kwargs):
         hit('broker')
-        return SimpleNamespace(limits=object(), reserve=reserve)
+        return SimpleNamespace(limits=ResourceLimits(), reserve=reserve)
 
     monkeypatch.setattr(generation, 'LocalModelManifest', SimpleNamespace(load=load))
     monkeypatch.setattr(generation, 'generation_request', request)
@@ -713,3 +715,164 @@ def test_res05_reviewed_manifest_bytes_survive_manual_dialogs_and_queue(monkeypa
         assert selected.model_id == 'original'
         assert selected.path == manifest_path
         assert selected.manifest_sha256 == hashlib.sha256(original).hexdigest()
+
+
+# V3-14: direct local generation has the same whole-attempt time budget as
+# scene production. A controlled clock tests all engine admission paths;
+# a separate measured test uses real procedural PCM, FFmpeg and broker.
+DEADLINE_CASES = [(sound, engine, boundary)
+                  for sound, engine in DEFERRED_ROUTES
+                  for boundary in ('broker', 'request', 'lease')]
+DEADLINE_CASES += [(False, engine, 'resume') for engine in range(4)]
+DEADLINE_CASES += [(False, engine, 'manifest') for engine in (1, 2, 3)]
+
+
+@pytest.mark.parametrize('sound,engine,boundary', DEADLINE_CASES)
+def test_direct_generation_whole_attempt_budget_before_render(monkeypatch, sound, engine, boundary):
+    h = Harness(monkeypatch, sound=sound, engine=engine)
+    h.limits = ResourceLimits(production_seconds=5)
+    clock = [100.]
+    monkeypatch.setattr(generation, '_generation_clock', lambda: clock[0])
+    calls = []
+
+    def hit(label):
+        calls.append(label)
+        if label == boundary:
+            clock[0] = 105.
+
+    def load(*args, **kwargs):
+        hit('manifest')
+        return SimpleNamespace(settings={'device': 'cpu'})
+
+    def inspect(*args, **kwargs):
+        assert not kwargs['cancelled']()
+        hit('resume')
+        if boundary == 'resume':
+            assert kwargs['cancelled']()
+        return 0, ()
+
+    def request(*args, **kwargs):
+        hit('request')
+        return object()
+
+    @contextmanager
+    def reserve(*args, **kwargs):
+        cancelled = kwargs['cancelled']
+        assert not cancelled()
+        hit('lease')
+        assert cancelled() == (boundary == 'lease')
+        try:
+            yield SimpleNamespace(cancelled=cancelled)
+        finally:
+            calls.append('release')
+
+    def broker(**kwargs):
+        assert kwargs['cancelled'].__self__ is h.studio.cancelled
+        hit('broker')
+        return SimpleNamespace(limits=h.limits, reserve=reserve)
+
+    h.controller._resource_broker = broker
+    monkeypatch.setattr(generation, 'LocalModelManifest', SimpleNamespace(load=load))
+    for name in ('procedural_resume_admission', 'fluidsynth_resume_admission', 'neural_resume_admission'):
+        monkeypatch.setattr(generation, name, inspect)
+    monkeypatch.setattr(generation, 'generation_request', request)
+    generation.show_generation(h.studio)
+    with pytest.raises(InterruptedError, match='Local audio generation cancelled'):
+        h.jobs[0][0]()
+    assert not h.renders and not h.studio.cancelled.is_set()
+    # Expired resume verification must not reach heavy work; the request
+    # geometry is harmless, but no resource lease or renderer may start.
+    assert ('lease' in calls) == (boundary == 'lease')
+    assert ('release' in calls) == (boundary == 'lease')
+
+
+def test_direct_generation_enabled_budget_preserves_explicit_stop(monkeypatch):
+    h = Harness(monkeypatch, sound=True)
+    h.limits = ResourceLimits(production_seconds=60)
+    monkeypatch.setattr(generation, '_generation_clock', lambda: 100.)
+
+    def request(*args, **kwargs):
+        h.studio.cancelled.set()
+        return object()
+
+    monkeypatch.setattr(generation, 'generation_request', request)
+    generation.show_generation(h.studio)
+    with pytest.raises(InterruptedError, match='Local audio generation cancelled'):
+        h.jobs[0][0]()
+    assert not h.renders
+
+
+def test_direct_generation_measured_deadline_retains_pcm_and_resumes(tmp_path, monkeypatch):
+    import hashlib
+    import json
+    import time
+    import wave
+    from dataclasses import replace
+    from carr_library.audio.music import render_music
+    from carr_library.audio.runtime import resolve_ffmpeg
+    from carr_library.operations import ResourceBroker
+    from carr_library.operations.admission import generation_request
+
+    binary = resolve_ffmpeg()
+    assert binary, 'Actual local FFmpeg is required for the measured generation gate.'
+    h = Harness(monkeypatch, engine=0)
+    h.controller.ffmpeg = str(binary)
+    limits = ResourceLimits(cpu_slots=1, production_seconds=20)
+    broker_root = tmp_path / 'broker'
+    broker = ResourceBroker(broker_root, limits=limits)
+    h.controller._resource_broker = lambda **kwargs: broker
+    monkeypatch.setattr(generation, 'render_music', render_music)
+    monkeypatch.setattr(generation, 'generation_request', generation_request)
+    target = tmp_path / 'measured.wav'
+    checkpoint = tmp_path / 'measured.music-work' / 'state.json'
+    part = checkpoint.parent / 'part-00000000.wav'
+    original_picker = h.studio.wx.FileDialog
+
+    def picker(parent, title, **kwargs):
+        dialog = original_picker(parent, title, **kwargs)
+        if title.startswith('Save'):
+            dialog.GetPath = lambda: str(target)
+        return dialog
+
+    h.studio.wx.FileDialog = picker
+    accepted = []
+    started = time.monotonic()
+
+    def status(*, phase):
+        if not accepted and 'Music chunk 1 of' in phase:
+            state = json.loads(checkpoint.read_text(encoding='utf-8'))
+            assert set(state['chunks']) == {'0'}
+            assert len(broker.snapshot()['leases']) == 1
+            accepted.append(hashlib.sha256(part.read_bytes()).hexdigest())
+            assert accepted[0] == state['chunks']['0']['sha256']
+            # Deliberately hold only after real chunk publication. No Stop
+            # event is set and no production clock is mocked in this test.
+            time.sleep(max(0., 20.25 - (time.monotonic() - started)))
+
+    monkeypatch.setattr(generation, 'report_progress', status)
+    generation.show_generation(h.studio)
+    started = time.monotonic()
+    with pytest.raises(InterruptedError, match='Music generation cancelled'):
+        h.jobs[-1][0]()
+    elapsed = time.monotonic() - started
+    assert 20 <= elapsed < 45, elapsed
+    assert len(accepted) == 1
+    assert not target.exists() and not target.with_suffix('.music.json').exists()
+    assert not h.studio.cancelled.is_set()
+    assert broker.snapshot()['leases'] == []
+    assert set(json.loads(checkpoint.read_text(encoding='utf-8'))['chunks']) == {'0'}
+
+    # Explicit second attempt against the durable local checkpoint and a
+    # freshly opened broker. The first chunk must not be re-rendered.
+    broker.configure(replace(limits, production_seconds=120))
+    broker = ResourceBroker(broker_root)
+    assert broker.limits.production_seconds == 120
+    generation.show_generation(h.studio)
+    result = h.jobs[-1][0]()
+    assert result['path'] == target and result['provenance']['reused_chunks'] == 1
+    assert result['provenance']['chunks'] == 2
+    assert hashlib.sha256(part.read_bytes()).hexdigest() == accepted[0]
+    with wave.open(str(target), 'rb') as audio:
+        assert (audio.getnframes(), audio.getframerate(), audio.getnchannels(),
+                audio.getsampwidth()) == (720000, 48000, 1, 2)
+    assert broker.snapshot()['leases'] == []
