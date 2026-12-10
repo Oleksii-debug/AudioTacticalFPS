@@ -1,0 +1,541 @@
+{
+  "schema": "res11-reasoned-gate-original-custody-preparation/1",
+  "status": "PREPARED_FOR_INDEPENDENT_REVIEW",
+  "donor_parent": "e13e9b702340281b54f8bf64430ed64a982e8ba9",
+  "donor_base_tree": "990b72d4a1ef589a37e522bcf023dd9bf90327fd",
+  "proven_transport_commit": "57a2131fa7075f45d749713820688dae473fb5d9",
+  "proven_transport_blobs": {
+    "collector": "f502f5b5a98e5afc8c2f7612e7e4b0b3179fe24a",
+    "receiver": "be9f285b76894208660aef6f282d403ff94e0b44",
+    "tests": "19209734270da2f0eab8ade290b161abbc729103",
+    "workflow": "57b4ac7dac73fb8e60794124e408065a6c708b3d"
+  },
+  "scope": "Only the three existing artifacts from the first failed source-gate run. All four terminal jobs are pinned; the skipped actual-qwen job owns no artifact. No model-case bundle exists or is invented.",
+  "original_run": 48467709260,
+  "original_attempt": 1,
+  "original_source": "e13e9b702340281b54f8bf64430ed64a982e8ba9",
+  "original_job_count": 4,
+  "original_artifact_count": 3,
+  "original_zip_total_bytes": 256787,
+  "actual_model_calls": 0,
+  "planned_model_cases_status": "NOT_RUN",
+  "strict_new_controls": [
+    "missing skipped model job",
+    "renamed skipped model job",
+    "unskipped actual-qwen",
+    "artifact attributed to skipped model job",
+    "source/native artifact ownership swapped",
+    "first failed run relabelled successful"
+  ],
+  "python_blocks": {
+    "total": 26,
+    "unchanged_after_namespace_substitution": [
+      "CustodyError",
+      "require",
+      "unique",
+      "parse_json",
+      "first_bytes",
+      "first_json",
+      "fixed_error",
+      "allowed_target",
+      "request_headers",
+      "NoAutomaticRedirect",
+      "remaining",
+      "fetch",
+      "exact_keys",
+      "positive_integer",
+      "expected_artifact_name",
+      "read_manifest",
+      "selected_member",
+      "inspect_zip",
+      "validate_metadata",
+      "execution_context",
+      "emit_payload",
+      "collect",
+      "supervise",
+      "main"
+    ],
+    "changed_only": [
+      "validate_manifest",
+      "self_test"
+    ],
+    "metadata_validator_body_unchanged": true
+  },
+  "ordered_exact_replacement_recipe": {
+    "collector": [
+      {
+        "before": "res11/plan6-qwen3-resource-regression-20261209",
+        "after": "res11/plan6-reasoned-research-regression-20261209",
+        "count": 1
+      },
+      {
+        "before": ".github/workflows/res11-qwen3-research-regression.yml",
+        "after": ".github/workflows/res11-reasoned-research-regression.yml",
+        "count": 1
+      },
+      {
+        "before": "6306c0c4c623851c77384517ec185875508e3ff9",
+        "after": "e13e9b702340281b54f8bf64430ed64a982e8ba9",
+        "count": 1
+      },
+      {
+        "before": "48457470428",
+        "after": "48467709260",
+        "count": 1
+      },
+      {
+        "before": "QWEN3_RESOURCE",
+        "after": "REASONED_RESEARCH",
+        "count": 10
+      },
+      {
+        "before": "qwen3_resource",
+        "after": "reasoned_research",
+        "count": 1
+      },
+      {
+        "before": "qwen3-resource",
+        "after": "reasoned",
+        "count": 10
+      },
+      {
+        "before": "The checked-in manifest fixes one campaign, all ten artifact identities and one\nrole per job.",
+        "after": "The checked-in manifest fixes one failed source-gate run, its three artifacts,\nand all four jobs. The skipped model job has no artifact.",
+        "count": 1
+      },
+      {
+        "before": "ROLES = ('source', 'native', 'regression-v1', 'regression-v2', 'regression-v3',\n         'regression-v4', 'regression-v5', 'regression-v6', 'regression-v7', 'aggregate')",
+        "after": "ROLES = ('source', 'native', 'aggregate')\nROLE_JOB_NAMES = {'source': 'source-contracts', 'native': 'native-entrypoint',\n                  'aggregate': 'aggregate-first-outputs'}\nSKIPPED_MODEL_JOB = 'actual-qwen'",
+        "count": 1
+      },
+      {
+        "before": "and run['conclusion'] in ('success', 'failure')",
+        "after": "and run['conclusion'] == 'failure'",
+        "count": 1
+      },
+      {
+        "before": "len(value['jobs']) == len(ROLES)",
+        "after": "len(value['jobs']) == len(ROLES) + 1",
+        "count": 1
+      },
+      {
+        "before": "    job_ids = set()\n    names = set()",
+        "after": "    job_ids = set()\n    names = set()\n    job_by_id = {}",
+        "count": 1
+      },
+      {
+        "before": "        names.add(job['name'])\n    require(type(value['artifacts'])",
+        "after": "        names.add(job['name'])\n        job_by_id[job['id']] = job\n    skipped = [job for job in value['jobs'] if job['name'] == SKIPPED_MODEL_JOB]\n    require(names == set(ROLE_JOB_NAMES.values()) | {SKIPPED_MODEL_JOB}\n            and len(skipped) == 1 and skipped[0]['conclusion'] == 'skipped',\n            'manifest_skipped_model_job')\n    skipped_id = skipped[0]['id']\n    require(type(value['artifacts'])",
+        "count": 1
+      },
+      {
+        "before": "and artifact['job_id'] in job_ids\n                and artifact['job_id'] not in artifact_jobs,",
+        "after": "and artifact['job_id'] in job_ids\n                and job_by_id[artifact['job_id']]['name'] == ROLE_JOB_NAMES[artifact['role']]\n                and artifact['job_id'] not in artifact_jobs,",
+        "count": 1
+      },
+      {
+        "before": "    require(roles == set(ROLES) and artifact_jobs == job_ids, 'manifest_role_coverage')",
+        "after": "    require(roles == set(ROLES) and artifact_jobs == job_ids - {skipped_id},\n            'manifest_role_coverage')",
+        "count": 1
+      },
+      {
+        "before": "passed('select every original per-case request response input and saved draft',\n           lambda: require(all(selected_member('regression-v7', 'actual/case-10/' + name)\n                       for name in ('input.json', 'request.json', 'response.json',\n                                    'draft.json', 'draft.txt', 'result.json',\n                                    'source-metadata-binding.json')), 'test_selected_case'))",
+        "after": "passed('select original top-level JSON TXT receipts in every gate role',\n           lambda: require(all(selected_member(role, name)\n                       for role in ROLES\n                       for name in ('input.json', 'request.json', 'response.json',\n                                    'draft.json', 'draft.txt', 'result.json',\n                                    'source-metadata-binding.json')), 'test_selected_case'))",
+        "count": 1
+      },
+      {
+        "before": "not selected_member('regression-v1',",
+        "after": "not selected_member('source',",
+        "count": 2
+      },
+      {
+        "before": "selection_zip = make_zip([('actual/case-01/response.json', b'not valid JSON'),",
+        "after": "selection_zip = make_zip([('response.json', b'not valid JSON'),",
+        "count": 1
+      },
+      {
+        "before": "selection_intake = inspect_zip(selection_zip, role='regression-v1', selected=picked)",
+        "after": "selection_intake = inspect_zip(selection_zip, role='source', selected=picked)",
+        "count": 1
+      },
+      {
+        "before": "picked == {'actual/case-01/response.json': b'not valid JSON'}",
+        "after": "picked == {'response.json': b'not valid JSON'}",
+        "count": 1
+      },
+      {
+        "before": "'jobs': [{'id': i + 1, 'name': role, 'conclusion': 'success'}\n                 for i, role in enumerate(ROLES)],",
+        "after": "'jobs': [{'id': i + 1, 'name': ROLE_JOB_NAMES[role], 'conclusion': 'success'}\n                 for i, role in enumerate(ROLES)]\n                + [{'id': len(ROLES) + 1, 'name': SKIPPED_MODEL_JOB,\n                    'conclusion': 'skipped'}],",
+        "count": 1
+      },
+      {
+        "before": "synthetic_jobs = {'total_count': len(ROLES), 'jobs': [",
+        "after": "synthetic_jobs = {'total_count': len(ROLES) + 1, 'jobs': [",
+        "count": 1
+      },
+      {
+        "before": "    synthetic_run = {\n",
+        "after": "    passed('reject missing skipped model job',\n           lambda: rejected(lambda: validate_manifest(changed_manifest(\n               lambda m: m['jobs'].pop()))))\n    passed('reject renamed skipped model job',\n           lambda: rejected(lambda: validate_manifest(changed_manifest(\n               lambda m: m['jobs'][-1].__setitem__('name', 'different-model-job')))))\n    passed('reject unskipped model job',\n           lambda: rejected(lambda: validate_manifest(changed_manifest(\n               lambda m: m['jobs'][-1].__setitem__('conclusion', 'success')))))\n    passed('reject artifact attributed to skipped model job',\n           lambda: rejected(lambda: validate_manifest(changed_manifest(\n               lambda m: m['artifacts'][0].__setitem__('job_id', len(ROLES) + 1)))))\n    passed('reject swapped source and native artifact ownership',\n           lambda: rejected(lambda: validate_manifest(changed_manifest(\n               lambda m: (m['artifacts'][0].__setitem__('job_id', 2),\n                          m['artifacts'][1].__setitem__('job_id', 1))))))\n    passed('reject failed first run relabelled successful',\n           lambda: rejected(lambda: validate_manifest(changed_manifest(\n               lambda m: m['run'].__setitem__('conclusion', 'success')))))\n    synthetic_run = {\n",
+        "count": 1
+      }
+    ],
+    "receiver": [
+      {
+        "before": "res11/plan6-qwen3-resource-regression-20261209",
+        "after": "res11/plan6-reasoned-research-regression-20261209",
+        "count": 1
+      },
+      {
+        "before": ".github/workflows/res11-qwen3-research-regression.yml",
+        "after": ".github/workflows/res11-reasoned-research-regression.yml",
+        "count": 1
+      },
+      {
+        "before": "6306c0c4c623851c77384517ec185875508e3ff9",
+        "after": "e13e9b702340281b54f8bf64430ed64a982e8ba9",
+        "count": 1
+      },
+      {
+        "before": "48457470428",
+        "after": "48467709260",
+        "count": 1
+      },
+      {
+        "before": "QWEN3_RESOURCE",
+        "after": "REASONED_RESEARCH",
+        "count": 41
+      },
+      {
+        "before": "Qwen3Resource",
+        "after": "ReasonedResearch",
+        "count": 9
+      },
+      {
+        "before": "qwen3_resource",
+        "after": "reasoned_research",
+        "count": 7
+      },
+      {
+        "before": "qwen3-resource",
+        "after": "reasoned",
+        "count": 8
+      },
+      {
+        "before": "const REASONED_RESEARCH_ROLES=Object.freeze([\"source\",\"native\",\"regression-v1\",\"regression-v2\",\n  \"regression-v3\",\"regression-v4\",\"regression-v5\",\"regression-v6\",\"regression-v7\",\"aggregate\"]);",
+        "after": "const REASONED_RESEARCH_ROLES=Object.freeze([\"source\",\"native\",\"aggregate\"]);\nconst REASONED_RESEARCH_JOB_NAMES=Object.freeze({source:\"source-contracts\",native:\"native-entrypoint\",aggregate:\"aggregate-first-outputs\"});\nconst REASONED_RESEARCH_SKIPPED_JOB=\"actual-qwen\";",
+        "count": 1
+      },
+      {
+        "before": "&&m.run.event===\"push\"&&[\"success\",\"failure\"].includes(m.run.conclusion)",
+        "after": "&&m.run.event===\"push\"&&m.run.conclusion===\"failure\"",
+        "count": 1
+      },
+      {
+        "before": "m.jobs.length===10&&Array.isArray(m.artifacts)&&m.artifacts.length===10",
+        "after": "m.jobs.length===4&&Array.isArray(m.artifacts)&&m.artifacts.length===3",
+        "count": 1
+      },
+      {
+        "before": "  for(const a of m.artifacts){\n",
+        "after": "  const byId=new Map(m.jobs.map(j=>[j.id,j]));\n  const skipped=m.jobs.filter(j=>j.name===REASONED_RESEARCH_SKIPPED_JOB);\n  need(same(Array.from(jobNames).sort(),Object.values(REASONED_RESEARCH_JOB_NAMES).concat(REASONED_RESEARCH_SKIPPED_JOB).sort())\n    &&skipped.length===1&&skipped[0].conclusion===\"skipped\",\"manifest skipped model job\");\n  const skippedId=skipped[0].id;\n  for(const a of m.artifacts){\n",
+        "count": 1
+      },
+      {
+        "before": "&&/^[0-9a-f]{64}$/.test(a.sha256)&&jobs.has(a.job_id)&&!artifactJobs.has(a.job_id),\"manifest artifact\");",
+        "after": "&&/^[0-9a-f]{64}$/.test(a.sha256)&&jobs.has(a.job_id)\n      &&byId.get(a.job_id).name===REASONED_RESEARCH_JOB_NAMES[a.role]&&!artifactJobs.has(a.job_id),\"manifest artifact\");",
+        "count": 1
+      },
+      {
+        "before": "  return m;\n}\nfunction reasoned_researchSelectedMember",
+        "after": "  need(roles.size===REASONED_RESEARCH_ROLES.length&&artifactJobs.size===jobs.size-1&&!artifactJobs.has(skippedId),\"manifest artifact ownership coverage\");\n  return m;\n}\nfunction reasoned_researchSelectedMember",
+        "count": 1
+      },
+      {
+        "before": "jobs.total_count===10&&Array.isArray(jobs.jobs)&&jobs.jobs.length===10",
+        "after": "jobs.total_count===4&&Array.isArray(jobs.jobs)&&jobs.jobs.length===4",
+        "count": 1
+      },
+      {
+        "before": "need(jb.size===10,",
+        "after": "need(jb.size===4,",
+        "count": 1
+      },
+      {
+        "before": "artifacts.total_count===10&&Array.isArray(artifacts.artifacts)&&artifacts.artifacts.length===10",
+        "after": "artifacts.total_count===3&&Array.isArray(artifacts.artifacts)&&artifacts.artifacts.length===3",
+        "count": 1
+      },
+      {
+        "before": "need(ab.size===10,",
+        "after": "need(ab.size===3,",
+        "count": 1
+      }
+    ],
+    "receiver-tests": [
+      {
+        "before": "QWEN3_RESOURCE",
+        "after": "REASONED_RESEARCH",
+        "count": 28
+      },
+      {
+        "before": "Qwen3Resource",
+        "after": "ReasonedResearch",
+        "count": 8
+      },
+      {
+        "before": "qwen3_resource",
+        "after": "reasoned_research",
+        "count": 5
+      },
+      {
+        "before": "qwen3-resource",
+        "after": "reasoned",
+        "count": 4
+      },
+      {
+        "before": "const role=\"regression-v1\"",
+        "after": "const role=\"source\"",
+        "count": 1
+      },
+      {
+        "before": "actual/case-01/request.json",
+        "after": "request.json",
+        "count": 2
+      },
+      {
+        "before": "actual/case-01/response.json",
+        "after": "response.json",
+        "count": 1
+      },
+      {
+        "before": "actual/case-01/draft.json",
+        "after": "draft.json",
+        "count": 1
+      },
+      {
+        "before": "[\"actual/frozen-corpus.json\"",
+        "after": "[\"frozen-corpus.json\"",
+        "count": 1
+      },
+      {
+        "before": "jobs:REASONED_RESEARCH_ROLES.map((r,i)=>({id:i+1,name:r,conclusion:\"success\"})),",
+        "after": "jobs:REASONED_RESEARCH_ROLES.map((r,i)=>({id:i+1,name:({source:\"source-contracts\",native:\"native-entrypoint\",aggregate:\"aggregate-first-outputs\"})[r],conclusion:\"success\"}))\n      .concat({id:4,name:\"actual-qwen\",conclusion:\"skipped\"}),",
+        "count": 1
+      },
+      {
+        "before": "const jobs={total_count:10,",
+        "after": "const jobs={total_count:4,",
+        "count": 1
+      },
+      {
+        "before": "const artifacts={total_count:10,",
+        "after": "const artifacts={total_count:3,",
+        "count": 1
+      },
+      {
+        "before": "decode(records,manifestRaw,\"regression-v2\")",
+        "after": "decode(records,manifestRaw,\"native\")",
+        "count": 1
+      },
+      {
+        "before": "  // The wire6 first logs retained an interior line BOM before a chunk timestamp.",
+        "after": "  const rejectManifest=change=>reject(()=>{const m=JSON.parse(manifestRaw);change(m);validateReasonedResearchManifest(m);});\n  pass(\"Reject missing skipped model job\",()=>rejectManifest(m=>m.jobs.pop()));\n  pass(\"Reject renamed skipped model job\",()=>rejectManifest(m=>m.jobs[3].name=\"different-model-job\"));\n  pass(\"Reject unskipped model job\",()=>rejectManifest(m=>m.jobs[3].conclusion=\"success\"));\n  pass(\"Reject artifact attributed to skipped model job\",()=>rejectManifest(m=>m.artifacts[0].job_id=4));\n  pass(\"Reject swapped source and native artifact ownership\",()=>rejectManifest(m=>{m.artifacts[0].job_id=2;m.artifacts[1].job_id=1;}));\n  pass(\"Reject failed first run relabelled successful\",()=>rejectManifest(m=>m.run.conclusion=\"success\"));\n  // The wire6 first logs retained an interior line BOM before a chunk timestamp.",
+        "count": 1
+      }
+    ],
+    "workflow": [
+      {
+        "before": "plan6-first-qwen3-resource-6306-20261209",
+        "after": "plan6-first-reasoned-e13e-20261209",
+        "count": 2
+      },
+      {
+        "before": "QWEN3_RESOURCE",
+        "after": "REASONED_RESEARCH",
+        "count": 1
+      },
+      {
+        "before": "qwen3_resource",
+        "after": "reasoned_research",
+        "count": 7
+      },
+      {
+        "before": "qwen3-resource",
+        "after": "reasoned",
+        "count": 10
+      },
+      {
+        "before": "          - regression-v1\n",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "          - regression-v2\n",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "          - regression-v3\n",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "          - regression-v4\n",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "          - regression-v5\n",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "          - regression-v6\n",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "          - regression-v7\n",
+        "after": "",
+        "count": 1
+      },
+      {
+        "before": "name: RES-11 preserve first reasoned_research original artifact custody",
+        "after": "name: RES-11 preserve first reasoned source-gate failure originals",
+        "count": 1
+      }
+    ]
+  },
+  "validation": {
+    "all_six_new_text_readbacks": "BYTE_EXACT",
+    "pure_v8_receiver_controls": {
+      "status": "PASS",
+      "passed": 49,
+      "blob": "c08ee9cce622b9d4fac3d8d09bd78b0751d67d02"
+    },
+    "fixed_manifest_vs_original_raw_rest_api": "PASS",
+    "python_self_tests": {
+      "status": "NOT_RUN_IN_CLOUD_PREPARATION",
+      "expected": 53,
+      "required_before_artifact_download": true
+    },
+    "node_controls_required_before_download": true
+  },
+  "unchanged_transport": {
+    "zip_crc_path_byte_bounds": true,
+    "full_original_zip": true,
+    "selected_member_bytes": true,
+    "network_token_stripping": true,
+    "api_origin_binding": true,
+    "no_automatic_retry": true,
+    "cooperative_seconds": 240,
+    "hard_seconds": 250,
+    "termination_grace_seconds": 10,
+    "job_minutes": 10,
+    "download_step_minutes": 5,
+    "max_zip_bytes": 4194304,
+    "max_member_bytes": 8388608,
+    "max_total_uncompressed_bytes": 33554432,
+    "max_members": 4096,
+    "max_stdout_bytes": 6291456,
+    "chunk_chars": 16384,
+    "readonly_permissions": [
+      "contents:read",
+      "actions:read"
+    ]
+  },
+  "publication": "NOT_PERFORMED_BY_AUTHOR",
+  "original_artifact_downloads": 0,
+  "model_calls": 0,
+  "evaluation_calls": 0,
+  "original_outputs_replaced": false,
+  "plan6_acceptance": "NOT_DECIDED",
+  "files": [
+    {
+      "key": "collector",
+      "path": "carr-library/scripts/custody_reasoned_research_originals.py",
+      "blob": "5eb333d0f142945c84e4e135726b24d7e73b7f83",
+      "bytes": 43762,
+      "sha256": "e589e25a6dbffef07fb2514683a2a5d9f1e2541aa5607fcb7e738b9afe4e1890"
+    },
+    {
+      "key": "receiver",
+      "path": "carr-library/scripts/read_reasoned_research_custody_log.cjs",
+      "blob": "cd354f392522364237a0e2d57b2bbd901ad434d7",
+      "bytes": 22016,
+      "sha256": "d3d5a4dbe52e734d713c994d6ff2154b220d33aa48ddcd5085b9d59cba9356bd"
+    },
+    {
+      "key": "receiver-tests",
+      "path": "carr-library/scripts/test_reasoned_research_custody_receiver.cjs",
+      "blob": "61d0b2ea2ba75c08ed34b51c806120ebb03d2598",
+      "bytes": 16281,
+      "sha256": "a7472c341d970ddb41a6425e7d13641813267be31805d11fd7b6ec439d27c26e"
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/res11-reasoned-original-custody.yml",
+      "blob": "99548f96b71506a62a368e540271faa796895a65",
+      "bytes": 3093,
+      "sha256": "f7d5b9a6a7c77760e04526bbecbc44baaba4db5f15e8391b5aa935399e233406"
+    },
+    {
+      "key": "manifest",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/custody-manifest.json",
+      "blob": "fe931c45c1f0ea964fa2e9b219cd90ed794cd1e7",
+      "bytes": 1719,
+      "sha256": "d8246a6e04c3c5665fa0065624ff2c5abba4bda2585eb80fa1cd25160b7ff673"
+    },
+    {
+      "key": "controls",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/custody/receiver-controls.json",
+      "blob": "c08ee9cce622b9d4fac3d8d09bd78b0751d67d02",
+      "bytes": 2800,
+      "sha256": "1b58b8db039a0321184c8e954f993282dc7789674413d5f1045337a9cf21df65"
+    },
+    {
+      "key": "source-log",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-job-logs/source-contracts.txt",
+      "blob": "a88553e2d8d360b1fb952d149d62775f8a8c904d",
+      "bytes": 401534,
+      "sha256": "b658a98e69e13e55564e4ade5cf6154f0c6fda67af3b1e04938faad53af40520"
+    },
+    {
+      "key": "native-log",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-job-logs/native-entrypoint.txt",
+      "job_id": 148883847134,
+      "blob": "e57827968a14e654f280dd2e60fb80764782df1c",
+      "bytes": 307400,
+      "sha256": "6c49de3f38f8c2342b931f441e033f41bd458121ff0e43226cd00aba24114c42"
+    },
+    {
+      "key": "aggregate-log",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-job-logs/aggregate-first-outputs.txt",
+      "job_id": 148884476040,
+      "blob": "237fc81151a49e165c309bdfe656e6ec8193f8a2",
+      "bytes": 62363,
+      "sha256": "3b0fb45591c2f919c8b231342106ddc1c7a14c1cb3d1778b3b0f997ad5ceb30d"
+    },
+    {
+      "key": "terminal-run",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-api/run.json",
+      "blob": "8d8865a4849b6b19b34dea32f954fa4dab286590",
+      "bytes": 13796,
+      "sha256": "823515f9b3869606c5411009ef863eb3793117aabc5f0d4aae470be2ca5e59ac"
+    },
+    {
+      "key": "jobs-latest",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-api/jobs.json",
+      "blob": "e04a2512b24704d3e16eda80724e93beabbfa2aa",
+      "bytes": 10417,
+      "sha256": "ec438782010ea268304dae8b56ed49abe32f9b396509e335eb720350e95095b8"
+    },
+    {
+      "key": "terminal-artifacts",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-api/artifacts.json",
+      "blob": "b8ce2ce08d5cad3d30ac1b2374c1b22a9cdc09ef",
+      "bytes": 2429,
+      "sha256": "3da57318eb90069b4943fe96a8c64489b9429aaa6d9e4095175cc15bec3b7962"
+    }
+  ]
+}

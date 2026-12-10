@@ -1,0 +1,118 @@
+{
+  "schema": "res11-first-reasoned-source-gate-diagnosis/1",
+  "status": "SOURCE_GATE_FAIL",
+  "original_run": 48467709260,
+  "original_attempt": 1,
+  "original_source": "e13e9b702340281b54f8bf64430ed64a982e8ba9",
+  "original_workflow_conclusion": "failure",
+  "jobs": [
+    {
+      "id": 148883847134,
+      "name": "native-entrypoint",
+      "conclusion": "success"
+    },
+    {
+      "id": 148883847381,
+      "name": "source-contracts",
+      "conclusion": "failure"
+    },
+    {
+      "id": 148884476040,
+      "name": "aggregate-first-outputs",
+      "conclusion": "failure"
+    },
+    {
+      "id": 148884477594,
+      "name": "actual-qwen",
+      "conclusion": "skipped"
+    }
+  ],
+  "actual_model_dispatch": "SKIPPED",
+  "actual_model_calls": 0,
+  "planned_model_cases": 90,
+  "planned_model_cases_status": "NOT_RUN",
+  "observed_request_artifacts": 0,
+  "retained_response_envelopes": 0,
+  "actual_restore_receipts": 0,
+  "source_suites": {
+    "total": 29,
+    "passed": 28,
+    "failed": 1
+  },
+  "failed_suite": {
+    "path": "tests/research/test_source_group_research_auditor.py",
+    "setup_errors": 39,
+    "failed_assertion": "strict frozen qualifier SHA-256",
+    "cause": "The historical auditor test still points at the live qualifier, whose authenticated source-label receipt revision changed. Its unchanged historical SHA pin correctly rejects that new file."
+  },
+  "current_source_suites": [
+    {
+      "name": "test_whole_request_research_audit.py",
+      "passed": 52
+    },
+    {
+      "name": "test_research_whole_request_regression.py",
+      "passed": 92
+    },
+    {
+      "name": "test_local_answers.py",
+      "passed": 178
+    }
+  ],
+  "native_entrypoint": "PASS",
+  "aggregate": "FAIL: nine missing cohort artifacts; zero actual cases",
+  "source_fix_ownership": "Separate root-owned successor; not part of this custody donor.",
+  "interpretation": "This first run has no model-quality result. Source-preflight failure, automatic aggregate failure and all original bytes are retained. A later successful source gate cannot replace this first outcome.",
+  "original_zip_intake": "NOT_YET_RUN",
+  "model_execution_in_this_preparation": 0,
+  "model_retries": 0,
+  "original_outputs_replaced": false,
+  "semantic_quality": "NOT_ASSESSED",
+  "plan6_acceptance": "NOT_DECIDED",
+  "original_evidence": [
+    {
+      "key": "source-log",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-job-logs/source-contracts.txt",
+      "blob": "a88553e2d8d360b1fb952d149d62775f8a8c904d",
+      "bytes": 401534,
+      "sha256": "b658a98e69e13e55564e4ade5cf6154f0c6fda67af3b1e04938faad53af40520"
+    },
+    {
+      "key": "native-log",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-job-logs/native-entrypoint.txt",
+      "job_id": 148883847134,
+      "blob": "e57827968a14e654f280dd2e60fb80764782df1c",
+      "bytes": 307400,
+      "sha256": "6c49de3f38f8c2342b931f441e033f41bd458121ff0e43226cd00aba24114c42"
+    },
+    {
+      "key": "aggregate-log",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-job-logs/aggregate-first-outputs.txt",
+      "job_id": 148884476040,
+      "blob": "237fc81151a49e165c309bdfe656e6ec8193f8a2",
+      "bytes": 62363,
+      "sha256": "3b0fb45591c2f919c8b231342106ddc1c7a14c1cb3d1778b3b0f997ad5ceb30d"
+    },
+    {
+      "key": "terminal-run",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-api/run.json",
+      "blob": "8d8865a4849b6b19b34dea32f954fa4dab286590",
+      "bytes": 13796,
+      "sha256": "823515f9b3869606c5411009ef863eb3793117aabc5f0d4aae470be2ca5e59ac"
+    },
+    {
+      "key": "jobs-latest",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-api/jobs.json",
+      "blob": "e04a2512b24704d3e16eda80724e93beabbfa2aa",
+      "bytes": 10417,
+      "sha256": "ec438782010ea268304dae8b56ed49abe32f9b396509e335eb720350e95095b8"
+    },
+    {
+      "key": "terminal-artifacts",
+      "path": "carr-library/docs/release-control/evidence/plan6-first-reasoned-e13e-20261209/original-api/artifacts.json",
+      "blob": "b8ce2ce08d5cad3d30ac1b2374c1b22a9cdc09ef",
+      "bytes": 2429,
+      "sha256": "3da57318eb90069b4943fe96a8c64489b9429aaa6d9e4095175cc15bec3b7962"
+    }
+  ]
+}

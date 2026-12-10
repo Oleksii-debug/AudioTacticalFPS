@@ -1,0 +1,61 @@
+{
+  "schema": "res11-fixed-campaign-artifact-custody/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run": {
+    "id": 48467709260,
+    "attempt": 1,
+    "source": "e13e9b702340281b54f8bf64430ed64a982e8ba9",
+    "branch": "res11/plan6-reasoned-research-regression-20261209",
+    "event": "push",
+    "conclusion": "failure",
+    "workflow_path": ".github/workflows/res11-reasoned-research-regression.yml"
+  },
+  "jobs": [
+    {
+      "id": 148883847134,
+      "name": "native-entrypoint",
+      "conclusion": "success"
+    },
+    {
+      "id": 148883847381,
+      "name": "source-contracts",
+      "conclusion": "failure"
+    },
+    {
+      "id": 148884476040,
+      "name": "aggregate-first-outputs",
+      "conclusion": "failure"
+    },
+    {
+      "id": 148884477594,
+      "name": "actual-qwen",
+      "conclusion": "skipped"
+    }
+  ],
+  "artifacts": [
+    {
+      "role": "source",
+      "id": 16365350048,
+      "name": "res11-reasoned-source-e13e9b702340281b54f8bf64430ed64a982e8ba9",
+      "bytes": 228525,
+      "sha256": "2743f0934a620a28f338966d73615c5afc1e1ceaf52f68090fa30038ceacb506",
+      "job_id": 148883847381
+    },
+    {
+      "role": "native",
+      "id": 16365485343,
+      "name": "res11-reasoned-native-entrypoint-e13e9b702340281b54f8bf64430ed64a982e8ba9",
+      "bytes": 24567,
+      "sha256": "7cc1ba649c712278b08b03f9b6185120d9daa679ffdb87503f2e968ae918c8a0",
+      "job_id": 148883847134
+    },
+    {
+      "role": "aggregate",
+      "id": 16364770436,
+      "name": "res11-reasoned-campaign-e13e9b702340281b54f8bf64430ed64a982e8ba9",
+      "bytes": 3695,
+      "sha256": "10466fbcb1582dfd255422edb39b3cdd0a701210080a973f6cff65c92a62fd4e",
+      "job_id": 148884476040
+    }
+  ]
+}
