@@ -185,6 +185,8 @@ def request_voice_inventory(frame, controller, *, completed, failed):
     def done(inventory):
         if getattr(frame, "_closing", False) or frame.library is not library:
             raise ValueError("The library folder changed while local voices were enumerated. Refresh again.")
+        if frame.cancel_event.is_set():
+            raise InterruptedError("Installed voice inventory cancelled.")
         controller.set_inventory(inventory)
         completed(inventory)
 
@@ -352,7 +354,7 @@ def _native_dialog_type():
                     self.refresh_button.Enable()
                     self.evidence_button.Enable()
                     self.cancel_button.Disable()
-                    self.status.ChangeValue(self.tr("Voice inventory was not updated. ") + str(error))
+                    self.status.ChangeValue(self.tr("Voice inventory was not updated. ") + self.tr(str(error)))
 
             try:
                 request_voice_inventory(self.GetParent(), self.controller, completed=completed, failed=failed)
@@ -391,6 +393,10 @@ def _native_dialog_type():
                 self.cancel_button.Disable()
                 if error is not None or frame.library is not library:
                     self.status.ChangeValue(self.tr("Local evidence was not updated. ") + str(error or self.tr("The library changed.")))
+                    return
+                if frame.cancel_event.is_set():
+                    self.status.ChangeValue(self.tr("Local evidence was not updated. ")
+                                            + self.tr("The evidence load was cancelled."))
                     return
                 try:
                     self.controller.set_evidence(observations)
