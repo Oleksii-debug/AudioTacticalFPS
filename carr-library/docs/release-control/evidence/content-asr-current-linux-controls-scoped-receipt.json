@@ -1,0 +1,171 @@
+{
+  "schema": "resonance-current-supplied-asr-controls-scoped-acceptance/1",
+  "status": "PASS_CURRENT_LINUX_SUPPLIED_WORKER_STOP_FRESH_RECOVERY_PAUSE_CONTINUE",
+  "source_commit": "0a27535ed3462455407383178e911982316f3bf9",
+  "source_files_verified_before_and_after": 611,
+  "source_unchanged": true,
+  "contract": "carr-library/docs/TRANSCRIPTION_CLI.md",
+  "contract_blob": "087daa62fefbd25f42ba1bf714cda1bfe894d31c",
+  "transcription_service_blob": "d99c6f3a88e644e1a404fe83115b931aa1741e4b",
+  "runtime_manifest_sha256": "640cd34b6f78f932b84f4b34148faec1480a376af8391c630761d5bcb5a93a10",
+  "prepared_worker_sha256": "992f88f3442512afb08be9154210a71d0a3200561e6ae46c1c17b9829ad62a08",
+  "bridge_sha256": "6dbcef69ae4b274a4a30ef9e23b299a0a1c253c6de62f71f08eb424eb8f409ac",
+  "model_sha256": "bfc82ad305e4477e2875c71540278fbeca6876db2c17a07904b47d844ce12205",
+  "runtime_manifest_entries": 4118,
+  "producer_sha256": "66ccd9858d645b7feca25a9c859a8f7ee6e44bd4795a877cd8623ac7dd1acef2",
+  "qualification_sha256": "4ef31f95cbe29bfca7855cd90a9dbd7f18bcbe9cbca64109b1e5f7a26524b911",
+  "events_sha256": "ca14e8ddba10cd92fce6d7ed61acb6e6740c211f01b8ed2efb340794a6fe0b8c",
+  "progress_sha256": "94f0d29de212f802bd29e5e6e1d6644d521dd57cddf8fab7799117f08f03d3ab",
+  "independent_review_sha256": "a0b9a778f3a6958e73191aa2de0a53ebc33c54f99c47936bb1a87a2503110390",
+  "job_id": "89b0bfaa01f84895bd458c2186be6521",
+  "scenarios": 1,
+  "actual_workers": 2,
+  "inputs": 2,
+  "input_class": "Previously approved authored Ukrainian synthetic Piper audio; no user recording",
+  "scenario_input_copies_removed_after_prepare": true,
+  "scope": "Ordinary Linux LibraryApp and TranscriptionService; service.control with live supplied workers.",
+  "stop": {
+    "run_id": "ea30f5e4856b48be876b08f4df2afcd7",
+    "pid": 19,
+    "requested_during_first_input": true,
+    "cpu_ticks_observed_after_model_load": 20,
+    "reported_progress_at_request": [
+      0,
+      2
+    ],
+    "reported_progress_at_exit": [
+      1,
+      2
+    ],
+    "worker_settled_at_file_boundary": true,
+    "started_second_input": false,
+    "exit_code": 130,
+    "exit_observation": "before_cleanup",
+    "terminal_state": "cancelled",
+    "terminal_reason": "worker_stopped",
+    "request_to_owned_cleanup_return_seconds": 5.881045,
+    "published_files": 0,
+    "completed_read_rejected": true,
+    "archived_metadata_sha256": {
+      "job_config.json": "4a5d078a480c2cb36faff40811a530d9f7318875b814ff73a7df0e290ef072c8",
+      "job_status.json": "2f28707003aa7068b4d799de955f867b27f2fca3e223455b5c7ec113f8de6fca",
+      "execution.json": "7550f3b11a11e45fcb7f7c588ecdfa7d36f5ec3675282873ec8eea58fa317a75"
+    }
+  },
+  "fresh_recovery": {
+    "run_id": "3ca3c348c7194f878f90b16b3c91f145",
+    "pid": 33,
+    "retained_inputs_verified": 2,
+    "archived_previous_records_byte_exact": 3,
+    "first_input_reprocessed": true,
+    "reuse_of_unpublished_partial_results": false,
+    "semantics": "A fresh run after Stop archives terminal metadata and starts over from retained inputs. No confirmed result existed in the cancelled run."
+  },
+  "pause_continue": {
+    "run_id": "3ca3c348c7194f878f90b16b3c91f145",
+    "pid": 33,
+    "requested_during_first_input": true,
+    "progress_at_request": [
+      0,
+      2
+    ],
+    "acknowledged_at": [
+      1,
+      2
+    ],
+    "stable_seconds": 1.151222525000776,
+    "status_republished_while_paused": true,
+    "staged_prefix_files": 4,
+    "first_input_hashes_unchanged_during_pause_after_continue_and_at_commit": 4,
+    "same_process_and_run_at_continue": true,
+    "first_input_attempts_in_this_run": 1,
+    "second_input_attempts_in_this_run": 1,
+    "observed_progress": [
+      [
+        0,
+        2,
+        "running"
+      ],
+      [
+        1,
+        2,
+        "paused"
+      ],
+      [
+        1,
+        2,
+        "running"
+      ],
+      [
+        2,
+        2,
+        "running"
+      ],
+      [
+        2,
+        2,
+        "verifying"
+      ]
+    ]
+  },
+  "final": {
+    "exit_code": 0,
+    "outputs": 8,
+    "formats": [
+      "txt",
+      "srt",
+      "vtt",
+      "json"
+    ],
+    "completion_sha256": "7c5085331005ba93ee4dadb30538d0df4d79c32fb770762705ed20b94e4b134b",
+    "job_config_sha256": "d131aad7eb8e0e7c064f4100827e9d59b2483ce74d34b7b3c10592648600f80c",
+    "runtime_current_verified": true,
+    "historical_reopen_verified": true,
+    "historical_reopen_runtime_current_verified": false
+  },
+  "cleanup": {
+    "quiescent_process_groups": 2,
+    "other_processes_in_private_pid_namespace_after_each_attempt": [
+      0,
+      0
+    ],
+    "remaining_leases_after_each_attempt": [
+      0,
+      0
+    ],
+    "temporary_worker_stages_removed": 2
+  },
+  "kernel_offline_scope": {
+    "interfaces": [
+      "lo"
+    ],
+    "ipv4_routes": 0,
+    "all_capability_sets": 0,
+    "NoNewPrivs": 1,
+    "observed_on_both_workers": true
+  },
+  "private_evidence_archive": {
+    "name": "Resonance_Current_Supplied_ASR_Controls_0a27535_Linux_20261210.zip",
+    "bytes": 541383,
+    "sha256": "2958a18a34c9ec7dde832e798163080cf74293bb499ab5c8b68c056577596cbb",
+    "members": 48,
+    "manifest_entries": 47,
+    "members_sha256": "9200df5895104ffe9f985a530d4737816a78e2ee03f928e328de48a2de8d5ab8",
+    "readback_checks": 105,
+    "independent_root_review_included": true,
+    "public_payload_allowed": false
+  },
+  "diagnostic_disclosure": "Both workers retained the UCX VFS socket denial message; network restrictions stayed in force.",
+  "not_claimed": [
+    "cross-Stop result caching",
+    "instant mid-file interruption",
+    "GUI and native NVDA",
+    "Windows",
+    "video",
+    "language or acoustic quality",
+    "diarization",
+    "whole D07 or whole plan"
+  ],
+  "whole_D07_status_change": false,
+  "whole_plan_status_change": false
+}
