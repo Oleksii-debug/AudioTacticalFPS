@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "status": "EXECUTED_DIAGNOSTIC_NOT_HUMAN_ACCEPTANCE",
+  "candidate_sha": "253f3c4564961bdfefb22a8e1570d0c1631503e8",
+  "frozen_corpus_blob": "649150fa7114e3ad730f265e50ff91ff329732d3",
+  "frozen_corpus_commit": "101f763974d907243b32263818f281dbcf3aefda",
+  "baseline_blob": "7fde1bbd298d30448da5e6fc615476856b86429d",
+  "corrected_blob": "50174392732db182cda8e580708326fcd513588a",
+  "method": "Both full exact detector files and frozen corpus matched their Git blob IDs via git hash-object before execution. Python imported the detector and the exact extracted text_digest function; no Studio, production parser, model, NVDA or installed application. Twelve authored passages, 66 lines, EN uses LF, UK uses CRLF. Each proposal source SHA256 and every raw line offset verified. Count line-level TP/FP/FN/TN excluding two ambiguous manual-review lines. Explicit subset recall counts only frozen explicit_marker_subset. No inferred identity on proposed quoted or dash rows. This is a separate authored challenge, not independent human annotation or a release threshold.",
+  "baseline": {
+    "en": {
+      "lines": 33,
+      "tp": 7,
+      "fp": 3,
+      "fn": 6,
+      "tn": 16,
+      "explicit_tp": 7,
+      "explicit_total": 11,
+      "ambiguous_proposed": 0,
+      "ambiguous_total": 1,
+      "invented_quoted_role": 0
+    },
+    "uk": {
+      "lines": 33,
+      "tp": 7,
+      "fp": 3,
+      "fn": 6,
+      "tn": 16,
+      "explicit_tp": 7,
+      "explicit_total": 11,
+      "ambiguous_proposed": 0,
+      "ambiguous_total": 1,
+      "invented_quoted_role": 0
+    },
+    "all": {
+      "lines": 66,
+      "tp": 14,
+      "fp": 6,
+      "fn": 12,
+      "tn": 32,
+      "explicit_tp": 14,
+      "explicit_total": 22,
+      "ambiguous_proposed": 0,
+      "ambiguous_total": 2,
+      "invented_quoted_role": 0
+    },
+    "errors": [
+      [
+        "en_quoted",
+        [
+          1,
+          3
+        ],
+        []
+      ],
+      [
+        "en_list_document",
+        [],
+        [
+          3,
+          4,
+          6
+        ]
+      ],
+      [
+        "en_extended",
+        [
+          1,
+          2
+        ],
+        []
+      ],
+      [
+        "en_separated_names",
+        [
+          1,
+          3
+        ],
+        []
+      ],
+      [
+        "uk_quoted",
+        [
+          1,
+          3
+        ],
+        []
+      ],
+      [
+        "uk_list_document",
+        [],
+        [
+          3,
+          4,
+          6
+        ]
+      ],
+      [
+        "uk_extended",
+        [
+          1,
+          2
+        ],
+        []
+      ],
+      [
+        "uk_separated_names",
+        [
+          1,
+          3
+        ],
+        []
+      ]
+    ]
+  },
+  "corrected": {
+    "en": {
+      "lines": 33,
+      "tp": 9,
+      "fp": 1,
+      "fn": 4,
+      "tn": 18,
+      "explicit_tp": 9,
+      "explicit_total": 11,
+      "ambiguous_proposed": 0,
+      "ambiguous_total": 1,
+      "invented_quoted_role": 0
+    },
+    "uk": {
+      "lines": 33,
+      "tp": 9,
+      "fp": 1,
+      "fn": 4,
+      "tn": 18,
+      "explicit_tp": 9,
+      "explicit_total": 11,
+      "ambiguous_proposed": 0,
+      "ambiguous_total": 1,
+      "invented_quoted_role": 0
+    },
+    "all": {
+      "lines": 66,
+      "tp": 18,
+      "fp": 2,
+      "fn": 8,
+      "tn": 36,
+      "explicit_tp": 18,
+      "explicit_total": 22,
+      "ambiguous_proposed": 0,
+      "ambiguous_total": 2,
+      "invented_quoted_role": 0
+    },
+    "errors": [
+      [
+        "en_list_document",
+        [],
+        [
+          6
+        ]
+      ],
+      [
+        "en_extended",
+        [
+          1,
+          2
+        ],
+        []
+      ],
+      [
+        "en_separated_names",
+        [
+          1,
+          3
+        ],
+        []
+      ],
+      [
+        "uk_list_document",
+        [],
+        [
+          6
+        ]
+      ],
+      [
+        "uk_extended",
+        [
+          1,
+          2
+        ],
+        []
+      ],
+      [
+        "uk_separated_names",
+        [
+          1,
+          3
+        ],
+        []
+      ]
+    ]
+  },
+  "error_fields": [
+    "case_id",
+    "missed_gold_lines",
+    "false_positive_lines"
+  ],
+  "metrics": "Precision 14/20=70% → 18/20=90%; recall 14/26=53.85% → 18/26=69.23%; explicit marker recall 14/22=63.64% → 18/22=81.82%; both ambiguous rows remain unassigned.",
+  "remaining": "Isolated ISBN/year metadata false positives (2), separated full-name labels missed (4), extended reporting clauses missed (4). The latter are outside current bounded grammar. Preserve the frozen result and do not call it held-out if used for tuning. Independent human/linguistic quality still NOT_RUN, no CEU or whole-plan promotion."
+}
