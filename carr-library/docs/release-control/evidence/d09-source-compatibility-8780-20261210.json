@@ -40,6 +40,14 @@
     "locale_test_blob": "7fde90cfd44e38f91c01b500803efc8f180bdcd0",
     "structure_test_blob": "fdd8f5f5d612b455542cf6c0e30b54b6bf2f0563",
     "alternative_3872_source_blob": "f2011d720b9debfa134f5c7f04a79519f17f2961",
-    "note": "Equivalent picker scopes overlap; do not merge both without semantic reconciliation. #3871 also carries independent terminology status multiline/Tab edit."
+    "note": "Equivalent picker scopes overlap; do not merge both without semantic reconciliation. #3871 also carries independent terminology status multiline/Tab edit.",
+    "recommendation_superseded_by": {
+      "pr": 3882,
+      "source": "8faf02b1e31dff325f4c793a310d6c4b029b0bdb",
+      "reason": "Dedicated source-only owner implements the same scope with stricter separation of translated owned feedback from literal external backend errors, including exact-caption collision coverage; no duplicate source projection.",
+      "review_status": "SOURCE_SCOPE_ACCEPTED: 237 PASS/10 full suites, 0 FAIL/SKIP, exact590sourcefile comparison; original failed composed job and intermediate failure retained",
+      "repair": "Restore changed-library feedback only to current idle chooser; bind existing export_request in AST fixture; all original assertions preserved.",
+      "evidence": "carr-library/docs/evidence/res09-source-picker-locale-20261210-360f/composed-repair-8780/review.json"
+    }
   }
 }
