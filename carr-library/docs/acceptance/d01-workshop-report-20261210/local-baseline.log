@@ -1,0 +1,110 @@
+FFFF.FFFF...                                                             [100%]
+=================================== FAILURES ===================================
+___ ReportPublicationTests.test_candidate_profile_changed_after_stage_flush ____
+
+self = <test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_candidate_profile_changed_after_stage_flush>
+
+    def test_candidate_profile_changed_after_stage_flush(self):
+>       self.reject_changed(2, 'candidate/profile.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (<class 'ValueError'>, <class 'RuntimeError'>, <class 'OSError'>) not raised
+__ ReportPublicationTests.test_candidate_profile_changed_on_publication_entry __
+
+self = <test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_candidate_profile_changed_on_publication_entry>
+
+    def test_candidate_profile_changed_on_publication_entry(self):
+>       self.reject_changed(1, 'candidate/profile.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (<class 'ValueError'>, <class 'RuntimeError'>, <class 'OSError'>) not raised
+_______ ReportPublicationTests.test_comparison_changed_after_stage_flush _______
+
+self = <test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_comparison_changed_after_stage_flush>
+
+    def test_comparison_changed_after_stage_flush(self):
+>       self.reject_changed(2, 'comparison.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (<class 'ValueError'>, <class 'RuntimeError'>, <class 'OSError'>) not raised
+_____ ReportPublicationTests.test_comparison_changed_on_publication_entry ______
+
+self = <test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_comparison_changed_on_publication_entry>
+
+    def test_comparison_changed_on_publication_entry(self):
+>       self.reject_changed(1, 'comparison.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (<class 'ValueError'>, <class 'RuntimeError'>, <class 'OSError'>) not raised
+__ ReportPublicationTests.test_missing_receipt_after_stage_flush_is_rejected ___
+
+self = <test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_missing_receipt_after_stage_flush_is_rejected>
+
+    def test_missing_receipt_after_stage_flush_is_rejected(self):
+>       with self.assertRaises((ValueError, RuntimeError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: (<class 'ValueError'>, <class 'RuntimeError'>, <class 'OSError'>) not raised
+
+tests/audio/test_voiceworkshop_report_publication.py:143: AssertionError
+_ ReportPublicationTests.test_missing_receipt_on_publication_entry_is_rejected _
+
+self = <test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_missing_receipt_on_publication_entry_is_rejected>
+
+    def test_missing_receipt_on_publication_entry_is_rejected(self):
+>       with self.assertRaises((ValueError, RuntimeError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: (<class 'ValueError'>, <class 'RuntimeError'>, <class 'OSError'>) not raised
+
+tests/audio/test_voiceworkshop_report_publication.py:138: AssertionError
+___ ReportPublicationTests.test_reference_profile_changed_after_stage_flush ____
+
+self = <test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_reference_profile_changed_after_stage_flush>
+
+    def test_reference_profile_changed_after_stage_flush(self):
+>       self.reject_changed(2, 'reference/profile.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (<class 'ValueError'>, <class 'RuntimeError'>, <class 'OSError'>) not raised
+__ ReportPublicationTests.test_reference_profile_changed_on_publication_entry __
+
+self = <test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_reference_profile_changed_on_publication_entry>
+
+    def test_reference_profile_changed_on_publication_entry(self):
+>       self.reject_changed(1, 'reference/profile.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (<class 'ValueError'>, <class 'RuntimeError'>, <class 'OSError'>) not raised
+=========================== short test summary info ============================
+FAILED tests/audio/test_voiceworkshop_report_publication.py::ReportPublicationTests::test_candidate_profile_changed_after_stage_flush
+FAILED tests/audio/test_voiceworkshop_report_publication.py::ReportPublicationTests::test_candidate_profile_changed_on_publication_entry
+FAILED tests/audio/test_voiceworkshop_report_publication.py::ReportPublicationTests::test_comparison_changed_after_stage_flush
+FAILED tests/audio/test_voiceworkshop_report_publication.py::ReportPublicationTests::test_comparison_changed_on_publication_entry
+FAILED tests/audio/test_voiceworkshop_report_publication.py::ReportPublicationTests::test_missing_receipt_after_stage_flush_is_rejected
+FAILED tests/audio/test_voiceworkshop_report_publication.py::ReportPublicationTests::test_missing_receipt_on_publication_entry_is_rejected
+FAILED tests/audio/test_voiceworkshop_report_publication.py::ReportPublicationTests::test_reference_profile_changed_after_stage_flush
+FAILED tests/audio/test_voiceworkshop_report_publication.py::ReportPublicationTests::test_reference_profile_changed_on_publication_entry
+8 failed, 4 passed in 0.28s

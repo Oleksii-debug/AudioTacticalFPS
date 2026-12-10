@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="12" time="0.283" timestamp="2026-12-10T08:12:30.228844+00:00" hostname="406030158929"><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_candidate_profile_changed_after_stage_flush" time="0.041"><failure message="AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised">self = &lt;test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_candidate_profile_changed_after_stage_flush&gt;
+
+    def test_candidate_profile_changed_after_stage_flush(self):
+&gt;       self.reject_changed(2, 'candidate/profile.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised</failure></testcase><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_candidate_profile_changed_on_publication_entry" time="0.006"><failure message="AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised">self = &lt;test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_candidate_profile_changed_on_publication_entry&gt;
+
+    def test_candidate_profile_changed_on_publication_entry(self):
+&gt;       self.reject_changed(1, 'candidate/profile.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised</failure></testcase><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_comparison_changed_after_stage_flush" time="0.005"><failure message="AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised">self = &lt;test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_comparison_changed_after_stage_flush&gt;
+
+    def test_comparison_changed_after_stage_flush(self):
+&gt;       self.reject_changed(2, 'comparison.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised</failure></testcase><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_comparison_changed_on_publication_entry" time="0.005"><failure message="AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised">self = &lt;test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_comparison_changed_on_publication_entry&gt;
+
+    def test_comparison_changed_on_publication_entry(self):
+&gt;       self.reject_changed(1, 'comparison.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised</failure></testcase><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_existing_destination_is_unchanged" time="0.001" /><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_missing_receipt_after_stage_flush_is_rejected" time="0.005"><failure message="AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised">self = &lt;test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_missing_receipt_after_stage_flush_is_rejected&gt;
+
+    def test_missing_receipt_after_stage_flush_is_rejected(self):
+&gt;       with self.assertRaises((ValueError, RuntimeError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised
+
+tests/audio/test_voiceworkshop_report_publication.py:143: AssertionError</failure></testcase><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_missing_receipt_on_publication_entry_is_rejected" time="0.005"><failure message="AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised">self = &lt;test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_missing_receipt_on_publication_entry_is_rejected&gt;
+
+    def test_missing_receipt_on_publication_entry_is_rejected(self):
+&gt;       with self.assertRaises((ValueError, RuntimeError, OSError)):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised
+
+tests/audio/test_voiceworkshop_report_publication.py:138: AssertionError</failure></testcase><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_reference_profile_changed_after_stage_flush" time="0.005"><failure message="AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised">self = &lt;test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_reference_profile_changed_after_stage_flush&gt;
+
+    def test_reference_profile_changed_after_stage_flush(self):
+&gt;       self.reject_changed(2, 'reference/profile.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:108: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised</failure></testcase><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_reference_profile_changed_on_publication_entry" time="0.005"><failure message="AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised">self = &lt;test_voiceworkshop_report_publication.ReportPublicationTests testMethod=test_reference_profile_changed_on_publication_entry&gt;
+
+    def test_reference_profile_changed_on_publication_entry(self):
+&gt;       self.reject_changed(1, 'reference/profile.json')
+
+tests/audio/test_voiceworkshop_report_publication.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/audio/test_voiceworkshop_report_publication.py:92: in reject_changed
+    with self.assertRaises((ValueError, RuntimeError, OSError)):
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: (&lt;class 'ValueError'&gt;, &lt;class 'RuntimeError'&gt;, &lt;class 'OSError'&gt;) not raised</failure></testcase><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_stop_after_stage_flush_keeps_output_unpublished" time="0.005" /><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_stop_on_publication_entry_keeps_output_unpublished" time="0.006" /><testcase classname="tests.audio.test_voiceworkshop_report_publication.ReportPublicationTests" name="test_unchanged_measurements_publish_exact_returned_values" time="0.007" /></testsuite></testsuites>

@@ -1,0 +1,81 @@
+{
+  "schema": "resonance.d01-report-publication-source-acceptance/1",
+  "status": "DONE_SOURCE_TWO_OS",
+  "tested_commit": "f950b7b45b7aa0b3dadce25805ae71634b84c6d6",
+  "tested_tree": "32601d820abff6c31dcf1cb00c54daaf6173018f",
+  "tested_product_tree": "f712f5d3d5ebbc939f4f3514173195e4b1096b5a",
+  "local_commit": "c48311cb13ad72d82c20401df44507fd2d8414ab",
+  "run": 48502974287,
+  "primary_jobs": {
+    "ubuntu": 149001638886,
+    "windows": 149001638456
+  },
+  "primary_artifacts": {
+    "ubuntu": {
+      "id": 16383372033,
+      "size": 4473,
+      "sha256": "8b3c9cfeb23783f38e26f2f91c628e80915e9ef876103938abac83bff8eb7b1e"
+    },
+    "windows": {
+      "id": 16383856522,
+      "size": 4848,
+      "sha256": "5b6f08c085ea3134c28d14ceb5a4750a88031e17f5f5ec404fcb8367c3cb4ccd"
+    }
+  },
+  "checks_per_os": {
+    "complete_modules": 12,
+    "passed": 237,
+    "report_publication_cases": 12,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "baseline": {
+    "new_cases": 12,
+    "failed": 8,
+    "passed": 4,
+    "os": "Linux",
+    "python": "3.12.16"
+  },
+  "local_complete": {
+    "unique_cases": 399,
+    "audio": 237,
+    "ui_localization": 162
+  },
+  "qualified_paths": [
+    {
+      "path": ".github/workflows/res01-voiceworkshop-pcm-source.yml",
+      "git_blob": "abf64164e78666f6ce819f0d3b26972353ff49c4"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/voiceworkshop_review.py",
+      "git_blob": "5b2ec8a319969ce0b828f1a328194d959325a7a2"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/voice_corpus_dialog.py",
+      "git_blob": "fc15f5a21fa1e167ee2289f5f5bb2441bd6808d6"
+    },
+    {
+      "path": "carr-library/tests/audio/test_voiceworkshop_report_publication.py",
+      "git_blob": "a02c796aa29f34c5f148c18aa2bfb7d7bcc95488"
+    }
+  ],
+  "root_independent_source_review": "ACCEPTED exact c48311cb full4filediff and12cases",
+  "inherited_native": {
+    "run": 48502974317,
+    "status": "completed",
+    "conclusion": "success",
+    "scope": "Separate existing director campaign; not direct voice quality acceptance"
+  },
+  "boundaries": {
+    "actual_local_file_publication": true,
+    "synthetic_pcm": true,
+    "controlled_measurement_worker": true,
+    "model_inference": "NOT_RUN",
+    "human_language_quality": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "whole_D01": "NOT_ACCEPTED",
+    "whole_Plan1": "NOT_ACCEPTED",
+    "final_product": "NOT_ACCEPTED"
+  }
+}
