@@ -110,7 +110,7 @@ def test_previous_validation_cannot_authorize_changed_request(checkpoint, monkey
     assert checkpoint == before
 
 
-@pytest.mark.parametrize('changed', ['request', 'operation', 'source', 'literal'])
+@pytest.mark.parametrize('changed', ['request', 'operation', 'source', 'literal-longer', 'literal-same-length'])
 def test_reused_request_hash_never_skips_corrupt_retained_receipt(checkpoint, changed):
     parts, mask = state.job_parts(checkpoint)
     repeated = next(part for part, remote in zip(parts, mask) if remote
@@ -127,10 +127,17 @@ def test_reused_request_hash_never_skips_corrupt_retained_receipt(checkpoint, ch
         row['source_sha256'] = 'e' * 64
     else:
         row = checkpoint['receipts'][next(index for index, remote in enumerate(mask) if not remote)]
-        row['text'] = 'Changed literal.'
+        original = row['text']
+        assert original
+        row['text'] = (original + '!' if changed == 'literal-longer'
+                       else '!' * len(original))
+        assert row['text'] != original
+        if changed == 'literal-same-length':
+            assert len(row['text']) == len(original)
         row['translation_sha256'] = state.text_hash(row['text'])
     before = deepcopy(checkpoint)
-    with pytest.raises(ValueError, match='approved request|content check|preserved'):
+    expected = 'preserved' if changed.startswith('literal-') else 'approved request|content check'
+    with pytest.raises(ValueError, match=expected):
         state.validate_translation_job(checkpoint)
     assert checkpoint == before
 
