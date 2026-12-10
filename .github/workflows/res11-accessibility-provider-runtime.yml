@@ -2,13 +2,17 @@ name: RES-11 actual UIA and MSAA source controls
 
 on:
   push:
-    branches: ['resonance/res11-provider-qualification-*', 'resonance/res11-convergence-finish-literal-20261203', 'resonance/res11-plan6-completion-20261209']
+    branches: ['resonance/res11-provider-qualification-*', 'resonance/res11-convergence-finish-literal-20261203', 'resonance/res11-plan6-completion-20261209', 'finish/research-ceed-20261210']
     paths:
       - 'carr-library/src/carr_library/ui/**'
       - 'carr-library/src/carr_library/search/**'
+      - 'carr-library/src/carr_library/research/**'
       - 'carr-library/src/carr_library/application.py'
       - 'carr-library/src/carr_library/semantic.py'
       - 'carr-library/tests/ui/**'
+      - 'carr-library/tests/research/**'
+      - 'carr-library/tests/reader/**'
+      - 'carr-library/tests/e2e/test_notebook_research_workflow.py'
       - 'carr-library/tests/search/test_res11_ranking_choice.py'
       - '.github/workflows/res11-accessibility-provider-runtime.yml'
   workflow_dispatch:
@@ -89,12 +93,34 @@ jobs:
           "CARR_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
       - name: Require source label construction and receiver failure integrity
         id: source-contracts
+        if: ${{ github.ref != 'refs/heads/finish/research-ceed-20261210' }}
         timeout-minutes: 12
         run: |
           & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 tests/ui/test_search_panel_accessibility.py tests/ui/test_res11_exact_edition_search.py tests/ui/test_accessibility_provider_values.py tests/ui/test_literal_static_text.py tests/ui/test_accessible_edit_name.py tests/ui/test_federated_labels.py tests/ui/test_federated_search.py tests/search/test_res11_ranking_choice.py 2>&1 | Tee-Object res11-provider-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require complete saved-source search, persistence and clipboard contracts
+        id: notebook-contracts
+        if: ${{ github.ref == 'refs/heads/finish/research-ceed-20261210' }}
+        timeout-minutes: 12
+        run: |
+          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 2 `
+            tests/research/test_notebook_search.py `
+            tests/ui/test_notebook_search_actions.py `
+            tests/reader/test_saved_evidence.py `
+            tests/reader/test_span_snapshot.py `
+            tests/reader/test_saved_span_compatibility.py `
+            tests/research/test_saved_evidence_read_bounds.py `
+            tests/research/test_res11_notebook_scope.py `
+            tests/research/test_res11_notebook_read_admission.py `
+            tests/research/test_res11_notebook_signals.py `
+            tests/e2e/test_notebook_research_workflow.py `
+            tests/research/test_res11_export_preflight.py `
+            tests/research/test_res11_dossier_admission.py `
+            tests/research/test_res11_export_roundtrip.py `
+            2>&1 | Tee-Object res11-provider-results/notebook-source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require actual cross-process UIA and MSAA for search and bibliographic controls
-        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        if: ${{ always() && steps.dependencies.outcome == 'success' && github.ref != 'refs/heads/finish/research-ceed-20261210' }}
         timeout-minutes: 8
         run: |
           $ErrorActionPreference = 'Stop'
@@ -120,7 +146,7 @@ jobs:
             throw 'At least one required native provider flow did not complete successfully; all independent outcomes are preserved.'
           }
       - name: Require actual native ranking choice and exact source search in both locales
-        if: ${{ always() && steps.dependencies.outcome == 'success' }}
+        if: ${{ always() && steps.dependencies.outcome == 'success' && github.ref != 'refs/heads/finish/research-ceed-20261210' }}
         timeout-minutes: 7
         run: |
           $ErrorActionPreference = 'Stop'
@@ -143,6 +169,34 @@ jobs:
           if ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
             throw 'At least one required native ranking flow did not complete successfully; both independent outcomes are preserved.'
           }
+      - name: Require actual referenced-source notebook controls and clipboard in both locales
+        if: ${{ !cancelled() && steps.dependencies.outcome == 'success' && steps.notebook-contracts.outcome == 'success' && github.ref == 'refs/heads/finish/research-ceed-20261210' }}
+        timeout-minutes: 5
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $outcomes = @()
+          foreach ($language in @('en','uk')) {
+            $log = "res11-provider-results/notebook-$language.txt"
+            $code = 1
+            $exception = $null
+            try {
+              & $env:CARR_SOURCE_PYTHON -B tests/ui/native_notebook_search_smoke.py --native --language $language 2>&1 | Tee-Object $log
+              $code = $LASTEXITCODE
+            } catch {
+              $exception = $_.Exception.ToString()
+              $exception | Tee-Object -FilePath $log -Append
+            }
+            $outcomes += [ordered]@{ language = $language; exit_code = $code; exception = $exception; log = $log }
+          }
+          $outcomes | ConvertTo-Json -Depth 6 | Set-Content -Encoding utf8 res11-provider-results/notebook-outcomes.json
+          if ($outcomes.Count -ne 2 -or @($outcomes | Where-Object { $_.exit_code -ne 0 -or $null -ne $_.exception }).Count -ne 0) {
+            throw 'Both existing native notebook journeys must pass; all original outcomes remain retained.'
+          }
+          & $env:CARR_SOURCE_PYTHON -B -c "import hashlib,json,pathlib; root=pathlib.Path('.').resolve(); expected=hashlib.sha256((root/'src/carr_library/ui/notebook_search.py').read_bytes()).hexdigest(); reports=[]; [(reports.extend(json.loads(line) for line in (root/('res11-provider-results/notebook-'+language+'.txt')).read_text(encoding='utf-8-sig').splitlines() if line.startswith('{'))) for language in ('en','uk')]; assert len(reports)==2 and {row['language'] for row in reports}=={'en','uk'}; assert all(row['result']=='PASS' and row['checks']>=25 and len(row['referenced_source_checks'])==7 and row['source_sha256']==expected and pathlib.Path(row['package_file']).resolve()==root/'src/carr_library/ui/notebook_search.py' and row['nvda']=='NOT_RUN' for row in reports); print(json.dumps(dict(status='PASS',reports=reports,application_installed=False,model_inference='NOT_RUN',physical_keyboard='NOT_RUN',actual_nvda='NOT_RUN'),ensure_ascii=False))" | Tee-Object res11-provider-results/notebook-qualification.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git diff --exit-code HEAD -- src tests scripts packaging bootstrap pyproject.toml
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Preserve exact-source provider observations
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
