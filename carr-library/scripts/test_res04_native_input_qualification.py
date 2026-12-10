@@ -31,6 +31,38 @@ class NativeInputContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tone = qualification.helper("windows_nvda_player_smoke")
 
+    def test_worker_failure_retains_only_bounded_fixed_observations(self):
+        from carr_library.audio.capture_process import AudioWorkerExit, run_process
+        from carr_library.audio.capture_types import AudioBudget
+        private = b"private-test-marker-4e8d\n"
+        payload = b"Could not run graph\nInput/output error\n" + private
+        with self.assertRaises(AudioWorkerExit) as caught:
+            run_process([str(Path(sys.executable).resolve()), "-c",
+                         "import sys; sys.stderr.buffer.write(" + repr(payload) + "); sys.exit(5)"],
+                        budget=AudioBudget(timeout=5, max_log_bytes=65536))
+        result = qualification.observed_worker_failure(caught.exception)
+        self.assertEqual(result["native_returncode"], 5)
+        self.assertEqual(result["stderr_bytes"], len(payload))
+        self.assertEqual(result["stderr_sha256"], sha256(payload).hexdigest())
+        self.assertEqual(result["observed_markers"], ["graph_run", "io_error"])
+        self.assertNotIn(private.decode().strip(), json.dumps(result))
+        self.assertNotIn(private.decode().strip(), str(caught.exception))
+
+    def test_first_directshow_error_retains_cause_without_raw_output(self):
+        from carr_library.audio.capture_process import AudioWorkerExit, _diagnostic_exit_receipt
+        from carr_library.audio.recording import DirectShowStartError
+        original = AudioWorkerExit(4294967291)
+        original.diagnostic_exit_receipt = _diagnostic_exit_receipt(b"unclassified fixture failure")
+        try:
+            raise DirectShowStartError(original.returncode) from original
+        except DirectShowStartError as exc:
+            receipt = qualification.observed_worker_failure(exc)
+        self.assertEqual(receipt["error_kind"], "DirectShowStartError")
+        self.assertEqual(receipt["signed_returncode"], -5)
+        self.assertEqual(receipt["observed_markers"], [])
+        self.assertNotIn("unclassified fixture failure", json.dumps(receipt))
+        self.assertIsNone(qualification.observed_worker_failure(ValueError("unrelated")))
+
     def test_selects_opaque_production_identity_bound_to_exact_owned_adapter(self):
         device = SimpleNamespace(backend="winmm", alternative="interface", name="irrelevant")
         rows = [dict(interface="interface", endpoint_id="opaque")]

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from hashlib import sha256
 import os
 from pathlib import Path
 import shutil
@@ -12,6 +13,37 @@ import threading
 import time
 
 from .capture_types import AudioBudget, AudioCancelled, AudioError
+
+
+class AudioWorkerExit(AudioError):
+    """A nonzero process exit, without the command, metadata or child output."""
+
+    def __init__(self, returncode, *, stopped=False):
+        if type(returncode) is not int or not returncode:
+            raise ValueError('A nonzero numeric exit code is required.')
+        self.returncode = returncode
+        self.stopped = stopped
+        super().__init__(f'Local audio worker failed (exit {returncode}).')
+
+
+# CI-only owned-fixture observation: never export diagnostic text, device
+# names, command arguments or local paths. A marker is not a root cause.
+def _diagnostic_exit_receipt(stderr):
+    lower = stderr.lower()
+    markers = (
+        ('graph_run', b'could not run graph'),
+        ('graph_build', b'could not build graph'),
+        ('audio_device_open', b'could not open audio device'),
+        ('audio_device_find', b'could not find audio'),
+        ('input_open', b'error opening input'),
+        ('io_error', b'input/output error'),
+        ('access_denied', b'access is denied'),
+        ('invalid_argument', b'invalid argument'),
+        ('unsupported_format', b'unsupported'),
+        ('no_samples', b'no samples'),
+    )
+    return dict(stderr_bytes=len(stderr), stderr_sha256=sha256(stderr).hexdigest(),
+                observed_markers=[label for label, marker in markers if marker in lower])
 
 
 @dataclass(frozen=True)
@@ -381,7 +413,9 @@ def run_process(args, *, budget=None, cancelled=lambda: False,
         check()
         if process.returncode and not allow_failure:
             # Device names, local paths and captured metadata never enter UI errors.
-            raise AudioError(f'Local audio worker failed (exit {process.returncode}).')
+            failure = AudioWorkerExit(process.returncode, stopped=stopped_at is not None)
+            failure.diagnostic_exit_receipt = _diagnostic_exit_receipt(bytes(buffers['stderr']))
+            raise failure
         return ProcessResult(bytes(buffers['stdout']), bytes(buffers['stderr']),
                              time.monotonic() - started, process.returncode,
                              stopped_at is not None)

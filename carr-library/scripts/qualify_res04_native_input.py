@@ -604,6 +604,24 @@ def source_identity(expected):
                 files={str(path.relative_to(ROOT.parent)): digest(path) for path in paths})
 
 
+def observed_worker_failure(exc):
+    from carr_library.audio.capture_process import AudioWorkerExit
+    from carr_library.audio.recording import DirectShowStartError
+    outer = type(exc)
+    if outer not in (AudioWorkerExit, DirectShowStartError):
+        return None
+    cause = exc.__cause__ if outer is DirectShowStartError else exc
+    if type(cause) is not AudioWorkerExit:
+        return None
+    details = getattr(cause, "diagnostic_exit_receipt", None)
+    if details is None:
+        return None
+    code = cause.returncode
+    signed = code - 2**32 if 2**31 <= code < 2**32 else code
+    return dict(error_kind=outer.__name__, native_returncode=code,
+                signed_returncode=signed, stopped=cause.stopped, **details)
+
+
 def loaded_modules():
     rows = {}
     for name, module in tuple(sys.modules.items()):
@@ -711,6 +729,9 @@ def run(args):
         report["product_modules"] = loaded_modules()
         report["criteria"]["source"] = "PASS"
     except BaseException as exc:
+        observation = observed_worker_failure(exc)
+        if observation is not None:
+            report["owned_worker_exit_observation"] = observation
         report["failures"].append(traceback.format_exc())
         print(traceback.format_exc(), flush=True)
     finally:
@@ -756,7 +777,7 @@ def finalize(args):
         for row in report["product_modules"].values():
             require(digest(ROOT.parent / row["path"]) == row["sha256"], "Imported product source changed.")
         contracts = json.loads((args.receipt.parent / "source-contracts.json").read_text(encoding="utf-8"))
-        require(contracts["status"] == "PASS" and contracts["tests"] == 11
+        require(contracts["status"] == "PASS" and contracts["tests"] == 13
                 and contracts["skipped"] == contracts["errors"] == contracts["failures"] == 0,
                 "Source contracts did not pass completely.")
         report["source_contracts"] = contracts
