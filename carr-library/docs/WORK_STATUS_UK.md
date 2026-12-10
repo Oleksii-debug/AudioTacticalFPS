@@ -1,5 +1,23 @@
 # Реєстр виконання «Резонансу»
 
+## 2026-12-10 — SOURCE DONE: повторна підготовка ASR, Academic, зведення й isolated-import repair v3
+
+Точний опублікований кандидат v3 — [d12eb389602b09a15a91a2ba692e963ff5fc7bc4](https://github.com/Oleksii-debug/AudioTacticalFPS/commit/d12eb389602b09a15a91a2ba692e963ff5fc7bc4), tree `bece80d00f4490b1afcc34b28d611813722d2dc2`. Parent `eaa6ec2e` зводить попередній `45eb1f0c` з фіксованим receiver `ab1f6ea1`; v3 додає лише однорядкове виправлення імпорту тестового corpus. Цей запис завершує лише наведені source scopes.
+
+1. **SOURCE DONE — ASR зі збережених джерел.** Alt+Y «Нове завдання з цих джерел» відкриває редаговану чернетку з попередніми налаштуваннями; підготовка перевіряє збережені копії й працює після видалення оригіналів. Старе завдання та provenance незмінні; пошкоджений файл зупиняє підготовку зі збереженням чернетки для повторної спроби. Зведено отримані export/session guards і точні TXT-параграфи.
+2. **SOURCE DONE — Academic Alt+A та його спостерігач.** Усунуто конкуруючий mnemonic кнопки пошуку. Native menu events звіряються за повним упорядкованим набором унікальних command IDs; сторонні й неповні меню відхиляються. Це source-контракти маршруту, не фактичне Windows/NVDA-приймання.
+3. **SOURCE DONE — зведення Reader/Studio.** Збережено прийняті selected-span voice, explicit-prose dialogue, довгі EN/UK маршрути та production contracts. У v2 отримані виправлення keyboard modal lifetime, OCR input inventories/PDF Stop, транзитивної перевірки збережених першоджерел, пояснень мовної підтримки та source manifest.
+
+**V2 source gate: 462 PASS, 14/14 повних модулів, 0 FAIL/SKIP** на merge `02629f8d` (`45eb1f0c` + `ab1f6ea1`). Змінені ASR-модулі в цьому gate: **86 dialog + 6 reprepare + 52 subtitles = 144 PASS**. Наступний `65f2e772`, тотожний опублікованому v2 `eaa6ec2e`, змінює лише `IsModal` → `IsShown` у native selected-voice observer; перевірені source/test postimages незмінні. Попередні cohorts **253 ASR / 224 search / 96 NVDA contracts / 529 Reader/Studio** збережені як source evidence v1, а не нові виконання v2/v3; підперевірки й повтори між cohorts не додаються до числа різних тестів.
+
+**Первинний Windows FAIL збережено:** [run 48500802141](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500802141), source `45eb1f0c`, installed reader/dialogue cohort — **775 PASS, 1 collection error, 0 SKIP; 19/20 modules**. `test_res03_dialogue_explicit_prose.py` не імпортував сусідній `test_res03_dialogue_document_context` у чинному isolated/importlib runner. Оригінальний [artifact 16382441542](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500802141/artifacts/16382441542): 3 905 222 байти, SHA256 `a60b7eb62376eb447c2b69afeb1dfe5424e7adf502d29754ed62d158829ff3d2`; усі 34 ZIP entries пройшли CRC. Часткові успіхи цього запуску не замінюють його загальний FAIL.
+
+**SOURCE/ISOLATED-IMPORT DONE — точний repair v3.** Локальний `c4099ea0`, тотожний дереву `d12eb389`, змінює лише імпорт на `from tests.audio.test_res03_dialogue_document_context import CORPUS`. Runtime, corpus, assertions, guards і CI isolation незмінні. Ті самі три повні dialogue-модулі дали **20 PASS у source та 20 PASS у чинному `--installed` / `-I -B` / `--import-mode=importlib`**, 0 FAIL/SKIP; кожен installed invocation підтвердив точні байти **534 Python-файлів**. Це **20 різних випадків у двох режимах**, а не 40 нових тестів; локальний installed результат не є Windows/native-прийманням.
+
+**Повний Windows/installed/NVDA — IN_PROGRESS:** точний v3 [native run 48505491716](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48505491716) та [controller run 48505749870](https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48505749870), controller `48de4d47c18c82938c3733ec88ee22023814366c`, на readback 08:35 UTC queued. Попередні v1/v2 runs не приймають v3. Actual model/acoustic, physical/manual, final signed package та update/rollback цими source-перевірками не закриваються.
+
+[Компактний source-review з точними SHA, cohorts, логами й SHA256](acceptance/composed-windows-20261210-39e5/source-review.json). За перевіреним control `62a51a8c` незмінно **34/54 CEU, 4/18 напрямів на обраному кандидатові, 1/8 початкових планів — Plan 7**. Цей запис додає **0 CEU та 0 повних планів**; глобальний release status не підвищено.
+
 ## DONE — чотири виправлення, exact 43d63 Windows-приймання та спільне зведення
 
 [PR #3769](https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3769) злитий як **5da1b11e9ba3a4df44fb364b3de38dea73b914ce** з точними parents cf7ca211 + перевірений 43d63. Незалежний readback підтвердив усе merged дерево і збереження 15 наших та 27 інших вхідних файлів коду/тестів/workflow.

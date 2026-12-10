@@ -1,0 +1,262 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-10T08:27:24Z",
+  "status": "SOURCE_DONE_NATIVE_PENDING",
+  "candidate": {
+    "published_sha": "d12eb389602b09a15a91a2ba692e963ff5fc7bc4",
+    "tree": "bece80d00f4490b1afcc34b28d611813722d2dc2",
+    "local_equivalent": "c4099ea0f2de69282b97a475e880d5fb7a7dd100",
+    "previous_published_sha": "eaa6ec2eb19987abeb7dedd54402042e2e470bfa",
+    "frozen_receiver": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
+    "v1_published_sha": "45eb1f0c7fac4168313f99a463a83c069ac6549d"
+  },
+  "completed_source_scopes": [
+    {
+      "id": "retained-asr-inputs",
+      "status": "SOURCE_DONE",
+      "scope": "Accessible EN/UK Alt+Y reprepare from retained copies; editable settings; immutable old job/provenance; damaged-input refusal and retry. Receiver export/session guards and TXT paragraph fidelity preserved.",
+      "v2_cases": {
+        "transcription_dialog": 86,
+        "reprepare": 6,
+        "subtitles": 52
+      }
+    },
+    {
+      "id": "academic-shortcut-and-observer",
+      "status": "SOURCE_DONE",
+      "scope": "Academic owns Alt+A without a competing search-button mnemonic. Observer admits only the complete ordered unique native command inventory.",
+      "v2_mnemonic_cases": 2
+    },
+    {
+      "id": "composed-reader-studio-and-receiver",
+      "status": "SOURCE_DONE",
+      "scope": "Retain accepted selected-span voice, explicit-prose dialogue and long EN/UK reader components. Compose exact receiver keyboard lifetime, OCR inventory/PDF Stop, transitive saved-source authority, language/startup explanations and source manifest fixes."
+    },
+    {
+      "id": "isolated-dialogue-corpus-import",
+      "status": "SOURCE_AND_ISOLATED_IMPORT_DONE",
+      "scope": "One-line package-qualified CORPUS import works in the existing source and -I/-B installed/importlib runner. Runtime, corpus, assertions, identity guards and isolation are unchanged. This is not a full Windows/native verdict."
+    }
+  ],
+  "merge_source_gate": {
+    "status": "PASS",
+    "commit": "02629f8da4651c0eef12aba99a664ad254fdd6d8",
+    "tree": "a32d097a9663efc8deba3d7de495c9d471b36f9d",
+    "parents": [
+      "45eb1f0c7fac4168313f99a463a83c069ac6549d",
+      "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9"
+    ],
+    "complete_modules": 14,
+    "passed": 462,
+    "failed": 0,
+    "skipped": 0,
+    "suites": {
+      "tests/ui/test_transcription_reprepare.py": 6,
+      "tests/test_transcription_subtitles.py": 52,
+      "tests/ui/test_keyboard_manager.py": 65,
+      "tests/ui/test_res13_keyboard_live_selection.py": 94,
+      "tests/ui/test_academic_menu_mnemonic.py": 2,
+      "tests/ui/test_transcription_dialog.py": 86,
+      "tests/ingest/test_res10_page_final_inventory.py": 19,
+      "tests/ingest/test_res10_pdf_boundary.py": 13,
+      "tests/ingest/test_scan_integrity.py": 27,
+      "tests/ingest/test_res10_scan_final_inventory.py": 18,
+      "tests/reader/test_saved_reference_graph.py": 11,
+      "tests/e2e/test_desktop_preferences.py": 47,
+      "tests/packaging/test_res14_source_manifest_privacy.py": 2,
+      "tests/language_qualification/test_ui.py": 20
+    },
+    "log": {
+      "path": "/workspace/scratch/39e505442f7d/evidence/features-v2/source-merge-gate.log",
+      "sha256": "8bd224d45b41d858c59050db12984bf428bc9d34c1f8bb9bfda22a29afae6d68"
+    },
+    "receipt": {
+      "path": "/workspace/scratch/39e505442f7d/evidence/features-v2/source-merge-receipt.json",
+      "sha256": "ee874d89987d3465f62df524a0dc2ab314c7dd86c7cf95c35de5442eed3acf54"
+    },
+    "successor_delta": {
+      "commit": "65f2e7729c24dbbf6c1bb399260505c1403b2fa3",
+      "path": "carr-library/tests/ui/native_selected_voice_studio_smoke.py",
+      "change": "One-line IsModal to IsShown observation before ShowModal returns; source-test postimages unchanged. Actual Windows acceptance remains pending."
+    }
+  },
+  "prior_v1_source_cohorts": {
+    "scope_rule": "Retained component evidence supporting 45eb1f0c, not newly executed v2 totals. Counts exclude additional subtests; cohorts are not summed as a unique whole-product count. ASR/NVDA logs were explicitly captured before the v2 merge; search/features are the retained prior component logs.",
+    "cohorts": [
+      {
+        "id": "asr",
+        "complete_modules": 8,
+        "passed": 253,
+        "failed": 0,
+        "skipped": 0,
+        "path": "/workspace/scratch/39e505442f7d/evidence/root/asr-retained-source.log",
+        "sha256": "3720cb7764911db0aba36fef02fffc8c18d09ca92da6381f7449583c30d0136b"
+      },
+      {
+        "id": "search",
+        "complete_modules": 9,
+        "passed": 224,
+        "failed": 0,
+        "skipped": 0,
+        "path": "/workspace/scratch/39e505442f7d/evidence/root/search-source.log",
+        "sha256": "011fb216d611ed6960fe289cb0832fde72a7d9bc260339bea6c96ae00ae68176"
+      },
+      {
+        "id": "nvda-observer-contracts",
+        "complete_modules": 3,
+        "passed": 96,
+        "failed": 0,
+        "skipped": 0,
+        "path": "/workspace/scratch/39e505442f7d/evidence/root/nvda-probe-exact-source.log",
+        "sha256": "7f5b942c5be1134fbb35736d825dc3476e5efea0881952da95eae3c70a7df965"
+      },
+      {
+        "id": "reader-studio-features",
+        "complete_modules": 12,
+        "passed": 529,
+        "failed": 0,
+        "skipped": 0,
+        "path": "/workspace/scratch/39e505442f7d/evidence/features/source-gate-complete.log",
+        "sha256": "13d15cfcd7e4c641f4039fe33d0ef9c127d60959168454d55d9906899a8892f4"
+      }
+    ],
+    "log_storage": "Only immutable digests and complete counts are committed here; large local logs are not copied. The older nvda-probe-source.log contains 87 cases and is not the 96-case evidence."
+  },
+  "native_acceptance": {
+    "verdict": "PENDING",
+    "source_sha": "d12eb389602b09a15a91a2ba692e963ff5fc7bc4",
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48505491716",
+    "observed_status": "queued",
+    "observed_conclusion": null,
+    "run_updated_utc": "2026-12-10T08:31:59Z",
+    "controller": {
+      "source_sha": "48de4d47c18c82938c3733ec88ee22023814366c",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48505749870",
+      "observed_status": "queued",
+      "observed_conclusion": null,
+      "run_updated_utc": "2026-12-10T08:33:37Z"
+    },
+    "previous_v1_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500802141",
+    "previous_v2_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502010302",
+    "scope_rule": "No full Windows/native PASS for v3 is recorded. Keep the primary v1 FAIL; exact-source CI and any final delivery acceptance remain separate from this narrow local import repair."
+  },
+  "control_snapshot": {
+    "ref": "resonance/release-control-v1",
+    "sha": "62a51a8c484b50f80fb3d00fa04d7764385c2880",
+    "elected_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+    "counts": {
+      "DONE": 34,
+      "BLOCKED": 11,
+      "IN_PROGRESS": 8,
+      "OPEN": 1
+    },
+    "directions_with_three_done_ceu": 5,
+    "accepted_directions": [
+      3,
+      11,
+      14,
+      15
+    ],
+    "accepted_original_plans": [
+      7
+    ],
+    "new_done_ceu": 0,
+    "new_done_original_plans": 0,
+    "release_status": "IN_PROGRESS"
+  },
+  "not_closed": [
+    "Independent model and acoustic quality and associated rights",
+    "Original physical/manual and complete device workflow acceptance",
+    "Exact final signed Windows package, update/rollback and common-candidate original-plan gates"
+  ],
+  "remote_mutations": "None by this source-review record.",
+  "updated_utc": "2026-12-10T08:35:43Z",
+  "original_windows_failures": [
+    {
+      "source_sha": "45eb1f0c7fac4168313f99a463a83c069ac6549d",
+      "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500802141",
+      "job_id": 148994329545,
+      "status": "FAIL",
+      "scope": "installed reader/dialogue cohort",
+      "passed": 775,
+      "collection_errors": 1,
+      "skipped": 0,
+      "required_modules": 20,
+      "passed_modules": 19,
+      "failed_module": "tests/audio/test_res03_dialogue_explicit_prose.py",
+      "pytest_exit": 2,
+      "error": "ModuleNotFoundError: No module named 'test_res03_dialogue_document_context'",
+      "artifact": {
+        "id": 16382441542,
+        "path": "/workspace/scratch/39e505442f7d/release-diagnostics/Resonance_DIAGNOSTIC_v1_45eb1f0c.zip",
+        "bytes": 3905222,
+        "sha256": "a60b7eb62376eb447c2b69afeb1dfe5424e7adf502d29754ed62d158829ff3d2",
+        "entries": 34,
+        "crc": "PASS",
+        "review": "Original ZIP independently rehashed and all entries CRC-checked; failed cohort log read."
+      },
+      "cohort_log": {
+        "member": "installed-reader-dialogue-contracts.txt",
+        "bytes": 256059,
+        "sha256": "da26d2e835b8b3ebddaac1c35f7de0f8c6deab5e1b1046836dffda522e06015b"
+      },
+      "scope_rule": "Preserve original FAIL. Finite base prerequisite PASS and other completed stages in this archive do not make the entire native/installed run successful."
+    }
+  ],
+  "v3_import_repair": {
+    "status": "PASS_SOURCE_AND_ISOLATED_IMPORT",
+    "commit": "c4099ea0f2de69282b97a475e880d5fb7a7dd100",
+    "published_sha": "d12eb389602b09a15a91a2ba692e963ff5fc7bc4",
+    "parent": "eaa6ec2eb19987abeb7dedd54402042e2e470bfa",
+    "tree": "bece80d00f4490b1afcc34b28d611813722d2dc2",
+    "changed_path": "carr-library/tests/audio/test_res03_dialogue_explicit_prose.py",
+    "test_blob": "146b3c155f1e26b41eb4926f37c34b47d25e0af5",
+    "change": "from test_res03_dialogue_document_context import CORPUS -> from tests.audio.test_res03_dialogue_document_context import CORPUS",
+    "complete_modules": {
+      "tests/audio/test_res03_dialogue_document_context.py": 6,
+      "tests/audio/test_res03_source_dialogue_suggestions.py": 7,
+      "tests/audio/test_res03_dialogue_explicit_prose.py": 7
+    },
+    "distinct_cases": 20,
+    "contexts": {
+      "source": {
+        "modules": 3,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "log_sha256": "678a4fc37d856a8dac421fc8da12b639e94b95ecc8d2eeffa53acc923b685f0d",
+        "path": "/workspace/scratch/39e505442f7d/evidence/dialogue-import/source.log"
+      },
+      "installed-importlib": {
+        "modules": 3,
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "log_sha256": "f880acb2494cb2f22ce2339a7c1cfc6156dab5e63960cf0d69e1fdd6a7ba1b30",
+        "path": "/workspace/scratch/39e505442f7d/evidence/dialogue-import/installed-importlib.log"
+      }
+    },
+    "installed_python_files": 534,
+    "installed_runner": "Existing scripts/ci_check.py --installed, -I -B, --import-mode=importlib, complete package-byte identity guard",
+    "local_test_wheel": {
+      "name": "universal_research_library-0.2.0.dev3-py3-none-any.whl",
+      "sha256": "d765c21d203e6946c5f554ad8e832defc6f31f5d7f81e4d0a5c810af45395742",
+      "scope": "Existing local isolated-installed portability qualification, not a final Windows package."
+    },
+    "receipt": {
+      "path": "/workspace/scratch/39e505442f7d/evidence/dialogue-import/receipt.json",
+      "sha256": "75d79aaac68859e255e5bba23a506025967836a3afb4404d669d5721435201df"
+    },
+    "unchanged": [
+      "runtime source",
+      "frozen corpus",
+      "assertions",
+      "identity guards",
+      "CI isolation"
+    ],
+    "windows_native": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "acoustic_quality": "NOT_RUN",
+    "count_rule": "The same 20 cases ran in two contexts; do not report 40 distinct tests or promote the earlier whole Windows FAIL."
+  }
+}
