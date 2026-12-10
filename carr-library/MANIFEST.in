@@ -1,8 +1,9 @@
 recursive-include packaging *.py *.cmd *.lock *.in *.md *.json *.txt
 recursive-include docs *.md *.json *.py *.txt
-# Raw job transcripts and encoded artifacts remain in Git, outside source releases.
-recursive-exclude docs/acceptance *-job.txt *.base64.txt
-recursive-exclude docs/evidence *-job.txt *.base64.txt
+# Raw job transcripts, receipt inventories and encoded artifacts remain in Git,
+# outside source releases. User documentation and non-history JSON are retained.
+recursive-exclude docs/acceptance *-job.txt *.base64.txt *.json
+recursive-exclude docs/evidence *-job.txt *.base64.txt *.json
 recursive-include tests *.py *.sql
 recursive-include scripts *.py
 recursive-include bootstrap/semantic_compat *.py *.md *.txt
