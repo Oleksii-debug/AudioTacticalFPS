@@ -659,6 +659,16 @@ def run_schedule(recorder, direct_factory, ordinary_factory):
     recorder.flush()
 
 
+
+def tensor_bytes_equal(left, right):
+    """Missing observations are unknown, never equal evidence."""
+    for value in (left, right):
+        if (type(value) is not dict or value.get('capture') != 'COMPLETE'
+                or type(value.get('raw_bytes_sha256')) is not str
+                or re.fullmatch('[0-9a-f]{64}', value['raw_bytes_sha256']) is None):
+            return None
+    return left['raw_bytes_sha256'] == right['raw_bytes_sha256']
+
 def comparisons(report, cases):
     result = []
     for case in cases:
@@ -671,8 +681,7 @@ def comparisons(report, cases):
         native_direct = direct.get('native', {}).get('feed')
         native_ordinary = ordinary.get('native', {}).get('feed')
         tensor_equal = (None if native_direct is None or native_ordinary is None else
-                        {name: native_direct[name].get('raw_bytes_sha256') ==
-                         native_ordinary[name].get('raw_bytes_sha256')
+                        {name: tensor_bytes_equal(native_direct.get(name), native_ordinary.get(name))
                          for name in ('input_ids', 'attention_mask', 'token_type_ids')})
         result.append({
             'scope': SCOPE, 'ordinal': case['ordinal'],

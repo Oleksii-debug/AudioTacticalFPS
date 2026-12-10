@@ -445,7 +445,7 @@ def test_new_agreement_is_only_diagnostic_and_never_promotes_original():
     rec = recorder()
     for row in rec.report['slots']:
         row['pair_result'] = [{'score': -2.5}]
-        row['native'] = {'feed': {name: {'raw_bytes_sha256': 'a' * 64}
+        row['native'] = {'feed': {name: {'capture': 'COMPLETE', 'raw_bytes_sha256': 'a' * 64}
                                  for name in ('input_ids', 'attention_mask', 'token_type_ids')}}
         row['search_result'] = {'admitted': row['ordinal'] == 155}
     result = diagnostic.comparisons(rec.report, rec.cases)
@@ -596,3 +596,19 @@ def test_empty_evidence_remains_rejected_while_source_read_is_explicit(tmp_path)
     assert diagnostic.read(path, allow_empty=True) == b''
     with pytest.raises(ValueError):
         diagnostic.decode(b'')
+
+
+def test_unavailable_or_malformed_tensor_hashes_never_become_equal_evidence():
+    rec = recorder()
+    for row in rec.report['slots']:
+        row['native'] = {'feed': {name: {'capture': 'UNAVAILABLE_UNSUPPORTED_TENSOR'}
+                                 for name in ('input_ids', 'attention_mask', 'token_type_ids')}}
+    compared = diagnostic.comparisons(rec.report, rec.cases)
+    assert all(all(value is None for value in row['native_tensor_bytes_equal_direct_to_ordinary'].values())
+               for row in compared)
+    complete = {'capture': 'COMPLETE', 'raw_bytes_sha256': 'a' * 64}
+    assert diagnostic.tensor_bytes_equal(complete, {'capture': 'COMPLETE'}) is None
+    assert diagnostic.tensor_bytes_equal(complete, {'capture': 'COMPLETE', 'raw_bytes_sha256': 'bad'}) is None
+    assert diagnostic.tensor_bytes_equal(complete, {'capture': 'UNAVAILABLE', 'raw_bytes_sha256': 'a' * 64}) is None
+    assert diagnostic.tensor_bytes_equal(complete, dict(complete)) is True
+    assert diagnostic.tensor_bytes_equal(complete, {'capture': 'COMPLETE', 'raw_bytes_sha256': 'b' * 64}) is False
