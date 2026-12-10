@@ -136,7 +136,9 @@ class AudioContracts(unittest.TestCase):
         binary=os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg')
         self.assertIsNotNone(binary,'Source integration requires actual FFmpeg; never skip this contract.')
         with tempfile.TemporaryDirectory() as tmp:
-            root=Path(tmp);source=root/'source.wav';q.player_proof.write_source(source)
+            # Hosted Windows TEMP may use an 8.3 alias. Product publishers
+            # require the same canonical local parent for staging and target.
+            root=Path(tmp).resolve(strict=True);source=root/'source.wav';q.player_proof.write_source(source)
             app=LibraryApp(root/'library');app.create_workspace('Source contract fixture')
             broker=ResourceBroker.for_app(app.root,limits=ResourceLimits(cpu_slots=2,
                 memory_bytes=1024**3,disk_bytes=512*1024**2,min_free_disk_bytes=32*1024**2))
