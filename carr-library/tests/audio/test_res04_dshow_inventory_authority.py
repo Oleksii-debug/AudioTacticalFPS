@@ -117,3 +117,28 @@ def test_ffmpeg_91_stale_identity_duplicate_and_malformed_input_fail_closed():
         parse_devices(listing(_AUDIO, _IDENTITY.replace(_ALTERNATIVE, '@device_unsafe:other')))
     with pytest.raises(UnicodeDecodeError):
         parse_devices(listing(_AUDIO, _IDENTITY) + b'\xff')
+
+
+@pytest.mark.parametrize('streaming', [False, True], ids=['take', 'monitor'])
+def test_ffmpeg_91_output_queue_does_not_prevent_opening_dshow_input(tmp_path, streaming):
+    """The pinned 9.1 parser rejects output-only options before the input URL."""
+    from carr_library.audio.capture_types import AudioBudget
+    from carr_library.audio.recording import RecordingOptions, RecordingService
+
+    device, = parse_devices(listing(_AUDIO, _IDENTITY))
+    service = RecordingService(tmp_path.resolve())
+    options = RecordingOptions(max_seconds=60, sample_rate=24000, channels=1)
+    target = tmp_path / 'segment-000.wav'
+    command = service._command(device, target, options, AudioBudget(), 60, streaming=streaming)
+    assert command.count('-i') == 1
+    position = command.index('-i')
+    before, after = command[:position], command[position + 2:]
+    assert command[position + 1] == 'audio=' + _ALTERNATIVE
+    assert before[before.index('-f') + 1] == 'dshow'
+    assert before[before.index('-rtbufsize') + 1] == '16M'
+    assert '-thread_queue_size' not in before
+    assert after.count('-thread_queue_size') == 1
+    assert after[after.index('-thread_queue_size') + 1] == '128'
+    assert after[after.index('-f') + 1] == 'wav'
+    assert after[-1] == str(target)
+    assert ('-flush_packets' in after) == streaming
