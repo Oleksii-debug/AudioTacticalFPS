@@ -112,10 +112,11 @@ def test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_insta
     monkeypatch.setattr(ui, 'show_engine_settings', show)
     action = ui.install_engine_settings_actions(frame)
     assert ui.install_engine_settings_actions(frame) is action
-    assert len(menu.items) == registered.call_count == 8
+    assert len(menu.items) == registered.call_count == 10
     assert [call.args[1].command_id for call in registered.call_args_list] == [
         'engines.local', 'engines.ukrainian_setup', 'engines.local_audio_setup',
         'engines.local_model_setup', 'engines.local_model_start',
+        'engines.research_model_setup', 'engines.research_model_start',
         'engines.local_translator_setup', 'engines.local_translator_start', 'engines.cpu_voice_setup']
     show.assert_not_called()
     action()
@@ -328,19 +329,6 @@ def test_audio_action_preserves_unavailable_busy_and_closing_states(monkeypatch)
     frame.report.assert_not_called()
 
 
-def test_sapi4_setup_is_explicit_and_reuses_current_store(tmp_path, monkeypatch):
-    from carr_library.ui import sapi4_setup
-    view, finish = view_fixture(tmp_path)
-    view.dialog = object()
-    show = Mock()
-    monkeypatch.setattr(sapi4_setup, 'show_sapi4_setup', show)
-    view.refresh()
-    show.assert_not_called()
-    view.sapi4()
-    show.assert_called_once_with(view.frame, parent=view.dialog, store=view.store)
-    view.session.busy = True
-    view.sapi4()
-    assert show.call_count == 1
 
 @pytest.mark.parametrize('language', ['en', 'uk'])
 @pytest.mark.parametrize('action, caption, uk_caption', [
@@ -462,3 +450,58 @@ def test_sapi4_setup_is_explicit_and_reuses_current_store(tmp_path, monkeypatch)
     view.session.busy = True
     view.sapi4()
     assert show.call_count == 1
+
+
+@pytest.mark.parametrize('language', ['en', 'uk'])
+@pytest.mark.parametrize('action,caption,ukrainian_caption', [
+    ('setup', 'Set up local research model', 'Налаштувати локальну дослідницьку модель'),
+    ('start', 'Start local research model', 'Запустити локальну дослідницьку модель'),
+])
+def test_research_model_commands_localize_search_and_explicit_handoff(
+        monkeypatch, language, action, caption, ukrainian_caption):
+    from carr_library import installed_setup
+    from carr_library.ui.keyboard_labels import command_label, matches_command
+    from carr_library.ui.command_registry import CommandSpec
+    native, opened = Mock(return_value=True), Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    monkeypatch.setattr(installed_setup, 'open_local_research_model_' + action, opened)
+    frame = SimpleNamespace(ui_language=language, working=False, _closing=False, report=Mock())
+    getattr(ui, 'show_local_research_model_' + action)(frame)
+    opened.assert_called_once_with(native)
+    native.assert_not_called()
+    message = frame.report.call_args.args[0]
+    assert ('підтвердьте' if language == 'uk' else 'confirm') in message
+    if action == 'setup':
+        assert ('Локальні дослідження (Qwen3)' if language == 'uk' else 'Local research (Qwen3)') in message
+    else:
+        assert 'research-model-runtime.json' in message
+        assert ('зупинити сервер' if language == 'uk' else 'stop the server') in message
+    spec = CommandSpec('engines.research_model_' + action, caption)
+    assert command_label(language, spec) == (ukrainian_caption if language == 'uk' else caption)
+    assert matches_command(language, spec, '', 'дослідницьку')
+
+
+@pytest.mark.parametrize('action', ['setup', 'start'])
+def test_research_model_commands_preserve_unavailable_busy_and_close_refusal(monkeypatch, action):
+    from carr_library import installed_setup
+    native = Mock()
+    monkeypatch.setitem(sys.modules, 'wx', SimpleNamespace(LaunchDefaultApplication=native))
+    opened = Mock(side_effect=installed_setup.SetupUnavailable(installed_setup.RESEARCH_NOT_INSTALLED))
+    monkeypatch.setattr(installed_setup, 'open_local_research_model_' + action, opened)
+    frame = SimpleNamespace(ui_language='uk', working=False, _closing=False, report=Mock())
+    handler = getattr(ui, 'show_local_research_model_' + action)
+    handler(frame)
+    assert 'не встановлено' in frame.report.call_args.args[0]
+    assert 'Windows' in frame.report.call_args.args[0]
+    opened.assert_called_once_with(native)
+    native.assert_not_called()
+    opened.reset_mock()
+    frame.working = True
+    handler(frame)
+    assert 'поточну операцію' in frame.report.call_args.args[0]
+    opened.assert_not_called()
+    frame.report.reset_mock()
+    frame.working, frame._closing = False, True
+    handler(frame)
+    opened.assert_not_called()
+    frame.report.assert_not_called()

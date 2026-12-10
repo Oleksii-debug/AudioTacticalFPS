@@ -118,3 +118,66 @@ def test_cancel_settles_existing_ocr_family_before_removing_its_private_files(tm
                           ocr_config=Config()).extract(source, 'reading.txt', cancelled=cancelled)
     assert observed and list(output.iterdir()) == []
     assert source.read_bytes() == before
+
+
+@pytest.mark.parametrize('mark', ['solid', 'near-white', 'line'])
+@pytest.mark.parametrize('reverse', [False, True])
+def test_native_mixed_tiff_refuses_empty_nonblank_frame_without_publication(tmp_path, mark, reverse):
+    source = tmp_path / 'Оригінал-Žilina.tiff'
+    with Image.new('RGB', (1200, 240), 'white') as text, Image.new(
+            'RGB', (1200, 240), 'black' if mark == 'solid' else 'white') as no_text:
+        ImageDraw.Draw(text).text((45, 70), 'FIRST READING PAGE', fill='black',
+                                 font=ImageFont.load_default(size=52))
+        if mark == 'near-white':
+            no_text.putpixel((10, 10), (254, 254, 254))
+        elif mark == 'line':
+            ImageDraw.Draw(no_text).line((10, 120, 1190, 120), fill='black', width=3)
+        frames = [no_text, text] if reverse else [text, no_text]
+        frames[0].save(source, format='TIFF', save_all=True,
+                       append_images=frames[1:], dpi=(300, 300))
+    before = source.read_bytes()
+    output = tmp_path / 'Читальна копія'
+    output.mkdir()
+    service = ConversionService(output, input_roots=(source,), image_ocr=True,
+                                ocr_config=Config(languages='eng'))
+    with pytest.raises(ConversionError, match='nonblank frame'):
+        service.extract(source, 'reading.txt')
+    assert source.read_bytes() == before
+    assert list(output.iterdir()) == []
+
+
+@pytest.mark.parametrize('reverse', [False, True])
+def test_native_white_tiff_frame_retains_position_and_explicit_blank_evidence(tmp_path, reverse):
+    source = tmp_path / 'Біла сторінка.tiff'
+    raster(source, ['', 'FIRST READING PAGE'] if reverse else ['FIRST READING PAGE', ''],
+           multiple=True)
+    before = source.read_bytes()
+    output = tmp_path / 'reading'
+    output.mkdir()
+    service = ConversionService(output, input_roots=(source,), image_ocr=True,
+                                ocr_config=Config(languages='eng'))
+    result = service.extract(source, 'reading.txt')
+    segments = result.report['segments']
+    assert len(segments) == 2
+    assert [row['logical_locator']['image_frame'] for row in segments] == [1, 2]
+    blank = segments[0 if reverse else 1]
+    recognized = segments[1 if reverse else 0]
+    assert 'ocr_blank_frame' in blank['warnings']
+    assert 'ocr_blank_frame' not in recognized['warnings']
+    assert 'FIRST READING PAGE' in result.path.read_text(encoding='utf-8')
+    assert source.read_bytes() == before
+    assert result.report['source_sha256'] == sha256(before).hexdigest()
+
+
+def test_native_entirely_white_source_does_not_publish_empty_reading(tmp_path):
+    source = tmp_path / 'Порожня.png'
+    raster(source, [''])
+    before = source.read_bytes()
+    output = tmp_path / 'reading'
+    output.mkdir()
+    service = ConversionService(output, input_roots=(source,), image_ocr=True,
+                                ocr_config=Config(languages='eng'))
+    with pytest.raises(ConversionError, match='no supported readable text'):
+        service.extract(source, 'reading.txt')
+    assert source.read_bytes() == before
+    assert list(output.iterdir()) == []

@@ -1,0 +1,43 @@
+RUN: required suite: tests/packaging/test_converged_owner_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/5094c3967cbb/venv/bin/python
+cachedir: /tmp/carr-ci-oxbe9c_3/pytest-cache
+rootdir: /workspace/scratch/5094c3967cbb/canonical-convergence/carr-library
+configfile: pyproject.toml
+collecting ... collected 24 items
+
+tests/packaging/test_converged_owner_qualification.py::test_complete_frozen_successor_keeps_all_canonical_modules_and_exact_cases PASSED [  4%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[missing-module] PASSED [  8%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[extra-module] PASSED [ 12%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[duplicate-node] PASSED [ 16%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[foreign-node] PASSED [ 20%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[new-skip] PASSED [ 25%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[missing-skip] PASSED [ 29%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[count] PASSED [ 33%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[parents] PASSED [ 37%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[pin] PASSED [ 41%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_inventory_cannot_replace_or_shrink_its_reviewed_population[execution-claim] PASSED [ 45%]
+tests/packaging/test_converged_owner_qualification.py::test_exact_source_binding_is_retained_and_rechecked_from_real_git PASSED [ 50%]
+tests/packaging/test_converged_owner_qualification.py::test_source_binding_refuses_changed_bytes_or_commit_identity[working-source] PASSED [ 54%]
+tests/packaging/test_converged_owner_qualification.py::test_source_binding_refuses_changed_bytes_or_commit_identity[committed-extra-production] PASSED [ 58%]
+tests/packaging/test_converged_owner_qualification.py::test_source_binding_refuses_changed_bytes_or_commit_identity[untracked-production] PASSED [ 62%]
+tests/packaging/test_converged_owner_qualification.py::test_source_binding_refuses_changed_bytes_or_commit_identity[linked-production] PASSED [ 66%]
+tests/packaging/test_converged_owner_qualification.py::test_source_binding_refuses_changed_bytes_or_commit_identity[cache-source] PASSED [ 70%]
+tests/packaging/test_converged_owner_qualification.py::test_source_binding_refuses_changed_bytes_or_commit_identity[wrong-parent] PASSED [ 75%]
+tests/packaging/test_converged_owner_qualification.py::test_source_binding_refuses_changed_bytes_or_commit_identity[uncommitted-plan] PASSED [ 79%]
+tests/packaging/test_converged_owner_qualification.py::test_ordinary_bytecode_cache_does_not_change_frozen_production_inventory PASSED [ 83%]
+tests/packaging/test_converged_owner_qualification.py::test_successor_driver_uses_current_exact_ci_policy_without_replacing_historical_pin PASSED [ 87%]
+tests/packaging/test_converged_owner_qualification.py::test_actual_owned_pytest_requires_the_complete_frozen_case_identity[exact] PASSED [ 91%]
+tests/packaging/test_converged_owner_qualification.py::test_actual_owned_pytest_requires_the_complete_frozen_case_identity[missing] PASSED [ 95%]
+tests/packaging/test_converged_owner_qualification.py::test_actual_owned_pytest_requires_the_complete_frozen_case_identity[extra] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-oxbe9c_3/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.32s call     tests/packaging/test_converged_owner_qualification.py::test_actual_owned_pytest_requires_the_complete_frozen_case_identity[exact]
+0.29s call     tests/packaging/test_converged_owner_qualification.py::test_actual_owned_pytest_requires_the_complete_frozen_case_identity[missing]
+0.26s call     tests/packaging/test_converged_owner_qualification.py::test_actual_owned_pytest_requires_the_complete_frozen_case_identity[extra]
+0.22s call     tests/packaging/test_converged_owner_qualification.py::test_source_binding_refuses_changed_bytes_or_commit_identity[committed-extra-production]
+0.05s call     tests/packaging/test_converged_owner_qualification.py::test_exact_source_binding_is_retained_and_rechecked_from_real_git
+============================== 24 passed in 1.65s ==============================
+PASS: tests/packaging/test_converged_owner_qualification.py: junit_passed=24, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.93
+Required suites complete: 1; passed=1; failed=0

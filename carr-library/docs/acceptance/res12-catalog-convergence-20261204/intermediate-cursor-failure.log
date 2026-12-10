@@ -1,0 +1,68 @@
+.........................FF.FF                                           [100%]
+=================================== FAILURES ===================================
+____ test_catalog_ack_cannot_accept_different_committed_source[io-streamed] ____
+tests/ingest/test_res12_catalog_commit_ack.py:253: in test_catalog_ack_cannot_accept_different_committed_source
+    with closing(Storage(target)) as storage:
+                 ^^^^^^^^^^^^^^^
+src/carr_library/storage/revisions.py:185: in __init__
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_commit_ack.py:214: in commit
+    value = super().commit()
+            ^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: database is locked
+____ test_catalog_ack_cannot_accept_different_committed_source[io-file-pdf] ____
+tests/ingest/test_res12_catalog_commit_ack.py:253: in test_catalog_ack_cannot_accept_different_committed_source
+    with closing(Storage(target)) as storage:
+                 ^^^^^^^^^^^^^^^
+src/carr_library/storage/revisions.py:185: in __init__
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_commit_ack.py:214: in commit
+    value = super().commit()
+            ^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: database is locked
+___ test_catalog_ack_cannot_accept_different_committed_source[stop-streamed] ___
+tests/ingest/test_res12_catalog_commit_ack.py:253: in test_catalog_ack_cannot_accept_different_committed_source
+    with closing(Storage(target)) as storage:
+                 ^^^^^^^^^^^^^^^
+src/carr_library/storage/revisions.py:185: in __init__
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_commit_ack.py:214: in commit
+    value = super().commit()
+            ^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: database is locked
+___ test_catalog_ack_cannot_accept_different_committed_source[stop-file-pdf] ___
+tests/ingest/test_res12_catalog_commit_ack.py:253: in test_catalog_ack_cannot_accept_different_committed_source
+    with closing(Storage(target)) as storage:
+                 ^^^^^^^^^^^^^^^
+src/carr_library/storage/revisions.py:185: in __init__
+    with self.transaction():
+         ^^^^^^^^^^^^^^^^^^
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:144: in __exit__
+    next(self.gen)
+src/carr_library/storage/revisions.py:253: in transaction
+    self.db.commit()
+tests/ingest/test_res12_catalog_commit_ack.py:214: in commit
+    value = super().commit()
+            ^^^^^^^^^^^^^^^^
+E   sqlite3.OperationalError: database is locked
+=========================== short test summary info ============================
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_cannot_accept_different_committed_source[io-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_cannot_accept_different_committed_source[io-file-pdf]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_cannot_accept_different_committed_source[stop-streamed]
+FAILED tests/ingest/test_res12_catalog_commit_ack.py::test_catalog_ack_cannot_accept_different_committed_source[stop-file-pdf]
+4 failed, 26 passed in 26.84s

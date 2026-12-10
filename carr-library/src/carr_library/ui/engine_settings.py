@@ -369,6 +369,20 @@ def show_local_model_start(frame, event=None):
         'Opening local model start. Select the prepared qwen-runtime.json and confirm there. Keep that window open while translating; close it to stop the server.')
 
 
+def show_local_research_model_setup(frame, event=None):
+    from ..installed_setup import open_local_research_model_setup
+
+    return _show_installed_command(frame, open_local_research_model_setup,
+        'Opening local research model setup. Review the licenses, choose a new folder and confirm the download there. Then add Local research (Qwen3) in AI and API connections.')
+
+
+def show_local_research_model_start(frame, event=None):
+    from ..installed_setup import open_local_research_model_start
+
+    return _show_installed_command(frame, open_local_research_model_start,
+        'Opening local research model start. Select the prepared research-model-runtime.json and confirm there. Keep its window open while using research answers; close it to stop the server.')
+
+
 def show_local_audio_setup(frame, event=None):
     from ..installed_setup import open_local_audio_setup
 
@@ -419,6 +433,8 @@ def install_engine_settings_actions(frame):
             ('engines.local_audio_setup', 'Set up local audio', 'Set up local &audio...', show_local_audio_setup),
             ('engines.local_model_setup', 'Set up local model', 'Set up local &model...', show_local_model_setup),
             ('engines.local_model_start', 'Start local model', 'Start local mo&del...', show_local_model_start),
+            ('engines.research_model_setup', 'Set up local research model', 'Set up local research model...', show_local_research_model_setup),
+            ('engines.research_model_start', 'Start local research model', 'Start local research model...', show_local_research_model_start),
             ('engines.local_translator_setup', 'Set up local translator', 'Set up local &translator...', show_local_translator_setup),
             ('engines.local_translator_start', 'Start local translator', 'Start local trans&lator...', show_local_translator_start),
             ('engines.cpu_voice_setup', 'Set up CPU voice cloning', 'Set up CPU &voice cloning...', show_cpu_voice_setup)):

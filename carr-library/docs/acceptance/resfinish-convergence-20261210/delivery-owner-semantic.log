@@ -1,0 +1,34 @@
+RUN: required suite: tests/packaging/test_owner_semantic_qualification.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/5094c3967cbb/venv/bin/python
+cachedir: /tmp/carr-ci-1w1d6p1t/pytest-cache
+rootdir: /workspace/scratch/5094c3967cbb/canonical-convergence/carr-library
+configfile: pyproject.toml
+collecting ... collected 15 items
+
+tests/packaging/test_owner_semantic_qualification.py::test_current_qualification_dependencies_load_and_enforce_complete_python_inventory PASSED [  6%]
+tests/packaging/test_owner_semantic_qualification.py::test_imported_modules_match_exact_installed_paths_and_source PASSED [ 13%]
+tests/packaging/test_owner_semantic_qualification.py::test_matching_source_bytes_do_not_authorize_checkout_import PASSED [ 20%]
+tests/packaging/test_owner_semantic_qualification.py::test_changed_installed_bytes_are_refused PASSED [ 26%]
+tests/packaging/test_owner_semantic_qualification.py::test_package_search_paths_cannot_include_another_origin[regular] PASSED [ 33%]
+tests/packaging/test_owner_semantic_qualification.py::test_package_search_paths_cannot_include_another_origin[namespace] PASSED [ 40%]
+tests/packaging/test_owner_semantic_qualification.py::test_package_search_paths_cannot_include_another_origin[bootstrap] PASSED [ 46%]
+tests/packaging/test_owner_semantic_qualification.py::test_originless_module_is_refused PASSED [ 53%]
+tests/packaging/test_owner_semantic_qualification.py::test_required_module_must_have_executed PASSED [ 60%]
+tests/packaging/test_owner_semantic_qualification.py::test_linked_namespace_cannot_import_same_bytes_outside_selected_package PASSED [ 66%]
+tests/packaging/test_owner_semantic_qualification.py::test_canonical_inventory_refusal_is_retained_as_failed_receipt PASSED [ 73%]
+tests/packaging/test_owner_semantic_qualification.py::test_source_matching_module_still_requires_exact_wheel_record[hash] PASSED [ 80%]
+tests/packaging/test_owner_semantic_qualification.py::test_source_matching_module_still_requires_exact_wheel_record[size] PASSED [ 86%]
+tests/packaging/test_owner_semantic_qualification.py::test_source_matching_module_still_requires_exact_wheel_record[missing] PASSED [ 93%]
+tests/packaging/test_owner_semantic_qualification.py::test_source_matching_module_still_requires_exact_wheel_record[duplicate] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-1w1d6p1t/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.05s call     tests/packaging/test_owner_semantic_qualification.py::test_source_matching_module_still_requires_exact_wheel_record[size]
+0.04s call     tests/packaging/test_owner_semantic_qualification.py::test_imported_modules_match_exact_installed_paths_and_source
+0.03s call     tests/packaging/test_owner_semantic_qualification.py::test_package_search_paths_cannot_include_another_origin[regular]
+0.03s call     tests/packaging/test_owner_semantic_qualification.py::test_originless_module_is_refused
+0.03s call     tests/packaging/test_owner_semantic_qualification.py::test_required_module_must_have_executed
+============================== 15 passed in 0.53s ==============================
+PASS: tests/packaging/test_owner_semantic_qualification.py: junit_passed=15, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89
+Required suites complete: 1; passed=1; failed=0

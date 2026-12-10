@@ -1,0 +1,63 @@
+........................................................................ [ 15%]
+........................................................................ [ 31%]
+........................................................................ [ 47%]
+........................................................................ [ 63%]
+FFFFFF........................................FF
+=================================== FAILURES ===================================
+_____ test_multiline_paragraph_resume_and_offline_export[lf-en-uk-words0] ______
+tests/assistant/test_res09_gateway_loopback.py:406: in test_multiline_paragraph_resume_and_offline_export
+    assert '<p>' + escape(expected_first) + '</p>' in page
+E   assert (('<p>' + 'QX-17 T: Review the chapter.\nKeep this `keep_this(12)` T: unchanged.\nRead &lt;https://a.invalid/a(b)&gt;') + '</p>') in '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machi..."en"><summary>Original</summary><pre lang="en">Second paragraph.</pre></details></section>\n</article>\n</body></html>'
+E    +  where 'QX-17 T: Review the chapter.\nKeep this `keep_this(12)` T: unchanged.\nRead &lt;https://a.invalid/a(b)&gt;' = <function escape at 0x7f10c18ad8a0>('QX-17 T: Review the chapter.\nKeep this `keep_this(12)` T: unchanged.\nRead <https://a.invalid/a(b)>')
+_____ test_multiline_paragraph_resume_and_offline_export[lf-uk-en-words1] ______
+tests/assistant/test_res09_gateway_loopback.py:406: in test_multiline_paragraph_resume_and_offline_export
+    assert '<p>' + escape(expected_first) + '</p>' in page
+E   assert (('<p>' + 'QX-17 T: Перегляньте розділ.\nЗалиште це `keep_this(12)` T: без змін.\nЧитайте &lt;https://a.invalid/a(b)&gt;') + '</p>') in '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machi...ang="en"><summary>Original</summary><pre lang="uk">Другий абзац.</pre></details></section>\n</article>\n</body></html>'
+E    +  where 'QX-17 T: Перегляньте розділ.\nЗалиште це `keep_this(12)` T: без змін.\nЧитайте &lt;https://a.invalid/a(b)&gt;' = <function escape at 0x7f10c18ad8a0>('QX-17 T: Перегляньте розділ.\nЗалиште це `keep_this(12)` T: без змін.\nЧитайте <https://a.invalid/a(b)>')
+____ test_multiline_paragraph_resume_and_offline_export[crlf-en-uk-words0] _____
+tests/assistant/test_res09_gateway_loopback.py:406: in test_multiline_paragraph_resume_and_offline_export
+    assert '<p>' + escape(expected_first) + '</p>' in page
+E   assert (('<p>' + 'QX-17 T: Review the chapter.\r\nKeep this `keep_this(12)` T: unchanged.\r\nRead &lt;https://a.invalid/a(b)&gt;') + '</p>') in '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machi..."en"><summary>Original</summary><pre lang="en">Second paragraph.</pre></details></section>\n</article>\n</body></html>'
+E    +  where 'QX-17 T: Review the chapter.\r\nKeep this `keep_this(12)` T: unchanged.\r\nRead &lt;https://a.invalid/a(b)&gt;' = <function escape at 0x7f10c18ad8a0>('QX-17 T: Review the chapter.\r\nKeep this `keep_this(12)` T: unchanged.\r\nRead <https://a.invalid/a(b)>')
+____ test_multiline_paragraph_resume_and_offline_export[crlf-uk-en-words1] _____
+tests/assistant/test_res09_gateway_loopback.py:406: in test_multiline_paragraph_resume_and_offline_export
+    assert '<p>' + escape(expected_first) + '</p>' in page
+E   assert (('<p>' + 'QX-17 T: Перегляньте розділ.\r\nЗалиште це `keep_this(12)` T: без змін.\r\nЧитайте &lt;https://a.invalid/a(b)&gt;') + '</p>') in '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machi...ang="en"><summary>Original</summary><pre lang="uk">Другий абзац.</pre></details></section>\n</article>\n</body></html>'
+E    +  where 'QX-17 T: Перегляньте розділ.\r\nЗалиште це `keep_this(12)` T: без змін.\r\nЧитайте &lt;https://a.invalid/a(b)&gt;' = <function escape at 0x7f10c18ad8a0>('QX-17 T: Перегляньте розділ.\r\nЗалиште це `keep_this(12)` T: без змін.\r\nЧитайте <https://a.invalid/a(b)>')
+_____ test_multiline_paragraph_resume_and_offline_export[cr-en-uk-words0] ______
+tests/assistant/test_res09_gateway_loopback.py:406: in test_multiline_paragraph_resume_and_offline_export
+    assert '<p>' + escape(expected_first) + '</p>' in page
+E   assert (('<p>' + 'QX-17 T: Review the chapter.\rKeep this `keep_this(12)` T: unchanged.\rRead &lt;https://a.invalid/a(b)&gt;') + '</p>') in '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machi..."en"><summary>Original</summary><pre lang="en">Second paragraph.</pre></details></section>\n</article>\n</body></html>'
+E    +  where 'QX-17 T: Review the chapter.\rKeep this `keep_this(12)` T: unchanged.\rRead &lt;https://a.invalid/a(b)&gt;' = <function escape at 0x7f10c18ad8a0>('QX-17 T: Review the chapter.\rKeep this `keep_this(12)` T: unchanged.\rRead <https://a.invalid/a(b)>')
+_____ test_multiline_paragraph_resume_and_offline_export[cr-uk-en-words1] ______
+tests/assistant/test_res09_gateway_loopback.py:406: in test_multiline_paragraph_resume_and_offline_export
+    assert '<p>' + escape(expected_first) + '</p>' in page
+E   assert (('<p>' + 'QX-17 T: Перегляньте розділ.\rЗалиште це `keep_this(12)` T: без змін.\rЧитайте &lt;https://a.invalid/a(b)&gt;') + '</p>') in '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Translation derivative</title></head><body><p>Machi...ang="en"><summary>Original</summary><pre lang="uk">Другий абзац.</pre></details></section>\n</article>\n</body></html>'
+E    +  where 'QX-17 T: Перегляньте розділ.\rЗалиште це `keep_this(12)` T: без змін.\rЧитайте &lt;https://a.invalid/a(b)&gt;' = <function escape at 0x7f10c18ad8a0>('QX-17 T: Перегляньте розділ.\rЗалиште це `keep_this(12)` T: без змін.\rЧитайте <https://a.invalid/a(b)>')
+_ test_long_exact_whitespace_receipt_survives_reopen_and_export[1-200000-en-uk-Olena 17.-Check QX-17.] _
+tests/loopback/test_translation_qwen_adapter.py:423: in test_long_exact_whitespace_receipt_survives_reopen_and_export
+    assert job_parts(queued) == (
+E   AssertionError: assert (('Olena 17.'... True, False)) == (('Olena 17.'...False, False))
+E     
+E     At index 0 diff: ('Olena 17.', '                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ...
+E     
+E     ...Full output truncated (2 lines hidden), use '-vv' to show
+_ test_long_exact_whitespace_receipt_survives_reopen_and_export[1-200000-uk-en-\u041e\u043b\u0435\u043d\u0430 17.-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 QX-17.] _
+tests/loopback/test_translation_qwen_adapter.py:423: in test_long_exact_whitespace_receipt_survives_reopen_and_export
+    assert job_parts(queued) == (
+E   AssertionError: assert (('Олена 17.'... True, False)) == (('Олена 17.'...False, False))
+E     
+E     At index 0 diff: ('Олена 17.', '                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                ...
+E     
+E     ...Full output truncated (2 lines hidden), use '-vv' to show
+=========================== short test summary info ============================
+FAILED tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[lf-en-uk-words0]
+FAILED tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[lf-uk-en-words1]
+FAILED tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[crlf-en-uk-words0]
+FAILED tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[crlf-uk-en-words1]
+FAILED tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[cr-en-uk-words0]
+FAILED tests/assistant/test_res09_gateway_loopback.py::test_multiline_paragraph_resume_and_offline_export[cr-uk-en-words1]
+FAILED tests/loopback/test_translation_qwen_adapter.py::test_long_exact_whitespace_receipt_survives_reopen_and_export[1-200000-en-uk-Olena 17.-Check QX-17.]
+FAILED tests/loopback/test_translation_qwen_adapter.py::test_long_exact_whitespace_receipt_survives_reopen_and_export[1-200000-uk-en-\u041e\u043b\u0435\u043d\u0430 17.-\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 QX-17.]
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 8 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+8 failed, 328 passed in 68.63s (0:01:08)

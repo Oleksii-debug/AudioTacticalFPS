@@ -226,6 +226,26 @@ def test_sealed_cpu_worker_uses_its_own_contract_for_the_shared_native_basename(
         assert stream.readframes(2) == b'\x00\x20\x00\xe0'
 
 
+@pytest.mark.parametrize('slots,before,after,expected,error', [
+    ('1', (10, 15), (2, 15), [2], None),
+    ('2', (8, 15), (8, 15), [], 'requested CPU budget'),
+    ('1', (2, 1), (2, 1), [], 'requested CPU budget'),
+    ('1', (10, 15), None, [2], 'verify the applied worker CPU budget'),
+    ('1', (10, 15), (8, 15), [2], 'verify the applied worker CPU budget'),
+    ('1', (10, 15), (2, 1), [2], 'verify the applied worker CPU budget'),
+], ids=['one-sparse', 'undersubscribed', 'invalid-system', 'readback-fails',
+        'readback-changed', 'readback-invalid-system'])
+def test_portable_cpu_worker_retains_verified_affinity_budget(
+        monkeypatch, slots, before, after, expected, error):
+    # Execute this worker's real Windows affinity block using the same finite
+    # API fixture as the toolkit worker. This is portable simulation, not a
+    # claim that native Windows inference has run.
+    from tests.audio import test_omnivoice_worker_admission as admission
+
+    admission.test_windows_worker_cpu_affinity_contract(
+        monkeypatch, omni._PORTABLE_CPU_WORKER, 'CPU', slots, before, after, True, expected, error)
+
+
 @pytest.fixture
 def enrolled(runtime, tmp_path, monkeypatch):
     root, _, _ = runtime

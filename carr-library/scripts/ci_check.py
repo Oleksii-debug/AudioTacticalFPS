@@ -50,6 +50,7 @@ LOOPBACK_SUITES = frozenset((
     'tests/loopback/test_res09_qwen_saved_writer_history.py',
     'tests/loopback/test_res12_qwen_versioned_backup.py',
     'tests/packaging/test_local_model_setup.py',
+    'tests/packaging/test_local_research_model_setup.py',
     'tests/packaging/test_local_translation_setup.py',
     'tests/security/test_update_https.py',
     'tests/ui/test_plan7_provider_route.py',
@@ -459,8 +460,8 @@ def run_suite(suite: str, *, allow_loopback=False, installed=False) -> bool:
                 'installed' if installed else 'source', str(ROOT),
                 *(['-o', 'pythonpath=.', '--import-mode=importlib'] if installed else []),
                 '-o', 'addopts=',
-                '-o', 'xfail_strict=true', '-o', f'faulthandler_timeout={diagnostic_seconds}', '-vv', '--durations=5', '--junitxml', str(report),
                 '-o', f'cache_dir={Path(tmp) / "pytest-cache"}',
+                '-o', 'xfail_strict=true', '-o', f'faulthandler_timeout={diagnostic_seconds}', '-vv', '--durations=5', '--junitxml', str(report),
                 '--basetemp', str(Path(tmp) / 'pytest'),
                 '--', target,
             ], env=env)
@@ -518,19 +519,25 @@ def main() -> int:
                         help='Use isolated installed packages and verify their Python bytes against this checkout')
     parser.add_argument('suites', nargs='+', help='Explicit required paths, optionally file.py::test_function, relative to carr-library')
     args = parser.parse_args()
-    selected = {}
+    # Reject repeated suite identities before launching any child. Otherwise
+    # aliases or accidental repeated workflow selectors inflate the receipt count.
+    selected_paths = {}
     for suite in args.suites:
         relative, separator, function = suite.partition('::')
-        identity = (ROOT / relative).resolve()
-        function = function if separator else None
-        selection = (identity, function)
-        if selection in selected:
-            parser.error(f'Duplicate required suite: {suite!r} (same as {selected[selection]!r})')
-        for (previous, previous_function), label in selected.items():
-            if (identity in previous.parents or previous in identity.parents
-                    or (identity == previous and (function is None or previous_function is None))):
+        try:
+            path = (ROOT / relative).resolve()
+        except (OSError, RuntimeError) as exc:
+            parser.error(f'Cannot resolve required suite {suite!r}: {exc}')
+        identity = (path, function if separator else None)
+        if identity in selected_paths:
+            parser.error(f'Duplicate required suite: {suite!r} aliases {selected_paths[identity]!r}')
+        for (selected, selected_function), label in selected_paths.items():
+            # Different explicitly selected functions in one file are disjoint;
+            # selecting the whole file as well would repeat their test cases.
+            if ((path == selected and (not separator or selected_function is None))
+                    or path in selected.parents or selected in path.parents):
                 parser.error(f'Overlapping required suites: {suite!r} and {label!r}')
-        selected[selection] = suite
+        selected_paths[identity] = suite
     runner = partial(run_suite, allow_loopback=args.allow_loopback, installed=args.installed)
     if args.jobs == 1:
         results = [runner(suite) for suite in args.suites]

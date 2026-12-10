@@ -2,6 +2,11 @@
 from .studio_dialog_language import dialog_translator
 
 _UK = {
+    "Local research model tools are not installed with this copy. Install the Windows desktop package to use this command.": "Інструменти локальної дослідницької моделі не встановлено в цій копії програми. Для цієї команди встановіть настільний пакет для Windows.",
+    "Local research model tools could not be verified. Repair this installation and try again.": "Не вдалося перевірити інструменти локальної дослідницької моделі. Відновіть установлену програму й повторіть спробу.",
+    "Windows could not open the local research model command. Check this installation and try again.": "Windows не вдалося відкрити команду локальної дослідницької моделі. Перевірте встановлену програму й повторіть спробу.",
+    "Opening local research model setup. Review the licenses, choose a new folder and confirm the download there. Then add Local research (Qwen3) in AI and API connections.": "Відкриваємо налаштування локальної дослідницької моделі. Перегляньте ліцензії, виберіть нову папку й підтвердьте завантаження в тому вікні. Потім додайте «Локальні дослідження (Qwen3)» у «Підключення ШІ та API».",
+    "Opening local research model start. Select the prepared research-model-runtime.json and confirm there. Keep its window open while using research answers; close it to stop the server.": "Відкриваємо запуск локальної дослідницької моделі. Виберіть підготовлений research-model-runtime.json і підтвердьте дію в тому вікні. Залиште це вікно відкритим під час роботи з дослідницькими відповідями; закрийте його, щоб зупинити сервер.",
     "The installed SAPI 4 provider failed. Recheck the selected voice and runtime.": "Встановлений рушій SAPI 4 не виконав операцію. Перевірте вибраний голос і його середовище.",
     "SAPI 4 requires the fixed 32-bit Windows host.": "Для SAPI 4 потрібен штатний 32-бітний виконавець Windows.",
     "SAPI 4 compatibility requires Windows and its 32-bit PowerShell host.": "Для сумісності із SAPI 4 потрібна Windows зі штатним 32-бітним PowerShell.",

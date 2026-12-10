@@ -148,6 +148,11 @@ def job_section_boundaries(value, *, cancelled=lambda: False):
     return frozenset(boundaries)
 
 
+def translation_chunk_boundaries(value, *, cancelled=lambda: False):
+    """Preserve the canonical helper name and its mutable-set return contract."""
+    return set(job_section_boundaries(value, cancelled=cancelled))
+
+
 def output_increment(parts, receipts, index, result, boundaries):
     """Count the same derivative seam as the final renderer, without allocation."""
     from .translation_structure import missing_chunk_separator
@@ -279,8 +284,14 @@ def job_splitter(value):
     if is_hymt_job(value):
         return _hymt_split_text
     profile = value.get('profile')
-    return profile_splitter(profile.get('provider') if type(profile) is dict else None,
-                            schema=value.get('schema'))
+    provider = profile.get('provider') if type(profile) is dict else None
+    if value.get('schema') in HYMT_SCHEMAS and provider != QWEN_TRANSLATION_PROVIDER:
+        if provider != LOCAL_TRANSLATION_PROVIDER or profile.get('model') != HYMT_MODEL:
+            raise ValueError('The selected Hy checkpoint must bind its exact local model.')
+        return _hymt_split_text
+    # Do not pass a historical local model to profile_splitter: a /4 Hy job
+    # retains the original generic partition alongside the later Hy policies.
+    return profile_splitter(provider, schema=value.get('schema'))
 
 
 

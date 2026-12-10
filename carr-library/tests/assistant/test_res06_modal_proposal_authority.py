@@ -31,7 +31,7 @@ def harness():
         body=[ExtractCallback().visit(callback)], type_ignores=[]))
     env = dict(alive=True, busy=False, busy_kind=None, revision=2,
                plan=object(), job_id='previous', studio_results=(object(),),
-               model_goal='previous goal', model_selection=None, audio_selection=None,
+               model_goal='previous goal', ui_language='en', model_selection=None, audio_selection=None,
                proposal_modal_active=False, inputs=('scope', 'goal'), library=True,
                messages=[], changes=[], invalidations=[], approvals=[], submissions=[],
                clears=[], opened=[], destroyed=[], hooks={}, source='synthetic script',

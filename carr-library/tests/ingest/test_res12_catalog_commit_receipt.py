@@ -1,4 +1,18 @@
-"""A durable catalog publication must not acquire a false failed/cancelled receipt."""
+"""Retain every native fault scenario from the merged catalog receipt donor.
+
+Donor: PR #2136, e8352ccc370332d2e495bafe8f7424a7a209793f;
+original test blob: 98af9b67a760ea229da5ed6ee18fb8be9ee2bdfa.
+All 45 cases and their actual SQLite boundaries are preserved, including
+OperationalError, an independent superseding Storage and malformed checkpoints.
+
+The single reconciled implementation reports a fully verified committed import
+as a successful terminal result with publication_recovered=True; the donor
+instead raised its original acknowledgement error after saving that receipt.
+An unverifiable catalog/checkpoint or failed recovery write keeps the original
+exception and the pending/already committed journal state, without attempting a
+secondary failed-status write. Assertions below reflect that outcome contract;
+the publication, identity, immutability and no-replay requirements are unchanged.
+"""
 from contextlib import closing
 import errno
 import json

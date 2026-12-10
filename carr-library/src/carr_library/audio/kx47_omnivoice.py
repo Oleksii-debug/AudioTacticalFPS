@@ -62,6 +62,7 @@ _WORKER = r'''
 from hashlib import sha256
 from pathlib import Path
 import ctypes
+import os
 import sys
 import wave
 
@@ -185,7 +186,12 @@ def _avx2_guard(native, kernel, process, expected_mask):
             'The optimized worker CPU mask changed during inspection.')
     return before
 
-optimized = Path(native).name == '@AVX2_DIR@'
+sealed_cpu = os.environ.get('RESONANCE_OMNIVOICE_RUNTIME') == '@SEALED_CPU_RUNTIME@'
+if sealed_cpu and (device != 'CPU' or Path(native).name != '@AVX2_DIR@'):
+    raise RuntimeError('The sealed OmniVoice runtime requires its explicit CPU profile.')
+# The complete owner CPU package has its own pinned manifest and CPU probe.
+# Toolkit AVX2 profiles instead require the separate native observer below.
+optimized = Path(native).name == '@AVX2_DIR@' and not sealed_cpu
 if optimized and (device != 'CPU' or sys.platform != 'win32'
                   or ctypes.sizeof(ctypes.c_void_p) != 8):
     raise RuntimeError('The optimized OmniVoice pack requires Windows x64 CPU execution.')
@@ -258,7 +264,7 @@ finally:
 '''.replace('@AVX2_OBSERVER_SHA256@', _AVX2_OBSERVER_SHA256).replace(
     '@AVX2_DIR@', Path(_AVX2_NATIVE).name).replace(
     '@AVX2_MAX_TEXT@', str(_AVX2_MAX_TEXT)).replace('@MAX_TEXT@', str(_MAX_TEXT)).replace(
-    '@AVX2_STEPS@', str(_AVX2_STEPS)).replace('@LEGACY_STEPS@', str(_LEGACY_STEPS))
+    '@AVX2_STEPS@', str(_AVX2_STEPS)).replace('@LEGACY_STEPS@', str(_LEGACY_STEPS)).replace('@SEALED_CPU_RUNTIME@', _cpu.RUNTIME_ID)
 
 
 # The sealed portable CPU inventory has its own verified capability contract.
@@ -465,6 +471,7 @@ def _runtime(root, cancelled, *, interpreter_sha=None, device=None, runtime_sha=
         if runtime_sha is not None and runtime_sha != runtime:
             raise ModelManifestError('The selected OmniVoice runtime identities disagree.')
         runtime_sha = runtime
+    root = checked_directory(local_path(root))
     if runtime_sha is None and _cpu.selected(root):
         runtime_sha = _cpu.RUNTIME_ID
     if runtime_sha == _cpu.RUNTIME_ID:
@@ -761,6 +768,7 @@ class OmniVoiceEngine:
             ready = stage / 'speech.wav'
             env = _worker_environment(stage)
             device = cfg['device']
+            env['RESONANCE_OMNIVOICE_RUNTIME'] = cfg['runtime']
             # Registration admission also verifies the complete runtime. Keep
             # its descriptor set sequential while retaining the output reader.
             with ExitStack() as output_guard:

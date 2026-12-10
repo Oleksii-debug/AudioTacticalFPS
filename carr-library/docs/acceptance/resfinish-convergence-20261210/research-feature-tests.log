@@ -1,0 +1,23 @@
+........................................................................ [ 14%]
+........................................................................ [ 29%]
+........................................................................ [ 44%]
+......................................s................................. [ 59%]
+........................................................................ [ 74%]
+.......................................................................F [ 89%]
+........................F...........................             [100%]
+=================================== FAILURES ===================================
+_ test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install _
+tests/ui/test_engine_settings.py:115: in test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install
+    assert len(menu.items) == registered.call_count == 8
+E   AssertionError: assert 10 == 8
+E    +  where 10 = <Mock id='140396651716560'>.call_count
+_ WindowsBundleTests.test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle _
+tests/packaging/test_windows_bundle.py:102: in test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle
+    self.assertEqual({path.name for path in packaging.glob("*.cmd")},
+E   AssertionError: Items in the first set but not the second:
+E   'StartLocalResearchModel.cmd'
+E   'SetupLocalResearchModel.cmd'
+=========================== short test summary info ============================
+FAILED tests/ui/test_engine_settings.py::test_profile_settings_menu_is_semantic_idempotent_and_does_not_open_on_install
+FAILED tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle
+2 failed, 481 passed, 1 skipped, 8 subtests passed in 28.34s

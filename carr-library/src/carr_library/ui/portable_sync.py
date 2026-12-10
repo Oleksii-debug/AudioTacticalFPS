@@ -580,6 +580,8 @@ def _sync_translator(parent):
     return dialog_translator(parent, _SYNC_DIALOG_UK)
 
 
+
+
 class NativeSyncDialogs:
     def password(self, parent, *, publish=False, required=False):
         import wx

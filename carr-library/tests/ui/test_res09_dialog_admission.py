@@ -12,6 +12,9 @@ from uuid import uuid4
 import pytest
 import carr_library
 
+from carr_library.ui.studio_dialog_language import dialog_translator
+from carr_library.ui.translation_labels import UK
+
 
 def callbacks(frame, service, *, current_job=None):
     override = os.environ.get('RES09_DIALOG_SOURCE')
@@ -26,6 +29,7 @@ def callbacks(frame, service, *, current_job=None):
     factory = ast.parse('''
 def harness(frame, service, current_job):
     alive, busy = True, False
+    t = dialog_translator(frame, UK)
     source_codes, target_codes, structured_source = [], [], None
     # Lifecycle/read-only history checks carry no provider execution authority.
     policy_admission_failed, preference_store, preference_project = False, None, 'library'

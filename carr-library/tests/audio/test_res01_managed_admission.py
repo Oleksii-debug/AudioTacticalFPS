@@ -30,6 +30,8 @@ def test_malformed_carrier_catalogue_cannot_authorize_binding(languages):
 
 @pytest.mark.parametrize('languages,requested', [
     (('UK', 'en_US'), ['uk', 'en-us']),
+    # Registry snapshots require immutable language metadata. The requested
+    # selection remains a list; the carrier's advertised metadata is a tuple.
     (('uk', 'ja', 'pl'), ['ja', 'pl']),
     (('uk', 'UK'), ['uk']),
     (tuple(f'aa-{i:04d}' for i in range(1024)), ['aa-1023']),

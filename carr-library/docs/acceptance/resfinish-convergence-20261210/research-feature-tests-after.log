@@ -1,0 +1,29 @@
+........................................................................ [ 11%]
+........................................................................ [ 22%]
+........................................................................ [ 33%]
+......................................s................................. [ 44%]
+........................................................................ [ 56%]
+........................................................................ [ 67%]
+........................................................................ [ 78%]
+...................................................................................... [ 91%]
+....................................................                     [100%]
+=================================== FAILURES ===================================
+_ WindowsBundleTests.test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle (command='SetupLocalResearchModel.cmd') _
+tests/packaging/test_windows_bundle.py:114: in test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle
+    committed = subprocess.check_output(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:466: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['git', '-C', '/workspace/scratch/5094c3967cbb/canonical-convergence', 'show', 'HEAD:carr-library/packaging/SetupLocalResearchModel.cmd']' returned non-zero exit status 128.
+_ WindowsBundleTests.test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle (command='StartLocalResearchModel.cmd') _
+tests/packaging/test_windows_bundle.py:114: in test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle
+    committed = subprocess.check_output(
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:466: in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py:571: in run
+    raise CalledProcessError(retcode, process.args,
+E   subprocess.CalledProcessError: Command '['git', '-C', '/workspace/scratch/5094c3967cbb/canonical-convergence', 'show', 'HEAD:carr-library/packaging/StartLocalResearchModel.cmd']' returned non-zero exit status 128.
+=========================== short test summary info ============================
+SKIPPED [1] tests/research/test_native_local_research_model_smoke.py:611: Requires the existing Windows PowerShell 5.1 helper
+2 failed, 641 passed, 1 skipped, 56 subtests passed in 29.97s

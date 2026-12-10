@@ -5,9 +5,9 @@ from pathlib import Path
 import os
 import re
 
+from ..native_file_metadata import stream_change_time
 from .engines import (EngineUnavailable, Voice, _apply_pcm16_gain, _cancelled,
                       _invoke, _number, _output, _wave_info)
-from ..native_file_metadata import stream_change_time
 from .jobs import (_json_bytes, _replacement_identity, atomic_json, checked_directory,
                    file_identity, publish_noreplace, regular_file, sha256_file, verified_reader)
 from .kx47_voice_profile import (

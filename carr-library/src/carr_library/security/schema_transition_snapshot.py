@@ -81,7 +81,8 @@ def file_snapshot(path, maximum, check):
             remaining -= len(block)
         if stream.read(1):
             raise TrustError('A staged file grew while hashing.')
-        # Seal the descriptor and path after the final caller checkpoint.
+        # The final cooperative checkpoint must precede snapshot_reader's
+        # exit-time descriptor and path seal, including for an empty file.
         check()
     return {'bytes': before.st_size, 'sha256': checksum.hexdigest()}
 
@@ -97,6 +98,7 @@ def payload_snapshot(root, check, *, capacity_profile=None):
         limits['assets'] + limits['pending'] + 129 * 1024**3)
     root = directory(root)
     checksum, files, directories, total = sha256(), 0, 0, 0
+
     def fail_scan(error):
         raise TrustError('The staged data tree could not be enumerated completely.') from error
 

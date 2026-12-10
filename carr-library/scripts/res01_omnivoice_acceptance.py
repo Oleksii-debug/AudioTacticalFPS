@@ -699,8 +699,11 @@ def select_runtime_pack(omni, device, toolkit, *, require_cpu_pack=False, requir
     return native, assets
 
 
+
+
 def run(args):
     from carr_library.audio import kx47_omnivoice as omni
+    from carr_library.audio.jobs import RenderCancelled
     from carr_library.audio.model_manifest import local_path
     from carr_library.audio.production import render_project, speech_segments
     from carr_library.operations import ResourceBroker

@@ -345,6 +345,76 @@ def test_direct_proposal_requires_its_own_exact_review(case, monkeypatch, varian
     assert not list(scope.output_root.iterdir())
 
 
+@pytest.mark.parametrize('admitted', [False, True])
+def test_synthesis_observer_records_resource_dispatch_once_with_exact_lease(case, tmp_path, admitted):
+    import wave
+    from carr_library.audio.engines import synthesize_with_resources
+
+    probe, _, _, _, _ = case
+    lease = object()
+    actual, leases = [], []
+
+    class LegacyRegistry:
+        def synthesize(self, text, output, **settings):
+            actual.append((text, dict(settings)))
+            with wave.open(str(output), 'wb') as stream:
+                stream.setparams((1, 2, 24000, 32, 'NONE', 'not compressed'))
+                stream.writeframes(b'\x01\x00' * 32)
+            return output
+
+    class AdmittedRegistry(LegacyRegistry):
+        def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+            leases.append(resource_lease)
+            return self.synthesize(text, output, **settings)
+
+    wrapped = AdmittedRegistry() if admitted else LegacyRegistry()
+    observed = probe.ObservedRegistry(wrapped)
+    settings = {'voice': VOICE, 'language': probe.LANGUAGE, 'rate': 0, 'pitch': 0,
+                'volume': 1, 'cancelled': lambda: False}
+    for index, content in enumerate((probe.FIRST, probe.SECOND)):
+        output = tmp_path / f'observed-{index}.wav'
+        result = synthesize_with_resources(observed, content, output,
+                                           resource_lease=lease, **settings)
+        assert result is output
+    assert actual == [(probe.FIRST, settings), (probe.SECOND, settings)]
+    assert leases == ([lease, lease] if admitted else [])
+    assert len(observed.calls) == 2
+    assert [row['pcm_sha256'] for row in observed.calls] == [
+        probe.sha(tmp_path / 'observed-0.wav'), probe.sha(tmp_path / 'observed-1.wav')]
+    probe.verify_initial_synthesis(observed.calls, VOICE)
+
+
+@pytest.mark.parametrize('admitted', [False, True])
+def test_synthesis_observer_preserves_resource_dispatch_failure_without_receipt(case, tmp_path, admitted):
+    from carr_library.audio.engines import synthesize_with_resources
+
+    probe, _, _, _, _ = case
+    lease = object()
+    primary = InterruptedError('original synthesis stop')
+    attempts, leases = [], []
+
+    class LegacyRegistry:
+        def synthesize(self, text, output, **settings):
+            attempts.append((text, output, dict(settings)))
+            raise primary
+
+    class AdmittedRegistry(LegacyRegistry):
+        def synthesize_admitted(self, text, output, *, resource_lease, **settings):
+            leases.append(resource_lease)
+            return self.synthesize(text, output, **settings)
+
+    observed = probe.ObservedRegistry(AdmittedRegistry() if admitted else LegacyRegistry())
+    output = tmp_path / 'failed.wav'
+    settings = {'voice': VOICE, 'language': probe.LANGUAGE}
+    with pytest.raises(InterruptedError) as caught:
+        synthesize_with_resources(observed, probe.FIRST, output,
+                                  resource_lease=lease, **settings)
+    assert caught.value is primary
+    assert attempts == [(probe.FIRST, output, settings)]
+    assert leases == ([lease] if admitted else [])
+    assert observed.calls == [] and not output.exists()
+
+
 def test_direct_route_executes_only_after_review_and_replays_receipt(case, monkeypatch):
     import shutil
     probe, service, scope, profile, _ = case

@@ -57,18 +57,22 @@ def test_review_rejects_unadvertised_effective_language(tmp_path, monkeypatch, a
 
 
 @pytest.mark.parametrize('languages', [(), None, 'uk', ('en', None)])
-def test_review_rejects_missing_or_malformed_language_inventory(tmp_path, monkeypatch, languages):
+@pytest.mark.parametrize('registry_kind', ['validated', 'legacy'])
+def test_review_rejects_missing_or_malformed_language_inventory(tmp_path, monkeypatch, languages, registry_kind):
     adapter, engine, output = setup(tmp_path, monkeypatch, languages)
-    # The receiver registry rejects the entire malformed catalogue before
-    # the assistant can check effective languages on an admitted voice.
-    with pytest.raises(ValueError, match=r'^Choose a currently available, unambiguous local voice: fixture:voice$'):
+    if registry_kind == 'legacy':
+        adapter.registry = engine
+    # Validated registries hide malformed inventories; legacy custom registries
+    # still need the assistant's language-specific admission check.
+    message = ('advertise.*language' if registry_kind == 'legacy'
+               else r'^Choose a currently available, unambiguous local voice: fixture:voice$')
+    with pytest.raises(ValueError, match=message):
         adapter.review_audio_choices(args_for('Текст.'), max_bytes=2 * MIB, render=True)
-    registry = adapter._registry()
-    assert registry.voices() == ()
-    assert any(notice['engine'] == engine.id and notice['available'] is False
-               and notice['reason'] == 'The configured local engine could not enumerate usable voices.'
-               for notice in registry.notices)
     assert engine.reads == 1 and not list(output.iterdir())
+    if registry_kind == 'validated':
+        assert adapter.registry.voices() == ()
+        assert adapter.registry.notices == [{'engine': engine.id, 'available': False,
+            'reason': 'The configured local engine could not enumerate usable voices.'}]
 
 
 def test_dispatch_rechecks_removed_language_after_review(tmp_path, monkeypatch):

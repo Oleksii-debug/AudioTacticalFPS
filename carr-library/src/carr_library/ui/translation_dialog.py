@@ -408,6 +408,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report('Choose an explicit Google or local translation profile in AI/API connections.')
         return selection != wx.NOT_FOUND
 
+
     def scope_current():
         return (frame.library is scoped_library
                 and Path(frame.library.root).absolute() == service.root)

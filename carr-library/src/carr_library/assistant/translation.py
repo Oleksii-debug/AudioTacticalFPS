@@ -448,7 +448,7 @@ class TranslationService:
                     raise
             approval = approval_from_dict(job['approval'])
             parts, mask = job_parts(job)
-            boundaries = job_section_boundaries(job)
+            boundaries = job_section_boundaries(job, cancelled=cancelled)
             output_size = sum(output_increment(parts, job['receipts'], index, row['text'], boundaries)
                               for index, row in enumerate(job['receipts']))
             job['status'] = 'running'

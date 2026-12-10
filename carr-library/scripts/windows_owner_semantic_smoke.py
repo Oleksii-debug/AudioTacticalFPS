@@ -35,33 +35,60 @@ def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
 
-def installed_checks(checkout):
-    """Compose the current canonical installed checks without source injection."""
+def _qualification_tools(checkout):
+    """Reuse the selected application's complete installed acceptance guards."""
     desktop = runpy.run_path(str(checkout / 'scripts/windows_installed_desktop_smoke.py'))
     origin = runpy.run_path(str(checkout / 'scripts/windows_automatic_ocr_smoke.py'))
-    imported = runpy.run_path(str(checkout / 'scripts/windows_nvda_reader_smoke.py'))
     checker = runpy.run_path(str(checkout / 'scripts/ci_check.py'))
     identity = {}
     exec(compile(checker['INSTALLED_IDENTITY'], str(checkout / 'scripts/ci_check.py'), 'exec'), identity)
+    return desktop['admit'], origin['_installed_package_root'], identity['verify_packaged_python']
+
+
+def _installed_package_paths(package):
+    """Keep regular and namespace imports inside the admitted wheel roots."""
+    for name, module in tuple(sys.modules.items()):
+        parts = name.split('.')
+        if parts[0] not in ('carr_library', 'bootstrap'):
+            continue
+        if hasattr(module, '__path__'):
+            expected = package.parent.joinpath(*parts)
+            require(tuple(Path(path).resolve(strict=True) for path in module.__path__) == (expected,),
+                    'Application package search path is outside the installed wheel: ' + name)
+        require(getattr(module, '__file__', None) is not None or hasattr(module, '__path__'),
+                'Application module has no installed origin: ' + name)
+
+
+def installed_checks(checkout):
+    """Compose the current canonical installed checks without source injection."""
+    desktop_admit, installed_root, verify_python = _qualification_tools(checkout)
+    imported = runpy.run_path(str(checkout / 'scripts/windows_nvda_reader_smoke.py'))
 
     def admit(bundle, commit):
-        selected_bundle, manifest_digest = desktop['admit'](
+        selected_bundle, manifest_digest = desktop_admit(
             argparse.Namespace(bundle=bundle, source_commit=commit))
+        require(selected_bundle == bundle, 'Installed desktop admission selected another bundle.')
         selected = {name: Path(importlib.import_module(name).__file__).resolve(strict=True).parent
                     for name in ('carr_library', 'bootstrap')}
-        package = origin['_installed_package_root'](
+        package = installed_root(
             importlib.metadata.distributions(), sys.modules['carr_library'].__file__, checkout)
         site = (selected_bundle / '.venv/Lib/site-packages').resolve(strict=True)
         require(package == selected['carr_library'] == site / 'carr_library'
                 and selected['bootstrap'] == site / 'bootstrap',
                 'The imported application packages belong to another installation.')
-        checked = identity['verify_packaged_python'](checkout, selected)
+        _installed_package_paths(package)
+        try:
+            checked = verify_python(checkout, selected)
+        except SystemExit as error:
+            # A canonical inventory refusal must retain its reason in the FAIL receipt.
+            raise AssertionError(str(error)) from error
         require(type(checked) is int and checked > 0, 'No installed Python files were verified.')
         return package, dict(bundle=str(selected_bundle), manifest_sha256=manifest_digest,
                             interpreter=str(Path(sys.executable).resolve(strict=True)),
                             package_root=str(package), source_commit=commit, python_files=checked)
 
     def modules(package, *, required=()):
+        _installed_package_paths(package)
         hashes = imported['module_origins']('installed', required_modules=('carr_library', *required))
         owners = []
         for distribution in importlib.metadata.distributions():

@@ -85,8 +85,8 @@ def test_device_names_and_segment_identity(monkeypatch, language):
         else ['Windows default output','Output 8: '+device])
     obj.playlist_choice,obj.segment_choice=Control(),Control()
     title='Chapter {назва}'
-    obj.playback=SimpleNamespace(playlist=[Path('Файл {1}.wav')],playlist_index=0,
-                                 path=Path('Файл {1}.wav'),segments=[(1.25,title)])
+    path=Path('Файл {1}.wav')
+    obj.playback=SimpleNamespace(playlist=[path],playlist_index=0,path=path,segments=[(1.25,title)])
     obj._refresh_playback_choices()
     assert obj.playlist_choice.items == ['1. Файл {1}.wav']
     assert obj.segment_choice.items == [('1.25 с — ' if language=='uk' else '1.25 seconds — ')+title]

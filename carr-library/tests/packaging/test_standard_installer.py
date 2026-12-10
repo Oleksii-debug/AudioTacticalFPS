@@ -1181,6 +1181,7 @@ def test_generated_standard_setup_registration_matches_strict_update_health(tmp_
     assert native.health(root, SimpleNamespace(version=prepared['application_version'])) is (changed is None)
     assert native.health_failure == (None if changed is None else 'registration-' + changed)
 
+
 # CLI output is a public boundary; synthetic operation failures must not reveal
 # a private path, command, exception note, or a traceback.
 _CLI_SECRET = r'C:\Users\Synthetic\Private\voice.wav'

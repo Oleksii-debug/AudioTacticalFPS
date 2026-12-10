@@ -459,6 +459,8 @@ _BRAILLE_UK = {
 }
 
 
+
+
 def export_braille(frame):
     # Native modal loops can dispatch an already queued menu/shortcut event.
     if getattr(frame, '_braille_export_modal_active', False):

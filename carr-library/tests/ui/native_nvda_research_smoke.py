@@ -370,6 +370,8 @@ def search_source_pages(wx, frame, results, next_page, status, press, wait, repo
         receipt["native_next_page_key"] = "Alt+P"
 
 
+
+
 def read_events(path):
     if not path.is_file():
         return []

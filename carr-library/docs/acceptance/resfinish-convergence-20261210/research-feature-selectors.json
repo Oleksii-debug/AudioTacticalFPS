@@ -1,0 +1,85 @@
+{
+  "schema": "composed-research-acceptance-selectors/1",
+  "original_source": "22cc52c857de60a6ffe542d3eca80b6d3e693cf1",
+  "source_pure": [
+    "tests/e2e/test_provider_research_schema.py",
+    "tests/e2e/test_provider_capabilities.py",
+    "tests/research/test_local_answers.py",
+    "tests/research/test_local_model_profile.py",
+    "tests/ui/test_local_research_model_route.py",
+    "tests/ui/test_api_connections_locale.py",
+    "tests/ui/test_engine_settings.py",
+    "tests/test_installed_setup.py",
+    "tests/ui/test_research_menu_keyboard_contract.py",
+    "tests/packaging/test_windows_bundle.py"
+  ],
+  "installed_pure": [
+    "tests/e2e/test_provider_research_schema.py",
+    "tests/e2e/test_provider_capabilities.py",
+    "tests/research/test_local_answers.py",
+    "tests/research/test_local_model_profile.py",
+    "tests/ui/test_local_research_model_route.py",
+    "tests/ui/test_api_connections_locale.py",
+    "tests/ui/test_engine_settings.py",
+    "tests/test_installed_setup.py"
+  ],
+  "source_loopback": [
+    "tests/packaging/test_local_research_model_setup.py"
+  ],
+  "installed_loopback": [
+    "tests/packaging/test_local_research_model_setup.py"
+  ],
+  "source_windows_only": [
+    "tests/research/test_native_local_research_model_smoke.py"
+  ],
+  "source_and_installed_regression": [
+    "tests/reader/test_saved_reference_graph.py",
+    "tests/reader/test_span_snapshot.py",
+    "tests/reader/test_saved_span_compatibility.py",
+    "tests/reader/test_saved_evidence.py",
+    "tests/research/test_saved_evidence_read_bounds.py",
+    "tests/ui/test_academic_tools.py",
+    "tests/ui/test_research_actions.py",
+    "tests/ui/test_res13_main_menu_caption_coverage.py",
+    "tests/ui/test_res13_dynamic_menu_registration.py",
+    "tests/ui/test_desktop_handlers.py"
+  ],
+  "git_head_recheck": [
+    "tests/packaging/test_windows_bundle.py::WindowsBundleTests::test_all_shipped_cmd_bytes_are_crlf_in_git_and_the_built_bundle"
+  ],
+  "native_source_commands": [
+    [
+      "python",
+      "-B",
+      "tests/ui/native_local_research_smoke.py",
+      "--require-windows",
+      "--language",
+      "en",
+      "--report",
+      "<evidence-directory>/native-research-en.json"
+    ],
+    [
+      "python",
+      "-B",
+      "tests/ui/native_local_research_smoke.py",
+      "--require-windows",
+      "--language",
+      "uk",
+      "--report",
+      "<evidence-directory>/native-research-uk.json"
+    ]
+  ],
+  "native_transport": "SYNTHETIC_NO_NETWORK; no model, no acquisition, no actual-model credit",
+  "installed_native_probe": "NOT_CLAIMED_BY_SOURCE_PROBE",
+  "ci_check_loopback_allowlist_entry": "tests/packaging/test_local_research_model_setup.py",
+  "local_windows_not_run_case": "tests/research/test_native_local_research_model_smoke.py::test_legacy_profile_reader_roundtrips_original_values_and_rejects_unbound_inventories",
+  "notes": [
+    "Paths are relative to carr-library; use existing strict source/installed owner commands without duplicate/overlapping selectors.",
+    "Entire native observer-contract module belongs in Windows source lane so its existing platform condition executes rather than skipping.",
+    "Source AST and source-bundle tests remain in source lane; installed runtime suites use the installed wheel and existing import-origin guard.",
+    "Both loopback groups use --allow-loopback only for already-owned bounded synthetic setup tests.",
+    "Original22cc proof does not confer native or quality acceptance on the composition.",
+    "Model weights and llama runtime are not bundled, downloaded, or inferred by these tests.",
+    "No quality fixtures, thresholds, or approved old translation writers change."
+  ]
+}
