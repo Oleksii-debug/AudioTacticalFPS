@@ -1,9 +1,22 @@
 """Completion-aware queue saves on the existing Audio Studio worker."""
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+
 from ..audio.managed import ManagedProjects
 from ..audio.playlist import PlaylistStore, QueueChangeCommittedError
 from ..audio.playback_processing import PlaybackControls
 from .save_all import SaveResult
 from .studio_labels import studio_text
+
+
+def bookmark_frame(value, item):
+    """An explicit user timecode is a sample coordinate, not device evidence."""
+    try:
+        seconds = Decimal(value.strip().replace(',', '.'))
+        if not seconds.is_finite() or not 0 <= seconds <= Decimal(item.frames) / item.sample_rate:
+            raise ValueError
+        return int((seconds * item.sample_rate).to_integral_value(rounding=ROUND_HALF_UP))
+    except (AttributeError, InvalidOperation, TypeError, ValueError):
+        raise ValueError('Enter an audio bookmark time within the selected recording.') from None
 
 
 class StudioQueue:
@@ -202,13 +215,18 @@ class StudioQueue:
         except Exception as error:
             self.owner._error(error)
 
-    def restore(self, event=None, *, resume=False):
+    def restore(self, event=None, *, resume=False, bookmark=None, bookmark_review=None):
         if self.owner.busy or self.owner.closed:
             return
         try:
             store = self._managed()
             key = self.key
             self._bound(store, key)
+            if bookmark is not None:
+                resume = True
+                if self.review is not bookmark_review:
+                    raise ValueError('The audio bookmark changed. Open the bookmark list again.')
+                store.bookmark_position(bookmark_review, bookmark)
 
             def selected_output():
                 selector = self.owner.playback_device
@@ -230,9 +248,14 @@ class StudioQueue:
                 self._apply(value, install=True)
                 if resume:
                     state = value.state
-                    if state.index is None or state.frame is None:
+                    index, frame = ((state.index, state.frame) if bookmark is None else
+                                    store.bookmark_position(value, bookmark))
+                    if index is None or frame is None:
                         raise ValueError('No measured cursor is saved. Choose a recording and Play from its beginning.')
-                    if state.frame == state.items[state.index].frames:
+                    self.owner.playlist_choice.SetSelection(index)
+                    if frame == state.items[index].frames:
+                        if bookmark is not None:
+                            self.cursor = (index, frame, 'historical_cursor')
                         self.owner._message(self._text('The saved position is at the end of the recording. '
                                                        'Choose a recording and Play explicitly.'), focus=True)
                         return
@@ -250,15 +273,27 @@ class StudioQueue:
                         if (current[0] is not output[0] or current[1] is not output[1]
                                 or current[2:] != output[2:]):
                             raise ValueError('The output device selection changed. Choose Resume again.')
+                        if bookmark is not None:
+                            store.bookmark_position(value, bookmark)
                         result = player.play_index(
-                            state.index, device_id=output[2][output[3]],
-                            start_seconds=state.frame / state.items[state.index].sample_rate)
-                        if state.accuracy == 'historical_cursor' and result:
+                            index, device_id=output[2][output[3]],
+                            start_seconds=frame / state.items[index].sample_rate)
+                        if bookmark is not None and result:
+                            # The requested coordinate is retained until the
+                            # current device supplies its own measured cursor.
+                            self.cursor = (index, frame, 'historical_cursor')
+                            self.owner._message(self._text('Playing audio bookmark: {name}.',
+                                                          name=bookmark.label), focus=True)
+                        elif state.accuracy == 'historical_cursor' and result:
                             self.owner._message(self._text('Resuming the historical saved coordinate; it is not a newly '
                                                            'measured playback position.'), focus=True)
                         return result
 
-                    self.owner._playback_action(activate)
+                    if bookmark is None:
+                        self.owner._playback_action(activate)
+                    else:
+                        retained = player.retain_playlist_recording(index)
+                        self.owner._playback_action(activate, retained=retained)
                 else:
                     self.owner._message(
                         self._text('Saved queue verified and restored in a stopped state. '
@@ -268,10 +303,133 @@ class StudioQueue:
             def load():
                 if cancelled():
                     raise InterruptedError('Playback queue restoration was cancelled.')
-                return store.review(cancelled=cancelled)
+                value = store.review(cancelled=cancelled)
+                if bookmark is not None:
+                    if value.digest != bookmark_review.digest:
+                        raise ValueError('The audio bookmark changed. Open the bookmark list again.')
+                    store.bookmark_position(value, bookmark)
+                return value
             self.owner._run('Verifying the retained playback queue', load, restored)
         except Exception as error:
             self.owner._error(error)
+
+    def _bookmark_context(self):
+        store = self._managed()
+        key = self.key
+        self._bound(store, key)
+        if self.review is None or not self.review.state.items:
+            raise ValueError('Restore the saved queue or add recordings before opening audio bookmarks.')
+        if not self.save_now():
+            raise ValueError('Save the current playback position before opening audio bookmarks.')
+        review = self.review
+        store.paths(review)
+
+        def current():
+            self._bound(store, key)
+            if (self.owner.busy or self.owner.closed or getattr(self.owner, 'close_pending', False)
+                    or self.review is not review):
+                raise ValueError('The audio bookmark changed. Open the bookmark list again.')
+            store.paths(review)
+        return store, key, review, current
+
+    def _bookmark_text(self, title, prompt, value):
+        wx = self.owner.wx
+        dialog = wx.TextEntryDialog(self.owner.dialog, prompt, self._text(title), value=value)
+        dialog.SetName(self._text(title))
+        dialog.GetTextCtrl().SetName(prompt)
+        dialog.GetTextCtrl().SetMaxLength(256)
+        try:
+            return dialog.GetValue() if dialog.ShowModal() == wx.ID_OK else None
+        finally:
+            dialog.Destroy()
+
+    def _write_bookmark(self, store, key, review, work, message):
+        def cancelled():
+            return self._bound_cancelled(store, key)
+        def save():
+            if cancelled() or self.review is not review:
+                raise InterruptedError('The audio bookmark changed. Open the bookmark list again.')
+            return work(cancelled)
+        def saved(value):
+            self._bound(store, key)
+            self._apply(value)
+            self.owner._message(self._text(message), focus=True)
+        def failed(error):
+            if self.key == key and self.store is store:
+                return self._accept_committed(error)
+            return False
+        self.owner._run('Saving audio bookmarks', save, saved, failed=failed, stop_playback=False)
+
+    def add_bookmark(self, event=None):
+        if self.owner.busy or self.owner.closed:
+            return
+        self._bookmark_dialog_open = True
+        try:
+            store, key, review, current = self._bookmark_context()
+            index = self.owner.playlist_choice.GetSelection()
+            if type(index) is not int or not 0 <= index < len(review.state.items):
+                raise ValueError('Choose a recording in the saved playback queue.')
+            item = review.state.items[index]
+            frame = self.cursor[1] if self.cursor[0] == index and self.cursor[1] is not None else 0
+            label = self._bookmark_text('Audio bookmark name', self._text('Name this audio bookmark.'), '')
+            if label is None:
+                return
+            current()
+            value = self._bookmark_text('Audio bookmark time', self._text(
+                'Time in seconds for {recording}, from 0 to {duration}.',
+                recording=item.label, duration=str(Decimal(item.frames) / item.sample_rate)),
+                str(Decimal(frame) / item.sample_rate))
+            if value is None:
+                return
+            current()
+            position = bookmark_frame(value, item)
+            self._write_bookmark(store, key, review,
+                lambda cancelled: store.add_bookmark(review, label=label.strip(), index=index,
+                    frame=position, cancelled=cancelled), 'Audio bookmark saved.')
+        except Exception as error:
+            self.owner._error(error)
+        finally:
+            self._bookmark_dialog_open = False
+
+    def choose_bookmark(self, event=None, *, delete=False):
+        if self.owner.busy or self.owner.closed:
+            return
+        self._bookmark_dialog_open = True
+        try:
+            store, key, review, current = self._bookmark_context()
+            rows = review.state.bookmarks
+            if not rows:
+                self.owner._message(self._text('This playback queue has no audio bookmarks.'), focus=True)
+                return
+            labels = [self._text('{name} — {recording} — {seconds} seconds', name=row.label,
+                recording=review.state.items[row.index].label,
+                seconds=format(Decimal(row.frame) / review.state.items[row.index].sample_rate, '.6f'))
+                for row in rows]
+            wx = self.owner.wx
+            dialog = wx.SingleChoiceDialog(self.owner.dialog,
+                self._text('Choose the audio bookmark to delete.' if delete else 'Choose an audio bookmark to play.'),
+                self._text('Audio bookmarks'), labels)
+            dialog.SetName(self._text('Audio bookmarks'))
+            try:
+                if dialog.ShowModal() != wx.ID_OK:
+                    return
+                index = dialog.GetSelection()
+            finally:
+                dialog.Destroy()
+            current()
+            if type(index) is not int or not 0 <= index < len(rows):
+                raise ValueError('Choose a listed audio bookmark.')
+            bookmark = rows[index]
+            if delete:
+                self._write_bookmark(store, key, review,
+                    lambda cancelled: store.delete_bookmark(review, bookmark, cancelled=cancelled),
+                    'Audio bookmark deleted.')
+            else:
+                self.restore(resume=True, bookmark=bookmark, bookmark_review=review)
+        except Exception as error:
+            self.owner._error(error)
+        finally:
+            self._bookmark_dialog_open = False
 
     def clear(self, event=None):
         if self.owner.busy or self.owner.closed:
@@ -363,7 +521,8 @@ class StudioQueue:
         return self._save(completed)
 
     def autosave(self):
-        if not self.owner.busy and self._save_warning is None and self.dirty():
+        if (not self.owner.busy and not getattr(self, '_bookmark_dialog_open', False)
+                and self._save_warning is None and self.dirty()):
             self._save(quiet=True)
 
     def save_now(self, *, closing=False):
@@ -416,7 +575,10 @@ def install_queue_controls(owner, page, layout):
     for label, action in (
         ('Save queue and position', manager.save),
         ('Restore saved queue', manager.restore),
-        ('Resume saved position', lambda event: manager.restore(event, resume=True))):
+        ('Resume saved position', lambda event: manager.restore(event, resume=True)),
+        ('Add audio bookmark...', manager.add_bookmark),
+        ('Go to audio bookmark...', manager.choose_bookmark),
+        ('Delete audio bookmark...', lambda event: manager.choose_bookmark(event, delete=True))):
         owner._button(page, row, label, action)
     layout.Add(row, 0, owner.wx.ALL, 5)
     from .legacy_playlist import install_legacy_queue_controls
