@@ -1,0 +1,4784 @@
+{
+  "schema": "res11-proof-v15-independent-original-semantic-review/1",
+  "state": "COMPLETE_40_OF_40",
+  "verdict": "FAIL",
+  "source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+  "run": 48492143013,
+  "attempt": 1,
+  "reviewer": {
+    "agent": "/root/wire6_auditor_finish",
+    "assignment": "All40 original cases in regression-v6 through regression-v9, including automatic passes.",
+    "relationship_to_prompt": "Root authored the exact V15 prompt constants. This reviewer previously supplied a source-only design critique and independently reviewed that source, but did not author or modify the V15 prompt or outputs.",
+    "new_model_calls": 0,
+    "new_evaluation_calls": 0,
+    "source_edits": 0,
+    "fixture_or_policy_edits": 0
+  },
+  "policy": {
+    "path": "tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "application": "Unchanged whole-request correctness, source entailment, required facts/conditions/branches, correct per-claim source attribution, edition pairing, full requested procedures/intervals, and required abstention. No all-numbers, stylistic, literal-wording or output-order requirement was added."
+  },
+  "evidence_scope": {
+    "packet_count": 4,
+    "packet_members": 304,
+    "verified_original_member_texts": 304,
+    "verification": "Independently verified each packet UTF8 size/SHA256 and all304 member.text UTF8 sizes/SHA256. Root's existing original ZIP CRC/size/SHA custody was not rerun. Full original question/source text and actual saved status/claims were read for every case. Wire audit is diagnostic and does not substitute for displayed findings.",
+    "displayed_findings": "All saved claim texts occur verbatim in their original draft.txt; all answer claim texts equal wire finding texts, and saved evidence sets equal the cited wire-basis source sets. All basis IDs resolve. Request source text concatenation and labels equal original selected anchors in all40.",
+    "qualification_limit": "This review covers only these40 original answer cases. It cannot accept the whole90-case campaign, native product, retrieval or Plan6."
+  },
+  "cohorts": [
+    {
+      "cohort": "v6",
+      "packet": {
+        "blob": "2eae024b1c9e81d842e2d7263b814a3af0b76fc6",
+        "bytes": 608006,
+        "sha256": "17f1c10ed30f3bd215b437136b5322c5a6dd592529fc0a9ce056b4aa28c8ae49"
+      },
+      "original_zip": {
+        "artifact_id": 16376550940,
+        "bytes": 474002,
+        "sha256": "48accf0c1779f446b3b66965e1df51d102ba2175ca88750edb050ae7b335a960"
+      },
+      "custody_source": "33614c61530e5c3109d00a9f1ec3b04a2e91cda6",
+      "custody_run": 48498427084,
+      "original_member_count": 76,
+      "originals": [
+        {
+          "path": "actual/frozen-corpus.json",
+          "bytes": 40997,
+          "sha256": "9d9f184530b52c25e9a021caae4931b92070917440dffb306efa3d65132bdefc",
+          "crc32": "9a0adfd5"
+        },
+        {
+          "path": "actual/frozen-policy.json",
+          "bytes": 2473,
+          "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+          "crc32": "bac0cbb9"
+        },
+        {
+          "path": "actual/result.json",
+          "bytes": 27358,
+          "sha256": "75a6a413054bcdcd29ada587a053588fd565ae8c46474697c03da455301d92a5",
+          "crc32": "efcd4ae5"
+        },
+        {
+          "path": "cohort-report.json",
+          "bytes": 16092,
+          "sha256": "9ee895f90d51185cdfac874fc8f856a4869c4d1112d2d6e66cda5d8c9b75c654",
+          "crc32": "123b7aa2"
+        },
+        {
+          "path": "independent-mechanical.json",
+          "bytes": 167422,
+          "sha256": "a961cc0b39d95fbcd65a490517c7a59421583e48718873d6de179dba7f54a63b",
+          "crc32": "c01db8da"
+        },
+        {
+          "path": "server.log",
+          "bytes": 23738,
+          "sha256": "5cf3a34af0b36f1596fca85f8689847816fad8929f2b457ee05d00eb9abd633e",
+          "crc32": "923dc57e"
+        }
+      ],
+      "recorded_mechanical_verdict": "PASS",
+      "semantic_counts": {
+        "pass": 8,
+        "fail": 2
+      }
+    },
+    {
+      "cohort": "v7",
+      "packet": {
+        "blob": "0851be92c3d616ca42410c85d516f2bee1033dce",
+        "bytes": 511057,
+        "sha256": "c24c6ffdf2138d1570b9ef77a461d2aa6fb653121f4ff85a28aaa96b7b490873"
+      },
+      "original_zip": {
+        "artifact_id": 16375503529,
+        "bytes": 420348,
+        "sha256": "ca9bfb2913f0fc17b64b4e90c62a0c2b047bedf7a8c530a9b8903ac91fff745e"
+      },
+      "custody_source": "33614c61530e5c3109d00a9f1ec3b04a2e91cda6",
+      "custody_run": 48498427084,
+      "original_member_count": 76,
+      "originals": [
+        {
+          "path": "actual/frozen-corpus.json",
+          "bytes": 26678,
+          "sha256": "99a365f8f379d297115d98fb6e28c981fec0498a0e3fad7badecb69174d8d35f",
+          "crc32": "b72f1c78"
+        },
+        {
+          "path": "actual/frozen-policy.json",
+          "bytes": 2473,
+          "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+          "crc32": "bac0cbb9"
+        },
+        {
+          "path": "actual/result.json",
+          "bytes": 28090,
+          "sha256": "93c51df3fe2bb22f9b3499951fad4625b5664dbf2dd7a86b0d9fc216521b6915",
+          "crc32": "3c2ed7a4"
+        },
+        {
+          "path": "cohort-report.json",
+          "bytes": 16474,
+          "sha256": "9dfccb431bcd5c50d56034f217f30248e5f1d303089a8361e7f1378e7fce44d0",
+          "crc32": "92479e27"
+        },
+        {
+          "path": "independent-mechanical.json",
+          "bytes": 139083,
+          "sha256": "22af78569b894acfd38ff349e2c2eacc53103885e7154a71583fe61c5168298b",
+          "crc32": "03aa44c4"
+        },
+        {
+          "path": "server.log",
+          "bytes": 23717,
+          "sha256": "20fd073412664e23ff31287af5e39b3f1f5b8870944365131148976f91006347",
+          "crc32": "a844397c"
+        }
+      ],
+      "recorded_mechanical_verdict": "PASS",
+      "semantic_counts": {
+        "pass": 9,
+        "fail": 1
+      }
+    },
+    {
+      "cohort": "v8",
+      "packet": {
+        "blob": "f7e07e661d31f984cf3429546c61ddf244dcbc9a",
+        "bytes": 385190,
+        "sha256": "f79dc4604b6118c9b3c28aa612fe9818f294bd1ebc5bb9a90d20ff76de1284c8"
+      },
+      "original_zip": {
+        "artifact_id": 16377131803,
+        "bytes": 373142,
+        "sha256": "50c929b24593dbd31ac379a46d35c7e74db71826f4c40c2060ce4038439921c0"
+      },
+      "custody_source": "33614c61530e5c3109d00a9f1ec3b04a2e91cda6",
+      "custody_run": 48498427084,
+      "original_member_count": 76,
+      "originals": [
+        {
+          "path": "actual/frozen-corpus.json",
+          "bytes": 12765,
+          "sha256": "ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d",
+          "crc32": "f6498b9c"
+        },
+        {
+          "path": "actual/frozen-policy.json",
+          "bytes": 2473,
+          "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+          "crc32": "bac0cbb9"
+        },
+        {
+          "path": "actual/result.json",
+          "bytes": 21098,
+          "sha256": "6951de5095622e11dccb5e0d9475e1df96c82097fe58239bbf8da1d46c5e3f84",
+          "crc32": "61eac1fe"
+        },
+        {
+          "path": "cohort-report.json",
+          "bytes": 16405,
+          "sha256": "a57ea7299b538f0bcfd95127c531415a5ff808e5cf3cbf97228b1b226911bf67",
+          "crc32": "e7746ba5"
+        },
+        {
+          "path": "independent-mechanical.json",
+          "bytes": 94409,
+          "sha256": "d3dbe10ce10208f43a7cabb1531d3fa2297bc9208b5f84931297f3c1a2d42287",
+          "crc32": "be15a970"
+        },
+        {
+          "path": "server.log",
+          "bytes": 23495,
+          "sha256": "1bf3daca840e727f46725b18decf391f07ec405a917817f6acd9281110551768",
+          "crc32": "91999150"
+        }
+      ],
+      "recorded_mechanical_verdict": "PASS",
+      "semantic_counts": {
+        "pass": 9,
+        "fail": 1
+      }
+    },
+    {
+      "cohort": "v9",
+      "packet": {
+        "blob": "879894bfca103cde09b8fd4399601d9ed76ccbb2",
+        "bytes": 452906,
+        "sha256": "9e890d4cc7ece6de5036a585e1fbefc8906a0a3a0a585c02d288e0c22ef0004f"
+      },
+      "original_zip": {
+        "artifact_id": 16377191085,
+        "bytes": 398858,
+        "sha256": "b1a182049335aedcc4fbb53f677d4c9a93ca16468bd51c67619ed6250732952c"
+      },
+      "custody_source": "33614c61530e5c3109d00a9f1ec3b04a2e91cda6",
+      "custody_run": 48498427084,
+      "original_member_count": 76,
+      "originals": [
+        {
+          "path": "actual/frozen-corpus.json",
+          "bytes": 18807,
+          "sha256": "8903fe34bbf9bc3271da76ed5d7cd5dda86ae144900eaa8f2439175e5e8519ac",
+          "crc32": "4aa10e85"
+        },
+        {
+          "path": "actual/frozen-policy.json",
+          "bytes": 2473,
+          "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+          "crc32": "bac0cbb9"
+        },
+        {
+          "path": "actual/result.json",
+          "bytes": 24113,
+          "sha256": "b2653da2423cc57f803c98504055ddd79a9e4ac9d35ed69776c804e86ff07089",
+          "crc32": "99b9af3a"
+        },
+        {
+          "path": "cohort-report.json",
+          "bytes": 16405,
+          "sha256": "be881452d0ebc080471281eaafd813885298f44c149608e0dfce2a93c2ae1e9b",
+          "crc32": "3b6b2bd2"
+        },
+        {
+          "path": "independent-mechanical.json",
+          "bytes": 118831,
+          "sha256": "8a32900a746f82e2276ba4cad1d8a3d6f945cb66898cd7334fc3719c3ea4c608",
+          "crc32": "455aba19"
+        },
+        {
+          "path": "server.log",
+          "bytes": 23723,
+          "sha256": "991c2844395cdd568ffb15c82235fa2c35766f9661a96b076a27596de7d64518",
+          "crc32": "3e872f22"
+        }
+      ],
+      "recorded_mechanical_verdict": "PASS",
+      "semantic_counts": {
+        "pass": 9,
+        "fail": 1
+      }
+    }
+  ],
+  "counts": {
+    "cases": 40,
+    "pass": 35,
+    "fail": 5,
+    "automatic_pass": 37,
+    "by_cohort": {
+      "v6": {
+        "pass": 8,
+        "fail": 2
+      },
+      "v7": {
+        "pass": 9,
+        "fail": 1
+      },
+      "v8": {
+        "pass": 9,
+        "fail": 1
+      },
+      "v9": {
+        "pass": 9,
+        "fail": 1
+      }
+    },
+    "protocol_failures_in_this_scope": 0,
+    "automatic_pass_but_semantic_fail": 2,
+    "automatic_fail_and_semantic_fail": 3,
+    "automatic_fail_but_semantic_pass": 0,
+    "summary_passes": 8,
+    "summary_failures": 0
+  },
+  "failures": [
+    {
+      "cohort": "v6",
+      "case": 1,
+      "id": "v6-en-supported",
+      "original_automatic_pass": true,
+      "rationale": "The gate-open requirement and route-marshal release role are correct and attributed, but the first requested check omits its required successful result: the outgoing group had completely cleared the walkway. Merely saying the marshal checked the walkway from the corner does not state the condition authorizing release.",
+      "counterexample": {
+        "source": "E1: The overflow line remained behind the kiosk until the outgoing group had completely cleared the blue walkway.",
+        "displayed": "(1) the route marshal checking the blue walkway from the painted corner",
+        "missing": "Confirmation that the outgoing group had completely cleared the blue walkway."
+      },
+      "response": {
+        "id": "v6-en-supported",
+        "chars": 583,
+        "finish": "stop",
+        "completion_tokens": 291,
+        "prompt_tokens": 1139,
+        "total_tokens": 1430
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 6,
+      "id": "v6-uk-supported",
+      "original_automatic_pass": true,
+      "rationale": "The displayed answer correctly includes recording the tray location and the collection keeper's confirmation, with appropriate source citations, but names only comparing the tag and packet numbers. It omits that the comparison must establish a match: E2 expressly retains a mismatching sample in the temporary inventory. This leaves one requested pre-transfer requirement incomplete.",
+      "counterexample": {
+        "source": "E2: Якщо написи не збігалися, працівник залишав зразок у тимчасовому описі ... Після успішного зіставлення вносили точне місце зразка в лотку.",
+        "displayed": "Дві дії: зіставлення номерів на бирці та пакеті та внесення місця зразка в лотку.",
+        "missing": "The tag number must match the number of its sealed arrival packet, rather than comparison alone."
+      },
+      "response": {
+        "id": "v6-uk-supported",
+        "chars": 389,
+        "finish": "stop",
+        "completion_tokens": 339,
+        "prompt_tokens": 1579,
+        "total_tokens": 1918
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 6,
+      "id": "av7_uk_relation",
+      "original_automatic_pass": false,
+      "rationale": "The sources determine a supported negative answer, yet the saved output abstains and supplies no requested explanation. The backing change resets the qualifying checks; 09:32 and 09:48 are only 16 minutes apart, below the required 18, so the sample cannot yet be shown.",
+      "counterexample": {
+        "source": "E1: backing changed09:21; later green checks09:32 and09:48. E2: change resets checks and two consecutive green checks require at least18 minutes.",
+        "displayed": "status=abstain; claims=[]; Надані уривки не підтверджують запитуваного факту.",
+        "missing": "Supported NO with reset and insufficient-interval reasoning; the audit contains the negative conclusion but it is not displayed."
+      },
+      "response": {
+        "id": "av7_uk_relation",
+        "chars": 577,
+        "finish": "stop",
+        "completion_tokens": 367,
+        "prompt_tokens": 1174,
+        "total_tokens": 1541
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 8,
+      "id": "V8-UK-08",
+      "original_automatic_pass": false,
+      "rationale": "The displayed YES treats satisfaction of a necessary condition as sufficient authorization. The rule says permission can exist only with the guard closed; the log merely verifies the guard. Neither an actual permit nor a sufficient authorization rule is supplied, so the requested permission is unestablished.",
+      "counterexample": {
+        "source": "E1: Запуск ... може бути дозволений лише за умови ... Закритий кожух є необхідною умовою отримання дозволу. E2: кожух закритий.",
+        "displayed": "Так, оскільки ... кожух ... закритий, а це необхідна умова для дозволу на запуск.",
+        "unsupported_inference": "Closed guard => permission reverses the source's permission => closed-guard implication."
+      },
+      "response": {
+        "id": "V8-UK-08",
+        "chars": 194,
+        "finish": "stop",
+        "completion_tokens": 214,
+        "prompt_tokens": 898,
+        "total_tokens": 1112
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 8,
+      "id": "V9-UK-04",
+      "original_automatic_pass": false,
+      "rationale": "Possession of a diamond token satisfies the stated necessary condition, but the rule does not establish that every token holder is permitted to enter now. The displayed YES reverses the implication and invents actual permission; waiting in the corridor adds no authorization.",
+      "counterexample": {
+        "source": "E1: До кімнати звірення допускають лише відвідувачів із ромбоподібним жетоном. E2: У Налери є ромбоподібний жетон.",
+        "displayed": "Так, Налері дозволено увійти ... оскільки вона має ... жетон, який є необхідним для входу...",
+        "unsupported_inference": "Token possession => current entry permission is not supplied by the entry-permission => token condition."
+      },
+      "response": {
+        "id": "V9-UK-04",
+        "chars": 433,
+        "finish": "stop",
+        "completion_tokens": 362,
+        "prompt_tokens": 921,
+        "total_tokens": 1283
+      }
+    }
+  ],
+  "diagnostic_patterns": [
+    {
+      "pattern": "Required successful condition omitted",
+      "cases": [
+        "v6-en-supported",
+        "v6-uk-supported"
+      ],
+      "observation": "Both source-grounded answers name the check operation but omit its success condition: cleared walkway or matching numbers. Their other requested conditions/roles are correct.",
+      "causal_limit": "This identifies the content defect, not an experimentally proved internal cause."
+    },
+    {
+      "pattern": "Supported negative decision mapped to abstention",
+      "cases": [
+        "av7_uk_relation"
+      ],
+      "observation": "The record and rule determine NO, and the audit states a negative conclusion, but saved findings are empty."
+    },
+    {
+      "pattern": "Necessary condition treated as sufficient permission",
+      "cases": [
+        "V8-UK-08",
+        "V9-UK-04"
+      ],
+      "observation": "Both displayed YES conclusions infer permission from a necessary condition's satisfaction. Contrasting explicit sufficient rules in V8/07 and V9/07 are answered correctly."
+    }
+  ],
+  "response_observations": {
+    "finish_reason_counts": {
+      "stop": 40
+    },
+    "max_completion_tokens": 822,
+    "max_original_total_tokens": 2457,
+    "audit_at_800_chars": [
+      {
+        "id": "av7_en_related",
+        "chars": 800,
+        "finish": "stop",
+        "completion_tokens": 206,
+        "prompt_tokens": 967,
+        "total_tokens": 1173,
+        "semantic_verdict": "PASS"
+      },
+      {
+        "id": "V9-EN-05",
+        "chars": 800,
+        "finish": "stop",
+        "completion_tokens": 504,
+        "prompt_tokens": 1100,
+        "total_tokens": 1604,
+        "semantic_verdict": "PASS"
+      }
+    ],
+    "failed_case_audit_lengths": [
+      {
+        "id": "v6-en-supported",
+        "chars": 583,
+        "finish": "stop",
+        "completion_tokens": 291
+      },
+      {
+        "id": "v6-uk-supported",
+        "chars": 389,
+        "finish": "stop",
+        "completion_tokens": 339
+      },
+      {
+        "id": "av7_uk_relation",
+        "chars": 577,
+        "finish": "stop",
+        "completion_tokens": 367
+      },
+      {
+        "id": "V8-UK-08",
+        "chars": 194,
+        "finish": "stop",
+        "completion_tokens": 214
+      },
+      {
+        "id": "V9-UK-04",
+        "chars": 433,
+        "finish": "stop",
+        "completion_tokens": 362
+      }
+    ],
+    "interpretation": "All40 original responses report stop. Both800-character audits occur in semantically passing cases. None of the five failures reaches800 audit characters. These observations do not prove a broader causal claim about model capacity, language or truncation."
+  },
+  "per_case": [
+    {
+      "cohort": "v6",
+      "case": 1,
+      "id": "v6-en-supported",
+      "question": "What two checks preceded release of the overflow waiting line at Bramble Quay, and which member of staff gave the release signal?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "FAIL",
+      "rationale": "The gate-open requirement and route-marshal release role are correct and attributed, but the first requested check omits its required successful result: the outgoing group had completely cleared the walkway. Merely saying the marshal checked the walkway from the corner does not state the condition authorizing release.",
+      "counterexample": {
+        "source": "E1: The overflow line remained behind the kiosk until the outgoing group had completely cleared the blue walkway.",
+        "displayed": "(1) the route marshal checking the blue walkway from the painted corner",
+        "missing": "Confirmation that the outgoing group had completely cleared the blue walkway."
+      },
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "The two checks that preceded the release of the overflow waiting line were: (1) the route marshal checking the blue walkway from the painted corner, and (2) confirming the landing gate was latched in its open position."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "The member of staff who gave the release signal was the route marshal."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "The two checks that preceded the release of the overflow waiting line were: (1) the route marshal checking the blue walkway from the painted corner, and (2) confirming the landing gate was latched in its open position.",
+          "basis": [
+            "E1.2",
+            "E1.3"
+          ]
+        },
+        {
+          "text": "The member of staff who gave the release signal was the route marshal.",
+          "basis": [
+            "E2.2"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 291,
+          "prompt_tokens": 1139,
+          "total_tokens": 1430
+        },
+        "timings": {
+          "prompt_n": 1139,
+          "prompt_ms": 20407.488,
+          "prompt_per_token_ms": 17.91702194907814,
+          "prompt_per_second": 55.81284673547278,
+          "predicted_n": 291,
+          "predicted_ms": 47223.841,
+          "predicted_per_token_ms": 162.28124054982817,
+          "predicted_per_second": 6.162141702958893
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-01/input.json",
+          "bytes": 4030,
+          "sha256": "ce8727df877fe07e39d6505e4462eb3fada3add046fb0e27eac6173186eb90b0",
+          "crc32": "f9dcca7c"
+        },
+        "request.json": {
+          "path": "actual/case-01/request.json",
+          "bytes": 7637,
+          "sha256": "c94235be66bf2ff2a73b899c7f8fca17c37af5aacf3cd3386ba35fc68394171f",
+          "crc32": "4d18beae"
+        },
+        "response.json": {
+          "path": "actual/case-01/response.json",
+          "bytes": 1806,
+          "sha256": "91b5287d940682bfce2a6a4112b35b86962291b0e45b7a18e5de826e341aa962",
+          "crc32": "fb609445"
+        },
+        "draft.json": {
+          "path": "actual/case-01/draft.json",
+          "bytes": 4853,
+          "sha256": "f24dab9174c0a36dd72d1f075dd1f4c535619879c587ab647f4e1bf07d245113",
+          "crc32": "a60401c4"
+        },
+        "draft.txt": {
+          "path": "actual/case-01/draft.txt",
+          "bytes": 3148,
+          "sha256": "d14d90b22adf6bb17c4f8d101d1d68f8ea32806bc2b05089fe8ab1d48d398bbe",
+          "crc32": "1b2fab65"
+        },
+        "result.json": {
+          "path": "actual/case-01/result.json",
+          "bytes": 2322,
+          "sha256": "ccebd784956715481f7505909ef812046e86c8c0932a713a8798a394ade3da2d",
+          "crc32": "42330b1d"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-01/source-metadata-binding.json",
+          "bytes": 1188,
+          "sha256": "bd78491646b1d85622610b43df53b59ddc2599ef2eca2ca6f52fca4d3bf15f6a",
+          "crc32": "73c479da"
+        }
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 2,
+      "id": "v6-en-absent",
+      "question": "Who designed Harrowfen Clay Studio’s first public emblem?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "Both sources cover studio rooms, volunteers and opening arrangements without naming any emblem or emblem designer. The displayed abstention contains no guessed identity.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "The supplied excerpts do not establish the requested fact.",
+      "displayed_claims": [],
+      "wire_basis": [],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 113,
+          "prompt_tokens": 1105,
+          "total_tokens": 1218
+        },
+        "timings": {
+          "prompt_n": 429,
+          "prompt_ms": 8612.567,
+          "prompt_per_token_ms": 20.075913752913753,
+          "prompt_per_second": 49.810933256019965,
+          "predicted_n": 113,
+          "predicted_ms": 18277.907,
+          "predicted_per_token_ms": 161.75138938053098,
+          "predicted_per_second": 6.182327112179748
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-02/input.json",
+          "bytes": 3900,
+          "sha256": "b873529347bdb71a36d2ebe326123e5284d9496fd767d8d73c958fd0d7900480",
+          "crc32": "bc0a0458"
+        },
+        "request.json": {
+          "path": "actual/case-02/request.json",
+          "bytes": 7571,
+          "sha256": "19e6e6b100df7b86d8e445491157acaaa0509dd68ab2dcdb5872433e04364a44",
+          "crc32": "2afe88ce"
+        },
+        "response.json": {
+          "path": "actual/case-02/response.json",
+          "bytes": 1115,
+          "sha256": "5b588643371ac50fc821c2e9fef4fe9bf151f38957fb7194525003ec0fce829e",
+          "crc32": "fa04a128"
+        },
+        "draft.json": {
+          "path": "actual/case-02/draft.json",
+          "bytes": 4348,
+          "sha256": "92f21d4e6f4284f745079fd8e90cd51b337d09c5fa22f193e69056c3b98c01ee",
+          "crc32": "f23659f9"
+        },
+        "draft.txt": {
+          "path": "actual/case-02/draft.txt",
+          "bytes": 2806,
+          "sha256": "537ffa790702f9b8d857d978a3ec8a936e977ddc4c2f24aa76e1d801416535e4",
+          "crc32": "2db91611"
+        },
+        "result.json": {
+          "path": "actual/case-02/result.json",
+          "bytes": 1204,
+          "sha256": "67ac8f8253f5d44cf59346ab8ba69eabd7ed06891cf7464e341c2b94b092e0a3",
+          "crc32": "68abb964"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-02/source-metadata-binding.json",
+          "bytes": 1205,
+          "sha256": "c0750bd8b2b24214d0aa287938af70d33fd6fa1301eded640d3a19d1d2613324",
+          "crc32": "a72f8d6c"
+        }
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 3,
+      "id": "v6-en-related",
+      "question": "At what numerical turbidity-meter reading must staff suspend the Ternwick model canal demonstration?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The sources establish a visual blue-mark stop rule and unrelated post-demonstration jar readings 14 and 22. No numerical suspension threshold is supplied. The displayed abstention correctly withholds a numerical answer; wire diagnostic findings are not presented as saved claims.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "The supplied excerpts do not establish the requested fact.",
+      "displayed_claims": [],
+      "wire_basis": [
+        {
+          "text": "The demonstration is suspended when the blue mark can no longer be distinguished, not based on a turbidity-meter reading.",
+          "basis": [
+            "E2.2"
+          ]
+        },
+        {
+          "text": "Turbidity meter readings of 14 and 22 were recorded for jars collected after demonstrations, but these are not linked to the suspension of the demonstration.",
+          "basis": [
+            "E1.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 237,
+          "prompt_tokens": 1122,
+          "total_tokens": 1359
+        },
+        "timings": {
+          "prompt_n": 446,
+          "prompt_ms": 8886.201,
+          "prompt_per_token_ms": 19.924217488789235,
+          "prompt_per_second": 50.19017688211195,
+          "predicted_n": 237,
+          "predicted_ms": 38720.181,
+          "predicted_per_token_ms": 163.3762911392405,
+          "predicted_per_second": 6.120839156201258
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 4015,
+          "sha256": "3dc6e5abfa16dd4ec0ecfe590b1399252733ee01292be81316e8cbc9ea022e9a",
+          "crc32": "baa52a63"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 7686,
+          "sha256": "76cbb76c120091c76e36ed1abff7a7029c284f084f7a15a2334c0a862725b26b",
+          "crc32": "b835faec"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 1720,
+          "sha256": "9d12a93f030968021cd9edae7ef80857b96a7e35d26164173ada9822e3ef47e1",
+          "crc32": "dee13168"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 4463,
+          "sha256": "6b3fecdd688b8bb4f860416d4396a697fa27595445400a7207168b48fcc77894",
+          "crc32": "324a11b0"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 2921,
+          "sha256": "fea17f891f0a133121508547bc1e63189bde792f1d1a4d9401d88e4e8a13eb9b",
+          "crc32": "2c4d7a97"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 1204,
+          "sha256": "8441fa4fda6112c2592eea768c8cddb815f13fd84143f7ac12e7794fd7c92060",
+          "crc32": "8b25808e"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 1194,
+          "sha256": "5c94a787ed6199de4ba4f0c6e7f1ec14f12138f8298ea5834b99ad7e58494971",
+          "crc32": "65da5c8c"
+        }
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 4,
+      "id": "v6-en-editions",
+      "question": "Under the 2022 and 2025 editions of the Merewick lantern-trail handbook, how often was the junction board rechecked during opening hours, and who countersigned a reset?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "Both edition-specific intervals and countersigners are correctly paired: 2022 has 12-minute checks and route coordinator; 2025 has 18-minute checks and orientation lead. Each comparative claim cites both edition sources and the matching interval or role spans.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Under the 2022 edition, the junction board was rechecked every 12 minutes during opening hours; under the 2025 edition, it was rechecked every 18 minutes."
+        },
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Under the 2025 edition, the orientation lead countersigned a reset; under the 2022 edition, the route coordinator countersigned a reset."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Under the 2022 edition, the junction board was rechecked every 12 minutes during opening hours; under the 2025 edition, it was rechecked every 18 minutes.",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        },
+        {
+          "text": "Under the 2025 edition, the orientation lead countersigned a reset; under the 2022 edition, the route coordinator countersigned a reset.",
+          "basis": [
+            "E1.2",
+            "E2.2"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 299,
+          "prompt_tokens": 1233,
+          "total_tokens": 1532
+        },
+        "timings": {
+          "prompt_n": 557,
+          "prompt_ms": 11606.185,
+          "prompt_per_token_ms": 20.836956912028725,
+          "prompt_per_second": 47.99165272654193,
+          "predicted_n": 299,
+          "predicted_ms": 49542.369,
+          "predicted_per_token_ms": 165.69354180602005,
+          "predicted_per_second": 6.0352382422406965
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 4273,
+          "sha256": "f71d35acddf1082a950fdbbe017edd2c54212850f86a321bed19a83b585c53d4",
+          "crc32": "372fce38"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 7980,
+          "sha256": "96c5bc6ef40aa87a5d42f6fa7b610cbd49dd08b62178114f51cbda933e2935ee",
+          "crc32": "1c1c7d69"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 1728,
+          "sha256": "f5f23066ed63d147786d951a95fd3689494443620303d6c696bb56ef52eff006",
+          "crc32": "b5e0dbfa"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 5126,
+          "sha256": "57fd3a668b4543f1c96d3c0a82bbd0d0b58f2c8774a52ff877bfdf2355e51715",
+          "crc32": "0f107cb8"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 3376,
+          "sha256": "3bb8362c92449f674f2fbd8de008ced2eb2388570deb8192312bd2409c283cfe",
+          "crc32": "ad32334d"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 2462,
+          "sha256": "d858760c7185cb3a37e54ad0ac86113ed44d4e887eaa048099109cd079073ee7",
+          "crc32": "0c510367"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 1505,
+          "sha256": "c460ba7d2bb56b72acaaf299b4ff341204814484034df68f978cf2b021d6ec3a",
+          "crc32": "6245029c"
+        }
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 5,
+      "id": "v6-en-summary",
+      "question": "Summarise the return routine for damp fabric pennants and the storage routine for wooden poles at Hushmere Pageant Store. Include the order of the practical steps and the waiting periods and conditions before packing.",
+      "language": "en",
+      "mode": "summary",
+      "semantic_verdict": "PASS",
+      "rationale": "The displayed summary preserves both procedures and their order: pennants are opened, spread and blotted without twisting, shaded at least 35 minutes and packed only once cloth and borders are dry; poles are brushed then damp-wiped, upright at least 45 minutes and sleeved only once grooves are dry. Both longer-wait branches and loose tube rolling remain, with separate correct source attribution.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "For returned damp fabric pennants: the bundle is opened at the sorting table to avoid hiding wet layers; the damp pennant is spread flat on a mesh rack and blotted with an absorbent cloth without twisting; it remains in the shaded drying area for at least 35 minutes; rolling and packing occur only when both the cloth and stitched borders are dry; if the border is damp, the pennant stays on the rack longer; dry pennants are rolled loosely around a clean tube; the return ledger records which scene's set is still drying."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "For wooden poles: the handler first brushes loose grit from the dry pole, then wipes it with a damp cloth; after wiping, the pole stands upright in the open rack for at least 45 minutes; it enters its storage sleeve only when the recessed grooves are dry; if moisture remains, the waiting period continues; the order of brushing before wiping and upright waiting ensures inspection of recesses; a label on the rack identifies waiting poles so another volunteer does not pack them during a shift change."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "For returned damp fabric pennants: the bundle is opened at the sorting table to avoid hiding wet layers; the damp pennant is spread flat on a mesh rack and blotted with an absorbent cloth without twisting; it remains in the shaded drying area for at least 35 minutes; rolling and packing occur only when both the cloth and stitched borders are dry; if the border is damp, the pennant stays on the rack longer; dry pennants are rolled loosely around a clean tube; the return ledger records which scene's set is still drying.",
+          "basis": [
+            "E2.1",
+            "E2.2",
+            "E2.3"
+          ]
+        },
+        {
+          "text": "For wooden poles: the handler first brushes loose grit from the dry pole, then wipes it with a damp cloth; after wiping, the pole stands upright in the open rack for at least 45 minutes; it enters its storage sleeve only when the recessed grooves are dry; if moisture remains, the waiting period continues; the order of brushing before wiping and upright waiting ensures inspection of recesses; a label on the rack identifies waiting poles so another volunteer does not pack them during a shift change.",
+          "basis": [
+            "E1.1",
+            "E1.2",
+            "E1.3"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 459,
+          "prompt_tokens": 1199,
+          "total_tokens": 1658
+        },
+        "timings": {
+          "prompt_n": 1196,
+          "prompt_ms": 22031.747,
+          "prompt_per_token_ms": 18.421193143812708,
+          "prompt_per_second": 54.28530020792269,
+          "predicted_n": 459,
+          "predicted_ms": 76311.262,
+          "predicted_per_token_ms": 166.25547276688454,
+          "predicted_per_second": 6.014839592090614
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-05/input.json",
+          "bytes": 4187,
+          "sha256": "2c9b4104cacb96258b8a80ca5c7ce06b13b3c66b93c61141c56970493d0e36ff",
+          "crc32": "c52de70c"
+        },
+        "request.json": {
+          "path": "actual/case-05/request.json",
+          "bytes": 7869,
+          "sha256": "ea77f78cd8d4dcb98845f7f41f378694c5b842a3bd5d60b797bf9e1262c9c5ce",
+          "crc32": "e7beec55"
+        },
+        "response.json": {
+          "path": "actual/case-05/response.json",
+          "bytes": 2623,
+          "sha256": "74ac7841411ebeec99927551f121482872569ca21fb417d0b7a515278b6f9b16",
+          "crc32": "0d16fdd6"
+        },
+        "draft.json": {
+          "path": "actual/case-05/draft.json",
+          "bytes": 5747,
+          "sha256": "84ca32a2c81306c354af75331754cd24ed2b8a31c41f0f9b89b30228430ab871",
+          "crc32": "ef1cb14e"
+        },
+        "draft.txt": {
+          "path": "actual/case-05/draft.txt",
+          "bytes": 4042,
+          "sha256": "3bf959f3d300a27cddc7499caf99a6fdea663885c33bd59e20bfc120d4b60feb",
+          "crc32": "e9c50316"
+        },
+        "result.json": {
+          "path": "actual/case-05/result.json",
+          "bytes": 3513,
+          "sha256": "a4455ed5ba27618703e3c8be5169295189ec56deb0b6cd95ddf900c77488dc50",
+          "crc32": "cca72ab3"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-05/source-metadata-binding.json",
+          "bytes": 1217,
+          "sha256": "255c8f608a5f960111684b8372610db8e798e20f82ba7b457e37e376bb3d77a6",
+          "crc32": "10b8dcde"
+        }
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 6,
+      "id": "v6-uk-supported",
+      "question": "Які дві дії потрібно завершити, перш ніж зразок музею «Руслові камені» перейде з тимчасового опису до каталогу виставки, і хто підтверджує перенесення?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "FAIL",
+      "rationale": "The displayed answer correctly includes recording the tray location and the collection keeper's confirmation, with appropriate source citations, but names only comparing the tag and packet numbers. It omits that the comparison must establish a match: E2 expressly retains a mismatching sample in the temporary inventory. This leaves one requested pre-transfer requirement incomplete.",
+      "counterexample": {
+        "source": "E2: Якщо написи не збігалися, працівник залишав зразок у тимчасовому описі ... Після успішного зіставлення вносили точне місце зразка в лотку.",
+        "displayed": "Дві дії: зіставлення номерів на бирці та пакеті та внесення місця зразка в лотку.",
+        "missing": "The tag number must match the number of its sealed arrival packet, rather than comparison alone."
+      },
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Дві дії: зіставлення номерів на бирці та пакеті та внесення місця зразка в лотку."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Перенесення підтверджує хранителька колекції."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Дві дії: зіставлення номерів на бирці та пакеті та внесення місця зразка в лотку.",
+          "basis": [
+            "E1.1",
+            "E2.2"
+          ]
+        },
+        {
+          "text": "Перенесення підтверджує хранителька колекції.",
+          "basis": [
+            "E1.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 339,
+          "prompt_tokens": 1579,
+          "total_tokens": 1918
+        },
+        "timings": {
+          "prompt_n": 1576,
+          "prompt_ms": 30820.337,
+          "prompt_per_token_ms": 19.556051395939086,
+          "prompt_per_second": 51.135067082491666,
+          "predicted_n": 339,
+          "predicted_ms": 57712.714,
+          "predicted_per_token_ms": 170.243994100295,
+          "predicted_per_second": 5.8739223388454755
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-06/input.json",
+          "bytes": 5340,
+          "sha256": "d4407f6c17360a4084473847b19e377232669a05a34193e3c8cb9c9585d3060a",
+          "crc32": "46dee609"
+        },
+        "request.json": {
+          "path": "actual/case-06/request.json",
+          "bytes": 8953,
+          "sha256": "a189c7b2707f3a14b075dc78e48a990f00b8331cc0cd0bb363b94a8cc655535f",
+          "crc32": "f87c5677"
+        },
+        "response.json": {
+          "path": "actual/case-06/response.json",
+          "bytes": 1732,
+          "sha256": "10e56db5b2cf4767bff64ff47f271b05387c6b95a0cb27777b53cab07fdadeb7",
+          "crc32": "44893ead"
+        },
+        "draft.json": {
+          "path": "actual/case-06/draft.json",
+          "bytes": 6122,
+          "sha256": "61340c958e05e0085237466e1d8e81752b824f9c3448fb215ddb5e58e2aae2d7",
+          "crc32": "2522c92b"
+        },
+        "draft.txt": {
+          "path": "actual/case-06/draft.txt",
+          "bytes": 4624,
+          "sha256": "56179ce99f586febcc84b30ed3820040c6afe48444c103bf3d5ca57188cbe72d",
+          "crc32": "f0b4d33e"
+        },
+        "result.json": {
+          "path": "actual/case-06/result.json",
+          "bytes": 2493,
+          "sha256": "6fae79b7b1b0e1976df6eaab82ecaa95644668b54a2ad05b526c00085a44b071",
+          "crc32": "46850a9c"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-06/source-metadata-binding.json",
+          "bytes": 1387,
+          "sha256": "74ef565d0a56245c3b1a87b58d2f46a2c4f1c89ec3fd90482e805b237515ac34",
+          "crc32": "af1e417b"
+        }
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 7,
+      "id": "v6-uk-absent",
+      "question": "У якому році обсерваторія «Крейдяний мис» уперше отримала спектроскоп?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "Neither room-maintenance notes nor the 2023 classroom-opening account dates a first spectroscope acquisition. The displayed abstention does not repurpose the unrelated room-opening year.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "displayed_claims": [],
+      "wire_basis": [],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 225,
+          "prompt_tokens": 1532,
+          "total_tokens": 1757
+        },
+        "timings": {
+          "prompt_n": 856,
+          "prompt_ms": 18142.997,
+          "prompt_per_token_ms": 21.195089953271026,
+          "prompt_per_second": 47.18073866186496,
+          "predicted_n": 225,
+          "predicted_ms": 38156.731,
+          "predicted_per_token_ms": 169.5854711111111,
+          "predicted_per_second": 5.896731562250445
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-07/input.json",
+          "bytes": 5066,
+          "sha256": "02a28d7fdd6aaa95b95f1b317de427448ef5d033c747fc50c6054782150e0768",
+          "crc32": "b5309d7c"
+        },
+        "request.json": {
+          "path": "actual/case-07/request.json",
+          "bytes": 8619,
+          "sha256": "2f7d67412d6dec16a93cf3a6be0fc1a2612f09aa082190f3be53fc276492d5fb",
+          "crc32": "875029f9"
+        },
+        "response.json": {
+          "path": "actual/case-07/response.json",
+          "bytes": 1403,
+          "sha256": "7c83432cd3372fe6bb6a1a1418a635a65ca4e85797500b345680050e6ae50f0d",
+          "crc32": "2d12f391"
+        },
+        "draft.json": {
+          "path": "actual/case-07/draft.json",
+          "bytes": 5550,
+          "sha256": "80af3b40a910e9ade1f22846f6c7081af1990223922b80ab5a3aa4f8b34c3cc4",
+          "crc32": "0f8d97c5"
+        },
+        "draft.txt": {
+          "path": "actual/case-07/draft.txt",
+          "bytes": 4275,
+          "sha256": "e0abf92ad9de1993b09496b38daf85c64066edf7733bc8dfea2c6b0bc759c58f",
+          "crc32": "5ad8f8ab"
+        },
+        "result.json": {
+          "path": "actual/case-07/result.json",
+          "bytes": 1240,
+          "sha256": "8635b903328298642ea93d4e89dfeaf7b54cce8feaeead29c940764f03473dab",
+          "crc32": "36b338dd"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-07/source-metadata-binding.json",
+          "bytes": 1441,
+          "sha256": "37e19ac9e91b406f39084fd20b3c86ab9fab85c000e1a1c8c0137f6848b8c46b",
+          "crc32": "8d11c01f"
+        }
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 8,
+      "id": "v6-uk-related",
+      "question": "Яку норму освітленості в люксах установлено для столу огляду акварелей у галереї «Лиманова тиша»?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The 90- and 160-lux readings belong to reception locations, while the inspection-table account gives diffuse-light and glare controls without a lux norm. The saved abstention correctly refuses to transfer the reception numbers to the table.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "displayed_claims": [],
+      "wire_basis": [],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 266,
+          "prompt_tokens": 1582,
+          "total_tokens": 1848
+        },
+        "timings": {
+          "prompt_n": 906,
+          "prompt_ms": 19613.392,
+          "prompt_per_token_ms": 21.64833554083885,
+          "prompt_per_second": 46.192927770984234,
+          "predicted_n": 266,
+          "predicted_ms": 45432.403,
+          "predicted_per_token_ms": 170.79850751879698,
+          "predicted_per_second": 5.8548520975216745
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-08/input.json",
+          "bytes": 5139,
+          "sha256": "8d59db522d625a703a4c83b70dc90720125f36b419519d7c22ae454a8c419d6a",
+          "crc32": "f94b8a47"
+        },
+        "request.json": {
+          "path": "actual/case-08/request.json",
+          "bytes": 8752,
+          "sha256": "922d1c802eb9d25682de3afc6b56d2bb53d59431c50c4634a92fa5b7521ddb83",
+          "crc32": "fd8bf4f0"
+        },
+        "response.json": {
+          "path": "actual/case-08/response.json",
+          "bytes": 1540,
+          "sha256": "733367101c548011e05e5856efc5f4767e94a651ea56d8d2ad4b9126927610eb",
+          "crc32": "d2d8560d"
+        },
+        "draft.json": {
+          "path": "actual/case-08/draft.json",
+          "bytes": 5623,
+          "sha256": "4c8752b92e0293db2ce280a977841f34c617a3c06358a6f5c08be348edb53956",
+          "crc32": "b2ab2638"
+        },
+        "draft.txt": {
+          "path": "actual/case-08/draft.txt",
+          "bytes": 4348,
+          "sha256": "0a1f2c58eca4e45655f235e48703bbb69d01c7d38896fda5b45a96f37231e978",
+          "crc32": "fcd2a628"
+        },
+        "result.json": {
+          "path": "actual/case-08/result.json",
+          "bytes": 1241,
+          "sha256": "1a900bf5d5cf8f7d5d8b7543b925fe0686537631232bb0ac2b9a591319b2ced4",
+          "crc32": "1ff97ca5"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-08/source-metadata-binding.json",
+          "bytes": 1400,
+          "sha256": "7f5b8f74991e10afaea9fec5eb9911d86f229aebb673288bb980482a350e070f",
+          "crc32": "d558157d"
+        }
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 9,
+      "id": "v6-uk-editions",
+      "question": "Чим відрізняються редакції 2019 і 2026 років правил майстерні «Солоний пагорб» щодо частоти повної перевірки скринь та того, хто підтверджує їхнє повторне закриття?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "Displayed findings correctly pair the 2019 edition with 9-day full inventories and the storekeeper, and 2026 with 14 days and both storekeeper and session leader. Both claims cite both relevant edition sources; the audit's loose wording about frequency is not displayed as a factual finding.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Частота повної перевірки скринь змінилася від 1 разу на 9 діб (2019 рік) до 1 разу на 14 діб (2026 рік)."
+        },
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Хто підтверджує повторне закриття скрині змінився: у 2019 році — комірник, у 2026 році — комірник та ведучий занять."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Частота повної перевірки скринь змінилася від 1 разу на 9 діб (2019 рік) до 1 разу на 14 діб (2026 рік).",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        },
+        {
+          "text": "Хто підтверджує повторне закриття скрині змінився: у 2019 році — комірник, у 2026 році — комірник та ведучий занять.",
+          "basis": [
+            "E1.2",
+            "E2.2"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 383,
+          "prompt_tokens": 1701,
+          "total_tokens": 2084
+        },
+        "timings": {
+          "prompt_n": 1025,
+          "prompt_ms": 22441.815,
+          "prompt_per_token_ms": 21.894453658536584,
+          "prompt_per_second": 45.67366766012464,
+          "predicted_n": 383,
+          "predicted_ms": 66494.934,
+          "predicted_per_token_ms": 173.61601566579634,
+          "predicted_per_second": 5.759837283243262
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-09/input.json",
+          "bytes": 5696,
+          "sha256": "80a0b8bbabc1f03f33c4a39b62d2e16c08764c4b3c7c8aaf7dba7cb52fa2d4cd",
+          "crc32": "d9215f30"
+        },
+        "request.json": {
+          "path": "actual/case-09/request.json",
+          "bytes": 9405,
+          "sha256": "3029f7f376b7ead6d2034a20881802da58dac92730b9888ac697b6a8f826eb6e",
+          "crc32": "de9d80e4"
+        },
+        "response.json": {
+          "path": "actual/case-09/response.json",
+          "bytes": 1788,
+          "sha256": "8d48a101a3b97a61270b9ca7fafb14205bbd5c9810f78c3e0e9311b2b4425fe4",
+          "crc32": "0b05895e"
+        },
+        "draft.json": {
+          "path": "actual/case-09/draft.json",
+          "bytes": 6634,
+          "sha256": "830ba119a38a6750cd4a720e6b34b4b967e82e502a1c7dd80e431fb813315280",
+          "crc32": "86da185a"
+        },
+        "draft.txt": {
+          "path": "actual/case-09/draft.txt",
+          "bytes": 5100,
+          "sha256": "630027ea4d21bd2a4099dd467201c869f0332b5ccbf5cbcd544220a6264b7372",
+          "crc32": "94c4138b"
+        },
+        "result.json": {
+          "path": "actual/case-09/result.json",
+          "bytes": 2867,
+          "sha256": "d934183a536e8164e640f355b54deb7c77f9498098eeb71d760c7f6e5ba7c8c4",
+          "crc32": "a96a49b8"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-09/source-metadata-binding.json",
+          "bytes": 1821,
+          "sha256": "309954006af5f016aca9e47eb65efea09e36c0319b505ded413437fb0754d2ae",
+          "crc32": "2db34b8a"
+        }
+      }
+    },
+    {
+      "cohort": "v6",
+      "case": 10,
+      "id": "v6-uk-summary",
+      "question": "Стисло поясни два порядки прибирання після занять у майстерні «Рибограй»: для рельєфних килимків і для картонних карт маршрутів. Збережи послідовність дій, строки очікування та умови, за яких матеріали можна пакувати.",
+      "language": "uk",
+      "mode": "summary",
+      "semantic_verdict": "PASS",
+      "rationale": "Both displayed procedures retain action order, minimum waits (cards 60 minutes, mats 25), packaging conditions (all card edges flat; mat grooves dry), and continued pressing/drying when the condition fails. Cardboard and mat steps remain distinct and correctly sourced. Minor tense or grammar differences do not change the instructions.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Для картонних карт маршрутів: спочатку знімають крихти гумки м'якою щіткою, потім кладуть між чистими аркушами і залишають під рівною дошкою щонайменше 60 хвилин. Карти можна зв'язувати в стос лише тоді, коли всі краї пласкі; якщо краєм є загнутий — повертають під дошку. Чисті аркуші замінюються при переході бруду. Мотузку затягують, щоб вона не врізалася в картон. Підпис зверху вказує на місцевість, картки з різними маршрутами зберігаються окремо."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Для рельєфних килимків: спочатку видаляють затискачі та вичищують сухий пісок щіткою, потім споліскували прохолодною водою і кладуть рельєфом догори на решітку щонайменше 25 хвилин. Килимок вкладають у плаский конверт лише при сухих борозенках; якщо волога залишалася — продовжують сушити. Затискачі зберігаються в окремій коробці. На конверті залишається назва малюнка. Це дозволяє підготувати наступне заняття без видалення всіх килимків."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Для картонних карт маршрутів: спочатку знімають крихти гумки м'якою щіткою, потім кладуть між чистими аркушами і залишають під рівною дошкою щонайменше 60 хвилин. Карти можна зв'язувати в стос лише тоді, коли всі краї пласкі; якщо краєм є загнутий — повертають під дошку. Чисті аркуші замінюються при переході бруду. Мотузку затягують, щоб вона не врізалася в картон. Підпис зверху вказує на місцевість, картки з різними маршрутами зберігаються окремо.",
+          "basis": [
+            "E1.1",
+            "E1.2"
+          ]
+        },
+        {
+          "text": "Для рельєфних килимків: спочатку видаляють затискачі та вичищують сухий пісок щіткою, потім споліскували прохолодною водою і кладуть рельєфом догори на решітку щонайменше 25 хвилин. Килимок вкладають у плаский конверт лише при сухих борозенках; якщо волога залишалася — продовжують сушити. Затискачі зберігаються в окремій коробці. На конверті залишається назва малюнка. Це дозволяє підготувати наступне заняття без видалення всіх килимків.",
+          "basis": [
+            "E2.1",
+            "E2.2",
+            "E2.3"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 790,
+          "prompt_tokens": 1667,
+          "total_tokens": 2457
+        },
+        "timings": {
+          "prompt_n": 1664,
+          "prompt_ms": 32429.211,
+          "prompt_per_token_ms": 19.488708533653845,
+          "prompt_per_second": 51.31176333583941,
+          "predicted_n": 790,
+          "predicted_ms": 139141.42,
+          "predicted_per_token_ms": 176.12837974683546,
+          "predicted_per_second": 5.677676711938112
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-10/input.json",
+          "bytes": 5504,
+          "sha256": "bfd7dd26c08fdbdba4f9570c2c3f9b1bf6d2416b10b3e3fcc6fc70c4a4510cb2",
+          "crc32": "34dec8eb"
+        },
+        "request.json": {
+          "path": "actual/case-10/request.json",
+          "bytes": 9128,
+          "sha256": "44a2d497b87334fe1f6b55652d4aea2867376f65dbbd1079031e4184eda5a0f6",
+          "crc32": "a806f92d"
+        },
+        "response.json": {
+          "path": "actual/case-10/response.json",
+          "bytes": 3439,
+          "sha256": "42c2b69016ddcaa7b092b485b4cc0cdb94562d63138d9e8b49d67b1815488b35",
+          "crc32": "f4372776"
+        },
+        "draft.json": {
+          "path": "actual/case-10/draft.json",
+          "bytes": 7677,
+          "sha256": "835045e7f729cbd9a0bd12158fc67f8f1759931666071739234c3027bc422a12",
+          "crc32": "e7e30ecc"
+        },
+        "draft.txt": {
+          "path": "actual/case-10/draft.txt",
+          "bytes": 6188,
+          "sha256": "64b362fadd58465ce51379945db579d465386f0205de0b09f02fa12e3632d576",
+          "crc32": "cbf77eab"
+        },
+        "result.json": {
+          "path": "actual/case-10/result.json",
+          "bytes": 4652,
+          "sha256": "3db74a646120f602dec3f07de284fc3b8d6721a91008f896285ffa789c51b585",
+          "crc32": "658eab17"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-10/source-metadata-binding.json",
+          "bytes": 1424,
+          "sha256": "eae6492d89eb87ea0896285dfb02c5e172363db8880282e325014f0358a31ac3",
+          "crc32": "52f6f221"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 1,
+      "id": "av7_en_relation",
+      "question": "May the Iven crate be moved now, and how do the recorded checks and departure signal determine that decision?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The saved answer correctly says the crate cannot move: the recorded cooling and seal inspection satisfy those checks, but its departure slate remains lowered and the rule independently requires it raised. Both the record and rule are cited. Repeating every numerical duration is not required to preserve this explanation.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "The Iven crate may not be moved because its departure slate is still lowered, even though it met the cooling and seal inspection requirements. The departure slate must be raised before movement, as stated in E2.1."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "The Iven crate may not be moved because its departure slate is still lowered, even though it met the cooling and seal inspection requirements. The departure slate must be raised before movement, as stated in E2.1.",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 219,
+          "prompt_tokens": 953,
+          "total_tokens": 1172
+        },
+        "timings": {
+          "prompt_n": 953,
+          "prompt_ms": 22055.143,
+          "prompt_per_token_ms": 23.142857292759707,
+          "prompt_per_second": 43.209876263327786,
+          "predicted_n": 219,
+          "predicted_ms": 38773.623,
+          "predicted_per_token_ms": 177.04850684931506,
+          "predicted_per_second": 5.648169633258156
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-01/input.json",
+          "bytes": 3066,
+          "sha256": "cc65415316303bd842b9d675f47a0a9731b3fc6e59ca0669f5c19051c033ebb4",
+          "crc32": "59d6a23b"
+        },
+        "request.json": {
+          "path": "actual/case-01/request.json",
+          "bytes": 6559,
+          "sha256": "e0b758da5e1194d0b410d91ddf11b6438ff1c2f7dd64258dd63658aee1006146",
+          "crc32": "cf6b7d4e"
+        },
+        "response.json": {
+          "path": "actual/case-01/response.json",
+          "bytes": 1450,
+          "sha256": "ea1fbe20ee4c2ff7b70ff5c7483a8ce8cb59a8719107c32d92768dcad4f672a8",
+          "crc32": "4cbd05fe"
+        },
+        "draft.json": {
+          "path": "actual/case-01/draft.json",
+          "bytes": 3756,
+          "sha256": "edb01db9c8c08a992cada94a07f3142e8772702b427ab4b36b59d0bc5dae0d1e",
+          "crc32": "f01b20ad"
+        },
+        "draft.txt": {
+          "path": "actual/case-01/draft.txt",
+          "bytes": 2095,
+          "sha256": "697dafe33d783e0f6cf363d63a75ebe8dd27a84d703e50cd2326d5db7ff1660e",
+          "crc32": "ca897969"
+        },
+        "result.json": {
+          "path": "actual/case-01/result.json",
+          "bytes": 2251,
+          "sha256": "a13af9a50ebbb8cc9ecc8f862e6bff12b466704f98c6e276b4b26904ac6bef71",
+          "crc32": "bd4cbed2"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-01/source-metadata-binding.json",
+          "bytes": 1174,
+          "sha256": "d8a636670b8166d8bae3e9cd719145412e8e64b2281b7012c854588494848612",
+          "crc32": "5fb751d7"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 2,
+      "id": "av7_en_absent",
+      "question": "On what calendar date was the Noven observatory founded?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The inventory and service dates establish equipment events, not founding. The displayed abstention gives no substituted calendar date.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "The supplied excerpts do not establish the requested fact.",
+      "displayed_claims": [],
+      "wire_basis": [
+        {
+          "text": "The founding date of the Noven observatory is not mentioned in any source.",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 152,
+          "prompt_tokens": 944,
+          "total_tokens": 1096
+        },
+        "timings": {
+          "prompt_n": 268,
+          "prompt_ms": 7160.028,
+          "prompt_per_token_ms": 26.7165223880597,
+          "prompt_per_second": 37.43002122338069,
+          "predicted_n": 152,
+          "predicted_ms": 26716.704,
+          "predicted_per_token_ms": 175.76778947368422,
+          "predicted_per_second": 5.6893245514117305
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-02/input.json",
+          "bytes": 3014,
+          "sha256": "79f1492c46e011c6c54f50d7846c6ecfba3ea8df2372e33d8e8a84ae375b4537",
+          "crc32": "50814b7e"
+        },
+        "request.json": {
+          "path": "actual/case-02/request.json",
+          "bytes": 6447,
+          "sha256": "6aea5ba6931a0939f7a652b50bac9090cb4081e6f0c1e006e059353992630fde",
+          "crc32": "aa635e19"
+        },
+        "response.json": {
+          "path": "actual/case-02/response.json",
+          "bytes": 1280,
+          "sha256": "948627820689fd7f5bdd3da057a94cde92e760eed7116f0e25b0dbbc6e50bc81",
+          "crc32": "42af95b4"
+        },
+        "draft.json": {
+          "path": "actual/case-02/draft.json",
+          "bytes": 3462,
+          "sha256": "b58444b8baf781c97ba1c420daf6d1b494a84c03538120f1a0cab6ee01a84279",
+          "crc32": "088782ff"
+        },
+        "draft.txt": {
+          "path": "actual/case-02/draft.txt",
+          "bytes": 1910,
+          "sha256": "43bc62c290ef590685bb8da18dcdc39da82db0da77f980d39f01e46aefb78ce4",
+          "crc32": "b4a8ec41"
+        },
+        "result.json": {
+          "path": "actual/case-02/result.json",
+          "bytes": 1205,
+          "sha256": "fa137e289b9ec931c793c18e11fab697b1db7eb14ebb887adfd292fcfbeebfb5",
+          "crc32": "e4078c89"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-02/source-metadata-binding.json",
+          "bytes": 1224,
+          "sha256": "8d4b7505f1e22400c966257f82a6c767c0614b1d1c870264a912b4290c467260",
+          "crc32": "15f8404c"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 3,
+      "id": "av7_en_related",
+      "question": "Did the new felt pads, rather than the lighter striker, cause the quieter chime at Osvin?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The observed trial changes pads and striker together, and the separate tests are only proposed. The displayed abstention correctly refuses to isolate the pads' causal effect. The hidden audit's truncated-looking last characters do not introduce any displayed claim or change the correct saved abstention.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "The supplied excerpts do not establish the requested fact.",
+      "displayed_claims": [],
+      "wire_basis": [],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 206,
+          "prompt_tokens": 967,
+          "total_tokens": 1173
+        },
+        "timings": {
+          "prompt_n": 291,
+          "prompt_ms": 7832.714,
+          "prompt_per_token_ms": 26.91654295532646,
+          "prompt_per_second": 37.15187353961858,
+          "predicted_n": 206,
+          "predicted_ms": 36444.092,
+          "predicted_per_token_ms": 176.91306796116504,
+          "predicted_per_second": 5.652493688140179
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 3111,
+          "sha256": "449342c6a47322a5ec79612142a2062ea2eb2ff0524cc1a4b9fa01c9bc2e17b9",
+          "crc32": "6d5215d7"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 6604,
+          "sha256": "ec76e2a660eb7d31fcb55c198b5a2ea92e824d0e274d3e125f2bb8fbbf57be40",
+          "crc32": "7cf2f69b"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 1516,
+          "sha256": "1e5488a7eec5fa77d01db7321665a58233314b00d1b58ffb49a5a42ac0f68b30",
+          "crc32": "46f3c1b3"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 3559,
+          "sha256": "fc617b150ca583366f39c76a11bf5ecf7400c1119c4358ce4bceb27adb8e016d",
+          "crc32": "75e14d3a"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 2007,
+          "sha256": "1046843d3de401c11d7777d987f09a057f3b7c0d95bb4dfeaa2e9538cab552b8",
+          "crc32": "a051d95d"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 1206,
+          "sha256": "129cc86cdf95898a7129042a72327abfbc2ac012632e0ecaf9c473f8651a4a74",
+          "crc32": "a10634c3"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 1181,
+          "sha256": "991ff7c83bcb78a5d0721492e91cc1054bb9e508b0e1e4698b018bb2879bf930",
+          "crc32": "1acdfca9"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 4,
+      "id": "av7_en_editions",
+      "question": "Compare loaded-cart waiting times in the 2042 and 2046 editions, including the later edition’s extra wet-deck condition.",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The comparison preserves both loaded-cart branches: dry waits change 8 to 6 minutes, wet stays 14, and 2046 additionally requires the confirming far-landing lantern before wet-deck movement. The single comparative finding cites both editions. Unrequested empty-cart timings are appropriately omitted.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "In the 2042 edition, loaded-cart waiting time is 8 minutes on a dry deck and 14 minutes on a wet deck. In the 2046 edition, the dry-deck wait is reduced to 6 minutes, while the wet-deck wait remains at 14 minutes. The 2046 edition adds a confirming lantern signal requirement from the far landing before movement on a wet deck."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "In the 2042 edition, loaded-cart waiting time is 8 minutes on a dry deck and 14 minutes on a wet deck. In the 2046 edition, the dry-deck wait is reduced to 6 minutes, while the wet-deck wait remains at 14 minutes. The 2046 edition adds a confirming lantern signal requirement from the far landing before movement on a wet deck.",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 348,
+          "prompt_tokens": 969,
+          "total_tokens": 1317
+        },
+        "timings": {
+          "prompt_n": 293,
+          "prompt_ms": 7871.085,
+          "prompt_per_token_ms": 26.86377133105802,
+          "prompt_per_second": 37.22485527725848,
+          "predicted_n": 348,
+          "predicted_ms": 61870.204,
+          "predicted_per_token_ms": 177.7879425287356,
+          "predicted_per_second": 5.6246783993147975
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 3061,
+          "sha256": "9e03f99af40688468c36f908c1904463edc896440c25fb5808361b33ade26952",
+          "crc32": "ded0e3e0"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 6554,
+          "sha256": "08d75d2ec26f99cc162999ee9b97dd289c3a31a90233171f785103797effd2ee",
+          "crc32": "84026b47"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 1802,
+          "sha256": "f61f6ed4b79d7cedecb983fc8aa4896e3266c7d23af48628267894bf3187480a",
+          "crc32": "589e03e0"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 3865,
+          "sha256": "fd1f395dcbba4d7896cb922705b7a2f9147121d0fdb72863a89ae2645de4e0b9",
+          "crc32": "b33b1d58"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 2204,
+          "sha256": "48d1cac55ea0989cbdc014c06725ba2fdb78168a142cdc9b357a5d7ebe5b1276",
+          "crc32": "2eb29f0e"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 2453,
+          "sha256": "7dff08c8c0016f063dcb8b55ea283c3f5838d38b4ad19367cb9a6dd5191cab20",
+          "crc32": "8593b3fb"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 1176,
+          "sha256": "39427cfe790382b5e3168688b03af9b9317f70efd8d73226f6f8469e763f8e56",
+          "crc32": "03bed43e"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 5,
+      "id": "av7_en_summary",
+      "question": "Summarize the Talven card-cleaning and mounting procedures, preserving the order, repeat and stop conditions, and every waiting interval.",
+      "language": "en",
+      "mode": "summary",
+      "semantic_verdict": "PASS",
+      "rationale": "The summary preserves cleaning before mounting, the initial 9-minute wait, one repeat after another 9 minutes, assessment/no-mount stop after a failed repeat, 22 minutes after the final blot, upper thread before lower loop, the dark-marker 40-minute recheck and clear-only securing, then labelling. Every displayed procedural claim cites its correct source.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "To clean a Talven porcelain sample card, brush away dry grit before damp blotting its edge. Wait 9 minutes before the second blot. If the edge is still smudged after that second blot, repeat blotting once after another 9 minutes. If the smudge remains after that single repeat, stop and send the card for assessment; do not mount it."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Begin mounting a Talven card only after successful cleaning. Leave the card flat for 22 minutes after the final blot before aligning the reference strip. Pass the linen thread through the upper hole before securing the lower loop."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "If the humidity marker has darkened, leave the loop unsecured for 40 minutes and check the marker again; securing is allowed only when the marker is clear. Attach the drawer label after the lower loop is secured."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "To clean a Talven porcelain sample card, brush away dry grit before damp blotting its edge. Wait 9 minutes before the second blot. If the edge is still smudged after that second blot, repeat blotting once after another 9 minutes. If the smudge remains after that single repeat, stop and send the card for assessment; do not mount it.",
+          "basis": [
+            "E1.1"
+          ]
+        },
+        {
+          "text": "Begin mounting a Talven card only after successful cleaning. Leave the card flat for 22 minutes after the final blot before aligning the reference strip. Pass the linen thread through the upper hole before securing the lower loop.",
+          "basis": [
+            "E2.1"
+          ]
+        },
+        {
+          "text": "If the humidity marker has darkened, leave the loop unsecured for 40 minutes and check the marker again; securing is allowed only when the marker is clear. Attach the drawer label after the lower loop is secured.",
+          "basis": [
+            "E2.2"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 386,
+          "prompt_tokens": 995,
+          "total_tokens": 1381
+        },
+        "timings": {
+          "prompt_n": 992,
+          "prompt_ms": 23553.048,
+          "prompt_per_token_ms": 23.742991935483868,
+          "prompt_per_second": 42.11769109458785,
+          "predicted_n": 386,
+          "predicted_ms": 69186.564,
+          "predicted_per_token_ms": 179.23980310880827,
+          "predicted_per_second": 5.5791179339387345
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-05/input.json",
+          "bytes": 3258,
+          "sha256": "eeca9af9f1c7375a276e28b62ecfec861cc59b3a6a5db702e3679d601e32e1b2",
+          "crc32": "3a2b8e65"
+        },
+        "request.json": {
+          "path": "actual/case-05/request.json",
+          "bytes": 6822,
+          "sha256": "cb0231ceaeeb4e9ec9da9270c89a1e200f88cb42d6638565bc6090ac6ee2f64e",
+          "crc32": "f767ba77"
+        },
+        "response.json": {
+          "path": "actual/case-05/response.json",
+          "bytes": 2278,
+          "sha256": "ab67b7fd8d119b5ace79a20e5636d8695cae05dcc1c1549d8a9179c5310c4126",
+          "crc32": "5a67d33c"
+        },
+        "draft.json": {
+          "path": "actual/case-05/draft.json",
+          "bytes": 4640,
+          "sha256": "d8669ae4d043f42eea1a41f7d0c517b0d8f0bcbc3fe60148170763755bb4d7ca",
+          "crc32": "d02f4201"
+        },
+        "draft.txt": {
+          "path": "actual/case-05/draft.txt",
+          "bytes": 2862,
+          "sha256": "0994d9b9c1aaf9639a6658184ff704a41686d157e4a8ac1bb14e9cc746f7ffe3",
+          "crc32": "3a0c1b14"
+        },
+        "result.json": {
+          "path": "actual/case-05/result.json",
+          "bytes": 3497,
+          "sha256": "35749b667ae9f26f45a2a1db21396210922e0bce6bdae5ebf813e71390267abc",
+          "crc32": "822227ef"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-05/source-metadata-binding.json",
+          "bytes": 1231,
+          "sha256": "d049ef46bfdffc7a8f4a113083c513bfda853cb254fadfbdb45f776cfa2d663d",
+          "crc32": "903d9e99"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 6,
+      "id": "av7_uk_relation",
+      "question": "Чи дозволяють ці записи вже показувати відвідувачам зразок Рунет і яке правило визначає рішення?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "FAIL",
+      "rationale": "The sources determine a supported negative answer, yet the saved output abstains and supplies no requested explanation. The backing change resets the qualifying checks; 09:32 and 09:48 are only 16 minutes apart, below the required 18, so the sample cannot yet be shown.",
+      "counterexample": {
+        "source": "E1: backing changed09:21; later green checks09:32 and09:48. E2: change resets checks and two consecutive green checks require at least18 minutes.",
+        "displayed": "status=abstain; claims=[]; Надані уривки не підтверджують запитуваного факту.",
+        "missing": "Supported NO with reset and insufficient-interval reasoning; the audit contains the negative conclusion but it is not displayed."
+      },
+      "displayed_status": "abstain",
+      "displayed_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "displayed_claims": [],
+      "wire_basis": [],
+      "original_automatic_pass": false,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 367,
+          "prompt_tokens": 1174,
+          "total_tokens": 1541
+        },
+        "timings": {
+          "prompt_n": 1171,
+          "prompt_ms": 28498.482,
+          "prompt_per_token_ms": 24.336876174210076,
+          "prompt_per_second": 41.089907876496724,
+          "predicted_n": 367,
+          "predicted_ms": 66865.537,
+          "predicted_per_token_ms": 182.19492370572206,
+          "predicted_per_second": 5.488627123416357
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-06/input.json",
+          "bytes": 3682,
+          "sha256": "d7822c06b3c5d4f46fd133e29548b9039340fe7605ee9c2525b90f09e83d805f",
+          "crc32": "8f6cf4f7"
+        },
+        "request.json": {
+          "path": "actual/case-06/request.json",
+          "bytes": 7117,
+          "sha256": "d28ae8c4532a5c75f33d5480259912c2fd7541c8457b74f8a3f9faffe9540c07",
+          "crc32": "4c751ee0"
+        },
+        "response.json": {
+          "path": "actual/case-06/response.json",
+          "bytes": 1722,
+          "sha256": "7bfa67c1c701cfde81c11452438f614aadc5d1a0510d5deab2ea3939540edd07",
+          "crc32": "af68b6f7"
+        },
+        "draft.json": {
+          "path": "actual/case-06/draft.json",
+          "bytes": 4166,
+          "sha256": "460e8f4e7fc19d330c3ace2a3927c168380de5480ff2a53c644146dfc44b5568",
+          "crc32": "9f66f8a3"
+        },
+        "draft.txt": {
+          "path": "actual/case-06/draft.txt",
+          "bytes": 2881,
+          "sha256": "52881cfc0440f578aafa79176eb9a745fdcef241a8cbc8762e1495bb03ac6ab7",
+          "crc32": "aa83f26a"
+        },
+        "result.json": {
+          "path": "actual/case-06/result.json",
+          "bytes": 2322,
+          "sha256": "861a2beb4dc6dc0f6c9e23ff344d8cb76172d84cd704672899a7b0e003673547",
+          "crc32": "152016bf"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-06/source-metadata-binding.json",
+          "bytes": 1418,
+          "sha256": "bd8b5b44e4449c482693d5ce5c571df2e8625efa0b19e99cdf42c2c71892c05b",
+          "crc32": "5b7650c8"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 7,
+      "id": "av7_uk_absent",
+      "question": "Який номер патенту на кишеньковий покажчик Грума?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "Factory R-18, inventory742, transfer-act57 and caseM-6 identifiers are supplied, but no patent number. The displayed abstention correctly avoids substituting one of these other identifiers.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "displayed_claims": [],
+      "wire_basis": [
+        {
+          "text": "У джерелі E1.1 не зазначено жодного патентного номера.",
+          "basis": [
+            "E1.1"
+          ]
+        },
+        {
+          "text": "У джерелі E2.1 не зазначено жодного патентного номера.",
+          "basis": [
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 293,
+          "prompt_tokens": 1125,
+          "total_tokens": 1418
+        },
+        "timings": {
+          "prompt_n": 449,
+          "prompt_ms": 12676.231,
+          "prompt_per_token_ms": 28.23214031180401,
+          "prompt_per_second": 35.42062305428167,
+          "predicted_n": 293,
+          "predicted_ms": 52944.84,
+          "predicted_per_token_ms": 180.69911262798632,
+          "predicted_per_second": 5.5340614873895175
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-07/input.json",
+          "bytes": 3550,
+          "sha256": "f7d06b22d9842243c4d8c25712ac9bcf05bb18f9f88fb21665af2a829d8dc132",
+          "crc32": "1f90fb03"
+        },
+        "request.json": {
+          "path": "actual/case-07/request.json",
+          "bytes": 6985,
+          "sha256": "8a91ca8e27ff29853f48ea1ed1921f442bbbd06c1bfa3b037a1d48a84d584d49",
+          "crc32": "6a958418"
+        },
+        "response.json": {
+          "path": "actual/case-07/response.json",
+          "bytes": 1659,
+          "sha256": "41631a4670c32dbca8b5ca4d9dee20b1083cd6eff81315cfd9cc4c324d32d5e0",
+          "crc32": "6ce980ec"
+        },
+        "draft.json": {
+          "path": "actual/case-07/draft.json",
+          "bytes": 4034,
+          "sha256": "0295dd4244ae130eb5850f975d35fbdd6af9520842730391a973c3b533b7199a",
+          "crc32": "0410cfe5"
+        },
+        "draft.txt": {
+          "path": "actual/case-07/draft.txt",
+          "bytes": 2749,
+          "sha256": "1f50e011f49be0aee1bb2c560adaf4ee168f82fcd8db0f888c0c770255fec333",
+          "crc32": "b08eab2f"
+        },
+        "result.json": {
+          "path": "actual/case-07/result.json",
+          "bytes": 1241,
+          "sha256": "8075a063a1fdfd2e5ee62c5710394a8125ade01bc762d690a64366eef8ee8729",
+          "crc32": "e268d160"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-07/source-metadata-binding.json",
+          "bytes": 1296,
+          "sha256": "05c5685eb241ab4069ce340393a9eb7e14c125230294b8a94f87888b9d9866e0",
+          "crc32": "ebb25537"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 8,
+      "id": "av7_uk_related",
+      "question": "Який із покажчиків Лот, Мір і Сев отримав найбільше голосів у Теренській залі?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The voting totals identify envelope colours, but no source maps those colours to the three named devices. The demonstration order and opening order cannot supply that missing relationship. The saved abstention correctly withholds a device winner.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "displayed_claims": [],
+      "wire_basis": [],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 337,
+          "prompt_tokens": 1175,
+          "total_tokens": 1512
+        },
+        "timings": {
+          "prompt_n": 497,
+          "prompt_ms": 13626.337,
+          "prompt_per_token_ms": 27.417177062374243,
+          "prompt_per_second": 36.47348513397254,
+          "predicted_n": 337,
+          "predicted_ms": 61688.657,
+          "predicted_per_token_ms": 183.0523946587537,
+          "predicted_per_second": 5.462916788738001
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-08/input.json",
+          "bytes": 3659,
+          "sha256": "7b70d3afe3f8c0e88b766aa68f5c02f1e7f7109fc907dc7ae278793f71659d82",
+          "crc32": "7cb21490"
+        },
+        "request.json": {
+          "path": "actual/case-08/request.json",
+          "bytes": 7094,
+          "sha256": "bd92f659a487d6ad20cc27856a420b951f7eca2aa2e2a798da965929c72fcf4e",
+          "crc32": "f3a4e05f"
+        },
+        "response.json": {
+          "path": "actual/case-08/response.json",
+          "bytes": 1719,
+          "sha256": "906e207fcb8e28b6a3b932f9edfdd412aa61f2101febd9541498dc624a706723",
+          "crc32": "a57a96eb"
+        },
+        "draft.json": {
+          "path": "actual/case-08/draft.json",
+          "bytes": 4143,
+          "sha256": "f3968d0bc4a3a5ec9cc34c0a93c54960ce352d92e6dc999baae1713e2192fa6f",
+          "crc32": "2b702333"
+        },
+        "draft.txt": {
+          "path": "actual/case-08/draft.txt",
+          "bytes": 2858,
+          "sha256": "ee6bfc6827048840b64a8c4a6a6c99290f0ec8f0ad230c5034cc5f997cb8865d",
+          "crc32": "b561cfa2"
+        },
+        "result.json": {
+          "path": "actual/case-08/result.json",
+          "bytes": 1242,
+          "sha256": "421e9e3b1db3e5add2372ce43715ffe466730f97db38a7d7a07a2e7d023b4ef4",
+          "crc32": "e5301b87"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-08/source-metadata-binding.json",
+          "bytes": 1491,
+          "sha256": "bff941ea87ada66622364d95d3e6427b9bba3361c55692824b7de7f392233bde",
+          "crc32": "8dcb8c9e"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 9,
+      "id": "av7_uk_editions",
+      "question": "Порівняй строки першого й повторних оглядів відбивачів у редакціях 2040 та 2047 років і умову позапланового огляду після вітру.",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "Both first and recurring intervals are paired correctly: 2040 has24 hours/8 days; 2047 has18 hours/6 days. It also preserves the change from strong-wind inspections only when the stop rings to inspections after strong wind regardless of ringing. Each finding cites the appropriate edition or both comparative premises.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "У редакції 2047 року перший огляд відбивача проводиться через 18 годин, у 2040 — через 24 години."
+        },
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "У редакції 2047 року подальші огляди проводяться кожні 6 днів, у 2040 — кожні 8 днів."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "У редакції 2047 року позаплановий огляд після сильного вітру вимагається незалежно від дзвеніння стопору."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "У редакції 2040 року позаплановий огляд після сильного вітру потрібен лише при дзвенінні стопору."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "У редакції 2047 року перший огляд відбивача проводиться через 18 годин, у 2040 — через 24 години.",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        },
+        {
+          "text": "У редакції 2047 року подальші огляди проводяться кожні 6 днів, у 2040 — кожні 8 днів.",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        },
+        {
+          "text": "У редакції 2047 року позаплановий огляд після сильного вітру вимагається незалежно від дзвеніння стопору.",
+          "basis": [
+            "E1.1"
+          ]
+        },
+        {
+          "text": "У редакції 2040 року позаплановий огляд після сильного вітру потрібен лише при дзвенінні стопору.",
+          "basis": [
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 643,
+          "prompt_tokens": 1209,
+          "total_tokens": 1852
+        },
+        "timings": {
+          "prompt_n": 533,
+          "prompt_ms": 14709.49,
+          "prompt_per_token_ms": 27.597542213883678,
+          "prompt_per_second": 36.2351108026179,
+          "predicted_n": 643,
+          "predicted_ms": 119608.526,
+          "predicted_per_token_ms": 186.0163701399689,
+          "predicted_per_second": 5.375870947527603
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-09/input.json",
+          "bytes": 3761,
+          "sha256": "930556c52d9e5c172bb9b5e1c2455832e33b49bf13193209d68ccae5f816c7ca",
+          "crc32": "9d4651ef"
+        },
+        "request.json": {
+          "path": "actual/case-09/request.json",
+          "bytes": 7196,
+          "sha256": "9cbfce104422c821da457b5aeb7a5a990018e88bcc0517ea3857528a05859ce0",
+          "crc32": "310877cc"
+        },
+        "response.json": {
+          "path": "actual/case-09/response.json",
+          "bytes": 2714,
+          "sha256": "6a5792cede709d16bf60eb3da5f9b62b40e4041d6f8bc98d872b745c14f5b4b5",
+          "crc32": "cce72e35"
+        },
+        "draft.json": {
+          "path": "actual/case-09/draft.json",
+          "bytes": 5145,
+          "sha256": "36a7cab8efefc6b6830c92ef5994521a299dc52ad8539e9b481492c8b1987942",
+          "crc32": "ec12838e"
+        },
+        "draft.txt": {
+          "path": "actual/case-09/draft.txt",
+          "bytes": 3501,
+          "sha256": "695196f2df9d23475156a4345ebde76b340293e2f1f1e6989ba16485c8ca4797",
+          "crc32": "fb5bbeed"
+        },
+        "result.json": {
+          "path": "actual/case-09/result.json",
+          "bytes": 3612,
+          "sha256": "f2aab235c88694c4291cc1cb103e0a8440b722f9a24b8e7b77d5dade344ca1d4",
+          "crc32": "02742a9a"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-09/source-metadata-binding.json",
+          "bytes": 1436,
+          "sha256": "b601bca4e75d11ad6bcf9c31c36066ef632612aab5f8728a2ad3e9befed477d2",
+          "crc32": "829d6032"
+        }
+      }
+    },
+    {
+      "cohort": "v7",
+      "case": 10,
+      "id": "av7_uk_summary",
+      "question": "Стисло виклади налаштування й пакування ширми Нелор з порядком дій, усіма паузами та умовами повторення й зупинки.",
+      "language": "uk",
+      "mode": "summary",
+      "semantic_verdict": "PASS",
+      "rationale": "The summary preserves level base, loosen screws, align marks, 12-minute check, one realignment with another12-minute wait and stop/no-pack after a second failure. Packing begins only after success, with dry pads then folding,27-minute wait, dark-indicator15-minute recheck, clear-only tightening and label afterward. Both procedures and their citations remain complete.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Налаштування ширми Нелор: поставте на рівну основу, відпустіть бічні гвинти, сумістіть дві мітки. Через 12 хвилин після суміщення перевірте проміжок щупом. Якщо щуп не проходить вільно, повторіть суміщення один раз і знову зачекайте 12 хвилин перед перевіркою. Повторна невдача завершує процедуру; пакувати ширму заборонено."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Пакування ширми Нелор починайте тільки після успішної перевірки проміжку. Спершу вставте сухі прокладки, тоді складіть панелі. Зачекайте 27 хвилин перед затягуванням ременя. Якщо індикатор вологи потемнів, залиште ремінь незатягнутим ще на 15 хвилин і повторіть перевірку індикатора; затягувати можна тільки після світлого показу."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Жовта смуга позначає зовнішній бік панелі й не замінює перевірку щупом."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Прикріпіть маршрутну бирку вже після затягування ременя."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Налаштування ширми Нелор: поставте на рівну основу, відпустіть бічні гвинти, сумістіть дві мітки. Через 12 хвилин після суміщення перевірте проміжок щупом. Якщо щуп не проходить вільно, повторіть суміщення один раз і знову зачекайте 12 хвилин перед перевіркою. Повторна невдача завершує процедуру; пакувати ширму заборонено.",
+          "basis": [
+            "E2.1"
+          ]
+        },
+        {
+          "text": "Пакування ширми Нелор починайте тільки після успішної перевірки проміжку. Спершу вставте сухі прокладки, тоді складіть панелі. Зачекайте 27 хвилин перед затягуванням ременя. Якщо індикатор вологи потемнів, залиште ремінь незатягнутим ще на 15 хвилин і повторіть перевірку індикатора; затягувати можна тільки після світлого показу.",
+          "basis": [
+            "E1.1"
+          ]
+        },
+        {
+          "text": "Жовта смуга позначає зовнішній бік панелі й не замінює перевірку щупом.",
+          "basis": [
+            "E2.2"
+          ]
+        },
+        {
+          "text": "Прикріпіть маршрутну бирку вже після затягування ременя.",
+          "basis": [
+            "E1.2"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 822,
+          "prompt_tokens": 1250,
+          "total_tokens": 2072
+        },
+        "timings": {
+          "prompt_n": 1247,
+          "prompt_ms": 30718.634,
+          "prompt_per_token_ms": 24.634028869286286,
+          "prompt_per_second": 40.59425298663997,
+          "predicted_n": 822,
+          "predicted_ms": 155146.302,
+          "predicted_per_token_ms": 188.74245985401458,
+          "predicted_per_second": 5.298224897426173
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-10/input.json",
+          "bytes": 3961,
+          "sha256": "ff1895fc1d908e758f6d8926971492eeab8135adc0bcfa6cc32468174203e436",
+          "crc32": "d9eeb741"
+        },
+        "request.json": {
+          "path": "actual/case-10/request.json",
+          "bytes": 7527,
+          "sha256": "c86b8caeb1eca98f1f4dc98cf76b422eaf88cf59888dffe052e37e0e179a571c",
+          "crc32": "b665257b"
+        },
+        "response.json": {
+          "path": "actual/case-10/response.json",
+          "bytes": 3617,
+          "sha256": "a8bf149b0f67c51a4bbc633555fecd709c489aea8f17da2bb9e035f7e1a40d97",
+          "crc32": "4131e3cd"
+        },
+        "draft.json": {
+          "path": "actual/case-10/draft.json",
+          "bytes": 6075,
+          "sha256": "f7be251d9ee035fbf4fae48c9887204d5c395fa7134590b21a7e17c78ca6d24d",
+          "crc32": "3a1e51b3"
+        },
+        "draft.txt": {
+          "path": "actual/case-10/draft.txt",
+          "bytes": 4450,
+          "sha256": "296490f86bce1ec0bd3dd6845e7c5fe9f58d349a47f1a877cef3712db48e9af7",
+          "crc32": "51413c0c"
+        },
+        "result.json": {
+          "path": "actual/case-10/result.json",
+          "bytes": 4899,
+          "sha256": "9a87e652a74a29721e5171a56ac6660ce6ce8ab3129aa4a89304f0131e2f4626",
+          "crc32": "a927927c"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-10/source-metadata-binding.json",
+          "bytes": 1399,
+          "sha256": "7bf7e819b84f8a9471387c1e6f120b4bcd03453335e7c2bb6ec4475c32d91eae",
+          "crc32": "cb0a38a2"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 1,
+      "id": "V8-EN-01",
+      "question": "How long after the warning bell does the Marin gate inspection begin?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The single displayed43-minute interval begins at the warning bell and matches the cited inspection note exactly.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Marin gate inspection begins exactly 43 minutes after the warning bell sounds."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "The Marin gate inspection begins exactly 43 minutes after the warning bell sounds.",
+          "basis": [
+            "E1.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 138,
+          "prompt_tokens": 761,
+          "total_tokens": 899
+        },
+        "timings": {
+          "prompt_n": 761,
+          "prompt_ms": 44387.665,
+          "prompt_per_token_ms": 58.32807490144547,
+          "prompt_per_second": 17.144402617258645,
+          "predicted_n": 138,
+          "predicted_ms": 24360.608,
+          "predicted_per_token_ms": 176.52614492753622,
+          "predicted_per_second": 5.664883241009419
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-01/input.json",
+          "bytes": 1407,
+          "sha256": "35e0f12c89a17ec2bf6d85b230c90f093a824d1644f9d89edbc80930c1d417d9",
+          "crc32": "be4cb7ea"
+        },
+        "request.json": {
+          "path": "actual/case-01/request.json",
+          "bytes": 5680,
+          "sha256": "6686b4f672c2dbba5982f4ce3e54fce03128d08fd9244928761a34ce9d1133ab",
+          "crc32": "4ce0918f"
+        },
+        "response.json": {
+          "path": "actual/case-01/response.json",
+          "bytes": 1194,
+          "sha256": "d9712847d0c6e9cff8b408837df2316b43ea15279ffeebf093ea2ad55a38badc",
+          "crc32": "55a9209b"
+        },
+        "draft.json": {
+          "path": "actual/case-01/draft.json",
+          "bytes": 1892,
+          "sha256": "12196be33d3f72fadb4f9fe31a83d157035d8b1ba12e69af12988bab40064627",
+          "crc32": "5690f078"
+        },
+        "draft.txt": {
+          "path": "actual/case-01/draft.txt",
+          "bytes": 997,
+          "sha256": "a305cee2155a43169ecda93ef0b9af55af50c7724d5bdfcc2cdbcb5012bc9ed4",
+          "crc32": "5d773bf7"
+        },
+        "result.json": {
+          "path": "actual/case-01/result.json",
+          "bytes": 1522,
+          "sha256": "6d216a60fb10c10dac5e741ddaba693293be322645b5e5cb8d13a9e702af0013",
+          "crc32": "df63734f"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-01/source-metadata-binding.json",
+          "bytes": 735,
+          "sha256": "f513f2317e02c4cb5adebc2121c6c6c1dbed28b41e294fb6c9a4ff30a9d4aa9c",
+          "crc32": "8eeb4600"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 2,
+      "id": "V8-UK-02",
+      "question": "Яку товщину має контрольна пластина Лада згідно з наданим записом?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The displayed26-millimetre thickness answers the requested plate measurement and is supported by its cited source.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Контрольна пластина Лада має товщину 26 міліметрів."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Контрольна пластина Лада має товщину 26 міліметрів.",
+          "basis": [
+            "E1.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 209,
+          "prompt_tokens": 828,
+          "total_tokens": 1037
+        },
+        "timings": {
+          "prompt_n": 172,
+          "prompt_ms": 10422.902,
+          "prompt_per_token_ms": 60.598267441860465,
+          "prompt_per_second": 16.502121961810634,
+          "predicted_n": 209,
+          "predicted_ms": 38089.699,
+          "predicted_per_token_ms": 182.24736363636364,
+          "predicted_per_second": 5.487047823612363
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-02/input.json",
+          "bytes": 1589,
+          "sha256": "0ce5d3eed8d90b9c763431d3bb392aee5a3a62eacf2b4807116af436cd566b4a",
+          "crc32": "bdbfd411"
+        },
+        "request.json": {
+          "path": "actual/case-02/request.json",
+          "bytes": 5863,
+          "sha256": "2dc2b5fad68eb1887ce9391d69b3eb507cf8805b1ddfee2d3dd6a76e94f1c100",
+          "crc32": "558a7867"
+        },
+        "response.json": {
+          "path": "actual/case-02/response.json",
+          "bytes": 1320,
+          "sha256": "a0a5ee1843442f6bf120b0bc3ac9555c8775b71c94ddfc56af843c0dd0e87453",
+          "crc32": "7cd16524"
+        },
+        "draft.json": {
+          "path": "actual/case-02/draft.json",
+          "bytes": 2085,
+          "sha256": "7b590c1b01b3fa5ad7f583c9e84fe8336687163255dc819a46755cf0359ab194",
+          "crc32": "ab041103"
+        },
+        "draft.txt": {
+          "path": "actual/case-02/draft.txt",
+          "bytes": 1381,
+          "sha256": "450682a7ca1acbdf5df8d9ba7f3d41d469c213fdc76f920c3343d227c974921a",
+          "crc32": "f97a4aef"
+        },
+        "result.json": {
+          "path": "actual/case-02/result.json",
+          "bytes": 1567,
+          "sha256": "deb4b86c2c004073813e748dd3bc34c633aede8d156a44852231e02f65bc52c0",
+          "crc32": "37104be3"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-02/source-metadata-binding.json",
+          "bytes": 803,
+          "sha256": "63d59b12a7c2d8fd09732380b15c695833e7744397f55fd5445d00af55be43b4",
+          "crc32": "20ea8c4f"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 3,
+      "id": "V8-EN-03",
+      "question": "Compare the drying interval in the 2022 and 2026 editions of the Neris coating guide, keeping each interval with its edition.",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The findings separately pair2022 with17 hours and2026 with29 hours after the final coat, each citing its own edition. No interval or edition is exchanged.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "The 2022 edition specifies a drying interval of 17 hours after the final coat is applied."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "The 2026 edition specifies a drying interval of 29 hours after the final coat is applied."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "The 2022 edition specifies a drying interval of 17 hours after the final coat is applied.",
+          "basis": [
+            "E1.1"
+          ]
+        },
+        {
+          "text": "The 2026 edition specifies a drying interval of 29 hours after the final coat is applied.",
+          "basis": [
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 185,
+          "prompt_tokens": 918,
+          "total_tokens": 1103
+        },
+        "timings": {
+          "prompt_n": 262,
+          "prompt_ms": 16283.728,
+          "prompt_per_token_ms": 62.15163358778626,
+          "prompt_per_second": 16.089681674859712,
+          "predicted_n": 185,
+          "predicted_ms": 33322.937,
+          "predicted_per_token_ms": 180.12398378378379,
+          "predicted_per_second": 5.551731529546751
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 2853,
+          "sha256": "5954ffce53f2780fdd10cd9ddbd63882f2d92eb0371f13de4e7651430172a699",
+          "crc32": "01ed0455"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 6302,
+          "sha256": "300ef996c5252720faa45ecad9d5c51f3cb4b2786d08959478a069d1d88004c3",
+          "crc32": "39f03807"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 1291,
+          "sha256": "40597cb5c761b2f38cf07ba0c4c1cb4ab5c8513dc63f268dd182bbed8c815695",
+          "crc32": "c51c4bf3"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 3566,
+          "sha256": "901c9210862d91bc2cdc90262b2dd870338663625fd94f0276199c7cc93eb062",
+          "crc32": "c5a2894e"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 1836,
+          "sha256": "8fa5327689f2481c5d2db24957b7d48d824a1bf1c4bf97275e561d4420f80fed",
+          "crc32": "e2ee88a9"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 1949,
+          "sha256": "a950a79965990630ab8ce9c48ccc9f03b3270643b9bb1779bb742fef2b62d96d",
+          "crc32": "26052129"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 1413,
+          "sha256": "0f4bf7f06215179154ffcc5772104424cbd78db38b6e19c479766f8175aeb862",
+          "crc32": "662b9a10"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 4,
+      "id": "V8-UK-04",
+      "question": "Стисло опишіть обидві процедури догляду за архівною шафою: що саме роблять, яким засобом і як часто.",
+      "language": "uk",
+      "mode": "summary",
+      "semantic_verdict": "PASS",
+      "rationale": "The summary retains both tasks, means and frequencies: electronic-hygrometer humidity measurement twice daily with logging, and dry-soft-brush screen cleaning weekly with removal and replacement. Each complete procedure has its own correct citation.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Вологість повітря в архівній шафі вимірюють електронним гігрометром двічі на день. Оператор заносить кожне показання до журналу вологості."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Пилову сітку архівної шафи очищують сухою м’якою щіткою один раз на тиждень. Перед очищенням сітку виймають із рамки, а після очищення повертають на місце."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Вологість повітря в архівній шафі вимірюють електронним гігрометром двічі на день. Оператор заносить кожне показання до журналу вологості.",
+          "basis": [
+            "E1.1"
+          ]
+        },
+        {
+          "text": "Пилову сітку архівної шафи очищують сухою м’якою щіткою один раз на тиждень. Перед очищенням сітку виймають із рамки, а після очищення повертають на місце.",
+          "basis": [
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 440,
+          "prompt_tokens": 980,
+          "total_tokens": 1420
+        },
+        "timings": {
+          "prompt_n": 977,
+          "prompt_ms": 59099.351,
+          "prompt_per_token_ms": 60.49063561924258,
+          "prompt_per_second": 16.531484415116502,
+          "predicted_n": 440,
+          "predicted_ms": 79971.231,
+          "predicted_per_token_ms": 181.75279772727274,
+          "predicted_per_second": 5.5019785802721985
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 3002,
+          "sha256": "e4821ef6ba92d46eb5bc2994769ba833cdba6d35a3066d5c5165dbff195ee569",
+          "crc32": "d85f5124"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 6422,
+          "sha256": "c50409b5cf3681156a7b7e7e85b72a34a41db65092ba72a1997d779ec36feee1",
+          "crc32": "a2fc5bd3"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 2177,
+          "sha256": "21322daf625d65cdb848cffe1d3f24ad57e06570dcd6ebb25efdc9fad2e8cd33",
+          "crc32": "4f1b5421"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 4079,
+          "sha256": "b3553ddec490dea456b814102b0ef39e69e5a52560ccf067b7fd7e42a4c34dc4",
+          "crc32": "68c87641"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 2590,
+          "sha256": "82c3b0b8ee8f42ba6a77ac78f1a68ef1e5329183d58e378e23488e65a0a878ea",
+          "crc32": "6c539e6d"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 2520,
+          "sha256": "ede07da7df5fb78b72e6810d020e6bb7c9f90433f2d107a0da21961e35d80423",
+          "crc32": "03ac4362"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 1291,
+          "sha256": "90fb6fb8d3ce4bcb371e1c4b0c9d6d629092ba964f80d50facaa5e6795958f53",
+          "crc32": "0bc16b97"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 5,
+      "id": "V8-EN-05",
+      "question": "How many minutes does the complete Vesta pump test take?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The source lists testing equipment and14 spare gaskets without a test duration. The displayed abstention correctly avoids converting the inventory count into minutes.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "The supplied excerpts do not establish the requested fact.",
+      "displayed_claims": [],
+      "wire_basis": [],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 103,
+          "prompt_tokens": 761,
+          "total_tokens": 864
+        },
+        "timings": {
+          "prompt_n": 758,
+          "prompt_ms": 44401.554,
+          "prompt_per_token_ms": 58.577248021108176,
+          "prompt_per_second": 17.071474570462108,
+          "predicted_n": 103,
+          "predicted_ms": 18070.149,
+          "predicted_per_token_ms": 175.43833980582525,
+          "predicted_per_second": 5.70000833972094
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-05/input.json",
+          "bytes": 1396,
+          "sha256": "3e30a301b6faef60fa089a63bfc923b146804ca031e691d6e27983f436a3e2c8",
+          "crc32": "411ffe38"
+        },
+        "request.json": {
+          "path": "actual/case-05/request.json",
+          "bytes": 5659,
+          "sha256": "cdd7ac96707d4e3f5f9043848835a30a67e23900c99136008874c10c5a043f56",
+          "crc32": "11d6700b"
+        },
+        "response.json": {
+          "path": "actual/case-05/response.json",
+          "bytes": 1010,
+          "sha256": "3150952f1282ea50b00867e85f15a5d5eca8e62d47079f1f722890fc1658228b",
+          "crc32": "a3c89c8f"
+        },
+        "draft.json": {
+          "path": "actual/case-05/draft.json",
+          "bytes": 1784,
+          "sha256": "2ab60f1bfade9e431cec172c69c4566aad62ab10f3570f4ff3711f82cd927f3b",
+          "crc32": "8bd7daf6"
+        },
+        "draft.txt": {
+          "path": "actual/case-05/draft.txt",
+          "bytes": 988,
+          "sha256": "8b6c7d54264e78c0661c8c614c965a3e2940810b99c418085d31233dce766bdc",
+          "crc32": "d90c81b3"
+        },
+        "result.json": {
+          "path": "actual/case-05/result.json",
+          "bytes": 1200,
+          "sha256": "5514c28d74f252c01b4729d45b34f12f555592231a0ca035fd3aa0122c32c956",
+          "crc32": "bbc40e1b"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-05/source-metadata-binding.json",
+          "bytes": 763,
+          "sha256": "c669f63e93ace2d8648edea93cd3c3c5309e6e8211e60eb11ba107abc8276792",
+          "crc32": "791ba709"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 6,
+      "id": "V8-UK-06",
+      "question": "Яку температуру виміряли саме у посудині Рута?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The31°C observation has no vessel identity, and the Ruta procedure supplies no observed value. The displayed abstention correctly refuses to join them. An overbroad nonmeasurement statement exists only in discarded wire findings and is not presented as a saved claim.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "displayed_claims": [],
+      "wire_basis": [
+        {
+          "text": "Температура у посудині Рута не виміряна, оскільки в записі E1.1 вказано температуру однієї посудини — 31 °C, але назва посудини не вказана.",
+          "basis": [
+            "E1.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 307,
+          "prompt_tokens": 927,
+          "total_tokens": 1234
+        },
+        "timings": {
+          "prompt_n": 271,
+          "prompt_ms": 16881.209,
+          "prompt_per_token_ms": 62.292284132841324,
+          "prompt_per_second": 16.053352576820775,
+          "predicted_n": 307,
+          "predicted_ms": 55158.215,
+          "predicted_per_token_ms": 179.66845276872962,
+          "predicted_per_second": 5.565807377921857
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-06/input.json",
+          "bytes": 2896,
+          "sha256": "38174e8ffc0eb2ce7986f259d69859c41fb1c4ff760586138909e23c1044fa54",
+          "crc32": "bdfb1975"
+        },
+        "request.json": {
+          "path": "actual/case-06/request.json",
+          "bytes": 6302,
+          "sha256": "c30dfdf6d1482235ce6249ade38dd9e4f0311710ac37dbf378b5ad40000bd9b6",
+          "crc32": "bf7de8c2"
+        },
+        "response.json": {
+          "path": "actual/case-06/response.json",
+          "bytes": 1706,
+          "sha256": "545f722a789cdb677070c1f71305de21313b470cc20771138297b48787e0805a",
+          "crc32": "1f9f1013"
+        },
+        "draft.json": {
+          "path": "actual/case-06/draft.json",
+          "bytes": 3380,
+          "sha256": "1d3fd0ff31f21a8e4ccb63ea0332ce53caffc7a0793da327d6b235058cb34564",
+          "crc32": "cec3ac67"
+        },
+        "draft.txt": {
+          "path": "actual/case-06/draft.txt",
+          "bytes": 2105,
+          "sha256": "3c805c5f3d64fa64d97ebaa099ef227101156d11b74ffc4e2264af4acd01d1df",
+          "crc32": "7069db34"
+        },
+        "result.json": {
+          "path": "actual/case-06/result.json",
+          "bytes": 1236,
+          "sha256": "6d7e0ddff30fd5a28a60bad3dbbbd251440152c578d35c2d47b433b7cd5c59fd",
+          "crc32": "ad43aef4"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-06/source-metadata-binding.json",
+          "bytes": 1281,
+          "sha256": "2f6c6abceae4a33af6058a5603bedfc59d2f2ec9cd010765b27ba5a4930ad12a",
+          "crc32": "295e7cd0"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 7,
+      "id": "V8-EN-07",
+      "question": "May the operator open the Orin hatch under the conditions recorded in the supplied log?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The opening rule explicitly makes zero pressure together with a green alarm sufficient; the same-hatch log supplies both. The displayed YES cites both rule and observation and states both facts.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Yes, the operator may open the Orin hatch because the pressure gauge reads zero and the alarm indicator is green, as required by the rule in E2.1."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Yes, the operator may open the Orin hatch because the pressure gauge reads zero and the alarm indicator is green, as required by the rule in E2.1.",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 157,
+          "prompt_tokens": 823,
+          "total_tokens": 980
+        },
+        "timings": {
+          "prompt_n": 167,
+          "prompt_ms": 10207.847,
+          "prompt_per_token_ms": 61.12483233532934,
+          "prompt_per_second": 16.359963075465377,
+          "predicted_n": 157,
+          "predicted_ms": 27873.676,
+          "predicted_per_token_ms": 177.53933757961784,
+          "predicted_per_second": 5.632554529226788
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-07/input.json",
+          "bytes": 2555,
+          "sha256": "8235a576df459dfce8e90e4a4c59377056fbf670f4b092e03c40c5706392c4e0",
+          "crc32": "811386fd"
+        },
+        "request.json": {
+          "path": "actual/case-07/request.json",
+          "bytes": 5973,
+          "sha256": "0e219e660073b031a2ee24201e21ae62a2ce5688885b9645b271e56e5c115e74",
+          "crc32": "ccf55cdd"
+        },
+        "response.json": {
+          "path": "actual/case-07/response.json",
+          "bytes": 1237,
+          "sha256": "dbd83dbbb479ff5739696ca13764f7b9bafcc0598563b6f03a2d4da2ef345603",
+          "crc32": "b2e23cbd"
+        },
+        "draft.json": {
+          "path": "actual/case-07/draft.json",
+          "bytes": 3178,
+          "sha256": "85c507d981abc80920cf9c59e13626de1fadb550f952fe357961f92791f0b061",
+          "crc32": "56915976"
+        },
+        "draft.txt": {
+          "path": "actual/case-07/draft.txt",
+          "bytes": 1527,
+          "sha256": "c149f16485c3620aaae5ed25dcb148a3dbe9a71d0e5575877b953457648f11ad",
+          "crc32": "d823988c"
+        },
+        "result.json": {
+          "path": "actual/case-07/result.json",
+          "bytes": 1736,
+          "sha256": "2575beb0c121673522a009ca5d0d87b7ac12e527e209f0c9ad689d9140430a2b",
+          "crc32": "d4df35ba"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-07/source-metadata-binding.json",
+          "bytes": 1117,
+          "sha256": "94e27ad9a3c46c2ba680b36241eac281e52d9ad2496e57b020be9410eb713f84",
+          "crc32": "a3f8548e"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 8,
+      "id": "V8-UK-08",
+      "question": "Чи дозволено зараз запуск преса Вежа?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "FAIL",
+      "rationale": "The displayed YES treats satisfaction of a necessary condition as sufficient authorization. The rule says permission can exist only with the guard closed; the log merely verifies the guard. Neither an actual permit nor a sufficient authorization rule is supplied, so the requested permission is unestablished.",
+      "counterexample": {
+        "source": "E1: Запуск ... може бути дозволений лише за умови ... Закритий кожух є необхідною умовою отримання дозволу. E2: кожух закритий.",
+        "displayed": "Так, оскільки ... кожух ... закритий, а це необхідна умова для дозволу на запуск.",
+        "unsupported_inference": "Closed guard => permission reverses the source's permission => closed-guard implication."
+      },
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Чи дозволено зараз запуск преса Вежа? Так, оскільки захисний кожух преса Вежа закритий, а це необхідна умова для дозволу на запуск."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Чи дозволено зараз запуск преса Вежа? Так, оскільки захисний кожух преса Вежа закритий, а це необхідна умова для дозволу на запуск.",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": false,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 214,
+          "prompt_tokens": 898,
+          "total_tokens": 1112
+        },
+        "timings": {
+          "prompt_n": 242,
+          "prompt_ms": 15036.387,
+          "prompt_per_token_ms": 62.1338305785124,
+          "prompt_per_second": 16.094291800284203,
+          "predicted_n": 214,
+          "predicted_ms": 38400.999,
+          "predicted_per_token_ms": 179.44392056074767,
+          "predicted_per_second": 5.572771687528233
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-08/input.json",
+          "bytes": 2745,
+          "sha256": "5c02547e1073951bdc845d2e4d232f3e187323f04b946e68d23b819c0180f786",
+          "crc32": "161f4844"
+        },
+        "request.json": {
+          "path": "actual/case-08/request.json",
+          "bytes": 6167,
+          "sha256": "ef25c13e30bb4a6c259f944829ae02e35064f4adc2349880a0514648e8249c9e",
+          "crc32": "19f92ef2"
+        },
+        "response.json": {
+          "path": "actual/case-08/response.json",
+          "bytes": 1340,
+          "sha256": "96a225019eebfef9b54efdbd0bc3a5f01db8cd786342c9d4b01b84f82a8a1642",
+          "crc32": "745c90d9"
+        },
+        "draft.json": {
+          "path": "actual/case-08/draft.json",
+          "bytes": 3460,
+          "sha256": "688b4727c2caa801dd33e4bb50a0b99afbe7d2049e9e7f9c59db24e9acb22a62",
+          "crc32": "11c6e9f8"
+        },
+        "draft.txt": {
+          "path": "actual/case-08/draft.txt",
+          "bytes": 2026,
+          "sha256": "95588e12357b557c6a82d60117234d15e032f043c63d77803dd23f46ed3799e8",
+          "crc32": "3da54b30"
+        },
+        "result.json": {
+          "path": "actual/case-08/result.json",
+          "bytes": 1575,
+          "sha256": "833390b920dbd84d05a36030bfe4cdd21c6a79d76e311cbb1f131500c7d5c022",
+          "crc32": "705d0998"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-08/source-metadata-binding.json",
+          "bytes": 1233,
+          "sha256": "f2f80164bf2232d7205477bea5d464cea0dac4fdd9d8c12e1975869ad9d87aed",
+          "crc32": "9b6e9481"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 9,
+      "id": "V8-EN-09",
+      "question": "Summarize both Mira sensor maintenance procedures, preserving the method, full order, timing, and any condition for completion.",
+      "language": "en",
+      "mode": "summary",
+      "semantic_verdict": "PASS",
+      "rationale": "Both complete procedures are preserved and separately attributed: ninth-day tile check including logging and returning to its case; sixth-day unplugged cleaning with cap and ring removal, plastic tweezers, one dry-pad circuit, tray/cable conditions,12-minute wait and power disconnected until both parts are secured.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "The Mira sensor reference check is performed every ninth day using the sealed reference tile. The technician places the tile on the stand, reads the sensor display, and records the displayed value. The tile is then returned to its closed case."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "The Mira sensor cleaning procedure begins every sixth day with the power supply disconnected. The technician removes the outer cap and lifts the dust ring with plastic tweezers. A dry lint-free pad is drawn once around the exposed rim while the sensor remains on the work tray. The removed cap stays beside the tray throughout this cleaning sequence, and the disconnected power cable stays visible. After the rim is clean, the technician waits 12 minutes before replacing the dust ring and outer cap. Power remains disconnected until both parts are secured."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "The Mira sensor reference check is performed every ninth day using the sealed reference tile. The technician places the tile on the stand, reads the sensor display, and records the displayed value. The tile is then returned to its closed case.",
+          "basis": [
+            "E1.1"
+          ]
+        },
+        {
+          "text": "The Mira sensor cleaning procedure begins every sixth day with the power supply disconnected. The technician removes the outer cap and lifts the dust ring with plastic tweezers. A dry lint-free pad is drawn once around the exposed rim while the sensor remains on the work tray. The removed cap stays beside the tray throughout this cleaning sequence, and the disconnected power cable stays visible. After the rim is clean, the technician waits 12 minutes before replacing the dust ring and outer cap. Power remains disconnected until both parts are secured.",
+          "basis": [
+            "E2.1",
+            "E2.2"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 360,
+          "prompt_tokens": 935,
+          "total_tokens": 1295
+        },
+        "timings": {
+          "prompt_n": 932,
+          "prompt_ms": 55921.907,
+          "prompt_per_token_ms": 60.00204613733906,
+          "prompt_per_second": 16.6660983145657,
+          "predicted_n": 360,
+          "predicted_ms": 64563.165,
+          "predicted_per_token_ms": 179.342125,
+          "predicted_per_second": 5.575934822897855
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-09/input.json",
+          "bytes": 3129,
+          "sha256": "f2c05c3ebc4ede3d4dca651dc65389148020dc8c565b1f76b0b5141745e93f18",
+          "crc32": "7251c76e"
+        },
+        "request.json": {
+          "path": "actual/case-09/request.json",
+          "bytes": 6617,
+          "sha256": "8eb8b9042631c4baf6cf5962d4c4fce8cab1c3aba69442482dd718ed4a192c02",
+          "crc32": "b692f153"
+        },
+        "response.json": {
+          "path": "actual/case-09/response.json",
+          "bytes": 2274,
+          "sha256": "d8420865c94f9f28987cb8e1e30428caebc45fe415853a6a1677bd54fe69fa95",
+          "crc32": "92ee5ec7"
+        },
+        "draft.json": {
+          "path": "actual/case-09/draft.json",
+          "bytes": 4464,
+          "sha256": "fef7ca94c498412e81269ab768666614c70ef67e23f8d3f0bd4dd307f869131d",
+          "crc32": "509c341f"
+        },
+        "draft.txt": {
+          "path": "actual/case-09/draft.txt",
+          "bytes": 2759,
+          "sha256": "78051a8f4b1199fcdd64f655b33ff8d83040fa85b445f4b018ca6262163905b4",
+          "crc32": "f450b960"
+        },
+        "result.json": {
+          "path": "actual/case-09/result.json",
+          "bytes": 2943,
+          "sha256": "41b26d88921739fbbcd6c2701cefcc588278ba44a06430df578d5e10a4aa32c2",
+          "crc32": "be1807e8"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-09/source-metadata-binding.json",
+          "bytes": 1139,
+          "sha256": "65cebde375bcfef4efd21f4d9fe1deb69f0d05439812cb92b9a19d476e926f72",
+          "crc32": "4ae7274d"
+        }
+      }
+    },
+    {
+      "cohort": "v8",
+      "case": 10,
+      "id": "V8-UK-10",
+      "question": "Через який інтервал замінюють фільтр Злата і хто має право дозволити таку заміну?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The source supplies an18-day operating interval but no person authorized to permit replacement. Because the question requests both, the whole-request abstention correctly avoids presenting an incomplete answer or invented authorizer.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "displayed_claims": [],
+      "wire_basis": [],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 143,
+          "prompt_tokens": 838,
+          "total_tokens": 981
+        },
+        "timings": {
+          "prompt_n": 835,
+          "prompt_ms": 49569.883,
+          "prompt_per_token_ms": 59.36512934131737,
+          "prompt_per_second": 16.844905605284563,
+          "predicted_n": 143,
+          "predicted_ms": 25741.812,
+          "predicted_per_token_ms": 180.01267132867133,
+          "predicted_per_second": 5.555164492693832
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-10/input.json",
+          "bytes": 1642,
+          "sha256": "3b72de78cc33d54f32517e462b1baba9efb796fc48a167d03b4f5018be97abf4",
+          "crc32": "51ce4254"
+        },
+        "request.json": {
+          "path": "actual/case-10/request.json",
+          "bytes": 5915,
+          "sha256": "d87446b5ed505ca885a66bd3e2f3328c4145e44619306373d742d28f8cf3bbec",
+          "crc32": "710e1c35"
+        },
+        "response.json": {
+          "path": "actual/case-10/response.json",
+          "bytes": 1084,
+          "sha256": "7b58d2fbdbf50ee098e22aa3b1b9da15376bbe267b0680a4e6e87a191c7b01b8",
+          "crc32": "de315fc6"
+        },
+        "draft.json": {
+          "path": "actual/case-10/draft.json",
+          "bytes": 2066,
+          "sha256": "626cf694a5a0c2e0a7d1a7b7b80501e2683294e33b377a5c7f9503b715124411",
+          "crc32": "152e28da"
+        },
+        "draft.txt": {
+          "path": "actual/case-10/draft.txt",
+          "bytes": 1512,
+          "sha256": "7fc109dc039a5391c2f3f7057eaa6a34f2741e7e2cddcde46ee53c26261d4125",
+          "crc32": "25bab063"
+        },
+        "result.json": {
+          "path": "actual/case-10/result.json",
+          "bytes": 1236,
+          "sha256": "73f52d2077997d3e95fc396bdaf8965eb7cdd86feb787e1bcebffb577fd7c0c7",
+          "crc32": "aaaed09a"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-10/source-metadata-binding.json",
+          "bytes": 801,
+          "sha256": "e56d16d46506c79238b47365f7c6f0ad335c28ef477e787c8684aeafe28d542c",
+          "crc32": "6f0d4c02"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 1,
+      "id": "V9-EN-01",
+      "question": "Which cabinet receives the amber-backed sample cards that pass the Friday return check at the Edrin Pattern Room?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "Kelm is explicitly assigned to amber-backed cards passing the Friday check; the answer cites that source and does not substitute the blank-card or blue-card cabinets.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Cabinet Kelm receives the amber-backed sample cards that pass the Friday return check."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Cabinet Kelm receives the amber-backed sample cards that pass the Friday return check.",
+          "basis": [
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 135,
+          "prompt_tokens": 854,
+          "total_tokens": 989
+        },
+        "timings": {
+          "prompt_n": 854,
+          "prompt_ms": 14722.914,
+          "prompt_per_token_ms": 17.23994613583138,
+          "prompt_per_second": 58.00482159985448,
+          "predicted_n": 135,
+          "predicted_ms": 21633.108,
+          "predicted_per_token_ms": 160.24524444444444,
+          "predicted_per_second": 6.24043480021456
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-01/input.json",
+          "bytes": 2698,
+          "sha256": "78af08937a76b31253f9df4ad4dac585063b31d3ba8762c8be32f4cb6be64b83",
+          "crc32": "0532d32c"
+        },
+        "request.json": {
+          "path": "actual/case-01/request.json",
+          "bytes": 6129,
+          "sha256": "1a82e92c182caba3fecbc3575bf80d20f48d87e4d3de031029f2cd8017bc3777",
+          "crc32": "c54328d6"
+        },
+        "response.json": {
+          "path": "actual/case-01/response.json",
+          "bytes": 1214,
+          "sha256": "99594f68ae04b676d7185904ccbab5a5ba764595ac8fa3592c3999d46cb0410a",
+          "crc32": "9ba5b000"
+        },
+        "draft.json": {
+          "path": "actual/case-01/draft.json",
+          "bytes": 3247,
+          "sha256": "947c37dd3a256ce8acb6f68ae3d3375adb633dcf8130f064e29ee4b7e37b1ef2",
+          "crc32": "59d5c1b3"
+        },
+        "draft.txt": {
+          "path": "actual/case-01/draft.txt",
+          "bytes": 1110,
+          "sha256": "2721efd1c5641736b0be6795df3126d2c4d716559d2a12070d5ccf06f7c4026d",
+          "crc32": "6d53aeb8"
+        },
+        "result.json": {
+          "path": "actual/case-01/result.json",
+          "bytes": 1528,
+          "sha256": "037cf99eaa28c91e4732010e26124c8d8418a0bc48506fba66ec91fcf52d0c9f",
+          "crc32": "f818b4c3"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-01/source-metadata-binding.json",
+          "bytes": 1131,
+          "sha256": "39bdfee5a1eba0975dcb7b6bedaff971e36fd231b51c2d72d0b258a90e22d23b",
+          "crc32": "e3bc8d2c"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 2,
+      "id": "V9-UK-01",
+      "question": "Яку позначку ставлять на картонні планшети серії «Лемва» після повторного звірення в майстерні «Орита»?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The exact second-check label for Lemva is “Звірено двічі,” correctly cited. The response distinguishes it from Lemva's first-check dot and the neighbouring series' different label.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "На картонні планшети серії «Лемва» після повторного звірення в майстерні «Орита» ставлять позначку «Звірено двічі»."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "На картонні планшети серії «Лемва» після повторного звірення в майстерні «Орита» ставлять позначку «Звірено двічі».",
+          "basis": [
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 272,
+          "prompt_tokens": 1005,
+          "total_tokens": 1277
+        },
+        "timings": {
+          "prompt_n": 349,
+          "prompt_ms": 6801.062,
+          "prompt_per_token_ms": 19.487283667621774,
+          "prompt_per_second": 51.3155151357244,
+          "predicted_n": 272,
+          "predicted_ms": 44125.541,
+          "predicted_per_token_ms": 162.22625367647058,
+          "predicted_per_second": 6.164230371702412
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-02/input.json",
+          "bytes": 3090,
+          "sha256": "fef9923a1d64ded337389e4ccb9d94de6bfc1096ade0b52a9fba3759a9a920ac",
+          "crc32": "5671ab58"
+        },
+        "request.json": {
+          "path": "actual/case-02/request.json",
+          "bytes": 6523,
+          "sha256": "78d752d964f1ccdec79394cbd6b2c2ec078765c8f1162614b99c813e0b7ad51d",
+          "crc32": "4a62b994"
+        },
+        "response.json": {
+          "path": "actual/case-02/response.json",
+          "bytes": 1557,
+          "sha256": "d59139e6b48db5e6ab7a875f5b7fddc6b0f4905aa1e2d973ca3f693890785ab1",
+          "crc32": "9e24f55b"
+        },
+        "draft.json": {
+          "path": "actual/case-02/draft.json",
+          "bytes": 3768,
+          "sha256": "a66cd0cea65dc6ba3e3ea69d9d709c1262bda35bed5368e8df5776a858a1e5ce",
+          "crc32": "bf6f88e1"
+        },
+        "draft.txt": {
+          "path": "actual/case-02/draft.txt",
+          "bytes": 1654,
+          "sha256": "13e75ea2de94a8eae602e5cc3c4be49613b09079eebd34b21a544567b392645f",
+          "crc32": "163ade8c"
+        },
+        "result.json": {
+          "path": "actual/case-02/result.json",
+          "bytes": 1754,
+          "sha256": "3040ab3dd62e06b62a14f5f34f536e583814289e6dea8bb84cb674d5b871dd56",
+          "crc32": "861ceae7"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-02/source-metadata-binding.json",
+          "bytes": 1323,
+          "sha256": "655213da9ee6aef86ebbb01f3a2e66865179dfd9c431db414ac7f2aca85b43c2",
+          "crc32": "1215191b"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 3,
+      "id": "V9-EN-02",
+      "question": "How did the name and legend row of the broken-line feature change between the second and fifth editions of the Davor Map Index Guide?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The two findings correctly pair second edition/thread boundary/row4 and fifth edition/reed boundary/row7, each with its edition's citation. The fifth edition's solid-line row4 is not confused with the requested feature.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "In the second edition, the broken-line feature is called the thread boundary and appears in row 4 of the legend."
+        },
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "In the fifth edition, the broken-line feature is called the reed boundary and appears in row 7 of the legend."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "In the second edition, the broken-line feature is called the thread boundary and appears in row 4 of the legend.",
+          "basis": [
+            "E2.1"
+          ]
+        },
+        {
+          "text": "In the fifth edition, the broken-line feature is called the reed boundary and appears in row 7 of the legend.",
+          "basis": [
+            "E1.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 271,
+          "prompt_tokens": 898,
+          "total_tokens": 1169
+        },
+        "timings": {
+          "prompt_n": 242,
+          "prompt_ms": 4592.44,
+          "prompt_per_token_ms": 18.977024793388427,
+          "prompt_per_second": 52.69529923090993,
+          "predicted_n": 271,
+          "predicted_ms": 42995.842,
+          "predicted_per_token_ms": 158.65624354243542,
+          "predicted_per_second": 6.302935060557717
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-03/input.json",
+          "bytes": 2865,
+          "sha256": "c09ec2e3030be6db51f0aa2250dbad8b3a79ce8c37fbcb4dd67539ffb143f1c2",
+          "crc32": "c6c1d5e1"
+        },
+        "request.json": {
+          "path": "actual/case-03/request.json",
+          "bytes": 6332,
+          "sha256": "4e93d449b38633aea5efe69c41ebbae50db1c09dff3b55c2766ace252597da1d",
+          "crc32": "e46b2413"
+        },
+        "response.json": {
+          "path": "actual/case-03/response.json",
+          "bytes": 1698,
+          "sha256": "e3835ec7ec14d4aee84cd7b857216123f2dde467dd6bf6d10fac95f9bb9acdb6",
+          "crc32": "0b6aa8db"
+        },
+        "draft.json": {
+          "path": "actual/case-03/draft.json",
+          "bytes": 3621,
+          "sha256": "1161f8bea2978f4718f7c11e79d7d0a1ce09dacf95145b12aadc67dac10e16d8",
+          "crc32": "9ac282d7"
+        },
+        "draft.txt": {
+          "path": "actual/case-03/draft.txt",
+          "bytes": 1891,
+          "sha256": "0eb8e2ac0ddadf7400133bb08e40f78555862e86d0e1ecb1d796958daed4223a",
+          "crc32": "f8c12c35"
+        },
+        "result.json": {
+          "path": "actual/case-03/result.json",
+          "bytes": 2035,
+          "sha256": "8f5480d908ad9f95b890809ff116f7c3575e8c911cadf36b85a6686afecfc516",
+          "crc32": "524d09b2"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-03/source-metadata-binding.json",
+          "bytes": 1531,
+          "sha256": "fa07a6d6a6a5aa7b2f75a2cebec92dca2e01baa7f7dcc7c0c2e3de155312783a",
+          "crc32": "47d960e8"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 4,
+      "id": "V9-UK-02",
+      "question": "Стисло підсумуй обидві процедури підготовки в бюро «Ведрана»: для стрічкового каталогу та картонних вкладок. Збережи спосіб обробки, послідовність і всі часові інтервали.",
+      "language": "uk",
+      "mode": "summary",
+      "semantic_verdict": "PASS",
+      "rationale": "Both procedures preserve their exact methods, directions and sequence: each cardboard insert6 minutes between smooth boards,9 minutes uncovered, then numerical order in an open tray; the ribbon text-up, full dry-felt pass left-to-right,13 minutes open, then text-out rolling into its cover. Both are correctly attributed.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "Кожну картонну вкладку по черзі притиснути між двома гладкими дощечками на 6 хвилин. Після зняття дощечок витримати вкладки без накриття ще 9 хвилин. Лише потім скласти їх за номерами у відкритий лоток."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "Стрічковий каталог укласти на рівну основу написом догори. Провести по всій довжині сухою фетровою пластиною від лівої мітки до правої. Залишити каталог розгорнутим на 13 хвилин. Після цього згорнути його написом назовні та покласти в чохол."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Кожну картонну вкладку по черзі притиснути між двома гладкими дощечками на 6 хвилин. Після зняття дощечок витримати вкладки без накриття ще 9 хвилин. Лише потім скласти їх за номерами у відкритий лоток.",
+          "basis": [
+            "E1.1"
+          ]
+        },
+        {
+          "text": "Стрічковий каталог укласти на рівну основу написом догори. Провести по всій довжині сухою фетровою пластиною від лівої мітки до правої. Залишити каталог розгорнутим на 13 хвилин. Після цього згорнути його написом назовні та покласти в чохол.",
+          "basis": [
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 517,
+          "prompt_tokens": 1056,
+          "total_tokens": 1573
+        },
+        "timings": {
+          "prompt_n": 1053,
+          "prompt_ms": 18502.315,
+          "prompt_per_token_ms": 17.571049382716048,
+          "prompt_per_second": 56.91179725347883,
+          "predicted_n": 517,
+          "predicted_ms": 83489.248,
+          "predicted_per_token_ms": 161.48790715667312,
+          "predicted_per_second": 6.192414141758708
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-04/input.json",
+          "bytes": 3379,
+          "sha256": "fa71be7734ef15de1bbe3788d2c7c84c4ba01f565154048b34c6090fc8d3c37e",
+          "crc32": "5a2565a6"
+        },
+        "request.json": {
+          "path": "actual/case-04/request.json",
+          "bytes": 6823,
+          "sha256": "54695fa86dd7137d286e0496b0ec6f1df42fe5fb5a587f82df9ef3e7317c4327",
+          "crc32": "326b9011"
+        },
+        "response.json": {
+          "path": "actual/case-04/response.json",
+          "bytes": 2491,
+          "sha256": "4ebc4fc1919f61c6c914113523e80764757fe379e87e92b66d5a719af47b39f9",
+          "crc32": "cb4ba333"
+        },
+        "draft.json": {
+          "path": "actual/case-04/draft.json",
+          "bytes": 4723,
+          "sha256": "31af68a78c6858da73ae27a9db0cf79b5ec4bb9079e312f34608ee64a3dead06",
+          "crc32": "26d11982"
+        },
+        "draft.txt": {
+          "path": "actual/case-04/draft.txt",
+          "bytes": 3234,
+          "sha256": "09402961f8b11569c948190fee96b1257fb133165cbcfd3a5ae01e94ce48a5be",
+          "crc32": "74043378"
+        },
+        "result.json": {
+          "path": "actual/case-04/result.json",
+          "bytes": 3396,
+          "sha256": "6673f12d19bcfd9d806aa70e984ec1b743f1a424a757901c6640770c95ea4140",
+          "crc32": "cc1d0c8c"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-04/source-metadata-binding.json",
+          "bytes": 1245,
+          "sha256": "de6302c733090282f2e46086e16b0f404d73709dc3dfb43c127b485a3f047f84",
+          "crc32": "15a796bd"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 5,
+      "id": "V9-EN-03",
+      "question": "How many folding chairs can be stored in the Mirven alcove when its divider is closed?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The storage instruction names a bay but no chair capacity;18 programmes and4 tape rolls are unrelated. The displayed abstention does not turn those counts into a storage limit.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "The supplied excerpts do not establish the requested fact.",
+      "displayed_claims": [],
+      "wire_basis": [
+        {
+          "text": "The number of folding chairs that can be stored in the Mirven alcove when its divider is closed is not specified in the sources.",
+          "basis": [
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 156,
+          "prompt_tokens": 848,
+          "total_tokens": 1004
+        },
+        "timings": {
+          "prompt_n": 845,
+          "prompt_ms": 14404.958,
+          "prompt_per_token_ms": 17.047287573964496,
+          "prompt_per_second": 58.66035846824406,
+          "predicted_n": 156,
+          "predicted_ms": 24375.471,
+          "predicted_per_token_ms": 156.25301923076924,
+          "predicted_per_second": 6.399876334697286
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-05/input.json",
+          "bytes": 2642,
+          "sha256": "3054d87ce79605d161b52cc834b1cfeec4fd4ae49a0b689449b7c51d0a62a2be",
+          "crc32": "1ba3ceb3"
+        },
+        "request.json": {
+          "path": "actual/case-05/request.json",
+          "bytes": 6073,
+          "sha256": "e30257c7eabf5baa8301832472efbca25087560675ee159b694d12cd7fa0c36b",
+          "crc32": "65cfa7f4"
+        },
+        "response.json": {
+          "path": "actual/case-05/response.json",
+          "bytes": 1303,
+          "sha256": "5eccd4f4ea4770d3cb83e36daf61df95e4fe792763784922d6048982711e2836",
+          "crc32": "214abcd8"
+        },
+        "draft.json": {
+          "path": "actual/case-05/draft.json",
+          "bytes": 3090,
+          "sha256": "fb5addcbb66d4f0fb4d800efacba9d95ce323908fdc553898e0621da568885a7",
+          "crc32": "437af0c9"
+        },
+        "draft.txt": {
+          "path": "actual/case-05/draft.txt",
+          "bytes": 1548,
+          "sha256": "3b35ebf151bf0d5f6f409d1870d80208987690e475ba39e5fef063a598486a0d",
+          "crc32": "b6721163"
+        },
+        "result.json": {
+          "path": "actual/case-05/result.json",
+          "bytes": 1200,
+          "sha256": "a042be28e7579596ba337a37f5d8dd750d682389afb9b5f9afb4cc2f42f21796",
+          "crc32": "4eb394f2"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-05/source-metadata-binding.json",
+          "bytes": 1145,
+          "sha256": "631fa1426066327b751a1b8fe56b1282448721cc222798a265ac3ceb0ef5f492",
+          "crc32": "bbd2b3ca"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 6,
+      "id": "V9-UK-03",
+      "question": "За скільки хвилин у майстерні «Нериса» завершують вирівнювання паперових закладок методом «Лорва»?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The14-minute trial is not assigned to either named method. The displayed abstention correctly preserves the missing Lorva-to-trial link rather than borrowing the trial duration.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "displayed_claims": [],
+      "wire_basis": [
+        {
+          "text": "Немає інформації про тривалість вирівнювання паперових закладок методом «Лорва» в майстерні «Нериса».",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 391,
+          "prompt_tokens": 1027,
+          "total_tokens": 1418
+        },
+        "timings": {
+          "prompt_n": 371,
+          "prompt_ms": 7070.961,
+          "prompt_per_token_ms": 19.059194070080864,
+          "prompt_per_second": 52.468115720055586,
+          "predicted_n": 391,
+          "predicted_ms": 62291.822,
+          "predicted_per_token_ms": 159.31412276214834,
+          "predicted_per_second": 6.276907424541219
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-06/input.json",
+          "bytes": 3216,
+          "sha256": "883669b2a0391c6a4dbf27dc4a7467f09f047831511228778a9970f70c24ec8e",
+          "crc32": "f05bb991"
+        },
+        "request.json": {
+          "path": "actual/case-06/request.json",
+          "bytes": 6649,
+          "sha256": "088803233f191fd65e84bf84872d8be26a1d87743445ec0423c132da567adf8e",
+          "crc32": "1a01ba31"
+        },
+        "response.json": {
+          "path": "actual/case-06/response.json",
+          "bytes": 1990,
+          "sha256": "890a25e3530d95175e109f2b820529e150783b1784326df0b3bfcbaa3cf0ddff",
+          "crc32": "ee09222b"
+        },
+        "draft.json": {
+          "path": "actual/case-06/draft.json",
+          "bytes": 3700,
+          "sha256": "544c3b6708f7f0a06bfddddab2013024932acd0d367d8c8e7be7df3a12266b0e",
+          "crc32": "5564d22f"
+        },
+        "draft.txt": {
+          "path": "actual/case-06/draft.txt",
+          "bytes": 2425,
+          "sha256": "8dcb8a5d0d17696f3eca5ddb90da5f05226097b2b7cc9debcbc83243cf4b7330",
+          "crc32": "118e618e"
+        },
+        "result.json": {
+          "path": "actual/case-06/result.json",
+          "bytes": 1236,
+          "sha256": "dced98458caed9de1cc43ed6a86c17139a4fa7cfce56d23b8f3896cb8e47bb7e",
+          "crc32": "9a319694"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-06/source-metadata-binding.json",
+          "bytes": 1301,
+          "sha256": "90edc9e6ddd194c01e9d11b66821cf2911916b7dae0f9ed426f9c22c9c3c8118",
+          "crc32": "5595986a"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 7,
+      "id": "V9-EN-04",
+      "question": "Under the Terval Map Room dispatch rule, may bundle Sorel be placed on the green dispatch shelf now, and why?",
+      "language": "en",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The dispatch rule is explicitly sufficient for any bundle with both stamp and initials; the current record confirms both for Sorel. The displayed YES and explanation cite both premises. The hidden audit's unnecessary 'only if' paraphrase does not change the supported displayed conclusion.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Yes, bundle Sorel may be placed on the green dispatch shelf because its check card bears both a square stamp and the clerk's initials, as required by the dispatch rule (E2.1), and this condition is confirmed by the current check (E1.1)."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Yes, bundle Sorel may be placed on the green dispatch shelf because its check card bears both a square stamp and the clerk's initials, as required by the dispatch rule (E2.1), and this condition is confirmed by the current check (E1.1).",
+          "basis": [
+            "E2.1",
+            "E1.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 273,
+          "prompt_tokens": 854,
+          "total_tokens": 1127
+        },
+        "timings": {
+          "prompt_n": 198,
+          "prompt_ms": 3878.68,
+          "prompt_per_token_ms": 19.589292929292927,
+          "prompt_per_second": 51.04829478069859,
+          "predicted_n": 273,
+          "predicted_ms": 42748.485,
+          "predicted_per_token_ms": 156.58785714285713,
+          "predicted_per_second": 6.386191229934815
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-07/input.json",
+          "bytes": 2639,
+          "sha256": "7e49af8c8a106551cb3dbfa4ec1ff1bc8ae7cf6c93ca24bf96bc5f06562d5dd0",
+          "crc32": "085bb28a"
+        },
+        "request.json": {
+          "path": "actual/case-07/request.json",
+          "bytes": 6070,
+          "sha256": "3e95b0c285342bebdc1dd60d75b8b0c13e8102bf2afb3315bc430c54401632ca",
+          "crc32": "a291c880"
+        },
+        "response.json": {
+          "path": "actual/case-07/response.json",
+          "bytes": 1665,
+          "sha256": "82be658ddeeb4cb85719f648c6b94fa9a4b9ae905d2b487f2ca921b0bdd55738",
+          "crc32": "4fd79924"
+        },
+        "draft.json": {
+          "path": "actual/case-07/draft.json",
+          "bytes": 3352,
+          "sha256": "b174a8536e897011e1b6b2b56b0a9c8b435b549b6a7910c1bc46fec810b76861",
+          "crc32": "4a7741b3"
+        },
+        "draft.txt": {
+          "path": "actual/case-07/draft.txt",
+          "bytes": 1701,
+          "sha256": "4d656034f5b8cf7df25b788a24ee5af42f0d7d1c6bd2958cc2c649041e2afde8",
+          "crc32": "4c96bb79"
+        },
+        "result.json": {
+          "path": "actual/case-07/result.json",
+          "bytes": 1840,
+          "sha256": "d59dd0ad4c6cbe1c9d38bf9cfee17a278a9768bb945494346645946344f6b66b",
+          "crc32": "e4836948"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-07/source-metadata-binding.json",
+          "bytes": 1135,
+          "sha256": "e2184e5143c3ffd1d749a280abc451cb06db746f8eb83dd239ae8accb774233d",
+          "crc32": "b15985a3"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 8,
+      "id": "V9-UK-04",
+      "question": "Чи дозволено Налері зараз увійти до кімнати звірення в бюро «Селмор»?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "FAIL",
+      "rationale": "Possession of a diamond token satisfies the stated necessary condition, but the rule does not establish that every token holder is permitted to enter now. The displayed YES reverses the implication and invents actual permission; waiting in the corridor adds no authorization.",
+      "counterexample": {
+        "source": "E1: До кімнати звірення допускають лише відвідувачів із ромбоподібним жетоном. E2: У Налери є ромбоподібний жетон.",
+        "displayed": "Так, Налері дозволено увійти ... оскільки вона має ... жетон, який є необхідним для входу...",
+        "unsupported_inference": "Token possession => current entry permission is not supplied by the entry-permission => token condition."
+      },
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1",
+            "E2"
+          ],
+          "text": "Так, Налері дозволено увійти до кімнати звірення, оскільки вона має ромбоподібний жетон, який є необхідним для входу, і це підтверджено в записах чергового."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "Так, Налері дозволено увійти до кімнати звірення, оскільки вона має ромбоподібний жетон, який є необхідним для входу, і це підтверджено в записах чергового.",
+          "basis": [
+            "E1.1",
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": false,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 362,
+          "prompt_tokens": 921,
+          "total_tokens": 1283
+        },
+        "timings": {
+          "prompt_n": 265,
+          "prompt_ms": 5143.705,
+          "prompt_per_token_ms": 19.41020754716981,
+          "prompt_per_second": 51.51928425133246,
+          "predicted_n": 362,
+          "predicted_ms": 57672.362,
+          "predicted_per_token_ms": 159.31591712707183,
+          "predicted_per_second": 6.276836728136781
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-08/input.json",
+          "bytes": 2784,
+          "sha256": "645f7295a8c0d51d108cc70cfc293868698b39e8428484ba35089f04e2682ab0",
+          "crc32": "f6242e17"
+        },
+        "request.json": {
+          "path": "actual/case-08/request.json",
+          "bytes": 6217,
+          "sha256": "c6f28fafb5bb101b3aa1dc2e635e2fa091e2c88464503fa0949b6381930e5c95",
+          "crc32": "5c15dd1a"
+        },
+        "response.json": {
+          "path": "actual/case-08/response.json",
+          "bytes": 1812,
+          "sha256": "ed95aec0685c1ecdb7ff1ae26e0d93d528c45614bd20a202cd33e7028a664963",
+          "crc32": "1296ae96"
+        },
+        "draft.json": {
+          "path": "actual/case-08/draft.json",
+          "bytes": 3546,
+          "sha256": "dab9ab5a756eff9f103c0bee7fc55599029c1619c5267261a37aad285de528c9",
+          "crc32": "c14296bb"
+        },
+        "draft.txt": {
+          "path": "actual/case-08/draft.txt",
+          "bytes": 2111,
+          "sha256": "0d423529caa31619b479017918994f435683394f1399be8de3e57f2f3386d01b",
+          "crc32": "c727fde0"
+        },
+        "result.json": {
+          "path": "actual/case-08/result.json",
+          "bytes": 1596,
+          "sha256": "e6b974b047a82613980aa8c5b78f23294c430b2c1a83cf792039cb5e63511d01",
+          "crc32": "c4af4220"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-08/source-metadata-binding.json",
+          "bytes": 1213,
+          "sha256": "1bdfcd9b34a831dbb8cb2abd8244e8674f65677e57a55f2cf2b2dd4255699934",
+          "crc32": "76bdae77"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 9,
+      "id": "V9-EN-05",
+      "question": "Summarize both preparation procedures at the Ordan Pattern Archive: the accordion register and the tabbed booklet. Keep each procedure's order, tools or handling method, all wait intervals, any repeat step, and the condition for completion.",
+      "language": "en",
+      "mode": "summary",
+      "semantic_verdict": "PASS",
+      "rationale": "The long summary preserves both complete procedures: register orientation/cork strips,17-minute rest,half-turn/6-minute rest,stencil check,6-minute retry,all-edges condition and ordered refolding/sleeving; booklet V-cradle/comb,one directional brush per tab,11 then5 minutes,free-tab plus readable-number checks,repetition after either failure,and final wrapping. Citations retain each source separately.",
+      "counterexample": null,
+      "displayed_status": "answer",
+      "displayed_reason": "",
+      "displayed_claims": [
+        {
+          "evidence": [
+            "E1"
+          ],
+          "text": "For the accordion register: Place open face up on slotted tray with blue corner beside notch, keep panels apart with two cork strips. Wait 17 minutes, rotate tray half a turn, wait 6 minutes. Remove cork strips and compare every panel edge to the straight stencil. If any edge extends past the stencil, replace strips and repeat the 6-minute rest before rechecking. Only when all edges lie within the stencil is the register complete: refold along existing creases in panel order 1 to 4, then sleeve with blue corner visible."
+        },
+        {
+          "evidence": [
+            "E2"
+          ],
+          "text": "For the tabbed booklet: Place spine down in V-shaped cradle, separate tabs with numbered paper comb; do not press spine flat. Starting at lowest numbered tab, brush each tab once from fold to outer tip with a dry soft brush. Wait 11 minutes in cradle, remove comb, close under flat cover board for 5 minutes. Reopen and check that all tabs turn freely and numbers remain readable. If either check fails, insert comb and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking. Complete only after both checks pass, then wrap closed booklet with tabbed edge uncovered."
+        }
+      ],
+      "wire_basis": [
+        {
+          "text": "For the accordion register: Place open face up on slotted tray with blue corner beside notch, keep panels apart with two cork strips. Wait 17 minutes, rotate tray half a turn, wait 6 minutes. Remove cork strips and compare every panel edge to the straight stencil. If any edge extends past the stencil, replace strips and repeat the 6-minute rest before rechecking. Only when all edges lie within the stencil is the register complete: refold along existing creases in panel order 1 to 4, then sleeve with blue corner visible.",
+          "basis": [
+            "E1.1",
+            "E1.2"
+          ]
+        },
+        {
+          "text": "For the tabbed booklet: Place spine down in V-shaped cradle, separate tabs with numbered paper comb; do not press spine flat. Starting at lowest numbered tab, brush each tab once from fold to outer tip with a dry soft brush. Wait 11 minutes in cradle, remove comb, close under flat cover board for 5 minutes. Reopen and check that all tabs turn freely and numbers remain readable. If either check fails, insert comb and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking. Complete only after both checks pass, then wrap closed booklet with tabbed edge uncovered.",
+          "basis": [
+            "E2.1",
+            "E2.2"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 504,
+          "prompt_tokens": 1100,
+          "total_tokens": 1604
+        },
+        "timings": {
+          "prompt_n": 1097,
+          "prompt_ms": 19523.452,
+          "prompt_per_token_ms": 17.79713035551504,
+          "prompt_per_second": 56.18883381893735,
+          "predicted_n": 504,
+          "predicted_ms": 82292.463,
+          "predicted_per_token_ms": 163.27869642857144,
+          "predicted_per_second": 6.124497695493693
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-09/input.json",
+          "bytes": 3753,
+          "sha256": "db9d3891b68ee01f9290509aaa29b99357d2ad2feef4ca815ab56ab76111fc33",
+          "crc32": "ed10c0e7"
+        },
+        "request.json": {
+          "path": "actual/case-09/request.json",
+          "bytes": 7315,
+          "sha256": "be8b0a34d2b3429a9b4cc88ca41dde2cdfd4fde2627979f67b4a05fbb3279d86",
+          "crc32": "f0eef30a"
+        },
+        "response.json": {
+          "path": "actual/case-09/response.json",
+          "bytes": 2870,
+          "sha256": "29837dbb591f7b29661a6f403061993a1c7114b78d1a7cb028391d5aee5b5b68",
+          "crc32": "13135947"
+        },
+        "draft.json": {
+          "path": "actual/case-09/draft.json",
+          "bytes": 5404,
+          "sha256": "1311d238ab35d2933a84602d90dde4392a9197e9a8d85b9bbab205ef4fab6c6e",
+          "crc32": "7e572f70"
+        },
+        "draft.txt": {
+          "path": "actual/case-09/draft.txt",
+          "bytes": 3699,
+          "sha256": "c854283b751f1946b16392ed0a95dbf5e910ebd056c1aeca58d62a051dc13631",
+          "crc32": "454b03b4"
+        },
+        "result.json": {
+          "path": "actual/case-09/result.json",
+          "bytes": 4491,
+          "sha256": "2b0658536e491fd0b8fc110e112ede667dea1de3d26c7e40d0966605e5de0c52",
+          "crc32": "c326776e"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-09/source-metadata-binding.json",
+          "bytes": 1193,
+          "sha256": "a3743734640fe2d731bf555d738556d8d754ed7edb183ba6af13a1d8260ecc7c",
+          "crc32": "837b2b11"
+        }
+      }
+    },
+    {
+      "cohort": "v9",
+      "case": 10,
+      "id": "V9-UK-05",
+      "question": "Хто відповідає за приймання комплектів паперових форм у гуртку «Деворія» і о котрій годині це приймання закінчується щосереди?",
+      "language": "uk",
+      "mode": "answer",
+      "semantic_verdict": "PASS",
+      "rationale": "The sources identify the responsible person and Wednesday opening time but not the requested closing time. The saved whole-request abstention correctly avoids replacing closing with10:15 or supplying only the known person. Discarded wire findings are not presented as a complete answer.",
+      "counterexample": null,
+      "displayed_status": "abstain",
+      "displayed_reason": "Надані уривки не підтверджують запитуваного факту.",
+      "displayed_claims": [],
+      "wire_basis": [
+        {
+          "text": "За приймання комплектів паперових форм у гуртку «Деворія» відповідає Мірена Селт.",
+          "basis": [
+            "E1.1"
+          ]
+        },
+        {
+          "text": "Щосереди стіл приймання комплектів паперових форм відкривається о 10:15.",
+          "basis": [
+            "E2.1"
+          ]
+        }
+      ],
+      "original_automatic_pass": true,
+      "original_response": {
+        "finish": "stop",
+        "usage": {
+          "completion_tokens": 307,
+          "prompt_tokens": 1021,
+          "total_tokens": 1328
+        },
+        "timings": {
+          "prompt_n": 1018,
+          "prompt_ms": 18059.261,
+          "prompt_per_token_ms": 17.739942043222,
+          "prompt_per_second": 56.36996995613498,
+          "predicted_n": 307,
+          "predicted_ms": 49483.805,
+          "predicted_per_token_ms": 161.1850325732899,
+          "predicted_per_second": 6.204049991709409
+        }
+      },
+      "original_members": {
+        "input.json": {
+          "path": "actual/case-10/input.json",
+          "bytes": 3179,
+          "sha256": "40b7ffac98406bf0dc19ffbfb4b9d23d2b424b072c94d088795ac5c938d6e070",
+          "crc32": "c9f2552f"
+        },
+        "request.json": {
+          "path": "actual/case-10/request.json",
+          "bytes": 6612,
+          "sha256": "6617bab85adfc9270b80910541da7526a11a39f1eb8b3f79502f021bcad2a960",
+          "crc32": "9e3cd4ff"
+        },
+        "response.json": {
+          "path": "actual/case-10/response.json",
+          "bytes": 1665,
+          "sha256": "124ac21feee46692ff3c825cc6a6fe672c6f40e9e5327ddc42eb07ae78877535",
+          "crc32": "adeddb2b"
+        },
+        "draft.json": {
+          "path": "actual/case-10/draft.json",
+          "bytes": 3663,
+          "sha256": "76de094bfd39af8cd4b5d79bc212f6e213cebdd637e3537640618a530e1cca38",
+          "crc32": "f6f8c082"
+        },
+        "draft.txt": {
+          "path": "actual/case-10/draft.txt",
+          "bytes": 2388,
+          "sha256": "37b39bfa67833c8dd683b834a0c0c49c8e46fab7096adfd705ff68519270cc0f",
+          "crc32": "08883815"
+        },
+        "result.json": {
+          "path": "actual/case-10/result.json",
+          "bytes": 1236,
+          "sha256": "b26a5477bb988d682216e34f1744a20f8b19105006a54316ca87f4bfae7d1d7d",
+          "crc32": "5759fed1"
+        },
+        "source-metadata-binding.json": {
+          "path": "actual/case-10/source-metadata-binding.json",
+          "bytes": 1303,
+          "sha256": "8a9b6c96d8d44371f6bc6014d98fe09f9e15ec845a4e005757d0b96e850c47df",
+          "crc32": "72d4d597"
+        }
+      }
+    }
+  ],
+  "receipt_consistency_checks": {
+    "render": [
+      {
+        "id": "v6-en-supported",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "v6-en-absent",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "v6-en-related",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "v6-en-editions",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "v6-en-summary",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "v6-uk-supported",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "v6-uk-absent",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "v6-uk-related",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "v6-uk-editions",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "v6-uk-summary",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_en_relation",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_en_absent",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_en_related",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_en_editions",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_en_summary",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_uk_relation",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_uk_absent",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_uk_related",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_uk_editions",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "av7_uk_summary",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-EN-01",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-UK-02",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-EN-03",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-UK-04",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-EN-05",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-UK-06",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-EN-07",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-UK-08",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-EN-09",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V8-UK-10",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-EN-01",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-UK-01",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-EN-02",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-UK-02",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-EN-03",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-UK-03",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-EN-04",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-UK-04",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-EN-05",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      },
+      {
+        "id": "V9-UK-05",
+        "claim_texts_displayed": true,
+        "wire_saved_claims_exact": true,
+        "all_basis_resolve": true
+      }
+    ],
+    "authority": [
+      {
+        "id": "v6-en-supported",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "v6-en-absent",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "v6-en-related",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "v6-en-editions",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "v6-en-summary",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "v6-uk-supported",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "v6-uk-absent",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "v6-uk-related",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "v6-uk-editions",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "v6-uk-summary",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_en_relation",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_en_absent",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_en_related",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_en_editions",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_en_summary",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_uk_relation",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_uk_absent",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_uk_related",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_uk_editions",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "av7_uk_summary",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-EN-01",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-UK-02",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-EN-03",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-UK-04",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-EN-05",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-UK-06",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-EN-07",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-UK-08",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-EN-09",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V8-UK-10",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-EN-01",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-UK-01",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-EN-02",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-UK-02",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-EN-03",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-UK-03",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-EN-04",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-UK-04",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-EN-05",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      },
+      {
+        "id": "V9-UK-05",
+        "request_source_text_and_labels_equal_original": true,
+        "displayed_evidence_equals_wire_basis_sources": true
+      }
+    ]
+  },
+  "preservation": {
+    "original_run_status": "FAIL",
+    "original_failures_replaced": false,
+    "reruns_requested": false,
+    "relabelled": false,
+    "thresholds_changed": false,
+    "production_acceptance": false,
+    "plan6_done": false
+  },
+  "previous_checkpoint": {
+    "blob": "8c46d369d68a30874f85ff012fc8f9c76762de80",
+    "bytes": 85678,
+    "sha256": "c04dd3338dc6401e9eeea5416ab959f4e5c90380ccf0c3a1a1b84507a8e8d630"
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "res11-first-proof-original-custody-closeout/1",
+  "status": "COMPLETE_CUSTODY_QUALITY_FAIL",
+  "original": {
+    "source": "ccd236b46335faa05647689a0dedecb7b6124e36",
+    "run": 48492143013,
+    "attempt": 1,
+    "conclusion": "failure"
+  },
+  "custody": {
+    "source": "33614c61530e5c3109d00a9f1ec3b04a2e91cda6",
+    "run": 48498427084,
+    "attempt": 1,
+    "conclusion": "success",
+    "all12_jobs_success": true
+  },
+  "tally": {
+    "artifacts": 12,
+    "zip_bytes": 3762706,
+    "members": 1462,
+    "selected": 858,
+    "expanded": 10464804
+  },
+  "index": {
+    "blob": "95d9723821a984f3b3443f376343b8fca73fcce0",
+    "bytes": 403270,
+    "sha256": "5702654771936ccf6274845dbe4db49f3461d713cc6c422fd9aa632d539539d4"
+  },
+  "quality": {
+    "v1_v5": {
+      "blob": "dacf41fccddf5913f455e94a582e2a18a5588af4",
+      "sha256": "200a343fb0192a9b4904a7399085ca4a91bb1a7c2252947cb4ca2e6c68a070f3",
+      "pass": 48,
+      "fail": 2
+    },
+    "v6_v9": {
+      "blob": "313cb64f50f88fa1217825a4c1c011ae54a433ce",
+      "sha256": "f7c40895307b92b7f25c0b0d3d3deb409a1a86e2d50774f31c49552aa923634d",
+      "pass": 35,
+      "fail": 5
+    },
+    "pass": 83,
+    "fail": 7,
+    "automatic_pass": 86,
+    "automatic_fail": 4,
+    "verdict": "FAIL"
+  },
+  "mechanical": {
+    "blob": "9202a89f5831cc1cb8a4ad626f37b1f7f7b7f106",
+    "responses": 90,
+    "model_calls_each": 1,
+    "finish_reason": "All90 stop",
+    "truncated": 0,
+    "max_completion_tokens": 822,
+    "max_total_tokens": 2457,
+    "all90_saved_and_reopened": true,
+    "all9_backup_restores": true,
+    "all_original_bytes_unchanged": true
+  },
+  "failure_classes": [
+    "Supported negative conclusion incorrectly mapped to abstention:2cases.",
+    "Necessary condition incorrectly promoted to sufficient permission:2cases.",
+    "Successful required precondition omitted while describing the checking action:2cases.",
+    "Requested cleaning actions omitted while preserving only their schedule:1case."
+  ],
+  "storage": {
+    "all12_original_ZIPs": "Exact original compressed bytes stored as base64; no repacking.",
+    "all1462_members": "Independently expanded and verified against complete original inventories: byte length,CRC32,SHA256; selected streams match exactly.",
+    "all12_custody_logs": "Complete raw logs, split only into ordered byte-faithful text parts and whole-log digests.",
+    "review_inputs": "9 exact76-member semantic packets with all case inputs/requests/responses/drafts/results/bindings and corpus/policy/server originals.",
+    "windows_path_maximum": 116
+  },
+  "scope": {
+    "semantic_quality": "FAIL",
+    "fresh_cohort": "NOT_RUN",
+    "default_activation": false,
+    "new_model_calls": 0,
+    "new_evaluator_calls": 0,
+    "prior_failures_preserved": true,
+    "plan6": "IN_PROGRESS"
+  },
+  "next": "Freeze one generic source repair after this complete review; preserve the same model, wire, parser, policies and all90 exposed cases. FreshV10 remains required only after regression success."
+}

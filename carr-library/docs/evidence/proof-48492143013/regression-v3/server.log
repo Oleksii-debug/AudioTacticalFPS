@@ -1,0 +1,377 @@
+load_backend: loaded RPC backend from /home/runner/work/_temp/res11-reasoned-runtime/runtime/build/bin/libggml-rpc.so
+load_backend: loaded CPU backend from /home/runner/work/_temp/res11-reasoned-runtime/runtime/build/bin/libggml-cpu-icelake.so
+build: 6000 (4762ad73) with cc (Ubuntu 11.4.0-1ubuntu1~22.04) 11.4.0 for x86_64-linux-gnu
+system info: n_threads = 2, n_threads_batch = 2, total_threads = 4
+
+system_info: n_threads = 2 (n_threads_batch = 2) / 4 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+
+main: binding port with default address family
+main: HTTP server is listening, hostname: 127.0.0.1, port: 18089, http threads: 3
+main: loading model
+srv    load_model: loading model '/home/runner/work/_temp/res11-reasoned-runtime/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf'
+llama_model_loader: loaded meta data with 36 key-value pairs and 398 tensors from /home/runner/work/_temp/res11-reasoned-runtime/Qwen_Qwen3-4B-Instruct-2507-Q8_0.gguf (version GGUF V3 (latest))
+llama_model_loader: Dumping metadata keys/values. Note: KV overrides do not apply in this output.
+llama_model_loader: - kv   0:                       general.architecture str              = qwen3
+llama_model_loader: - kv   1:                               general.type str              = model
+llama_model_loader: - kv   2:                               general.name str              = Qwen3 4B Instruct 2507
+llama_model_loader: - kv   3:                            general.version str              = 2507
+llama_model_loader: - kv   4:                           general.finetune str              = Instruct
+llama_model_loader: - kv   5:                           general.basename str              = Qwen3
+llama_model_loader: - kv   6:                         general.size_label str              = 4B
+llama_model_loader: - kv   7:                            general.license str              = apache-2.0
+llama_model_loader: - kv   8:                       general.license.link str              = https://huggingface.co/Qwen/Qwen3-4B-...
+llama_model_loader: - kv   9:                               general.tags arr[str,1]       = ["text-generation"]
+llama_model_loader: - kv  10:                          qwen3.block_count u32              = 36
+llama_model_loader: - kv  11:                       qwen3.context_length u32              = 262144
+llama_model_loader: - kv  12:                     qwen3.embedding_length u32              = 2560
+llama_model_loader: - kv  13:                  qwen3.feed_forward_length u32              = 9728
+llama_model_loader: - kv  14:                 qwen3.attention.head_count u32              = 32
+llama_model_loader: - kv  15:              qwen3.attention.head_count_kv u32              = 8
+llama_model_loader: - kv  16:                       qwen3.rope.freq_base f32              = 5000000.000000
+llama_model_loader: - kv  17:     qwen3.attention.layer_norm_rms_epsilon f32              = 0.000001
+llama_model_loader: - kv  18:                 qwen3.attention.key_length u32              = 128
+llama_model_loader: - kv  19:               qwen3.attention.value_length u32              = 128
+llama_model_loader: - kv  20:                       tokenizer.ggml.model str              = gpt2
+llama_model_loader: - kv  21:                         tokenizer.ggml.pre str              = qwen2
+srv  log_server_r: request: GET /health 127.0.0.1 503
+llama_model_loader: - kv  22:                      tokenizer.ggml.tokens arr[str,151936]  = ["!", "\"", "#", "$", "%", "&", "'", ...
+llama_model_loader: - kv  23:                  tokenizer.ggml.token_type arr[i32,151936]  = [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, ...
+llama_model_loader: - kv  24:                      tokenizer.ggml.merges arr[str,151387]  = ["Ġ Ġ", "ĠĠ ĠĠ", "i n", "Ġ t",...
+llama_model_loader: - kv  25:                tokenizer.ggml.eos_token_id u32              = 151645
+llama_model_loader: - kv  26:            tokenizer.ggml.padding_token_id u32              = 151643
+llama_model_loader: - kv  27:                tokenizer.ggml.bos_token_id u32              = 151643
+llama_model_loader: - kv  28:               tokenizer.ggml.add_bos_token bool             = false
+llama_model_loader: - kv  29:                    tokenizer.chat_template str              = {%- if tools %}\n    {{- '<|im_start|>...
+llama_model_loader: - kv  30:               general.quantization_version u32              = 2
+llama_model_loader: - kv  31:                          general.file_type u32              = 7
+llama_model_loader: - kv  32:                      quantize.imatrix.file str              = /models_out/Qwen3-4B-Instruct-2507-GG...
+llama_model_loader: - kv  33:                   quantize.imatrix.dataset str              = /training_dir/calibration_datav3.txt
+llama_model_loader: - kv  34:             quantize.imatrix.entries_count u32              = 252
+llama_model_loader: - kv  35:              quantize.imatrix.chunks_count u32              = 497
+llama_model_loader: - type  f32:  145 tensors
+llama_model_loader: - type q8_0:  253 tensors
+print_info: file format = GGUF V3 (latest)
+print_info: file type   = Q8_0
+print_info: file size   = 3.98 GiB (8.50 BPW) 
+load: special tokens cache size = 26
+load: token to piece cache size = 0.9311 MB
+print_info: arch             = qwen3
+print_info: vocab_only       = 0
+print_info: n_ctx_train      = 262144
+print_info: n_embd           = 2560
+print_info: n_layer          = 36
+print_info: n_head           = 32
+print_info: n_head_kv        = 8
+print_info: n_rot            = 128
+print_info: n_swa            = 0
+print_info: is_swa_any       = 0
+print_info: n_embd_head_k    = 128
+print_info: n_embd_head_v    = 128
+print_info: n_gqa            = 4
+print_info: n_embd_k_gqa     = 1024
+print_info: n_embd_v_gqa     = 1024
+print_info: f_norm_eps       = 0.0e+00
+print_info: f_norm_rms_eps   = 1.0e-06
+print_info: f_clamp_kqv      = 0.0e+00
+print_info: f_max_alibi_bias = 0.0e+00
+print_info: f_logit_scale    = 0.0e+00
+print_info: f_attn_scale     = 0.0e+00
+print_info: n_ff             = 9728
+print_info: n_expert         = 0
+print_info: n_expert_used    = 0
+print_info: causal attn      = 1
+print_info: pooling type     = 0
+print_info: rope type        = 2
+print_info: rope scaling     = linear
+print_info: freq_base_train  = 5000000.0
+print_info: freq_scale_train = 1
+print_info: n_ctx_orig_yarn  = 262144
+print_info: rope_finetuned   = unknown
+print_info: model type       = 4B
+print_info: model params     = 4.02 B
+print_info: general.name     = Qwen3 4B Instruct 2507
+print_info: vocab type       = BPE
+print_info: n_vocab          = 151936
+print_info: n_merges         = 151387
+print_info: BOS token        = 151643 '<|endoftext|>'
+print_info: EOS token        = 151645 '<|im_end|>'
+print_info: EOT token        = 151645 '<|im_end|>'
+print_info: PAD token        = 151643 '<|endoftext|>'
+print_info: LF token         = 198 'Ċ'
+print_info: FIM PRE token    = 151659 '<|fim_prefix|>'
+print_info: FIM SUF token    = 151661 '<|fim_suffix|>'
+print_info: FIM MID token    = 151660 '<|fim_middle|>'
+print_info: FIM PAD token    = 151662 '<|fim_pad|>'
+print_info: FIM REP token    = 151663 '<|repo_name|>'
+print_info: FIM SEP token    = 151664 '<|file_sep|>'
+print_info: EOG token        = 151643 '<|endoftext|>'
+print_info: EOG token        = 151645 '<|im_end|>'
+print_info: EOG token        = 151662 '<|fim_pad|>'
+print_info: EOG token        = 151663 '<|repo_name|>'
+print_info: EOG token        = 151664 '<|file_sep|>'
+print_info: max token length = 256
+load_tensors: loading model tensors, this can take a while... (mmap = true)
+load_tensors: offloading 0 repeating layers to GPU
+load_tensors: offloaded 0/37 layers to GPU
+load_tensors:   CPU_Mapped model buffer size =  4076.43 MiB
+............................................................................................
+llama_context: constructing llama_context
+llama_context: non-unified KV cache requires ggml_set_rows() - forcing unified KV cache
+llama_context: n_seq_max     = 1
+llama_context: n_ctx         = 4096
+llama_context: n_ctx_per_seq = 4096
+llama_context: n_batch       = 2048
+llama_context: n_ubatch      = 512
+llama_context: causal_attn   = 1
+llama_context: flash_attn    = 0
+llama_context: kv_unified    = true
+llama_context: freq_base     = 5000000.0
+llama_context: freq_scale    = 1
+llama_context: n_ctx_per_seq (4096) < n_ctx_train (262144) -- the full capacity of the model will not be utilized
+llama_context:        CPU  output buffer size =     0.58 MiB
+llama_kv_cache_unified:        CPU KV buffer size =   576.00 MiB
+llama_kv_cache_unified: size =  576.00 MiB (  4096 cells,  36 layers,  1/ 1 seqs), K (f16):  288.00 MiB, V (f16):  288.00 MiB
+llama_kv_cache_unified: LLAMA_SET_ROWS=0, using old ggml_cpy() method for backwards compatibility
+llama_context:        CPU compute buffer size =   301.75 MiB
+llama_context: graph nodes  = 1482
+llama_context: graph splits = 1
+common_init_from_params: added <|endoftext|> logit bias = -inf
+common_init_from_params: added <|im_end|> logit bias = -inf
+common_init_from_params: added <|fim_pad|> logit bias = -inf
+common_init_from_params: added <|repo_name|> logit bias = -inf
+common_init_from_params: added <|file_sep|> logit bias = -inf
+common_init_from_params: setting dry_penalty_last_n to ctx_size = 4096
+common_init_from_params: warming up the model with an empty run - please wait ... (--no-warmup to disable)
+srv          init: initializing slots, n_slots = 1
+slot         init: id  0 | task -1 | new slot n_ctx_slot = 4096
+main: model loaded
+main: chat template, chat_template: {%- if tools %}
+    {{- '<|im_start|>system\n' }}
+    {%- if messages[0].role == 'system' %}
+        {{- messages[0].content + '\n\n' }}
+    {%- endif %}
+    {{- "# Tools\n\nYou may call one or more functions to assist with the user query.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>" }}
+    {%- for tool in tools %}
+        {{- "\n" }}
+        {{- tool | tojson }}
+    {%- endfor %}
+    {{- "\n</tools>\n\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\n<tool_call>\n{\"name\": <function-name>, \"arguments\": <args-json-object>}\n</tool_call><|im_end|>\n" }}
+{%- else %}
+    {%- if messages[0].role == 'system' %}
+        {{- '<|im_start|>system\n' + messages[0].content + '<|im_end|>\n' }}
+    {%- endif %}
+{%- endif %}
+{%- set ns = namespace(multi_step_tool=true, last_query_index=messages|length - 1) %}
+{%- for message in messages[::-1] %}
+    {%- set index = (messages|length - 1) - loop.index0 %}
+    {%- if ns.multi_step_tool and message.role == "user" and message.content is string and not(message.content.startswith('<tool_response>') and message.content.endswith('</tool_response>')) %}
+        {%- set ns.multi_step_tool = false %}
+        {%- set ns.last_query_index = index %}
+    {%- endif %}
+{%- endfor %}
+{%- for message in messages %}
+    {%- if message.content is string %}
+        {%- set content = message.content %}
+    {%- else %}
+        {%- set content = '' %}
+    {%- endif %}
+    {%- if (message.role == "user") or (message.role == "system" and not loop.first) %}
+        {{- '<|im_start|>' + message.role + '\n' + content + '<|im_end|>' + '\n' }}
+    {%- elif message.role == "assistant" %}
+        {%- set reasoning_content = '' %}
+        {%- if message.reasoning_content is string %}
+            {%- set reasoning_content = message.reasoning_content %}
+        {%- else %}
+            {%- if '</think>' in content %}
+                {%- set reasoning_content = content.split('</think>')[0].rstrip('\n').split('<think>')[-1].lstrip('\n') %}
+                {%- set content = content.split('</think>')[-1].lstrip('\n') %}
+            {%- endif %}
+        {%- endif %}
+        {%- if loop.index0 > ns.last_query_index %}
+            {%- if loop.last or (not loop.last and reasoning_content) %}
+                {{- '<|im_start|>' + message.role + '\n<think>\n' + reasoning_content.strip('\n') + '\n</think>\n\n' + content.lstrip('\n') }}
+            {%- else %}
+                {{- '<|im_start|>' + message.role + '\n' + content }}
+            {%- endif %}
+        {%- else %}
+            {{- '<|im_start|>' + message.role + '\n' + content }}
+        {%- endif %}
+        {%- if message.tool_calls %}
+            {%- for tool_call in message.tool_calls %}
+                {%- if (loop.first and content) or (not loop.first) %}
+                    {{- '\n' }}
+                {%- endif %}
+                {%- if tool_call.function %}
+                    {%- set tool_call = tool_call.function %}
+                {%- endif %}
+                {{- '<tool_call>\n{"name": "' }}
+                {{- tool_call.name }}
+                {{- '", "arguments": ' }}
+                {%- if tool_call.arguments is string %}
+                    {{- tool_call.arguments }}
+                {%- else %}
+                    {{- tool_call.arguments | tojson }}
+                {%- endif %}
+                {{- '}\n</tool_call>' }}
+            {%- endfor %}
+        {%- endif %}
+        {{- '<|im_end|>\n' }}
+    {%- elif message.role == "tool" %}
+        {%- if loop.first or (messages[loop.index0 - 1].role != "tool") %}
+            {{- '<|im_start|>user' }}
+        {%- endif %}
+        {{- '\n<tool_response>\n' }}
+        {{- content }}
+        {{- '\n</tool_response>' }}
+        {%- if loop.last or (messages[loop.index0 + 1].role != "tool") %}
+            {{- '<|im_end|>\n' }}
+        {%- endif %}
+    {%- endif %}
+{%- endfor %}
+{%- if add_generation_prompt %}
+    {{- '<|im_start|>assistant\n' }}
+{%- endif %}, example_format: '<|im_start|>system
+You are a helpful assistant<|im_end|>
+<|im_start|>user
+Hello<|im_end|>
+<|im_start|>assistant
+Hi there<|im_end|>
+<|im_start|>user
+How are you?<|im_end|>
+<|im_start|>assistant
+'
+main: server is listening on http://127.0.0.1:18089 - starting the main loop
+srv  update_slots: all slots are idle
+srv  log_server_r: request: GET /health 127.0.0.1 200
+srv  log_server_r: request: GET /health 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 0 | processing task
+slot update_slots: id  0 | task 0 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 784
+slot update_slots: id  0 | task 0 | kv cache rm [0, end)
+slot update_slots: id  0 | task 0 | prompt processing progress, n_past = 784, n_tokens = 784, progress = 1.000000
+slot update_slots: id  0 | task 0 | prompt done, n_past = 784, n_tokens = 784
+slot      release: id  0 | task 0 | stop processing: n_past = 911, truncated = 0
+slot print_timing: id  0 | task 0 | 
+prompt eval time =   30184.15 ms /   784 tokens (   38.50 ms per token,    25.97 tokens per second)
+       eval time =   20829.19 ms /   128 tokens (  162.73 ms per token,     6.15 tokens per second)
+      total time =   51013.35 ms /   912 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 129 | processing task
+slot update_slots: id  0 | task 129 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 884
+slot update_slots: id  0 | task 129 | kv cache rm [656, end)
+slot update_slots: id  0 | task 129 | prompt processing progress, n_past = 884, n_tokens = 228, progress = 0.257919
+slot update_slots: id  0 | task 129 | prompt done, n_past = 884, n_tokens = 228
+slot      release: id  0 | task 129 | stop processing: n_past = 1131, truncated = 0
+slot print_timing: id  0 | task 129 | 
+prompt eval time =    9252.84 ms /   228 tokens (   40.58 ms per token,    24.64 tokens per second)
+       eval time =   40934.46 ms /   248 tokens (  165.06 ms per token,     6.06 tokens per second)
+      total time =   50187.30 ms /   476 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 378 | processing task
+slot update_slots: id  0 | task 378 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 774
+slot update_slots: id  0 | task 378 | kv cache rm [656, end)
+slot update_slots: id  0 | task 378 | prompt processing progress, n_past = 774, n_tokens = 118, progress = 0.152455
+slot update_slots: id  0 | task 378 | prompt done, n_past = 774, n_tokens = 118
+slot      release: id  0 | task 378 | stop processing: n_past = 910, truncated = 0
+slot print_timing: id  0 | task 378 | 
+prompt eval time =    4777.44 ms /   118 tokens (   40.49 ms per token,    24.70 tokens per second)
+       eval time =   22089.15 ms /   137 tokens (  161.23 ms per token,     6.20 tokens per second)
+      total time =   26866.59 ms /   255 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 516 | processing task
+slot update_slots: id  0 | task 516 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 875
+slot update_slots: id  0 | task 516 | kv cache rm [656, end)
+slot update_slots: id  0 | task 516 | prompt processing progress, n_past = 875, n_tokens = 219, progress = 0.250286
+slot update_slots: id  0 | task 516 | prompt done, n_past = 875, n_tokens = 219
+slot      release: id  0 | task 516 | stop processing: n_past = 1072, truncated = 0
+slot print_timing: id  0 | task 516 | 
+prompt eval time =    8981.81 ms /   219 tokens (   41.01 ms per token,    24.38 tokens per second)
+       eval time =   32381.57 ms /   198 tokens (  163.54 ms per token,     6.11 tokens per second)
+      total time =   41363.37 ms /   417 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 715 | processing task
+slot update_slots: id  0 | task 715 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 780
+slot update_slots: id  0 | task 715 | kv cache rm [656, end)
+slot update_slots: id  0 | task 715 | prompt processing progress, n_past = 780, n_tokens = 124, progress = 0.158974
+slot update_slots: id  0 | task 715 | prompt done, n_past = 780, n_tokens = 124
+slot      release: id  0 | task 715 | stop processing: n_past = 947, truncated = 0
+slot print_timing: id  0 | task 715 | 
+prompt eval time =    4927.19 ms /   124 tokens (   39.74 ms per token,    25.17 tokens per second)
+       eval time =   27123.66 ms /   168 tokens (  161.45 ms per token,     6.19 tokens per second)
+      total time =   32050.85 ms /   292 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 884 | processing task
+slot update_slots: id  0 | task 884 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 855
+slot update_slots: id  0 | task 884 | kv cache rm [656, end)
+slot update_slots: id  0 | task 884 | prompt processing progress, n_past = 855, n_tokens = 199, progress = 0.232749
+slot update_slots: id  0 | task 884 | prompt done, n_past = 855, n_tokens = 199
+slot      release: id  0 | task 884 | stop processing: n_past = 1044, truncated = 0
+slot print_timing: id  0 | task 884 | 
+prompt eval time =    8079.88 ms /   199 tokens (   40.60 ms per token,    24.63 tokens per second)
+       eval time =   31124.84 ms /   190 tokens (  163.81 ms per token,     6.10 tokens per second)
+      total time =   39204.73 ms /   389 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 1075 | processing task
+slot update_slots: id  0 | task 1075 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 880
+slot update_slots: id  0 | task 1075 | kv cache rm [656, end)
+slot update_slots: id  0 | task 1075 | prompt processing progress, n_past = 880, n_tokens = 224, progress = 0.254545
+slot update_slots: id  0 | task 1075 | prompt done, n_past = 880, n_tokens = 224
+slot      release: id  0 | task 1075 | stop processing: n_past = 1054, truncated = 0
+slot print_timing: id  0 | task 1075 | 
+prompt eval time =    9067.23 ms /   224 tokens (   40.48 ms per token,    24.70 tokens per second)
+       eval time =   28543.21 ms /   175 tokens (  163.10 ms per token,     6.13 tokens per second)
+      total time =   37610.44 ms /   399 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 1251 | processing task
+slot update_slots: id  0 | task 1251 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 1066
+slot update_slots: id  0 | task 1251 | kv cache rm [656, end)
+slot update_slots: id  0 | task 1251 | prompt processing progress, n_past = 1066, n_tokens = 410, progress = 0.384615
+slot update_slots: id  0 | task 1251 | prompt done, n_past = 1066, n_tokens = 410
+slot      release: id  0 | task 1251 | stop processing: n_past = 1458, truncated = 0
+slot print_timing: id  0 | task 1251 | 
+prompt eval time =   17663.36 ms /   410 tokens (   43.08 ms per token,    23.21 tokens per second)
+       eval time =   66215.10 ms /   393 tokens (  168.49 ms per token,     5.94 tokens per second)
+      total time =   83878.46 ms /   803 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 1645 | processing task
+slot update_slots: id  0 | task 1645 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 855
+slot update_slots: id  0 | task 1645 | kv cache rm [3, end)
+slot update_slots: id  0 | task 1645 | prompt processing progress, n_past = 855, n_tokens = 852, progress = 0.996491
+slot update_slots: id  0 | task 1645 | prompt done, n_past = 855, n_tokens = 852
+slot      release: id  0 | task 1645 | stop processing: n_past = 1123, truncated = 0
+slot print_timing: id  0 | task 1645 | 
+prompt eval time =   33161.58 ms /   852 tokens (   38.92 ms per token,    25.69 tokens per second)
+       eval time =   43474.23 ms /   269 tokens (  161.61 ms per token,     6.19 tokens per second)
+      total time =   76635.81 ms /  1121 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv  params_from_: Chat format: Content-only
+slot launch_slot_: id  0 | task 1915 | processing task
+slot update_slots: id  0 | task 1915 | new prompt, n_ctx_slot = 4096, n_keep = 0, n_prompt_tokens = 995
+slot update_slots: id  0 | task 1915 | kv cache rm [653, end)
+slot update_slots: id  0 | task 1915 | prompt processing progress, n_past = 995, n_tokens = 342, progress = 0.343719
+slot update_slots: id  0 | task 1915 | prompt done, n_past = 995, n_tokens = 342
+slot      release: id  0 | task 1915 | stop processing: n_past = 1447, truncated = 0
+slot print_timing: id  0 | task 1915 | 
+prompt eval time =   14516.95 ms /   342 tokens (   42.45 ms per token,    23.56 tokens per second)
+       eval time =   75509.23 ms /   453 tokens (  166.69 ms per token,     6.00 tokens per second)
+      total time =   90026.18 ms /   795 tokens
+srv  update_slots: all slots are idle
+srv  log_server_r: request: POST /v1/chat/completions 127.0.0.1 200
+srv    operator(): operator(): cleaning up before exit...
