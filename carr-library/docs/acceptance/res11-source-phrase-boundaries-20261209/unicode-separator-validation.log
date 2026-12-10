@@ -1,0 +1,62 @@
+RUN: required suite: tests/search/test_res11_concept_coverage.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/b385f3b6c0c0/plan6-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 43 items
+
+tests/search/test_res11_concept_coverage.py::test_query_concepts_cannot_be_assembled_from_different_source_windows PASSED [  2%]
+tests/search/test_res11_concept_coverage.py::test_one_complete_window_admits_the_original_full_ranking_without_reordering PASSED [  4%]
+tests/search/test_res11_concept_coverage.py::test_single_window_scope_does_not_bypass_missing_concepts PASSED [  6%]
+tests/search/test_res11_concept_coverage.py::test_only_four_strongest_whole_query_windows_are_inspected PASSED [  9%]
+tests/search/test_res11_concept_coverage.py::test_weak_whole_query_does_not_start_phrase_inference PASSED [ 11%]
+tests/search/test_res11_concept_coverage.py::test_phrase_cache_reuses_only_exact_text_and_authorized_window_keys PASSED [ 13%]
+tests/search/test_res11_concept_coverage.py::test_cancellation_during_additional_embeddings_returns_no_partial_ranking PASSED [ 16%]
+tests/search/test_res11_concept_coverage.py::test_phrase_projection_preserves_internal_words_numbers_negation_and_uppercase_ids PASSED [ 18%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[. ] PASSED [ 20%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[? ] PASSED [ 23%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[! ] PASSED [ 25%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[.\u201d ] PASSED [ 27%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\u3002 ] PASSED [ 30%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\uff01 ] PASSED [ 32%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\uff1f ] PASSED [ 34%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\u3002] PASSED [ 37%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\uff01] PASSED [ 39%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\uff1f] PASSED [ 41%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\u2029] PASSED [ 44%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\n\n] PASSED [ 46%]
+tests/search/test_res11_concept_coverage.py::test_source_concepts_do_not_bridge_sentence_or_paragraph_boundaries[\r\n\r\n] PASSED [ 48%]
+tests/search/test_res11_concept_coverage.py::test_source_boundary_filter_keeps_original_internal_text_and_singleton_rules PASSED [ 51%]
+tests/search/test_res11_concept_coverage.py::test_artificial_cross_sentence_concept_cannot_admit_an_ordinary_search[. -None] PASSED [ 53%]
+tests/search/test_res11_concept_coverage.py::test_artificial_cross_sentence_concept_cannot_admit_an_ordinary_search[. -chosen] PASSED [ 55%]
+tests/search/test_res11_concept_coverage.py::test_artificial_cross_sentence_concept_cannot_admit_an_ordinary_search[\u3002-None] PASSED [ 58%]
+tests/search/test_res11_concept_coverage.py::test_artificial_cross_sentence_concept_cannot_admit_an_ordinary_search[\u3002-chosen] PASSED [ 60%]
+tests/search/test_res11_concept_coverage.py::test_artificial_cross_sentence_concept_cannot_admit_an_ordinary_search[\u2029-None] PASSED [ 62%]
+tests/search/test_res11_concept_coverage.py::test_artificial_cross_sentence_concept_cannot_admit_an_ordinary_search[\u2029-chosen] PASSED [ 65%]
+tests/search/test_res11_concept_coverage.py::test_preexisting_phrase_cache_does_not_restore_removed_source_concepts PASSED [ 67%]
+tests/search/test_res11_concept_coverage.py::test_phrase_budget_does_not_silently_truncate_a_query PASSED [ 69%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[True] PASSED [ 72%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[-0.1] PASSED [ 74%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[1.1] PASSED [ 76%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[0.3] PASSED [ 79%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[nan] PASSED [ 81%]
+tests/search/test_res11_concept_coverage.py::test_invalid_coverage_refused_before_model_loading_and_inference[inf] PASSED [ 83%]
+tests/search/test_res11_concept_coverage.py::test_frozen_default_and_protocol_identify_every_bound PASSED [ 86%]
+tests/search/test_res11_concept_coverage.py::test_same_window_matrix_is_bounded_and_finite PASSED [ 88%]
+tests/search/test_res11_concept_coverage.py::test_complete_phrase_groups_keep_native_batches_results_and_persisted_bytes PASSED [ 90%]
+tests/search/test_res11_concept_coverage.py::test_whole_candidate_group_honors_501_bound_without_changing_native16_calls PASSED [ 93%]
+tests/search/test_res11_concept_coverage.py::test_cancelled_group_does_not_persist_its_partial_native_batches[2] PASSED [ 95%]
+tests/search/test_res11_concept_coverage.py::test_cancelled_group_does_not_persist_its_partial_native_batches[6] PASSED [ 97%]
+tests/search/test_res11_concept_coverage.py::test_cancellation_after_group_commit_returns_no_result_but_keeps_complete_cache PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-uxmxdaxv/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.95s call     tests/search/test_res11_concept_coverage.py::test_complete_phrase_groups_keep_native_batches_results_and_persisted_bytes
+0.21s call     tests/search/test_res11_concept_coverage.py::test_cancellation_after_group_commit_returns_no_result_but_keeps_complete_cache
+0.21s call     tests/search/test_res11_concept_coverage.py::test_whole_candidate_group_honors_501_bound_without_changing_native16_calls
+0.06s call     tests/search/test_res11_concept_coverage.py::test_query_concepts_cannot_be_assembled_from_different_source_windows
+0.02s call     tests/search/test_res11_concept_coverage.py::test_cancelled_group_does_not_persist_its_partial_native_batches[6]
+============================== 43 passed in 1.68s ==============================
+PASS: tests/search/test_res11_concept_coverage.py: junit_passed=43, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.98
+Required suites complete: 1; passed=1; failed=0

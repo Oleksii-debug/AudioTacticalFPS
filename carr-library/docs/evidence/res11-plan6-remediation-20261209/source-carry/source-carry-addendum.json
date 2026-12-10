@@ -1,0 +1,199 @@
+{
+  "schema": "plan6-plan7-final-source-carry-addendum/1",
+  "reviewed_utc": "2026-12-09T19:32:29.309172+00:00",
+  "reviewer": "Read-only integration source review by /root/semantic_quality; original cache donor author, independent of the final composition.",
+  "verdict": "SCOPED_CARRY_SUPPORTED; FINAL_PLAN6_ACTUAL_GATES_PENDING",
+  "source": {
+    "commit": "0008533919067a984fab93e3b64283f90f40ca77",
+    "tree": "a54eb5a4de7781856eb206b539719779cfed26f4",
+    "src_tree": "84fd6e091da2b5a189ff5219cd1332d2cc9fb336",
+    "parents": [
+      "920d6b9fe2ec61f1b215ebca178996b4f9fb4f4e",
+      "bed9de5ed2d040a144051dad154db832aa713efb"
+    ],
+    "accepted_plan7_candidate": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
+    "previous_reviewed_union_tree": "743e6c267871ba22c24af86cd04359d50e7dd9b0",
+    "previous_reviewed_union_src_tree": "15fb8f9e780160782b22778a679907b30d4888a3",
+    "public_commit_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0008533919067a984fab93e3b64283f90f40ca77"
+  },
+  "comparison": {
+    "prior_and_public_full_tree_merkle_recomputed": true,
+    "public_file_leaves": 6549,
+    "prior_file_leaves": 6544,
+    "all_path_deltas": 17,
+    "runtime_files": 579,
+    "runtime_bytes_rehashed_against_public_blobs": 579,
+    "unchanged_runtime_files_from_prior_union": 576,
+    "runtime_deltas": 3,
+    "root_readback_229_explicit_postimages": "Retained and independently reconciled against public Git tree; no full-tree equality claim for root local HEAD."
+  },
+  "production_addendum": [
+    {
+      "path": "carr-library/src/carr_library/providers.py",
+      "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf",
+      "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+      "review": "New immutable LocalResearchRequest.max_output_tokens defaults to 1536; strict built-in int 64..2048; existing asdict fingerprint binds approval. Only isinstance(request, LocalResearchRequest) wire gains max_tokens. Entire AST becomes identical to the previous reviewed provider union after removing this field, its range guard, guarded wire assignment and changed class docstring. All 73 other function/method ASTs are exact. Generic, planner, translation, audio, OCR, profile, ledger, history and cancellation paths are retained.",
+      "boundary": "Saved finite jobs accept exact ProviderRequest/OcrRequest/ProviderAudioRequest types and exclude LocalResearchRequest; their serialized fields and fingerprints remain unchanged. The accepted LocalPlanRequest planner follows the untouched elif branch."
+    },
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "git_blob": "04485778b7cde8c91e7f75e711f959f4500fa727",
+      "sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+      "review": "New wire schema 3 uses application-owned consecutive exact source spans and bounded span references. Source capture prepare_research, revalidation, rendering and save_research ASTs remain exact. Stored schema remains carr-research-draft/1. The stored-draft parser now permits ordinary quotation punctuation while preserving page-citation refusal; this is a real generated-draft validation change, not blanket parser identity. Nine prior functions are exact; five change and research_spans is added.",
+      "boundary": "The ordinary saved-evidence, span-snapshot, notebook, export, storage revision and backup modules remain exact. Existing accepted document/citation routes do not call this generated-answer service. Its factual quality and new schema/model behavior require new actual qualification and are not carried."
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic.py",
+      "git_blob": "7c8f7a9c0e865fdb0dc5863ed6e62e02133ca42d",
+      "sha256": "1831e8516453f15d3e0df103fa2a83028c129ddc593d5052e1a8a3a61b249fdd",
+      "review": "Exact 39061165 donor: only rank cache flush placement changes. Native whole/phrase batches 16/8, ordering, vectors, normalization, model/tokenizer, global .435/.30/.25, selected .25/.21/.25 and admissions remain fixed. Bounded complete groups 501/24/384 are flushed before evaluation/next window, within existing 512-entry API. Fourteen other methods are exact.",
+      "boundary": "Cancellation can leave only completed cache groups persisted; small-cache retention may differ under existing byte/entry limits. Controlled-provider results and durable writes were checked, but no actual latency PASS is inferred. Successful accepted literal/import/restore routes do not enter rank."
+    }
+  ],
+  "carry_decisions": {
+    "original_plan7_D14_D15": {
+      "supported": true,
+      "preserve_status": "DONE",
+      "accepted_critical_postimages": 47,
+      "exact_to_public": 45,
+      "reviewed_overlaps": [
+        "providers.py: retained previous typed research/OCR union plus isolated output-budget addendum above",
+        "provider_capabilities.py: exact previous reviewed union13325d1f; only research-json operation extension relative accepted956"
+      ],
+      "native_execution_identity": {
+        "settings": {
+          "commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+          "src_tree": "a094c948d9354675c4d192a889132d9d907fc84d",
+          "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/a37414a547af890196f53744fae931644110131e/carr-library/docs/acceptance/plan7-20261209/common-provider-native-02e/provider-common-02e-primary-review.json"
+        },
+        "original_recovery": {
+          "commit": "02e3e830cd7efaa2677f0e7910cf9d400432ccb0",
+          "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/d495400b1ffe14676e404b9aa8c585ef3159d9e2/carr-library/docs/acceptance/plan7-20261209/ORIGINAL_CRASH_02E_PRIMARY_REVIEW.json"
+        },
+        "finite_jobs": {
+          "commit": "e2aae2d1feda1aebbd555590ca341fc59ac49d9e",
+          "src_tree": "ba58d810ee2df000376692edc4e3031df8148071",
+          "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/6504c68b9c64274e2a51ccd82516e6dbac390167/carr-library/docs/acceptance/provider-jobs-e2aa-native/independent-primary-4785.json",
+          "explicit_material_join": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/27a5c26ee78db94920b15efa0512e5d553163fdd/carr-library/docs/acceptance/plan7-20261209/finite-e2-common-source/executed-source-join.json"
+        },
+        "merge_captions": {
+          "commit": "f2e5ef134db99801124128bc0b93dc827ec96394",
+          "src_tree": "b66738fd14457697f3fc5a105e892f63c9615872",
+          "receipt": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ed1fd34c4b7abc8d199a5b9ebc4486acc48bb504/docs/acceptance/plan7-20261209/merge-captions-f2e-native/primary-review.json"
+        }
+      },
+      "conditions_retained": [
+        "V3-06.07/V3-11.18 CONDITIONAL_NOT_RUN",
+        "Physical power-loss/manual physical acceptance not newly claimed",
+        "Unprovided authorized live/paid vendor credentials remain NOT_RUN",
+        "Whole-product build/install/distribution remains outside this carry"
+      ]
+    },
+    "D03": {
+      "supported": true,
+      "material_dependencies_exact_accepted956_to_public": "15/15",
+      "scope": "Originally accepted manual/Piper scene, render/cache/cancel/resume/edit, source save/restore and previously reviewed receiver differences. No new audio inference is required solely for these three disjoint runtime edits. Preserve original run identities and voice/model/listening limits."
+    },
+    "D11": {
+      "supported": true,
+      "citation_dependencies_exact_prior_union_to_public": "99/99",
+      "scope": "Accepted import/catalog/literal-search/citation/notebook/restore and previously qualified scale/resource scope. Earlier library_backup typed-provider union remains exact; no new semantic or generated-answer quality is inferred."
+    },
+    "script_to_restored_scene": {
+      "supported": true,
+      "preserve_status": "DONE",
+      "reason": "D03 material dependencies and prior receiver backup/merge/UI postimages retained; new research and semantic rank operations are outside the accepted scene path."
+    },
+    "document_to_restored_citation": {
+      "supported": true,
+      "preserve_status": "DONE",
+      "reason": "Source/citation authority, import, literal pagination, notebook/export and restore owners retained; generated research model output is a separately qualified extension."
+    }
+  },
+  "mixed520": {
+    "decision": "RETAIN_SCOPED_CARRY_WITH_ORIGINAL_EXECUTION_IDENTITY",
+    "source_executed": "e661e0d3c27994581544f12abc62e72311ab600c",
+    "execution_control": "3f2d28c1f28a723bc5b6ab24141153a0886018d8",
+    "run_id": 48369839561,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48369839561",
+    "previous_target": "125f8863d6d344bef3cd3c82d91374b3bedaec7a",
+    "now_source_target": "0008533919067a984fab93e3b64283f90f40ca77",
+    "prior_receipt": {
+      "path": "/workspace/scratch/37269e3e0ee9/evidence/mixed520-c0-corrected/independent-carry-review.json",
+      "sha256": "d745c8e613f56c963627004c15becc8d554432d045a10b6c450c9c6f7ffa49f0",
+      "bytes": 11640
+    },
+    "probe": {
+      "path": "/workspace/scratch/37269e3e0ee9/evidence/mixed520-c0-corrected/review-inputs/qualify_res15_receiver_restored_notebook.py",
+      "sha256": "0b60305c27dd5a17660046215f97d6d0c273809e22b57037a711f14a56bed0c6",
+      "bytes": 17913
+    },
+    "direct_LibraryApp_methods_exact_to_previous_union": 18,
+    "invocation_review": "All LibraryApp constructors omit semantic_ranker. Successful searches are default phrase, explicit phrase/word/terms/advanced and literal search_page. Thematic/semantic calls only assert the >500-edition refusal, which occurs before rank dispatch. No LocalResearchRequest, ProviderGateway or generated research call appears. Provider history state is not constructed; the previous inert-backup-component review still applies.",
+    "limits": [
+      "This is a material source carry to125, not a claim that the full520 probe executed on125.",
+      "The original exports, backup databases and restored assets are not included in the15-member artifacts; their byte equality was asserted by the authenticated executed probe and recorded in receipts. This reviewer did not independently rehash those absent files.",
+      "source-after.json records successful full rehash equality plus git diff; it does not contain a second full hash map. The original source-before inventories are retained and cross-platform byte-identical.",
+      "Export hash equality is within each run; Windows and Linux fixture identifiers differ, so cross-OS export bytes are not claimed equal.",
+      "TXT quotations alone are authenticated; PDF/DOCX/EPUB extracted text remains explicitly unverified.",
+      "No selected semantic quality, actual Qwen answer quality, installed application, native UIA/NVDA, physical keyboard or human review claim follows from this source-service run.",
+      "Peak RSS covers the test process only; no machine or child-process memory ceiling is claimed.",
+      "No new product execution, model call, source mutation, prior output replacement or acceptance-policy change was performed."
+    ]
+  },
+  "verification": {
+    "new_tests_run": 0,
+    "new_model_calls": 0,
+    "new_native_runs": 0,
+    "source_edits": 0,
+    "remote_writes": 0,
+    "fresh_cohort_contents_read": 0,
+    "existing_source_evidence": "Prior union 467/14; isolated provider 328/9; combined source 327/7 and later proof 95/2; cache 295/11. These are overlapping records, not an additive unique-case total, and not execution at the newly published commit. The final proof suite supersedes the earlier 2-case qualification helper with 5 cases. All existing logs are bound in bindings.json.",
+    "assertion_script": {
+      "path": "/workspace/scratch/37269e3e0ee9/evidence/plan6-common-000853-source-carry/verify_source_carry.py",
+      "sha256": "cd564d14205c96cc869c817ef457bade0fc4d53fa692867d299459d6b02f8004",
+      "bytes": 11728
+    },
+    "assertion_log": {
+      "path": "/workspace/scratch/37269e3e0ee9/evidence/plan6-common-000853-source-carry/source-assertions.log",
+      "sha256": "7f7f690edfd9ccd812ca58dc9358c3e8d6970d6cdd1fbd258a002fe213cef876",
+      "bytes": 702
+    },
+    "bindings": {
+      "path": "/workspace/scratch/37269e3e0ee9/evidence/plan6-common-000853-source-carry/bindings.json",
+      "sha256": "4717c7de3064c73b37ee9e233d1575186b085203253704dca0019b1ad8983d48",
+      "bytes": 78796
+    }
+  },
+  "quality_and_authority": {
+    "final_retrieval_actual_gate": "PENDING",
+    "final_answer_actual_gate": "PENDING",
+    "plan6_done_eligible": false,
+    "original_plan7_done_preserved": true,
+    "historical_failures": "Original fbd/6e selected misses, b806 answer failures and bed9 latency/input failures retain source, scores and FAIL. No result is relabeled as execution on000853.",
+    "carry_blockers_found": [],
+    "required_next_checks": [
+      "Complete already-required ordinary retrieval qualification and independent answer acceptance on the frozen runtime; all unchanged gates and prior regressions remain.",
+      "At eventual candidate C, require this exact 579-file source tree and retained material dependency blobs, or review the finite changed scope in a separate additive receipt before carrying.",
+      "Refresh release control, retain historical CEU source/run identities, and atomically align global candidate, accepted3/11/14/15, both DONE routes and original Plan7 candidate. Add Plan6/D12/D13 DONE only after their complete original requirements are actually supported."
+    ]
+  },
+  "primary_urls": [
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/0008533919067a984fab93e3b64283f90f40ca77",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/0008533919067a984fab93e3b64283f90f40ca77/carr-library/docs/evidence/res11-plan6-remediation-20261209/source-inputs.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/cdb89a9d9a0e19cd12f598ef7fc0bdd35ea94ed4/carr-library/docs/release-control/evidence/plan7-completed-956/FINAL_CANDIDATE_CARRY.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/common-candidate-carry/final-source-retained-route-carry.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/ACTUAL_RECEIVER_57B_SOURCE_CARRY.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/95699e79ca0d42f2f4456a700c8d60a4ad3b867f/carr-library/docs/acceptance/plan7-20261209/DIALOGS_3712_PRIMARY_REVIEW.json",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48364743350",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48376864878",
+    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48376105722"
+  ],
+  "limits": [
+    "Additive source compatibility only. The prior carry packet remains part of the authority chain.",
+    "No claim that Plan6 is DONE or that public000853 was executed natively or by either model.",
+    "No raw archived export/backup/media bytes absent from prior artifacts were independently rehashed.",
+    "No new acceptance threshold, policy requirement, alternate candidate or inference workflow was introduced.",
+    "Reviewer authored the original cache donor; this is an independent composition/carry check, not an independent review of that original implementation."
+  ]
+}

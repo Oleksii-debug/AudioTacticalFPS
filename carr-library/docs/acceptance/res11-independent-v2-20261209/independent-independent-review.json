@@ -1,0 +1,174 @@
+{
+  "schema": "carr-independent-retrieval-data-review/1",
+  "reviewer": "Independent AI agent /root/integration_status; not the source author and not a human relevance assessor.",
+  "created_at_utc": "2026-12-09T17:14:24.585687+00:00",
+  "cohort": "plan6-independent-source-discovery-v2",
+  "data_freeze": {
+    "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/data_freeze.json",
+    "sha256": "93ee629dd3e21d22dafc6bb82a126cbfec40e34637cda6839b320cb11cf809c3",
+    "bytes": 11056
+  },
+  "unchanged_policy": {
+    "path": "/workspace/scratch/cca6353bd6c7/selected-runtime-reporting/carr-library/tests/search/fixtures/plan6_acceptance_policy_v1.json",
+    "sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+    "bytes": 4876
+  },
+  "source_commit_bound": "18a0961631d39a922f752d79fd819c4d774e9779",
+  "model_inference_performed": false,
+  "runtime_or_product_tests_performed": false,
+  "source_or_label_edits_performed": false,
+  "remote_mutations_performed": false,
+  "verdict": "READY_FOR_FIRST_V2_QUALIFICATION",
+  "meaning_of_verdict": "All frozen topic and selected-edition relevance labels are faithful to the original source topics and explicit selection identities. This is data eligibility, not measured retrieval quality or Plan 6 completion.",
+  "counts": {
+    "works": 12,
+    "editions": 24,
+    "query_forms": 36,
+    "scope_cases": 72,
+    "per_projection_per_language": {
+      "uk": {
+        "positive": 12,
+        "negative": 6
+      },
+      "en": {
+        "positive": 12,
+        "negative": 6
+      }
+    },
+    "topic_positive_edition_labels": 48,
+    "selected_positive_edition_labels": 24,
+    "negative_scope_cases": 24,
+    "selected_explicit_queries": 36,
+    "selected_positive_queries": 24,
+    "cross_language_selected_queries": 36,
+    "author_positive_support_quote_occurrences_checked": 48,
+    "distinct_original_support_quotes_checked": 24,
+    "core_files_hash_verified": 32,
+    "topic_work_judgments": 432,
+    "topic_excluded_work_judgments": 408
+  },
+  "passed_scope_cases": 72,
+  "failed_scope_cases": 0,
+  "unresolved_authoring_ambiguities": [],
+  "review_method": [
+    "Read all 24 original bilingual source texts and all 36 query texts before displaying the author relevant arrays, rationale file or selection sidecars.",
+    "Recorded an immutable independent relevance derivation, including each excluded work, before label comparison.",
+    "Read every author rationale and every distinct support quotation, verified exact quotation membership and source identities, then compared both projections against the independent derivation.",
+    "Applied the original policy definition of a negative: no source in the complete corpus addresses the requested topic. No exact-answer or entailment gate was substituted.",
+    "Performed direct JSON/hash/identity/set arithmetic only. No imports or execution of the product, inference, test suite or ranker."
+  ],
+  "findings": {
+    "topic_labels": "For each of 24 positive queries, both editions of exactly one work address the requested subject. All other works are off topic.",
+    "selected_labels": "Each positive selection restricts that same relevance set to one explicit opposite-language edition. All 36 selected sidecar entries are known identities and bound to the exact selected fixture hash.",
+    "negatives": "All twelve negative query forms are globally absent topics. Generic overlap such as clay/ice cracks, turtle/coral habitats, theatre/parliament seats, manuscript/bilingual language or observing stars/volcanoes does not make the subject the same.",
+    "grouping": "Twelve work IDs each bind exactly two distinct original texts and edition IDs. The editions preserve the common topic while containing stated edition-specific additions.",
+    "quotation_and_source_identity": "All 24 source files are byte-identical to their document text encoded as UTF-8 without an added newline. All 48 query-label support-quote occurrences are exact substrings of the proper original source. Both projections use identical document arrays and query text/language order.",
+    "source_discovery_boundary": "Queries can seek procedures or explanations as source-discovery intents. Relevance does not require the source to prove every factual answer, and retrieval success will not qualify generated answers.",
+    "schema": "The frozen grouped gold fixtures and hash-bound sidecars meet the inspected load_gold/load_selections structures and bounded sizes. Actual normal-product execution remains to be demonstrated."
+  },
+  "api_source_inspected": {
+    "file": {
+      "path": "/workspace/scratch/cca6353bd6c7/selected-runtime-reporting/carr-library/scripts/evaluate_retrieval.py",
+      "sha256": "62d78ce110764bdb916dc7ae034cdcc9e5492956cb31f29ebe72433f6fc931b3",
+      "bytes": 33410
+    },
+    "functions": [
+      "load_gold",
+      "load_selections"
+    ],
+    "execution": "NOT_RUN"
+  },
+  "policy_minimum_coverage_met": {
+    "works_12": true,
+    "editions_24": true,
+    "each_language_positive_12_negative_6": true,
+    "at_least_12_selected_positive_queries": true
+  },
+  "provenance_review": {
+    "root_reported_source_readback": "2026-12-09T17:03:49Z",
+    "first_author_clock_after_begin": "2026-12-09T17:04:18Z",
+    "core_freeze_utc": "2026-12-09T17:09:08.302755Z",
+    "allowed_content_reads": [
+      "tests/search/fixtures/plan6_acceptance_policy_v1.json",
+      "scripts/evaluate_retrieval.py: load_gold and load_selections definitions only"
+    ],
+    "recorded_withheld_inputs": [
+      "runtime or ranker implementation",
+      "old fixture content",
+      "old scores or inference outputs",
+      "old reviews",
+      "external or web facts",
+      "other agents’ implementation or data notes"
+    ],
+    "chronology_consistent": true,
+    "limits": "Remote source-readback timing and withholding history come from the parent/author records. This review verifies current hashes, source content and internal chronology; it does not assert an absolute absence-of-access proof.",
+    "author_human_claim": false,
+    "all_core_hashes_preserved_after_review": true
+  },
+  "input_artifacts": [
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/plan6_independent_v2_topic.json",
+      "sha256": "bffd5d9c573506df5c22ca71244c4434d62d488825858d62b3d1a91cded2ef88",
+      "bytes": 27746
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/plan6_independent_v2_selected.json",
+      "sha256": "8ce2824118617ff9ee18927deb636887b3a14467c3d959154e8d4c084c2d6182",
+      "bytes": 27218
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/plan6_independent_v2_topic_selections.json",
+      "sha256": "8bc1ef6ac32d03c420caa1170a39a187dcfe493095fb5e07299e76b5c7134308",
+      "bytes": 522
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/plan6_independent_v2_selected_selections.json",
+      "sha256": "e284a54677b8c26ce4b99d775d7cc59b740521353e8bfa44034252bb3d47ca24",
+      "bytes": 810
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/plan6_independent_v2_labels.json",
+      "sha256": "0b6eacac9c3e5ff74c31fe89e7a8da87bf057e2afb80c4f63732809e616b8b7c",
+      "bytes": 51074
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/source_registry.json",
+      "sha256": "8f8ed8479aa524bb1125742bb7d2a2c1ea521df8626772510fe334574e6de08b",
+      "bytes": 15362
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/authoring_provenance.json",
+      "sha256": "33a62fe0bac75fb5bc39b260a7f42872aa5e70c4754a3756c225fd2ab30567b4",
+      "bytes": 12433
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/handoff_manifest.json",
+      "sha256": "8641df4758c3f1598af5af634d86e162075731069f63f2654ba1738cb90ba028",
+      "bytes": 11234
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-author/integrity_report.json",
+      "sha256": "f8a43808168387f976a75fac76887cb5554f99b0a40da7210adf0971c9893591",
+      "bytes": 40335
+    }
+  ],
+  "independent_artifacts": [
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-independent-review/pre-label-topic-derivation.json",
+      "sha256": "f00e045716eaae3a01051a6b6ab0e3928fc496e842fdf5a07981eec865ca5530",
+      "bytes": 210273
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/retrieval-v2-independent-review/source-and-scope-label-review.json",
+      "sha256": "f0462bab4d2a89b64953d6ed350f0f181da99deb3d7b3e9ff15db85e03eee381",
+      "bytes": 186058
+    }
+  ],
+  "not_claimed": [
+    "Retrieval model scores or latency",
+    "First-output qualification PASS",
+    "Source-grounded answer correctness",
+    "Independent human relevance assessment",
+    "A new metric, threshold or source-similarity-as-entailment requirement"
+  ]
+}

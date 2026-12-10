@@ -1,0 +1,88 @@
+{
+  "schema": "res11-selected-runtime-source-proof/1",
+  "status": "SOURCE_READY_ACTUAL_QUALIFICATION_NOT_RUN",
+  "frozen_runtime_source": "18a0961631d39a922f752d79fd819c4d774e9779",
+  "frozen_runtime_tree": "e257e59e96de263df9b9e0ae10f1033be3d9e06a",
+  "independent_data_freeze": "2026-12-09T17:09:08.302755Z",
+  "local_source_gate": {
+    "complete_modules": 29,
+    "passed_cases": 1571,
+    "failed_cases_after_environment_repair": 0,
+    "skipped_cases": 0,
+    "initial_execution": {
+      "complete_passing_modules": 28,
+      "passed_cases": 1559,
+      "collection_failures": 1,
+      "reason": "The root lightweight verification environment lacks declared huggingface-hub."
+    },
+    "environment_repair": {
+      "production_or_test_changes": false,
+      "installations": 0,
+      "used_existing_environment": "/workspace/scratch/e6f1042653c7/semantic-venv/bin/python",
+      "huggingface_hub": "1.16.1",
+      "source_import": "this checkout carr-library/src/carr_library",
+      "module_reexecuted": "tests/packaging/test_model_bundle.py",
+      "passed": 12
+    },
+    "limit": "This is local Linux source qualification, not a model or Windows execution. The original28-module successes and sole environment repair are separate preserved logs."
+  },
+  "frozen_inputs": {
+    "plan6_independent_v2_topic.json": "bffd5d9c573506df5c22ca71244c4434d62d488825858d62b3d1a91cded2ef88",
+    "plan6_independent_v2_selected.json": "8ce2824118617ff9ee18927deb636887b3a14467c3d959154e8d4c084c2d6182",
+    "plan6_independent_v2_selected_selections.json": "e284a54677b8c26ce4b99d775d7cc59b740521353e8bfa44034252bb3d47ca24"
+  },
+  "files_at_source_freeze": {
+    ".github/workflows/res11-receiver-minilm-evidence.yml": "3e01935583b18ba9c71e34cd8d4436e5fd060cb2dd7c484c4b8a35404c63ab1a",
+    "carr-library/scripts/evaluate_retrieval.py": "62d78ce110764bdb916dc7ae034cdcc9e5492956cb31f29ebe72433f6fc931b3",
+    "carr-library/scripts/verify_retrieval_receipt.py": "d8dfebd5155c7661031a1562d972ce75ff350d0055d3e69070aa75e345a1e258",
+    "carr-library/scripts/qualify_independent_retrieval.py": "5941af8374617326156b47ea29ec7c19d81d04f2c8176b0d0394cd4161debc2f",
+    "carr-library/scripts/replay_selected_query_development.py": "b01a7f0713ae4464268ba72ec777a313fbaeb44c2cfe5be8badac7a9e8246775",
+    "carr-library/src/carr_library/semantic.py": "926ccd473d116af3701a0670122bed1e38239cb87acbc5821680eb50ddc3324d",
+    "carr-library/src/carr_library/application.py": "a8856d86d23d7f3aa8724bd0c49dab1b0450210147a4a5465456e11c91e6dd85",
+    "carr-library/src/carr_library/search/pagination.py": "c1c0d8cd0a7eae98fc882db1abdd82a7dd361cc8836f04feb55684cbb898691b",
+    "carr-library/src/carr_library/search/thematic.py": "f9be7fae7161540eadb758c6eb3d49a27a3cc68a069b0a22929720eedab72423",
+    "carr-library/src/carr_library/search/semantic_windows.py": "ff2fb7f08f8d05bafd71e11c59397b9d0c189fe7f23be92a99950c1eaa41c263"
+  },
+  "source_history": {
+    "original_fbd_selected_recall": "21/24 FAIL retained",
+    "development_selected_negatives": "46/348 =13.2184%, candidate not quality PASS",
+    "original_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62"
+  },
+  "runtime_changes_after_independent_authorization": false,
+  "model_calls": 0,
+  "tests_are_not_model_quality": true,
+  "proof_files": {
+    "selected-final-preflight.json": {
+      "bytes": 1594,
+      "sha256": "45db728517b81fc731e34a00887d279760c7aaf7ea71404bd5e77667ad1ebe43"
+    },
+    "selected-reporting-initial.log": {
+      "bytes": 47261,
+      "sha256": "3a158ab49a24a91896acb1aaf7c25c382c5f572581e66ddc62fc3471dda4896d"
+    },
+    "selected-model-bundle-source.log": {
+      "bytes": 2215,
+      "sha256": "b4ddda05448175155fcd669b326a6f7ed88d065879fef82fb83588471ed160fa"
+    },
+    "selected-final-source.log": {
+      "bytes": 282311,
+      "sha256": "78508305e96aae9c03ce359c9dd45d17d80c30b847c34b95dcc7646a99b52fcd"
+    },
+    "selected-runtime-two-file-independent-review.json": {
+      "bytes": 9395,
+      "sha256": "84da498668a547a7546aeb98ed59bcbb0e660eb174c27bb4baa1bd176632456b"
+    },
+    "selected-binding-source.log": {
+      "bytes": 2992,
+      "sha256": "0ec30700526692b2116bca219c40df11ecae8599e2c716fae04538fad6f3737b"
+    },
+    "selected-replay-deadline-before.log": {
+      "bytes": 8122,
+      "sha256": "f062d4a526e25670f333e9fc125320cdc36a2a7f94ea138dd896f098bddb6be4"
+    },
+    "selected-replay-deadline-after.log": {
+      "bytes": 2692,
+      "sha256": "ccf28c796965b6fa58db838a043e4ab247d3cba9535a500a4e86bc86fa3c6e0c"
+    }
+  }
+}

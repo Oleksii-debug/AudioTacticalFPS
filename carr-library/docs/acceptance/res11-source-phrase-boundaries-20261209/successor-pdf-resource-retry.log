@@ -1,0 +1,457 @@
+RUN: required suite: tests/search/test_federated.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/b385f3b6c0c0/plan6-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 90 items
+
+tests/search/test_federated.py::test_grouped_explicit_selection_dedup_caps_and_independent_host_refs PASSED [  1%]
+tests/search/test_federated.py::test_existing_modes_metadata_filters_and_empty_selected_group[phrase] PASSED [  2%]
+tests/search/test_federated.py::test_existing_modes_metadata_filters_and_empty_selected_group[word] PASSED [  3%]
+tests/search/test_federated.py::test_existing_modes_metadata_filters_and_empty_selected_group[terms] PASSED [  4%]
+tests/search/test_federated.py::test_existing_modes_metadata_filters_and_empty_selected_group[thematic] PASSED [  5%]
+tests/search/test_federated.py::test_existing_modes_metadata_filters_and_empty_selected_group[semantic] PASSED [  6%]
+tests/search/test_federated.py::test_name_refresh_and_only_explicit_libraries_are_searched PASSED [  7%]
+tests/search/test_federated.py::test_missing_last_library_preserves_completed_session_and_original_host PASSED [  8%]
+tests/search/test_federated.py::test_cancellation_after_first_library_retains_previous_capabilities PASSED [ 10%]
+tests/search/test_federated.py::test_single_deadline_shrinks_across_libraries_and_rejects_final_late_result PASSED [ 11%]
+tests/search/test_federated.py::test_name_lookup_time_consumes_the_same_deadline PASSED [ 12%]
+tests/search/test_federated.py::test_coarse_clock_does_not_expand_maximum_host_budget PASSED [ 13%]
+tests/search/test_federated.py::test_source_tampering_is_an_error_and_does_not_replace_previous_session PASSED [ 14%]
+tests/search/test_federated.py::test_actions_reauthorize_collection_and_archived_workspace PASSED [ 15%]
+tests/search/test_federated.py::test_old_and_copied_tokens_cannot_drive_new_session_or_foreign_topic PASSED [ 16%]
+tests/search/test_federated.py::test_real_pdf_preview_cannot_be_copied_or_saved_as_verified FAILED [ 17%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[None] PASSED [ 18%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[] PASSED [ 20%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[one] PASSED [ 21%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection3] PASSED [ 22%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection4] PASSED [ 23%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection5] PASSED [ 24%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection6] PASSED [ 25%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection7] PASSED [ 26%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection8] PASSED [ 27%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection9] PASSED [ 28%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection10] PASSED [ 30%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection11] PASSED [ 31%]
+tests/search/test_federated.py::test_invalid_or_implicit_selection_is_rejected_before_reads[selection12] PASSED [ 32%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options0] PASSED [ 33%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options1] PASSED [ 34%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options2] PASSED [ 35%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options3] PASSED [ 36%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options4] PASSED [ 37%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options5] PASSED [ 38%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options6] PASSED [ 40%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options7] PASSED [ 41%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options8] PASSED [ 42%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options9] PASSED [ 43%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options10] PASSED [ 44%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options11] PASSED [ 45%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options12] PASSED [ 46%]
+tests/search/test_federated.py::test_invalid_options_keep_completed_session[options13] PASSED [ 47%]
+tests/search/test_federated.py::test_cancelled_search_never_initializes_a_second_database_or_reads PASSED [ 48%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[None-phrase] PASSED [ 50%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[None-word] PASSED [ 51%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[None-terms] PASSED [ 52%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[None-thematic] PASSED [ 53%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[None-semantic] PASSED [ 54%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[True-phrase] PASSED [ 55%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[True-word] PASSED [ 56%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[True-terms] PASSED [ 57%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[True-thematic] PASSED [ 58%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[True-semantic] PASSED [ 60%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[query2-phrase] PASSED [ 61%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[query2-word] PASSED [ 62%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[query2-terms] PASSED [ 63%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[query2-thematic] PASSED [ 64%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[query2-semantic] PASSED [ 65%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[-phrase] PASSED [ 66%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[-word] PASSED [ 67%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[-terms] PASSED [ 68%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[-thematic] PASSED [ 70%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[-semantic] PASSED [ 71%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[ \t\r\n-phrase] PASSED [ 72%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[ \t\r\n-word] PASSED [ 73%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[ \t\r\n-terms] PASSED [ 74%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[ \t\r\n-thematic] PASSED [ 75%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[ \t\r\n-semantic] PASSED [ 76%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-phrase] PASSED [ 77%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-word] PASSED [ 78%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-terms] PASSED [ 80%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-thematic] PASSED [ 81%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-semantic] PASSED [ 82%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x00-phrase] PASSED [ 83%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x00-word] PASSED [ 84%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x00-terms] PASSED [ 85%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x00-thematic] PASSED [ 86%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x00-semantic] PASSED [ 87%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x7f-phrase] PASSED [ 88%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x7f-word] PASSED [ 90%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x7f-terms] PASSED [ 91%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x7f-thematic] PASSED [ 92%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\x7f-semantic] PASSED [ 93%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\ud800-phrase] PASSED [ 94%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\ud800-word] PASSED [ 95%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\ud800-terms] PASSED [ 96%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\ud800-thematic] PASSED [ 97%]
+tests/search/test_federated.py::test_malformed_query_rejected_even_for_empty_corpus_before_host_calls[history\ud800-semantic] PASSED [ 98%]
+tests/search/test_federated.py::test_valid_query_boundary_and_allowed_whitespace PASSED [100%]
+
+=================================== FAILURES ===================================
+_________ test_real_pdf_preview_cannot_be_copied_or_saved_as_verified __________
+
+research = (<carr_library.application.LibraryApp object at 0x7f267ccf6840>, '2b03615f87424d13ae99224a70ae1fb5', 'f488b89631524009...b3f8', '912d349c98e84a97ba0fd5928397c963', '90408e9148a942b8a8b161b4349edeef', '1253992df72d481b8486836aa49291ba', ...)
+tmp_path = PosixPath('/tmp/carr-ci-1pve2g7k/pytest/test_real_pdf_preview_cannot_b0')
+
+    def test_real_pdf_preview_cannot_be_copied_or_saved_as_verified(research, tmp_path):
+        from reportlab.pdfgen.canvas import Canvas
+        app, one, two, _, _, _, topic, _ = research
+        pdf = tmp_path / 'source.pdf'
+        canvas = Canvas(str(pdf), invariant=1)
+        canvas.drawString(72, 700, 'Unreviewed native PDF source')
+        canvas.save()
+>       imported = app.import_file(two, pdf, title='Candidate source')
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/search/test_federated.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/application.py:572: in import_file
+    return run_request(self.root, workspace, path, metadata, config or Config(),
+src/carr_library/ingest/worker.py:642: in run_request
+    return _run_request(root, workspace, source, metadata, config,
+src/carr_library/ingest/worker.py:708: in _run_request
+    with selected.reserve(request, operation_id='document:' + request_id,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.operations.broker.ResourceBroker object at 0x7f267c125070>
+request = ResourceRequest(cpu_slots=4, memory_bytes=3221225472, gpu_device=None, gpu_memory_bytes=0, disk_bytes=1073741824, disk...e2g7k/pytest/test_real_pdf_preview_cannot_b0/library'), devices=(), additional_disks=((PosixPath('/tmp'), 536870912),))
+
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled=lambda: False, timeout=60, run_timeout=None):
+        if not isinstance(request, ResourceRequest) or not callable(cancelled):
+            raise TypeError('Admission requires a typed request and a cancellation callback.')
+        _token(operation_id, 'operation identity')
+        timeout = _seconds(timeout, 'Admission wait timeout')
+        run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
+        if cancelled():
+            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+        disks, volumes = [], []
+        for incoming, amount in request.disks:
+            path = local_path(incoming, exists=True)
+            regular(path, directory=True)
+            disks.append((path, amount))
+            volumes.append(str(path.stat().st_dev))
+        if disks:
+            offset = int(request.disk_path is not None)
+            request = replace(request, disk_path=disks[0][0] if offset else None,
+                              additional_disks=tuple(disks[offset:]))
+        deadline, lease, attempted = time.monotonic() + timeout, None, False
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
+                if cancelled():
+                    raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                if attempted and time.monotonic() >= deadline:
+>                   raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+E                   carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+
+src/carr_library/operations/broker.py:559: ResourceTimeout
+------------- generated xml file: /tmp/carr-ci-1pve2g7k/junit.xml --------------
+============================= slowest 5 durations ==============================
+60.05s call     tests/search/test_federated.py::test_real_pdf_preview_cannot_be_copied_or_saved_as_verified
+0.09s setup    tests/search/test_federated.py::test_grouped_explicit_selection_dedup_caps_and_independent_host_refs
+0.04s setup    tests/search/test_federated.py::test_invalid_options_keep_completed_session[options1]
+0.04s setup    tests/search/test_federated.py::test_invalid_options_keep_completed_session[options2]
+0.04s setup    tests/search/test_federated.py::test_actions_reauthorize_collection_and_archived_workspace
+=========================== short test summary info ============================
+FAILED tests/search/test_federated.py::test_real_pdf_preview_cannot_be_copied_or_saved_as_verified - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+=================== 1 failed, 89 passed in 62.15s (0:01:02) ====================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/search/test_federated.py: junit_passed=89, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=62.55
+RUN: required suite: tests/ui/test_federated_search.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/b385f3b6c0c0/plan6-venv/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/b385f3b6c0c0/plan6-work/carr-library
+configfile: pyproject.toml
+collecting ... collected 198 items
+
+tests/ui/test_federated_search.py::test_only_explicit_libraries_default_current_and_no_implicit_all PASSED [  0%]
+tests/ui/test_federated_search.py::test_filters_group_labels_limit_and_source_details PASSED [  1%]
+tests/ui/test_federated_search.py::test_copy_context_and_save_route_to_result_library_without_touching_notebook PASSED [  1%]
+tests/ui/test_federated_search.py::test_pdf_preview_has_no_verified_actions FAILED [  2%]
+tests/ui/test_federated_search.py::test_actions_reverify_original_bytes_and_clear_failed_results[copy] PASSED [  2%]
+tests/ui/test_federated_search.py::test_actions_reverify_original_bytes_and_clear_failed_results[context] PASSED [  3%]
+tests/ui/test_federated_search.py::test_actions_reverify_original_bytes_and_clear_failed_results[save] PASSED [  3%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[selection-choose] PASSED [  4%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[selection-note] PASSED [  4%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[query-choose] PASSED [  5%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[query-note] PASSED [  5%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[topic-choose] PASSED [  6%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[topic-note] PASSED [  6%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[scope-choose] PASSED [  7%]
+tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[scope-note] PASSED [  7%]
+tests/ui/test_federated_search.py::test_failed_composite_hides_old_results_and_does_not_publish_partial PASSED [  8%]
+tests/ui/test_federated_search.py::test_cancel_between_libraries_never_shows_first_library_rows PASSED [  8%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[options] PASSED [  9%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[active] PASSED [  9%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[folder] PASSED [ 10%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[cancel] PASSED [ 10%]
+tests/ui/test_federated_search.py::test_queued_worker_rejects_changed_scope_and_late_callbacks[dispose] PASSED [ 11%]
+tests/ui/test_federated_search.py::test_cancellation_after_worker_finished_still_hides_search_results PASSED [ 11%]
+tests/ui/test_federated_search.py::test_late_copy_completion_cannot_copy_new_selection PASSED [ 12%]
+tests/ui/test_federated_search.py::test_queued_save_rechecks_scope_before_any_write PASSED [ 12%]
+tests/ui/test_federated_search.py::test_data_folder_change_withdraws_idle_results_before_copy PASSED [ 13%]
+tests/ui/test_federated_search.py::test_close_requests_cancel_and_keeps_modal_alive_until_worker_finishes PASSED [ 13%]
+tests/ui/test_federated_search.py::test_native_close_veto_and_deferred_destruction PASSED [ 14%]
+tests/ui/test_federated_search.py::test_forced_window_destruction_never_hides_or_destroys_deleted_controls PASSED [ 14%]
+tests/ui/test_federated_search.py::test_menu_installer_keeps_notebook_shortcut_and_dispatches_independent_search PASSED [ 15%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names0] PASSED [ 15%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names1] PASSED [ 16%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names2] PASSED [ 16%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names3] PASSED [ 17%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names4] PASSED [ 17%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[False-names5] PASSED [ 18%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names0] PASSED [ 18%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names1] PASSED [ 19%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names2] PASSED [ 19%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names3] PASSED [ 20%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names4] PASSED [ 20%]
+tests/ui/test_federated_search.py::test_topic_choices_distinguish_equivalent_spoken_names_without_reordering[True-names5] PASSED [ 21%]
+tests/ui/test_federated_search.py::test_topic_choice_paths_preserve_hierarchy_and_reject_cycles PASSED [ 21%]
+tests/ui/test_federated_search.py::test_equivalent_topic_labels_save_to_each_original_destination PASSED [ 22%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names0] PASSED [ 22%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names1] PASSED [ 23%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names2] PASSED [ 23%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names3] PASSED [ 24%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names0] PASSED [ 24%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names1] PASSED [ 25%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names2] PASSED [ 25%]
+tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[True-names3] PASSED [ 26%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names0] PASSED [ 26%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names1] PASSED [ 27%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names2] PASSED [ 27%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names0] PASSED [ 28%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names1] PASSED [ 28%]
+tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[True-names2] PASSED [ 29%]
+tests/ui/test_federated_search.py::test_result_labels_include_unknown_edition_and_number_repeated_same_page_hits PASSED [ 29%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names0] PASSED [ 30%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names1] PASSED [ 30%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names2] PASSED [ 31%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names3] PASSED [ 31%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names4] PASSED [ 32%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names5] PASSED [ 32%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[False-names6] PASSED [ 33%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names0] PASSED [ 33%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names1] PASSED [ 34%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names2] PASSED [ 34%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names3] PASSED [ 35%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names4] PASSED [ 35%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names5] PASSED [ 36%]
+tests/ui/test_federated_search.py::test_federated_topic_choices_are_distinct_and_retain_identity_order[True-names6] PASSED [ 36%]
+tests/ui/test_federated_search.py::test_federated_topic_labels_preserve_paths_and_reject_cycles PASSED [ 37%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names0] PASSED [ 37%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names1] PASSED [ 38%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names2] PASSED [ 38%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names3] PASSED [ 39%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names4] PASSED [ 39%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names5] PASSED [ 40%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[False-names6] PASSED [ 40%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names0] PASSED [ 41%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names1] PASSED [ 41%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names2] PASSED [ 42%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names3] PASSED [ 42%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names4] PASSED [ 43%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names5] PASSED [ 43%]
+tests/ui/test_federated_search.py::test_native_library_checklist_uses_distinct_choices_without_reordering[True-names6] PASSED [ 44%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[False-names0] PASSED [ 44%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[False-names1] PASSED [ 45%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[False-names2] PASSED [ 45%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names0] PASSED [ 46%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names1] PASSED [ 46%]
+tests/ui/test_federated_search.py::test_same_title_and_library_results_identify_editions_and_save_exact_source[True-names2] PASSED [ 47%]
+tests/ui/test_federated_search.py::test_result_ordinals_distinguish_repeated_page_and_unknown_edition[en] PASSED [ 47%]
+tests/ui/test_federated_search.py::test_result_ordinals_distinguish_repeated_page_and_unknown_edition[uk] PASSED [ 48%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-True-en] PASSED [ 48%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-True-uk] PASSED [ 49%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-True-unknown] PASSED [ 50%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-False-en] PASSED [ 50%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-False-uk] PASSED [ 51%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[Original {edition} & \u0412\u0438\u0434\u0430\u043d\u043d\u044f-False-unknown] PASSED [ 51%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-True-en] PASSED [ 52%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-True-uk] PASSED [ 52%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-True-unknown] PASSED [ 53%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-False-en] PASSED [ 53%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-False-uk] PASSED [ 54%]
+tests/ui/test_federated_search.py::test_result_row_localizes_only_status_and_missing_edition[-False-unknown] PASSED [ 54%]
+tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[True-en] PASSED [ 55%]
+tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[True-uk] PASSED [ 55%]
+tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[False-en] PASSED [ 56%]
+tests/ui/test_federated_search.py::test_federated_details_distinguish_source_and_claim[False-uk] PASSED [ 56%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-en] PASSED [ 57%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-uk] PASSED [ 57%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-unknown] PASSED [ 58%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[-None] PASSED [ 58%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-en] PASSED [ 59%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-uk] PASSED [ 59%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-unknown] PASSED [ 60%]
+tests/ui/test_federated_search.py::test_federated_detail_headings_preserve_raw_values_and_localize_only_fallback[Source match-None] PASSED [ 60%]
+tests/ui/test_federated_search.py::test_controller_passes_frame_locale_to_details_and_keeps_verified_copy[en] PASSED [ 61%]
+tests/ui/test_federated_search.py::test_controller_passes_frame_locale_to_details_and_keeps_verified_copy[uk] PASSED [ 61%]
+tests/ui/test_federated_search.py::test_controller_passes_frame_locale_to_details_and_keeps_verified_copy[unknown] PASSED [ 62%]
+tests/ui/test_federated_search.py::test_federated_blank_edition_is_explicit_in_label_and_details[] PASSED [ 62%]
+tests/ui/test_federated_search.py::test_federated_blank_edition_is_explicit_in_label_and_details[  ] PASSED [ 63%]
+tests/ui/test_federated_search.py::test_federated_blank_edition_is_explicit_in_label_and_details[None] PASSED [ 63%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True--en] PASSED [ 64%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True--uk] PASSED [ 64%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True--unknown] PASSED [ 65%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True--None] PASSED [ 65%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  -en] PASSED [ 66%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  -uk] PASSED [ 66%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  -unknown] PASSED [ 67%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  -None] PASSED [ 67%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -en] PASSED [ 68%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -uk] PASSED [ 68%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -unknown] PASSED [ 69%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -None] PASSED [ 69%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-None-en] PASSED [ 70%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-None-uk] PASSED [ 70%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-None-unknown] PASSED [ 71%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[True-None-None] PASSED [ 71%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False--en] PASSED [ 72%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False--uk] PASSED [ 72%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False--unknown] PASSED [ 73%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False--None] PASSED [ 73%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  -en] PASSED [ 74%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  -uk] PASSED [ 74%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  -unknown] PASSED [ 75%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  -None] PASSED [ 75%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -en] PASSED [ 76%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -uk] PASSED [ 76%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -unknown] PASSED [ 77%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -None] PASSED [ 77%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-None-en] PASSED [ 78%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-None-uk] PASSED [ 78%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-None-unknown] PASSED [ 79%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[False-None-None] PASSED [ 79%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None--en] PASSED [ 80%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None--uk] PASSED [ 80%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None--unknown] PASSED [ 81%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None--None] PASSED [ 81%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  -en] PASSED [ 82%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  -uk] PASSED [ 82%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  -unknown] PASSED [ 83%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  -None] PASSED [ 83%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -en] PASSED [ 84%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -uk] PASSED [ 84%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -unknown] PASSED [ 85%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-  \u0412\u0438\u0434\u0430\u043d\u043d\u044f: First & edition  -None] PASSED [ 85%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-None-en] PASSED [ 86%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-None-uk] PASSED [ 86%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-None-unknown] PASSED [ 87%]
+tests/ui/test_federated_search.py::test_res13_row_locale_preserves_identity[None-None-None] PASSED [ 87%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-True-None] PASSED [ 88%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-True-page1] PASSED [ 88%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-True-page2] PASSED [ 89%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-False-None] PASSED [ 89%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-False-page1] PASSED [ 90%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-False-page2] PASSED [ 90%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-None-None] PASSED [ 91%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-None-page1] PASSED [ 91%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices0-None-page2] PASSED [ 92%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-True-None] PASSED [ 92%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-True-page1] PASSED [ 93%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-True-page2] PASSED [ 93%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-False-None] PASSED [ 94%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-False-page1] PASSED [ 94%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-False-page2] PASSED [ 95%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-None-None] PASSED [ 95%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-None-page1] PASSED [ 96%]
+tests/ui/test_federated_search.py::test_res13_summary_preserves_counts_continuation_and_notices[notices1-None-page2] PASSED [ 96%]
+tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[True-en] PASSED [ 97%]
+tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[True-uk] PASSED [ 97%]
+tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[True-unknown] PASSED [ 98%]
+tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[False-en] PASSED [ 98%]
+tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[False-uk] PASSED [ 99%]
+tests/ui/test_federated_search.py::test_res13_context_keeps_original_sections[False-unknown] PASSED [100%]
+
+=================================== FAILURES ===================================
+___________________ test_pdf_preview_has_no_verified_actions ___________________
+
+center = namespace(app=<carr_library.application.LibraryApp object at 0x7f0655989070>, one='42463c255db44321a18255b1a52eeae1', ...Dialogs object at 0x7f06551a9ee0>, controller=<carr_library.ui.federated_search.SearchCenter object at 0x7f06551a9dc0>)
+tmp_path = PosixPath('/tmp/carr-ci-3m5m_1gd/pytest/test_pdf_preview_has_no_verifi0')
+
+    def test_pdf_preview_has_no_verified_actions(center, tmp_path):
+        from reportlab.pdfgen.canvas import Canvas
+        pdf = tmp_path / 'unreviewed.pdf'
+        canvas = Canvas(str(pdf), invariant=1, pageCompression=0)
+        canvas.drawString(40, 700, 'Unreviewed railway source text.')
+        canvas.save()
+>       center.app.import_file(center.two, pdf, title='Unreviewed PDF')
+
+tests/ui/test_federated_search.py:221: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/carr_library/application.py:572: in import_file
+    return run_request(self.root, workspace, path, metadata, config or Config(),
+src/carr_library/ingest/worker.py:642: in run_request
+    return _run_request(root, workspace, source, metadata, config,
+src/carr_library/ingest/worker.py:708: in _run_request
+    with selected.reserve(request, operation_id='document:' + request_id,
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <carr_library.operations.broker.ResourceBroker object at 0x7f065429e300>
+request = ResourceRequest(cpu_slots=4, memory_bytes=3221225472, gpu_device=None, gpu_memory_bytes=0, disk_bytes=1073741824, disk...m_1gd/pytest/test_pdf_preview_has_no_verifi0/library'), devices=(), additional_disks=((PosixPath('/tmp'), 536870912),))
+
+    @contextmanager
+    def reserve(self, request, *, operation_id, cancelled=lambda: False, timeout=60, run_timeout=None):
+        if not isinstance(request, ResourceRequest) or not callable(cancelled):
+            raise TypeError('Admission requires a typed request and a cancellation callback.')
+        _token(operation_id, 'operation identity')
+        timeout = _seconds(timeout, 'Admission wait timeout')
+        run_timeout = _seconds(run_timeout, 'Execution timeout', allow_none=True)
+        if cancelled():
+            raise ResourceCancelled('Resource admission was cancelled before starting heavy work.')
+        disks, volumes = [], []
+        for incoming, amount in request.disks:
+            path = local_path(incoming, exists=True)
+            regular(path, directory=True)
+            disks.append((path, amount))
+            volumes.append(str(path.stat().st_dev))
+        if disks:
+            offset = int(request.disk_path is not None)
+            request = replace(request, disk_path=disks[0][0] if offset else None,
+                              additional_disks=tuple(disks[offset:]))
+        deadline, lease, attempted = time.monotonic() + timeout, None, False
+        # Cover the admission gate exit too: a release error after publication
+        # must not strand a reservation before the first checkpoint.
+        with _close_stage_resource(None, label='Resource reservation',
+                                   close=lambda _: lease.release() if lease is not None else None):
+            while lease is None:
+                if cancelled():
+                    raise ResourceCancelled('Resource admission was cancelled while waiting.')
+                if attempted and time.monotonic() >= deadline:
+>                   raise ResourceTimeout('Timed out waiting for shared resources; heavy work was not started.')
+E                   carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+
+src/carr_library/operations/broker.py:559: ResourceTimeout
+------------- generated xml file: /tmp/carr-ci-3m5m_1gd/junit.xml --------------
+============================= slowest 5 durations ==============================
+60.05s call     tests/ui/test_federated_search.py::test_pdf_preview_has_no_verified_actions
+0.23s setup    tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[query-note]
+0.19s call     tests/ui/test_federated_search.py::test_identical_library_names_remain_distinct_in_results_counts_and_source_actions[False-names2]
+0.12s call     tests/ui/test_federated_search.py::test_save_dialog_rechecks_result_options_topic_and_active_scope[query-note]
+0.09s setup    tests/ui/test_federated_search.py::test_native_checklist_preserves_checked_library_identity_with_distinct_labels[False-names3]
+=========================== short test summary info ============================
+FAILED tests/ui/test_federated_search.py::test_pdf_preview_has_no_verified_actions - carr_library.operations.models.ResourceTimeout: Timed out waiting for shared resources; heavy work was not started.
+=================== 1 failed, 197 passed in 64.53s (0:01:04) ===================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/ui/test_federated_search.py: junit_passed=197, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=64.89
+Required suites complete: 2; passed=0; failed=2

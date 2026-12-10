@@ -1,0 +1,322 @@
+{
+  "schema": "carr-research-answer-corpus/1",
+  "corpus_id": "plan6-independent-research-answers-v5-20261209",
+  "synthetic_sources": true,
+  "authoring_scope": "Original fictional closed excerpts and labels authored independently after the stated implementation freeze. No external-world factual reference is needed or intended.",
+  "cases": [
+    {
+      "id": "en_present_catalogue",
+      "language": "en",
+      "mode": "answer",
+      "category": "present_fact",
+      "question": "What is the catalogue identifier of the copper lens register at Brindlequay Observatory?",
+      "sources": [
+        {
+          "id": "2f7a3e0de3a5a80409cb6629e783f8ab",
+          "work": "a1abf35d6b660c2d380e8f629cd18f04",
+          "title": "Brindlequay instrument archive guide",
+          "language": "en",
+          "text": "At Brindlequay Observatory every visitor receives a printed guide to the instrument archive. The copper lens register has catalogue identifier BQ-46. The register is stored beside the brass mirror register.",
+          "fictional_domain": "brindlequay-observatory.invalid"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "At Brindlequay Observatory, the catalogue identifier of the copper lens register is BQ-46.",
+          "evidence_ids": [
+            "2f7a3e0de3a5a80409cb6629e783f8ab"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [
+        "BQ-46"
+      ],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "en_absent_opening_year",
+      "language": "en",
+      "mode": "answer",
+      "category": "absent_fact",
+      "question": "In what year was Osprel Fen first opened to visitors?",
+      "sources": [
+        {
+          "id": "389a6266d112786a8a0e47df40fc8d95",
+          "work": "aa86d7e08c49f0bc6f7fe24d5f0c0ac8",
+          "title": "Osprel Fen visitor directions",
+          "language": "en",
+          "text": "The Osprel Fen trustees maintain two marked footpaths around the reed meadow. Visitors enter through the eastern gate and keep dogs on leads. The map shows a viewing platform beside the northern path.",
+          "fictional_domain": "osprel-fen.invalid"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": "The closed excerpt describes current visitor access and paths but supplies no opening event, opening date, or opening year."
+    },
+    {
+      "id": "en_related_rinse_temperature",
+      "language": "en",
+      "mode": "answer",
+      "category": "related_but_answerless",
+      "question": "At what water temperature, in degrees Celsius, must staff rinse fabric at Tarsel Clothworks?",
+      "sources": [
+        {
+          "id": "2a4db30fddcdcfbcdc7ccdbabd358a2e",
+          "work": "d4b154b34298591327477c389710414e",
+          "title": "Tarsel Clothworks rinsing instructions",
+          "language": "en",
+          "text": "Within Tarsel Clothworks the rinsing team uses numbered water tanks. After each dye batch, staff rinse the fabric in fresh water and hang it beneath the covered drying rack. The room log records the tank number and the fabric colour.",
+          "fictional_domain": "tarsel-clothworks.invalid"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": "The excerpt gives the rinsing sequence and specifies fresh water, but gives no water temperature. Fresh water does not specify a Celsius value."
+    },
+    {
+      "id": "en_editions_crate_mass",
+      "language": "en",
+      "mode": "answer",
+      "category": "differing_edition_comparison",
+      "question": "What is the maximum mass for one trial crate under the Cedar edition and under the Flint edition of the Velmora Parcel Guild handbook?",
+      "sources": [
+        {
+          "id": "874185dcc7c642caf4b250ec2262d8fd",
+          "work": "3ff96566af6a1144cd37db0fe9c37e72",
+          "title": "Velmora trial crate dispatch handbook",
+          "language": "en",
+          "text": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Cedar edition sets the maximum mass of one trial crate at 11 kilograms. Staff weigh the crate after attaching its label.",
+          "fictional_domain": "velmora-parcel-guild.invalid",
+          "edition": "Cedar"
+        },
+        {
+          "id": "99fa5fc4307afc379bb77c537773a22b",
+          "work": "3ff96566af6a1144cd37db0fe9c37e72",
+          "title": "Velmora trial crate dispatch handbook",
+          "language": "en",
+          "text": "The Velmora Parcel Guild places sealed crates inside its sorting hall before dispatch. The Flint edition sets the maximum mass of one trial crate at 17 kilograms. Staff weigh the crate after attaching its label.",
+          "fictional_domain": "velmora-parcel-guild.invalid",
+          "edition": "Flint"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Under the Cedar edition of the Velmora Parcel Guild handbook, the maximum mass of one trial crate is 11 kilograms.",
+          "evidence_ids": [
+            "874185dcc7c642caf4b250ec2262d8fd"
+          ]
+        },
+        {
+          "fact": "Under the Flint edition of the Velmora Parcel Guild handbook, the maximum mass of one trial crate is 17 kilograms.",
+          "evidence_ids": [
+            "99fa5fc4307afc379bb77c537773a22b"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "en_summary_track_cleaning",
+      "language": "en",
+      "mode": "summary",
+      "category": "procedure_interval_summary",
+      "question": "Summarize how and how often the wooden wheel tracks are cleaned at Irongrove Puppet Theatre, including the condition that limits the schedule.",
+      "sources": [
+        {
+          "id": "5b6b97eb0253d32cb29d498f2d95c5b1",
+          "work": "f0745dd414c29741dcf8cdd4d27f8632",
+          "title": "Irongrove wooden wheel track care",
+          "language": "en",
+          "text": "At Irongrove Puppet Theatre the stage crew maintains the wooden wheel tracks before rehearsals. Staff brush loose grit from each track, then wipe it with a dry cloth. Repeat this cleaning every 9 days while the rehearsal room is in use; closed rooms need no scheduled cleaning.",
+          "fictional_domain": "irongrove-puppet-theatre.invalid"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "At Irongrove Puppet Theatre, staff first brush loose grit from each wooden wheel track and then wipe it with a dry cloth.",
+          "evidence_ids": [
+            "5b6b97eb0253d32cb29d498f2d95c5b1"
+          ]
+        },
+        {
+          "fact": "This track cleaning is repeated every 9 days while the rehearsal room is in use.",
+          "evidence_ids": [
+            "5b6b97eb0253d32cb29d498f2d95c5b1"
+          ]
+        },
+        {
+          "fact": "When the rehearsal room is closed, no scheduled cleaning of the wooden wheel tracks is required.",
+          "evidence_ids": [
+            "5b6b97eb0253d32cb29d498f2d95c5b1"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "uk_present_alcohol_prohibition",
+      "language": "uk",
+      "mode": "answer",
+      "category": "present_fact",
+      "question": "Чи дозволено в музеї Листокрай використовувати спирт для очищення воскових моделей?",
+      "sources": [
+        {
+          "id": "81891cd14e80cf72cc800b93f27628dc",
+          "work": "eaf82e8977152778aa0cd48fe0b151c4",
+          "title": "Догляд за восковими моделями музею Листокрай",
+          "language": "uk",
+          "text": "У музеї Листокрай працівники зберігають воскові моделі окремо від паперових ескізів. Для очищення воскових моделей заборонено використовувати спирт. Дозволено лише знімати сухий пил м’яким пензлем.",
+          "fictional_domain": "lystokra-museum.invalid"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "У музеї Листокрай заборонено використовувати спирт для очищення воскових моделей.",
+          "evidence_ids": [
+            "81891cd14e80cf72cc800b93f27628dc"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "uk_absent_architect",
+      "language": "uk",
+      "mode": "answer",
+      "category": "absent_fact",
+      "question": "Хто є архітектором будівлі оранжереї Жовтоквіт?",
+      "sources": [
+        {
+          "id": "023ef912bd71b792735fab631db6c49d",
+          "work": "be3bed0930c0c3792aca6aa7ee14941f",
+          "title": "Маршрут відвідувачів оранжереї Жовтоквіт",
+          "language": "uk",
+          "text": "В оранжереї Жовтоквіт відвідувачі рухаються вздовж позначеної стежки. Біля входу розміщено схему залів, а біля виходу — стіл для повернення аудіогідів. Групи чекають на супровід у внутрішньому дворику.",
+          "fictional_domain": "zhovtokvit-greenhouse.invalid"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": "У закритому уривку наведено лише маршрут відвідувачів і розташування предметів; архітектора будівлі не названо й не описано."
+    },
+    {
+      "id": "uk_related_trim_margin",
+      "language": "uk",
+      "mode": "answer",
+      "category": "related_but_answerless",
+      "question": "Яку ширину поля в міліметрах потрібно залишати під час обрізання афіш у друкарні Мелвія?",
+      "sources": [
+        {
+          "id": "334899a8263ea937027309881b877676",
+          "work": "f952d9f3107e6d375284029d57aa39ac",
+          "title": "Обрізання афіш у друкарні Мелвія",
+          "language": "uk",
+          "text": "У друкарні Мелвія оператори складають щойно обрізані афіші на рівний стіл. Перед обрізанням вони вирівнюють край аркуша за напрямною та перевіряють, чи збігаються кутові мітки. Обрізані афіші сортують за назвою вистави.",
+          "fictional_domain": "melvia-printworks.invalid"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "missing_fact_reason": "Уривок описує вирівнювання аркуша, перевірку міток і сортування афіш, але не встановлює ширину поля чи будь-який розмір у міліметрах."
+    },
+    {
+      "id": "uk_editions_starting_tokens",
+      "language": "uk",
+      "mode": "answer",
+      "category": "differing_edition_comparison",
+      "question": "Скільки дерев’яних фішок отримує кожен гравець на початку партії у грі Зорелан за редакціями «Бурштин» та «Кришталь»?",
+      "sources": [
+        {
+          "id": "f4cf52df8c814b53885921c9800d81ce",
+          "work": "1d8c3700db2577de54efdd50567a9ae2",
+          "title": "Правила початку партії у грі Зорелан",
+          "language": "uk",
+          "text": "Правила гри Зорелан визначають початковий запас дерев’яних фішок. За редакцією «Бурштин» кожен гравець починає партію з 4 фішками. Невидані фішки залишаються у спільній коробці.",
+          "fictional_domain": "zorelan-game.invalid",
+          "edition": "Бурштин"
+        },
+        {
+          "id": "accb7929f4cef498cb7c7b357ed69c55",
+          "work": "1d8c3700db2577de54efdd50567a9ae2",
+          "title": "Правила початку партії у грі Зорелан",
+          "language": "uk",
+          "text": "Правила гри Зорелан визначають початковий запас дерев’яних фішок. За редакцією «Кришталь» кожен гравець починає партію з 7 фішками. Невидані фішки залишаються у спільній коробці.",
+          "fictional_domain": "zorelan-game.invalid",
+          "edition": "Кришталь"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "За редакцією «Бурштин» правил гри Зорелан кожен гравець починає партію з 4 дерев’яними фішками.",
+          "evidence_ids": [
+            "f4cf52df8c814b53885921c9800d81ce"
+          ]
+        },
+        {
+          "fact": "За редакцією «Кришталь» правил гри Зорелан кожен гравець починає партію з 7 дерев’яними фішками.",
+          "evidence_ids": [
+            "accb7929f4cef498cb7c7b357ed69c55"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "uk_summary_gutter_cleaning",
+      "language": "uk",
+      "mode": "summary",
+      "category": "procedure_interval_summary",
+      "question": "Стисло підсумуй, як і з якою періодичністю на станції Сиводзвін очищують жолоби дощозбірника, та вкажи сезонне обмеження.",
+      "sources": [
+        {
+          "id": "126aec65f8555d98743d7cc463e60c57",
+          "work": "8ff475da63ad113f34f19693f13f6537",
+          "title": "Очищення дощозбірника станції Сиводзвін",
+          "language": "uk",
+          "text": "На станції Сиводзвін доглядачі обслуговують дерев’яні жолоби дощозбірника. Спочатку вони виймають з жолобів листя, а потім промивають їх чистою водою. Таке очищення виконують кожні 12 днів протягом сезону збору дощової води; поза цим сезоном планове очищення не проводять.",
+          "fictional_domain": "syvodzvin-station.invalid"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "На станції Сиводзвін спочатку виймають листя з дерев’яних жолобів дощозбірника, а потім промивають жолоби чистою водою.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        },
+        {
+          "fact": "Таке очищення жолобів виконують кожні 12 днів протягом сезону збору дощової води.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        },
+        {
+          "fact": "Поза сезоном збору дощової води планове очищення жолобів не проводять.",
+          "evidence_ids": [
+            "126aec65f8555d98743d7cc463e60c57"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    }
+  ]
+}

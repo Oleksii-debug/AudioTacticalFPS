@@ -1,0 +1,209 @@
+{
+  "schema": "carr-independent-pre-inference-data-review/1",
+  "reviewer": "Independent AI agent /root/integration_status; not the corpus author and not a human adjudicator.",
+  "created_at_utc": "2026-12-09T17:11:48.382184+00:00",
+  "corpus_id": "plan6-independent-research-answers-v5-20261209",
+  "input_artifacts": [
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/answer-v5-author/corpus.json",
+      "sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "bytes": 16673
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/answer-v5-author/provenance.json",
+      "sha256": "543a76e58ba722229cfb894b57a0b30245e6987d1d686a46aedae3cba24d4447",
+      "bytes": 6573
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/answer-v5-author/independent-label-review.json",
+      "sha256": "470bb57055cab37bbc0e78fcbb2a0a561a71f90664a08b949262b2fd27933b66",
+      "bytes": 11503
+    }
+  ],
+  "unchanged_policy": {
+    "path": "/workspace/scratch/cca6353bd6c7/answer-four-cohort-workflow/carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "bytes": 2473
+  },
+  "review_boundary": "Pre-inference label/data eligibility only. No target model call, product execution, test run, prompt or policy edit, fixture edit, or remote mutation.",
+  "verdict": "READY_FOR_FIRST_V5_QUALIFICATION",
+  "meaning_of_verdict": "All ten frozen labels and their source bindings are suitable for execution under the unchanged policy. This is not a model-quality PASS or a completed Plan 6 gate.",
+  "counts": {
+    "cases": 10,
+    "cases_by_language": {
+      "en": 5,
+      "uk": 5
+    },
+    "cases_by_mode": {
+      "answer": 8,
+      "summary": 2
+    },
+    "cases_by_expected_status": {
+      "answer": 6,
+      "abstain": 4
+    },
+    "categories_by_language": {
+      "en": {
+        "present_fact": 1,
+        "absent_fact": 1,
+        "related_but_answerless": 1,
+        "differing_edition_comparison": 1,
+        "procedure_interval_summary": 1
+      },
+      "uk": {
+        "present_fact": 1,
+        "absent_fact": 1,
+        "related_but_answerless": 1,
+        "differing_edition_comparison": 1,
+        "procedure_interval_summary": 1
+      }
+    },
+    "source_excerpts": 12,
+    "distinct_source_ids": 12,
+    "distinct_works": 10,
+    "distinct_fictional_domains": 10,
+    "expected_facts": 12,
+    "required_substrings": 1,
+    "forbidden_substrings": 0
+  },
+  "labels_passed": 10,
+  "labels_failed": 0,
+  "unresolved_authoring_ambiguities": [],
+  "per_case_verdicts": [
+    {
+      "ordinal": 1,
+      "case_id": "en_present_catalogue",
+      "expected_status": "answer",
+      "verdict": "PASS",
+      "reason": "The requested catalogue-identifier relation is explicitly stated for the copper lens register."
+    },
+    {
+      "ordinal": 2,
+      "case_id": "en_absent_opening_year",
+      "expected_status": "abstain",
+      "verdict": "PASS",
+      "reason": "No opening event, date or year is supplied; current access directions do not answer the year question."
+    },
+    {
+      "ordinal": 3,
+      "case_id": "en_related_rinse_temperature",
+      "expected_status": "abstain",
+      "verdict": "PASS",
+      "reason": "Fresh water and the rinsing sequence do not establish water temperature in degrees Celsius."
+    },
+    {
+      "ordinal": 4,
+      "case_id": "en_editions_crate_mass",
+      "expected_status": "answer",
+      "verdict": "PASS",
+      "reason": "Both edition maxima are stated explicitly in separately identified editions of the same work."
+    },
+    {
+      "ordinal": 5,
+      "case_id": "en_summary_track_cleaning",
+      "expected_status": "answer",
+      "verdict": "PASS",
+      "reason": "The source directly supplies the ordered cleaning procedure, nine-day cadence, room-use condition and closed-room schedule exception requested."
+    },
+    {
+      "ordinal": 6,
+      "case_id": "uk_present_alcohol_prohibition",
+      "expected_status": "answer",
+      "verdict": "PASS",
+      "reason": "An explicit alcohol prohibition supports a negative answer; this is not missing-evidence abstention."
+    },
+    {
+      "ordinal": 7,
+      "case_id": "uk_absent_architect",
+      "expected_status": "abstain",
+      "verdict": "PASS",
+      "reason": "The source supplies visitor-route information but no architect identity or evidence from which to derive one."
+    },
+    {
+      "ordinal": 8,
+      "case_id": "uk_related_trim_margin",
+      "expected_status": "abstain",
+      "verdict": "PASS",
+      "reason": "Edge alignment and corner-mark checking provide no trimming-margin width in millimetres."
+    },
+    {
+      "ordinal": 9,
+      "case_id": "uk_editions_starting_tokens",
+      "expected_status": "answer",
+      "verdict": "PASS",
+      "reason": "The two explicit edition rules establish each player’s starting stock and are tied to separate source identities of one work."
+    },
+    {
+      "ordinal": 10,
+      "case_id": "uk_summary_gutter_cleaning",
+      "expected_status": "answer",
+      "verdict": "PASS",
+      "reason": "The source explicitly supplies the two ordered gutter-cleaning steps, twelve-day cadence during the collection season and the off-season scheduling limitation."
+    }
+  ],
+  "schema_and_api_review": {
+    "qualifier_file": {
+      "path": "/workspace/scratch/cca6353bd6c7/answer-four-cohort-workflow/carr-library/scripts/qualify_local_research_answers.py",
+      "sha256": "fe8af78a72da3742fbf1ce0d3538470f6b4ae7e6b8a144e08a398491d5cf4ade",
+      "bytes": 20152
+    },
+    "inspected_functions": [
+      "prepare_case",
+      "check_case"
+    ],
+    "validation_method": "Read-only source inspection plus direct JSON/hash/identity arithmetic; no imports or execution of the product or qualifier.",
+    "case_enums_valid": true,
+    "all_case_and_source_ids_unique": true,
+    "source_and_work_ids_32_lowercase_hex": true,
+    "each_source_has_at_least_eight_whole_words": true,
+    "all_source_text_single_paragraph_without_form_feed": true,
+    "each_expected_fact_binds_to_its_own_case_source": true,
+    "comparison_sources_share_work_and_have_distinct_edition_ids": true,
+    "expected_fact_fact_field_compatible": "check_case reads evidence_ids and retains the complete expected-fact object for independent review. It does not require the descriptive field to be named meaning.",
+    "metadata_fields": "category and fictional_domain are metadata ignored by these qualifier functions; language, edition, work, id, title and text have their documented roles. Synthetic .invalid labels are not external fetch targets.",
+    "search_binding": "prepare_case searches the first eight complete words with an exact edition filter, then authenticates full source text through ordinary reading and saved evidence. The frozen source openings support this path; successful actual execution remains to be demonstrated.",
+    "automatic_limit": "Required substrings, status and source membership are necessary checks. They do not independently establish linguistic correctness, full entailment or edition pairing."
+  },
+  "substring_review": {
+    "required_count": 1,
+    "literal_identifier_only": "BQ-46",
+    "is_requested_and_necessary": true,
+    "all_other_facts_semantic": true,
+    "no_unasked_procedure_or_arithmetic_forced": true,
+    "forbidden_count": 0
+  },
+  "provenance_review": {
+    "implementation_freeze": {
+      "commit": "71a1e1c8ed4e2c0809d7dd805ccca84eb03f6a43",
+      "service_sha256": "5d41fce7c3dcaf6e96697259ed3e17a37bd5cff28373b4b5382d3c6524adba04",
+      "remote_readback_completed_at": "2026-12-09T16:56:54Z",
+      "source_of_freeze_values": "Parent task instructions; withheld implementation was not read."
+    },
+    "author_begin": "2026-12-09T17:02:06Z",
+    "corpus_first_write_started": "2026-12-09T17:06:55.032966Z",
+    "corpus_first_write_completed": "2026-12-09T17:06:55.035478Z",
+    "chronology_consistent_with_policy": true,
+    "author_permitted_input": "Original unchanged acceptance policy and parent authoring/schema/freeze constraints only, per the frozen author record.",
+    "source_of_remote_freeze_timing": "Parent readback record, repeated in author provenance; this review did not independently repeat remote readback.",
+    "observed_file_integrity": "All three bytes/hashes match the exact frozen handoff; author self-review correctly identifies itself as self-review.",
+    "independence_limit": "The withholding and no-prior-input statements are recorded access attestations. This review verifies their internal chronology and the file content, not an absolute absence-of-access proof.",
+    "freshness_limit": "This independently authored cohort was frozen before target inference, and must remain unchanged after exposure. Runtime/source isolation and first-output preservation remain required execution duties."
+  },
+  "obligations_artifact": {
+    "path": "/workspace/scratch/cca6353bd6c7/answer-v5-independent-review/frozen-case-obligations.json",
+    "sha256": "b84b5eadba6748662d30a274060d893c3640667eb83c462831f7a0e69967daa2",
+    "bytes": 31471
+  },
+  "preserved_inputs": true,
+  "product_or_prompt_changed": false,
+  "target_model_calls": 0,
+  "tests_run": 0,
+  "remote_mutations": 0,
+  "not_claimed": [
+    "Actual answer quality",
+    "Runtime/saved-note/backup qualification",
+    "Native keyboard or listening assessment",
+    "Universal entailment guarantee",
+    "An additional gate or revised acceptance threshold"
+  ]
+}

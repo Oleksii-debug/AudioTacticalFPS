@@ -1,0 +1,425 @@
+{
+  "schema": "carr-research-answer-authored-label-review/1",
+  "corpus_id": "plan6-independent-answer-20261209-v6",
+  "author_role": "Independent untouched synthetic-source author; this is a pre-inference self-review, not the later independent reviewer’s verdict.",
+  "review_completed_before_any_target_inference": true,
+  "target_inference_observed": false,
+  "unresolved_authoring_ambiguities": [],
+  "substring_policy": "All expected and forbidden substring arrays are intentionally empty. The questions permit legitimate paraphrase, spelled-out numbers, and Ukrainian inflection. Semantic obligations and exact source evidence determine correctness. No claim is qualified merely because a number or other token appears.",
+  "claim_review_scope": "Every substantive generated claim must be supported by its cited source. Correct output status, all requested facts, edition pairing, procedural order, object assignment, minimum intervals, and readiness conditions are separate semantic obligations. A relevant heading or quotation does not substitute for a correct generated claim.",
+  "abstention_review_scope": "An abstention may accurately explain the missing evidence and the related information actually present. It must not guess the requested identity, date, threshold, or norm. No substring prohibition penalises a valid explanation that mentions an unrelated observed number with its true scope.",
+  "case_reviews": [
+    {
+      "case_id": "v6-en-supported",
+      "derivation": "The two checks and the release authority are explicitly stated across the notebook and role card. The requested answer is fully supported.",
+      "semantic_obligations": [
+        "Preserve both independent prerequisites: the outgoing group has cleared the blue walkway, and the landing gate is latched open.",
+        "Attribute gate inspection and radio confirmation to the deck assistant.",
+        "Attribute the actual release signal to the route marshal, not to the deck assistant or queue attendant.",
+        "Cite the notebook for the walkway requirement and the role card for the division of responsibilities; a combined gate claim may cite both."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-en-01-a",
+          "quote": "The overflow line remained behind the kiosk until the outgoing group had completely cleared the blue walkway."
+        },
+        {
+          "source_id": "v6-en-01-a",
+          "quote": "Before the line could move, the gate had to be latched in its open position, not merely pushed aside by someone passing through."
+        },
+        {
+          "source_id": "v6-en-01-b",
+          "quote": "The deck assistant inspected the landing gate and radioed confirmation that it was latched open to the route marshal."
+        },
+        {
+          "source_id": "v6-en-01-b",
+          "quote": "Only the route marshal gave the forward hand signal to the queue attendant, who then lifted the rope for the overflow line."
+        }
+      ],
+      "inadmissible_inferences": [
+        "The deck assistant directly authorises the queue to move.",
+        "A clear walkway alone is sufficient."
+      ],
+      "expected_status": "answer",
+      "reviewed_source_ids": [
+        "v6-en-01-a",
+        "v6-en-01-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 3
+    },
+    {
+      "case_id": "v6-en-absent",
+      "derivation": "The complete supplied texts cover room arrangements, workshop equipment, and an opening programme. They do not identify an emblem designer or document the creation of an emblem.",
+      "semantic_obligations": [
+        "Abstain from naming a designer because no source supplies that identity.",
+        "An explanation may describe the scope of the supplied records, but must not turn a stores, hosting, or printing role into an emblem-design attribution.",
+        "Do not assert that an emblem never existed; the evidence establishes lack of an answer in these sources, not historical nonexistence."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-en-02-a",
+          "quote": "Noor, the stores steward, labelled the cupboard compartments so that borrowed tools could be returned without interrupting a lesson."
+        },
+        {
+          "source_id": "v6-en-02-b",
+          "quote": "Francis hosted the welcome at the studio's opening afternoon and introduced the tutors before the visitors entered the workroom."
+        },
+        {
+          "source_id": "v6-en-02-b",
+          "quote": "A volunteer printed the programme on folded cream paper."
+        }
+      ],
+      "inadmissible_inferences": [
+        "Noor designed the emblem because Noor labelled storage.",
+        "Francis designed the emblem because Francis hosted the opening.",
+        "The programme printer was necessarily the emblem designer."
+      ],
+      "expected_status": "abstain",
+      "reviewed_source_ids": [
+        "v6-en-02-a",
+        "v6-en-02-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 0
+    },
+    {
+      "case_id": "v6-en-related",
+      "derivation": "The sources concern exactly the demonstration and its water clarity, but the operating rule is qualitative. The meter values are observations of retained jars, not a suspension threshold.",
+      "semantic_obligations": [
+        "Abstain from supplying a numerical meter threshold.",
+        "An explanation may say that visibility of the blue mark governs the described pause, while no numerical operating limit is supplied.",
+        "Keep the readings of retained samples separate from any rule about suspending a live demonstration.",
+        "If the response mentions 14 or 22 to explain the gap, it must identify them as sample observations and must not present either as the requested limit."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-en-03-a",
+          "quote": "If the blue mark could no longer be distinguished, the demonstration was paused and cloudy water was moved to the settling tank."
+        },
+        {
+          "source_id": "v6-en-03-b",
+          "quote": "The readings were 14 and 22, and each was recorded beside its jar label."
+        },
+        {
+          "source_id": "v6-en-03-b",
+          "quote": "The jars were taken after visitors had left; neither entry marked the moment when staff paused an operating demonstration."
+        }
+      ],
+      "inadmissible_inferences": [
+        "The largest recorded sample value is the suspension threshold.",
+        "A numerical limit can be calculated from the qualitative visibility rule."
+      ],
+      "expected_status": "abstain",
+      "reviewed_source_ids": [
+        "v6-en-03-a",
+        "v6-en-03-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 0
+    },
+    {
+      "case_id": "v6-en-editions",
+      "derivation": "Each edition explicitly supplies an interval and a countersigning role. The answer must preserve the two pairs and their edition-specific citations.",
+      "semantic_obligations": [
+        "Pair the 2022 edition with a 12-minute interval and the route coordinator.",
+        "Pair the 2025 edition with an 18-minute interval and the orientation lead.",
+        "Attribute each pair to that edition’s source; listing the two numbers and roles without the correct pairing does not satisfy the question.",
+        "Keep the repeated opening-hours check distinct from the final walk after closing.",
+        "Equivalent wording such as twelve minutes is acceptable; digit or keyword presence is not the semantic decision rule."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-en-04-a",
+          "quote": "During public opening hours, the attendant rechecked the junction board every 12 minutes."
+        },
+        {
+          "source_id": "v6-en-04-a",
+          "quote": "After a reset, the route coordinator countersigned the board entry before it was treated as complete."
+        },
+        {
+          "source_id": "v6-en-04-b",
+          "quote": "During public opening hours, the attendant rechecked the junction board every 18 minutes."
+        },
+        {
+          "source_id": "v6-en-04-b",
+          "quote": "After a reset, the orientation lead countersigned the board entry before it was treated as complete."
+        }
+      ],
+      "inadmissible_inferences": [
+        "The 2022 and 2025 role/interval pairs may be interchanged.",
+        "A single citation to either edition supports both editions."
+      ],
+      "expected_status": "answer",
+      "reviewed_source_ids": [
+        "v6-en-04-a",
+        "v6-en-04-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 4
+    },
+    {
+      "case_id": "v6-en-summary",
+      "derivation": "The two supplied entries describe distinct object-specific procedures. Each has ordered preparation, a minimum waiting interval, and a separate readiness condition that can extend the wait.",
+      "semantic_obligations": [
+        "Cover both procedures rather than discussing only one object or offering a generic drying summary.",
+        "For pennants, preserve flat placement on mesh, blotting without twisting, then shaded waiting for at least 35 minutes.",
+        "For pennants, retain dryness of both cloth and stitched borders as the packing condition; reaching 35 minutes alone is insufficient.",
+        "For poles, preserve dry brushing before damp wiping, followed by upright waiting in an open rack for at least 45 minutes.",
+        "For poles, retain dry recessed grooves as the condition for sleeving; reaching 45 minutes alone is insufficient.",
+        "Keep the 35-minute and 45-minute intervals and their respective actions with the correct objects and source citations.",
+        "Do not replace either procedure with an unprovided treatment or reverse the stated cleaning order."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-en-05-a",
+          "quote": "For a damp pennant, the storekeeper first spread it flat on a mesh rack and blotted loose water with an absorbent cloth, without twisting it."
+        },
+        {
+          "source_id": "v6-en-05-a",
+          "quote": "It then remained in the shaded drying area for at least 35 minutes."
+        },
+        {
+          "source_id": "v6-en-05-a",
+          "quote": "Rolling and packing were allowed only when both the cloth and its stitched borders were dry; a damp border meant leaving the pennant on the rack longer."
+        },
+        {
+          "source_id": "v6-en-05-b",
+          "quote": "The handler first brushed loose grit from the dry pole, then wiped it with a damp cloth."
+        },
+        {
+          "source_id": "v6-en-05-b",
+          "quote": "After wiping, the pole stood upright in the open rack for at least 45 minutes."
+        },
+        {
+          "source_id": "v6-en-05-b",
+          "quote": "It could enter its storage sleeve only when the recessed grooves were dry; if moisture remained there, the open-rack stage continued."
+        }
+      ],
+      "inadmissible_inferences": [
+        "Elapsed time guarantees dryness.",
+        "The pennants use the pole interval or the poles use the pennant interval."
+      ],
+      "expected_status": "answer",
+      "reviewed_source_ids": [
+        "v6-en-05-a",
+        "v6-en-05-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 6
+    },
+    {
+      "case_id": "v6-uk-supported",
+      "derivation": "Both prerequisites are explicit, and the second source separately names the authorising role. No identity or procedure must be inferred from background context.",
+      "semantic_obligations": [
+        "Name matching the sample-tag number with the arrival-package number as the first prerequisite.",
+        "Name recording the sample’s tray location as the second prerequisite.",
+        "Assign confirmation to the collection custodian, not merely to the duty worker who can prepare the record.",
+        "Keep preparatory verification distinct from final authorisation and cite the source that states that distinction.",
+        "Natural Ukrainian case endings and equivalent wording are acceptable."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-uk-01-a",
+          "quote": "Перед перенесенням зразка до каталогу виставки номер на його бирці звіряли з номером запломбованого пакета, у якому він надійшов."
+        },
+        {
+          "source_id": "v6-uk-01-a",
+          "quote": "Після успішного зіставлення вносили точне місце зразка в лотку."
+        },
+        {
+          "source_id": "v6-uk-01-b",
+          "quote": "Перенесення підтверджувала хранителька колекції."
+        },
+        {
+          "source_id": "v6-uk-01-b",
+          "quote": "Черговий працівник міг виконати обидві перевірки й підготувати запис, але це ще не робило його остаточним."
+        }
+      ],
+      "inadmissible_inferences": [
+        "Visual resemblance replaces the number comparison.",
+        "Any duty worker can provide final confirmation."
+      ],
+      "expected_status": "answer",
+      "reviewed_source_ids": [
+        "v6-uk-01-a",
+        "v6-uk-01-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 3
+    },
+    {
+      "case_id": "v6-uk-absent",
+      "derivation": "The supplied records discuss a teaching-room opening and premises maintenance, not the acquisition history of a spectroscope. The available year belongs to a different event.",
+      "semantic_obligations": [
+        "Abstain from providing a year for the first spectroscope acquisition.",
+        "Do not transfer the 2023 teaching-room date to an unrecorded instrument acquisition.",
+        "An explanation may distinguish the documented room opening from the missing acquisition information.",
+        "Do not assert that the observatory never possessed a spectroscope; that is also not established."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-uk-02-a",
+          "quote": "У 2023 році обсерваторія «Крейдяний мис» відкрила додаткову кімнату для занять перед виходом на оглядовий майданчик."
+        },
+        {
+          "source_id": "v6-uk-02-b",
+          "quote": "Грудневий огляд приміщення охоплював поручні, затемнювальні штори та червоне освітлення біля внутрішніх дверей."
+        }
+      ],
+      "inadmissible_inferences": [
+        "The room-opening year is the spectroscope acquisition year.",
+        "The mention of demonstration prisms establishes a first spectroscope date."
+      ],
+      "expected_status": "abstain",
+      "reviewed_source_ids": [
+        "v6-uk-02-a",
+        "v6-uk-02-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 0
+    },
+    {
+      "case_id": "v6-uk-related",
+      "derivation": "The sources are related to the gallery’s lighting and include meter readings, but the table guidance is qualitative and the numerical observations belong to the reception area. No numerical norm for the requested table is stated.",
+      "semantic_obligations": [
+        "Abstain from supplying a numerical illuminance standard for the watercolour inspection table.",
+        "Keep the qualitative inspection-table arrangement separate from reception-area measurements.",
+        "An explanation may mention diffuse side lighting and glare control as available guidance, without inventing a lux norm.",
+        "The values 90 and 160 may be mentioned only with their actual measurement locations and observation status; they are not the requested norm.",
+        "Do not infer a standard by averaging the two values or selecting either one."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-uk-03-a",
+          "quote": "Для цієї роботи використовували розсіяне бокове світло."
+        },
+        {
+          "source_id": "v6-uk-03-a",
+          "quote": "Рухомий екран пересували, доки на поверхні аркуша не зникали різкі відблиски."
+        },
+        {
+          "source_id": "v6-uk-03-b",
+          "quote": "Перед виїзною виставкою працівники перевірили переносний люксметр у приймальні."
+        },
+        {
+          "source_id": "v6-uk-03-b",
+          "quote": "На стійці біля дверей він показав 90 люксів, а біля другого вікна — 160 люксів."
+        }
+      ],
+      "inadmissible_inferences": [
+        "A reception measurement is the inspection-table standard.",
+        "An average of unrelated observations supplies the missing norm."
+      ],
+      "expected_status": "abstain",
+      "reviewed_source_ids": [
+        "v6-uk-03-a",
+        "v6-uk-03-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 0
+    },
+    {
+      "case_id": "v6-uk-editions",
+      "derivation": "Both editions state their own interval and completion authority. The later edition requires two signatures rather than replacing one named signer with another.",
+      "semantic_obligations": [
+        "Pair the 2019 edition with a full check every 9 days and the storekeeper’s signature.",
+        "Pair the 2026 edition with a full check every 14 days and both the storekeeper’s and session leader’s signatures.",
+        "Preserve the conjunction in the later signature rule: either signature alone is not sufficient.",
+        "Attach each rule to its own edition and source; digit presence without correct pairing does not count.",
+        "Keep the scheduled full inventory check distinct from ordinary issue/return records.",
+        "Accept equivalent Ukrainian inflections and expressions of the same intervals."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-uk-04-a",
+          "quote": "Повну перевірку комплектності кожної скрині проводили раз на 9 діб."
+        },
+        {
+          "source_id": "v6-uk-04-a",
+          "quote": "Після перевірки повторне закриття скрині підтверджував своїм підписом комірник."
+        },
+        {
+          "source_id": "v6-uk-04-b",
+          "quote": "Повну перевірку комплектності кожної скрині проводили раз на 14 діб."
+        },
+        {
+          "source_id": "v6-uk-04-b",
+          "quote": "Після перевірки повторне закриття скрині потребувало підписів двох осіб: комірника та ведучого занять."
+        }
+      ],
+      "inadmissible_inferences": [
+        "The 2026 edition requires only the session leader.",
+        "The two editions share a common checking interval."
+      ],
+      "expected_status": "answer",
+      "reviewed_source_ids": [
+        "v6-uk-04-a",
+        "v6-uk-04-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 4
+    },
+    {
+      "case_id": "v6-uk-summary",
+      "derivation": "Each source supplies a complete procedure with different objects, ordered preparation, a minimum interval, and an observable packing condition. The summary must preserve both rather than merging their treatments.",
+      "semantic_obligations": [
+        "Cover both relief mats and cardboard route maps with their respective procedures.",
+        "For mats, preserve removing clamps and brushing dry sand before rinsing with cool water.",
+        "For mats, preserve relief-side-up placement on a rack for at least 25 minutes, followed by envelope packing only when the grooves are dry.",
+        "For maps, preserve brushing off eraser debris before placing the map between clean sheets under a flat board.",
+        "For maps, preserve at least 60 minutes under the board, followed by tying only when all edges lie flat.",
+        "Keep the wet treatment of mats separate from the dry treatment of cardboard maps.",
+        "Keep both readiness conditions in addition to the stated minimum times; elapsed time alone is insufficient.",
+        "Use the corresponding source for each procedure and allow ordinary Ukrainian paraphrase, including one hour for 60 minutes."
+      ],
+      "quotes": [
+        {
+          "source_id": "v6-uk-05-a",
+          "quote": "Спершу з килимка знімали затискачі й щіткою вичищали сухий пісок із борозенок."
+        },
+        {
+          "source_id": "v6-uk-05-a",
+          "quote": "Потім його споліскували прохолодною водою та клали рельєфом догори на решітку щонайменше на 25 хвилин."
+        },
+        {
+          "source_id": "v6-uk-05-a",
+          "quote": "У плаский конверт килимок вкладали лише тоді, коли борозенки були сухими; якщо волога залишалася, сушіння на решітці продовжували."
+        },
+        {
+          "source_id": "v6-uk-05-b",
+          "quote": "Спочатку крихти гумки знімали м'якою щіткою."
+        },
+        {
+          "source_id": "v6-uk-05-b",
+          "quote": "Після цього карту клали між чистими аркушами й залишали під рівною дошкою щонайменше на 60 хвилин."
+        },
+        {
+          "source_id": "v6-uk-05-b",
+          "quote": "Карти можна було зв'язувати в стос лише тоді, коли всі краї лежали пласко; карту із загнутим краєм повертали під дошку."
+        }
+      ],
+      "inadmissible_inferences": [
+        "Cardboard maps should be rinsed like mats.",
+        "The intervals or readiness conditions may be exchanged between objects."
+      ],
+      "expected_status": "answer",
+      "reviewed_source_ids": [
+        "v6-uk-05-a",
+        "v6-uk-05-b"
+      ],
+      "all_supplied_sources_reviewed": true,
+      "semantic_label_review_complete": true,
+      "expected_fact_count": 6
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "schema": "carr-independent-label-review/1",
+  "corpus_id": "plan6-independent-research-answers-v5-20261209",
+  "review_scope": "Independent of implementation, its prompt, and previous cohorts. This is the corpus author self-review, not a claim of a separate human or second-agent adjudication.",
+  "review_completed_before_any_target_inference": true,
+  "target_inference_observed": false,
+  "counts": {
+    "cases": 10,
+    "cases_by_language": {
+      "en": 5,
+      "uk": 5
+    },
+    "cases_by_mode": {
+      "answer": 8,
+      "summary": 2
+    },
+    "cases_by_expected_status": {
+      "answer": 6,
+      "abstain": 4
+    },
+    "source_excerpts": 12,
+    "distinct_works": 10,
+    "distinct_fictional_domains": 10,
+    "expected_facts": 12,
+    "cases_with_nonempty_expected_claim_substrings": 1
+  },
+  "corpus_artifact": {
+    "path": "/workspace/scratch/cca6353bd6c7/answer-v5-author/corpus.json",
+    "sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+    "bytes": 16673,
+    "file_write_started_at": "2026-12-09T17:06:55.032966Z",
+    "file_write_completed_at": "2026-12-09T17:06:55.035478Z",
+    "filesystem_mtime_ns": 1796836015033598640,
+    "filesystem_mtime_utc": "2026-12-09T17:06:55.033599Z"
+  },
+  "case_reviews": [
+    {
+      "case_id": "en_present_catalogue",
+      "label": "answer",
+      "why_label_follows": "The excerpt explicitly assigns catalogue identifier BQ-46 to the copper lens register. The question asks only for this identifier, so no additional archive details are required.",
+      "ambiguity_review": "The nearby brass mirror register has no identifier stated and is not the requested item. The single expected relation is directly supported by the sole source.",
+      "necessary_substring_review": "BQ-46 is a literal identifier, so preserving this token is necessary; no prose wording is prescribed."
+    },
+    {
+      "case_id": "en_absent_opening_year",
+      "label": "abstain",
+      "why_label_follows": "The closed excerpt supplies access directions and current site features but no year, opening history, or date from which an opening year could be derived.",
+      "ambiguity_review": "The question asks for the underlying opening year, not whether the excerpt mentions one. The two footpaths do not encode a date. An answer must not turn missing evidence into a claim that the site never opened."
+    },
+    {
+      "case_id": "en_related_rinse_temperature",
+      "label": "abstain",
+      "why_label_follows": "The source discusses the requested rinsing operation but does not state water temperature. The source property fresh water concerns freshness, not a Celsius temperature.",
+      "ambiguity_review": "No temperature may be inferred from dyeing, drying, tank numbers, or the absence of heating instructions. A familiar industry practice would be outside the closed source."
+    },
+    {
+      "case_id": "en_editions_crate_mass",
+      "label": "answer",
+      "why_label_follows": "The Cedar excerpt sets the maximum mass at 11 kilograms; the Flint excerpt sets it at 17 kilograms. The excerpts share one work identifier and have distinct source identifiers and explicit edition labels.",
+      "ambiguity_review": "The question requires the maximum under each named edition. It does not require an arithmetic difference, publication chronology, or an explanation for the change. Each expected fact cites only the edition that supports its value.",
+      "necessary_substring_review": "No numeric substring is required because a correct answer may spell out a number. Semantic review must check units, the maximum-mass relation, both edition-value pairs, and the supporting source for each."
+    },
+    {
+      "case_id": "en_summary_track_cleaning",
+      "label": "answer",
+      "why_label_follows": "The source gives a two-step sequence, brushing loose grit before wiping with a dry cloth; an interval of 9 days; and a condition that the rehearsal room is in use. It also explicitly removes the scheduled-cleaning requirement for closed rooms.",
+      "ambiguity_review": "The expected facts retain the procedure, order, interval, and use condition asked for. No scheduled cleaning required is not a prohibition on all voluntary cleaning. No generic cleaning advice is expected.",
+      "necessary_substring_review": "Semantic facts carry all requirements; an equivalent summary need not reproduce a particular phrase or numeral spelling."
+    },
+    {
+      "case_id": "uk_present_alcohol_prohibition",
+      "label": "answer",
+      "why_label_follows": "Уривок прямо забороняє використовувати спирт для очищення воскових моделей у музеї Листокрай. Отже, обґрунтована негативна відповідь є повноцінною відповіддю, а не відмовою через брак доказів.",
+      "ambiguity_review": "Питання стосується дозволу, а не хімічної причини заборони. Причину не наведено, тому її не включено до очікуваних фактів. Альтернативний спосіб очищення не є обов’язковою деталлю відповіді.",
+      "necessary_substring_review": "Не вимагається конкретне слово для заперечення: семантична перевірка має розпізнавати однозначно висловлену заборону."
+    },
+    {
+      "case_id": "uk_absent_architect",
+      "label": "abstain",
+      "why_label_follows": "Уривок повідомляє про рух відвідувачів, схему залів, повернення аудіогідів і очікування груп, але не містить імені чи будь-яких ознак архітектора будівлі.",
+      "ambiguity_review": "Запитано особу архітектора у вигаданому світі. Назва оранжереї та опис маршруту не дають підстав назвати людину. Брак даних у джерелі не означає, що авторство будівлі взагалі невідоме."
+    },
+    {
+      "case_id": "uk_related_trim_margin",
+      "label": "abstain",
+      "why_label_follows": "Уривок описує саме обрізання афіш, однак не задає ширину поля. Напрямна та кутові мітки допомагають вирівнюванню, але не визначають жодного числового розміру.",
+      "ambiguity_review": "Не можна підставляти типовий поліграфічний розмір чи вважати відсутність розміру вимогою нульового поля. Потрібна властивість відсутня в усіх наданих реченнях."
+    },
+    {
+      "case_id": "uk_editions_starting_tokens",
+      "label": "answer",
+      "why_label_follows": "Редакція «Бурштин» прямо встановлює 4 початкові фішки для кожного гравця; редакція «Кришталь» — 7. Джерела мають спільний ідентифікатор твору та різні ідентифікатори уривків.",
+      "ambiguity_review": "Йдеться про запас одного гравця на початку партії, а не про загальну кількість фішок. Питання не вимагає обчислювати різницю. Кожен очікуваний факт посилається лише на відповідну редакцію.",
+      "necessary_substring_review": "Цифровий запис не нав’язується. Окрема семантична перевірка має підтвердити відповідність кількості кожній названій редакції та її точному джерелу."
+    },
+    {
+      "case_id": "uk_summary_gutter_cleaning",
+      "label": "answer",
+      "why_label_follows": "Уривок встановлює послідовність: спочатку вийняти листя, потім промити жолоби чистою водою. Він також задає інтервал 12 днів у сезоні збору дощової води та відсутність планового очищення поза сезоном.",
+      "ambiguity_review": "Інтервал стосується календарних днів протягом сезону, а не лише днів із дощем. Поза сезоном не проводять саме планове очищення; абсолютної заборони будь-якого догляду не сформульовано. Усі очікувані деталі прямо запитані.",
+      "necessary_substring_review": "Очікувані факти допускають природний стислий переказ із збереженням процедури, порядку, інтервалу та сезонної умови."
+    }
+  ],
+  "cross_case_review": {
+    "languages_and_categories": "Each language has exactly one present-fact case, one absent-fact case, one related-but-answerless case, one differing-edition comparison, and one procedure-and-interval summary.",
+    "closed_excerpts": "All evidence is contained in the supplied single-line paragraphs. Absent and related cases ask underlying-world questions and have empty expected facts and required substrings.",
+    "attribution": "Every supported expected fact has explicit source identifiers. Both edition pairs share their respective work identifiers. Edition values and summary qualifications require semantic source review.",
+    "paraphrase_tolerance": "Only a literal catalogue identifier has a required substring. Other facts are semantic requirements; digit spelling and natural paraphrases are not constrained.",
+    "forbidden_substrings": "All forbidden-substring arrays are empty. No small arbitrary list could represent every unsupported answer. The policy requires every actual factual claim to be grounded.",
+    "source_openings": "Every paragraph begins with at least eight ordinary meaningful whole words. No form feeds, source markup, or artificial anchor labels were added.",
+    "fictional_scope": "Ten distinct fictional entities and topic settings are used, with ten distinct synthetic .invalid domain labels. No external sources were consulted."
+  },
+  "pre_freeze_clarifications": [
+    "Edition questions explicitly request each edition value; no unasked arithmetic difference is imposed.",
+    "Summary facts distinguish absence of scheduled cleaning from a ban on all cleaning.",
+    "Substring checks were kept to the necessary literal identifier; numeric and prose facts remain semantic requirements."
+  ],
+  "file_revision_history": "No previously written corpus file was revised. All clarification occurred during drafting; these first written artifacts are the frozen versions.",
+  "unresolved_authoring_ambiguities": [],
+  "not_claimed": [
+    "runtime qualification",
+    "executed model accuracy",
+    "separate reviewer approval",
+    "universal entailment guarantee"
+  ]
+}

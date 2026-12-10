@@ -179,6 +179,7 @@ def main():
                       'Export research outline with subtopics',
                       'Import bibliographic metadata from RIS',
                       'Check catalog quality',
+                      'Answer or summarize saved evidence...',
                   ]))
             frame.choice.SetSelection(frame.scopes.index((workspace, 'root')))
             button = next(child for child in frame.host.GetChildren()

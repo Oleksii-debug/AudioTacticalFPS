@@ -1,0 +1,105 @@
+{
+  "schema": "carr-independent-retrieval-orchestration-source-review/1",
+  "reviewer": "AI agent /root/integration_status",
+  "created_at_utc": "2026-12-09T17:18:39.663155+00:00",
+  "verdict": "SOURCE_READY",
+  "scope": "Read-only review of the two exact listed files. Replay implementation and reporter/receipt source review are owned separately by pending_acceptance; no broad product audit or model qualification is asserted.",
+  "files": [
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/selected-runtime-reporting/carr-library/scripts/qualify_independent_retrieval.py",
+      "relative_path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "sha256": "5941af8374617326156b47ea29ec7c19d81d04f2c8176b0d0394cd4161debc2f",
+      "bytes": 24381
+    },
+    {
+      "path": "/workspace/scratch/cca6353bd6c7/selected-runtime-reporting/.github/workflows/res11-receiver-minilm-evidence.yml",
+      "relative_path": ".github/workflows/res11-receiver-minilm-evidence.yml",
+      "sha256": "3e01935583b18ba9c71e34cd8d4436e5fd060cb2dd7c484c4b8a35404c63ab1a",
+      "bytes": 35292
+    }
+  ],
+  "resolved_findings": [
+    {
+      "finding": "The initial modified workflow removed the retained final identity-audit requirement that ranking, semantic_coverage and question_terms appear in every old/calibration module inventory. The new nine-diverse-report qualifier does not replace that check for the other ranking and calibration reports.",
+      "resolution": "Root restored the exact original two-line assertion.",
+      "initial_workflow_sha256": "f6c6d6481544708d4ad8e0a831d1fdae01bdc7acad2da3e7b3726ef0ac841d84",
+      "first_resolved_workflow_sha256": "ceec30e4b18e6e7ca8a3b7608505ea5ac284319baf639b7693f3806ad75f50a4",
+      "delta_proof": "Removing only the restored original two lines reproduces the initial workflow SHA256 exactly.",
+      "new_acceptance_rule_added": false
+    }
+  ],
+  "bounded_final_addendum": {
+    "qualifier_changes": "Three clauses reject total_deadline_exceeded, nonnumeric/nonfinite/negative elapsed time, and elapsed time at or beyond replay.TOTAL_SECONDS. They bind the separately repaired existing 1200-second replay budget; no deadline is increased.",
+    "workflow_changes": [
+      "Restored both original documentation path triggers.",
+      "Restored no-overwrite and immediate exact SHA checks when copying ordinary-default aliases; aliases remain at the names consumed by the qualifier.",
+      "Added the newly owned test_selected_replay_binding module to the source contract selection."
+    ],
+    "inverse_hash_proofs": {
+      "qualifier_without_only_three_new_clauses": "5b3bd28194b23f11462b1d97374e313c6a0b7a2240ba80f5486c36856d2f933d",
+      "workflow_without_only_three_declared_changes": "ceec30e4b18e6e7ca8a3b7608505ea5ac284319baf639b7693f3806ad75f50a4"
+    },
+    "meaning": "Exact inverse transformations reproduce the already reviewed bytes; no other intervening source delta is included in this verdict.",
+    "tests": "Root owns the single full source gate; this reviewer did not run or duplicate it."
+  },
+  "unresolved_findings": [],
+  "qualifier_review": {
+    "frozen_policy": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+    "old_cohort_default_preserved": true,
+    "fresh_hashes_match_independently_reviewed_v2": true,
+    "mandatory_reports": [
+      "gold",
+      "holdout-topic",
+      "holdout-answer",
+      "frozen-topic",
+      "frozen-answer",
+      "regression-topic",
+      "regression-selected",
+      "independent-topic",
+      "independent-selected"
+    ],
+    "mandatory_legacy_aliases": "Each of the five ordinary default aliases must be byte-identical to its -diverse report; there is no whichever-ranking-passed fallback.",
+    "source_binding": "Exact git HEAD equals expected source; tracked production/evaluation/proof paths must be clean. The current evaluator hash, approved model identity, common complete execution identity and bounded required module hashes bind all nine receipts. The admission-policy catalog must equal the actual production catalog.",
+    "roles": "Old exposed cohorts remain regression inputs; fresh v2 constants become independent inputs. Original five fixture and reference validation remains required.",
+    "metric_preservation": "Original policy bytes bind topic recall/MRR/precision overall and per language, overall topic and selected FPR, selected positive recall, selected scope violations, exact-source check rate and p95. The same assess function applies to exposed and fresh cohorts. Legacy failures remain failures. No per-language FPR threshold or generated-answer entailment criterion is added.",
+    "ordinary_replay_binding": "A mandatory 384-scope ordinary replay must match exact frozen development inputs, selected profile, current model/source identities and before/after inventories. Every scope must be complete, preserve projected identities, return only the chosen document with verified sources, and reproduce the frozen .30/.20 prediction. Reported decision arithmetic is recomputed. One model instance, zero rank observers, zero extra rank calls and no diagnostic overrides/retry are required. The final explicit total-budget clauses reject late MATCH reports.",
+    "isolation": "Native before/after receipts require the same two interpreter programs and owned rules, with successful owned cleanup. Network attempt measurement stays explicitly NOT_MEASURED.",
+    "result_semantics": "Numerical failure writes FAIL and exits nonzero. Missing, malformed, incomplete or mismatched evidence raises before a successful result. A successful numerical result remains AUTOMATIC_CRITERIA_PASS_PENDING_INDEPENDENT_EXECUTION_REVIEW; D12-B stays NOT_DECIDED and factual answer support NOT_ASSESSED."
+  },
+  "workflow_review": {
+    "gated_branch_names": [
+      "res11/plan6-semantic-completion-20261209",
+      "res11/plan6-qualified-composition-20261209"
+    ],
+    "all_four_conditional_stages_reachable": [
+      "Frozen old/fresh inputs and development replay inputs",
+      "Ordinary uninstrumented 384-scope replay",
+      "Exposed regression plus fresh topic/selected model evaluation",
+      "Final nine-report qualification and execution binding"
+    ],
+    "other_existing_trigger_branches": "The three resonance/* branches retain their old model path. The new qualification stages are explicitly scoped to the two listed completion branches; those older branches cannot claim a fresh-cohort qualification from this workflow.",
+    "source_prerequisite": "Both existing OS source jobs must succeed before the Windows model job. The retained strict source list is preserved and extended by the requested qualification/profile/replay modules.",
+    "model_acquisition_and_execution": "Exact approved acquisition/seal and hash-locked source-origin environment are retained. Offline environment and two native interpreter outbound rules precede actual evaluation.",
+    "explicit_executions": "One selected replay, one existing calibration evaluation, ten existing five-axis evaluations across diverse/relevance, and four role-labelled exposed/fresh evaluations are explicit. The five default aliases are copies, not additional executions; no retry loop was added.",
+    "failure_and_partial_preservation": "Each new model receipt has a distinct path. Execution receipts update after successful per-scope verification; partial raw reports and completed predecessors remain in the artifact directory. Ordinary nonzero exits fail the step and prevent a later default-success qualification from claiming PASS. Missing reports also fail closed in the qualifier. Native after-check, owned cleanup and artifact upload use always().",
+    "time_limits": "Windows job remains 45 minutes. Existing acquisition, calibration, paired evaluation and cleanup bounds are retained; replay has a 21-minute step and separately owned internal budget review. No deadline increase is authorized by this source review. GitHub hard job termination is not claimed to guarantee completed cleanup/upload.",
+    "module_guard": "Restored retained required-module presence check covers all eleven old/calibration reports before hashing each listed module.",
+    "final_artifact": "Always upload res11-model-results under exact github.sha, with no-files-found error. Full primary execution and partial evidence still require post-run review."
+  },
+  "validation_performed": [
+    "Read the full qualifier and full workflow, and reviewed the workflow diff against local HEAD.",
+    "Parsed the qualifier AST without importing or executing it.",
+    "Checked exact fresh fixture constants against independently reviewed frozen v2 hashes.",
+    "Evaluated the four identical branch conditions for all five allowed literal branch names as string arithmetic.",
+    "Hashed both final files; proved the exact guard restoration and bounded final delta through inverse byte transformations."
+  ],
+  "validation_not_performed": [
+    "Model or product execution",
+    "Local or CI test runs",
+    "Network requests",
+    "Remote publication or branch mutation",
+    "Independent review of replay/runtime implementation outside the two-file scope"
+  ],
+  "mutations_by_reviewer": "Only this new local evidence report; no source files edited.",
+  "first_output_and_previous_failures": "No existing output, corpus, threshold, failure or evidence file changed."
+}

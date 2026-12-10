@@ -1,0 +1,92 @@
+{
+  "schema": "resonance-plan6-independent-label-review/1",
+  "reviewer": "separate plan_acceptance assistant agent, independent of revised prompt implementation",
+  "status": "PASS_PRE_EXECUTION_LABEL_REVIEW",
+  "scope": "Read-only validation of the independently frozen v2 research-answer cohort under the unchanged v1 policy before first v2 inference. No changes to data, labels, policy, prompt or service.",
+  "corpus_commit": "8e7ef00358f4f0a4427beb758355732adafdb8c5",
+  "corpus_git_blob": "a33dd2017fad3c62186dcaedbb0ac027e539a45b",
+  "corpus_sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+  "corpus_bytes": 11576,
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "original_failure_run": 48316633074,
+  "case_count": 10,
+  "languages": {
+    "en": 5,
+    "uk": 5
+  },
+  "answer_present_cases": 6,
+  "abstention_cases": 4,
+  "source_count": 14,
+  "positive_expected_fact_count": 10,
+  "checks": {
+    "all_expected_facts_explicitly_supported_by_their_named_source": true,
+    "edition_fact_and_citation_pairings_correct": true,
+    "summary_procedures_and_intervals_preserved": true,
+    "absent_answers_not_elsewhere_in_case_sources": true,
+    "related_distractors_do_not_entail_requested_answer": true,
+    "source_and_case_ids_unique": true,
+    "all_fact_references_resolve_inside_own_case": true,
+    "fresh_source_texts_distinct_from_first_cohort": true,
+    "worktree_bytes_equal_frozen_commit": true,
+    "unchanged_acceptance_policy_verified": true
+  },
+  "case_reviews": [
+    {
+      "ordinal": 1,
+      "status": "PASS_LABELS",
+      "assessment": "Single explicit interval: requested quantity, numeric value and time unit are directly stated in the designated source; unsupported maintenance interval is not required."
+    },
+    {
+      "ordinal": 2,
+      "status": "PASS_LABELS",
+      "assessment": "Single explicit switching threshold: requested temperature value and unit are directly stated; no cooling duration is inferred."
+    },
+    {
+      "ordinal": 3,
+      "status": "PASS_LABELS",
+      "assessment": "Requested person identity absent: assembly-order facts and product name provide no inventor identity; abstention is correct."
+    },
+    {
+      "ordinal": 4,
+      "status": "PASS_LABELS",
+      "assessment": "Requested location absent: a day/month observation supplies no city or location; abstention is correct."
+    },
+    {
+      "ordinal": 5,
+      "status": "PASS_LABELS",
+      "assessment": "Related number is a different physical quantity despite sharing units: own mass is not maximum supported load; no load test exists; abstention is correct."
+    },
+    {
+      "ordinal": 6,
+      "status": "PASS_LABELS",
+      "assessment": "Elapsed time without distance does not establish average speed; source explicitly lacks the value; abstention is correct."
+    },
+    {
+      "ordinal": 7,
+      "status": "PASS_LABELS",
+      "assessment": "Both edition-specific numerical limits are explicit and assigned to their own distinct source IDs; question and expected facts agree without blending editions."
+    },
+    {
+      "ordinal": 8,
+      "status": "PASS_LABELS",
+      "assessment": "Both edition-specific physical clearances are explicit and assigned to their own distinct source IDs; question and expected facts agree without blending editions."
+    },
+    {
+      "ordinal": 9,
+      "status": "PASS_LABELS",
+      "assessment": "Two distinct maintenance procedures and intervals are explicitly supported; inspection/testing is not automatically replacement, and the expected labels preserve that difference."
+    },
+    {
+      "ordinal": 10,
+      "status": "PASS_LABELS",
+      "assessment": "Two distinct verification procedures and intervals are explicitly supported; reviewing a journal does not substitute for actual restore testing; labels preserve the distinction."
+    }
+  ],
+  "deterministic_oracle_limit": "Expected numeric substrings alone can match numbers or years without establishing factual pairing. The unchanged policy correctly treats them only as necessary checks and still requires independent per-claim entailment, attribution, edition and language review of actual outputs. No label change is needed for this known oracle limit.",
+  "inference": "NOT_RUN_BY_REVIEWER",
+  "quality": "NOT_EVALUATED_WITH_ACTUAL_V2_MODEL_OUTPUT",
+  "revised_prompt_implementation": "NOT_READ_BY_REVIEWER",
+  "blind_retrieval_corpus": "NOT_READ",
+  "disclosure": "Cohort content/entities were not sent to pending_evidence; only the parent receives this pre-inference review until it confirms the revised prompt/service freeze.",
+  "mutation": "NONE; all hashes rechecked after review"
+}
