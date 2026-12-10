@@ -1,0 +1,45 @@
+{
+  "schema": "resonance-d09-source-compatibility-review/1",
+  "review_kind": "independent source/AST comparison, no native or model run",
+  "canonical_source": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+  "receiver_source": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "path": "carr-library/src/carr_library/assistant/translation_state.py",
+  "canonical_git_blob": "66cd0e123da15bc93542309098ecdc7130ff8322",
+  "receiver_git_blob": "0d69166dd9e9ee2e9c09fc9200971f02d00fea2a",
+  "canonical_sha256": "614cc328ddcc7fe328f298e921b53c5850c0b4c100113a4dd9c93afddaff27fe",
+  "receiver_sha256": "fd1ee74f82848051d2ffb4b29990d52e7f832bfdf82a652104f969bce59bcfea",
+  "scope_status": "DONE",
+  "scope": "Resolve canonical report canonical_unit_missing for translation_chunk_boundaries only",
+  "findings": {
+    "replacement": "job_section_boundaries",
+    "same_arguments_and_cursor_algorithm": true,
+    "exact_ast_after_documented_name_docstring_return_type_normalization": true,
+    "return_change": "set to frozenset; membership, iteration and equality preserved; returned boundaries are not mutated by either call path",
+    "rendered_translation_ast_equal_after_helper_rename": true,
+    "removed_name_references_in_receiver_src_and_tests": 0,
+    "durable_output_guard": "output_increment uses shared missing_chunk_separator, including reconstructed seam whitespace before receipt publication; existing #3796 acceptance preserved"
+  },
+  "not_claimed": [
+    "All translation canonical compatibility",
+    "Full shared candidate convergence",
+    "Fresh model execution or linguistic quality",
+    "Manual NVDA/physical acceptance",
+    "Whole D09-B or D09-C or Plan5 DONE"
+  ],
+  "current_receiver_readback": {
+    "source": "d69b282dd1be2d18eea4307e28b15b382bac2e45",
+    "git_blob": "0d69166dd9e9ee2e9c09fc9200971f02d00fea2a",
+    "matches_frozen_receiver": true
+  },
+  "picker_composition": {
+    "identical_implementation": [
+      3869,
+      3871
+    ],
+    "source_blob": "4b4d536a24ac2460670c9e2e0d3e157198856343",
+    "locale_test_blob": "7fde90cfd44e38f91c01b500803efc8f180bdcd0",
+    "structure_test_blob": "fdd8f5f5d612b455542cf6c0e30b54b6bf2f0563",
+    "alternative_3872_source_blob": "f2011d720b9debfa134f5c7f04a79519f17f2961",
+    "note": "Equivalent picker scopes overlap; do not merge both without semantic reconciliation. #3871 also carries independent terminology status multiline/Tab edit."
+  }
+}
