@@ -9,7 +9,8 @@ from unittest.mock import Mock
 
 import pytest
 
-from carr_library.audio.capture_types import AudioCancelled, AudioCleanupPending
+from carr_library.audio.capture_types import AudioCancelled, AudioCleanupPending, AudioUnavailable
+from carr_library.audio import windows_recording
 from carr_library.audio.recording import RecordingOptions, RecordingState
 from carr_library.audio.playback_devices import PlaybackDevice
 from carr_library.ui.recording_labels import RECORDING_UK
@@ -87,6 +88,7 @@ def handlers(values):
     factory = ast.parse('def build(' + ', '.join(values) + '):\n    return {' + result + '}\n')
     factory.body[0].body[:0] = definitions + ast.parse('def detach():\n    nonlocal alive\n    alive = False\n').body
     namespace = {'RecordingOptions': RecordingOptions, 'RecordingState': RecordingState, 'AudioCancelled': AudioCancelled, 'AudioCleanupPending': AudioCleanupPending, 'time': time, 'threading': threading,
+                 'MicrophoneOpenError': windows_recording.MicrophoneOpenError,
                  'tr': dialog_translator(values['frame'], RECORDING_UK)}
     exec(compile(ast.fix_missing_locations(factory), str(source), 'exec'), namespace)
     return SimpleNamespace(**namespace['build'](**values))
@@ -701,6 +703,54 @@ def test_recording_language_preserves_explicit_device_and_saved_title(view, lang
     assert view.captures[0][1]['title'] == 'My recording'
     assert '/private/retained.wav' in view.values['details'].value
     assert view.values['saved'].items == ['My recording (2026-11-27T01:00:00)']
+
+
+@pytest.mark.parametrize('language, guidance', [
+    ('en', 'Windows could not open the selected microphone.'),
+    ('uk', 'Не вдалося відкрити вибраний мікрофон у Windows.'),
+])
+def test_microphone_open_failure_gives_recovery_steps_and_keeps_raw_diagnostic(view, language, guidance):
+    view.values['frame'].ui_language = language
+    view.handlers = handlers(view.values)
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.progress.fail = Mock()
+    detail = 'Undefined external error. {device}'
+    def describe(code, target, count):
+        assert code == 1
+        target.value = detail
+        return 0
+    api = SimpleNamespace(waveInOpen=Mock(return_value=1), waveInGetErrorTextW=describe)
+    def unavailable(device_id, **kwargs):
+        assert device_id == 'selected-device'
+        windows_recording._Input(api).open(0, 'selected-interface', 24000, 1)
+    view.service.capture = unavailable
+    view.handlers.start()
+    view.executor.finish()
+    api.waveInOpen.assert_called_once()
+    view.progress.fail.assert_called_once()
+    notice = view.progress.fail.call_args.args[0]
+    assert notice.startswith(guidance)
+    assert ('Refresh microphones' if language == 'en' else 'Оновити список мікрофонів') in notice
+    assert detail not in notice
+    assert view.values['status'].value == notice + ' Opening the selected Windows microphone failed (1): ' + detail
+    assert not view.values['busy'] and not view.values['holds']
+    assert all(hold.closed for owner in (view.progress, view.parent) for hold in owner.holds)
+    assert not view.values['saved'].items and view.values['buttons']['start'].enabled
+
+
+def test_unrelated_failure_with_same_external_text_is_not_a_microphone_open_error(view):
+    view.values['frame'].ui_language = 'uk'
+    view.handlers = handlers(view.values)
+    discovered(view)
+    view.progress.ready = view.parent.ready = True
+    view.progress.fail = Mock()
+    message = 'Opening the selected Windows microphone failed (1): external text'
+    view.service.capture = Mock(side_effect=AudioUnavailable(message))
+    view.handlers.start()
+    view.executor.finish()
+    assert view.values['status'].value == message
+    assert view.progress.fail.call_args.args[0] == 'Помилка операції запису'
 
 
 def test_recording_translation_catalog_and_format_fields():
