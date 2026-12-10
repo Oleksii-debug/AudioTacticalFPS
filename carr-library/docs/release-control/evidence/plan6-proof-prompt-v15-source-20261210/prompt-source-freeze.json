@@ -1,0 +1,69 @@
+{
+  "schema": "res11-one-prospective-proof-prompt-source/1",
+  "status": "SOURCE_FROZEN_PENDING_INDEPENDENT_REVIEW_AND_EXISTING_90_REGRESSIONS",
+  "candidate": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+  "tree": "d7532f7135cf8d377f98d183c13ab58633569fc6",
+  "parent": "66784d23df91a03451298dadf8a65e753c28da23",
+  "base_service": {
+    "blob": "88da278c71781bc9d68d7a1fb9bd80d35944be6e",
+    "sha256": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525"
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/research/local_answers.py",
+      "blob": "b688ef34a5a25135ba0cc51882746606fc22827c",
+      "bytes": 33180,
+      "sha256": "326398f0db8c2fd8edc349a8a3b187dac5c190e2ed94c486c40064d353ddf216"
+    }
+  ],
+  "scope": "Exactly SYSTEM and SUMMARY_SYSTEM string constants. All bytes outside these two constants are preserved; every function, parser/schema, provider, UI, test, fixture, expected label, policy, limit and runtime resource is unchanged.",
+  "prompt_sha256_by_language_and_mode": {
+    "en:answer": "614a316634e7d7686e0debc76c16b29114602dccfff136dc7304823f0a390705",
+    "en:summary": "dad446ab49c5f2a4dcb10374471efed527ced0e09903b2df7de907195389a1ea",
+    "uk:answer": "1765c2269abfdf6a77c188fece80b4bd713f65b841dc5baf7a02b1c735b731ab",
+    "uk:summary": "51092dd43c2fd977433e8c17329fa96a33d5a3cf931f49cb58386a28d3c6cb80"
+  },
+  "design_review": "4fe1a5b0a27201499118809a05565cf13ae72b16",
+  "first_evidence": {
+    "ordinary4b_source": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+    "ordinary4b_run": 48469461751,
+    "ordinary4b_result": "78/90 independent PASS; first originals preserved in5d6f49208e4d99748da9fd164654cd12a6fbe3d1",
+    "moe_source": "e68ea3e1e909eba6a05a8ab0be795bd353012e93",
+    "moe_run": 48479765022,
+    "moe_archive": "66784d23df91a03451298dadf8a65e753c28da23",
+    "moe_review": "e9bb77a3d65b90fd866a1081cf23aad9fad88aa9",
+    "moe_result": "76/90 independent PASS; all90 original streams reconciled"
+  },
+  "changes": [
+    "Use one constructive target-to-premises-to-verdict procedure instead of repeated overlapping warnings.",
+    "Match the requested entity/property/relation/event/method/edition/time, without substituting an available different attribute.",
+    "Make necessary versus sufficient rule direction and unknown versus observed false explicit.",
+    "Map a proved NO to answer; reserve abstain for unresolved requested facts or indispensable links.",
+    "Keep summary audit to a short coverage check; move full requested procedural content into displayed findings.",
+    "Preserve factual clauses and every supporting premise's span identity in each displayed finding, without unrelated citations or extra details."
+  ],
+  "preserved": {
+    "wire": "carr-research-draft/7",
+    "stored_schema": "carr-research-draft/1",
+    "max_audit_characters": 800,
+    "max_output_bytes": 24000,
+    "max_claims": 33,
+    "max_part_spans": 64,
+    "one_POST": true,
+    "ordinary_model": "qwen3-4b-instruct-2507-q8_0",
+    "output_tokens": 1536,
+    "ctx": 4096,
+    "temperature": 0,
+    "seed": 42,
+    "request_seconds": 600,
+    "max90_first_regression_POSTs": true,
+    "automatic_retry": false,
+    "fixtures": "All9 exposed original cohorts unchanged",
+    "acceptance_policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "source_tests": "Unchanged; all existing prompt contract phrases are retained"
+  },
+  "limits": "No efficacy or product qualification claim. The 30B first failure does not qualify the ordinary4B successor. Audit-field clipping is a plausible contribution, not proved sole cause. This changes no model budget and permits no unchanged-source retry.",
+  "author_model_calls": 0,
+  "author_test_execution": 0,
+  "branch_publication": false
+}

@@ -1,0 +1,243 @@
+{
+  "schema": "res11-prospective-proof-prompt-independent-source-review/1",
+  "reviewer": "/root/wire6_auditor_finish",
+  "verdict": "NO_CONCRETE_SOURCE_BLOCKER",
+  "readiness": "SCOPED_SOURCE_APPROVAL_PENDING_EXISTING_MANDATORY_CI_AND_FROZEN_REGRESSIONS",
+  "target": {
+    "commit": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+    "tree": "d7532f7135cf8d377f98d183c13ab58633569fc6",
+    "parent": "66784d23df91a03451298dadf8a65e753c28da23",
+    "path": "carr-library/src/carr_library/research/local_answers.py",
+    "git_blob": "b688ef34a5a25135ba0cc51882746606fc22827c",
+    "bytes": 33180,
+    "sha256": "326398f0db8c2fd8edc349a8a3b187dac5c190e2ed94c486c40064d353ddf216"
+  },
+  "author_freeze": {
+    "git_blob": "4da6e6b96d12ebeefc61d71bf9b928e5bb1717bf",
+    "bytes": 3786,
+    "sha256": "fb72f4db124b3320395f2afd91233f90d9246ca301533451deec99b0c774ee70"
+  },
+  "design_basis": {
+    "independent_memo": "4fe1a5b0a27201499118809a05565cf13ae72b16",
+    "original_service": "88da278c71781bc9d68d7a1fb9bd80d35944be6e"
+  },
+  "mechanical_verification": {
+    "commit_tree_and_single_parent": "Fetched Git commit independently; all stated identities match.",
+    "compare": {
+      "status": "ahead",
+      "ahead_by": 1,
+      "behind_by": 0,
+      "total_commits": 1,
+      "files": [
+        {
+          "filename": "carr-library/src/carr_library/research/local_answers.py",
+          "status": "modified",
+          "additions": 101,
+          "deletions": 114,
+          "changes": 215,
+          "previous_filename": null
+        }
+      ]
+    },
+    "exact_non_prompt_and_prompt_bindings": {
+      "baseBytes": 34123,
+      "baseSha256": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525",
+      "outsideConstantsExact": true,
+      "normalizedSha256": "f4d6a2511595cd6e216d356349d94244af41dc5ed8ec23b3acd8c587f5c5f51b",
+      "promptLengths": [
+        {
+          "name": "SYSTEM",
+          "oldBytes": 3561,
+          "newBytes": 3282,
+          "shorter": true
+        },
+        {
+          "name": "SUMMARY_SYSTEM",
+          "oldBytes": 3956,
+          "newBytes": 3292,
+          "shorter": true
+        }
+      ],
+      "prompts": [
+        {
+          "mode": "answer",
+          "language": "en",
+          "bytes": 3328,
+          "sha256": "614a316634e7d7686e0debc76c16b29114602dccfff136dc7304823f0a390705",
+          "expected": "614a316634e7d7686e0debc76c16b29114602dccfff136dc7304823f0a390705"
+        },
+        {
+          "mode": "answer",
+          "language": "uk",
+          "bytes": 3330,
+          "sha256": "1765c2269abfdf6a77c188fece80b4bd713f65b841dc5baf7a02b1c735b731ab",
+          "expected": "1765c2269abfdf6a77c188fece80b4bd713f65b841dc5baf7a02b1c735b731ab"
+        },
+        {
+          "mode": "summary",
+          "language": "en",
+          "bytes": 3338,
+          "sha256": "dad446ab49c5f2a4dcb10374471efed527ced0e09903b2df7de907195389a1ea",
+          "expected": "dad446ab49c5f2a4dcb10374471efed527ced0e09903b2df7de907195389a1ea"
+        },
+        {
+          "mode": "summary",
+          "language": "uk",
+          "bytes": 3340,
+          "sha256": "51092dd43c2fd977433e8c17329fa96a33d5a3cf931f49cb58386a28d3c6cb80",
+          "expected": "51092dd43c2fd977433e8c17329fa96a33d5a3cf931f49cb58386a28d3c6cb80"
+        }
+      ]
+    },
+    "unchanged_contract_assertions": {
+      "shared": [
+        {
+          "phrase": "WHOLE ORIGINAL",
+          "answer": true,
+          "summary": true
+        },
+        {
+          "phrase": "ONE audit",
+          "answer": true,
+          "summary": true
+        },
+        {
+          "phrase": "EVERY consecutive span",
+          "answer": true,
+          "summary": true
+        },
+        {
+          "phrase": "After reasoning, set verdict",
+          "answer": true,
+          "summary": true
+        },
+        {
+          "phrase": "without a second inference",
+          "answer": true,
+          "summary": true
+        }
+      ],
+      "answer": [
+        {
+          "phrase": "missing trigger",
+          "present": true
+        },
+        {
+          "phrase": "explicit triggering facts",
+          "present": true
+        },
+        {
+          "phrase": "Sequence, proximity",
+          "present": true
+        },
+        {
+          "phrase": "actual observations, including later records, resets and exceptions",
+          "present": true
+        },
+        {
+          "phrase": "different answers remain compatible",
+          "present": true
+        },
+        {
+          "phrase": "audit is NOT displayed",
+          "present": true
+        }
+      ],
+      "summary": [
+        {
+          "phrase": "steps, order, objects, methods, comparisons and instruments",
+          "present": true
+        },
+        {
+          "phrase": "schedule alone does not answer how",
+          "present": true
+        },
+        {
+          "phrase": "only-if requirements",
+          "present": true
+        },
+        {
+          "phrase": "final steps",
+          "present": true
+        },
+        {
+          "phrase": "original finite verbs",
+          "present": true
+        },
+        {
+          "phrase": "prerequisites, not source IDs",
+          "present": true
+        }
+      ],
+      "no_test_synthetic_literals": true,
+      "test_source_sha256": "8ad20875072b76181f4e419916f463e7ddc1282ba2accc451370ed7a80512d0f",
+      "method": "JavaScript source-string inspection of unchanged Python assertions; Python tests were not executed."
+    },
+    "source_scope": "Only SYSTEM and SUMMARY_SYSTEM string bodies differ. Removing exactly those two bodies from old and new yields byte-identical source, including all functions, imports, data types, metadata authority, parser, schema, guards, provider path, serialization and limits. Git comparison shows no second modified/added path."
+  },
+  "semantic_source_assessment": [
+    {
+      "topic": "Exact requested target",
+      "judgment": "The prompt requires the original entity, requested property/relation and relevant time/edition, and expressly disallows substituting a nearby event, method, identifier or merely available value. This directly implements the approved generic target-binding discipline without fixture facts."
+    },
+    {
+      "topic": "Rule direction and evidence gaps",
+      "judgment": "The answer prompt distinguishes necessary from sufficient conditions, observed false premises from unknown premises, and uses a sufficient direction only when the source actually states it. The summary prompt preserves the same necessary-condition distinction. Neither authorizes inventing an exhaustive or exclusive rule."
+    },
+    {
+      "topic": "Negative answer mapping",
+      "judgment": "A fully established NO maps to answer with displayed findings. Abstain is reserved for an unresolved requested fact or indispensable link. The wording consistently separates supported negation from absence of evidence and does not require unasked information."
+    },
+    {
+      "topic": "Summary audit",
+      "judgment": "The summary audit is a brief coverage check rather than a duplicate procedural summary. It still includes decisive premises/inference when the requested focus itself requires a decision or comparison. The300-character aim is advisory prompt wording; strict800-character schema/parser limits are unchanged."
+    },
+    {
+      "topic": "Displayed completeness and source attribution",
+      "judgment": "Findings must contain all requested facts and necessary explanation, with every necessary source premise represented by authentic span IDs. Rule-plus-observation combinations explicitly need both; unrelated sources are not forced into citations."
+    },
+    {
+      "topic": "Clause preservation",
+      "judgment": "Both prompts preserve relevant subjects/actions/objects, finite verbs, negation, qualification, successful checks, dependencies and edition attribution. This requests faithful factual wording, not verbatim copying, incidental facts, universal number inclusion, or source-ID order."
+    },
+    {
+      "topic": "Generic and single-pass scope",
+      "judgment": "Both constants contain only generic instructions. They introduce no benchmark-specific entity, count, expected answer, second generation, postprocessor, new acceptance label, hidden field or resource selection. The original four mode/locale prompt hashes were independently reproduced."
+    }
+  ],
+  "preserved_contract": {
+    "wire_schema": "carr-research-draft/7",
+    "stored_schema": "carr-research-draft/1",
+    "root_fields": [
+      "audit",
+      "findings",
+      "schema"
+    ],
+    "audit_fields": [
+      "reasoning",
+      "verdict"
+    ],
+    "max_audit_characters": 800,
+    "max_output_bytes": 24000,
+    "max_findings": 33,
+    "findings_validated_before_verdict": true,
+    "metadata_labels_and_span_authority": "BYTE_EXACT",
+    "provider_and_one_original_POST_path": "BYTE_EXACT",
+    "runtime_resource_configuration": "NOT_MODIFIED_BY_THIS_COMPONENT",
+    "tests_fixtures_expected_labels_acceptance_policy": "UNCHANGED_BY_EXACT_ONE_PATH_COMPARE"
+  },
+  "limitations": [
+    "This approval covers the concrete one-file prompt component, not an as-yet-unreviewed campaign manifest/workflow composition.",
+    "Python tests and native/model/evaluator calls were not executed by this reviewer. Static inspection of the unchanged assertion phrases is not reported as test execution.",
+    "Prompt shortening and stronger instruction order are prospective mechanisms, not proved remedies. Existing source/native gates and the frozen90 unchanged regressions retain their roles.",
+    "The first ordinary4B and30B failures stay preserved in their original archives. This source review provides no fresh quality credit, default-model activation or Plan6 completion claim."
+  ],
+  "reviewer_actions": {
+    "source_edits": 0,
+    "branch_publications": 0,
+    "model_calls": 0,
+    "evaluator_calls": 0,
+    "python_tests": 0
+  },
+  "concrete_blockers": []
+}

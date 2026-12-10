@@ -1,0 +1,347 @@
+{
+  "schema": "res11-v15-ordinary4b-campaign-independent-source-review/1",
+  "reviewer": "/root/wire6_auditor_finish",
+  "status": "NO_CONCRETE_SOURCE_BLOCKER",
+  "scope": "Static independent review of the exact six-file ordinary4B validator restoration and v15 campaign composition. Required source and Windows native gates remain prerequisites to the first campaign execution.",
+  "target": {
+    "commit": "d3b3da13d9735c5c8c51286831426396dcc68503",
+    "tree": "017b6bd1f724acbf0bf7e28378f0819e3d2402bd",
+    "parent": "52a3557180dc18da26865d674d30762f7e43f1f3",
+    "base": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+    "combined_delta": {
+      "modified": 4,
+      "added": 2,
+      "deleted": 0
+    }
+  },
+  "validator_owner": {
+    "commit": "52a3557180dc18da26865d674d30762f7e43f1f3",
+    "tree": "9013a10e7f263a4a96dd6bce53fff0174ad789d9",
+    "parent": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+    "delta": "EXACT4_MODIFICATIONS"
+  },
+  "author_freeze": {
+    "git_blob": "7c85ed71f7f92830df1a6c63c892c88bb248f8ba",
+    "bytes": 28355,
+    "sha256": "391b7b9efe669a759660a5003cc24ca90f52ab88bf958545f7283e005bce2c4d"
+  },
+  "postimages": [
+    {
+      "key": "harness",
+      "path": "carr-library/scripts/research_whole_request_regression.py",
+      "blob": "1c74624324a1deccb3f45958a9564eebdc1460ce",
+      "bytes": 53978,
+      "sha256": "88181a4f6350c7557562a2e7b0f56c26e3b068469438f3c0347cd6c6f27cba4b",
+      "readback": "EXACT",
+      "independent_readback": "EXACT",
+      "independent_bytes_and_sha256": "MATCH"
+    },
+    {
+      "key": "harness_tests",
+      "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+      "blob": "adc206b0f135dde90aad2f68ad0cef869ab1832f",
+      "bytes": 23632,
+      "sha256": "ae80fe7e195a366ff5649ebffed2437f175918cbf05e3a881cb774f9a232e279",
+      "readback": "EXACT",
+      "independent_readback": "EXACT",
+      "independent_bytes_and_sha256": "MATCH"
+    },
+    {
+      "key": "auditor",
+      "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+      "blob": "fc6e86dbfec7c57e4d83939df327375e24835fde",
+      "bytes": 44008,
+      "sha256": "c65078b4d927abc419287498848ded264caf5474eee523c397eb73b653e1293a",
+      "readback": "EXACT",
+      "independent_readback": "EXACT",
+      "independent_bytes_and_sha256": "MATCH"
+    },
+    {
+      "key": "auditor_tests",
+      "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+      "blob": "4cc0e96205724a7631617588ee72ac7ce096ac6b",
+      "bytes": 60526,
+      "sha256": "1597486c744bfa88eb6189f0452e462ac89ff474f8790d02c0dd6ab9182b38a3",
+      "readback": "EXACT",
+      "independent_readback": "EXACT",
+      "independent_bytes_and_sha256": "MATCH"
+    },
+    {
+      "key": "manifest",
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v15/proof-regression-prerequisites.json",
+      "blob": "1aa6b6b622119a196241e87456f558e9b5b6443b",
+      "bytes": 53880,
+      "sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d",
+      "readback": "EXACT",
+      "independent_readback": "EXACT",
+      "independent_bytes_and_sha256": "MATCH"
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/res11-proof-research-regression.yml",
+      "blob": "9959f3d6ef8b3fae2fba80cc3f6f86f6c0619899",
+      "bytes": 25187,
+      "sha256": "8c839a592086218e55dd0548e0c9d2dc0d6c94bfb518ebacd80a1187d2ac36a8",
+      "readback": "EXACT",
+      "independent_readback": "EXACT",
+      "independent_bytes_and_sha256": "MATCH"
+    }
+  ],
+  "source_comparison": {
+    "ordinary4b_baseline": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+    "combined_delta": {
+      "base": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+      "head": "d3b3da13d9735c5c8c51286831426396dcc68503",
+      "modified": 4,
+      "added": 2,
+      "deleted": 0,
+      "unexpected_paths": []
+    },
+    "candidate_over_validator": {
+      "modified": 0,
+      "added": 2,
+      "deleted": 0
+    },
+    "parent_and_tree_identities": "Independently fetched and matched.",
+    "restoration_map": [
+      {
+        "path": "carr-library/scripts/research_whole_request_regression.py",
+        "ordinary4b_blob": "38a9b15a2116b4b7e5e693c6834b0d2ed03c62e3",
+        "moe_blob": "71e01c8a0a26619047b993cba6c29c0f511364fe",
+        "current_postimage": "1c74624324a1deccb3f45958a9564eebdc1460ce",
+        "current_sha256": "88181a4f6350c7557562a2e7b0f56c26e3b068469438f3c0347cd6c6f27cba4b"
+      },
+      {
+        "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+        "ordinary4b_blob": "495ac091d63f578706fa741f1b916ce1a3d63d74",
+        "moe_blob": "879aba5648646760a8844ad01c096c4242780c98",
+        "current_postimage": "adc206b0f135dde90aad2f68ad0cef869ab1832f",
+        "current_sha256": "ae80fe7e195a366ff5649ebffed2437f175918cbf05e3a881cb774f9a232e279"
+      },
+      {
+        "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+        "ordinary4b_blob": "7e70dc57b4f966ea48fd8775166b78e251ca1cc4",
+        "moe_blob": "481f278b6971b93a5969fff72931ff473511ec32",
+        "current_postimage": "fc6e86dbfec7c57e4d83939df327375e24835fde",
+        "current_sha256": "c65078b4d927abc419287498848ded264caf5474eee523c397eb73b653e1293a"
+      },
+      {
+        "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+        "ordinary4b_blob": "4cc0e96205724a7631617588ee72ac7ce096ac6b",
+        "moe_blob": "eb94d8e550a65fea6cfca25760429458f6987cd2",
+        "current_postimage": "4cc0e96205724a7631617588ee72ac7ce096ac6b",
+        "current_sha256": "1597486c744bfa88eb6189f0452e462ac89ff474f8790d02c0dd6ab9182b38a3"
+      }
+    ],
+    "harness": {
+      "full_declared_inverse_recovers_original4b_bytes": true,
+      "functions_compared": 23,
+      "functions_byte_identical": 22,
+      "only_changed_function": "load_campaign",
+      "change": "Add mandatory hash-bound original first4B and first30B histories and their fixed recorded counts. The executable request, source-label authority, runtime auditing, cohort auditing, artifact naming and aggregate bodies remain exact ordinary4B code.",
+      "exact_helpers": [
+        "require",
+        "unique",
+        "read_raw",
+        "decode",
+        "read_json",
+        "write_json",
+        "bound_file",
+        "current_source",
+        "inventory",
+        "binding",
+        "ancestry",
+        "validate_integrity",
+        "validate_source_proof",
+        "prepare",
+        "finish_source",
+        "execute_one",
+        "audit_runtime",
+        "retained_research_request",
+        "audit_cohort",
+        "artifact_name",
+        "aggregate",
+        "main"
+      ],
+      "resource": "MODEL_IDENTITY and MODEL_FILENAME restored to the original fixed4B resource. The30B-only host-fit acquisition prerequisites are inactive in this campaign; the original30B source, evidence and failure remain preserved.",
+      "artifact_prefix": "res11-reasoned-cohort"
+    },
+    "auditor": {
+      "full_inverse_recovers_original4b_bytes": true,
+      "exact_changes": [
+        "FREEZE_COMMIT points to1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+        "SERVICE_SHA256 points to326398f0db8c2fd8edc349a8a3b187dac5c190e2ed94c486c40064d353ddf216"
+      ],
+      "retained": "Wire7 independent parser; strict source AST, labels, span/basis and claim validation; original4B runtime/model identity; all other executable bytes.",
+      "test_blob_exact_original4b": "4cc0e96205724a7631617588ee72ac7ce096ac6b"
+    },
+    "harness_tests": {
+      "full_inverse_recovers_original4b_bytes": true,
+      "original_test_functions_retained": 11,
+      "additions": "History-only fixture inputs and15 mandatory-history mutation parameters.",
+      "original_model_runtime_label_and_aggregate_assertions": "UNCHANGED",
+      "parser_note": "A preliminary top-level function text split included a following decorator in the preceding source span. The complete-file inverse resolves that boundary artifact and proves the old test bodies unchanged.",
+      "python_execution": "NOT_RUN_BY_REVIEWER"
+    },
+    "workflow": {
+      "full_forward_transformation_matches_exact_postimage": true,
+      "original_blob": "237618bafb5d0251468678efd2eaa8a83a4b5211",
+      "six_literal_replacement_classes": [
+        "workflow title",
+        "push branch",
+        "workflow path",
+        "concurrency group",
+        "manifest path in3locations",
+        "manifest SHA256 in3locations"
+      ],
+      "new_branch": "res11/plan6-proof-research-regression-20261210",
+      "manifest_sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d",
+      "source_suites": 29,
+      "source_and_native_gates_before_model_matrix": true,
+      "execution_network_isolation_and_cleanup_bodies": "BYTE_EXACT_ORIGINAL4B",
+      "budget_changes": false
+    }
+  },
+  "composition": {
+    "complete_candidate_tree_entries": 7887,
+    "tree_truncated": false,
+    "prompt_component_source": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+    "prompt_component_files": 18,
+    "qualifier_component_files": 7,
+    "all25_component_paths_present": true,
+    "all25_component_git_blobs_match": true,
+    "preserved_evidence_paths": 84,
+    "all84_paths_present": true,
+    "old82_evidence_records_identical_to_v14": true,
+    "evidence_records_with_explicit_git_blob": 62,
+    "all62_explicit_evidence_git_blobs_match": true,
+    "total_explicit_component_and_evidence_git_blob_matches": 87,
+    "remaining22_history_rows": "Their prior SHA-only records are unchanged from v14 and their inherited paths are present. This review did not reread the full historical contents or repeat their earlier semantic audits.",
+    "current_ui": {
+      "git_blob": "34c6ea29b1932a7ccb729d5acd139f4ca83af764",
+      "sha256": "d2084b52820e55de69ac085e49e80cdac984c9f193615c4ff697ab7bec5b8f49",
+      "result": "CURRENT1720_UI_PRESERVED"
+    },
+    "unchanged_core_qualifier": {
+      "git_blob": "99c11d9ac973da8897ad94d65e00d29546639a56",
+      "sha256": "a22f48ff14153ad5e57218d272f5c90401dfb38cace5e0d7fc471276d796366d",
+      "owner": "410ec43ba94d8bdbddbea29990014a85bd843f65"
+    },
+    "product_files_changed_by_campaign_restoration": 0,
+    "historical_fixture_and_qualifier_sourcefix": "PRESERVED",
+    "added_history_records": [
+      {
+        "path": "docs/release-control/evidence/plan6-first-moe-e68ea-20261210/complete-original-intake.json",
+        "sha256": "37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08",
+        "git_blob": "d5d8406807c1c9a81dbd72b7dcaa59d101573abb",
+        "bytes": 81293
+      },
+      {
+        "path": "docs/release-control/evidence/plan6-first-moe-e68ea-20261210/independent-first90-review.json",
+        "sha256": "733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97",
+        "git_blob": "e9bb77a3d65b90fd866a1081cf23aad9fad88aa9",
+        "bytes": 887961
+      }
+    ]
+  },
+  "unchanged_campaign_contract": {
+    "cohort_count": 9,
+    "cases": 90,
+    "fresh_cases": 0,
+    "maximum_first_calls": 90,
+    "maximum_backup_restores": 9,
+    "max_parallel": 7,
+    "cohorts": "Exact unchanged v13 and v14 cohort definitions, labels and source identities.",
+    "acceptance_policy": "Exact original v13 policy; no fixture, evaluator, source-label, response-validity or semantic acceptance relaxation.",
+    "wire": "carr-research-draft/7",
+    "service_sha256": "326398f0db8c2fd8edc349a8a3b187dac5c190e2ed94c486c40064d353ddf216",
+    "prompt_change_review": {
+      "git_blob": "50f1c4d44d01b53d082d3f57b6a82a6626c69b27",
+      "sha256": "d25415eb1f6526be79390536b42cc2a6a6426db3774a3c82bed0497d08bbbbeb",
+      "scope": "Previously independently reviewed SYSTEM and SUMMARY_SYSTEM constants only."
+    },
+    "model": {
+      "name": "qwen3-4b-instruct-2507-q8_0",
+      "server_version": "6000 (4762ad73)",
+      "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+      "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+      "weight_sha256": [
+        "260b5b5b6ad73e44df81a43ea1f5c11c37007b6bac18eb3cd2016e8667c19662"
+      ],
+      "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+      "server_n_predict": 1536
+    },
+    "request_timeout_seconds": 600,
+    "max_output_tokens": 1536,
+    "context_tokens": 4096,
+    "cpu_threads": 2,
+    "temperature": 0,
+    "seed": 42,
+    "qualifier_cohort_seconds": 3600,
+    "wrapper_cohort_seconds": 3630,
+    "termination_seconds": 30,
+    "inference_step_minutes": 65,
+    "model_job_minutes": 90,
+    "automatic_retry": false,
+    "model_sweep": false,
+    "production_acceptance": false
+  },
+  "preserved_first_failures": {
+    "ordinary4b": {
+      "source": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+      "run": 48469461751,
+      "attempt": 1,
+      "conclusion": "FAIL",
+      "requests": 90,
+      "responses": 90,
+      "automatic_passes": 85,
+      "independent_semantic_passes": 78,
+      "semantic_failures": 12,
+      "saved_drafts": 90,
+      "protocol_rejections": 0,
+      "backup_restores": 9,
+      "archive": "5d6f49208e4d99748da9fd164654cd12a6fbe3d1",
+      "intake_blob": "0f5c05502c14bdc5137a41af93cb76037d2833c7",
+      "intake_sha256": "2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374",
+      "disposition": "Historical original failure remains immutable and is not replaced by future results."
+    },
+    "moe30b": {
+      "source": "e68ea3e1e909eba6a05a8ab0be795bd353012e93",
+      "run": 48479765022,
+      "attempt": 1,
+      "conclusion": "FAIL",
+      "requests": 90,
+      "responses": 90,
+      "automatic_passes": 79,
+      "independent_semantic_passes": 76,
+      "semantic_failures": 14,
+      "backup_restores": 9,
+      "archive": "66784d23df91a03451298dadf8a65e753c28da23",
+      "intake_blob": "d5d8406807c1c9a81dbd72b7dcaa59d101573abb",
+      "intake_sha256": "37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08",
+      "review_blob": "e9bb77a3d65b90fd866a1081cf23aad9fad88aa9",
+      "review_sha256": "733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97",
+      "disposition": "The resource experiment remains a historical failure. Its large-host preflight is not an active ordinary4B requirement."
+    }
+  },
+  "actual_reviewer_actions": {
+    "source_read_and_hash_verification": true,
+    "full_inverse_transformations": true,
+    "complete_tree_and_compare_validation": true,
+    "model_calls": 0,
+    "model_downloads": 0,
+    "workflow_execution": 0,
+    "python_tests": 0,
+    "branch_changes": 0,
+    "production_source_edits": 0,
+    "durable_review_blob_creation": true
+  },
+  "limitations": [
+    "This is a source-only bounded approval of the exact reviewed candidate, not execution, quality qualification, product activation or Plan6 completion.",
+    "The existing mandatory source and Windows native-entrypoint gates must pass for this exact composition before the first model cohort runs.",
+    "Future automatic and semantic results must be assessed from their original outputs under the unchanged policy.",
+    "No existing first failure or exposure history is relabeled or superseded."
+  ],
+  "concrete_blockers": [],
+  "verdict": "The exact v15 composition is ready for root publication and its existing mandatory source/native CI gates. No additional review gate or model experiment is introduced."
+}

@@ -1,0 +1,243 @@
+{
+  "schema": "RES11_PLAN6_PROOF_PROMPT_V15_ROOT_PUBLICATION_REVIEW_V1",
+  "status": "APPROVED_FOR_EXISTING_SOURCE_NATIVE_GATES_AND_SINGLE_FIRST90_CAMPAIGN",
+  "candidate": {
+    "commit": "d3b3da13d9735c5c8c51286831426396dcc68503",
+    "tree": "017b6bd1f724acbf0bf7e28378f0819e3d2402bd",
+    "parent": "52a3557180dc18da26865d674d30762f7e43f1f3",
+    "base": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+    "combined_delta": {
+      "modified": 4,
+      "added": 2,
+      "deleted": 0
+    }
+  },
+  "validator_owner": {
+    "commit": "52a3557180dc18da26865d674d30762f7e43f1f3",
+    "tree": "9013a10e7f263a4a96dd6bce53fff0174ad789d9",
+    "parent": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+    "delta": "EXACT4_MODIFICATIONS"
+  },
+  "postimages": [
+    {
+      "key": "harness",
+      "path": "carr-library/scripts/research_whole_request_regression.py",
+      "blob": "1c74624324a1deccb3f45958a9564eebdc1460ce",
+      "bytes": 53978,
+      "sha256": "88181a4f6350c7557562a2e7b0f56c26e3b068469438f3c0347cd6c6f27cba4b",
+      "readback": "EXACT"
+    },
+    {
+      "key": "harness_tests",
+      "path": "carr-library/tests/research/test_research_whole_request_regression.py",
+      "blob": "adc206b0f135dde90aad2f68ad0cef869ab1832f",
+      "bytes": 23632,
+      "sha256": "ae80fe7e195a366ff5649ebffed2437f175918cbf05e3a881cb774f9a232e279",
+      "readback": "EXACT"
+    },
+    {
+      "key": "auditor",
+      "path": "carr-library/scripts/audit_whole_request_research_cohort.py",
+      "blob": "fc6e86dbfec7c57e4d83939df327375e24835fde",
+      "bytes": 44008,
+      "sha256": "c65078b4d927abc419287498848ded264caf5474eee523c397eb73b653e1293a",
+      "readback": "EXACT"
+    },
+    {
+      "key": "auditor_tests",
+      "path": "carr-library/tests/research/test_whole_request_research_audit.py",
+      "blob": "4cc0e96205724a7631617588ee72ac7ce096ac6b",
+      "bytes": 60526,
+      "sha256": "1597486c744bfa88eb6189f0452e462ac89ff474f8790d02c0dd6ab9182b38a3",
+      "readback": "EXACT"
+    },
+    {
+      "key": "manifest",
+      "path": "carr-library/docs/evidence/res11-local-research-answers-20261209/v15/proof-regression-prerequisites.json",
+      "blob": "1aa6b6b622119a196241e87456f558e9b5b6443b",
+      "bytes": 53880,
+      "sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d",
+      "readback": "EXACT"
+    },
+    {
+      "key": "workflow",
+      "path": ".github/workflows/res11-proof-research-regression.yml",
+      "blob": "9959f3d6ef8b3fae2fba80cc3f6f86f6c0619899",
+      "bytes": 25187,
+      "sha256": "8c839a592086218e55dd0548e0c9d2dc0d6c94bfb518ebacd80a1187d2ac36a8",
+      "readback": "EXACT"
+    }
+  ],
+  "prompt_component": {
+    "commit": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+    "tree": "d7532f7135cf8d377f98d183c13ab58633569fc6",
+    "service_blob": "b688ef34a5a25135ba0cc51882746606fc22827c",
+    "service_sha256": "326398f0db8c2fd8edc349a8a3b187dac5c190e2ed94c486c40064d353ddf216",
+    "changed_constants": [
+      "SYSTEM",
+      "SUMMARY_SYSTEM"
+    ],
+    "all_other_service_bytes_unchanged": true
+  },
+  "independent_reviews": [
+    {
+      "scope": "Generic prompt constants",
+      "blob": "50f1c4d44d01b53d082d3f57b6a82a6626c69b27",
+      "bytes": 9967,
+      "sha256": "d25415eb1f6526be79390536b42cc2a6a6426db3774a3c82bed0497d08bbbbeb"
+    },
+    {
+      "scope": "Six campaign/validator files and complete history bindings",
+      "blob": "5b9da434ee8e0be295b1c9116720cfe475f53cb0",
+      "bytes": 15479,
+      "sha256": "b2956c2457015d35e6886a57c3050086f11270e536383c9d2d294298f1c87c89",
+      "root_readback": "EXACT"
+    }
+  ],
+  "root_verification": {
+    "all_six_postimage_bytes_and_sha256": "EXACT",
+    "candidate_commit_tree_parent": "EXACT",
+    "ordinary_4b_inverse": {
+      "workflowInverseExact": true,
+      "workflowOriginalSHA": "890c1593fed390668d1afd9373915553266b4265c8349da6935e12ed8265e331",
+      "harnessInverseExact": true,
+      "auditorInverseExact": true,
+      "auditorDifferences": {
+        "FREEZE_COMMIT": {
+          "current": "1720e6e1d88186abdf3bc9e5f392498df7bde0ae",
+          "old": "018aeec00c8515b8b9fbc17ff057c02ad9e88bca"
+        },
+        "SERVICE_SHA256": {
+          "current": "326398f0db8c2fd8edc349a8a3b187dac5c190e2ed94c486c40064d353ddf216",
+          "old": "8f4e28f18a23bb83f272384242b0ad40f20b4a64108852f8e8bf753ff13d0525"
+        }
+      }
+    },
+    "manifest_component_identity": "Current accepted UI34c6ea29b1932a7ccb729d5acd139f4ca83af764 and ordinary runtime remain bound to current component1720. Changed validators have their actual owner52a355, while unchanged core qualifier99c11 remains exactly bound.",
+    "history": "Complete first4B and30B archives and independent reviews are explicit immutable failure prerequisites; neither is relabelled.",
+    "test_execution": "NOT_RUN_BY_ROOT"
+  },
+  "campaign": {
+    "id": "plan6-proof-prompt-v15-20261210",
+    "manifest_blob": "1aa6b6b622119a196241e87456f558e9b5b6443b",
+    "manifest_sha256": "556b91e7d7b283842d349c16659965dac33ae630398a21a2624777b360a1f38d",
+    "preserved_history_records": 84,
+    "old82_records_unchanged": true,
+    "new_history_records": {
+      "intake": {
+        "path": "docs/release-control/evidence/plan6-first-moe-e68ea-20261210/complete-original-intake.json",
+        "sha256": "37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08"
+      },
+      "review": {
+        "path": "docs/release-control/evidence/plan6-first-moe-e68ea-20261210/independent-first90-review.json",
+        "sha256": "733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97"
+      },
+      "prior": {
+        "source_commit": "e68ea3e1e909eba6a05a8ab0be795bd353012e93",
+        "run_id": 48479765022,
+        "run_attempt": 1,
+        "status": "FAIL",
+        "model": "qwen3-30b-a3b-instruct-2507-iq3_xxs",
+        "requests": 90,
+        "responses": 90,
+        "automatic_passes": 79,
+        "independent_accepted": 76,
+        "meaning_failures": 14,
+        "backup_restores": 9,
+        "archive_commit": "66784d23df91a03451298dadf8a65e753c28da23",
+        "original_intake_sha256": "37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08",
+        "independent_review_sha256": "733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97",
+        "outputs_replaced": false
+      }
+    },
+    "prior4b": {
+      "source_commit": "0ffaf1c895e7e71aeb9b3b23def407e016275fd7",
+      "run_id": 48469461751,
+      "run_attempt": 1,
+      "status": "FAIL",
+      "requests": 90,
+      "responses": 90,
+      "automatic_passes": 85,
+      "independent_accepted": 78,
+      "meaning_failures": 12,
+      "saved_drafts": 90,
+      "protocol_rejections": 0,
+      "backup_restores": 9,
+      "archive_commit": "5d6f49208e4d99748da9fd164654cd12a6fbe3d1",
+      "original_intake_sha256": "2e0af1d1cbd62d8f1ebaa9a2cb8bfb830047c41aec8a8d0bc79645da03441374",
+      "independent_review_sha256": [
+        "21c1087801d0038fefe1a165fb285e511411a615c40572067f75cae33f7cde94",
+        "e84784a08c1899d81e845a10b180282943d6d29b11658c606104d6ee0415edf4"
+      ],
+      "outputs_replaced": false
+    },
+    "prior30b": {
+      "source_commit": "e68ea3e1e909eba6a05a8ab0be795bd353012e93",
+      "run_id": 48479765022,
+      "run_attempt": 1,
+      "status": "FAIL",
+      "model": "qwen3-30b-a3b-instruct-2507-iq3_xxs",
+      "requests": 90,
+      "responses": 90,
+      "automatic_passes": 79,
+      "independent_accepted": 76,
+      "meaning_failures": 14,
+      "backup_restores": 9,
+      "archive_commit": "66784d23df91a03451298dadf8a65e753c28da23",
+      "original_intake_sha256": "37c8356c0ab88869eed19779d6f25b4add1720758f9a8a953d443589517a4d08",
+      "independent_review_sha256": "733646f15a8156573c3f74ef2fafeb0dcdf026c25954b5711c6b40f9fd443b97",
+      "outputs_replaced": false
+    },
+    "model": {
+      "name": "qwen3-4b-instruct-2507-q8_0",
+      "server_version": "6000 (4762ad73)",
+      "runtime_sha256": "66244356dd242ae3a2510929ec4a840db65a3f9e7ad712918dbf02a266badfa5",
+      "server_executable_sha256": "00382ff58f97161117b86630fcd87991d8b2345ca49e88defcd358ba9b4f9481",
+      "weight_sha256": [
+        "260b5b5b6ad73e44df81a43ea1f5c11c37007b6bac18eb3cd2016e8667c19662"
+      ],
+      "server_parameters": "--host 127.0.0.1 --port 18089 --ctx-size 4096 --threads 2 --n-gpu-layers 0 --temp 0 --seed 42 --n-predict 1536",
+      "server_n_predict": 1536
+    },
+    "cohorts": 9,
+    "cases": 90,
+    "maximum_first_calls": 90,
+    "maximum_restores": 9,
+    "max_parallel": 7,
+    "source_native_network_cleanup_gates": "UNCHANGED_ORIGINAL4B_EXECUTION",
+    "bounds": {
+      "cpu_threads": 2,
+      "context": 4096,
+      "output_tokens": 1536,
+      "temperature": 0,
+      "seed": 42,
+      "request_seconds": 600,
+      "qualifier_seconds": 3600,
+      "wrapper_seconds": 3630,
+      "kill_grace_seconds": 30,
+      "inference_step_minutes": 65,
+      "job_minutes": 90
+    },
+    "fresh_cases": 0,
+    "fresh_v10_authored": false,
+    "automatic_retry": false,
+    "model_sweep": false,
+    "fixture_or_label_or_policy_changes": false,
+    "production_acceptance": false,
+    "quality_acceptance": "NOT_ASSESSED_FOR_THIS_SUCCESSOR"
+  },
+  "publication": {
+    "branch": "res11/plan6-proof-research-regression-20261210",
+    "workflow": ".github/workflows/res11-proof-research-regression.yml",
+    "root_added_files": "Only source-freeze, independent review and root review evidence; no further execution or product changes.",
+    "source_suites": 29,
+    "native_entrypoint": "Existing Windows synthetic provider source gate precedes every actual model job."
+  },
+  "limitations": [
+    "A source approval is not an answer-quality acceptance.",
+    "The prompt mechanism remains unassessed until the whole fixed90 first-call campaign and independent review of original request/response/draft/result/corpus evidence.",
+    "Every cohort is exposed. A fresh V10 may only be authored after final source/resource freeze and passing existing regressions.",
+    "The separate actual ordinary native route and final common-candidate bindings remain required.",
+    "No main/canonical merge, installer/application build/install/release, automatic retries, score weakening or Plan6DONE claim."
+  ]
+}
