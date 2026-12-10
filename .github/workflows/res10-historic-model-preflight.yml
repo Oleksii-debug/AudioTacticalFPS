@@ -153,7 +153,9 @@ jobs:
                   n=sum(r["reference_codepoints"] for r in selected)
                   e=sum(r["edits"] for r in selected)
                   summary[f"{variant}-{psm}"]={"edits":e,"codepoints":n,"cer":e/n,"targets":{c:{k:sum(r["targets"][c][k] for r in selected) for k in ("reference","correct","false")} for c in selected[0]["targets"]}}
-          assert summary["retained_stock-3"]["edits"]==632 and summary["retained_stock-6"]["edits"]==888
+          # Archived stock output was independently recomputed from all 16 original rows (run 48486638194).
+          # Earlier 632/888 transcription was erroneous; these checks do not change OCR quality thresholds.
+          assert summary["retained_stock-3"]["edits"]==646 and summary["retained_stock-6"]["edits"]==914, "archived stock OCR changed"
           assert summary["retained_stock-3"]["codepoints"]==12419 and summary["retained_stock-6"]["codepoints"]==12419
           write_json(R/"summary.json",{"scope":"disjoint prior original-source controls; previously exposed to project; no unseen or independent quality acceptance; rights pending; no model distribution","summary":summary})
           print(json.dumps(summary,ensure_ascii=False))
