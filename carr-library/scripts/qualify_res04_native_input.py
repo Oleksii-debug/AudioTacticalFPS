@@ -153,6 +153,31 @@ def select_input(devices, native_rows, topology, adapter, monikers=()):
     return matches[0]
 
 
+def directshow_listing(ffmpeg, output):
+    """Retain the bounded, read-only production listing before route admission."""
+    from carr_library.audio.capture_process import run_process
+    from carr_library.audio.capture_types import AudioBudget
+    from carr_library.audio.recording import parse_devices
+    command = [str(ffmpeg), "-hide_banner", "-nostdin", "-list_devices", "true",
+               "-f", "dshow", "-i", "dummy"]
+    before = digest(ffmpeg)
+    result = run_process(command, budget=AudioBudget(timeout=15, max_log_bytes=512 * 1024),
+                         cancelled=lambda: False, allow_failure=True, owned_tree=True)
+    report = dict(argv=command, returncode=result.returncode, executable_sha256=before,
+                  actual_capture="NOT_RUN", product_exit_eligible=result.returncode in (0, 1))
+    for name in ("stdout", "stderr"):
+        value = getattr(result, name)
+        path = output / ("directshow-listing." + name)
+        path.write_bytes(value)
+        report[name] = dict(path=path.name, bytes=len(value), sha256=sha256(value).hexdigest())
+    try:
+        report["parsed_devices"] = [asdict(item) for item in parse_devices(result.stderr)]
+    except Exception:
+        report["parse_failure"] = traceback.format_exc()
+    report["executable_unchanged"] = digest(ffmpeg) == before
+    return report
+
+
 def capture_topology():
     """Use the reviewed COM owners with actual eCapture enumeration and topology."""
     endpoints = helper("windows_render_endpoints")
@@ -630,19 +655,25 @@ def run(args):
         (args.output / "isolated-profile").mkdir()
         with support.isolated_product_locations(args.output / "isolated-profile"):
             service = RecordingService(private, ffmpeg=args.ffmpeg, broker=broker)
-            devices = service.devices()
+            report["directshow_listing"] = directshow_listing(args.ffmpeg, args.output)
+            require(report["directshow_listing"]["executable_unchanged"], "Listing runtime changed.")
             topology = capture_topology()
+            report["capture_topology_observations"] = topology
             inventory = wavein_inventory(tone)
+            report["wavein_observations"] = inventory
             monikers = directshow_inventory()
+            report["directshow_observations"] = monikers
+            devices = service.devices()
+            report["production_discovered_devices"] = [asdict(item) for item in devices]
             device, native, selected = select_input(devices, inventory[0], topology[0],
                                                     endpoint["adapter_instance_id"], monikers[0])
-            require(device.backend == "dshow", "The declared production DirectShow route was not discovered.")
             report["input_binding"] = dict(environment=dict(backend="dshow", ffmpeg=str(args.ffmpeg),
                 product_api_patches=False), discovered=[asdict(item) for item in devices],
                 topology_observations=topology, topology_observation_passes=len(topology),
                 wavein_observations=inventory, directshow_observations=monikers,
                 selected_device=asdict(device), native=native, selected_endpoint=selected)
             report["native_format_queries"] = query_input_formats(native["index"])
+            require(device.backend == "dshow", "The declared production DirectShow route was not discovered.")
             take = exercise_capture(service, device, player, output_id, stimulus, report)
             proof = retained_segments(Path(take["path"]), take, tone)
             require(capture_topology() == topology and wavein_inventory(tone) == inventory
