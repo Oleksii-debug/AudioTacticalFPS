@@ -1,0 +1,1189 @@
+{
+  "schema": "res11-p6-first-ordinary-independent-original-audit/1",
+  "status": "ORIGINAL_FIRST_ATTEMPT_REPLAY_FAIL_CONFIRMED",
+  "review_scope": "Read-only independent recomputation and source handoff inspection of the preserved first P6 ordinary execution; no model or evaluator execution.",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "original_attempt": {
+    "source_commit": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "run_id": 48448285043,
+    "attempt": 1,
+    "job_id": 148819262638,
+    "workflow": ".github/workflows/res11-p6-ordinary-regression.yml",
+    "branch": "res11/plan6-p6-ordinary-regression-20261209",
+    "run_conclusion": "failure",
+    "job_conclusion": "failure"
+  },
+  "assessment": {
+    "source_ci": "PASS_BOTH_OS",
+    "preflight": "PASS_PRE_MODEL",
+    "native_tokenizer_boundary": "PASS_9_TESTS",
+    "ordinary_replay": "FAIL_TWO_FROZEN_DECISION_MISMATCHES",
+    "regression_reports": "NOT_RUN",
+    "regression_qualifier": "INVALID_MISSING_FIRST_REPORT",
+    "exposed_quality": "NOT_ASSESSED",
+    "production_activation": false,
+    "whole_plan_acceptance": "NOT_DECIDED",
+    "d12_b_acceptance": "NOT_DECIDED"
+  },
+  "provenance": {
+    "archive_commit": "e09ff9f199d722528bf30294336b0b8816062d72",
+    "root_intake": {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/root-intake.json",
+      "blob": "c0d0286f996ffb430f12d94cd6698f4eab569600",
+      "bytes": 36965,
+      "sha256": "09d0a17096d63d2119bbda8c8493487dbafa658cc585afdb03384fcf2e4964b3",
+      "independently_fetched_and_hash_checked": true
+    },
+    "original_zip": {
+      "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/originals/ordinary.zip",
+      "blob": "f33fd1be50830001e8c4ad4cb888ea7f372d6dbc",
+      "bytes": 139182,
+      "sha256": "6e5d7accef45a83e8768c705c40260535b5c267492f24c1eb5903298b76080d5"
+    },
+    "original_member_count": 27,
+    "original_members_read": [
+      {
+        "original_path": "selected-product-replay.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/selected-product-replay.json",
+        "bytes": 463216,
+        "sha256": "855c9498947c49c17eb87183b482d898eb1af0397d38a28561c4e6388f964d8e",
+        "crc32": "b82e728c",
+        "blob": "9077e081a68fc0a5c16f80452d866c9ad3174112"
+      },
+      {
+        "original_path": "selected-product-replay-summary.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/selected-product-replay-summary.json",
+        "bytes": 2123,
+        "sha256": "6b3ccabe51fd2386a8da52132b32c830d68b3d3f25df1562d6e61c6bd59efd91",
+        "crc32": "78a86959",
+        "blob": "99b5f94b7b031701a938bb8c0fa1cfa18d5dc872"
+      },
+      {
+        "original_path": "selected-replay-process.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/selected-replay-process.json",
+        "bytes": 416,
+        "sha256": "927d913ff4293020131d39100d7b98726872f93074c0e9d041535a92f475f011",
+        "crc32": "d4cd5d5c",
+        "blob": "3041417f2043f7b6edc4a35b4dc13b25763f30ff"
+      },
+      {
+        "original_path": "selected-product-replay-stderr.txt",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/selected-product-replay-stderr.txt",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "crc32": "00000000",
+        "blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+      },
+      {
+        "original_path": "p6-regression-qualification.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/p6-regression-qualification.json",
+        "bytes": 611,
+        "sha256": "d685eb3271fb67078ad584f6ae25a14a3399770cbe4ea0170c54a42d20022cb5",
+        "crc32": "ef342f07",
+        "blob": "0cd2d73da5a14822b0bef96f01a46dd73b824fd4"
+      },
+      {
+        "original_path": "p6-frozen-preflight.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/p6-frozen-preflight.json",
+        "bytes": 89903,
+        "sha256": "ef2c346449cabc70d82d9d87f488ef56e89df2a7395174d0d28de8673a1ce135",
+        "crc32": "4c3dae23",
+        "blob": "44887d51728a8d89c0dd077921ccf7d019ddce37"
+      },
+      {
+        "original_path": "firewall-before.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/firewall-before.json",
+        "bytes": 425,
+        "sha256": "6a54defd1d2b6e30b91ef495aecce4c319d3989979419abc2b8ddf16e33abfe7",
+        "crc32": "84e5782b"
+      },
+      {
+        "original_path": "firewall-after.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/firewall-after.json",
+        "bytes": 425,
+        "sha256": "9789223f028a3ad615915c14b542694d03c541298b87f23b9c6ce99e63cec9b3",
+        "crc32": "5f38e6b3"
+      },
+      {
+        "original_path": "firewall-cleanup-liveness.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/firewall-cleanup-liveness.json",
+        "bytes": 69,
+        "sha256": "276b583401c15073eeab3a4c27ffa338dbc6399cb24a228e9f8daa601c9a5dec",
+        "crc32": "5eedd3ab"
+      },
+      {
+        "original_path": "firewall-cleanup.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/firewall-cleanup.json",
+        "bytes": 26,
+        "sha256": "7c1f8ac39d2a23ac445d861b29a255a29096df7649cf5e2dcc37384e2badf5dd",
+        "crc32": "8fdba249"
+      },
+      {
+        "original_path": "tokenizer-boundary-contracts.txt",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/tokenizer-boundary-contracts.txt",
+        "bytes": 2690,
+        "sha256": "25626a471bb3454e0bfcd99250fdae0d416be8fc9e471bbd5ce8536b1f2fb962",
+        "crc32": "b611fa33"
+      },
+      {
+        "original_path": "dependencies.json",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/dependencies.json",
+        "bytes": 2636,
+        "sha256": "db21f5b19a09607e31fb14f1892ef1284b08f15f591ef5e7cab7c79072ae68bb",
+        "crc32": "dec6e782"
+      }
+    ],
+    "original_job_log": {
+      "blob": "af4176ebdcdff37b938bcac8bc84439abeda8fc1",
+      "bytes": 103204,
+      "sha256": "8e7e2869cdc4053dc4ed16e956b78710bc9968f801ce875efcc4de71dd2a3157"
+    },
+    "original_api_snapshots": [
+      {
+        "kind": "run-api",
+        "blob": "c828a72a88ce68c29323966d4aa3a25ee55ce25a",
+        "sha256": "9f14b73c268e21b2b2da76a91238371611b8d298e2bde6c5859cf2f6206b55ea",
+        "bytes": 13600,
+        "exactReadback": true
+      },
+      {
+        "kind": "jobs-api",
+        "blob": "b01f7e3ac122a1c1304d403635ee9ac33625dbb5",
+        "sha256": "27eb647f680c0c8a5640ef756a8ad17221a3183c654ca6063a1dd087994bf937",
+        "bytes": 11966,
+        "exactReadback": true
+      },
+      {
+        "kind": "artifacts-api",
+        "blob": "379eac6a7dc1701c44314e72c3cad09dca9209cf",
+        "sha256": "67010463e50439ff8b9f3e7ca5fcffca857618826023089a8822f59014e49e99",
+        "bytes": 2417,
+        "exactReadback": true
+      }
+    ],
+    "prior_preliminary_log_review": {
+      "blob": "11ad83fe3099600725afe2d5c9f6525b3aecc712",
+      "sha256": "b054b3f0b16a2927481ecde6858ccf40ba561ec70f64a56265191b10cd54a270",
+      "preserved": true,
+      "scope_change": "This final review adds the subsequently recovered original384 output; the preliminary incomplete reading remains unchanged."
+    }
+  },
+  "reference_inputs": {
+    "first_development_source": "95f4bad3972b6ada189cb73362de92863960ada5",
+    "first_development_run": 48443827886,
+    "first_features": {
+      "blob": "0b15ee086bb9770e416e6b06ae0616db153a0be3",
+      "bytes": 470505,
+      "sha256": "5eb5b11e237889dcf4fe4085f87af90eb21204477d15a95b64020bd2cc4b937b"
+    },
+    "first_selection": {
+      "blob": "f7227ea85fb7f7458d0bd8e50db6fd1ff0d7cb20",
+      "bytes": 4861,
+      "sha256": "ee84018f50f2abeb12e318156957ea23178c63283c6a331244a7df357f8d23c9"
+    },
+    "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "development_protocol_sha256": "e6256a7bd662c38484ca954b28cbc434dea20bf14d6c587781dc36f081686f23",
+    "cutoff": -2.643500566482544,
+    "cutoff_hex": "-0x1.525e3a0000000p+1",
+    "cutoff_witness_ordinals": [
+      155
+    ],
+    "independent_reader_reference": {
+      "blob": "04f2d06a4088d0ad68a0815914b44bfe97e8b68e",
+      "sha256": "781d6fd5d62f6815b8a478c05c1f3a9d54b3fb09099c4094e0b550ce03d7f98a",
+      "used_for": "Strict duplicate-key and finite JSON parsing plus historical arithmetic reference. The P5 all-report driver was not applied to absent P6 reports."
+    }
+  },
+  "source_ci": {
+    "ubuntu": {
+      "os": "ubuntu",
+      "blob": "3c2ac67b97afc0249ab41d58028b725caccd2ed6",
+      "bytes": 597125,
+      "sha256": "cb4fb049f49974d2ffda97388474f03d8a590006c16ffced396c25ee3ed8f791",
+      "suites": 49,
+      "passed": 2518,
+      "failed": 0,
+      "skipped": 0,
+      "all_exits_zero": true
+    },
+    "windows": {
+      "os": "windows",
+      "blob": "0b4c3b242a1231e36c0acb30874cb8fab926a2bb",
+      "bytes": 604109,
+      "sha256": "a646fdae363d97e93dbde7183e992fbf3b077011903cc05aac7fe3b520f51e3b",
+      "suites": 49,
+      "passed": 2518,
+      "failed": 0,
+      "skipped": 0,
+      "all_exits_zero": true
+    }
+  },
+  "independent_recomputation": {
+    "status": "VERIFIED_FROM_ORIGINAL_BYTES",
+    "errors": [],
+    "original_scopes": 384,
+    "individually_bound_scope_rows": 384,
+    "exact_identity_fields": [
+      "ordinal",
+      "query_ordinal",
+      "document_ordinal",
+      "document_id",
+      "language",
+      "positive",
+      "subgroup",
+      "query_sha256",
+      "source_sha256"
+    ],
+    "frozen_prediction_formula": "lexical OR (first whole_cosine >=0.25 AND first raw pair score >= unchanged cutoff)",
+    "all_first384_prediction_bits_match_original_selection": true,
+    "all_old_p3_p4_p5_bits_match_first_features": true,
+    "all384_actual_status_complete": true,
+    "all_actual_returned_ids_remain_selected_original_documents": true,
+    "all_admitted_hits_source_reopened_and_verified": true,
+    "selected_profile_identity": "a6cceea5baf97255c47dce8158f2f15df9e2e8d03f227eb11a5b80af27bfd6f6",
+    "all384_selected_profiles_match": true,
+    "summary_recomputed_and_equal_to_original": true,
+    "summary": {
+      "complete_scopes": 384,
+      "counts": {
+        "overall": {
+          "positive": 36,
+          "retained_positive": 35,
+          "negative": 348,
+          "admitted_negative": 40,
+          "negative_false_positive_rate": 0.11494252873563218
+        },
+        "uk": {
+          "positive": 12,
+          "retained_positive": 11,
+          "negative": 116,
+          "admitted_negative": 16,
+          "negative_false_positive_rate": 0.13793103448275862
+        },
+        "en": {
+          "positive": 12,
+          "retained_positive": 12,
+          "negative": 116,
+          "admitted_negative": 16,
+          "negative_false_positive_rate": 0.13793103448275862
+        },
+        "sk": {
+          "positive": 12,
+          "retained_positive": 12,
+          "negative": 116,
+          "admitted_negative": 8,
+          "negative_false_positive_rate": 0.06896551724137931
+        }
+      },
+      "fully_evaluated_queries": 24,
+      "query_negative_subgroups": {
+        "overall": {
+          "original-negative": {
+            "queries": 12,
+            "queries_with_any_admission": 8,
+            "false_positive_rate": 0.6666666666666666
+          },
+          "wrong-edition": {
+            "queries": 12,
+            "queries_with_any_admission": 8,
+            "false_positive_rate": 0.6666666666666666
+          }
+        },
+        "uk": {
+          "original-negative": {
+            "queries": 4,
+            "queries_with_any_admission": 3,
+            "false_positive_rate": 0.75
+          },
+          "wrong-edition": {
+            "queries": 4,
+            "queries_with_any_admission": 2,
+            "false_positive_rate": 0.5
+          }
+        },
+        "en": {
+          "original-negative": {
+            "queries": 4,
+            "queries_with_any_admission": 3,
+            "false_positive_rate": 0.75
+          },
+          "wrong-edition": {
+            "queries": 4,
+            "queries_with_any_admission": 4,
+            "false_positive_rate": 1
+          }
+        },
+        "sk": {
+          "original-negative": {
+            "queries": 4,
+            "queries_with_any_admission": 2,
+            "false_positive_rate": 0.5
+          },
+          "wrong-edition": {
+            "queries": 4,
+            "queries_with_any_admission": 2,
+            "false_positive_rate": 0.5
+          }
+        }
+      },
+      "prediction_mismatches": [
+        155,
+        267
+      ],
+      "negative_subgroups": {
+        "original-negative": {
+          "negative": 192,
+          "admitted_negative": 25
+        },
+        "wrong-edition": {
+          "negative": 156,
+          "admitted_negative": 15
+        }
+      }
+    },
+    "historical_comparisons": {
+      "p3": {
+        "expected": {
+          "old_admitted": 89,
+          "new_admitted": 75,
+          "old_rejected": 295,
+          "new_rejected": 309,
+          "changed_ordinals": [
+            13,
+            45,
+            55,
+            88,
+            97,
+            100,
+            113,
+            115,
+            127,
+            132,
+            192,
+            221,
+            285,
+            293,
+            302,
+            313,
+            330,
+            331,
+            332,
+            336,
+            337,
+            338
+          ]
+        },
+        "actual": {
+          "old_admitted": 89,
+          "new_admitted": 75,
+          "old_rejected": 295,
+          "new_rejected": 309,
+          "changed_ordinals": [
+            13,
+            45,
+            55,
+            88,
+            97,
+            100,
+            113,
+            115,
+            127,
+            132,
+            155,
+            192,
+            221,
+            267,
+            285,
+            293,
+            302,
+            313,
+            330,
+            331,
+            332,
+            336,
+            337,
+            338
+          ]
+        }
+      },
+      "p4": {
+        "expected": {
+          "old_admitted": 88,
+          "new_admitted": 75,
+          "old_rejected": 296,
+          "new_rejected": 309,
+          "changed_ordinals": [
+            13,
+            45,
+            55,
+            88,
+            97,
+            100,
+            113,
+            115,
+            127,
+            132,
+            192,
+            221,
+            272,
+            285,
+            293,
+            302,
+            313,
+            330,
+            331,
+            332,
+            336,
+            337,
+            338
+          ]
+        },
+        "actual": {
+          "old_admitted": 88,
+          "new_admitted": 75,
+          "old_rejected": 296,
+          "new_rejected": 309,
+          "changed_ordinals": [
+            13,
+            45,
+            55,
+            88,
+            97,
+            100,
+            113,
+            115,
+            127,
+            132,
+            155,
+            192,
+            221,
+            267,
+            272,
+            285,
+            293,
+            302,
+            313,
+            330,
+            331,
+            332,
+            336,
+            337,
+            338
+          ]
+        }
+      },
+      "p5": {
+        "expected": {
+          "old_admitted": 65,
+          "new_admitted": 75,
+          "old_rejected": 319,
+          "new_rejected": 309,
+          "changed_ordinals": [
+            13,
+            29,
+            45,
+            55,
+            72,
+            73,
+            78,
+            88,
+            113,
+            132,
+            176,
+            196,
+            199,
+            206,
+            209,
+            221,
+            266,
+            268,
+            272,
+            285,
+            292,
+            293,
+            294,
+            302,
+            337,
+            338,
+            339,
+            367
+          ]
+        },
+        "actual": {
+          "old_admitted": 65,
+          "new_admitted": 75,
+          "old_rejected": 319,
+          "new_rejected": 309,
+          "changed_ordinals": [
+            13,
+            29,
+            45,
+            55,
+            72,
+            73,
+            78,
+            88,
+            113,
+            132,
+            155,
+            176,
+            196,
+            199,
+            206,
+            209,
+            221,
+            266,
+            267,
+            268,
+            272,
+            285,
+            292,
+            293,
+            294,
+            302,
+            337,
+            338,
+            339,
+            367
+          ]
+        }
+      }
+    },
+    "first_development_expected_counts": {
+      "en": {
+        "admitted_negative": 15,
+        "negative": 116,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "overall": {
+        "admitted_negative": 39,
+        "negative": 348,
+        "positive": 36,
+        "retained_positive": 36
+      },
+      "sk": {
+        "admitted_negative": 8,
+        "negative": 116,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "uk": {
+        "admitted_negative": 16,
+        "negative": 116,
+        "positive": 12,
+        "retained_positive": 12
+      }
+    },
+    "original_admitted": 75,
+    "original_rejected": 309,
+    "first_development_admitted": 75,
+    "first_development_rejected": 309,
+    "important_distinction": "Equal total admissions do not establish equal decisions: one positive was lost and one negative was gained."
+  },
+  "mismatches": [
+    {
+      "actual": {
+        "admitted": false,
+        "document_id": "rail-en",
+        "document_ordinal": 11,
+        "edition_id": "cd2fcd67415238298ad337e557c2aed4",
+        "language": "uk",
+        "old_p3_predicted_admission": true,
+        "old_p4_predicted_admission": true,
+        "old_p5_predicted_admission": true,
+        "ordinal": 155,
+        "positive": true,
+        "predicted_admission": true,
+        "query_ordinal": 10,
+        "query_sha256": "806c299248250a0f0895aaf7ec901e219a4a260e4e56ac7474b52d4d4b12f397",
+        "returned_document_ids": [],
+        "revision_id": "d9e6f4eca02236fd3f5f2314c0e4c73d78736ea02d51d564a63a5a7298ec29dc",
+        "scoped_relevant": [
+          "rail-en"
+        ],
+        "search_milliseconds": 44.93889999997691,
+        "selected_profile_identity": "a6cceea5baf97255c47dce8158f2f15df9e2e8d03f227eb11a5b80af27bfd6f6",
+        "source_sha256": "01d329d98084b08bcb5e86afc0722a8e66d30f3418d229ed39b56a3b2fdc0e8f",
+        "source_verified_hits": 0,
+        "status": "COMPLETE",
+        "subgroup": "positive"
+      },
+      "first_feature": {
+        "anchors": [
+          {
+            "elapsed_milliseconds": 41.60129999996798,
+            "end": 145,
+            "pair_tokens": 47,
+            "query_sha256": "806c299248250a0f0895aaf7ec901e219a4a260e4e56ac7474b52d4d4b12f397",
+            "query_tokens": 13,
+            "score": -2.643500566482544,
+            "selected_eligible": true,
+            "source_tokens": 30,
+            "start": 0,
+            "whole_cosine": 0.44791081832943785,
+            "window_ordinal": 1,
+            "window_sha256": "01d329d98084b08bcb5e86afc0722a8e66d30f3418d229ed39b56a3b2fdc0e8f"
+          }
+        ],
+        "document_id": "rail-en",
+        "document_ordinal": 11,
+        "eligible_max_score": -2.643500566482544,
+        "language": "uk",
+        "lexical": false,
+        "ordinal": 155,
+        "p3_admitted": true,
+        "p4_admitted": true,
+        "p5_admitted": true,
+        "positive": true,
+        "query_ordinal": 10,
+        "query_sha256": "806c299248250a0f0895aaf7ec901e219a4a260e4e56ac7474b52d4d4b12f397",
+        "source_sha256": "01d329d98084b08bcb5e86afc0722a8e66d30f3418d229ed39b56a3b2fdc0e8f",
+        "status": "COMPLETE",
+        "subgroup": "positive",
+        "whole_cosine": 0.44791081832943785
+      },
+      "original_query": "Чи допомагають тактильні орієнтири самостійно пройти до перону?",
+      "original_source": "Raised directional paving linked a railway station entrance to its platform; blind participants more often found the correct route independently.",
+      "first_score_minus_cutoff": 0,
+      "actual_pair_score": null,
+      "actual_pair_token_ids": null,
+      "actual_whole_query_cosine": null,
+      "observability": "These native quantities were not recorded in the original ordinary receipt; they are not reconstructed or substituted with first-development values."
+    },
+    {
+      "actual": {
+        "admitted": true,
+        "document_id": "rail-en",
+        "document_ordinal": 11,
+        "edition_id": "cd2fcd67415238298ad337e557c2aed4",
+        "language": "en",
+        "old_p3_predicted_admission": false,
+        "old_p4_predicted_admission": false,
+        "old_p5_predicted_admission": false,
+        "ordinal": 267,
+        "positive": false,
+        "predicted_admission": false,
+        "query_ordinal": 17,
+        "query_sha256": "cffb4f636a41a6188fb8be0e898f95be1f5c0d3c93bfdc8c18c13815aabfa793",
+        "returned_document_ids": [
+          "rail-en"
+        ],
+        "revision_id": "d9e6f4eca02236fd3f5f2314c0e4c73d78736ea02d51d564a63a5a7298ec29dc",
+        "scoped_relevant": [],
+        "search_milliseconds": 49.23060000004398,
+        "selected_profile_identity": "a6cceea5baf97255c47dce8158f2f15df9e2e8d03f227eb11a5b80af27bfd6f6",
+        "source_sha256": "01d329d98084b08bcb5e86afc0722a8e66d30f3418d229ed39b56a3b2fdc0e8f",
+        "source_verified_hits": 1,
+        "status": "COMPLETE",
+        "subgroup": "original-negative"
+      },
+      "first_feature": {
+        "anchors": [
+          {
+            "elapsed_milliseconds": 40.29830000001766,
+            "end": 145,
+            "pair_tokens": 45,
+            "query_sha256": "cffb4f636a41a6188fb8be0e898f95be1f5c0d3c93bfdc8c18c13815aabfa793",
+            "query_tokens": 11,
+            "score": -3.0360913276672363,
+            "selected_eligible": true,
+            "source_tokens": 30,
+            "start": 0,
+            "whole_cosine": 0.3791879514238785,
+            "window_ordinal": 1,
+            "window_sha256": "01d329d98084b08bcb5e86afc0722a8e66d30f3418d229ed39b56a3b2fdc0e8f"
+          }
+        ],
+        "document_id": "rail-en",
+        "document_ordinal": 11,
+        "eligible_max_score": -3.0360913276672363,
+        "language": "en",
+        "lexical": false,
+        "ordinal": 267,
+        "p3_admitted": false,
+        "p4_admitted": false,
+        "p5_admitted": false,
+        "positive": false,
+        "query_ordinal": 17,
+        "query_sha256": "cffb4f636a41a6188fb8be0e898f95be1f5c0d3c93bfdc8c18c13815aabfa793",
+        "source_sha256": "01d329d98084b08bcb5e86afc0722a8e66d30f3418d229ed39b56a3b2fdc0e8f",
+        "status": "COMPLETE",
+        "subgroup": "original-negative",
+        "whole_cosine": 0.3791879514238785
+      },
+      "original_query": "Fare discounts for overnight railway journeys",
+      "original_source": "Raised directional paving linked a railway station entrance to its platform; blind participants more often found the correct route independently.",
+      "first_score_minus_cutoff": -0.3925907611846924,
+      "actual_pair_score": null,
+      "actual_pair_token_ids": null,
+      "actual_whole_query_cosine": null,
+      "observability": "These native quantities were not recorded in the original ordinary receipt; they are not reconstructed or substituted with first-development values."
+    }
+  ],
+  "execution": {
+    "ordinary_process": {
+      "source_commit": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+      "phase": "ordinary-replay",
+      "attempts": 1,
+      "status": "FAIL",
+      "process_id": 5632,
+      "exited": true,
+      "completed_before_deadline": true,
+      "stop_confirmed": true,
+      "exit_code": 2,
+      "elapsed_seconds": 46.5014685,
+      "hard_timeout_seconds": 1230,
+      "retry": false,
+      "ordinary_search_slots": 384,
+      "native_model_resources": 2
+    },
+    "replay_elapsed_seconds": 45.593999999999994,
+    "automatic_retry": false,
+    "model_instances": 2,
+    "ranker_instances": 1,
+    "ranker_constructor_attempts": 1,
+    "rank_observers": 0,
+    "score_observers": 0,
+    "extra_rank_calls": 0,
+    "diagnostic_overrides": false,
+    "model_after_verified": true,
+    "pair_model_after_verified": true,
+    "pair_runtime_released": true,
+    "total_deadline_exceeded": false,
+    "recorded_error_fields": [],
+    "stderr_bytes": 0,
+    "source_before_after_entries": 532,
+    "source_before_after_equal": true,
+    "source_map_canonical_json_sha256": "0ce738712488f3e068ba2d75af4affd93963b8d0563390ef8c38f14cd0855847",
+    "common_python_files_with_first_development": 517,
+    "changed_common_python_files": [],
+    "pair_model_manifest_equal_to_first_development": true,
+    "pair_model_identity": "414d59cc51b912b1d36504a0632b3bc829b0672dd7db8ce6024e1a75fe75a2c0",
+    "pair_graph_contract_equal_to_first_development": true,
+    "shared_dependency_versions_equal": true,
+    "development_versions": {
+      "numpy": "2.3.5",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3"
+    },
+    "ordinary_versions": {
+      "fastembed": "0.9.1",
+      "numpy": "2.3.5",
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3"
+    },
+    "first_development_host": {
+      "logical_cpu_count": 4,
+      "machine": "AMD64",
+      "system": "Windows"
+    },
+    "ordinary_cpu_model_or_isa_recorded": false,
+    "firewall_before": {
+      "programs": [
+        "D:\\a\\_temp\\res11-model-eval-venv\\Scripts\\python.exe",
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe"
+      ],
+      "attempt_measurement": "NOT_MEASURED",
+      "scope": "actual interpreter processes; ONNX in-process",
+      "status": "PASS",
+      "rules": [
+        "RES11-minilm-job-ec337c957649430cafc14d7228e0011e-0",
+        "RES11-minilm-job-ec337c957649430cafc14d7228e0011e-1"
+      ]
+    },
+    "firewall_after": {
+      "status": "PASS",
+      "programs": [
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe",
+        "D:\\a\\_temp\\res11-model-eval-venv\\Scripts\\python.exe"
+      ],
+      "rules": [
+        "RES11-minilm-job-ec337c957649430cafc14d7228e0011e-0",
+        "RES11-minilm-job-ec337c957649430cafc14d7228e0011e-1"
+      ],
+      "scope": "actual interpreter processes; ONNX in-process",
+      "attempt_measurement": "NOT_MEASURED"
+    },
+    "cleanup_liveness": {
+      "status": "QUIESCENT",
+      "processes": [],
+      "error": null
+    },
+    "cleanup": {
+      "status": "PASS"
+    },
+    "native_egress_attempt_measurement": "NOT_MEASURED"
+  },
+  "not_run_evaluations": {
+    "primary_report_count": 19,
+    "quality_scope_count": 13,
+    "primary_reports": [
+      {
+        "name": "retrieval-concept-calibration.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-gold-diverse.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-holdout-topic-diverse.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-holdout-answer-diverse.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-frozen-topic-diverse.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-frozen-answer-diverse.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-gold-relevance.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-holdout-topic-relevance.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-holdout-answer-relevance.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-frozen-topic-relevance.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-frozen-answer-relevance.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-regression-topic.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-regression-selected.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-regression-v2-topic.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-regression-v2-selected.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-regression-v3-topic.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-regression-v3-selected.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-independent-topic.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      },
+      {
+        "name": "retrieval-independent-selected.json",
+        "status": "NOT_RUN_NO_ORIGINAL_REPORT"
+      }
+    ],
+    "quality_scopes": [
+      {
+        "name": "retrieval-gold.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-holdout-topic.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-holdout-answer.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-frozen-topic.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-frozen-answer.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-regression-topic.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-regression-selected.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-regression-v2-topic.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-regression-v2-selected.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-regression-v3-topic.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-regression-v3-selected.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-independent-topic.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      },
+      {
+        "name": "retrieval-independent-selected.json",
+        "status": "NOT_RUN_NOT_ASSESSED"
+      }
+    ],
+    "original_api_steps": [
+      {
+        "name": "Replay all 384 selected P6 decisions once through ordinary LibraryApp search",
+        "number": 12,
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-12-10T01:30:32Z",
+        "completed_at": "2026-12-10T01:31:19Z"
+      },
+      {
+        "name": "Evaluate the frozen concept candidate on the separate calibration corpus",
+        "number": 13,
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-12-10T01:31:19Z",
+        "completed_at": "2026-12-10T01:31:19Z"
+      },
+      {
+        "name": "Evaluate both explicit rankings on all unchanged gold and holdout axes",
+        "number": 14,
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-12-10T01:31:19Z",
+        "completed_at": "2026-12-10T01:31:19Z"
+      },
+      {
+        "name": "Evaluate all four exposed topic and selected-edition cohorts",
+        "number": 15,
+        "status": "completed",
+        "conclusion": "skipped",
+        "started_at": "2026-12-10T01:31:19Z",
+        "completed_at": "2026-12-10T01:31:19Z"
+      },
+      {
+        "name": "Verify native outbound rules remained active through actual evaluation",
+        "number": 16,
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-10T01:31:19Z",
+        "completed_at": "2026-12-10T01:31:20Z"
+      },
+      {
+        "name": "Restore only owned native firewall state",
+        "number": 17,
+        "status": "completed",
+        "conclusion": "success",
+        "started_at": "2026-12-10T01:31:20Z",
+        "completed_at": "2026-12-10T01:31:21Z"
+      },
+      {
+        "name": "Assess all 19 primary reports and 13 frozen quality scopes without any model replay",
+        "number": 18,
+        "status": "completed",
+        "conclusion": "failure",
+        "started_at": "2026-12-10T01:31:21Z",
+        "completed_at": "2026-12-10T01:31:23Z"
+      }
+    ],
+    "qualifier_original": {
+      "d12_b_acceptance": "NOT_DECIDED",
+      "error": {
+        "message": "[Errno 2] No such file or directory: 'res11-model-results\\\\retrieval-concept-calibration.json'",
+        "type": "FileNotFoundError"
+      },
+      "expected_source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+      "fresh_cohorts": 0,
+      "mode": "assess",
+      "production_activation": false,
+      "protocol_sha256": "0f906f2bd2163baed6312bc6e354a7cbb87f8856e842933f04ede5a20b462f78",
+      "qualifier_model_calls": 0,
+      "schema": "res11-p6-regression-qualification/1",
+      "scope": "REGRESSION_ONLY",
+      "status": "INVALID",
+      "whole_plan_acceptance": "NOT_DECIDED"
+    },
+    "interpretation": "The actual replay failure stopped all later evaluation commands. The final qualifier's FileNotFoundError is downstream missing-evidence status, not an exposed-quality metric result. No report metrics are invented, recomputed from a different attempt, or borrowed from P5."
+  },
+  "source_handoff_review": {
+    "code_references": [
+      {
+        "path": "src/carr_library/application.py",
+        "blob": "0e9fcef77a6a2bb0ea85d3cb498c972e43a82a83",
+        "bytes": 87143,
+        "sha256": "a8856d86d23d7f3aa8724bd0c49dab1b0450210147a4a5465456e11c91e6dd85",
+        "verified_against_original_source_map": true
+      },
+      {
+        "path": "src/carr_library/semantic.py",
+        "blob": "953354a9da5caf8611094cac4c1483848bc0502a",
+        "bytes": 33720,
+        "sha256": "c155b4107ff9ffbc2801c93217eda7da15a37bb7987cbded39413175152b2342",
+        "verified_against_original_source_map": true
+      },
+      {
+        "path": "src/carr_library/search/semantic_windows.py",
+        "blob": "25d000429bfa141ac2d0444922ccefcc108d5050",
+        "bytes": 13600,
+        "sha256": "ff2fb7f08f8d05bafd71e11c59397b9d0c189fe7f23be92a99950c1eaa41c263",
+        "verified_against_original_source_map": true
+      },
+      {
+        "path": "src/carr_library/search/thematic.py",
+        "blob": "5d2323b0c887ccee54ae66b714564e6811d995f8",
+        "bytes": 32511,
+        "sha256": "f9be7fae7161540eadb758c6eb3d49a27a3cc68a069b0a22929720eedab72423",
+        "verified_against_original_source_map": true
+      },
+      {
+        "path": "scripts/evaluate_retrieval.py",
+        "blob": "6ab249392fd46a2c3dcd84676f00c375eb8bf72a",
+        "bytes": 40677,
+        "sha256": "dc72c637c3cd137690b467f961d044b15ecc5588bcffb7b09fade17cfd554ac8",
+        "verified_against_original_source_map": true
+      },
+      {
+        "path": "scripts/observe_selected_query_development.py",
+        "blob": "dad2de04702ad53bbab3d0ff12a9b9c61204a2e2",
+        "bytes": 34810,
+        "sha256": "13b142b1a99b59ab076574f07400e42de149c561165dbb23b8471b94428f78c0",
+        "verified_against_original_source_map": true
+      },
+      {
+        "path": "src/carr_library/semantic_p6_runtime.py",
+        "blob": "9add274091a0215ada123ae300c716a4ae5bc5de",
+        "bytes": 5960,
+        "sha256": "93f38c25808a9f8d7ae7761955fd31ae12a3b5c01d78bff3cebe0105c42ab67e",
+        "verified_against_original_source_map": true
+      },
+      {
+        "path": "scripts/replay_p6_selected_development.py",
+        "blob": "19c57ef6586046a31fd26c22b4f7ca6aba8b0b85",
+        "bytes": 31140,
+        "sha256": "b999ecefd62f9fc7d2013fd46e09bb5be47ef48e4186f0d9792bde8feaea6b45",
+        "binding": "ordinary source map"
+      },
+      {
+        "path": "src/carr_library/semantic_p6.py",
+        "blob": "486e9f49e48d531196f192b6bad0e88592fdff1c",
+        "bytes": 15428,
+        "sha256": "fafe6fa95278073f96274bfa34ea69a3f5654062752fd508bd4f271fc2424e20",
+        "binding": "ordinary source map"
+      },
+      {
+        "path": "scripts/plan6_p6_development.py",
+        "blob": "df83c6e8bb36f0fe1470322628cc7ddfb3a69493",
+        "bytes": 39745,
+        "sha256": "eef0b9c6e11ae33b35577746c5e14a983c597f0d05f2842ae919d4742b6f966b",
+        "binding": "first-development source map"
+      }
+    ],
+    "findings": [
+      {
+        "stage": "fixture decoding",
+        "source": "scripts/evaluate_retrieval.py:load_gold",
+        "finding": "Returns exact item['text'] for queries and documents. Only the language reporting tag is lowercased."
+      },
+      {
+        "stage": "ordinary replay call",
+        "source": "scripts/replay_p6_selected_development.py:replay",
+        "finding": "Uses the original query text in app.search and imports each original document through app.add_text; verifies the imported asset SHA256."
+      },
+      {
+        "stage": "source file population",
+        "source": "src/carr_library/application.py:add_text",
+        "finding": "Uses path.write_bytes(text.encode('utf-8')); no platform newline conversion."
+      },
+      {
+        "stage": "rail-en bytes",
+        "finding": "Original source has145 Unicode characters and145UTF8 bytes; contains neither CR nor LF. Both mismatches refer to this same source."
+      },
+      {
+        "stage": "application and snapshot",
+        "source": "src/carr_library/application.py:search; src/carr_library/semantic.py:search_snapshot",
+        "finding": "Forward the original query without casefolding, stripping, rewriting or prefixing. Snapshot verifies the complete active-page digest."
+      },
+      {
+        "stage": "source windows",
+        "source": "src/carr_library/search/semantic_windows.py:source_windows/search_windowed",
+        "finding": "Forms exact raw Unicode slices and passes (query, raw_page[start:end]) to the ranker. First-development anchors for both mismatches bind the entire0..145window."
+      },
+      {
+        "stage": "ranker and cache",
+        "source": "src/carr_library/semantic.py:OfflineSemanticRanker.rank",
+        "finding": "Keeps texts=[query,*candidate_texts]. Embedding cache changes vector availability only; _admit_coverage receives original query and exact candidate text strings."
+      },
+      {
+        "stage": "P6 admission",
+        "source": "src/carr_library/semantic_p6_runtime.py:P6OfflineSemanticRanker._admit_coverage",
+        "finding": "Passes the exact frozen inclusive cutoff and original query/source table to admit_same_anchor. No runtime threshold selection occurs."
+      },
+      {
+        "stage": "joint pair encoding",
+        "source": "src/carr_library/semantic_p6.py:encode_pair/P6PairScorer.score_pairs",
+        "finding": "Same unchanged scorer as first development. No extra lowercasing, truncation, padding, prefix, query rewriting or score cache. Original full components are verified against the complete publisher pair template; each native inference is batch1."
+      },
+      {
+        "stage": "admitted source verification",
+        "source": "scripts/evaluate_retrieval.py:verify_hit_sources",
+        "finding": "Every admitted result must reopen a single source page with page.raw_text exactly equal to the fixture raw text, including ordinal267. Admission is not inferred merely from a matching asset label."
+      }
+    ],
+    "normalization_or_newline_discrepancy_found": false,
+    "limitations": [
+      "The ordinary receipt records selected input identity hashes and decisions, not each actual pair input ID array, pair logit or whole-query cosine.",
+      "No new native call was made to reproduce or inspect either mismatch.",
+      "Equal source files and model hashes do not prove identical CPU-selected native kernels or numerical results; those details were not preserved.",
+      "No numerical tolerance, cutoff shift, new model or reconstructed actual score is justified by this source-only review."
+    ]
+  },
+  "causal_diagnosis": {
+    "established": "The first ordinary P6 execution completed384 searches but did not reproduce the immutable first-development decision mask. The source and artifact invariants checked here hold, and no source-level query/window normalization or newline mutation was found.",
+    "ordinal155": "A retained positive in first development, and the exact inclusive cutoff witness, was rejected by ordinary search.",
+    "ordinal267": "A first-development negative with raw logit0.3925907611846924 below the cutoff was admitted by ordinary search; the retained record cannot explain this as a small cutoff-rounding issue.",
+    "root_cause": "UNRESOLVED_WITH_RETAINED_NATIVE_TELEMETRY",
+    "unproven_hypotheses": [
+      "A native numerical/backend or execution-context difference remains possible but is not demonstrated.",
+      "The complete ordinary model inputs and logits were not observed, so the final native boundary cannot be numerically compared with first development."
+    ],
+    "generic_next_evidence_if_separately_authorized": "Record hashes/lengths of the exact whole query and source windows, complete pair token IDs or their authenticated hashes, ordinary whole-query cosines, raw pair logits and native host/session details during a separately identified diagnostic execution without changing the frozen cutoff or declaring the original failed attempt successful.",
+    "next_execution_performed": false
+  },
+  "preservation": {
+    "original_first_failure_preserved": true,
+    "original_sources_modified": false,
+    "original_outputs_modified": false,
+    "threshold_changed": false,
+    "threshold_tolerance_added": false,
+    "labels_changed": false,
+    "quality_policy_changed": false,
+    "new_acceptance_gates_added": false,
+    "model_calls_by_reviewer": 0,
+    "evaluator_calls_by_reviewer": 0,
+    "retry_by_reviewer": 0,
+    "production_activation": false,
+    "plan6_done": false
+  }
+}
