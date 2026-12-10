@@ -1,4 +1,4 @@
-"""Frozen nine-cohort orchestration and offline receipt aggregation.
+"""Frozen ten-cohort orchestration and offline receipt aggregation.
 
 The existing qualifier owns every product operation and model attempt. This
 module only binds inputs, invokes one unchanged ten-case run, and audits first
@@ -21,12 +21,17 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 COHORTS = ('regression-v1', 'regression-v2', 'regression-v3', 'regression-v4',
-           'regression-v5', 'regression-v6', 'regression-v7', 'regression-v8', 'untouched-v9')
-ROLES = ('REGRESSION',) * 8 + ('UNTOUCHED',)
+           'regression-v5', 'regression-v6', 'regression-v7', 'regression-v8', 'regression-v9', 'untouched-v10')
+ROLES = ('REGRESSION',) * 9 + ('UNTOUCHED',)
 PENDING = 'AUTOMATIC_CHECKS_PASS_PENDING_INDEPENDENT_CLAIM_REVIEW'
-REVIEW_READY = 'READY_FOR_FIRST_V9_QUALIFICATION_AFTER_FULL_SOURCE_AND_NATIVE_GATES'
+REVIEW_READY = 'READY_FOR_FIRST_V10_QUALIFICATION_AFTER_FULL_SOURCE_AND_NATIVE_GATES'
 POLICY_SHA256 = 'e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc'
-FROZEN_SRC_TREE = '68c295841c2117736b6ea622c5084ca2c64ed119'
+FROZEN_SRC_TREE = 'cc850829f079469a9f871ca08bf5888e93125cb5'
+HISTORICAL_V9 = dict(path='docs/evidence/res11-local-research-answers-20261209/campaign-v9.json',
+                     sha256='a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345')
+FIRST_V9_FAILURE = dict(source_commit='bd277d25982bb1f6baf7d83052ab16211fc20368',
+                        run=48432969555, status='FAIL', expected_cases=90,
+                        automatic_passes=51, raw_outputs_replaced=False)
 RESEARCH_WIRE = dict(draft_schema='carr-research-draft/6',
                      assessment_reference='grouped_source_span_ids_single_table_missing_index',
                      claim_reference='derived_covered_check_source_union', max_output_tokens=1536)
@@ -95,27 +100,45 @@ def load_campaign(root, path, digest):
     raw = read_raw(path)
     require(sha256(raw).hexdigest() == digest, 'The frozen campaign changed.')
     campaign = decode(raw)
-    require(campaign['schema'] == 'carr-local-research-campaign/4', 'Unknown campaign schema.')
+    require(campaign['schema'] == 'carr-local-research-campaign/5', 'Unknown campaign schema.')
     require(campaign['preparation_status'] == 'FROZEN_INPUTS_READY_FOR_REQUIRED_SOURCE_AND_NATIVE_GATES',
             'The reviewed frozen input preparation is incomplete.')
     require(campaign['frozen_src_tree'] == FROZEN_SRC_TREE,
-            'The public wire/5 production source freeze changed.')
+            'The public wire/6 production source freeze changed.')
     cohorts = campaign['cohorts']
     require(tuple(c['id'] for c in cohorts) == COHORTS and tuple(c['role'] for c in cohorts) == ROLES,
-            'Require exactly eight frozen regressions and the new untouched ninth cohort.')
-    require(len({c['sha256'] for c in cohorts}) == 9 and all(c['case_count'] == 10 for c in cohorts),
+            'Require exactly nine frozen regressions and the new untouched tenth cohort.')
+    require(len({c['sha256'] for c in cohorts}) == 10 and all(c['case_count'] == 10 for c in cohorts),
             'Every ten-case cohort needs a distinct frozen identity.')
+    # A new distinct digest is not sufficient: all nine exposed fixtures and
+    # the original acceptance inputs must be exactly the previous frozen ones.
+    historical = decode(bound_file(root, HISTORICAL_V9))
+    require(len(historical['cohorts']) == 9, 'Invalid historical cohort inventory.')
+    require(all(new['id'] == 'regression-v' + str(number)
+                and new['role'] == 'REGRESSION'
+                and all(new[key] == old[key] for key in ('path', 'sha256', 'case_count'))
+                for number, (new, old) in enumerate(zip(cohorts[:-1], historical['cohorts']), 1)),
+            'An exposed historical fixture changed.')
+    require(all(campaign[key] == historical[key] for key in
+                ('policy', 'model', 'preserved_product_bounds')),
+            'The original acceptance inputs changed.')
+    prior = campaign['prior_first_outputs']
+    require(prior[:-1] == historical['prior_first_outputs'] and len(prior) == len(historical['prior_first_outputs']) + 1
+            and all(prior[-1].get(key) == value for key, value in FIRST_V9_FAILURE.items()),
+            'The original first failures must remain in the successor.')
+    require(all(item in campaign['preserved_evidence'] for item in historical['preserved_evidence']),
+            'The historical evidence inventory was reduced.')
     schedule = campaign['schedule']
-    require(schedule['kind'] == 'fixed_nine_cohort_matrix'
+    require(schedule['kind'] == 'fixed_ten_cohort_matrix'
         and schedule['fail_fast'] is False and schedule['automatic_retry'] is False
         and schedule['max_parallel'] == 5 and schedule['cases_per_cohort'] == 10
-        and schedule['maximum_first_dispatches'] == 90
-        and schedule['maximum_restore_receipts'] == 9
+        and schedule['maximum_first_dispatches'] == 100
+        and schedule['maximum_restore_receipts'] == 10
         and schedule['qualifier_seconds_per_cohort'] == 3600
         and schedule['process_wrapper_seconds_per_cohort'] == 3630
         and schedule['kill_grace_seconds'] == 30
         and schedule['inference_step_minutes'] == 65 and schedule['job_minutes'] == 90
-        and schedule['maximum_sum_of_qualifier_seconds'] == 32400,
+        and schedule['maximum_sum_of_qualifier_seconds'] == 36000,
         'The declared finite cohort partition changed.')
     require(campaign['preserved_product_bounds'] == dict(local_llm_total_seconds=600,
         io_seconds=30, parsed_output_bytes=24000, claims=8),
@@ -173,15 +196,15 @@ def load_campaign(root, path, digest):
             'Fresh author provenance does not bind the public source and unchanged policy.')
     require(all(authorship[key] is False for key in
                 ('production_implementation_or_prompt_inspected',
-                 'prior_v1_through_v8_corpora_outputs_results_or_reviewer_notes_inspected', 'target_model_called'))
+                 'prior_v1_through_v9_corpora_outputs_results_or_reviewer_notes_inspected', 'target_model_called'))
             and authorship['synthetic_subjects_and_sources_authored_for_this_cohort'] is True
             and authorship['first_model_execution'] == author['first_model_execution'] == 'NOT_RUN'
             and all(attestation[key] == expected for key, expected in {
                 'production_implementation': 'NOT_INSPECTED', 'production_prompt': 'NOT_INSPECTED',
-                'prior_cohorts_v1_through_v8': 'NOT_INSPECTED', 'prior_model_outputs_or_results': 'NOT_INSPECTED',
+                'prior_cohorts_v1_through_v9': 'NOT_INSPECTED', 'prior_model_outputs_or_results': 'NOT_INSPECTED',
                 'prior_reviewer_notes': 'NOT_INSPECTED', 'other_agents_factual_examples': 'NOT_RECEIVED_OR_COPIED',
                 'target_model': 'NOT_CALLED', 'external_factual_sources': 'NONE_USED',
-                'synthetic_names_facts_values_and_excerpts': 'NEWLY_AUTHORED_FOR_V9',
+                'synthetic_names_facts_values_and_excerpts': 'NEWLY_AUTHORED_FOR_V10',
                 'repo_or_remote_mutations_by_author': 'NONE'}.items()),
             'The fresh author access/execution attestation changed.')
     timestamps = [datetime.fromisoformat(value) for value in (
@@ -251,7 +274,7 @@ def current_source(root, expected):
     actual = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=root, text=True).strip()
     require(actual == expected and re.fullmatch('[0-9a-f]{40}', actual), 'Wrong source checkout.')
     source_tree = subprocess.check_output(['git', 'rev-parse', 'HEAD:carr-library/src'], cwd=root, text=True).strip()
-    require(source_tree == FROZEN_SRC_TREE, 'The public wire/5 production source tree changed.')
+    require(source_tree == FROZEN_SRC_TREE, 'The public wire/6 production source tree changed.')
     subprocess.run(['git', 'diff', '--exit-code', 'HEAD', '--'], cwd=root, check=True)
     require(os.environ.get('GITHUB_RUN_ATTEMPT', '1') == '1', 'Campaign rerun attempts are refused.')
     return actual
@@ -668,11 +691,11 @@ def artifact_name(source, cohort_id):
 
 
 def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, source_job_result, native_job_result, matrix_job_result):
-    report = dict(schema='carr-local-research-campaign-result/4', campaign_id=campaign['campaign_id'],
+    report = dict(schema='carr-local-research-campaign-result/5', campaign_id=campaign['campaign_id'],
         source_commit=source, campaign_sha256=digest, source_components=campaign['source_components'],
         frozen_src_tree=campaign['frozen_src_tree'],
         policy_sha256=campaign['policy']['sha256'], prompt_sha256_by_language_and_mode=campaign['prompt_sha256_by_language_and_mode'],
-        status='FAIL', maximum_model_calls=90, maximum_restore_receipts=9, cohorts=[], errors=[], automatic_retry=False,
+        status='FAIL', maximum_model_calls=100, maximum_restore_receipts=10, cohorts=[], errors=[], automatic_retry=False,
         first_failed_attempt_replaced=False, independent_claim_review='PENDING', model_inference_by_aggregator=False,
         job_results={'source-contracts': source_job_result, 'native-entrypoint': native_job_result,
                      'actual-qwen': matrix_job_result})
@@ -713,10 +736,10 @@ def aggregate(campaign, fixtures, digest, source, artifacts, source_proof, *, so
     report['automatic_passes'] = sum(r.get('automatic_passes', 0) for r in report['cohorts'])
     report['case_records'] = sum(len(r.get('wire_audit', [])) for r in report['cohorts'])
     report['actual_restore_receipts'] = sum(r.get('backup_restore') == 'PASS_WITHOUT_MODEL_CALL' for r in report['cohorts'])
-    if (not report['errors'] and len(report['cohorts']) == 9
+    if (not report['errors'] and len(report['cohorts']) == 10
             and report['model_calls'] == report['observed_request_artifacts'] == report['observed_response_artifacts']
             == report['retained_response_envelopes'] == report['validated_response_drafts']
-            == report['automatic_passes'] == report['case_records'] == 90 and report['actual_restore_receipts'] == 9):
+            == report['automatic_passes'] == report['case_records'] == 100 and report['actual_restore_receipts'] == 10):
         report['status'] = PENDING
     return report
 
