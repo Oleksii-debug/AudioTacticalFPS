@@ -60,12 +60,13 @@ jobs:
           # packages. Reuse the repository's exact universal wheel hash pins.
           rows = Path('packaging/windows-cp311.lock').read_text(encoding='utf-8').splitlines()
           start = next(index for index, row in enumerate(rows) if row.startswith('filelock=='))
-          block = []
-          for row in rows[start:]:
-              if not row.strip():
+          block = [rows[start]]
+          for row in rows[start + 1:]:
+              if not row[:1].isspace():
                   break
               block.append(row)
           assert block[0].startswith('filelock==3.29.0 ') and len(block) == 3
+          assert all(row.strip().startswith('--hash=sha256:') for row in block[1:])
           Path('reviewed-export-results/runtime-test.lock').write_text(
               '\n'.join(block) + '\n', encoding='utf-8')
           PY
