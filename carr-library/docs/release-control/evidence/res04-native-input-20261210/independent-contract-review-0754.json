@@ -61,9 +61,10 @@
   "additional_source_findings": [
     {
       "id": "WASAPI_COUNTER",
-      "status": "SOURCE_CONFIRMED",
-      "observed": "OwnedWasapiCapture.evidence exposes nonzero_packets and packet_count, not signal_packets. playback_master indexes signal_packets.",
-      "required": "Retain existing >=10 signal-packet predicate using the actual nonzero_packets counter."
+      "status": "WITHDRAWN_AFTER_FULL_CALLEE_REVIEW",
+      "original_observation": "OwnedWasapiCapture.evidence explicitly adds nonzero_packets, and the initial review incorrectly inferred signal_packets was absent.",
+      "correction": "windows_wasapi_capture._capture_session initializes and increments signal_packets; OwnedWasapiCapture.evidence copies the native result before adding compatibility fields. signal_packets therefore is available after a completed native capture. Keep the existing >=10 signal_packets predicate. No fix is required for this item.",
+      "source_blob": "8d538694cf750cd3b8f101b92d55acaee41e9718"
     },
     {
       "id": "PREMASTER_STEM_LABELS",
@@ -99,5 +100,12 @@
     "next_render_reproduction": "NOT_RUN",
     "reason": "The next exec launch failed with exec-server transport disconnected / executor key changed during session recovery. Contract reproduction above completed before this error."
   },
-  "completion": "No CEU or whole-plan promoted; D04-B remains IN_PROGRESS, physical/manual/listening/dry monitoring remain separate original obligations."
+  "completion": "No CEU or whole-plan promoted; D04-B remains IN_PROGRESS, physical/manual/listening/dry monitoring remain separate original obligations.",
+  "supersession": {
+    "observed_utc": "2026-12-10T07:56Z",
+    "active_pr": 3846,
+    "active_candidate": "092f6e74affb85d37adfe2aee6d1a08e9f659199",
+    "active_qualifier_blob": "02cbbb18fa84cd035a7ed8f2bbccb660eb9628fe",
+    "scope": "Different 44KB reconstructed implementation from the reviewed unpublished 30KB b46fd8 snapshot. The demonstrated failures above are not transferred to #3846. Continue independent review and consume its single native run; do not create a competing qualifier."
+  }
 }
