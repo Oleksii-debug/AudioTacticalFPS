@@ -157,6 +157,46 @@ class SpanVoiceTests(unittest.TestCase):
             self.assertIsNone(opened.span_voices)
             self.assertFalse(opened.clear_span_voices())
 
+
+    def test_snapshot_restore_preserves_saved_and_recovery_voice_assignments(self):
+        from carr_library.ui.audio_studio import StudioController
+        from carr_library.audio.backup import backup_project, restore_project
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            private = root / 'private'
+            private.mkdir()
+            studio = StudioController(private_root=private)
+            studio.new(self.source, source_id=self.draft.source_id)
+            studio.assign_span_voice(self.start, self.end, 'local:alternate')
+            path = studio.save(root / 'studio.json')
+            saved_plan = studio.plan()
+            saved_record = studio.span_voices
+            studio.assign_span_voice(self.start, self.end, 'local:retake')
+            recovery_plan = studio.plan()
+            recovery_record = studio.span_voices
+            recovery = studio.save_recovery()
+            original = path.read_bytes()
+            recovery_bytes = recovery.read_bytes()
+            snapshot = root / 'snapshot.zip'
+            backup_project(path, snapshot)
+            result = restore_project(snapshot, root / 'restored')
+            self.assertTrue(result['recovery_relocated'])
+            opened = StudioController(private_root=private)
+            opened.open(Path(result['project_file']))
+            self.assertEqual(opened.plan(), saved_plan)
+            self.assertEqual(opened.span_voices, saved_record)
+            self.assertEqual(opened.draft.source_text, self.source)
+            self.assertEqual(opened.output_dir, Path(result['project_dir']))
+            opened.recover()
+            self.assertEqual(opened.plan(), recovery_plan)
+            self.assertEqual(opened.span_voices, recovery_record)
+            self.assertEqual(opened.draft.source_text, self.source)
+            self.assertEqual(opened.output_dir, Path(result['project_dir']))
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(recovery.read_bytes(), recovery_bytes)
+            with self.assertRaises(FileExistsError):
+                restore_project(snapshot, root / 'restored')
+
     def test_actual_ffmpeg_render_reuses_untouched_page_and_selected_voice(self):
         ffmpeg = Path(os.environ.get('CARR_FFMPEG') or shutil.which('ffmpeg') or '/missing-ffmpeg')
         self.assertTrue(ffmpeg.is_file(), 'Actual FFmpeg is required for this gate.')
