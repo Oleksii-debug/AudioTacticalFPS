@@ -602,7 +602,7 @@ class RecordingService:
 
     @staticmethod
     def _input_arguments(device):
-        return ['-thread_queue_size', '128', '-rtbufsize', '16M', '-f', 'dshow',
+        return ['-rtbufsize', '16M', '-f', 'dshow',
                 '-i', 'audio=' + device.alternative]
 
     @staticmethod
@@ -743,7 +743,9 @@ class RecordingService:
     def _command(self, device, staged, options, budget, seconds, *, streaming=False):
         return [self.ffmpeg, '-hide_banner', '-loglevel', 'error', '-n', '-nostats',
             '-max_alloc', str(budget.max_alloc_bytes), '-threads', '1', '-stats_period', '0.1',
-            '-progress', 'pipe:1', *self._input_arguments(device), '-map', '0:a:0', '-vn',
+            '-progress', 'pipe:1', *self._input_arguments(device),
+            # FFmpeg 9.1 accepts this packet queue limit only on the output muxer.
+            '-thread_queue_size', '128', '-map', '0:a:0', '-vn',
             '-c:a', 'pcm_s16le', '-ar', str(options.sample_rate), '-ac', str(options.channels),
             '-t', str(seconds), *(['-flush_packets', '1'] if streaming else []),
             '-f', 'wav', '-rf64', 'never', str(staged)]

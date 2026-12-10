@@ -1,0 +1,230 @@
+name: RES-04 actual owned native input qualification
+
+on:
+  push:
+    branches: ['res04/native-owned-input-reviewed-20261210']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res04-native-input-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native-input:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      DO_NOT_TRACK: '1'
+      EXPECTED_SOURCE: ${{ github.sha }}
+    steps:
+      - name: Preserve source line endings
+        working-directory: ${{ github.workspace }}
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Freeze exact source and absent owned runtime directories
+        id: identity
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path res04-native-results | Out-Null
+          $sha = (git rev-parse HEAD).Trim()
+          if ($LASTEXITCODE -ne 0 -or $sha -cne $env:EXPECTED_SOURCE) { throw 'Wrong checkout.' }
+          $sha | Set-Content res04-native-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src | Set-Content res04-native-results/source-tree.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $suffix = $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT
+          $work = Join-Path $env:RUNNER_TEMP ('res04-native-audio-' + $suffix)
+          $venv = Join-Path $env:RUNNER_TEMP ('res04-native-python-' + $suffix)
+          if ((Test-Path -LiteralPath $work) -or (Test-Path -LiteralPath $venv)) { throw 'Owned directories must be absent.' }
+          "NVDA_SOURCE_WORK=$work" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "NVDA_SOURCE_VENV=$venv" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare pinned source dependencies
+        id: dependencies
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          python -I -B -X utf8 -m venv $env:NVDA_SOURCE_VENV
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $python = Join-Path $env:NVDA_SOURCE_VENV 'Scripts/python.exe'
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip check | Tee-Object res04-native-results/pip-check.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $python -I -B -X utf8 -m pip list --format=json | Set-Content res04-native-results/dependencies.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "NVDA_SOURCE_PYTHON=$python" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Prepare exact FFmpeg for explicit production export
+        id: ffmpeg
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $root = Join-Path $env:NVDA_SOURCE_VENV 'pinned-audio'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          $pin = & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 -c "import sys,json; from pathlib import Path; sys.path[:0]=[str(Path('src').resolve()),str(Path('.').resolve())]; from carr_library.audio.runtime import FFMPEG_ARCHIVE_URL,FFMPEG_ARCHIVE_SHA256,FFMPEG_ARCHIVE_BYTES; print(json.dumps(dict(url=FFMPEG_ARCHIVE_URL,sha256=FFMPEG_ARCHIVE_SHA256,size=FFMPEG_ARCHIVE_BYTES)))" | ConvertFrom-Json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $archive = Join-Path $root 'pinned.zip'
+          Invoke-WebRequest -Uri $pin.url -OutFile $archive
+          if ((Get-Item -LiteralPath $archive).Length -ne $pin.size -or (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $pin.sha256) { throw 'Pinned FFmpeg archive mismatch.' }
+          $runtime = Join-Path $root 'runtime'
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 packaging/prepare_ffmpeg_runtime.py --archive $archive --destination $runtime --verify-native
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item -LiteralPath (Join-Path $runtime 'ffmpeg-runtime.json') -Destination res04-native-results/ffmpeg-runtime.json
+          "D04_FFMPEG=$(Join-Path $runtime 'ffmpeg.exe')" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require complete finite acceptance-oracle source contracts
+        id: contracts
+        timeout-minutes: 3
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:CARR_FFMPEG = $env:D04_FFMPEG
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/test_res04_native_input_qualification.py res04-native-results/source-contracts.json 2>&1 | Tee-Object res04-native-results/source-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Require existing actual signed WDK verifier contract
+        id: wdk
+        timeout-minutes: 2
+        run: |
+          pwsh -NoProfile -File tests/ui/test_wdk_devcon_contract.ps1 -EvidenceDirectory res04-native-results 2>&1 | Tee-Object res04-native-results/devcon-contracts.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Prepare unchanged owned signed virtual audio fixture
+        id: prepare
+        timeout-minutes: 8
+        run: |
+          pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory res04-native-results -PythonExecutable $env:NVDA_SOURCE_PYTHON -SourceCommit $env:EXPECTED_SOURCE 2>&1 | Tee-Object res04-native-results/preparation.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise all original bounded D04-B native predicates
+        id: native
+        timeout-minutes: 10
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/qualify_res04_native_input.py --receipt res04-native-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --ffmpeg $env:D04_FFMPEG --output res04-native-results/native 2>&1 | Tee-Object res04-native-results/native-console.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Remove only this attempt's owned signed audio and registry fixture
+        id: cleanup
+        if: ${{ always() && steps.identity.outcome == 'success' }}
+        timeout-minutes: 2
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $false
+          $code = 1
+          $serviceStates = @()
+          $serviceErrors = [Collections.Generic.List[string]]::new()
+          $quiescence = [ordered]@{ exclusive_owned_adapter = $false; before = @(); after = @(); errors = @(); status = 'FAIL' }
+          # A legacy input open can leave Windows Audio holding the owned
+          # adapter after the product process exits. Quiesce those OS services
+          # only on this disposable hosted VM with no other audio device; then
+          # restore their original running states. Never accept reboot-required
+          # 3010 as successful cleanup and never change microphone consent.
+          try {
+            if ($env:GITHUB_ACTIONS -cne 'true' -or $env:RUNNER_ENVIRONMENT -cne 'github-hosted') { throw 'Disposable hosted runner required.' }
+            $receipt = Get-Content -LiteralPath res04-native-results/nvda-audio.json -Raw | ConvertFrom-Json
+            if ($receipt.run_id -cne $env:GITHUB_RUN_ID -or $receipt.run_attempt -cne $env:GITHUB_RUN_ATTEMPT -or $receipt.work_directory -cne $env:NVDA_SOURCE_WORK -or $receipt.initial_state -cne 'ABSENT') { throw 'Wrong owned audio attempt.' }
+            $devices = @(Get-CimInstance Win32_SoundDevice)
+            $quiescence.exclusive_owned_adapter = @($devices | Where-Object { $_.PNPDeviceID -cnotin @($receipt.device_ids) }).Count -eq 0
+            if ($quiescence.exclusive_owned_adapter) {
+              foreach ($name in @('Audiosrv', 'AudioEndpointBuilder')) {
+                $service = Get-Service -Name $name
+                $serviceStates += [ordered]@{ name = $name; status = [string]$service.Status }
+              }
+              $quiescence.before = $serviceStates
+              foreach ($state in $serviceStates) {
+                if ($state.status -ceq 'Running') {
+                  Stop-Service -Name $state.name -Force
+                  (Get-Service -Name $state.name).WaitForStatus('Stopped', [TimeSpan]::FromSeconds(10))
+                } elseif ($state.status -cne 'Stopped') { throw 'An audio service is in an unsettled state.' }
+              }
+            }
+          } catch { $serviceErrors.Add($_.Exception.ToString()) }
+          try {
+            pwsh -NoProfile -File scripts/prepare_nvda_acceptance.ps1 -WorkDirectory $env:NVDA_SOURCE_WORK -EvidenceDirectory res04-native-results -CleanupAudio 2>&1 | Tee-Object res04-native-results/cleanup.txt
+            $code = $LASTEXITCODE
+          } finally {
+            for ($index = $serviceStates.Count - 1; $index -ge 0; $index--) {
+              $state = $serviceStates[$index]
+              try {
+                if ($state.status -ceq 'Running') {
+                  Start-Service -Name $state.name
+                  (Get-Service -Name $state.name).WaitForStatus('Running', [TimeSpan]::FromSeconds(10))
+                }
+                $actual = [string](Get-Service -Name $state.name).Status
+                $quiescence.after += [ordered]@{ name = $state.name; status = $actual; restored = ($actual -ceq $state.status) }
+                if ($actual -cne $state.status) { throw 'The audio service did not return to its original state.' }
+              } catch { $serviceErrors.Add($_.Exception.ToString()) }
+            }
+            $quiescence.errors = $serviceErrors.ToArray()
+            if ($serviceErrors.Count -eq 0) { $quiescence.status = 'PASS' }
+            $quiescence | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 res04-native-results/audio-service-quiescence.json
+            foreach ($leaf in @('audio-install.log', 'audio-install.log.stderr', 'audio-remove.log', 'audio-remove.log.stderr')) {
+              $path = Join-Path $env:NVDA_SOURCE_WORK $leaf
+              if (Test-Path -LiteralPath $path -PathType Leaf) { Copy-Item -LiteralPath $path -Destination (Join-Path 'res04-native-results' $leaf) }
+            }
+          }
+          if ($code -ne 0) { exit $code }
+          if ($serviceErrors.Count -ne 0) { throw ($serviceErrors -join "`n") }
+      - name: Retain every outcome and require complete native acceptance with cleanup
+        if: always()
+        env:
+          IDENTITY_OUTCOME: ${{ steps.identity.outcome }}
+          DEPENDENCIES_OUTCOME: ${{ steps.dependencies.outcome }}
+          FFMPEG_OUTCOME: ${{ steps.ffmpeg.outcome }}
+          CONTRACTS_OUTCOME: ${{ steps.contracts.outcome }}
+          WDK_OUTCOME: ${{ steps.wdk.outcome }}
+          PREPARE_OUTCOME: ${{ steps.prepare.outcome }}
+          NATIVE_OUTCOME: ${{ steps.native.outcome }}
+          CLEANUP_OUTCOME: ${{ steps.cleanup.outcome }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $outcomes = [ordered]@{
+            source_commit = $env:EXPECTED_SOURCE
+            identity = $env:IDENTITY_OUTCOME
+            dependencies = $env:DEPENDENCIES_OUTCOME
+            ffmpeg = $env:FFMPEG_OUTCOME
+            contracts = $env:CONTRACTS_OUTCOME
+            wdk = $env:WDK_OUTCOME
+            prepare = $env:PREPARE_OUTCOME
+            native = $env:NATIVE_OUTCOME
+            cleanup = $env:CLEANUP_OUTCOME
+            physical_microphone = 'NOT_RUN'
+            manual_listening = 'NOT_RUN'
+            dry_monitoring = 'NOT_RUN'
+            manual_nvda = 'NOT_RUN'
+          }
+          $outcomes | ConvertTo-Json -Depth 8 | Set-Content -Encoding utf8 res04-native-results/outcomes.json
+          if (Test-Path -LiteralPath res04-native-results/native/result.json) {
+            & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 scripts/qualify_res04_native_input.py --finalize --receipt res04-native-results/nvda-runtime.json --source-commit $env:EXPECTED_SOURCE --output res04-native-results/native 2>&1 | Tee-Object res04-native-results/finalize-console.txt
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } else { throw 'Actual native result is absent.' }
+          foreach ($key in @('identity', 'dependencies', 'ffmpeg', 'contracts', 'wdk', 'prepare', 'native', 'cleanup')) {
+            if ($outcomes[$key] -cne 'success') { throw "Required phase failed: $key" }
+          }
+      - name: Preserve complete native and source evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res04-native-input-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/res04-native-results/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
