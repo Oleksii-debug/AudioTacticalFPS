@@ -475,3 +475,144 @@ def test_oversized_qwen_url_is_refused_before_any_new_request_or_checkpoint(loca
         local.service.preview(local.profile, original, source, target)
     assert local.state.calls == before
     assert local.service.jobs.identities() == identities
+
+
+@pytest.mark.parametrize('source,target,left,right', [
+    ('en', 'uk', 'Olena 17.', 'Check QX-17.'),
+    ('uk', 'en', 'Олена 17.', 'Перевірте QX-17.'),
+])
+@pytest.mark.parametrize('gap_length', [200000, 200001])
+@pytest.mark.parametrize('pause_after', [1, 2])
+@pytest.mark.parametrize('historical_suffix', [False, True])
+def test_long_exact_whitespace_receipt_survives_reopen_and_export(
+        local, tmp_path, source, target, left, right, gap_length, pause_after, historical_suffix):
+    from carr_library.assistant.translation_state import text_hash
+    from carr_library.assistant.translation_structure import section_results
+
+    gap = ' ' * (gap_length - 1) + '\t'
+    original = left + gap + right
+    document = capture_text(original, markdown=False)
+    # Preserve the canonical retained two-literal suffix as well as today's
+    # single protected suffix. Existing section inventories own their receipt
+    # indexes; a newer capture policy must never repartition a saved document.
+    suffix = (' QX-17', '.') if historical_suffix else (' QX-17.',)
+    if historical_suffix:
+        sections = document['documents'][0]['sections']
+        last_section = sections[-1]
+        assert last_section['kind'] == 'literal' and last_section['text'] == ' QX-17.'
+        sections[-1:] = [dict(last_section, text=part) for part in suffix]
+    permit = translation_approval(local.profile, original, source, target, 0,
+                                  structure=document)
+    identity = local.service.submit(local.profile, original, source, target,
+                                    approval=permit, structure=document)
+    queued = local.service.jobs.load(identity)
+    right_text, identifier = right.split(' ', 1)
+    assert identifier == 'QX-17.'
+    # Plain capture also protects the exact identifier and adjacent punctuation;
+    # only the two prose chunks may admit provider requests.
+    assert job_parts(queued) == (
+        (left, gap, right.removesuffix(' QX-17.'), *suffix),
+        (True, False, True, *(False for _ in suffix)))
+    assert queued['approval']['max_calls'] == 2
+    assert queued['allocations'] == [0, None, 0, *(None for _ in suffix)]
+
+    stopped = Event()
+    assert local.service.resume(identity, cancelled=stopped.is_set,
+        progress=lambda done, *args: stopped.set() if done == pause_after else None
+        )['status'] == 'paused'
+    saved = local.service.jobs.load(identity)
+    accepted = deepcopy(saved['receipts'])
+    assert len(accepted) == pause_after
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 1
+
+    reopened = TranslationService(local.app.root)
+    assert reopened.resume(identity)['status'] == 'complete'
+    complete = reopened.jobs.load(identity)
+    assert complete['receipts'][:pause_after] == accepted
+    assert complete['receipts'][1]['text'] == gap
+    assert complete['receipts'][1]['operation_id'] is None
+    assert complete['receipts'][1]['request_hash'] is None
+    assert [row['text'] for row in complete['receipts'][3:]] == list(suffix)
+    assert all(row['operation_id'] is row['request_hash'] is row['response_sha256'] is None
+               for row in complete['receipts'][3:])
+    transmitted = [json.loads(body['prompt'].split('<|im_start|>user\n', 1)[1]
+                    .split('<|im_end|>\n', 1)[0])['source_text']
+                   for method, _, body in local.state.calls if method == 'POST']
+    assert transmitted == [left, right_text]
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 2
+    assert reopened.resume(identity)['status'] == 'complete'
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 2
+
+    output = tmp_path / 'long-literal-export'
+    reopened.export(identity, output)
+    assert (output / 'original.txt').read_bytes() == original.encode('utf-8')
+    assert (output / 'translated.txt').read_bytes() == original.encode('utf-8')
+    structured = json.loads((output / 'structured-translation.json').read_text(encoding='utf-8'))
+    assert ''.join(s['translated'] for d in structured['documents'] for s in d['sections']) == original
+
+    # Rehashed edits must not gain literal authority, and the provider output
+    # cap is unchanged even when a neighboring literal exceeds that cap.
+    for index, replacement in [(1, gap[:-1] + ' '), (1, gap + ' '),
+                               (0, 'x' * 200001)]:
+        tampered = deepcopy(complete)
+        row = tampered['receipts'][index]
+        row.update(text=replacement, translation_sha256=text_hash(replacement))
+        with pytest.raises(ValueError):
+            validate_translation_job(tampered)
+        with pytest.raises(ValueError):
+            section_results(document, tampered['receipts'], splitter=qwen.split_text)
+    assert reopened.jobs.load(identity) == complete
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 2
+
+
+@pytest.mark.parametrize('source,target,left,right', [
+    ('en', 'uk', 'Olena 17.', 'Check QX-17.'),
+    ('uk', 'en', 'Олена 17.', 'Перевірте QX-17.'),
+])
+@pytest.mark.parametrize('gap_length', [200000, 200001])
+def test_long_historical_plain_structure_keeps_three_receipt_layout(
+        local, tmp_path, monkeypatch, source, target, left, right, gap_length):
+    from carr_library.assistant import translation as service_module
+    from carr_library.assistant import translation_state as state_module
+    gap = ' ' * (gap_length - 1) + '\t'
+    original = left + gap + right
+    # Persisted pre-identifier structures must never be recaptured with the new
+    # plain-text policy, which would invalidate existing receipt indexes.
+    document = {'schema': 'carr-translation-structure/1', 'documents': [
+        {'title': 'Selected text', 'kind': 'selected-text', 'context': None,
+         'sections': [{'kind': 'paragraph', 'level': 0, 'origin': None, 'text': original}]}]}
+    # Keep these four retained-structure cases bound to the already-published
+    # /7 writer, then reopen them through the current /8 implementation.
+    with monkeypatch.context() as legacy:
+        legacy.setattr(service_module, 'QWEN_SCHEMA', 'carr-translation-job/7')
+        legacy.setattr(service_module, 'profile_splitter',
+                       lambda provider, model=None, **kwargs: state_module.profile_splitter(
+                           provider, model, schema='carr-translation-job/7'))
+        permit = translation_approval(local.profile, original, source, target, 0,
+                                      structure=document)
+        identity = local.service.submit(local.profile, original, source, target,
+                                        approval=permit, structure=document)
+    queued = local.service.jobs.load(identity)
+    assert queued['schema'] == 'carr-translation-job/7'
+    assert job_parts(queued) == ((left, gap, right), (True, False, True))
+    assert queued['approval']['max_calls'] == 2
+    assert queued['allocations'] == [0, None, 0]
+    stopped = Event()
+    assert local.service.resume(identity, cancelled=stopped.is_set,
+        progress=lambda done, *args: stopped.set() if done == 2 else None)['status'] == 'paused'
+    accepted = deepcopy(local.service.jobs.load(identity)['receipts'])
+    assert len(accepted) == 2 and accepted[1]['text'] == gap
+    assert accepted[1]['operation_id'] is accepted[1]['request_hash'] is None
+    reopened = TranslationService(local.app.root)
+    assert reopened.resume(identity)['status'] == 'complete'
+    complete = reopened.jobs.load(identity)
+    assert complete['structure'] == document and len(complete['receipts']) == 3
+    assert complete['receipts'][:2] == accepted
+    assert job_parts(complete) == ((left, gap, right), (True, False, True))
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 2
+    output = tmp_path / 'historical-long-literal-export'
+    reopened.export(identity, output)
+    assert (output / 'original.txt').read_bytes() == original.encode('utf-8')
+    assert (output / 'translated.txt').read_bytes() == original.encode('utf-8')
+    assert reopened.resume(identity)['status'] == 'complete'
+    assert sum(c[0] == 'POST' for c in local.state.calls) == 2

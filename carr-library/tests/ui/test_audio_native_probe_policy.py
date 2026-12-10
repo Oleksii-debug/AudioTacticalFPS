@@ -171,10 +171,16 @@ class ModalHarness:
         else:
             from carr_library.audio.publishing import language_tag, _text
             try:
-                result = dict(language=language_tag(self.fields['language'].value),
-                              creator=_text(self.fields['creator'].value, 'Creator', empty=True))
+                result = dict(language=language_tag(self.fields['language'].value.strip()),
+                              creator=_text(self.fields['creator'].value, 'Creator', maximum=512, empty=True))
                 if self.book_format == 'daisy-2.02':
-                    result['publisher'] = _text(self.fields['publisher'].value, 'Publisher')
+                    from carr_library.audio.daisy import language_tag as daisy_language
+                    daisy_language(result['language'])
+                    publisher = self.fields['publisher'].value
+                    # The real dialog validates required input before XML text.
+                    if not publisher.strip():
+                        raise ValueError('Enter a publisher for DAISY 2.02.')
+                    result['publisher'] = _text(publisher, 'Publisher', maximum=512)
             except ValueError as error:
                 self.status.value = str(error)
                 return

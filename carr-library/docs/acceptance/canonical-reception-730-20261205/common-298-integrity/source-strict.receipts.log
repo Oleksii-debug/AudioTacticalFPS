@@ -1,0 +1,33 @@
+RUN: required suite: tests/audio/test_res08_declared_extent.py
+PASS: tests/audio/test_res08_declared_extent.py: junit_passed=40, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.40
+RUN: required suite: tests/audio/test_res08_matroska_extent.py
+PASS: tests/audio/test_res08_matroska_extent.py: junit_passed=54, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.80
+RUN: required suite: tests/audio/test_res08_avi_extent.py
+PASS: tests/audio/test_res08_avi_extent.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.65
+RUN: required suite: tests/audio/test_media_conversion.py
+PASS: tests/audio/test_media_conversion.py: junit_passed=38, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.93
+RUN: required suite: tests/audio/test_res08_mov_extent.py
+PASS: tests/audio/test_res08_mov_extent.py: junit_passed=168, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=9.61
+RUN: required suite: tests/audio/test_res08_asf_extent.py
+PASS: tests/audio/test_res08_asf_extent.py: junit_passed=672, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.99
+RUN: required suite: tests/reader/test_res02_capture_original.py
+FAIL: tests/reader/test_res02_capture_original.py: junit_passed=26, failed=1, skipped=0, pytest_exit=1, elapsed_seconds=75.44
+RUN: required suite: tests/citations/test_text_attestation.py
+PASS: tests/citations/test_text_attestation.py: junit_passed=20, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.31
+RUN: required suite: tests/citations/test_res10_attestation_cancellation.py
+PASS: tests/citations/test_res10_attestation_cancellation.py: junit_passed=1403, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.67
+RUN: required suite: tests/reader/test_book_source.py
+PASS: tests/reader/test_book_source.py: junit_passed=21, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.56
+RUN: required suite: tests/reader/test_reading_desk.py
+FAIL: tests/reader/test_reading_desk.py: junit_passed=30, failed=2, skipped=0, pytest_exit=1, elapsed_seconds=180.57
+RUN: required suite: tests/reader/test_res02_desk_admission.py
+PASS: tests/reader/test_res02_desk_admission.py: junit_passed=23, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.45
+RUN: required suite: tests/reader/test_res02_ordered_selection_snapshot.py
+PASS: tests/reader/test_res02_ordered_selection_snapshot.py: junit_passed=17, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.30
+RUN: required suite: tests/conversion/test_publication_text_identity.py
+PASS: tests/conversion/test_publication_text_identity.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.97
+RUN: required suite: tests/conversion/test_conversion.py
+PASS: tests/conversion/test_conversion.py: junit_passed=30, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=5.21
+RUN: required suite: tests/conversion/test_reading_handoff.py
+PASS: tests/conversion/test_reading_handoff.py: junit_passed=8, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=4.13
+Required suites complete: 16; passed=14; failed=2

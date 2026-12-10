@@ -1,0 +1,370 @@
+{
+  "schema": "res09-schema7-history-independent-audio-review/1",
+  "status": "APPROVE_SOURCE_AND_RETAINED_QUALIFICATION_EVIDENCE",
+  "recorded_at_utc": "2026-12-05T00:35:35.987079+00:00",
+  "reviewer": "/root/audio_audit",
+  "source_commit": "d09c460c95a373420640f4de64f7abf6218eb4ed",
+  "source_tree": "b8f36921ec1d9f0d42ac8dd37da22cdd4491ea6a",
+  "parent": "730934e44f4761453443677a36336aaf78c03c84",
+  "scope": "Independent source review and mechanical readback of existing logs/maps/Git objects; no tests, builds, product execution, native runs, downloads or remote mutations during this review.",
+  "changed_files": {
+    "carr-library/src/carr_library/assistant/translation_state.py": {
+      "git_blob": "6c860bb97645aa5127fcfe9305403ee613de21b6",
+      "bytes": 31357,
+      "sha256": "1de9c14741c52bd732c65fbf09a0493b1881ce5f4e39b10b2e014bfe54adb6ae"
+    },
+    "carr-library/tests/loopback/test_translation_local_adapter.py": {
+      "git_blob": "9aef7d3a549bcb892f0f6aea20653b961cbfcb38",
+      "bytes": 34769,
+      "sha256": "164e51ebe4d9886deb26fa5c0b1f1831b2500ccbee30aed1906f26b2725d4dc4"
+    },
+    "carr-library/tests/loopback/test_translation_schema_convergence.py": {
+      "git_blob": "adcbb06320f61dfcb617058a8625f345720a458f",
+      "bytes": 13056,
+      "sha256": "bbf4efb15d79cfd7962c8be47834e2eb39a7ec9629571a3d64dc4fdf66570e2b"
+    }
+  },
+  "source_findings": {
+    "exact_three_file_scope_and_diff_check": "PASS",
+    "changed_functions": [
+      "_hymt_split_text",
+      "job_splitter",
+      "profile_splitter",
+      "validate_translation_job"
+    ],
+    "hymt_algorithm_body_identical_ignoring_docstring": true,
+    "other_function_asts_and_original_top_level_statements_identical": true,
+    "qwen_read_versions": [
+      5,
+      6,
+      7
+    ],
+    "hymt_read_versions": [
+      6,
+      7
+    ],
+    "current_writers_unchanged": {
+      "qwen": 7,
+      "hymt": 6
+    },
+    "legacy_hymt4": "Original generic partition retained; historical checkpoints are not rewritten.",
+    "shared_schema_authority": "Validated ProviderProfile plus exact provider/model distinguish shared /6 and /7; unsupported Hy versions reject.",
+    "approval_and_export_boundary": "Existing approval, profile/request/receipt identity, allocations, source binding and ledger checks retained.",
+    "test_fixture": "Only synthetic writer constant is scoped by monkeypatch.context while producing historical Hy7; reader logic is not overridden.",
+    "old_test_function_names": {
+      "carr-library/tests/loopback/test_translation_local_adapter.py": {
+        "old_test_function_count": 23,
+        "new_test_function_count": 23,
+        "all_old_function_names_preserved": true
+      },
+      "carr-library/tests/loopback/test_translation_schema_convergence.py": {
+        "old_test_function_count": 5,
+        "new_test_function_count": 7,
+        "all_old_function_names_preserved": true
+      }
+    },
+    "unchanged_dependency_blobs": {
+      "carr-library/src/carr_library/assistant/translation.py": "594d7acd342c585d031cd182703df827e4e5690f",
+      "carr-library/src/carr_library/assistant/translation_qwen.py": "f9d0cf39abdd15642fcb601ae4e12febfed638d1",
+      "carr-library/scripts/ci_check.py": "daae210d5b34f516da18a874d323db65fcafeb25",
+      "carr-library/scripts/installed_bulk_qualification.py": "cf739339ed884ccd10b24a7ba634e826b6fc2298",
+      ".github/workflows/resonance-installed-bulk-controller-windows.yml": "e9d63a6ea0fe307bad7808f3dea3cc058371b0dd"
+    },
+    "blocking_findings": []
+  },
+  "retained_qualification": {
+    "whole_modules": 34,
+    "distinct_parent_cases": 1000,
+    "failed": 0,
+    "skipped": 0,
+    "primary_pass_lines_and_strict_junit_receipts_agree": true,
+    "distinct_node_set_sha256": "a9b642b60e8bd99ac1268089521f96abb11755628e78c622184901b7bea6696f",
+    "runs": {
+      "shared-history-loopback": {
+        "modules": 3,
+        "distinct_passed_nodes": 144,
+        "failed": 0,
+        "skipped": 0,
+        "returncode": 0,
+        "log": "shared-history-loopback.log",
+        "log_bytes": 130131,
+        "log_sha256": "a7c2bbaf2bdc2ce4e864bab76fc2aea2f7df91eb9c7d68ab5ab41425126282c3",
+        "metadata_sha256": "cc91477d7f3afde8f76afa2ba4e529780ea8c10d91c2b2d0902dda792aaad1a9",
+        "maps": {
+          "before": {
+            "path": "shared-history-loopback-inputs-before.json.gz",
+            "files": 2517,
+            "gzip_sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3",
+            "decoded_sha256": "344b1333fe73c3fbe83d99fd684d5ef87f054ed2c755ee55b0ccfefd01475138",
+            "decoded_bytes": 511953
+          },
+          "after": {
+            "path": "shared-history-loopback-inputs-after.json.gz",
+            "files": 2517,
+            "gzip_sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3",
+            "decoded_sha256": "344b1333fe73c3fbe83d99fd684d5ef87f054ed2c755ee55b0ccfefd01475138",
+            "decoded_bytes": 511953
+          }
+        }
+      },
+      "adjacent-source": {
+        "modules": 30,
+        "distinct_passed_nodes": 852,
+        "failed": 0,
+        "skipped": 0,
+        "returncode": 0,
+        "log": "adjacent-source.log",
+        "log_bytes": 271245,
+        "log_sha256": "221641f0747765e23dad6c631e242296accd46aa3acb9a5db844f34f33a40acc",
+        "metadata_sha256": "bd7d3186a53019b68f3da88f3f577df15d67842939fdb70d47526925bd2c7750",
+        "maps": {
+          "before": {
+            "path": "adjacent-source-inputs-before.json.gz",
+            "files": 2517,
+            "gzip_sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3",
+            "decoded_sha256": "344b1333fe73c3fbe83d99fd684d5ef87f054ed2c755ee55b0ccfefd01475138",
+            "decoded_bytes": 511953
+          },
+          "after": {
+            "path": "adjacent-source-inputs-after.json.gz",
+            "files": 2517,
+            "gzip_sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3",
+            "decoded_sha256": "344b1333fe73c3fbe83d99fd684d5ef87f054ed2c755ee55b0ccfefd01475138",
+            "decoded_bytes": 511953
+          }
+        }
+      },
+      "runtime-wire-source": {
+        "modules": 1,
+        "distinct_passed_nodes": 4,
+        "failed": 0,
+        "skipped": 0,
+        "returncode": 0,
+        "log": "runtime-wire-source.log",
+        "log_bytes": 2659,
+        "log_sha256": "5b2161c6727bcbbeebc76e3a29754f799f47b7f0cd84e2d496d8b0eb168573de",
+        "metadata_sha256": "9a54a91a03c00854e94ad472edcef31941adcee8d81fab8e8b39f091e1ad8aaa",
+        "maps": {
+          "before": {
+            "path": "runtime-wire-source-inputs-before.json.gz",
+            "files": 2517,
+            "gzip_sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3",
+            "decoded_sha256": "344b1333fe73c3fbe83d99fd684d5ef87f054ed2c755ee55b0ccfefd01475138",
+            "decoded_bytes": 511953
+          },
+          "after": {
+            "path": "runtime-wire-source-inputs-after.json.gz",
+            "files": 2517,
+            "gzip_sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3",
+            "decoded_sha256": "344b1333fe73c3fbe83d99fd684d5ef87f054ed2c755ee55b0ccfefd01475138",
+            "decoded_bytes": 511953
+          }
+        }
+      }
+    },
+    "input_binding": {
+      "files": 2517,
+      "total_source_bytes": 27869530,
+      "all_six_decoded_maps_identical": true,
+      "all_git_blob_ids_sizes_and_sha256_match_actual_commit_objects": true,
+      "decoded_map_sha256": "344b1333fe73c3fbe83d99fd684d5ef87f054ed2c755ee55b0ccfefd01475138"
+    },
+    "not_new_execution": true
+  },
+  "retained_baselines": {
+    "baseline-hymt7-whole-module": {
+      "returncode": 1,
+      "receipts": [
+        [
+          "FAIL",
+          "tests/loopback/test_translation_local_adapter.py",
+          "60",
+          "17",
+          "0",
+          "1",
+          "7.95"
+        ]
+      ],
+      "log": "baseline-hymt7-whole-module.log",
+      "bytes": 183556,
+      "sha256": "b0950a43e47d96fedc1a62e943e1021531dbc0703e41afcefac9ed5b7ebb3e54"
+    },
+    "baseline-shared-qwen-history": {
+      "returncode": 0,
+      "receipts": [
+        [
+          "PASS",
+          "tests/loopback/test_translation_schema_convergence.py",
+          "13",
+          "0",
+          "0",
+          "0",
+          "3.19"
+        ]
+      ],
+      "log": "baseline-shared-qwen-history.log",
+      "bytes": 3541,
+      "sha256": "95aae9fce830a3f397afccf72dc1afa7724c7a7f76f97b621f49cab4c4e0dfff"
+    },
+    "baseline-hymt7-writer": {
+      "returncode": 1,
+      "receipts": [],
+      "log": "baseline-hymt7-writer.log",
+      "bytes": 125,
+      "sha256": "4b99cd07dca896d2f600af47d9ecda122bf49d7fbcbfa448c7c4c3d0cdc8285f"
+    }
+  },
+  "reviewer_parser_correction": {
+    "original_result": "Earlier read-only review terminated with AssertionError before writing final approval; no product/test execution failed in that review.",
+    "reproduced_old_parser_count": 998,
+    "actual_missing_log_lines": [
+      {
+        "log": "adjacent-source.log",
+        "line": 681,
+        "text": "tests/assistant/test_res09_runtime_probe.py::test_exact_receipts PASSED  [ 24%]",
+        "node": "tests/assistant/test_res09_runtime_probe.py::test_exact_receipts"
+      },
+      {
+        "log": "adjacent-source.log",
+        "line": 699,
+        "text": "tests/assistant/test_res09_runtime_probe.py::test_exact_export PASSED    [ 54%]",
+        "node": "tests/assistant/test_res09_runtime_probe.py::test_exact_export"
+      }
+    ],
+    "cause": "The reviewer regex required exactly one space before the optional progress bracket. Two pytest-aligned output lines contain two and four spaces; both were genuine PASSED primary cases.",
+    "old_pattern": "(tests/[^\\r\\n]+?) PASSED(?: \\[\\s*\\d+%\\])?\\s*",
+    "corrected_pattern": "(tests/[^\\r\\n]+?) PASSED(?:[ \\t]+\\[[ \\t]*\\d+%\\])?[ \\t]*",
+    "corrected_distinct_count": 1000,
+    "corrected_node_hash_equals_preexisting_qualification_hash": true,
+    "changes_to_original_logs_maps_metadata_or_product": "NONE",
+    "outage_effect": "Transport outage delayed diagnosis; it was not the cause of the parser assertion."
+  },
+  "original_direct_evidence_files_rehashed_unchanged": {
+    "package_evidence.py": {
+      "bytes": 16900,
+      "sha256": "c89c3f9128dc774db9ad9c71da62c7026bb88840505b5d55bc1d4feeb831407b"
+    },
+    "runtime-wire-source.json": {
+      "bytes": 2153,
+      "sha256": "9a54a91a03c00854e94ad472edcef31941adcee8d81fab8e8b39f091e1ad8aaa"
+    },
+    "shared-history-loopback.json": {
+      "bytes": 2576,
+      "sha256": "cc91477d7f3afde8f76afa2ba4e529780ea8c10d91c2b2d0902dda792aaad1a9"
+    },
+    "baseline-shared-qwen-history-inputs-before.json.gz": {
+      "bytes": 200655,
+      "sha256": "aab9b6200e2521e7f04766fe1a1b88f784c9c3294df2c59dc720fae1670ddcab"
+    },
+    "runtime-wire-source-inputs-before.json.gz": {
+      "bytes": 200660,
+      "sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3"
+    },
+    "task-baseline.json": {
+      "bytes": 630,
+      "sha256": "aeecd924f767204e42c487706835eb4f40b8e858a34574faccec925de57f1349"
+    },
+    "adjacent-source-inputs-after.json.gz": {
+      "bytes": 200660,
+      "sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3"
+    },
+    "baseline-hymt7-whole-module-inputs-before.json.gz": {
+      "bytes": 200655,
+      "sha256": "aab9b6200e2521e7f04766fe1a1b88f784c9c3294df2c59dc720fae1670ddcab"
+    },
+    "baseline-hymt7-writer.log": {
+      "bytes": 125,
+      "sha256": "4b99cd07dca896d2f600af47d9ecda122bf49d7fbcbfa448c7c4c3d0cdc8285f"
+    },
+    "qualification-plan.json": {
+      "bytes": 2531,
+      "sha256": "fea9519f30010eb95ecafa38097938110e5875a92e852eab7b58ee86df0d8a9e"
+    },
+    "publication-packet.tar.xz": {
+      "bytes": 430248,
+      "sha256": "7394917e6d3e0af46eb42f98418cfc2c0abacb96f96c75cfa77bff786a2ecd8d"
+    },
+    "baseline-shared-qwen-history.log": {
+      "bytes": 3541,
+      "sha256": "95aae9fce830a3f397afccf72dc1afa7724c7a7f76f97b621f49cab4c4e0dfff"
+    },
+    "adjacent-source.json": {
+      "bytes": 7802,
+      "sha256": "bd7d3186a53019b68f3da88f3f577df15d67842939fdb70d47526925bd2c7750"
+    },
+    "baseline-shared-qwen-history-inputs-after.json.gz": {
+      "bytes": 200655,
+      "sha256": "aab9b6200e2521e7f04766fe1a1b88f784c9c3294df2c59dc720fae1670ddcab"
+    },
+    "runtime-wire-source.log": {
+      "bytes": 2659,
+      "sha256": "5b2161c6727bcbbeebc76e3a29754f799f47b7f0cd84e2d496d8b0eb168573de"
+    },
+    "run_source.py": {
+      "bytes": 4701,
+      "sha256": "334bf06c621a0ba5454eab4f7729ac7a192484ba7348c32b7599ed32c9963cf3"
+    },
+    "baseline-shared-qwen-history.json": {
+      "bytes": 2057,
+      "sha256": "4c17061e38fa103335b0bcffde0fc6c5b7dadc7c1f10b5334bb84dcdde6c78fc"
+    },
+    "baseline-hymt7-whole-module.log": {
+      "bytes": 183556,
+      "sha256": "b0950a43e47d96fedc1a62e943e1021531dbc0703e41afcefac9ed5b7ebb3e54"
+    },
+    "baseline-hymt7-whole-module.json": {
+      "bytes": 2046,
+      "sha256": "fc920394833ce5f3899545397a7148ed7f2e9f2c7153ce4be8eab39306ca755c"
+    },
+    "shared-history-loopback.log": {
+      "bytes": 130131,
+      "sha256": "a7c2bbaf2bdc2ce4e864bab76fc2aea2f7df91eb9c7d68ab5ab41425126282c3"
+    },
+    "baseline-hymt7-whole-module-inputs-after.json.gz": {
+      "bytes": 200655,
+      "sha256": "aab9b6200e2521e7f04766fe1a1b88f784c9c3294df2c59dc720fae1670ddcab"
+    },
+    "shared-history-loopback-inputs-after.json.gz": {
+      "bytes": 200660,
+      "sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3"
+    },
+    "baseline-hymt7-writer.json": {
+      "bytes": 3019,
+      "sha256": "0e97b5b95845f5591c704742262eeb64ed9761ccbb089ce71544a4dd4e22590e"
+    },
+    "adjacent-source-inputs-before.json.gz": {
+      "bytes": 200660,
+      "sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3"
+    },
+    "adjacent-source.log": {
+      "bytes": 271245,
+      "sha256": "221641f0747765e23dad6c631e242296accd46aa3acb9a5db844f34f33a40acc"
+    },
+    "source-qualification.json": {
+      "bytes": 14923,
+      "sha256": "82628aa67f4a24ba6d4cb4a168dd9fab0adbc3505295c4280e99d1019ef36042"
+    },
+    "shared-history-loopback-inputs-before.json.gz": {
+      "bytes": 200660,
+      "sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3"
+    },
+    "publication-packet-archive.json": {
+      "bytes": 523,
+      "sha256": "3759e24051fd25e7cc405b844a1fb29ace3e41578e5ac927cb100f24f32565c0"
+    },
+    "runtime-wire-source-inputs-after.json.gz": {
+      "bytes": 200660,
+      "sha256": "8eb8c5a488f17ed39ea02d7110da25e6efa08f9747417fab90fc0bbba6a632a3"
+    }
+  },
+  "review_driver": {
+    "bytes": 14658,
+    "sha256": "84bc47cbd6f627a9a3942f28a87b6ee59eccce986d997e640f466005191c46ff"
+  },
+  "limitations": {
+    "installed_combined_package": "Not executed in this independent review; handled separately by root/reader.",
+    "native_windows_or_model_quality": "NOT_RUN; synthetic HTTP fixture tests establish protocol/history correctness only.",
+    "historical_unadmitted_module": "tests/loopback/test_res12_qwen_versioned_backup.py is unchanged and was not executed because it is absent from the original strict numeric-loopback allowlist. No gate or direct bypass was introduced. Required actual completed/queued history backup/restore/rebackup/lineage and immutable receipt cases passed inside the existing approved modules.",
+    "rejected_function_selector_attempt": "Retained separately as an admission failure; no added allowlist entry or direct bypass."
+  }
+}

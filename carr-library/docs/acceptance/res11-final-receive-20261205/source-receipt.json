@@ -1,0 +1,126 @@
+{
+  "status": "SOURCE_VERIFIED: exact accepted code received; published-head installed and hosted qualification pending",
+  "base": "3045a5d3964583ed96994a163cced76e5dca2d38",
+  "donor_snapshot": "315754a68781208b56bcb142bc8868d220797174",
+  "accepted_donors": [
+    2309,
+    2381,
+    2403
+  ],
+  "changed_blobs": {
+    "carr-library/docs/ACADEMIC_LIBRARY.md": "a8dcfb355f383f8141db3f86ef2734c3d674fca1",
+    "carr-library/src/carr_library/citations/anchors.py": "873d4e0f0649219055b1cf39bca116aa267b701f",
+    "carr-library/src/carr_library/research/academic_library.py": "0d396956ec6358b12522de43b0f28a3a00a70928",
+    "carr-library/src/carr_library/research/span_snapshot.py": "2a3f2981e6400ab151d9497fa35e8c40cdd325e0",
+    "carr-library/src/carr_library/search/literal.py": "755817f32210b85b10b4cbe9c7190935fa75029c",
+    "carr-library/src/carr_library/search/pagination.py": "c302c61e64818a4a7fed7afbec0590dffd610ce8",
+    "carr-library/src/carr_library/ui/academic_labels.py": "2c4b9b5d3f3ae696a7cd7c3d200fcaa4cc6e798a",
+    "carr-library/src/carr_library/ui/academic_library_dialog.py": "90fdbea4358971651a350e7f26bb6679acbd1970",
+    "carr-library/tests/search/test_res11_literal_control_signals.py": "726fbb98f2f071e5b1d6362684d70b7f129d3a46",
+    "carr-library/tests/citations/test_res11_span_preflight.py": "c52f7958db812bb7116e7e0c296d5ae3ac887e27",
+    "carr-library/tests/research/test_res11_csl_metadata_roundtrip.py": "9f25fc05c2f118f90a54d0d3989a79d568fba298",
+    "carr-library/tests/research/test_res11_ris_date_interchange.py": "288a2b5124788fe77e1c98562665c82b643b7e14",
+    "carr-library/tests/search/test_res11_search_locator.py": "8dbfc58c00954fa65aed9e35988d78461ab61eee"
+  },
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "packages": {
+      "pytest": "9.0.2",
+      "pypdf": "7.1.1",
+      "bibtexparser": "2.1.0",
+      "pylatexenc": "2.11",
+      "defusedxml": "0.7.1",
+      "quickjs-ng": "0.18.0.2"
+    }
+  },
+  "environment": {
+    "PYTHONPATH": "src:.",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  },
+  "command_prefix": [
+    "python",
+    "-B",
+    "-m",
+    "pytest",
+    "-q",
+    "--tb=short"
+  ],
+  "baseline": {
+    "production": "3045a5d3964583ed96994a163cced76e5dca2d38",
+    "selectors": [
+      "tests/citations/test_res11_span_preflight.py",
+      "tests/research/test_res11_csl_metadata_roundtrip.py",
+      "tests/search/test_res11_search_locator.py",
+      "tests/research/test_res11_ris_date_interchange.py"
+    ],
+    "exit": 1,
+    "failed": 108,
+    "passed": 44,
+    "skipped": 0,
+    "test_files": "Identical accepted donor regressions, before source changes."
+  },
+  "candidate": {
+    "selectors": [
+      "tests/citations/test_res11_span_preflight.py",
+      "tests/research/test_res11_csl_metadata_roundtrip.py",
+      "tests/search/test_res11_search_locator.py",
+      "tests/research/test_res11_ris_date_interchange.py",
+      "tests/search/test_res11_literal_control_signals.py",
+      "tests/research/test_academic_library.py",
+      "tests/research/test_academic_editions.py",
+      "tests/ui/test_academic_export_handler.py",
+      "tests/ui/test_academic_library_dialog.py",
+      "tests/ui/test_academic_actions.py",
+      "tests/search/test_source_pagination.py",
+      "tests/search/test_federated_pagination.py",
+      "tests/search/test_federated_independent.py",
+      "tests/e2e/test_search_pages_cli.py",
+      "tests/e2e/test_academic_workflow.py",
+      "tests/e2e/test_academic_workflows.py"
+    ],
+    "exit": 0,
+    "failed": 0,
+    "passed": 539,
+    "skipped": 0,
+    "seconds": 18.87
+  },
+  "existing_gate": {
+    "path": ".github/workflows/res11-convergence-source.yml",
+    "old_modules": 101,
+    "new_modules": 105,
+    "all_previous_selectors_preserved": true,
+    "previous_order_preserved": true,
+    "duplicates": 0,
+    "missing": 0
+  },
+  "limits": [
+    "This is Linux CPython 3.12.16 source qualification, not installed or Windows acceptance.",
+    "No actual Word, Zotero, NVDA, model inference, or final owner assembly is claimed.",
+    "The existing Windows/Linux RES11 source gate retains all prior selectors and adds the four received modules.",
+    "Owner controls, frozen owner sources, package fixture and native build workflows are unchanged.",
+    "No installed result exists yet for this published receive candidate. The interrupted build preparation produced no verified wheel or installed cases."
+  ],
+  "composed_parent": "4cade720060037588274052236f29cb1360521ca",
+  "local_source_tree": "b8fcacda1ae9a90d6d178e55a0b07195a2bccdd1",
+  "local_composition": {
+    "commit": "2135e13eb07d352329293e5c06f3da74b79913e0",
+    "tree": "72743f743ad87a902d66145ac6d56f764c950e5c"
+  },
+  "remote_reconstruction": "All13 accepted runtime/test/document Git blobs reused exactly. After the execution host reset, four required modules were appended to the unchanged101-module workflow. Removing only these four new lines restores the original workflow byte for byte. The published tree differs from the temporary local tree in evidence packaging and positions of the four added workflow selectors, not in application or test bytes.",
+  "full_source_coverage": {
+    "local_commit": "9b4c9bd2510254c8753f437793b48fc9a5c882fa",
+    "initial_status": "FAIL",
+    "initial_accepted_modules": 97,
+    "initial_accepted_cases": 3485,
+    "dependency_failed_modules": 8,
+    "retry_modules": 8,
+    "retry_passed": 409,
+    "retry_failed": 0,
+    "retry_skipped": 0,
+    "nonoverlapping_accepted_modules": 105,
+    "nonoverlapping_accepted_cases": 3894,
+    "note": "The original whole-gate failure is not relabeled PASS. The separate539-case run is an overlapping subset and is not added."
+  },
+  "original_log_availability": "Raw local baseline and execution logs were lost when the execution host reset before remote upload. Their already observed results are preserved here as metadata only. No replacement raw log has been fabricated; new exact-head hosted qualification will retain its own primary artifacts."
+}

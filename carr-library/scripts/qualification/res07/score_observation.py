@@ -8,7 +8,7 @@ import re
 
 from observation_file import ordinary, open_observation
 
-from carr_library.transcription_quality import review_recognized_words
+from carr_library.transcription_quality import review_recognized_words, review_recognized_characters
 from carr_library.transcription_timing import review_cue_timing, review_speaker_timing
 
 SCHEMA = 'res07-observation-v1'
@@ -159,7 +159,8 @@ def annotation(path, role, media_hash, cancelled):
     return digest, row
 
 
-def score(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diagnostics=False):
+def score(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diagnostics=False,
+          include_cer=False):
     media_hash, _ = read_bound(media, MAX_MEDIA, cancelled)
     ref_hash, ref = annotation(reference, 'reference', media_hash, cancelled)
     hyp_hash, hyp = annotation(hypothesis, 'hypothesis', media_hash, cancelled)
@@ -167,10 +168,12 @@ def score(media, reference, hypothesis, *, cancelled=lambda: False, speaker_diag
     if duration != hyp['duration_ms']:
         raise ValueError('Annotation durations differ.')
     metrics = {}
-    for key, name, evaluator in (
-            ('text', 'wer', review_recognized_words),
-            ('cues', 'cue_timing', review_cue_timing),
-            ('speakers', 'der', review_speaker_timing)):
+    evaluators = [('text', 'wer', review_recognized_words),
+                  ('cues', 'cue_timing', review_cue_timing),
+                  ('speakers', 'der', review_speaker_timing)]
+    if include_cer:
+        evaluators.insert(1, ('text', 'cer', review_recognized_characters))
+    for key, name, evaluator in evaluators:
         check(cancelled)
         a, b = ref[key], hyp[key]
         if (a is None) != (b is None):
@@ -201,9 +204,11 @@ def main():
     for name in ('media', 'reference', 'hypothesis'):
         parser.add_argument(name, type=Path)
     parser.add_argument('--speaker-diagnostics', action='store_true')
+    parser.add_argument('--cer', action='store_true',
+                        help='Also measure normalized CER for excerpts up to 2,000 character units.')
     args = parser.parse_args()
     print(json.dumps(score(args.media, args.reference, args.hypothesis,
-                           speaker_diagnostics=args.speaker_diagnostics),
+                           speaker_diagnostics=args.speaker_diagnostics, include_cer=args.cer),
                      ensure_ascii=True, allow_nan=False, indent=2))
 
 

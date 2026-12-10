@@ -9,7 +9,7 @@ import pytest
 
 from carr_library import translation_cli
 from tests.assistant.test_translation import ready, submit, text_calls
-from tests.assistant.test_res09_probe_export_binding import probe, render_html, write_json
+from tests.assistant.test_res09_probe_export_binding import probe, render_legacy_html, write_json
 from tests.test_translation_cli import invoke
 
 
@@ -105,7 +105,7 @@ def archive(tmp_path, left, right, outputs, joined, *, policy=POLICY, second_sec
                     reason='Machine translation derivative; not a source quotation', substitutions=[])]))
     write_json(tmp_path / 'structured-translation.json', dict(schema='carr-structured-translation-export/1',
         documents=structured, source_is_immutable=True, quotation_authority=False))
-    (tmp_path / 'structured-bilingual.html').write_bytes(render_html(structured).encode())
+    (tmp_path / 'structured-bilingual.html').write_bytes(render_legacy_html(structured).encode())
     report = dict(schema='carr-translation-export/4', job_id=job['id'], source_sha256=probe.digest(source.encode()),
         documents=2, source_language='en', target_language='uk', quotation_authority=False, source_is_immutable=True,
         local_runtime_identity='not attested by the local API', **job['profile'],
