@@ -271,6 +271,14 @@ class NamedOpenVoiceEngine:
             raise EngineUnavailable('The local voice registration changed during use.')
         return profile
 
+    def _final_profile_authority(self, manifest, voice):
+        """Re-admit the bounded manifest/embedding after external observers settle."""
+        self._current_registration(manifest)
+        current, _, _, _ = self._selected(voice, lambda: False)
+        if current.manifest_sha256 != manifest.manifest_sha256:
+            raise EngineUnavailable('The local voice registration changed during use.')
+        return self._current_registration(manifest)
+
     def voices(self, *, cancelled=lambda: False):
         manifest, toolkit, carriers, _ = self._selected(self.voice_id, cancelled)
         controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
@@ -280,7 +288,7 @@ class NamedOpenVoiceEngine:
         # carrier authority and advertised controls before returning metadata.
         controls = set.intersection(*(set(self._verified_carrier(row, locale, cancelled).controls)
                                       for locale, row in carriers.items()))
-        profile = self._current_registration(manifest)
+        profile = self._final_profile_authority(manifest, self.voice_id)
         return (Voice(self.voice_id, profile.name, tuple(carriers), self.id, controls=tuple(sorted(controls)),
                       license=manifest.license, revision=manifest.revision),)
 
@@ -291,7 +299,7 @@ class NamedOpenVoiceEngine:
         self._verify_runtime(manifest, toolkit, cancelled)
         for locale, row in carriers.items():
             self._verified_carrier(row, locale, cancelled)
-        self._current_registration(manifest)
+        self._final_profile_authority(manifest, voice)
         return {**manifest.cache_identity(), 'local_profile_id': self.profile_id,
                 'adapter': 'kx47-registered-voice-7'}
 
@@ -372,7 +380,7 @@ class NamedOpenVoiceEngine:
                         raise ValueError('OpenVoice output changed after validation.')
                     if sha256_file(ready, expected_identity=output_identity[:5]) != output_digest:
                         raise ValueError('OpenVoice output digest changed after validation.')
-                self._current_registration(manifest)
+                self._final_profile_authority(manifest, voice)
                 return False
 
             publish_noreplace(ready, output, cancelled=publication_cancelled,
