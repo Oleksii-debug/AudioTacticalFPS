@@ -1,0 +1,126 @@
+name: RES-10 optional HTML end tags preserve visible text
+
+on:
+  push:
+    branches:
+      - resfinish/html-optional-end-7441-20261210
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res10-html-optional-end-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  source:
+    name: HTML optional end tags (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      EXPECTED_SOURCE_SHA: ${{ github.sha }}
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+          architecture: x64
+      - name: Admit exact source and prepare declared dependencies
+        run: |
+          set -euo pipefail
+          mkdir -p html-optional-end-results
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git rev-parse HEAD > html-optional-end-results/tested-commit.txt
+          git rev-parse HEAD:carr-library/src > html-optional-end-results/source-tree.txt
+          git rev-parse HEAD:carr-library/tests > html-optional-end-results/test-tree.txt
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-cp311.lock
+            python -m pip install --only-binary=:all: --require-hashes -r packaging/windows-sync-test-cp311.lock
+          else
+            python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install',
+              *project['dependencies'], *project['optional-dependencies']['sync'], 'pytest==9.0.2'])
+          PY
+          fi
+          python -m pip check
+          python -m pip list --format=json > html-optional-end-results/dependencies.json
+          python - <<'PY'
+          import hashlib
+          import importlib.metadata as metadata
+          import json
+          import os
+          import platform
+          import sys
+          from pathlib import Path
+          root = Path.cwd().resolve()
+          assert sys.version_info[:2] == (3, 11), sys.version
+          try:
+              metadata.distribution('universal-research-library')
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('This gate requires application source, not an installed application.')
+          with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as stream:
+              stream.write('PYTHONPATH=' + os.pathsep.join((str(root / 'src'), str(root))) + '\n')
+          paths = ('src/carr_library/extract/document_formats_text.py',
+                   'tests/extract/test_res10_html_optional_end.py')
+          receipt = {'commit': os.environ['EXPECTED_SOURCE_SHA'], 'python': sys.version,
+              'platform': platform.platform(),
+              'files': {p: hashlib.sha256((root / p).read_bytes()).hexdigest() for p in paths},
+              'scope': 'HTML/EML optional closures, extraction identity and existing import/read/restore contracts',
+              'final_installation': 'NOT_RUN', 'model_inference': 'NOT_RUN',
+              'manual_nvda': 'NOT_RUN', 'ocr_quality': 'NOT_RUN'}
+          Path('html-optional-end-results/source.json').write_text(
+              json.dumps(receipt, indent=2) + '\n', encoding='utf-8')
+          PY
+      - name: Require all complete parser and document lifecycle suites
+        timeout-minutes: 18
+        run: |
+          set -euo pipefail
+          python -B scripts/ci_check.py --jobs 2 \
+            tests/extract/test_res10_html_optional_end.py \
+            tests/extract/test_document_formats_text.py \
+            tests/extract/test_html_text_boundaries.py \
+            tests/extract/test_res10_html_admission.py \
+            tests/extract/test_res10_named_reference_fidelity.py \
+            tests/extract/test_res10_mime_admission.py \
+            tests/extract/test_res10_text_context.py \
+            tests/extract/test_res10_eml_effective_charset.py \
+            tests/e2e/test_extended_document_workflows.py \
+            2>&1 | tee html-optional-end-results/source-tests.txt
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SOURCE_SHA"
+          git diff --exit-code -- src tests scripts
+      - name: Preserve original qualification evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res10-html-optional-end-${{ matrix.os }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: carr-library/html-optional-end-results/
+          if-no-files-found: error
+          retention-days: 7

@@ -89,7 +89,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m pip list --format=json > completion-results/dependencies.json
-          python -B scripts/ci_check.py --jobs 2 tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_res09_source_admission.py tests/ui/test_managed_voice_profiles.py tests/ui/test_res01_reference_review_ui.py tests/ui/test_res13_voice_locale.py tests/ui/test_recording_dialog.py tests/ui/test_recording_preview_lifecycle.py tests/packaging/test_owner_bootstrap.py 2>&1 | tee completion-results/source.txt
+          python -B scripts/ci_check.py --jobs 2 tests/ui/test_translation_locale.py tests/ui/test_translation_structure.py tests/ui/test_res09_source_admission.py tests/ui/test_managed_voice_profiles.py tests/ui/test_res01_reference_review_ui.py tests/ui/test_res13_voice_locale.py tests/ui/test_recording_dialog.py tests/ui/test_recording_preview_lifecycle.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/ui/test_res15_translation_lifecycle.py 2>&1 | tee completion-results/source.txt
       - name: Actual Windows setup failure messages and interruption handling
         if: runner.os == 'Windows'
         shell: pwsh

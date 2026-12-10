@@ -148,6 +148,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
     profiles_loaded = False
     policy_admission_failed = False
     alive, busy, current_job = True, False, None
+    export_request = None
     structured_source = None
     cancel = threading.Event()
     dialog = wx.Dialog(frame, title=t('Translation — selected text derivatives'), size=(900, 900),
@@ -712,7 +713,8 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report(str(exc))
 
     def new(event):
-        nonlocal current_job
+        nonlocal current_job, export_request
+        export_request = None
         current_job = None
         controller.reviewed = None
         controller.terminology_selection = None
@@ -726,7 +728,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report('New translation: review the text, supported pair and budget before approving any request.')
 
     def jobs(event):
-        nonlocal current_job, source_codes, target_codes, structured_source, policy_admission_failed
+        nonlocal current_job, source_codes, target_codes, structured_source, policy_admission_failed, export_request
         if busy or not alive:
             return
         try:
@@ -808,6 +810,7 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
                 result_view.ChangeValue(derivative)
                 budget.ChangeValue(reservation)
                 rate.ChangeValue('')
+                export_request = None
                 current_job = result['id']
                 controller.reviewed = None
                 controller.terminology_selection = None
@@ -834,27 +837,74 @@ def show_translation(frame, *, initial_text='', title='Translation', service=Non
             report(str(exc))
 
     def export(event):
-        if busy or not alive or current_job is None:
+        nonlocal export_request
+        if (busy or not alive or current_job is None or export_request is not None
+                or getattr(frame, 'working', False) or getattr(frame, '_closing', False)):
             return
         if not scope_current():
             report('The selected library changed. Reopen translation before reviewing a request.')
             return
-        identity = current_job
-        chooser = wx.DirDialog(dialog, t('Choose a parent folder outside the library for a NEW translation export'))
+        identity, export_service, root = current_job, service, service.root
+        request = export_request = object()
+        submitted = False
+        # A new explicit export may follow a completed Pause operation. A new
+        # pause during the chooser must still revoke this export request.
+        cancel.clear()
+
+        def reviewed_current():
+            # Also used by the worker: read Python state, never native controls.
+            return (alive and export_request is request and current_job == identity
+                    and service is export_service and service.root == root and scope_current()
+                    and not getattr(frame, '_closing', False))
+
+        def modal_current():
+            return (reviewed_current() and not busy and not cancel.is_set()
+                    and not getattr(frame, 'working', False) and not getattr(frame, '_closing', False))
+
+        def release():
+            nonlocal export_request
+            if export_request is request:
+                export_request = None
+
+        def copy_outputs():
+            return export_service.export(identity, destination,
+                cancelled=lambda: stopped() or not reviewed_current())
+
+        def exported(result):
+            current = reviewed_current()
+            release()
+            if current:
+                report(t('New derivative and immutable original saved in: {path}', path=result['path']))
+
+        def failed(error):
+            current = reviewed_current()
+            release()
+            if current:
+                report(str(error))
+
         try:
-            if chooser.ShowModal() != wx.ID_OK:
+            chooser = wx.DirDialog(dialog, t('Choose a parent folder outside the library for a NEW translation export'))
+            try:
+                if not modal_current():
+                    return
+                decision = chooser.ShowModal()
+                if not modal_current() or decision != wx.ID_OK:
+                    return
+                parent = Path(chooser.GetPath())
+                if not modal_current():
+                    return
+            finally:
+                chooser.Destroy()
+            if not modal_current():
                 return
-            if busy or not alive or current_job != identity:
-                return
-            if not scope_current():
-                report('The selected library changed. Reopen translation before reviewing a request.')
-                return
-            destination = Path(chooser.GetPath()) / ('Translation-' + identity[:8] + '-' + uuid4().hex[:8])
+            destination = parent / ('Translation-' + identity[:8] + '-' + uuid4().hex[:8])
+            submitted = begin('Exporting translation derivative', copy_outputs, exported, on_error=failed)
+        except Exception as exc:
+            if reviewed_current():
+                report(str(exc))
         finally:
-            chooser.Destroy()
-        begin('Exporting translation derivative',
-              lambda: service.export(identity, destination, cancelled=stopped),
-              lambda result: report(t('New derivative and immutable original saved in: {path}', path=result['path'])))
+            if not submitted:
+                release()
 
     def close(event=None):
         nonlocal alive

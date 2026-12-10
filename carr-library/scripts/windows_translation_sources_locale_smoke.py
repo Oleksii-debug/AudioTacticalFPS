@@ -36,6 +36,7 @@ EXPECTED = {
             'Remove selected range', 'Move selection up', 'Move selection down',
             'Capture exact sources', 'Cancel selection'),
         choices=('Whole document', 'Inclusive source-location range', 'One actual EPUB chapter'),
+        markdown='Preserve tested Markdown ATX headings and literal fenced code',
         invalid='Enter whole numbers for the first and last source locations.',
         whole='Whole document', span='Source locations 2–2'),
     'uk': dict(
@@ -50,6 +51,7 @@ EXPECTED = {
             'Перемістити вибране вгору', 'Перемістити вибране вниз',
             'Підготувати точні джерела', 'Скасувати вибір'),
         choices=('Увесь документ', 'Діапазон позицій джерела включно', 'Один розділ EPUB'),
+        markdown='Зберегти підтримувані заголовки Markdown ATX та дослівний вміст огороджених блоків коду (M)',
         invalid='Введіть цілі числа для першої та останньої позицій джерела.',
         whole='Увесь документ', span='Позиції джерела 2–2'),
 }
@@ -128,11 +130,27 @@ def scenario(p):
         (view.kind, 'choice', None, True), (view.first, 'text', '1', False),
         (view.last, 'text', '', False), (view.selected, 'list', None, True),
         (view.markdown, 'check', None, True), (view.status, 'text', view.status.GetValue(), True))
+    # Native Windows proxies read visible captions; wx names are a distinct
+    # application property. Like the qualified narration-editor probe, retain
+    # localized mnemonic suffixes in UIA/MSAA while checking wx names without
+    # them. The checkbox's native name is its complete visible caption.
+    native_fields = [name + (f' ({key})' if p.language == 'uk' and key else '')
+        for name, key in zip(expected['fields'], ('F', 'B', 'T', 'I', 'L', 'O', None, None), strict=True)]
+    native_fields[6] = expected['markdown']
+    p.check('all eight exact wx field names omit only application mnemonic notation',
+        [control.GetName() for control, _, _, _ in controls] == list(expected['fields']))
+    p.check('all eight visible field captions use the exact current language',
+        [child.GetLabel().replace('&', '') for child in view.dialog.GetChildren()
+            if isinstance(child, (wx.StaticText, wx.CheckBox))] == native_fields)
     targets = [p.field('field_' + str(index), control, name, value,
         focused=control is view.filter, readonly=readonly, role=role)
-        for index, ((control, role, value, readonly), name) in enumerate(zip(controls, expected['fields'], strict=True))]
-    for (key, button), name in zip(view.buttons.items(), expected['buttons'], strict=True):
-        targets.append(p.field(key, button, name, role='button',
+        for index, ((control, role, value, readonly), name) in enumerate(zip(controls, native_fields, strict=True))]
+    for (key, button), name, access_key in zip(view.buttons.items(), expected['buttons'],
+            ('S', 'P', 'N', 'A', 'R', 'U', 'D', 'C', 'E'), strict=True):
+        native_name = name + (f' ({access_key})' if p.language == 'uk' else '')
+        p.check('exact wx name and visible localized caption: ' + key,
+            button.GetName() == name and button.GetLabel().replace('&', '') == native_name)
+        targets.append(p.field(key, button, native_name, role='button',
             enabled=key not in ('previous', 'next', 'prepare')))
     p.providers(targets)
     yield from alt(view, 'B', view.books)

@@ -15,6 +15,8 @@
 
 Повні модулі: `test_translation_locale`, `test_translation_structure`, `test_res09_source_admission`, `test_managed_voice_profiles`, `test_res01_reference_review_ui`, `test_res13_voice_locale`, `test_recording_dialog`, `test_recording_preview_lifecycle`, `test_owner_bootstrap`.
 
+Після отримання receiver `7e91ebe044d8d2e517700e56a521181e749d6195` збережено його нову мінімальну вибірку джерела встановлення та прив’язку експорту перекладу до вибраної роботи. Перевірка сумісності: **157 PASS, 0 FAIL/SKIP, три повні модулі** — `test_owner_bootstrap` (120 повторних випадків), `test_owner_sparse_source` (1) і `test_res15_translation_lifecycle` (36). Сукупний набір містить **390 різних випадків у 11 модулях**; саме цей набір передано Windows/Linux CI. Перед native-виконанням виправлено окреме очікування probe: wx-ім’я й видимий системний підпис перевіряються окремо, з усіма українськими позначками клавіш, без ослаблення умов.
+
 Підготовлено окреме Windows-виконання фактичних wx-контролів вибору джерел і голосових профілів та запуск справжнього CMD на синтетичних помилках контрольної суми до завантаження. До отримання первинного результату ці Windows-перевірки мають стан **NOT_RUN**. Синтетичний KeyboardInterrupt не видається за фізичне натискання Ctrl+C. Подія wx-кнопки не видається за фізичну клавіатуру, NVDA чи слухову оцінку.
 
 ## Повний обсяг проєкту
