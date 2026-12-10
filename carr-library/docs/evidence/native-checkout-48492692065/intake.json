@@ -1,0 +1,85 @@
+{
+  "schema": "res11-native-corrected-first-checkout-failure/1",
+  "status": "FIRST_CHECKOUT_FAILURE_PRESERVED_ZERO_PRODUCT_EXECUTION",
+  "source": {
+    "commit": "8315b7cb207bbdf0d66c85565bfb9b844bc903d1",
+    "tree": "2e2eeeffe54ed8fbfd1012d292a4b5d85ea027d9",
+    "harness_blob": "baad47f10ef4e7b12ec7e5db660a3ae0328aaec7",
+    "tests_blob": "0ad4b37c666e9aa86d83133982aa5831a1f6f2e8",
+    "workflow_blob": "d125daf2283b640da534da1eb0dbe980b4119979"
+  },
+  "run": {
+    "id": 48492692065,
+    "attempt": 1,
+    "conclusion": "failure",
+    "prerequisite_job": 148967236783,
+    "actual_job": 148967475512,
+    "actual_conclusion": "skipped",
+    "artifacts": 0
+  },
+  "observed": {
+    "first_failed_step": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "exact_error": "2026-12-10T07:05:55.1373640Z ##[error]error: unable to create file carr-library/docs/evidence/res11-native-qwen3-research-proof/first-run-48487454010/original-artifact/ordinary-route/synthetic-library-parent/library/originals/d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe.txt: Filename too long",
+    "checkout_exit_code": 1,
+    "windows_workspace": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS",
+    "upload_error": "2026-12-10T07:05:59.0604842Z ##[error]No files were found with the provided path: carr-library/res11-native-qwen3-prerequisites/. No artifacts will be uploaded.",
+    "source_regression": "NOT_RUN",
+    "legacy_outer_count_inference": "NOT_MEASURED_BY_THIS_RUN",
+    "python_bootstrap": "NOT_RUN",
+    "model_acquisition": 0,
+    "model_posts": 0,
+    "cleanup_attempts": 0,
+    "original_route_retried": false
+  },
+  "cause": {
+    "type": "EVIDENCE_STORAGE_PATH_TOO_LONG",
+    "responsibility": "The raw ZIP member copy was archived under a Git path too long for the actual Windows checkout root. This is an archive storage defect introduced by the archive author, not a failure of the one-byte cleanup read correction.",
+    "actual_overlong_paths": [
+      {
+        "relative_path": "carr-library/docs/evidence/res11-native-qwen3-research-proof/first-run-48487454010/original-artifact/ordinary-route/synthetic-library-parent/library/originals/d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe.txt",
+        "blob_sha": "b39ccda87ec88410d41f823582344f411053d4d1",
+        "original_path": "ordinary-route/synthetic-library-parent/library/originals/d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe.txt",
+        "absolute_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\docs\\evidence\\res11-native-qwen3-research-proof\\first-run-48487454010\\original-artifact\\ordinary-route\\synthetic-library-parent\\library\\originals\\d382d7e61512edb65bcbf64f977b33111484691b27e3213384508ff0b74f45fe.txt",
+        "absolute_length_in_utf16_code_units": 266
+      }
+    ],
+    "all_original_archive_paths_inspected": 71,
+    "longest_other_absolute_length": 209,
+    "next_scope": "Move only overlong raw-member Git copy to a short alias with identical blob, preserve original ZIP/internal name and immutable prior intake, and add a storage mapping supplement. No global longpaths setting or product/test/workflow change."
+  },
+  "preserved_files": [
+    {
+      "path": "original-prerequisite.log",
+      "blob_sha": "5fe982d61143aff00147ef5cc25c8893d0089e8f",
+      "bytes": 24995,
+      "sha256": "7738bf38a2063fc8d172c4297199d7bddb9bd32791884080834b01dfaa400292"
+    },
+    {
+      "path": "original-run-attempt1.json",
+      "blob_sha": "29e4272d5e1e26722ad32346c729e90ba0b9e659",
+      "bytes": 13598,
+      "sha256": "9f2a4f6c11b6d9051c9b31a04513100ef43d72f3e060fec23013c661232e9151"
+    },
+    {
+      "path": "original-jobs-attempt1.json",
+      "blob_sha": "05d05c0eede54f4e7ed0c11913bdbaf21c75de7a",
+      "bytes": 4826,
+      "sha256": "80e2b726664f2f279aaf1aee28637fa172a1984676fcb73a8c9de3ca58ff248a"
+    },
+    {
+      "path": "original-artifacts.json",
+      "blob_sha": "ccd036f15290ec2e42695f742d9edf63354be932",
+      "bytes": 32,
+      "sha256": "244563f989470892c537c9a4622920af0d228ee4528f7d00c64a06d6cd95856c"
+    },
+    {
+      "path": "original-source-commit.json",
+      "blob_sha": "06be20817f91254f48d4fbec8c994cd548995182",
+      "bytes": 1215,
+      "sha256": "f6b3f3ba5fc020af597213a006ebed3b833f8ec437b0bc7429012fa3ab7aa2df"
+    }
+  ],
+  "readbacks_exact": true,
+  "source_or_model_rerun": false,
+  "acceptance": "Plan6 remains IN_PROGRESS; this run is FAIL and provides no new native or cleanup acceptance."
+}
