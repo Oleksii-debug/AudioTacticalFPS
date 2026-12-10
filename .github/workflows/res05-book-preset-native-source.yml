@@ -1,0 +1,102 @@
+name: RES-05 uninstalled native per-book preset keyboard qualification
+on:
+  push:
+    branches: ['qualification/d05-3914-preset-native-6f29aef-20261210']
+    paths: ['.github/workflows/res05-book-preset-native-source.yml']
+permissions:
+  contents: read
+concurrency:
+  group: res05-preset-source-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  native-preset-source:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        locale: [en, uk]
+    defaults:
+      run:
+        shell: bash
+        working-directory: carr-library
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      HF_HUB_OFFLINE: '1'
+      TRANSFORMERS_OFFLINE: '1'
+      EXPECTED_SOURCE: '6f29aef5eb1c1ea6e8bcc938ed8dd0d8d4613bf4'
+      UI_LANGUAGE: ${{ matrix.locale }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.11'
+      - name: Verify unchanged source and exact native interaction body; install declared test dependencies only
+        run: |
+          set -euo pipefail
+          mkdir -p res05-preset-source-results
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD~2)" = "$EXPECTED_SOURCE"
+          test "$(git rev-parse HEAD:carr-library/src)" = "$(git rev-parse "$EXPECTED_SOURCE:carr-library/src")"
+          test "$(git rev-parse "$EXPECTED_SOURCE:carr-library/scripts/windows_book_batch_preset_smoke.py")" = "fb2806cfad1f00edf3a38fff3de5070c9fc618dd"
+          git rev-parse HEAD | tee res05-preset-source-results/qualification-commit.txt
+          git rev-parse "$EXPECTED_SOURCE" | tee res05-preset-source-results/tested-source.txt
+          git rev-parse HEAD:carr-library/src | tee res05-preset-source-results/source-tree.txt
+          python - <<'PY'
+          import hashlib, importlib.metadata as metadata, os, subprocess, sys, tomllib
+          from pathlib import Path
+          original = Path('scripts/windows_book_batch_preset_smoke.py').read_bytes()
+          probe = Path('scripts/windows_book_batch_preset_source_smoke.py').read_bytes()
+          def native_body(data):
+              return data[data.index(b'    errors = []'):data.index(b'\ndef main(')]
+          if native_body(original) != native_body(probe):
+              raise SystemExit('Native interaction body changed.')
+          expected = {'.github/workflows/res05-book-preset-native-source.yml', 'carr-library/scripts/windows_book_batch_preset_source_smoke.py'}
+          changed = set(subprocess.check_output(['git', 'diff', '--name-only', os.environ['EXPECTED_SOURCE'], 'HEAD']).decode().splitlines())
+          if changed != expected:
+              raise SystemExit(f'Unexpected qualification paths: {changed}')
+          print('Pinned native interaction body SHA256:', hashlib.sha256(native_body(original)).hexdigest())
+          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          deps = project['dependencies'] + project['optional-dependencies']['test'] + project['optional-dependencies']['desktop']
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', *deps])
+          subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--only-binary=:all:', '--no-deps', '--require-hashes', '-r', 'packaging/trusted-client.lock'])
+          try:
+              metadata.distribution(project['name'])
+          except metadata.PackageNotFoundError:
+              pass
+          else:
+              raise SystemExit('Product must remain uninstalled for development qualification.')
+          PY
+          python -m pip check
+          python -m pip list --format=json > res05-preset-source-results/dependencies.json
+      - name: Actual Windows keyboard book preset capture, prepare and reopen
+        run: |
+          set -euo pipefail
+          PYTHONPATH=src python scripts/windows_book_batch_preset_source_smoke.py --native --source-commit "$EXPECTED_SOURCE" --ui-language "$UI_LANGUAGE" --report res05-preset-source-results/native.json 2>&1 | tee res05-preset-source-results/native.txt
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          r = json.loads(Path('res05-preset-source-results/native.json').read_text(encoding='utf-8'))
+          if not (r['status'] == r['per_book_preset_keyboard'] == r['prepare_and_reopen'] == 'PASS'
+                  and r['source_commit'] == os.environ['EXPECTED_SOURCE']
+                  and r['qualification_commit'] == os.environ['GITHUB_SHA']
+                  and r['ui_language'] == os.environ['UI_LANGUAGE']
+                  and len(r['captured_plans']) == 2 and r['native_key_events'] > 0
+                  and len(r['source_module_sha256']) == 6
+                  and all(r[k] == 'NOT_RUN' for k in ('installed_package_acceptance', 'synthesis', 'nvda', 'physical_keyboard', 'listening'))):
+              raise SystemExit('Incomplete native development receipt.')
+          print('Native development result:', len(r['checks']), 'checks,', r['native_key_events'], 'OS key injections; installed NOT_RUN')
+          PY
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res05-preset-native-source-${{ matrix.locale }}-${{ github.sha }}
+          path: carr-library/res05-preset-source-results/
+          if-no-files-found: error
+          retention-days: 7
