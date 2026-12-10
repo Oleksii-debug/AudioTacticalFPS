@@ -1492,19 +1492,33 @@ def main():
                         return modal(text("Chapter audio clips"))
 
                     def settled(stage):
-                        expected = text("Audio favorites updated in this draft. Save the project to update the library; original audio is retained.")
+                        # Autosave may replace the transient completion message
+                        # before the next native polling turn. Observe idle
+                        # controls here; save_stage requires the real durable
+                        # favorite/clip transition after ordinary Ctrl+S.
                         yield from wait(lambda: modal(text("Chapter audio clips")) is None
-                                        and script.IsEnabled() and status.GetValue() == expected,
+                                        and script.IsEnabled() and not discovery_cancel.IsEnabled(),
                                         stage + " draft favorite worker completed", 30)
 
-                    def save_stage(stage):
+                    def save_stage(stage, expected):
                         before = fixture.project_path.read_bytes()
+                        committed = []
+
+                        def saved_state():
+                            if fixture.project_path.read_bytes() == before:
+                                return False
+                            reopened = StudioController(private_root=library.root).open(fixture.project_path)
+                            if not expected(reopened):
+                                return False
+                            committed[:] = [reopened]
+                            return True
+
                         press(ord("S"), wx.MOD_CONTROL)
-                        yield from wait(lambda: fixture.project_path.read_bytes() != before,
+                        yield from wait(saved_state,
                                         stage + " ordinary Save project committed", 30)
                         data = fixture.project_path.read_bytes()
                         retain("favorite-" + stage + ".json", data)
-                        return StudioController(private_root=library.root).open(fixture.project_path)
+                        return committed[0]
 
                     yield from open_fixture("favorite_open", fixture.script)
                     editor = yield from clips("favorite_save_editor")
@@ -1529,7 +1543,13 @@ def main():
                     yield from walk(form.FindWindow(wx.ID_OK), "favorite_form_accept")
                     press(wx.WXK_SPACE)
                     yield from settled("favorite_saved")
-                    saved_favorite = yield from save_stage("saved")
+                    saved_favorite = yield from save_stage("saved", lambda saved:
+                        saved.script == fixture.script and len(saved.asset_favorites) == 1
+                        and saved.asset_favorites[0]["name"] == FAVORITE_NAME
+                        and saved.asset_favorites[0]["rights"] == FAVORITE_RIGHTS
+                        and saved.asset_favorites[0]["provenance"] == FAVORITE_SOURCE
+                        and saved.asset_favorites[0]["recipe"] == original_recipe.decode("utf-8")
+                        and saved.asset_favorites[0]["sha256"] == sha256(original_pcm).hexdigest())
                     check("favorite visible only after ordinary saved document commit",
                           len(managed.audio_favorites()) == 1 and len(saved_favorite.asset_favorites) == 1)
 
@@ -1557,7 +1577,10 @@ def main():
                     yield from choice("Saved music and sound effects",
                         lambda value: value == text("Use this saved audio"), "favorite_consent", "favorite explicit use")
                     yield from settled("favorite_reused")
-                    reused = yield from save_stage("reused")
+                    reused = yield from save_stage("reused", lambda saved:
+                        saved.asset_favorites == saved_favorite.asset_favorites
+                        and len(saved.plan().scenes[0].clips) == 2
+                        and saved.plan().scenes[0].clips[1].start == .5)
                     check("native reuse added a second independent clip at the requested start",
                           len(reused.plan().scenes[0].clips) == 2 and reused.plan().scenes[0].clips[1].start == .5)
 
@@ -1566,7 +1589,8 @@ def main():
                     yield from choice("Remove saved favorite", lambda value: value == FAVORITE_NAME,
                                       "favorite_remove_choice", "favorite remove choice")
                     yield from settled("favorite_removed")
-                    removed = yield from save_stage("removed")
+                    removed = yield from save_stage("removed", lambda saved:
+                        not saved.asset_favorites and saved.script == reused.script)
                     check("native favorite removal preserves clips and clears the saved collection",
                           not removed.asset_favorites and not managed.audio_favorites() and removed.script == reused.script)
                     yield from open_fixture("favorite_reopen", removed.script)
