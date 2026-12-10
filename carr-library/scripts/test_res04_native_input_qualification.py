@@ -123,6 +123,47 @@ class EvidenceContracts(unittest.TestCase):
             probe.cleanup_steps((('owner', failure), ('next', lambda: observed.append('ran'))), report)
         self.assertEqual(observed, ['ran'])
 
+    def test_changed_microphone_policy_retains_both_snapshots_and_strict_failure(self):
+        before = [dict(hive='HKCU', path='owned-read-only-observation',
+                       status='OBSERVED_READ_ONLY', values={})]
+        after = deepcopy(before)
+        after[0]['values']['Value'] = dict(value='Deny', kind=1)
+        primary, report, later = ValueError('native input failed'), {}, []
+        with patch.object(probe, 'permissions', return_value=after) as observe:
+            probe.cleanup_steps((
+                ('microphone_policy', lambda: probe.verify_microphone_policy(before, report)),
+                ('later', lambda: later.append('checked'))), report, primary=primary)
+        observe.assert_called_once_with()
+        observed = report['microphone_policy']
+        self.assertEqual(observed['before'], before)
+        self.assertEqual(observed['observed'], after)
+        self.assertEqual(observed['status'], 'CHANGED')
+        self.assertEqual(observed['policy_changes'], 'NOT_RUN')
+        self.assertEqual(observed['change_attribution'], 'NOT_ESTABLISHED')
+        self.assertEqual(observed['changes'], [dict(hive='HKCU', path='owned-read-only-observation',
+            field='values.Value', before=dict(present=False, value=None),
+            after=dict(present=True, value=dict(value='Deny', kind=1)))])
+        self.assertEqual(report['errors'][0]['step'], 'microphone_policy')
+        self.assertEqual(later, ['checked'])
+        self.assertEqual(str(primary), 'native input failed')
+        self.assertIn('microphone_policy', primary.__notes__[0])
+        self.assertEqual(before[0]['values'], {})
+        with patch.object(probe, 'permissions', return_value=after):
+            with self.assertRaisesRegex(RuntimeError, 'cleanup/postflight failed'):
+                probe.cleanup_steps((('microphone_policy', lambda:
+                    probe.verify_microphone_policy(before, report)),), report)
+
+    def test_unchanged_microphone_policy_retains_empty_structural_diff(self):
+        before = [dict(hive='HKLM', path='owned-read-only-observation',
+                       status='OBSERVED_READ_ONLY', values={'Value':dict(value='Allow', kind=1)})]
+        report = {}
+        with patch.object(probe, 'permissions', return_value=deepcopy(before)):
+            result = probe.verify_microphone_policy(before, report)
+        self.assertIs(report['microphone_policy'], result)
+        self.assertEqual(result['status'], 'UNCHANGED')
+        self.assertEqual(result['changes'], [])
+        self.assertEqual(result['before'], result['observed'])
+
     def test_join_hash_and_contiguous_ranges_are_independently_verified(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / 'recorded.wav'

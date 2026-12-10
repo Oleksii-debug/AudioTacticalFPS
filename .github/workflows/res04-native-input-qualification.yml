@@ -160,7 +160,7 @@ jobs:
                          actual_windows_input="NOT_RUN_IN_THIS_STEP")
           Path("res04-results/source-contracts.json").write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(verdict), flush=True)
-          assert result.testsRun == 12 and result.wasSuccessful()
+          assert result.testsRun == 14 and result.wasSuccessful()
           assert not result.skipped and not result.expectedFailures and not result.unexpectedSuccesses
           '@ | & $env:NVDA_SOURCE_PYTHON -I -B -X utf8 - 2>&1 | Tee-Object res04-results/source-contracts.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

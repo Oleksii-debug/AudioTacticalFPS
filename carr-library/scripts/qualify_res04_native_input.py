@@ -551,6 +551,37 @@ def permissions():
     return records
 
 
+def verify_microphone_policy(before, report):
+    """Retain read-only observations before enforcing the unchanged-policy gate."""
+    after = permissions()
+    previous = {(row['hive'], row['path']): row for row in before}
+    current = {(row['hive'], row['path']): row for row in after}
+    changes = []
+    for hive, path in sorted(previous.keys() | current.keys()):
+        old, new = previous.get((hive, path)), current.get((hive, path))
+        if old is None or new is None:
+            changes.append(dict(hive=hive, path=path, field='entry', before=old, after=new))
+            continue
+        if old['status'] != new['status']:
+            changes.append(dict(hive=hive, path=path, field='status',
+                                before=old['status'], after=new['status']))
+        for name in sorted(old['values'].keys() | new['values'].keys()):
+            old_value = dict(present=name in old['values'], value=old['values'].get(name))
+            new_value = dict(present=name in new['values'], value=new['values'].get(name))
+            if old_value != new_value:
+                changes.append(dict(hive=hive, path=path, field='values.' + name,
+                                    before=old_value, after=new_value))
+    result = dict(status='UNCHANGED' if after == before else 'CHANGED',
+                  before=before, observed=after, changes=changes,
+                  policy_changes='NOT_RUN', observation='READ_ONLY',
+                  change_attribution='NOT_ESTABLISHED')
+    # cleanup_steps records errors separately. Store these bytes first so a
+    # strict failure cannot discard the evidence explaining the mismatch.
+    report['microphone_policy'] = result
+    require(after == before, 'Microphone policy snapshot changed; read-only before/after observations retained.')
+    return result
+
+
 def source_identity(expected):
     actual = subprocess.check_output(['git', '--no-replace-objects', 'rev-parse', 'HEAD'],
                                      cwd=CHECKOUT, text=True, timeout=10).strip()
@@ -681,10 +712,6 @@ def run(args, report):
                     and all(after['imported_modules'].get(k) == v for k, v in before_source['imported_modules'].items()),
                     'Source implementation changed during native qualification.')
             return after
-        def verify_permissions():
-            after = permissions()
-            require(after == before_permissions, 'Native qualification changed microphone policy.')
-            return dict(status='UNCHANGED', observed=after, policy_changes='NOT_RUN')
         def close_player(value):
             value.close()
             require(value.status().state == 'closed' and value.native is not None
@@ -694,7 +721,8 @@ def run(args, report):
         cleanup_steps((('stimulus_player', lambda: close_player(player)),
                        ('export_player', lambda: close_player(final_player)),
                        ('broker', lambda: no_leases(broker)),
-                       ('source', verify_source), ('microphone_policy', verify_permissions)),
+                       ('source', verify_source),
+                       ('microphone_policy', lambda: verify_microphone_policy(before_permissions, report['postflight']))),
                       report['postflight'], primary=primary)
 
 
