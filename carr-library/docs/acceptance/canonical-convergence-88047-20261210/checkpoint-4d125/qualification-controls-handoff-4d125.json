@@ -1,0 +1,173 @@
+{
+  "schema": "resonance.qualification-controls-handoff/1",
+  "source_commit": "4d1254b7a04ec0b1ce82bc5ee1ac3b075ece7cf2",
+  "status": "FROZEN_4D125_CHECKPOINT_READY_FOR_ROOT_COMPOSITION",
+  "postimages": [
+    {
+      "path": "carr-library/tests/security/test_res12_retained_lease_maintenance.py",
+      "bytes": 4702,
+      "sha256": "828876c0814ff25abb79c778d791e70d9dbadb118c21c942299314287cc8bf48",
+      "git_blob": "48b13686b7a685a2a9a5001f8d9b2422ae5145b1"
+    },
+    {
+      "path": "carr-library/scripts/final_core_windows_selectors.json",
+      "bytes": 30621,
+      "sha256": "57df81bed25cece99e5094448fe31c02abedce22f02ba3334ec0673514dbe227",
+      "git_blob": "593b3faab3fbd0de9cc115872c0c610e9ab32533"
+    },
+    {
+      "path": "carr-library/scripts/final_core_selectors.py",
+      "bytes": 5416,
+      "sha256": "5d0ca973936b3bd1b913fa056c971b2f45ac015d4065093c3a99d6c9600636a5",
+      "git_blob": "1bd034f2949063ec82391f6d451f4de3157d11b4"
+    },
+    {
+      "path": "carr-library/scripts/installed_bulk_qualification.py",
+      "bytes": 52663,
+      "sha256": "de7d413a6758fda2ce56aa15e85c3d7e16c54780a9a25a92645adc1a4bd7f0d6",
+      "git_blob": "13225c82ddde5e66c997fa5399055467323b6548"
+    }
+  ],
+  "maintenance_test": {
+    "exact_canonical_git_blob": "48b13686b7a685a2a9a5001f8d9b2422ae5145b1",
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0
+  },
+  "selector_plan": {
+    "pins_valid": 109,
+    "populations": {
+      "source": 105,
+      "installed": 81,
+      "installed_media": 19
+    },
+    "bytes": 30621,
+    "sha256": "57df81bed25cece99e5094448fe31c02abedce22f02ba3334ec0673514dbe227",
+    "selection_order_changed": false
+  },
+  "installed_inventory": 534,
+  "bulk_collection": {
+    "schema": "resonance.actual-bulk-source-collection/1",
+    "source_commit": "4d1254b7a04ec0b1ce82bc5ee1ac3b075ece7cf2",
+    "status": "COMPLETE_SOURCE_COLLECTION_ONLY_COUNTS_REBOUND",
+    "actual_counts": {
+      "A": 8055,
+      "B": 241,
+      "total": 8296
+    },
+    "nodeids_sha256": {
+      "A": "1840aabda538e55356a71e2e7c3dbd66cdbf21fd3d01eba910fab800980e6900",
+      "B": "7975bdc84ca8d5710edbd5128b824cdfaa659b53f1ee63cdb0d6cdceec389631"
+    },
+    "combined_nodeids_sha256": "edfbed9c5eff1bcdf67c764e7afc5df0493b5ab6d7ab39af7755e8c97f0155b2",
+    "combined_nodeids_order": "Worker A then worker B; exact pytest collection order, each nodeid followed by LF",
+    "selected_modules_match_source_commit": 235,
+    "collection_errors": 0,
+    "collection_skips": 0,
+    "deselected": 0,
+    "test_execution_starts": 0,
+    "test_execution_reports": 0,
+    "counts_before": {
+      "A": 6761,
+      "B": 118,
+      "total": 6879
+    },
+    "counts_after": {
+      "A": 8055,
+      "B": 241,
+      "total": 8296
+    },
+    "strict_algorithms_unchanged": true,
+    "parity_receipt": "/workspace/scratch/88047cb1f657/canonical-review/bulk-collection-4d125/parity-receipt.json",
+    "parent_reported_controller_validation": {
+      "source": "Parent agent report; not rerun by this child",
+      "modules": {
+        "test_installed_bulk_qualification": 27,
+        "test_ci_check": 64,
+        "test_res15_check_junit": 67,
+        "test_res15_strict_lifecycle": 25
+      },
+      "total_passed": 183,
+      "failed": 0,
+      "skipped": 0
+    },
+    "native_execution": "NOT_RUN",
+    "installed_qualification": "NOT_RUN",
+    "composition_requires_recollection_if_selected_modules_change": true
+  },
+  "python311_parametrize_parity": {
+    "status": "REVIEWED_DEFINITION_AND_PARAMETRIZATION_COUNT_PARITY",
+    "observed_runtime": "Linux CPython 3.12.16; pytest 9.0.2",
+    "target_runtime": "Windows CPython 3.11.9; pytest 9.0.2",
+    "target_runtime_executed": false,
+    "basis": {
+      "selected_modules_python311_syntax_compatible": 235,
+      "parametrize_decorators_reviewed": 1283,
+      "dynamic_parameter_roots_reviewed": 31,
+      "top_level_platform_test_definitions": 2,
+      "selected_conftest_files": 1,
+      "collection_hooks_in_selected_modules_or_conftest": 0,
+      "python_version_dependent_test_definitions_or_parameter_cardinalities": 0
+    },
+    "dynamic_parameter_review": [
+      "FORMATS, MODEL_FILES, AUDIO_FILES, TRANSLATOR_FILES, CPU_VOICE_FILES, FIELDS, ROOTS and RUNTIME_PROFILES are literal tuples/lists.",
+      "PRESENCE uses itertools.product over literal boolean values with a literal FIELDS length.",
+      "range(6), range(16), _CONVERSION_BOUNDARIES and remaining comprehension/cardinality inputs use fixed literals.",
+      "csl.LOCALES and csl.available_styles() use fixed source tuples; no filesystem/runtime discovery.",
+      "calibre.CALIBRE_SUFFIXES, USER_DATA_ACTIONS and DecisionState are fixed source collections/Enum values.",
+      "Python-version string references occur inside executed test bodies; sysconfig.get_config_var occurs only in a child-process environment helper. They do not control collection.",
+      "unittest.skipUnless(hasattr(os, link)) controls execution outcome only and does not remove a collected test."
+    ],
+    "platform_replacement": {
+      "worker": "A",
+      "linux_only_nodeid": "tests/audio/test_playback_processing.py::test_pin_refuses_same_size_pcm_rewrite_after_hash",
+      "windows_only_nodeid": "tests/ui/test_playback_controls.py::test_real_short_temp_alias_keeps_prepared_player_controls_current",
+      "linux_cases": 1,
+      "windows_cases": 1,
+      "count_delta_windows_minus_linux": 0,
+      "nodeid_digest_portable_across_platforms": false
+    },
+    "runtime_skip_marks": {
+      "linux_windows_desktop_skipif_true": 2,
+      "other_pytest_skipif_marks_false": 6,
+      "xfail_marks": 0,
+      "collection_skips": 0,
+      "note": "Collection did not execute setup/call/teardown; runtime skip-free success is not claimed."
+    },
+    "duplicate_selection_semantics": {
+      "original_selector_occurrences": 240,
+      "unique_selector_strings": 238,
+      "preserved_duplicate_arguments": {
+        "tests/audio/test_res12_chunk_rollback_owner.py": 2,
+        "tests/audio/test_res12_chunk_rollback_primary.py": 2
+      },
+      "keep_duplicates_option_added": false,
+      "pytest902_behavior": "normalize_collection_arguments removes duplicate/overlapping arguments when keepduplicates is false, for collection and execution alike. Original options and all selector occurrences remain unchanged.",
+      "pytest_main_py_sha256": "7ca2b20cc41fbfc2761bcb231eecb26967d553651035c40000f44d70e174b693",
+      "pytest_main_py_record_matches": true
+    },
+    "counts": {
+      "A": 8055,
+      "B": 241,
+      "total": 8296
+    },
+    "scope_limit": "Only the 4d125 source and preserved selected-module bytes are covered. Recollect after composition if a selected module changes. No installed/native/model execution."
+  },
+  "control_tests": {
+    "observer": "Parent root agent; results delivered by collaboration message",
+    "modules": {
+      "test_installed_bulk_qualification": 27,
+      "test_ci_check": 64,
+      "test_res15_check_junit": 67,
+      "test_res15_strict_lifecycle": 25
+    },
+    "total_passed": 183,
+    "failed": 0,
+    "skipped": 0,
+    "child_repeated_execution": false
+  },
+  "git_diff_check": "PASS",
+  "unchanged_algorithm_notes": "Only exact canonical maintenance test restoration and fixed plan/inventory/case-count metadata changed; all controller functions/classes remain unchanged.",
+  "prior_reports": "qualification-controls-review.json and qualification-controls-correction.json are preserved historical pre-collection checkpoints. Their unchanged case constants and postimage hash predate this handoff.",
+  "next_action": "Wait for parent composition-ready signal, then rebind pins/inventory and recollect exact composed source into a new evidence directory. Preserve all 4d125 receipts."
+}

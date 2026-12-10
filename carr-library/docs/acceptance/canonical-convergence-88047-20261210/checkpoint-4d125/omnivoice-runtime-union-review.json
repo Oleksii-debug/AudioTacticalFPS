@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "scope": "canonical regression retention, tests only",
+  "source_head": "4d1254b7a04ec0b1ce82bc5ee1ac3b075ece7cf2",
+  "canonical_ref": "91bdec2d76a6f314b87238a5a1bd32863c5cdec6",
+  "test_path": "carr-library/tests/audio/test_omnivoice_runtime_union.py",
+  "test_sha256": "bac7f71c933abd66afc21976bbaef1cfbe1561bbc5c917776623cc217038b827",
+  "test_git_blob": "7f5e8a7c492bfd1699d6acab66afd2e921992f42",
+  "original_cases_retained": 12,
+  "cases_removed": 0,
+  "skips_added": 0,
+  "production_edits": false,
+  "failures_explained": {
+    "eight_routes": "Sealed CPU now selects _PORTABLE_CPU_WORKER; other routes use _WORKER. The removed environment sentinel no longer selects a worker. Canonical adapter versions also predate receiver receipt revisions.",
+    "three_sealed_mismatches": "Same ModelManifestError and refusal-before-execution contract; exact diagnostic changed.",
+    "conflicting_aliases": "Same refusal of unequal runtime and runtime_sha; exact diagnostic changed."
+  },
+  "retained_predicates": [
+    "Four runtime inventories (sealed CPU, baseline CPU, optimized AVX2, Vulkan) at both one and two reserved CPU slots.",
+    "Real profile preparation, receipt hash, EngineProfileStore registration, configured registry and ResourceBroker reservation/release.",
+    "Sequential complete runtime readers with maximum exactly one active; no overlapping retained runtime reader set.",
+    "Exact actual worker source selected by the admitted route; execute its real admission/observer statements with only Win32 API calls excluded, as in the canonical test.",
+    "Exactly one offline audit hook; native capability observer called only for optimized toolkit, never for same-basename sealed CPU.",
+    "Native directory, interpreter, loader bytes/SHA, device, language, text and worker slot arguments match the admitted inventory.",
+    "Matching current cache adapter revision; optimized policy is explicitly 16 steps / 200 characters.",
+    "Correct process/probe call count, durable output, unchanged runtime inventory, released reservation and removed temporary stages.",
+    "Each toolkit pin rejected for sealed preparation before a process or output; conflicting runtime aliases rejected before inventory yield."
+  ],
+  "validation": {
+    "command": "/workspace/scratch/2c8cf5e5d6e1/resonance-venv/bin/python scripts/ci_check.py tests/audio/test_omnivoice_runtime_union.py",
+    "cwd": "/workspace/scratch/88047cb1f657/resonance/carr-library",
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0,
+    "before_log": "/workspace/scratch/88047cb1f657/canonical-review/omnivoice-runtime-union-current.txt",
+    "before_log_sha256": "5cb98bf36b232e9334b145dce524da3487e173143b67ee457f936415846623be",
+    "after_log": "/workspace/scratch/88047cb1f657/canonical-review/omnivoice-runtime-union-adapted.txt",
+    "after_log_sha256": "04325f2e00f1808b285671ed9f620191d4e05817a2325d161e5c47d497204bde"
+  },
+  "limits": [
+    "Synthetic fixture execution; no native speech, hardware CPU capability, Windows/NVDA or physical-input acceptance is claimed."
+  ],
+  "unknown_runtime_note": "Current test_omnivoice_cpu_runtime.py already retains explicit unknown runtime rejection and saved alias mismatch tests; _runtime_spec rejects an explicit unknown hash before _interpreter is selected."
+}
