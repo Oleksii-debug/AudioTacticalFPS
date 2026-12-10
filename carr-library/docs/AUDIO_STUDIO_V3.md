@@ -88,6 +88,24 @@ program. Procedural audio provides a tone preview. The fade lengths apply
 to the generated WAV. Local model prompts and FluidSynth use the existing
 engine profiles.
 
+For a selected local ACE-Step or MusicGen cue, place the script cursor anywhere
+in its scene and choose **Scene music description at script cursor** in
+Production. Describe the instruments, atmosphere or musical response in one
+line of up to 8,000 characters. Clear the field to remove that description.
+The named dialog supports ordinary keyboard editing and Cancel. Review the
+plan, save the project, then **Render / resume** to generate the changed cue.
+Editing a description preserves the scene's selected profile, numeric settings
+and spoken lines. Unchanged speech and other music cues retain their verified
+cache; the previous completed render remains available.
+
+The same choice is available in a structured directive, for example
+`[music engine=ace-step model_manifest=profiles/YOUR_SAVED_PROFILE.json description="Quiet strings answering a distant piano."]`.
+Use the exact reference from **Local engine profiles**. The saved plan, music
+checkpoint and production recipe retain the description. Procedural and
+FluidSynth cues accept their typed composition settings and reject a free-text
+description; they do not silently ignore it. The selected model's response to
+the description still needs listening review.
+
 Select Structured production script, then define roles before their first spoken line. No arbitrary code, shell command
 or FFmpeg filter expression is accepted in a script. Unknown directions fail
 with a line number. The current planner is a deterministic script parser;

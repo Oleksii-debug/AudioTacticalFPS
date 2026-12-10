@@ -142,6 +142,12 @@ class ResourceLease:
         if self._released or self._pid != os.getpid():
             return True
         self._stopped = self._stopped or bool(self._cancelled())
+        return self.observed_cancelled()
+
+    def observed_cancelled(self):
+        """Read owned Stop/deadline/thermal state without reentering the caller."""
+        if self._released or self._pid != os.getpid():
+            return True
         thermal_stop = self._thermal_monitor is not None and self._thermal_monitor.fault() is not None
         return self._stopped or thermal_stop or (self._timeout is not None and time.monotonic() - self._started >= self._timeout)
 
