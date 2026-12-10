@@ -1,0 +1,364 @@
+{
+  "schema": "res11-p7-ordinary-independent-source-review/1",
+  "verdict": "APPROVED_SCOPED_SOURCE_PENDING_REQUIRED_CI_AND_V5_EXTENSION",
+  "reviewed_commit": "03da73ed57250f615a5fe9a9b4552844ddbd8292",
+  "tree": "74f0e0cd3ee3539a7cb7d7b9e787f31d0b771f57",
+  "parent": "b3e4c2834128b1e373eb8529f517192120ad527a",
+  "author_freeze": {
+    "blob": "5755d558d00602b237b05fa867d77d35b4a68daa",
+    "sha256": "6553811f8250ecc0f2b934cea78c91cb0fc7f64ab6d1a30f8bec9284c4e08f7d"
+  },
+  "scope": {
+    "added_files": 10,
+    "modified_shared_scripts": 3,
+    "total_files": 13,
+    "reviewer_did_not_author_ordinary_donor": true,
+    "publication_authorized_by_review": false,
+    "production_default_activation": false
+  },
+  "files": [
+    {
+      "path": ".github/workflows/res11-p7-ordinary-regression.yml",
+      "blob": "5fd9edfb8d2ff0a399cc99c4139d000b74b38e59",
+      "sha256": "8f2211fdc7e1260095ef4c66e0f2606beb5333dc7eec5bf4b0d83b29935ebcc9",
+      "bytes": 34710
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-p7-runtime-20261209/INTEGRATION.json",
+      "blob": "32df947881f1a1cd251d9680e718fd8c31a282fc",
+      "sha256": "77dc2b2ec2cc1e519adb94fdaa8d0c193cb429e54e7f8b7d52fa1f2b1871b48b",
+      "bytes": 6628
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/p7-regression-qualification-protocol.json",
+      "blob": "be4b3d8c56ec4d3314d90995de5c5b160fa27e12",
+      "sha256": "6cffaf890df54908714b2315c6ed68a5426b6e4bb396a221ca105430607f438e",
+      "bytes": 12222
+    },
+    {
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "blob": "0c6b683a330eca63d7b109cc6dde43044acffa0f",
+      "sha256": "eb2a1d71e62d6f6d38d8422bde99e7af0a83cfad265a55f74b52ef62f18f66de",
+      "bytes": 43084
+    },
+    {
+      "path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "blob": "5c5e5ab137528a066ba751570bcd3cd9eddd7e18",
+      "sha256": "7237f6cef56f1a7e6f1fea8fd7a6fa676e16ec91b0e26479dfddd4de8acd472e",
+      "bytes": 37764
+    },
+    {
+      "path": "carr-library/scripts/qualify_p7_regressions.py",
+      "blob": "cd394d9cef0ef89dd2a7743293b789a47280368c",
+      "sha256": "0b70fd3947432b1d8a06863e732c6f4ce365eb8846206fa981baa65098b46590",
+      "bytes": 31438
+    },
+    {
+      "path": "carr-library/scripts/replay_p7_selected_development.py",
+      "blob": "01d238627f54fd11a8d4d059a6a9e10a71b4cd80",
+      "sha256": "079e58c161bb9f6f2152511bccffda3caeeae7831560c9c7b08887302729f919",
+      "bytes": 36281
+    },
+    {
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "blob": "b329859f9c7eedb85a5ed12730fa4b7cea8244b1",
+      "sha256": "b8be9f6c79553c230ac194593050fd1e46828e9b4c0298f18ce32ff711ce237a",
+      "bytes": 40774
+    },
+    {
+      "path": "carr-library/src/carr_library/semantic_p7_runtime.py",
+      "blob": "088106891a69333440f4b9668868caa060be50d5",
+      "sha256": "29d46bb920373ea2f26095e4a296b9d1b7c01c3674744aa78cd79971729e08e9",
+      "bytes": 5923
+    },
+    {
+      "path": "carr-library/tests/search/test_p7_regression_qualification.py",
+      "blob": "d83ed2b35e6f5d812679542807ec13d677351c15",
+      "sha256": "2cb0fed82a04a69094cb07fcb389331a07c521e1ef60a4a635aa626d69e16934",
+      "bytes": 39013
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_candidate_receipts.py",
+      "blob": "15bb815d3df15a2c2b71c43765a5797eb8677530",
+      "sha256": "6e65b467d78102f9c2a20ea2d50657e94cd3b6d64d0705118970032cc5eb185b",
+      "bytes": 16731
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_product_replay.py",
+      "blob": "5216ce2d7ee9476b5328669ce5461d13b3a2ccac",
+      "sha256": "9ac64ad6402acb87e034a32d66bc582bc5f4dda92c5ae5e946776290ae8eaa23",
+      "bytes": 22439
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_runtime.py",
+      "blob": "1374fb1661c1ff56f58781974261c7f532fa941a",
+      "sha256": "d55314cd02851e13bbc17eb443515393713a0efe16ecf0890a8813033acc8089",
+      "bytes": 8520
+    }
+  ],
+  "independent_checks": {
+    "commit_parent_tree_exact": true,
+    "all13_original_blob_hashes_verified": true,
+    "first_development_originals": {
+      "features_blob": "5cbac93775c3bfb59c2aeb4b2ab1716e0c7fa0a7",
+      "features_sha256": "1f2bb095a2f22df3fa7fd19a5e0b32e9dae9b90467092fb5f1128e70149d7c6b",
+      "selection_blob": "adabb42c827a23eebc592179830669fe01ee6975",
+      "selection_sha256": "cd2ce791741e0ff4b188b0ef8dea6482adeb87543fab874ad9b5e739431f92de",
+      "recomputation": {
+        "cutoff": -3.1074767112731934,
+        "storedCutoff": -3.1074767112731934,
+        "cutoffMatch": true,
+        "witness": [
+          155
+        ],
+        "admitted": 88,
+        "rejected": 296,
+        "vectorMismatch": [],
+        "counts": {
+          "overall": {
+            "positive": 36,
+            "negative": 348,
+            "retained_positive": 36,
+            "admitted_negative": 52
+          },
+          "uk": {
+            "positive": 12,
+            "negative": 116,
+            "retained_positive": 12,
+            "admitted_negative": 19
+          },
+          "en": {
+            "positive": 12,
+            "negative": 116,
+            "retained_positive": 12,
+            "admitted_negative": 19
+          },
+          "sk": {
+            "positive": 12,
+            "negative": 116,
+            "retained_positive": 12,
+            "admitted_negative": 14
+          }
+        },
+        "deltaMatches": {
+          "p3": true,
+          "p4": true,
+          "p5": true,
+          "p6": true
+        },
+        "maxPairTokens": 81,
+        "manifest": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+        "graphSha": {
+          "bytes": 340858200,
+          "local": "model_uint8.onnx",
+          "maximum_bytes": 340858200,
+          "path": "onnx/model_uint8.onnx",
+          "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f"
+        }
+      },
+      "cutoff_hex_recomputed": "-0x1.8dc1cc0000000p+1"
+    },
+    "resource": {
+      "pair_manifest_identity": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+      "graph": "onnx/model_uint8.onnx",
+      "graph_bytes": 340858200,
+      "graph_sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f",
+      "whole_query_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+      "both_before_after_and_separate_paths_required": true,
+      "graph_abi_matches_original_features": true,
+      "batch": 1,
+      "pair_tokens": 512,
+      "whole_eligible_anchors": 4,
+      "provider": "CPUExecutionProvider",
+      "threads": {
+        "intra": 2,
+        "inter": 1
+      },
+      "execution": "sequential",
+      "threshold_selection": "Exact minimum of all36 original positive eligible scores; no negative-label threshold choice, grid, epsilon or P6 threshold change."
+    },
+    "preservation": {
+      "shared": [
+        {
+          "path": "carr-library/scripts/evaluate_retrieval.py",
+          "onlyAdditiveP7Diff": true
+        },
+        {
+          "path": "carr-library/scripts/qualify_independent_retrieval.py",
+          "onlyAdditiveP7Diff": true
+        },
+        {
+          "path": "carr-library/scripts/verify_retrieval_receipt.py",
+          "onlyAdditiveP7Diff": true
+        }
+      ],
+      "qualifierNamespaceExact": [
+        "require",
+        "read",
+        "decode",
+        "execution_context",
+        "bind_source",
+        "bind_fixed_inputs",
+        "load_inputs",
+        "replay_driver",
+        "preflight_extra_queries",
+        "preflight",
+        "read_artifacts",
+        "fixture_for",
+        "bind_all_primary",
+        "bind_p7_resources",
+        "bind_all_p7_resources",
+        "check_paired_rankings",
+        "calibration_decision",
+        "assess_cohorts",
+        "bind_p7_catalog",
+        "validate_legacy_p7_reports",
+        "write_first",
+        "main"
+      ],
+      "qualifierChanged": [
+        "assess_artifacts"
+      ],
+      "resourceVerifierNamespaceExact": [
+        {
+          "name": "verify_p7_resources",
+          "namespaceExact": true
+        },
+        {
+          "name": "verify_p7_admission_catalog",
+          "namespaceExact": true
+        }
+      ],
+      "runtimeBodyNamespaceExact": true,
+      "suites": {
+        "old": 50,
+        "current": 57,
+        "removed": [],
+        "added": [
+          "tests/search/test_plan6_p7_pair_scorer.py",
+          "tests/search/test_plan6_p7_development.py",
+          "tests/search/test_plan6_p7_acquisition.py",
+          "tests/search/test_plan6_p7_runtime.py",
+          "tests/search/test_plan6_p7_candidate_receipts.py",
+          "tests/search/test_plan6_p7_product_replay.py",
+          "tests/search/test_p7_regression_qualification.py"
+        ]
+      }
+    },
+    "workflow_preservation": {
+      "namespaceAndSevenSuiteAdditionsOnlyOutsideReplay": true,
+      "oldReplayTail": "        $supervisor.completed_before_deadline = $finished\n        $supervisor.stop_confirmed = $stopped -and $exited\n        $supervisor.exit_code = $exitCode\n        $supervisor.elapsed_seconds = $timer.Elapsed.TotalSeconds\n        $supervisor | ConvertTo-Json | Set-Content res11-model-results/selected-replay-process.json\n        if (!$exited) { throw 'First ordinary replay process termination is unconfirmed; retain its native isolation and original receipts.' }\n        if (!$finished) { throw 'First ordinary replay exceeded its hard deadline; original partial files retained.' }\n        if ($exitCode -ne 0) { throw 'First ordinary replay failed; no retry is permitted.' }\n",
+      "newReplayTail": "        $supervisor.exited = $exited\n        $supervisor.completed_before_deadline = $finished\n        $supervisor.stop_confirmed = $stopped -and $exited\n        $supervisor.exit_code = $exitCode\n        $supervisor.elapsed_seconds = $timer.Elapsed.TotalSeconds\n        $supervisor | ConvertTo-Json | Set-Content res11-model-results/selected-replay-process.json\n        if (!$exited) { throw 'First ordinary replay process termination is unconfirmed; retain its native isolation and original receipts.' }\n        if (!$finished) { throw 'First ordinary replay exceeded its hard deadline; original partial files retained.' }\n        # Validate the complete original before any continuation. This performs no\n        # model call and preserves FAIL/exit2 when prediction parity alone failed.\n        & $env:CARR_SOURCE_PYTHON -B scripts/replay_p6_selected_development.py continue --expected-source $env:EXPECTED_SOURCE --report $output --exit-code $exitCode --output res11-model-results/selected-replay-continuation.json\n        if ($LASTEXITCODE -ne 0) { throw 'First ordinary replay is incomplete or has a non-parity failure; no continuation or retry is permitted.' }\n        if ($exitCode -eq 2) { Write-Output 'Validated complete prediction-parity failure: preserve original FAIL and collect remaining diagnostics; final qualification must fail.' }\n"
+    },
+    "test_preservation": [
+      {
+        "path": "test_plan6_p7_runtime.py",
+        "oldTestFunctions": 9,
+        "newTestFunctions": 10,
+        "removed": [],
+        "added": [
+          "test_p6_historical_profiles_remain_exactly_frozen"
+        ]
+      },
+      {
+        "path": "test_plan6_p7_candidate_receipts.py",
+        "oldTestFunctions": 9,
+        "newTestFunctions": 10,
+        "removed": [],
+        "added": [
+          "test_p6_pair_model_identity_cannot_authorize_a_p7_receipt"
+        ]
+      },
+      {
+        "path": "test_plan6_p7_product_replay.py",
+        "oldTestFunctions": 8,
+        "newTestFunctions": 11,
+        "removed": [],
+        "added": [
+          "test_complete_parity_only_failure_permits_diagnostics_but_never_acceptance",
+          "test_complete_match_continuation_preserves_exact_zero_exit",
+          "test_continuation_refuses_every_non_parity_failure"
+        ]
+      },
+      {
+        "path": "test_p7_regression_qualification.py",
+        "oldTestFunctions": 29,
+        "newTestFunctions": 30,
+        "removed": [],
+        "added": [
+          "test_parity_only_failure_keeps_all_nineteen_reports_and_thirteen_quality_scopes"
+        ]
+      }
+    ]
+  },
+  "continuation_review": {
+    "status": "NO_CONCRETE_SOURCE_BLOCKER_FOUND",
+    "acceptance_binder": "bind_product_replay still requires MATCH and raises on parity-only FAIL.",
+    "diagnostic_binder": "bind_completed_replay independently authenticates original inputs, source inventories, both resources, runtime versions/ABI, exact class, single constructor, no observers/retries/overrides, all384 complete scoped results and frozen historical predictions; recomputes summary and P3/P4/P5/P6 comparisons.",
+    "sole_exception": "A genuine nonempty prediction mismatch may continue diagnostics only after every existing non-parity check succeeds. The actual report must remain FAIL and original process exit must remain exact integer2; complete MATCH requires exact integer0.",
+    "immutability": "Continuation only reads the original replay; new receipt uses exclusive creation, records original replay SHA256 and preserves original process/status. No model/search/rank call is present.",
+    "final_failure": "assess_artifacts adds ordinary-replay/exact_prediction_parity to failures; final status is FAIL even if all19 reports and13 quality scopes otherwise pass.",
+    "workflow": "Hard timeout or unconfirmed exit throws before continuation; failed pure validation stops ordinary evaluation steps. Original supervisor exit2/FAIL are retained. Final assessment and firewall cleanup run under always().",
+    "deadline_scope": "Existing60s cooperative per-search deadline,1200s complete replay deadline and1230s process supervisor remain unchanged. Ordinary application checks its cooperative budget before and after source/read work. Search_milliseconds is finite/nonnegative metadata, not a separately promised hard-wall60s bound.",
+    "negative_controls": {
+      "count": 23,
+      "names": [
+        "missing-scope",
+        "incomplete-scope",
+        "foreign-result",
+        "forged-prediction",
+        "changed-selection",
+        "changed-source",
+        "changed-source-after",
+        "changed-resource",
+        "unsealed-resource",
+        "changed-runtime",
+        "unreleased-runtime",
+        "first-error",
+        "cleanup-error",
+        "deadline-error",
+        "too-late",
+        "nonfinite-time",
+        "forged-summary",
+        "forged-history",
+        "status-match",
+        "no-real-mismatch",
+        "wrong-exit",
+        "boolean-exit",
+        "other-exit"
+      ],
+      "review_status": "READ_AND_MAPPED_TO_EXPLICIT_GUARDS_NOT_EXECUTED",
+      "covered_boundaries": [
+        "completeness",
+        "source/result identity",
+        "frozen prediction identity",
+        "selection/source digests",
+        "before/after resources",
+        "runtime versions/release",
+        "first/cleanup/deadline failure",
+        "finite total timing",
+        "recomputed summary/history",
+        "truthful status and genuine mismatch",
+        "exact exit-code value and type"
+      ]
+    },
+    "quality_gates": "All original19 primary and13 quality reports remain required; exact legacy aliases/ranking pairs, calibration3/12 gate and legacy/independent arithmetic are preserved.22 qualifier helpers are namespace-exact P6; only assess_artifacts adds parity failure handling.",
+    "default_activation": "No application default, launcher, packaging or installer file changes; explicit evaluator selection alone adds p7. Historical P3 default and all P6 files remain unchanged."
+  },
+  "blockers": [],
+  "validation_limits": {
+    "python_tests": "NOT_RUN_EXECUTOR_OFFLINE",
+    "windows_native_tests": "NOT_RUN",
+    "model_calls": 0,
+    "resource_downloads": 0,
+    "branch_publication": false,
+    "workflow_dispatch": false,
+    "proof_level": "Independent immutable-source inspection, byte comparisons and pureJavaScript arithmetic only; required CI must run before actual evaluation."
+  },
+  "required_next_scope": {
+    "reason": "Root discovered already-exposed retrievalV5 after this13-file donor was frozen.",
+    "original_exposure_source": "95b4b0830f81cbb51fa653e390805137f19f9345",
+    "do_not_publish_current_inventory": true,
+    "successor_requirements": "Add exact V5 registry/topic/selected/sidecar/provenance, extend21 primary/15 quality inventories and continuation count metadata. Preserve reviewed runtime, cutoff, resource and replay decision logic. Review that narrow delta before publication."
+  }
+}
