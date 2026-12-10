@@ -1,0 +1,249 @@
+{
+  "schema": "res11-qwen3-first-original-custody-independent-source-review/1",
+  "status": "PASS_SOURCE_REVIEW_ONLY",
+  "reviewed_donor": "2629bb9444a5aca06e9332a5d12dc2c21f371892",
+  "tree": "4753de839d82ada58da12109432eabcf65dda0b6",
+  "parent": "6306c0c4c623851c77384517ec185875508e3ff9",
+  "scope": "Read-only first-output custody transport; no product quality, model evaluation or acceptance judgment",
+  "source_scope": {
+    "additions": 23,
+    "modifications": 0,
+    "deletions": 0,
+    "git_comparison": "EXACT"
+  },
+  "provenance_reference": {
+    "commit": "67d9acba450417c0f4ab8fec078b40b45c62b02a",
+    "collector_blob": "91a38b33252db52a52b402a674a2d2f08e7418d8",
+    "receiver_blob": "0f64c1a1823ded3e620e5d696dd4aac564f232df",
+    "tests_blob": "31667f3d1775a8d1c0b8ce7279f5ef1f6e00144a",
+    "workflow_blob": "254d66d81b98661049b72fd970ae9d95acb677aa"
+  },
+  "exact_transform": {
+    "ordered_literal_substitutions": [
+      [
+        "983a7658d9aa910d5a4dcdee1db1e23cbff4b9d6",
+        "6306c0c4c623851c77384517ec185875508e3ff9"
+      ],
+      [
+        "48450198367",
+        "48457470428"
+      ],
+      [
+        ".github/workflows/res11-request-scope-research.yml",
+        ".github/workflows/res11-qwen3-research-regression.yml"
+      ],
+      [
+        "res11/plan6-wire7-original-custody-20261209",
+        "res11/plan6-qwen3-resource-original-custody-20261209"
+      ],
+      [
+        "plan6-first-wire7-983a-20261209",
+        "plan6-first-qwen3-resource-6306-20261209"
+      ],
+      [
+        "request-scope",
+        "qwen3-resource"
+      ],
+      [
+        "res11-wire7",
+        "res11-qwen3-resource"
+      ],
+      [
+        "wire7",
+        "qwen3_resource"
+      ],
+      [
+        "Wire7",
+        "Qwen3Resource"
+      ],
+      [
+        "WIRE7",
+        "QWEN3_RESOURCE"
+      ]
+    ],
+    "collector": "BYTE_EXACT",
+    "receiver": "BYTE_EXACT",
+    "tests": "BYTE_EXACT",
+    "workflow": "BYTE_EXACT",
+    "derived_reading_aid": "BYTE_EXACT",
+    "additional_logic_changes": false,
+    "python_top_level_functions": 24
+  },
+  "final_source_files": [
+    {
+      "path": "carr-library/scripts/custody_qwen3_resource_originals.py",
+      "blob": "f502f5b5a98e5afc8c2f7612e7e4b0b3179fe24a",
+      "bytes": 41868,
+      "sha256": "8352dcd338dc4fdfeb3d9a031bd859ce80381f5b7827ec03aecd45a4bbf7d611"
+    },
+    {
+      "path": "carr-library/scripts/read_qwen3_resource_custody_log.cjs",
+      "blob": "be9f285b76894208660aef6f282d403ff94e0b44",
+      "bytes": 21239,
+      "sha256": "ce95c58ce79acc1e408e35292b69495938ae50fcbfc3a561cd4250a58811d199"
+    },
+    {
+      "path": "carr-library/scripts/test_qwen3_resource_custody_receiver.cjs",
+      "blob": "19209734270da2f0eab8ade290b161abbc729103",
+      "bytes": 15358,
+      "sha256": "6b462239840767ca75ae69aefea5cc0de798cd93201d8db40c39a05be2806db6"
+    },
+    {
+      "path": ".github/workflows/res11-qwen3-resource-original-custody.yml",
+      "blob": "57b4ac7dac73fb8e60794124e408065a6c708b3d",
+      "bytes": 3328,
+      "sha256": "3aff7fc2e54fa8966bd9b49268666e5e533465de168dddc8be6b68029e5a2c2e"
+    }
+  ],
+  "frozen_manifest": {
+    "blob": "5b048920d2602bfa345ac31e1313233e298655b9",
+    "bytes": 4567,
+    "sha256": "56b50508d839ffb98fb36e8a727fa737974c321ac3e8eff8599acfd0ed35e726",
+    "original_run": 48457470428,
+    "attempt": 1,
+    "source": "6306c0c4c623851c77384517ec185875508e3ff9",
+    "conclusion": "failure",
+    "jobs": 10,
+    "artifacts": 10,
+    "total_zip_bytes": 2939849,
+    "roles": [
+      "source",
+      "native",
+      "regression-v1",
+      "regression-v2",
+      "regression-v3",
+      "regression-v4",
+      "regression-v5",
+      "regression-v6",
+      "regression-v7",
+      "aggregate"
+    ]
+  },
+  "independent_fresh_metadata": [
+    {
+      "kind": "run",
+      "blob": "ccbd6d67ff07b708a422532fa6ae94a944eef370",
+      "bytes": 13624,
+      "sha256": "19d9ff8bb49e4d9bb94abb4a579b90b646cbe1528d96f94e374f0c85108e354c",
+      "fresh_api_sha256": "19d9ff8bb49e4d9bb94abb4a579b90b646cbe1528d96f94e374f0c85108e354c",
+      "fresh_api_bytes": 13624,
+      "byte_exact_to_fresh": true
+    },
+    {
+      "kind": "jobs",
+      "blob": "e5ad4130abe957fbc5d7d2114a99a5f17c905437",
+      "bytes": 38730,
+      "sha256": "85847ea8cbd084eca8d1eddd3078c2b0cf46a51ba697c4bc16bb5afe3b7f65de",
+      "fresh_api_sha256": "85847ea8cbd084eca8d1eddd3078c2b0cf46a51ba697c4bc16bb5afe3b7f65de",
+      "fresh_api_bytes": 38730,
+      "byte_exact_to_fresh": true
+    },
+    {
+      "kind": "artifacts",
+      "blob": "cc990e6462159ee442e8419df4ea17260be9a182",
+      "bytes": 8131,
+      "sha256": "7018f74f385e2b36926364ef3ad6822f6090dd24dc01c038cb48a52516d53812",
+      "fresh_api_sha256": "7018f74f385e2b36926364ef3ad6822f6090dd24dc01c038cb48a52516d53812",
+      "fresh_api_bytes": 8131,
+      "byte_exact_to_fresh": true
+    }
+  ],
+  "exact_fresh_and_retained_metadata_validation": "PASS; full run/source/attempt/branch/workflow, every job identity/conclusion, all ten artifact IDs/names/bytes/SHA256/nonexpiration/source bindings",
+  "independently_executed_receiver_controls": {
+    "schema": "res11-qwen3-resource-cloud-custody-controls/1",
+    "status": "PASS",
+    "passed": 43,
+    "checks": [
+      "SHA-256 empty and ASCII reference vectors",
+      "SHA-256 all 256 binary octets",
+      "CRC32 reference vector",
+      "Base64 all binary octets round trip",
+      "Reject noncanonical base64 padding bits",
+      "Reject invalid base64 alphabet",
+      "UTF-8 Ukrainian and supplementary characters",
+      "Reject invalid UTF-8 overlong scalar",
+      "Reject duplicate JSON key",
+      "Reject nonfinite JSON scalar",
+      "Preserve prototype-like JSON key as ordinary data",
+      "Complete timestamped multi-chunk ZIP and selected member transfer",
+      "Malformed original response remains original text",
+      "No original backup text duplicated in selected streams",
+      "Reject first missing chunk",
+      "Reject duplicate chunk index",
+      "Reject reordered multi-chunk payload",
+      "Reject payload byte mutation",
+      "Reject mismatched END stream identity",
+      "Reject wrong manifest bytes",
+      "Reject substituted original manifest source",
+      "Reject substituted role",
+      "Reject substituted custody source",
+      "Reject substituted custody run",
+      "Reject missing process receipt",
+      "Reject timed out collector",
+      "Reject nonzero collector exit",
+      "Reject restarted collector attempt",
+      "Reject selected member CRC substitution",
+      "Reject omitted selected member inventory",
+      "Reject injected extra selected original",
+      "Reject custody PASS used to claim product acceptance",
+      "Reject collector-reported model call",
+      "Reject collector error marker",
+      "Reject duplicate manifest artifact-to-job mapping",
+      "Leading BOM before one interior member chunk timestamp preserves exact originals",
+      "Leading BOM before every timestamp preserves exact originals",
+      "Missing chunk remains rejected when every line has a leading BOM",
+      "Duplicate chunk remains rejected when every line has a leading BOM",
+      "Reordered chunks remain rejected when every line has a leading BOM",
+      "BOM inside base64 payload remains rejected",
+      "BOM after timestamp is not stripped as leading line framing",
+      "Two leading BOMs do not broaden the one-BOM framing correction"
+    ],
+    "execution": "Pure JavaScript synthetic receiver controls; no model or original artifact reads",
+    "synthetic_fixture_only": true,
+    "original_artifacts_read": 0,
+    "network_calls": 0,
+    "model_calls": 0,
+    "baseline_log_bytes": 247542,
+    "baseline_zip_bytes": 82052,
+    "baseline_selected_members": 5
+  },
+  "native_python_controls": {
+    "status": "NOT_EXECUTED_BY_THIS_CLOUD_REVIEWER",
+    "mandatory_CI_count": 47,
+    "mandatory_before_artifact_reads": true
+  },
+  "inspected_transport": {
+    "repository_scope": "Fixed original repository/run and first attempt; GET only",
+    "github_token": "Only first api.github.com GET is authenticated; all redirected requests use freshly constructed headers without Authorization",
+    "artifact_requests": "One fixed original ZIP per role; three fixed metadata GETs; no retry or resume",
+    "redirects_maximum": 3,
+    "zip_bytes_maximum": 4194304,
+    "member_bytes_maximum": 8388608,
+    "total_uncompressed_bytes_maximum": 33554432,
+    "members_maximum": 4096,
+    "stdout_bytes_maximum": 6291456,
+    "base64_chunk_characters": 16384,
+    "cooperative_seconds": 240,
+    "child_hard_seconds": 250,
+    "termination_grace_seconds": 10,
+    "original_zip": "Exact full ZIP retained before inspection; original payloads never repacked or extracted",
+    "ZIP_validation": "Inherited exact path/type/encryption/size/CRC/decompression controls",
+    "stream_validation": "Exact manifest/source/attempt/artifact/role/custody identities; strict canonical base64, UTF8, JSON, chunk order/completeness, payload SHA256 and selected-member CRC",
+    "BOM_framing": "Only the already-reviewed single leading BOM before a timestamp is removed; original payload bytes are untouched",
+    "first_failures": "Original run/job conclusions and malformed original response bytes preserved; no quality verdict assigned",
+    "read_only_workflow": "contents:read, actions:read; first-attempt-only matrix of ten roles, max-parallel4, controls before tokenized collection; always uploads complete originals and failure receipts"
+  },
+  "limits": [
+    "No original ZIP has been fetched or decoded by this source reviewer.",
+    "The ten archived original job log files remain author-captured originals; this review does not claim an independent second fetch of each log.",
+    "No model/product/evaluator imports or calls are added by the transport.",
+    "Successful custody is not a successful original quality result or whole-plan completion."
+  ],
+  "blockers": [],
+  "publication_recommendation": "Eligible for the already authorized read-only custody run after required first-source controls; no model execution is authorized by this review.",
+  "new_model_calls": 0,
+  "new_evaluation_calls": 0,
+  "new_original_zip_reads": 0,
+  "original_results_replaced": false,
+  "plan6_acceptance": "NOT_DECIDED"
+}
