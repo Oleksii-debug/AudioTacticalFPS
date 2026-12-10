@@ -29,6 +29,10 @@ NAMES = {
            'Керувати голосами виділеного тексту...', 'Керування голосами виділеного тексту',
            'Видалити всі окремі голоси виділеного тексту', 'Зберегти проєкт', 'Закрити аудіостудію'),
 }
+LANGUAGE_NAMES = {
+    'en': ('Language for selected text', 'Project language ({code})'),
+    'uk': ('Мова виділеного тексту', 'Мова проєкту ({code})'),
+}
 
 
 def main():
@@ -45,7 +49,7 @@ def main():
                   ['git', 'rev-parse', 'HEAD'], text=True).strip(),
               'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
               'source_sha256': sha256(SOURCE.encode('utf-8')).hexdigest(),
-              'checks': [], 'keyboard_events': [], 'errors': [],
+              'checks': [], 'keyboard_events': [], 'choice_dialogs': [], 'errors': [],
               'physical_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
               'neural_synthesis': 'NOT_RUN', 'human_listening': 'NOT_RUN'}
     timers = []
@@ -104,6 +108,7 @@ def main():
                        controller.span_voices.selections[0].source_start,
                        controller.span_voices.selections[0].source_end) == (0, len(FIRST), 0, len(FIRST)))
         original_voice = controller.voice
+        original_language = controller.language
         studio = AudioStudioDialog(frame, controller)
         dialog = studio.dialog
         simulator = wx.UIActionSimulator()
@@ -170,9 +175,14 @@ def main():
 
         def selection_receipt():
             start, end = studio.script.GetSelection()
+            focus = wx.Window.FindFocus()
             return {'native': [start, end], 'source': selected_source_offsets(studio.script, SOURCE),
                     'selected': studio.script.GetRange(start, end),
-                    'native_value': studio.script.GetValue()}
+                    'native_value': studio.script.GetValue(),
+                    'script_has_focus': focused(studio.script),
+                    'foreground_owned': owned(dialog),
+                    'focus_name': focus.GetName() if focus is not None else None,
+                    'focus_handle': int(focus.GetHandle()) if focus is not None else None}
 
         def editor_receipt():
             return {'title': studio.title.GetValue(), 'language': studio.language.GetValue(),
@@ -190,6 +200,7 @@ def main():
             yield from wait(lambda: focused(control) and owned(window), 'native focus settles')
 
         names = NAMES[args.language]
+        language_title, inherited_label = LANGUAGE_NAMES[args.language]
         def button(label):
             matches = [c for c in children(dialog) if isinstance(c, wx.Button) and c.GetName() == label]
             check('one named native button: ' + label, len(matches) == 1)
@@ -204,15 +215,29 @@ def main():
             action = button(button_label)
             yield from focus(dialog, action)
             yield from press(dialog, wx.WXK_SPACE)
+            yield from respond_choice(title, index=index, cancel=cancel)
+
+        def respond_choice(title, *, index, cancel=False):
             yield from wait(lambda: modal(title) is not None, 'ordinary native choice modal opens')
             choice = modal(title)
             check('choice modal has localized accessible name', choice.GetName() == title)
             lists = [c for c in children(choice) if isinstance(c, wx.ListBox)]
             check('native choice contains one real list', len(lists) == 1)
             listing = lists[0]
+            choices = [listing.GetString(position) for position in range(listing.GetCount())]
+            report['choice_dialogs'].append({'title': title, 'choices': choices,
+                                            'index': index, 'cancel': cancel})
             check('requested choice is present', 0 <= index < listing.GetCount())
             if title == names[3]:
                 check('remove-all row is localized', listing.GetString(0) == names[4])
+                check('manager exposes saved explicit language', controller.span_voices is not None
+                      and controller.span_voices.selections[0].language is not None
+                      and listing.GetString(1).endswith(' — ' + controller.span_voices.selections[0].voice
+                                                       + ' — ' + controller.span_voices.selections[0].language))
+            if title == language_title:
+                declared = list(dict.fromkeys(studio.voice_rows[0].get('languages') or ()))
+                check('native language choices match actual selected local voice',
+                      bool(declared) and choices == [inherited_label.format(code=controller.language), *declared])
             yield from focus(choice, listing)
             yield from press(choice, wx.WXK_HOME)
             for _ in range(index):
@@ -277,21 +302,57 @@ def main():
                     if baseline.get(key) != report['after_cancel_project'].get(key)]
                 check('cancel leaves full project unchanged', controller.to_dict() == baseline)
                 yield from choose(names[0], names[1], index=0)
+                yield from respond_choice(language_title, index=1, cancel=True)
+                check('cancel second language review leaves full project unchanged', controller.to_dict() == baseline)
+                yield from choose(names[0], names[1], index=0)
+                yield from respond_choice(language_title, index=0)
+                inherited = controller.span_voices
+                check('native inherited-language choice retains version-one behavior', inherited is not None
+                      and len(inherited.selections) == 1 and inherited.selections[0].language is None
+                      and inherited.to_dict()['version'] == 1
+                      and 'language' not in inherited.to_dict()['selections'][0])
+                inherited_snapshot = controller.to_dict()
+                yield from choose(names[0], names[1], index=0)
+                yield from respond_choice(language_title, index=1, cancel=True)
+                check('cancel fixed-language replacement preserves inherited assignment',
+                      controller.to_dict() == inherited_snapshot)
+                yield from choose(names[0], names[1], index=0)
+                yield from respond_choice(language_title, index=1)
                 record = controller.span_voices
                 check('assignment binds actual installed voice and exact source span', record is not None
                       and len(record.selections) == 1 and record.selections[0].voice == studio.voice_rows[0]['id']
                       and (record.selections[0].start, record.selections[0].end) == (0, len(FIRST)))
                 check('selected text assignment leaves default voice unchanged', controller.voice == original_voice)
+                selected_language = studio.voice_rows[0]['languages'][0]
+                check('explicit selected language belongs to actual installed voice',
+                      record.selections[0].language == selected_language
+                      and record.to_dict()['version'] == 2
+                      and controller.language == original_language)
+                report['selected_language'] = selected_language
+                report['project_language'] = controller.language
+                report['selected_record'] = record.to_dict()
                 check('selection changes no immutable original or reading text', controller.draft.source_text == SOURCE
                       and controller.script == SOURCE and not controller.draft.edits)
                 yield from save()
                 check('saved project includes versioned selected voice record',
                       json.loads(controller.project_path.read_text(encoding='utf-8'))['version'] == 5)
+                saved = json.loads(controller.project_path.read_text(encoding='utf-8'))
+                check('ordinary save retains exact nested version-two language record',
+                      saved['span_voices'] == record.to_dict())
             else:
                 before = controller.project_path.read_bytes()
                 record = controller.span_voices
                 check('reopened voice is still in actual inventory', record.selections[0].voice
                       in {row['id'] for row in studio.voice_rows})
+                selected = record.selections[0]
+                available_languages = next(row.get('languages') or () for row in studio.voice_rows
+                                           if row['id'] == selected.voice)
+                check('independent reopen retains explicit declared language',
+                      selected.language in available_languages and record.to_dict()['version'] == 2
+                      and json.loads(before)['span_voices'] == record.to_dict())
+                report['selected_language'] = selected.language
+                report['project_language'] = controller.language
+                report['selected_record'] = record.to_dict()
                 yield from choose(names[2], names[3], index=1, cancel=True)
                 check('cancel removal preserves record and saved bytes', controller.span_voices == record
                       and controller.project_path.read_bytes() == before and not controller.dirty)
@@ -299,6 +360,7 @@ def main():
                 check('exact chosen assignment removed', controller.span_voices is None and controller.dirty)
                 check('removal preserves original text and default voice', controller.draft.source_text == SOURCE
                       and controller.script == SOURCE and controller.voice == original_voice)
+                check('removal preserves project language', controller.language == original_language)
                 yield from save()
                 check('saved project omits removed assignments', 'span_voices' not in json.loads(
                       controller.project_path.read_text(encoding='utf-8')))
