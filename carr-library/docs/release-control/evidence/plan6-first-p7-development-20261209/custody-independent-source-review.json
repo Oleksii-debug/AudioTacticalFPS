@@ -1,0 +1,128 @@
+{
+  "schema": "res11-p7-development-original-custody-root-review/1",
+  "reviewer": "root",
+  "independent_of_transport_author": true,
+  "donor": {
+    "commit": "df3d006041d871b4d253aa64cf9b6b1689b87a87",
+    "tree": "7f6ef062cc5c895b9df1596b29230d20e8040ed9",
+    "parent": "94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+    "added": 15,
+    "modified": 0,
+    "deleted": 0
+  },
+  "result": "PASS_FOR_READ_ONLY_ORIGINAL_CUSTODY",
+  "baseline": "3a5f182b4904aa4d2aca30b7a65ac2027b884a24",
+  "source_transform": {
+    "result": "All four executable files equal their original baseline bytes after the22 declared ordered literal substitutions only.",
+    "files": [
+      {
+        "key": "py",
+        "exact_literal_transformation": true,
+        "bytes": 41624,
+        "sha256": "9efd362586b562d00b1ca91f0467854d992b1e6e3f557fc6ce06b3737fc3e4a8"
+      },
+      {
+        "key": "js",
+        "exact_literal_transformation": true,
+        "bytes": 21129,
+        "sha256": "29e52990029a8110c9258bf5f404b4d9ce1d5b39cdb8d9bccd2891e8bed598bc"
+      },
+      {
+        "key": "test",
+        "exact_literal_transformation": true,
+        "bytes": 15259,
+        "sha256": "eb0a100b8a64beb3d5004588df1793fe906ccafdb16d26cb4a9879b54a968d63"
+      },
+      {
+        "key": "wf",
+        "exact_literal_transformation": true,
+        "bytes": 3123,
+        "sha256": "390ce44da8fcd74944819bb128b23f47899b7f67454edd710d77c28c55efe896"
+      }
+    ],
+    "source_occurrence_field_meaning": "Counts are in original baseline text, not progressively replaced text. Root's first probe assumed progressive counts, rejected that metadata interpretation, then verified baseline counts and complete transformed postimages without any source edits."
+  },
+  "controls": {
+    "schema": "res11-p7-development-cloud-custody-controls/1",
+    "status": "PASS",
+    "passed": 43,
+    "checks": [
+      "SHA-256 empty and ASCII reference vectors",
+      "SHA-256 all 256 binary octets",
+      "CRC32 reference vector",
+      "Base64 all binary octets round trip",
+      "Reject noncanonical base64 padding bits",
+      "Reject invalid base64 alphabet",
+      "UTF-8 Ukrainian and supplementary characters",
+      "Reject invalid UTF-8 overlong scalar",
+      "Reject duplicate JSON key",
+      "Reject nonfinite JSON scalar",
+      "Preserve prototype-like JSON key as ordinary data",
+      "Complete timestamped multi-chunk ZIP and selected member transfer",
+      "Malformed original selection remains original text",
+      "Nontext original stays only in the exact ZIP",
+      "Reject first missing chunk",
+      "Reject duplicate chunk index",
+      "Reject reordered multi-chunk payload",
+      "Reject payload byte mutation",
+      "Reject mismatched END stream identity",
+      "Reject wrong manifest bytes",
+      "Reject substituted original manifest source",
+      "Reject substituted role",
+      "Reject substituted custody source",
+      "Reject substituted custody run",
+      "Reject missing process receipt",
+      "Reject timed out collector",
+      "Reject nonzero collector exit",
+      "Reject restarted collector attempt",
+      "Reject selected member CRC substitution",
+      "Reject omitted selected member inventory",
+      "Reject injected extra selected original",
+      "Reject custody PASS used to claim product acceptance",
+      "Reject collector-reported model call",
+      "Reject collector error marker",
+      "Reject duplicate manifest artifact-to-job mapping",
+      "Leading BOM before one interior member chunk timestamp preserves exact originals",
+      "Leading BOM before every timestamp preserves exact originals",
+      "Missing chunk remains rejected when every line has a leading BOM",
+      "Duplicate chunk remains rejected when every line has a leading BOM",
+      "Reordered chunks remain rejected when every line has a leading BOM",
+      "BOM inside base64 payload remains rejected",
+      "BOM after timestamp is not stripped as leading line framing",
+      "Two leading BOMs do not broaden the one-BOM framing correction"
+    ],
+    "execution": "Pure JavaScript synthetic receiver controls; no model or original artifact reads",
+    "synthetic_fixture_only": true,
+    "original_artifacts_read": 0,
+    "network_calls": 0,
+    "model_calls": 0,
+    "baseline_log_bytes": 239206,
+    "baseline_zip_bytes": 81875,
+    "baseline_selected_members": 5
+  },
+  "fresh_metadata": {
+    "exact_fixed_run": 48461581852,
+    "attempt": 1,
+    "source": "94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+    "all_three_jobs_and_artifacts_validated": true,
+    "original_artifacts": 3,
+    "original_zip_bytes": 226717
+  },
+  "manifest": {
+    "blob": "03da62dd0d6ad704c0762a9b0295e3dd96de6465",
+    "sha256": "96c002e9ed10f5ee30711da149281b8fd59cb64e56d02970a8346a9c5b40af52"
+  },
+  "unchanged_transport": "Read-only fixed original artifact downloads, authentication stripping on redirects, bounded complete ZIP preservation, CRC/SHA/count validation, strict complete framing, preserved one-leading-BOM handling and first-failure preservation. No product/model import or evaluation.",
+  "ci_required_before_original_downloads": {
+    "python_controls": 47,
+    "node_controls": 43,
+    "cloud_python_execution": "NOT_RUN"
+  },
+  "limits": {
+    "original_downloads_by_root": 0,
+    "model_calls": 0,
+    "quality_acceptance": "NOT_ASSESSED_BY_TRANSPORT",
+    "plan6": "IN_PROGRESS",
+    "main_build_install_release": false
+  }
+}
