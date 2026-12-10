@@ -1,0 +1,334 @@
+{
+  "schema": "carr-research-wire5-source-validation/1",
+  "recorded_at": "2026-12-09T23:03:16.233763+00:00",
+  "status": "SOURCE_CANDIDATE_WITH_EXPLICIT_REMAINING_GATES",
+  "public_production_base": "d064ec6d07486d79fa0eb4b8f7973b8f597f5ae2",
+  "local_parent": "60c9816315aa467470d47217ab17995b63601545",
+  "local_parent_tree_matches_public_base": true,
+  "candidate_src_tree": "68c295841c2117736b6ea622c5084ca2c64ed119",
+  "wire_schema": "carr-research-draft/5",
+  "stored_schema": "carr-research-draft/1",
+  "changed_code_and_test_files": {
+    "carr-library/src/carr_library/research/local_answers.py": {
+      "sha256": "4d3db5c6b5a290c68bcc3fab59c1365ff20427d60b60861e6126637e5c6d6f1b",
+      "git_blob": "a0c62ce37aa8cede40f4abd61d1045b88dfcef6f"
+    },
+    "carr-library/tests/research/test_local_answer_qualification.py": {
+      "sha256": "e700af65ae8c94e54d36da0c46ec8e4745d73589f805e972673b874802ba1a00",
+      "git_blob": "85cef969fbefb255539b3c419a1f26a2952d33f3"
+    },
+    "carr-library/tests/research/test_local_answers.py": {
+      "sha256": "d799e1749b44a52cb680b069a30de675bb861b574cf2bbacb206ae2d87aae84f",
+      "git_blob": "e395c35fcd900d85a673793381c987b1cbba3f2c"
+    },
+    "carr-library/tests/ui/native_local_research_smoke.py": {
+      "sha256": "f5293db9092a538f197d822954f2f7e5affde70fd14408442bcca286bdd6acb2",
+      "git_blob": "c5c3f666b460013ad5ab3d1763062a67053b6487"
+    }
+  },
+  "unchanged_frozen_paths": [
+    ".github/workflows/res11-local-research-answers.yml",
+    "carr-library/scripts/research_answer_campaign.py",
+    "carr-library/tests/research/test_research_answer_campaign.py",
+    "carr-library/tests/research/fixtures",
+    "carr-library/docs/evidence/res11-local-research-answers-20261209"
+  ],
+  "full_source_gate": {
+    "status": "FAIL",
+    "expected_modules": 22,
+    "passed_modules": 20,
+    "failed_modules": 2,
+    "passed": 692,
+    "failed": 42,
+    "skipped": 0,
+    "command": {
+      "cwd": "carr-library",
+      "environment": {
+        "PYTHONPATH": "src:."
+      },
+      "argv": [
+        "python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/e2e/test_provider_research_schema.py",
+        "tests/e2e/test_provider_capabilities.py",
+        "tests/research/test_local_answers.py",
+        "tests/research/test_local_answer_qualification.py",
+        "tests/research/test_research_answer_campaign.py",
+        "tests/reader/test_referenced_span_snapshot.py",
+        "tests/reader/test_span_snapshot.py",
+        "tests/reader/test_saved_span_compatibility.py",
+        "tests/reader/test_saved_evidence.py",
+        "tests/research/test_saved_evidence_read_bounds.py",
+        "tests/citations/test_res11_span_preflight.py",
+        "tests/storage/test_library_backup.py",
+        "tests/storage/test_library_backup_reading_state.py",
+        "tests/catalog/test_quality.py",
+        "tests/catalog/test_insights_budget.py",
+        "tests/catalog/test_res11_catalog_report_boundaries.py",
+        "tests/research/test_outline_export.py",
+        "tests/research/test_review_matrix.py",
+        "tests/ui/test_academic_tools.py",
+        "tests/ui/test_res13_academic_locale.py",
+        "tests/ui/test_res13_main_menu_caption_coverage.py",
+        "tests/ui/test_desktop_handlers.py"
+      ]
+    },
+    "first_original_log": {
+      "path": "source-tests-first.txt.gz",
+      "compression": "gzip; lossless, original bytes retained",
+      "compressed_bytes": 23520,
+      "compressed_sha256": "b455ac25fb74bf903b3a2902263c3325673b1396061ce098bc969ac1510d1d20",
+      "uncompressed_bytes": 282692,
+      "uncompressed_sha256": "080017740771074cd62e3197c56e284e1fdaf1c26bec5f2c57128034ca0030a8"
+    },
+    "modules": [
+      {
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_research_schema.py",
+        "passed": 62,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.57
+      },
+      {
+        "status": "PASS",
+        "path": "tests/e2e/test_provider_capabilities.py",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.6
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_local_answer_qualification.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 4.09
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_local_answers.py",
+        "passed": 108,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 8.15
+      },
+      {
+        "status": "PASS",
+        "path": "tests/reader/test_referenced_span_snapshot.py",
+        "passed": 14,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.35
+      },
+      {
+        "status": "PASS",
+        "path": "tests/reader/test_span_snapshot.py",
+        "passed": 10,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.36
+      },
+      {
+        "status": "PASS",
+        "path": "tests/reader/test_saved_span_compatibility.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.46
+      },
+      {
+        "status": "PASS",
+        "path": "tests/reader/test_saved_evidence.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.39
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_saved_evidence_read_bounds.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.41
+      },
+      {
+        "status": "PASS",
+        "path": "tests/citations/test_res11_span_preflight.py",
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.31
+      },
+      {
+        "status": "FAIL",
+        "path": "tests/research/test_research_answer_campaign.py",
+        "passed": 64,
+        "failed": 41,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 6.95
+      },
+      {
+        "status": "PASS",
+        "path": "tests/storage/test_library_backup.py",
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 5.55
+      },
+      {
+        "status": "PASS",
+        "path": "tests/catalog/test_quality.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.66
+      },
+      {
+        "status": "PASS",
+        "path": "tests/catalog/test_insights_budget.py",
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.45
+      },
+      {
+        "status": "PASS",
+        "path": "tests/catalog/test_res11_catalog_report_boundaries.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.26
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_outline_export.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.43
+      },
+      {
+        "status": "PASS",
+        "path": "tests/research/test_review_matrix.py",
+        "passed": 15,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.39
+      },
+      {
+        "status": "PASS",
+        "path": "tests/ui/test_academic_tools.py",
+        "passed": 20,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 1.19
+      },
+      {
+        "status": "PASS",
+        "path": "tests/ui/test_res13_academic_locale.py",
+        "passed": 13,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.4
+      },
+      {
+        "status": "PASS",
+        "path": "tests/ui/test_res13_main_menu_caption_coverage.py",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 0.3
+      },
+      {
+        "status": "PASS",
+        "path": "tests/ui/test_desktop_handlers.py",
+        "passed": 104,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0,
+        "elapsed_seconds": 5.02
+      },
+      {
+        "status": "FAIL",
+        "path": "tests/storage/test_library_backup_reading_state.py",
+        "passed": 53,
+        "failed": 1,
+        "skipped": 0,
+        "pytest_exit": 1,
+        "elapsed_seconds": 65.29
+      }
+    ]
+  },
+  "affected_source_suites": {
+    "status": "PASS",
+    "passed": 233,
+    "failed": 0,
+    "skipped": 0,
+    "modules": [
+      "tests/e2e/test_provider_research_schema.py",
+      "tests/e2e/test_provider_capabilities.py",
+      "tests/research/test_local_answers.py",
+      "tests/research/test_local_answer_qualification.py"
+    ]
+  },
+  "remaining_gates": [
+    {
+      "kind": "HISTORICAL_PROTOCOL_VERSION_INCOMPATIBILITY",
+      "path": "tests/research/test_research_answer_campaign.py",
+      "passed": 64,
+      "failed": 41,
+      "reason": "Immutable wire/4 auditor rebuilds requests using the bound runtime and refuses SCHEMA/5; synthetic campaign fixtures also assert wire/4.",
+      "required_action": "After public product freeze, prepare an explicit wire/5 successor protocol and synthetic fixture update. Preserve d064 and its first evidence. All mandatory suites must pass before new inference."
+    },
+    {
+      "kind": "LOCAL_RESOURCE_ADMISSION_TIMEOUT",
+      "test": "tests/storage/test_library_backup_reading_state.py::test_unverified_physical_pdf_bookmark_keeps_location_and_review_status",
+      "reason": "ResourceTimeout before extraction under unchanged 1073741824-byte disk reservation; observed filesystem free space 666 MiB.",
+      "required_action": "Full unchanged module must pass on an adequately resourced runner before new inference. No limit changes or skips."
+    },
+    {
+      "kind": "WINDOWS_NATIVE_NOT_RUN",
+      "test": "tests/ui/native_local_research_smoke.py",
+      "required_action": "Run adapted source on required Windows native gate before actual qualification."
+    },
+    {
+      "kind": "ACTUAL_MODEL_NOT_RUN",
+      "required_action": "Independent new holdout after public source freeze, review, then first finite campaign with preserved raw failures and existing policy."
+    }
+  ],
+  "official_converter_receipt": {
+    "path": "converter-validation.json",
+    "sha256": "f7f34aeb2d23a404e253025e7c1aa7182bba5373ad965b0f9af1e5a57a9ef6da"
+  },
+  "actual_target_model_calls": 0,
+  "active_campaign_mutations": 0,
+  "corpus_or_policy_mutations": 0,
+  "remote_mutations": 0,
+  "qualification": "NOT_RUN; no semantic acceptance or broad Plan6 DONE claim"
+}

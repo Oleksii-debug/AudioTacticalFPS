@@ -1,0 +1,69 @@
+{
+  "schema": "plan6-v7-bound-campaign-preflight/1",
+  "status": "PASS",
+  "campaign_sha256": "62209365d231edab036bd1d2c3e2df1e6ab74e4b3642481c6302788b7f65e7f6",
+  "cohorts": {
+    "regression-v1": 10,
+    "regression-v2": 10,
+    "regression-v3": 10,
+    "regression-v4": 10,
+    "regression-v5": 10,
+    "regression-v6": 10,
+    "untouched-v7": 10
+  },
+  "cases": 70,
+  "source_components": {
+    "prompt": {
+      "commit": "0008533919067a984fab93e3b64283f90f40ca77",
+      "tree": "a54eb5a4de7781856eb206b539719779cfed26f4",
+      "files": {
+        "src/carr_library/research/local_answers.py": {
+          "sha256": "09297b723f857997b268520eaa8243c3d91c3cf63da1bd05cb140b024bec2096",
+          "git_blob": "04485778b7cde8c91e7f75e711f959f4500fa727"
+        },
+        "tests/research/test_local_answers.py": {
+          "sha256": "c835c16d02bd9f1f2b1da496886caf0207857a6d25026cbcf767138c7c736216",
+          "git_blob": "60bdbaec7fb6376a1c08398ede997a7c41838514"
+        },
+        "src/carr_library/providers.py": {
+          "sha256": "c87f79901006af550838062cb2c2cb70482d8abe31760babddb9fbc256b287ed",
+          "git_blob": "ab50e6c90df52e763964ec1db9b6fb4fa388ebcf"
+        },
+        "src/carr_library/provider_capabilities.py": {
+          "sha256": "db0122fd6266ac632e67eaade42cd1944c8341351ee021274a5a6ce8d3003b07",
+          "git_blob": "13325d1fa3d4d2b7969e3bd063887ac88c7ea90b"
+        },
+        "tests/e2e/test_provider_research_schema.py": {
+          "sha256": "ffeabdf179bc917f6416f24c19e70c152ceb299a63ce18639633d5db53d6e6e2",
+          "git_blob": "12e7b528a65d1f28b72eaa673d1e0dcba68ffa6b"
+        },
+        "tests/e2e/test_provider_capabilities.py": {
+          "sha256": "7244ac9c8c4c8acb0d66c3cd5c14d17e76548999a3b5bd14cfc019070a62aa2c",
+          "git_blob": "c18c482d11cf6643f33e59b0d02bf8a4553c5873"
+        },
+        "tests/ui/native_local_research_smoke.py": {
+          "sha256": "8b37737713f75a35c449ef456c97d64d9f4ab68fd21c15c7e32b44722b6e928f",
+          "git_blob": "4bb47bb846865196663d9b2777290de1d7ab9200"
+        }
+      }
+    },
+    "qualifier": {
+      "commit": "0008533919067a984fab93e3b64283f90f40ca77",
+      "tree": "a54eb5a4de7781856eb206b539719779cfed26f4",
+      "files": {
+        "scripts/qualify_local_research_answers.py": {
+          "sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+          "git_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f"
+        },
+        "tests/research/test_local_answer_qualification.py": {
+          "sha256": "16bf6cf6c7e949b26020806dd73f8eb8872e7f8880f700eadd9ab327928a78cf",
+          "git_blob": "b059838eef477c1be2f8da0101ae4f178e47b88f"
+        }
+      }
+    }
+  },
+  "completed_at": "2026-12-09T19:51:53.887811+00:00",
+  "model_calls": 0,
+  "target_runtime_invocations": 0,
+  "quality_status": "NOT_ASSESSED"
+}

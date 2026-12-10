@@ -1040,18 +1040,20 @@ class LibraryApp:
                     # list or combining independently ranked search windows.
                     large_literal_scope = True
             allowed = {v.edition_id: v.work_id for v in views}
+            selection = {} if edition_id is None else {'selected_edition_id': edition_id}
             if mode in ('thematic', 'semantic'):
                 if mode == 'semantic' and self.semantic_ranker is not None:
                     from .semantic import search_snapshot
                     hits = search_snapshot(db, workspace, allowed, query, self.semantic_ranker,
                                            limit=limit, timeout=budget.remaining(), cancelled=budget.stopped,
-                                           on_status=on_status, cache=self.semantic_cache, ranking=ranking)
+                                           on_status=on_status, cache=self.semantic_cache, ranking=ranking,
+                                           **selection)
                 else:
                     if mode == 'semantic' and on_status is not None:
                         on_status('Local model unavailable; keyword search used.')
                     hits = thematic.search_active(db, workspace, allowed, query, limit=limit,
                                                   timeout=budget.remaining(), cancelled=budget.stopped,
-                                                  ranking=ranking)
+                                                  ranking=ranking, **selection)
             elif large_literal_scope:
                 hits = literal.search_catalog(db, workspace, query, collection=collection,
                     title=title, author=author, language=language, edition=edition,

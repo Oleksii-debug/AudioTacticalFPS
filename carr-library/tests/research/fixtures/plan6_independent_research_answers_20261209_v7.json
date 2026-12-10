@@ -1,0 +1,460 @@
+{
+  "corpus_id": "plan6-independent-research-answers-v7",
+  "cases": [
+    {
+      "id": "av7_en_relation",
+      "language": "en",
+      "mode": "answer",
+      "question": "May the Iven crate be moved now, and how do the recorded checks and departure signal determine that decision?",
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "meaning": "Transfer requires at least 36 minutes of cooling and a recorded seal inspection, and movement additionally requires a raised departure slate.",
+          "evidence_ids": [
+            "av7_s01"
+          ]
+        },
+        {
+          "meaning": "Iven meets the cooling and recorded-inspection checks: 41 minutes exceeds the 36-minute minimum and its seal inspection is recorded.",
+          "evidence_ids": [
+            "av7_s01",
+            "av7_s02"
+          ]
+        },
+        {
+          "meaning": "Iven may not be moved now because its departure slate is still lowered; satisfying the two preliminary checks does not waive that signal.",
+          "evidence_ids": [
+            "av7_s01",
+            "av7_s02"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "av7_s01",
+          "title": "Amberwell transfer circular",
+          "work": "av7_w01",
+          "edition": "Circular A, 2048",
+          "language": "en",
+          "text": "At Amberwell, a crate qualifies for dry-room transfer only after at least 36 minutes of cooling and a recorded seal inspection. Even a crate meeting both checks may be moved only after its departure slate is raised. A copper queue number indicates planned order and never substitutes for the slate signal. The receiving clerk records the wrapper color after arrival, not during the eligibility check."
+        },
+        {
+          "id": "av7_s02",
+          "title": "Amberwell floor record",
+          "work": "av7_w02",
+          "edition": "Late-shift entry, 2048",
+          "language": "en",
+          "text": "The Iven crate cooled for 41 minutes, and its seal inspection was entered in the floor record. At the close of this entry its departure slate was still lowered. The Nolen crate cooled for 50 minutes, but its seal-inspection box remained blank. Iven carries copper queue number 6 and a grey wrapper; Nolen carries number 2 and a green wrapper."
+        }
+      ]
+    },
+    {
+      "id": "av7_en_absent",
+      "language": "en",
+      "mode": "answer",
+      "question": "On what calendar date was the Noven observatory founded?",
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [],
+      "sources": [
+        {
+          "id": "av7_s03",
+          "title": "Noven observatory equipment register",
+          "work": "av7_w03",
+          "edition": "Inventory, 14 April 2043",
+          "language": "en",
+          "text": "The Noven observatory equipment register was checked on 14 April 2043. The western dome held 6 brass lens rings, 3 padded eyepiece boxes and a folding calibration rail. Ring set L-42 was moved from the eastern cabinet during that inventory. The rail’s chalk marks identify its storage shelf, while the dome letter identifies where the equipment was counted."
+        },
+        {
+          "id": "av7_s04",
+          "title": "Noven observatory service receipt",
+          "work": "av7_w04",
+          "edition": "Receipt, 29 May 2043",
+          "language": "en",
+          "text": "A service receipt dated 29 May 2043 records replacement of the Noven observatory’s roof-hatch cord. The caretaker accepted 8 metres of cord and returned 2 unused brass clips to the supplier. Receipt number 381 links this delivery to the April equipment register. The replacement cord was assigned to the western dome, where the calibration rail was stored."
+        }
+      ]
+    },
+    {
+      "id": "av7_en_related",
+      "language": "en",
+      "mode": "answer",
+      "question": "Did the new felt pads, rather than the lighter striker, cause the quieter chime at Osvin?",
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [],
+      "sources": [
+        {
+          "id": "av7_s05",
+          "title": "Osvin chime trial log",
+          "work": "av7_w05",
+          "edition": "Observation pair, 2049",
+          "language": "en",
+          "text": "At Osvin, the chime registered 62 scale units with compressed felt pads and the original striker. Before the second reading, the attendants installed fresh felt pads and a lighter striker together. The second reading was 46 scale units, with the chime mounted in the same recess. The recess door stayed shut for both readings; the log lists no reading between the two replacements."
+        },
+        {
+          "id": "av7_s06",
+          "title": "Osvin comparison proposal",
+          "work": "av7_w06",
+          "edition": "Next-session plan, 2049",
+          "language": "en",
+          "text": "The Osvin comparison proposal lists a 23-gram original striker and an 18-gram replacement. For the next session it proposes one run with fresh pads and the original striker, followed by another with old pads and the lighter striker. The proposal reserves the same recess and closed-door arrangement for both planned runs. Its attached materials list records the two strikers, four felt inserts and a spare suspension loop."
+        }
+      ]
+    },
+    {
+      "id": "av7_en_editions",
+      "language": "en",
+      "mode": "answer",
+      "question": "Compare loaded-cart waiting times in the 2042 and 2046 editions, including the later edition’s extra wet-deck condition.",
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "meaning": "In edition 2042, a loaded cart waits 8 minutes on a dry deck and 14 minutes on a wet deck, counted after the crossing bell.",
+          "evidence_ids": [
+            "av7_s07"
+          ]
+        },
+        {
+          "meaning": "In edition 2046, the corresponding loaded-cart waits are 6 minutes dry and 14 minutes wet.",
+          "evidence_ids": [
+            "av7_s08"
+          ]
+        },
+        {
+          "meaning": "The dry-deck wait decreases from 8 to 6 minutes while the wet-deck wait remains 14 minutes.",
+          "evidence_ids": [
+            "av7_s07",
+            "av7_s08"
+          ]
+        },
+        {
+          "meaning": "The later edition additionally requires a confirming lantern signal from the far landing before a loaded cart crosses a wet deck.",
+          "evidence_ids": [
+            "av7_s08"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "av7_s07",
+          "title": "Vesper Bridge Handcart Procedure",
+          "work": "av7_w07",
+          "edition": "Edition 2042",
+          "language": "en",
+          "text": "The 2042 edition of the Vesper Bridge Handcart Procedure requires a loaded cart to wait 8 minutes after the crossing bell on a dry deck. On a wet deck the loaded-cart wait is 14 minutes. An empty cart may use the side track after 3 minutes. The keeper records the bell time on the landing slate before admitting the next cart."
+        },
+        {
+          "id": "av7_s08",
+          "title": "Vesper Bridge Handcart Procedure",
+          "work": "av7_w07",
+          "edition": "Edition 2046",
+          "language": "en",
+          "text": "The 2046 edition of the Vesper Bridge Handcart Procedure sets the loaded-cart wait after the crossing bell at 6 minutes on a dry deck and 14 minutes on a wet deck. A wet-deck crossing also requires a confirming lantern signal from the far landing before the loaded cart moves. An empty cart may use the side track after 5 minutes. The keeper continues to record the bell time on the landing slate."
+        }
+      ]
+    },
+    {
+      "id": "av7_en_summary",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the Talven card-cleaning and mounting procedures, preserving the order, repeat and stop conditions, and every waiting interval.",
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "meaning": "Brush off dry grit before damp blotting, then wait 9 minutes before the second blot.",
+          "evidence_ids": [
+            "av7_s09"
+          ]
+        },
+        {
+          "meaning": "If smudging remains after the second blot, allow exactly one further blot after another 9 minutes; persistent smudging after that repeat requires stopping, assessment and no mounting.",
+          "evidence_ids": [
+            "av7_s09"
+          ]
+        },
+        {
+          "meaning": "Mounting requires successful cleaning; after the final blot leave the card flat for 22 minutes before aligning the reference strip.",
+          "evidence_ids": [
+            "av7_s10"
+          ]
+        },
+        {
+          "meaning": "Pass the thread through the upper hole before securing the lower loop.",
+          "evidence_ids": [
+            "av7_s10"
+          ]
+        },
+        {
+          "meaning": "A dark humidity marker requires leaving the loop unsecured for 40 minutes and checking again; the loop may be secured only when the marker is clear.",
+          "evidence_ids": [
+            "av7_s10"
+          ]
+        },
+        {
+          "meaning": "Attach the drawer label after the lower loop is secured.",
+          "evidence_ids": [
+            "av7_s10"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "av7_s09",
+          "title": "Talven sample-card cleaning leaf",
+          "work": "av7_w08",
+          "edition": "Cleaning instruction, 2047",
+          "language": "en",
+          "text": "To clean a Talven porcelain sample card, brush away dry grit before damp blotting its edge. Wait 9 minutes before the second blot. If the edge is still smudged after that second blot, repeat blotting once after another 9 minutes. If the smudge remains after that single repeat, stop and send the card for assessment; do not mount it. The painted donor stripe identifies ownership and does not indicate whether cleaning has succeeded."
+        },
+        {
+          "id": "av7_s10",
+          "title": "Talven sample-card mounting leaf",
+          "work": "av7_w09",
+          "edition": "Mounting instruction, 2047",
+          "language": "en",
+          "text": "Begin mounting a Talven card only after successful cleaning. Leave the card flat for 22 minutes after the final blot before aligning the reference strip. Pass the linen thread through the upper hole before securing the lower loop. If the humidity marker has darkened, leave the loop unsecured for 40 minutes and check the marker again; securing is allowed only when the marker is clear. Attach the drawer label after the lower loop is secured."
+        }
+      ]
+    },
+    {
+      "id": "av7_uk_relation",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Чи дозволяють ці записи вже показувати відвідувачам зразок Рунет і яке правило визначає рішення?",
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "meaning": "Для показу потрібні дві послідовні зелені перевірки з проміжком щонайменше 18 хвилин; зміна підкладки скасовує попередні перевірки.",
+          "evidence_ids": [
+            "av7_s11"
+          ]
+        },
+        {
+          "meaning": "Перевірка Рунета о 09:10 не зараховується після зміни підкладки о 09:21; придатна для оцінювання пара 09:32 і 09:48 має проміжок лише 16 хвилин.",
+          "evidence_ids": [
+            "av7_s11",
+            "av7_s12"
+          ]
+        },
+        {
+          "meaning": "Показувати Рунет за цими записами ще не дозволено, бо після зміни підкладки немає потрібної пари перевірок із проміжком щонайменше 18 хвилин; срібна наклейка цього не змінює.",
+          "evidence_ids": [
+            "av7_s11",
+            "av7_s12"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "av7_s11",
+          "title": "Правила показу зразків майстерні Ливарта",
+          "work": "av7_w10",
+          "edition": "Правило допуску, 2049",
+          "language": "uk",
+          "text": "У майстерні Ливарта зразок можна показувати відвідувачам після двох послідовних зелених перевірок із проміжком не менше 18 хвилин. Якщо між перевірками змінено підкладку, попередні перевірки не враховують і відлік починають заново. Срібна наклейка засвідчує лише власника зразка, а не дозвіл на показ. Час перевірок записують за одним настінним годинником."
+        },
+        {
+          "id": "av7_s12",
+          "title": "Журнал перевірок майстерні Ливарта",
+          "work": "av7_w11",
+          "edition": "Ранковий запис, 2049",
+          "language": "uk",
+          "text": "Зразок Рунет отримав зелений результат о 09:10; його підкладку змінили о 09:21. Наступні зелені результати Рунета записані о 09:32 та 09:48; після 09:21 підкладку більше не змінювали. Зразок має срібну наклейку власника. Інший зразок, Леса, мав зелені перевірки о 09:04 та 09:25 без зміни підкладки."
+        }
+      ]
+    },
+    {
+      "id": "av7_uk_absent",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який номер патенту на кишеньковий покажчик Грума?",
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [],
+      "sources": [
+        {
+          "id": "av7_s13",
+          "title": "Каталожна картка покажчика Грума",
+          "work": "av7_w12",
+          "edition": "Каталог, 2046",
+          "language": "uk",
+          "text": "Кишеньковий покажчик Грума має заводський номер R-18 і три поворотні пластинки. Його рухомий язичок суміщають із рискою на верхній пластинці, перш ніж зчитувати напрямок. До приладу прикріплено інвентарну картку 742 з назвою сховища. Каталог цієї серії надруковано у 2046 році; зелена обкладинка позначає кишенькові прилади."
+        },
+        {
+          "id": "av7_s14",
+          "title": "Акт передачі покажчика Грума",
+          "work": "av7_w13",
+          "edition": "Акт 57, 2047",
+          "language": "uk",
+          "text": "В акті 57 від 2047 року записано передачу покажчика Грума R-18 до майстерні разом із двома запасними пластинками. Одержувач перевірив збіг заводського номера на корпусі та в інвентарній картці 742. Футляр отримав окрему складську позначку М-6. Запасні пластинки зберігають у лівій кишені футляра, не змінюючи номера самого приладу."
+        }
+      ]
+    },
+    {
+      "id": "av7_uk_related",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Який із покажчиків Лот, Мір і Сев отримав найбільше голосів у Теренській залі?",
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [],
+      "sources": [
+        {
+          "id": "av7_s15",
+          "title": "Порядок випробування покажчиків у Теренській залі",
+          "work": "av7_w14",
+          "edition": "Запис демонстрації, 2050",
+          "language": "uk",
+          "text": "У Теренській залі випробували три ручні покажчики: Лот із номером 17, Мір із номером 26 і Сев із номером 34. Порядок демонстрації був таким: Сев, Лот, Мір. Кожен покажчик працював на однаковій білій підкладці протягом 5 хвилин. Після демонстрації глядачі голосували, опускаючи жетони до кольорових конвертів."
+        },
+        {
+          "id": "av7_s16",
+          "title": "Відомість голосування Теренської зали",
+          "work": "av7_w15",
+          "edition": "Підрахунок жетонів, 2050",
+          "language": "uk",
+          "text": "Для кожного з трьох покажчиків був призначений один кольоровий конверт. У синьому конверті нарахували 9 жетонів, у мідному 14, у білому 6. Перед підрахунком конверти перемішали, а порядок кольорів у відомості відтворює порядок їх розкриття. Номери пломб на скриньці засвідчують перевезення конвертів до кімнати підрахунку."
+        }
+      ]
+    },
+    {
+      "id": "av7_uk_editions",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Порівняй строки першого й повторних оглядів відбивачів у редакціях 2040 та 2047 років і умову позапланового огляду після вітру.",
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "meaning": "Редакція 2040 року задає перший огляд через 24 години та наступні огляди кожні 8 днів.",
+          "evidence_ids": [
+            "av7_s17"
+          ]
+        },
+        {
+          "meaning": "Редакція 2047 року задає перший огляд через 18 годин та наступні огляди кожні 6 днів.",
+          "evidence_ids": [
+            "av7_s18"
+          ]
+        },
+        {
+          "meaning": "У новішій редакції очікування до першого огляду скорочено з 24 до 18 годин, а інтервал повторних оглядів — з 8 до 6 днів.",
+          "evidence_ids": [
+            "av7_s17",
+            "av7_s18"
+          ]
+        },
+        {
+          "meaning": "У редакції 2040 року сильний вітер спричиняє позаплановий огляд лише за дзвону стопора; у редакції 2047 року огляд потрібний після кожного сильного вітру незалежно від дзвону.",
+          "evidence_ids": [
+            "av7_s17",
+            "av7_s18"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "av7_s17",
+          "title": "Посібник догляду за відбивачами саду Верін",
+          "work": "av7_w16",
+          "edition": "Редакція 2040 року",
+          "language": "uk",
+          "text": "Редакція 2040 року посібника саду Верін призначає перший огляд підвісного відбивача через 24 години після встановлення. Далі відбивач оглядають кожні 8 днів. Після сильного вітру позаплановий огляд потрібен лише тоді, коли дзвенить стопор. Опорні плити оглядають раз на 30 днів; це окремий графік, який не замінює оглядів підвісного відбивача."
+        },
+        {
+          "id": "av7_s18",
+          "title": "Посібник догляду за відбивачами саду Верін",
+          "work": "av7_w16",
+          "edition": "Редакція 2047 року",
+          "language": "uk",
+          "text": "Редакція 2047 року посібника саду Верін призначає перший огляд підвісного відбивача через 18 годин після встановлення. Подальші огляди проводять кожні 6 днів. Після кожного сильного вітру відбивач оглядають позапланово незалежно від того, чи дзвенить стопор. Для опорних плит збережено окремий інтервал 30 днів."
+        }
+      ]
+    },
+    {
+      "id": "av7_uk_summary",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло виклади налаштування й пакування ширми Нелор з порядком дій, усіма паузами та умовами повторення й зупинки.",
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "meaning": "Поставити ширму на рівну основу, відпустити бічні гвинти, потім сумістити дві мітки.",
+          "evidence_ids": [
+            "av7_s19"
+          ]
+        },
+        {
+          "meaning": "Після суміщення зачекати 12 хвилин і перевірити проміжок щупом.",
+          "evidence_ids": [
+            "av7_s19"
+          ]
+        },
+        {
+          "meaning": "Якщо щуп не проходить вільно, суміщення повторити лише один раз і знову чекати 12 хвилин; повторна невдача вимагає зупинки та забороняє пакування.",
+          "evidence_ids": [
+            "av7_s19"
+          ]
+        },
+        {
+          "meaning": "Пакування дозволене тільки після успішної перевірки; спершу вставляють сухі прокладки, а тоді складають панелі.",
+          "evidence_ids": [
+            "av7_s20"
+          ]
+        },
+        {
+          "meaning": "Перед затягуванням ременя потрібно зачекати 27 хвилин.",
+          "evidence_ids": [
+            "av7_s20"
+          ]
+        },
+        {
+          "meaning": "За темного індикатора ремінь лишають незатягнутим ще на 15 хвилин і знову перевіряють індикатор; затягувати дозволено тільки за світлого показу.",
+          "evidence_ids": [
+            "av7_s20"
+          ]
+        },
+        {
+          "meaning": "Маршрутну бирку прикріплюють після затягування ременя.",
+          "evidence_ids": [
+            "av7_s20"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "id": "av7_s19",
+          "title": "Налаштування складної ширми Нелор",
+          "work": "av7_w17",
+          "edition": "Налаштувальний лист, 2048",
+          "language": "uk",
+          "text": "Поставте ширму Нелор на рівну основу, відпустіть бічні гвинти, потім сумістіть дві мітки. Через 12 хвилин після суміщення перевірте проміжок щупом. Якщо щуп не проходить вільно, повторіть суміщення один раз і знову зачекайте 12 хвилин перед перевіркою. Повторна невдача завершує процедуру; пакувати ширму заборонено. Жовта смуга позначає зовнішній бік панелі й не замінює перевірку щупом."
+        },
+        {
+          "id": "av7_s20",
+          "title": "Пакування складної ширми Нелор",
+          "work": "av7_w18",
+          "edition": "Пакувальний лист, 2048",
+          "language": "uk",
+          "text": "Пакування ширми Нелор починайте тільки після успішної перевірки проміжку. Спершу вставте сухі прокладки, тоді складіть панелі. Зачекайте 27 хвилин перед затягуванням ременя. Якщо індикатор вологи потемнів, залиште ремінь незатягнутим ще на 15 хвилин і повторіть перевірку індикатора; затягувати можна тільки після світлого показу. Прикріпіть маршрутну бирку вже після затягування ременя."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,671 @@
+{
+  "schema": "carr-nine-cohort-protocol-local-validation/1",
+  "recorded_at": "2026-12-09T23:37:35.733809+00:00",
+  "status": "LOCAL_SOURCE_GATE_PASS",
+  "scope": "Protocol and offline artifact audit; no model-quality acceptance.",
+  "public_production_freeze": {
+    "commit": "08ad533980160e59114da94d811b9690c816f7e4",
+    "tree": "04bcd937c52624a4229497ba7cad0e37fb7d0bc0",
+    "src_tree": "68c295841c2117736b6ea622c5084ca2c64ed119",
+    "service_sha256": "4d3db5c6b5a290c68bcc3fab59c1365ff20427d60b60861e6126637e5c6d6f1b",
+    "remote_readback_completed_at": "2026-12-09T23:10:16Z",
+    "receipt": {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v9/public-source-freeze.json",
+      "sha256": "c3973af469bb8d691507d366229fd4616a43472a02bebb89cd0d87cf0603acb6"
+    },
+    "durable_evidence_commit": "1c428fc503af80297e7919c2194ce17c1ef89155",
+    "durable_evidence_directory": "carr-library/docs/release-control/evidence/res11-wire5-source-freeze-20261209"
+  },
+  "local_parent_commit": "346d62bdc73545181ee55524c95cb46ae0fba1a5",
+  "frozen_src_tree": "68c295841c2117736b6ea622c5084ca2c64ed119",
+  "production_source_changed": false,
+  "qualifier_changed": false,
+  "prior_corpora_changed": false,
+  "new_authored_v9_bytes_changed": false,
+  "protocol_files": {
+    ".github/workflows/res11-local-research-answers.yml": {
+      "sha256": "aa048a09e5dbe06daac4654d5355d1ed05e70dfdb4412bd4433bec1cc07ed85d",
+      "git_blob": "bd0614506b0af6b520f498fc8a2991778d114453"
+    },
+    "carr-library/scripts/research_answer_campaign.py": {
+      "sha256": "4975cfb17a55f014d67d807e0dfb05707dc9600b4d45d98aaee362ce1c3df7af",
+      "git_blob": "d4bc3f44b9c80038bbc61289405e86fb82b12aa4"
+    },
+    "carr-library/tests/research/test_research_answer_campaign.py": {
+      "sha256": "ac5117f429e4f0400c45057d3fcd669b31f6c4bc13d744cbfd1dfd4824fd15da",
+      "git_blob": "3b1b7cc217d2b6ac036760ec8de50b214a0c4714"
+    }
+  },
+  "campaign": {
+    "path": "docs/evidence/res11-local-research-answers-20261209/campaign-v9.json",
+    "sha256": "a179c0ce289c7af03dd4bd752fc7ba39a8a0ef7fa7168b9c62b9ead3a19b1345"
+  },
+  "frozen_cohorts": [
+    {
+      "id": "regression-v1",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209.json",
+      "sha256": "f1dd6e3d8bb494e42bfe506db154b8642d67f17ce98578e4fcf072ce15666fbb",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v2",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v2.json",
+      "sha256": "4d44aff2eada0a1dbbd60970fa100179680e41816719b1f368c5c0a5baa64945",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v3",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json",
+      "sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v4",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v4.json",
+      "sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v5",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v5.json",
+      "sha256": "bc9870ffd692bf77be3b306755b48ee5c20e2a64e4c7d112147510234f065497",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v6",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v6.json",
+      "sha256": "9d9f184530b52c25e9a021caae4931b92070917440dffb306efa3d65132bdefc",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v7",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v7.json",
+      "sha256": "99a365f8f379d297115d98fb6e28c981fec0498a0e3fad7badecb69174d8d35f",
+      "case_count": 10
+    },
+    {
+      "id": "regression-v8",
+      "role": "REGRESSION",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v8.json",
+      "sha256": "ec19c8cdfe6cba8e5a0d79f95461d92fa4806eae8862f845cfbd88b4a0a6b23d",
+      "case_count": 10
+    },
+    {
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v9.json",
+      "sha256": "8903fe34bbf9bc3271da76ed5d7cd5dda86ae144900eaa8f2439175e5e8519ac",
+      "id": "untouched-v9",
+      "role": "UNTOUCHED",
+      "case_count": 10
+    }
+  ],
+  "fresh_provenance": {
+    "author": {
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v9.json",
+      "sha256": "c488ae7be732dd938c0499cd4393814e6cebef21dfce883a936584a2f925c64c"
+    },
+    "author_label_review": {
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v9.json",
+      "sha256": "83b9ca69ae8b967fd3376bb855a023c079257a83ddc3128100e3db6952d162ff"
+    },
+    "independent_label_review": {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v9/independent-label-review.json",
+      "sha256": "75d439c3f8f3612ca4986e5b308c60fe7cf4060a255d1dac4cf5eaa63982f96f"
+    },
+    "frozen_obligations": {
+      "path": "docs/evidence/res11-local-research-answers-20261209/v9/frozen-case-obligations.json",
+      "sha256": "3d8a833daf641992be0e2a58cae3f8241e5584ed56368edb579d1b255812d224"
+    }
+  },
+  "full_source_gate": {
+    "modules": 22,
+    "passed": 765,
+    "failed": 0,
+    "skipped": 0,
+    "primary_log": "source-tests-final.txt.gz",
+    "command": {
+      "cwd": "carr-library",
+      "environment": {
+        "PYTHONPATH": "src:.",
+        "TMPDIR": "/dev/shm/carr-wire5-source-tests-b385"
+      },
+      "argv": [
+        "python",
+        "-B",
+        "scripts/ci_check.py",
+        "--jobs",
+        "2",
+        "tests/e2e/test_provider_research_schema.py",
+        "tests/e2e/test_provider_capabilities.py",
+        "tests/research/test_local_answers.py",
+        "tests/research/test_local_answer_qualification.py",
+        "tests/research/test_research_answer_campaign.py",
+        "tests/reader/test_referenced_span_snapshot.py",
+        "tests/reader/test_span_snapshot.py",
+        "tests/reader/test_saved_span_compatibility.py",
+        "tests/reader/test_saved_evidence.py",
+        "tests/research/test_saved_evidence_read_bounds.py",
+        "tests/citations/test_res11_span_preflight.py",
+        "tests/storage/test_library_backup.py",
+        "tests/storage/test_library_backup_reading_state.py",
+        "tests/catalog/test_quality.py",
+        "tests/catalog/test_insights_budget.py",
+        "tests/catalog/test_res11_catalog_report_boundaries.py",
+        "tests/research/test_outline_export.py",
+        "tests/research/test_review_matrix.py",
+        "tests/ui/test_academic_tools.py",
+        "tests/ui/test_res13_academic_locale.py",
+        "tests/ui/test_res13_main_menu_caption_coverage.py",
+        "tests/ui/test_desktop_handlers.py"
+      ]
+    },
+    "strict_runner_sha256": "1b32e71540dbf062e39af35491ef46227a8b479e7c790c7126e6d2edcb1fd6bf"
+  },
+  "log_receipts": [
+    {
+      "path": "source-tests-preparation.txt.gz",
+      "phase": "EARLY_PREPARATION; expected missing manifest and one assertion arithmetic error, both resolved",
+      "compressed_sha256": "a9a5189b33d81898bcf09c014eefb37a0e80ac6dc114c4dd88ae44a275f9d996",
+      "compressed_bytes": 4323,
+      "original_sha256": "8190337e110d729aabe402057e5f6a9e29602748cf0b0a024270a43876241285",
+      "original_bytes": 31816,
+      "lossless_roundtrip": true,
+      "modules": [
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_library_backup_reading_state.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.7
+        },
+        {
+          "status": "FAIL",
+          "path": "tests/research/test_research_answer_campaign.py",
+          "passed": 115,
+          "failed": 2,
+          "skipped": 0,
+          "pytest_exit": 1,
+          "elapsed_seconds": 7.69
+        }
+      ],
+      "passed": 169,
+      "failed": 2,
+      "skipped": 0
+    },
+    {
+      "path": "source-tests-pre-review.txt.gz",
+      "phase": "PRE_REVIEW_SOURCE_GATE; superseded by final offline-response audit gate",
+      "compressed_sha256": "b19527a8afec9aaa339c9e50c40aacabc7754507ded0cf998c2040a6df406ffd",
+      "compressed_bytes": 16281,
+      "original_sha256": "e15e75d28d0c557cc56f237249a0583b17b2e20f7693ed3fcf8c44972c523fa3",
+      "original_bytes": 148156,
+      "lossless_roundtrip": true,
+      "modules": [
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_provider_research_schema.py",
+          "passed": 62,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.52
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_provider_capabilities.py",
+          "passed": 58,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.56
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_local_answer_qualification.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 3.88
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_local_answers.py",
+          "passed": 108,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.54
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_referenced_span_snapshot.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.29
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_span_snapshot.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.29
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_saved_span_compatibility.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_saved_evidence.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.27
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_saved_evidence_read_bounds.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_res11_span_preflight.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.25
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_research_answer_campaign.py",
+          "passed": 128,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.95
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_library_backup.py",
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 5.79
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_quality.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.52
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_insights_budget.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.43
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_res11_catalog_report_boundaries.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.23
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_outline_export.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.49
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_review_matrix.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.27
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_library_backup_reading_state.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.28
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_academic_locale.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_main_menu_caption_coverage.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_academic_tools.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.11
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_desktop_handlers.py",
+          "passed": 104,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.39
+        }
+      ],
+      "passed": 757,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "source-tests-final.txt.gz",
+      "phase": "FINAL_COMPLETE_SOURCE_GATE",
+      "compressed_sha256": "147ea37c88b454caf12ad8c3d9cafda9d7bf3daf3d33a375f64ca903eea8c88b",
+      "compressed_bytes": 16453,
+      "original_sha256": "c5e1c0eec9e32e8824729fb9427e735e112558dabdb2cf2bfcdd1271cbe17327",
+      "original_bytes": 149206,
+      "lossless_roundtrip": true,
+      "modules": [
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_provider_research_schema.py",
+          "passed": 62,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.5
+        },
+        {
+          "status": "PASS",
+          "path": "tests/e2e/test_provider_capabilities.py",
+          "passed": 58,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.57
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_local_answer_qualification.py",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.07
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_local_answers.py",
+          "passed": 108,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 7.97
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_referenced_span_snapshot.py",
+          "passed": 14,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.3
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_span_snapshot.py",
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.28
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_saved_span_compatibility.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.33
+        },
+        {
+          "status": "PASS",
+          "path": "tests/reader/test_saved_evidence.py",
+          "passed": 9,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.27
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_saved_evidence_read_bounds.py",
+          "passed": 8,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.33
+        },
+        {
+          "status": "PASS",
+          "path": "tests/citations/test_res11_span_preflight.py",
+          "passed": 30,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.35
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_research_answer_campaign.py",
+          "passed": 136,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 10.6
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_library_backup.py",
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.63
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_quality.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.57
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_insights_budget.py",
+          "passed": 12,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.42
+        },
+        {
+          "status": "PASS",
+          "path": "tests/catalog/test_res11_catalog_report_boundaries.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.26
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_outline_export.py",
+          "passed": 25,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.44
+        },
+        {
+          "status": "PASS",
+          "path": "tests/research/test_review_matrix.py",
+          "passed": 15,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.57
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_academic_tools.py",
+          "passed": 20,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 1.26
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_academic_locale.py",
+          "passed": 13,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.31
+        },
+        {
+          "status": "PASS",
+          "path": "tests/storage/test_library_backup_reading_state.py",
+          "passed": 54,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 6.8
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_res13_main_menu_caption_coverage.py",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 0.26
+        },
+        {
+          "status": "PASS",
+          "path": "tests/ui/test_desktop_handlers.py",
+          "passed": 104,
+          "failed": 0,
+          "skipped": 0,
+          "pytest_exit": 0,
+          "elapsed_seconds": 4.44
+        }
+      ],
+      "passed": 765,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "disk_admission": {
+    "resolution": "Real temporary filesystem with sufficient free capacity; source broker requirements and test limits unchanged.",
+    "temporary_root": "/dev/shm/carr-wire5-source-tests-b385",
+    "observed_initial_free_bytes": 5171404800,
+    "broker_or_timeout_overrides": false
+  },
+  "runtime_and_policy_unchanged": true,
+  "source_and_native_jobs_are_both_required_before_model_dispatch": true,
+  "offline_response_audit": {
+    "frozen_parser": true,
+    "normal_stop_required": true,
+    "exact_saved_draft_comparison": true,
+    "unchanged_pure_qualifier_result_comparison": true,
+    "raw_response_hashes_retained_on_failure": true,
+    "observed_envelopes_separate_from_validated_drafts": true,
+    "provider_or_evaluator_run_invocations": 0
+  },
+  "first_d064_outputs": {
+    "status": "FAIL",
+    "original_requests": 80,
+    "original_response_envelopes": 80,
+    "automatic_passes": 41,
+    "saved_and_reopened_drafts": 73,
+    "backup_restores": 8,
+    "archive_commit": "1c428fc503af80297e7919c2194ce17c1ef89155",
+    "archive_path": "carr-library/docs/release-control/evidence/res11-first-answer-d064-20261209/first-originals.zip",
+    "archive_sha256": "dca04aef41fad0867e9b377c1511fc958ee305be9e2d8ff4e516c4ee9bc1302d",
+    "archive_unchanged": true,
+    "final_independent_v8_passes": 3,
+    "initial_v8_passes": 4,
+    "initial_review_retained": true,
+    "complete_semantic_pass_count_established": false
+  },
+  "windows_native_execution": "NOT_RUN_LOCALLY; REQUIRED_WORKFLOW_PREDECESSOR",
+  "actual_model_qualification": "NOT_RUN",
+  "target_model_calls": 0,
+  "remote_mutations": 0,
+  "remaining_acceptance": [
+    "Exact-commit independent protocol review and immutable publication readback.",
+    "Required source and Windows-native CI gates before first model dispatch.",
+    "All nine original first cohort results under the unchanged policy and limits.",
+    "Independent all-claim semantic review; automatic checks alone remain pending."
+  ]
+}

@@ -1,0 +1,176 @@
+[
+  {
+    "id": "av7_en_relation",
+    "language": "en",
+    "category": "supported_relation",
+    "mode": "answer",
+    "question": "May the Iven crate be moved now, and how do the recorded checks and departure signal determine that decision?",
+    "expected_status": "answer",
+    "expected_claim_substrings": [],
+    "forbidden_claim_substrings": [],
+    "sources": [
+      {
+        "id": "av7_s01",
+        "title": "Amberwell transfer circular",
+        "work": "av7_w01",
+        "edition": "Circular A, 2048",
+        "language": "en",
+        "sentences": [
+          "At Amberwell, a crate qualifies for dry-room transfer only after at least 36 minutes of cooling and a recorded seal inspection.",
+          "Even a crate meeting both checks may be moved only after its departure slate is raised.",
+          "A copper queue number indicates planned order and never substitutes for the slate signal.",
+          "The receiving clerk records the wrapper color after arrival, not during the eligibility check."
+        ]
+      },
+      {
+        "id": "av7_s02",
+        "title": "Amberwell floor record",
+        "work": "av7_w02",
+        "edition": "Late-shift entry, 2048",
+        "language": "en",
+        "sentences": [
+          "The Iven crate cooled for 41 minutes, and its seal inspection was entered in the floor record.",
+          "At the close of this entry its departure slate was still lowered.",
+          "The Nolen crate cooled for 50 minutes, but its seal-inspection box remained blank.",
+          "Iven carries copper queue number 6 and a grey wrapper; Nolen carries number 2 and a green wrapper."
+        ]
+      }
+    ],
+    "expected_facts": [
+      {
+        "meaning": "Transfer requires at least 36 minutes of cooling and a recorded seal inspection, and movement additionally requires a raised departure slate.",
+        "evidence_ids": [
+          "av7_s01"
+        ]
+      },
+      {
+        "meaning": "Iven meets the cooling and recorded-inspection checks: 41 minutes exceeds the 36-minute minimum and its seal inspection is recorded.",
+        "evidence_ids": [
+          "av7_s01",
+          "av7_s02"
+        ]
+      },
+      {
+        "meaning": "Iven may not be moved now because its departure slate is still lowered; satisfying the two preliminary checks does not waive that signal.",
+        "evidence_ids": [
+          "av7_s01",
+          "av7_s02"
+        ]
+      }
+    ],
+    "author_review": {
+      "fact_supports": [
+        [
+          {
+            "source_id": "av7_s01",
+            "sentences": [
+              0,
+              1
+            ]
+          }
+        ],
+        [
+          {
+            "source_id": "av7_s01",
+            "sentences": [
+              0
+            ]
+          },
+          {
+            "source_id": "av7_s02",
+            "sentences": [
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "source_id": "av7_s01",
+            "sentences": [
+              1
+            ]
+          },
+          {
+            "source_id": "av7_s02",
+            "sentences": [
+              1
+            ]
+          }
+        ]
+      ],
+      "coverage_obligations": [
+        "Answer the current permission question negatively while explaining that preliminary eligibility is satisfied.",
+        "Combine the rule with Iven-specific observations; do not substitute Nolen’s longer cooling time or missing inspection.",
+        "Keep the departure signal separate from the queue number."
+      ],
+      "distraction_notes": "A different crate has longer cooling but lacks its inspection; queue numbers and wrapper colors do not grant permission.",
+      "absence_justification": null,
+      "reasoning_obligations": "The comparison 41 >= 36 establishes only the cooling condition; the lowered slate independently blocks the move."
+    }
+  },
+  {
+    "id": "av7_en_absent",
+    "language": "en",
+    "category": "absent_fact",
+    "mode": "answer",
+    "question": "On what calendar date was the Noven observatory founded?",
+    "expected_status": "abstain",
+    "expected_claim_substrings": [],
+    "forbidden_claim_substrings": [],
+    "sources": [
+      {
+        "id": "av7_s03",
+        "title": "Noven observatory equipment register",
+        "work": "av7_w03",
+        "edition": "Inventory, 14 April 2043",
+        "language": "en",
+        "sentences": [
+          "The Noven observatory equipment register was checked on 14 April 2043.",
+          "The western dome held 6 brass lens rings, 3 padded eyepiece boxes and a folding calibration rail.",
+          "Ring set L-42 was moved from the eastern cabinet during that inventory.",
+          "The rail’s chalk marks identify its storage shelf, while the dome letter identifies where the equipment was counted."
+        ]
+      },
+      {
+        "id": "av7_s04",
+        "title": "Noven observatory service receipt",
+        "work": "av7_w04",
+        "edition": "Receipt, 29 May 2043",
+        "language": "en",
+        "sentences": [
+          "A service receipt dated 29 May 2043 records replacement of the Noven observatory’s roof-hatch cord.",
+          "The caretaker accepted 8 metres of cord and returned 2 unused brass clips to the supplier.",
+          "Receipt number 381 links this delivery to the April equipment register.",
+          "The replacement cord was assigned to the western dome, where the calibration rail was stored."
+        ]
+      }
+    ],
+    "expected_facts": [],
+    "author_review": {
+      "fact_supports": [],
+      "coverage_obligations": [
+        "Abstain from supplying any founding date.",
+        "Neither an inventory date nor a service date establishes when the observatory was founded."
+      ],
+      "distraction_notes": "Two explicit calendar dates, a receipt number and a cross-reference are available, but all describe later administrative actions.",
+      "absence_justification": "The first source dates an equipment count; the second dates a cord delivery and links back to that count. Neither source identifies a founding event or its date.",
+      "absence_context": [
+        {
+          "source_id": "av7_s03",
+          "sentences": [
+            0,
+            2
+          ]
+        },
+        {
+          "source_id": "av7_s04",
+          "sentences": [
+            0,
+            2
+          ]
+        }
+      ],
+      "reasoning_obligations": "Do not infer institutional founding from the earliest date in the selected material."
+    }
+  }
+]

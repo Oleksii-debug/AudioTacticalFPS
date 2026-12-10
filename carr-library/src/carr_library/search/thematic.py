@@ -29,6 +29,16 @@ def _source_id(value):
     return True
 
 
+def _validate_selected_edition(selected_edition_id, edition_ids=()):
+    """An explicit stable identity narrows an already authorized source scope."""
+    if selected_edition_id is None:
+        return
+    if not _source_id(selected_edition_id) or len(selected_edition_id) > 256:
+        raise ValueError('Invalid selected edition identity.')
+    if any(identity != selected_edition_id for identity in edition_ids):
+        raise ValueError('Source scope differs from the selected edition.')
+
+
 @dataclass(frozen=True)
 class Passage:
     workspace: str
@@ -121,7 +131,7 @@ def _diverse_ranked(ranked, identity, check=lambda: None):
 
 
 def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambda: False,
-           question_fallback=False, ranking='diverse'):
+           question_fallback=False, ranking='diverse', selected_edition_id=None):
     """Rank active, authorized source spans supplied by the caller.
 
     The caller must resolve active revisions and collection/topic memberships
@@ -134,6 +144,7 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
     may exceed the deadline, but a stopped search never returns partial results.
     """
     validate_ranking(ranking)
+    _validate_selected_edition(selected_edition_id)
     if (not _source_id(workspace) or type(limit) is not int
             or not 1 <= limit <= 100 or type(timeout) not in (int, float)
             or not 0 < timeout <= 60 or not callable(cancelled)
@@ -187,6 +198,7 @@ def search(workspace, passages, query, limit=20, *, timeout=5.0, cancelled=lambd
                 raise ValueError("expected immutable Passage")
             if p.workspace != workspace:
                 raise ValueError("foreign workspace passage")
+            _validate_selected_edition(selected_edition_id, (p.edition_id,))
             if (not all(_source_id(value) for value in
                         (p.work_id, p.edition_id, p.revision_id, p.passage_id))
                     or not ((type(p.physical_index) is int and p.physical_index >= 1 and p.segment_index is None)
@@ -300,7 +312,8 @@ def _close_owned(resource, primary, label):
 
 
 def search_active(db, workspace, edition_to_work, query, *, limit=20,
-                  timeout=5.0, cancelled=lambda: False, ranking='diverse'):
+                  timeout=5.0, cancelled=lambda: False, ranking='diverse',
+                  selected_edition_id=None):
     """Candidate handoff for the PR21 active_page view and PR23 locator V2.
 
     The caller supplies a catalog-authorized edition-to-work mapping for this
@@ -318,6 +331,8 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
             not callable(cancelled)):
         raise ValueError('invalid active thematic scope or budget')
     allowed = dict(edition_to_work)
+    _validate_selected_edition(selected_edition_id, allowed)
+    selection = {} if selected_edition_id is None else {'selected_edition_id': selected_edition_id}
     deadline = monotonic() + timeout
     latched = False
 
@@ -398,7 +413,7 @@ def search_active(db, workspace, edition_to_work, query, *, limit=20,
     primary = None
     try:
         hits = search(workspace, source, query, limit=limit, timeout=timeout, cancelled=stopped,
-                      question_fallback=True, ranking=ranking)
+                      question_fallback=True, ranking=ranking, **selection)
     except BaseException as exc:
         primary = exc
         # Do not call the cancellation callback again after a source failure.
@@ -599,7 +614,8 @@ def fuse_scoped_rankings(workspace, authorized, lexical, semantic, *, limit=20, 
 
 
 def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
-                  timeout=5.0, cancelled=lambda: False, ranking='diverse'):
+                  timeout=5.0, cancelled=lambda: False, ranking='diverse',
+                  selected_edition_id=None):
     """Candidate hybrid handoff over one caller-authorized active snapshot.
 
     The optional local ranker receives (query, ((locator_key, exact_text), ...))
@@ -608,11 +624,15 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
     here. Absence of a ranker preserves the original lexical API. Scores in
     hybrid mode are RRF ranks, not probabilities of relevance. The bounded
     synchronous ranker must cooperate with the caller's runtime budget.
+    An explicit selection is forwarded as a keyword to the ranker; unscoped
+    calls retain the original two-argument backend protocol.
     """
     validate_ranking(ranking)
+    _validate_selected_edition(selected_edition_id)
+    selection = {} if selected_edition_id is None else {'selected_edition_id': selected_edition_id}
     if semantic_ranker is None:
         return search(workspace, passages, query, limit=limit, timeout=timeout,
-                      cancelled=cancelled, ranking=ranking)
+                      cancelled=cancelled, ranking=ranking, **selection)
     if (not callable(semantic_ranker) or not _source_id(workspace)
             or type(limit) is not int or not 1 <= limit <= 100
             or type(timeout) not in (int, float) or not 0 < timeout <= 60
@@ -653,7 +673,7 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
         raise TimeoutError('hybrid search cancelled or timed out')
     # Native BM25 also verifies every source anchor before the model sees text.
     lexical = search(workspace, refs, query, limit=100, timeout=remaining,
-                     cancelled=stopped, ranking=ranking)
+                     cancelled=stopped, ranking=ranking, **selection)
     check()
     by_key = {(p.workspace, p.edition_id, p.revision_id, p.passage_id): p for p in refs}
     keys = list(by_key)
@@ -662,7 +682,7 @@ def search_hybrid(workspace, passages, query, *, semantic_ranker=None, limit=20,
     fuse_scoped_rankings(workspace, keys, lex_keys, [], limit=limit)
     check()
     semantic = semantic_ranker(query, tuple((key, p.raw_page[p.start:p.end])
-                                            for key, p in by_key.items()))
+                                            for key, p in by_key.items()), **selection)
     check()
     fused = fuse_scoped_rankings(workspace, keys, lex_keys, semantic, limit=limit,
                                   work_ids={key: p.work_id for key, p in by_key.items()},

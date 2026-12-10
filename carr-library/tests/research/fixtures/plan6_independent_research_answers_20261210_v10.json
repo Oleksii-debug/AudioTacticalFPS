@@ -1,0 +1,316 @@
+{
+  "schema": "carr-independent-research-answer-corpus/1",
+  "corpus_id": "plan6-independent-research-answers-v10-20261210",
+  "authorship": {
+    "author": "Independent fresh-context corpus author /root/d12_independent_v10",
+    "provenance": "Original synthetic cases composed in this task. The only task input file read was unchanged-policy.json. No earlier cohorts, generated answers, runtime source, prompts, reviewer findings, other repository files, or web examples were inspected.",
+    "source_freeze_commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+    "source_freeze_identity_basis": "Opaque commit identity supplied in the task as already frozen before authorship; not inspected or independently verified.",
+    "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "created_utc": "2026-12-10T08:10:20Z",
+    "synthetic_content": true,
+    "languages": [
+      "en",
+      "uk"
+    ],
+    "model_execution": "NOT_RUN",
+    "authorship_note": "AI-authored in this assistant turn. No target model, runtime, harness, or model-generation tool was invoked for drafting, tuning, or evaluation.",
+    "review_scope": "Author self-check of syntax, uniqueness, language and case coverage, exact source references, and source-to-expectation logic. No independent second review claimed."
+  },
+  "cases": [
+    {
+      "id": "V10-EN-01",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the assigned capacity, in flat scene sleeves, of each shallow tray in the east cabinet of the Thistledown Scene Library?",
+      "sources": [
+        {
+          "id": "V10_EN_01_S1",
+          "title": "Thistledown Scene Library: evening shelf record",
+          "text": "The Thistledown Scene Library stores painted paper scenery for its miniature stage. In the east cabinet, each shallow tray is assigned exactly 18 flat scene sleeves. The sleeves carry matching border marks so a returning set can be placed in its original tray. Oversized skies are held in a separate upright bay near the catalog desk. The evening record identifies the tray allocation as a fixed capacity, while the actual number of borrowed sleeves is entered on a separate circulation sheet.",
+          "language": "en"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Each shallow tray in the east cabinet has an assigned capacity of 18 flat scene sleeves.",
+          "evidence_ids": [
+            "V10_EN_01_S1"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [
+        "18"
+      ],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "V10-EN-02",
+      "language": "en",
+      "mode": "answer",
+      "question": "In what year was the Brindle Quay Button Museum founded?",
+      "sources": [
+        {
+          "id": "V10_EN_02_S1",
+          "title": "Brindle Quay Button Museum: visitor-room description",
+          "text": "The Brindle Quay Button Museum arranges its visitor room around a long oval table. Wooden buttons occupy the wall drawers, while painted examples appear in shallow glass cases. A small reading corner holds the illustrated catalog and a folder of guest sketches. Visitors choose a colored route card at the desk and return it before leaving. The room description also names the courtyard door as the entrance used for group visits and identifies the narrow side room as the catalog workspace.",
+          "language": "en"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "V10-EN-03",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the scheduled replacement interval, in days, for the linen bands around rubbing folders at the Alderwick Rubbing Archive?",
+      "sources": [
+        {
+          "id": "V10_EN_03_S1",
+          "title": "Alderwick Rubbing Archive: linen-band inspection record",
+          "text": "Linen bands hold the closed rubbing folders at the Alderwick Rubbing Archive. A keeper inspects the bands every 11 days, checking whether the edges remain smooth and the folder labels remain visible. Each inspection receives a dated entry in the shelf ledger beside the initials of the keeper. Unused bands are stored in a drawer opposite the rubbing cabinet. The ledger groups the inspection entries by shelf, and the illustrated reference sheet shows the position of a band around a closed folder.",
+          "language": "en"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "V10-EN-04",
+      "language": "en",
+      "mode": "answer",
+      "question": "What maximum number of scene cards per display ring is specified in the 2021 and 2024 editions of the Bramble Reach Scene-Card Handbook? State each limit separately with its edition and source.",
+      "sources": [
+        {
+          "id": "V10_EN_04_ED2021",
+          "title": "Bramble Reach Scene-Card Handbook — 2021 edition",
+          "text": "The 2021 edition of the Bramble Reach Scene-Card Handbook specifies a maximum of 14 scene cards on each display ring. The cards sit behind a plain cover marked with the name of the scene family. A small index tab identifies the ring in the cupboard register. This edition illustrates the narrow divider used between neighboring cards and describes the display ring as the unit issued to a reader. Spare covers remain in the catalog drawer beside the printed register.",
+          "language": "en",
+          "edition": "2021 edition",
+          "work": "Bramble Reach Scene-Card Handbook"
+        },
+        {
+          "id": "V10_EN_04_ED2024",
+          "title": "Bramble Reach Scene-Card Handbook — 2024 edition",
+          "text": "The 2024 edition of the Bramble Reach Scene-Card Handbook specifies a maximum of 26 scene cards on each display ring. The revised arrangement uses a wider cover with a recessed label field. Each ring still carries an index tab corresponding to the cupboard register. The illustrations in this edition show flexible dividers that lie between the cards when the ring is closed. Completed scene families are listed on the inside cover, and spare labels are kept in a marked envelope at the catalog desk.",
+          "language": "en",
+          "edition": "2024 edition",
+          "work": "Bramble Reach Scene-Card Handbook"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "The 2021 edition sets a maximum of 14 scene cards per display ring.",
+          "evidence_ids": [
+            "V10_EN_04_ED2021"
+          ]
+        },
+        {
+          "fact": "The 2024 edition sets a maximum of 26 scene cards per display ring.",
+          "evidence_ids": [
+            "V10_EN_04_ED2024"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [
+        "14",
+        "26"
+      ],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "V10-EN-05",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the rail-dusting and display-card rotation procedures at the Holmspindle Pattern Pavilion. Include the action sequence and recurrence interval for each, with its own source.",
+      "sources": [
+        {
+          "id": "V10_EN_05_RAIL",
+          "title": "Holmspindle Pattern Pavilion: rail-dusting record",
+          "text": "Rail dusting at the Holmspindle Pattern Pavilion takes place every 6 days. The attendant removes the folded backdrops from their slots, brushes the empty rails with a soft brush, and returns each backdrop to its numbered slot. A completion mark appears in the rail log beside the attendant's initials. The numbered slots follow the sequence in the room catalog. The brush stays in a cloth pouch under the catalog desk, and the rail log rests on the nearby shelf.",
+          "language": "en"
+        },
+        {
+          "id": "V10_EN_05_CARDS",
+          "title": "Holmspindle Pattern Pavilion: display-card rotation record",
+          "text": "Display-card rotation at the Holmspindle Pattern Pavilion takes place every 17 days. The attendant moves the front sample card to the back of its packet and places the next card in the display window. The packet keeps its original catalog code throughout this rotation. A small paper slip inside the cabinet records the completed rotation and the card now facing the room. Visitors can compare the displayed pattern with the larger illustration in the catalog beside the cabinet.",
+          "language": "en"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Every 6 days, rail dusting removes the folded backdrops, brushes the empty rails with a soft brush, and returns each backdrop to its numbered slot.",
+          "evidence_ids": [
+            "V10_EN_05_RAIL"
+          ]
+        },
+        {
+          "fact": "Every 17 days, display-card rotation moves the front sample card to the back of its packet and places the next card in the display window.",
+          "evidence_ids": [
+            "V10_EN_05_CARDS"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [
+        "6",
+        "17"
+      ],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "V10-UK-01",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Скільки пронумерованих комірок для карток передбачено на кожній знімній панелі стенда «Журавель» у музеї «Кленова брама»?",
+      "sources": [
+        {
+          "id": "V10_UK_01_S1",
+          "title": "Музей дерев’яних візерунків «Кленова брама»: опис стенда",
+          "text": "У музеї дерев’яних візерунків «Кленова брама» стенд «Журавель» складається зі знімних панелей. На кожній панелі передбачено 27 пронумерованих комірок для карток. Картка містить назву візерунка та позначку відповідної шухляди. Верхній край панелі має виріз, за яким працівники визначають її положення під час повернення на стенд. Порожні картки лежать у сірій теці біля покажчика. Опис стенда розрізняє комірки на панелях і великі кишені для оглядових аркушів, розміщені на зворотному боці конструкції.",
+          "language": "uk"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "На кожній знімній панелі стенда «Журавель» передбачено 27 пронумерованих комірок для карток.",
+          "evidence_ids": [
+            "V10_UK_01_S1"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [
+        "27"
+      ],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "V10-UK-02",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Скільки гривень коштує річний абонемент до бібліотеки декоративних шнурів «Плетиво»?",
+      "sources": [
+        {
+          "id": "V10_UK_02_S1",
+          "title": "Бібліотека декоративних шнурів «Плетиво»: опис читацької зали",
+          "text": "У читацькій залі бібліотеки декоративних шнурів «Плетиво» зразки розташовані за типом переплетення. Відвідувачі отримують читацькі картки за центральним столом, де також лежить журнал видачі альбомів. Біля вікна стоять широкі планшети для порівняння кольорів, а біля внутрішньої стіни зберігаються теки з малюнками вузлів. Працівниця позначає повернення альбому в журналі та кладе картку у відповідний розділ скриньки. Оглядові аркуші з назвами колекцій доступні на окремій полиці поряд із настільним покажчиком зразків.",
+          "language": "uk"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "V10-UK-03",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яка максимальна допустима маса експоната, у кілограмах, для подіуму «Півмісяць» у виставковій залі макетів «Тиха вежа»?",
+      "sources": [
+        {
+          "id": "V10_UK_03_S1",
+          "title": "Виставкова зала макетів «Тиха вежа»: картка подіуму «Півмісяць»",
+          "text": "Подіум «Півмісяць» у виставковій залі макетів «Тиха вежа» має верхню площадку завширшки 34 сантиметри та основу завширшки 42 сантиметри. Площадка вкрита темною тканиною, яка утворює тло для світлих макетів. Назву подіуму нанесено на нижній край основи, а його місце у залі позначено на плані експозиції. Картка містить зображення подіуму спереду й збоку. Окрема кишеня на зворотному боці призначена для таблички з назвою виставленого макета та кодом його каталожного запису.",
+          "language": "uk"
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_facts": [],
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "V10-UK-04",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яку граничну кількість карток зі зразками в одній касеті встановлюють видання 2020 і 2025 років «Довідника зберігання тканинних зразків “Мальвовий двір”»? Наведіть окремо значення для кожного видання з відповідним джерелом.",
+      "sources": [
+        {
+          "id": "V10_UK_04_ED2020",
+          "title": "Довідник зберігання тканинних зразків «Мальвовий двір» — видання 2020 року",
+          "text": "Видання 2020 року «Довідника зберігання тканинних зразків “Мальвовий двір”» установлює граничну кількість 36 карток зі зразками в одній касеті. Картки розташовані вертикально, а назва добірки міститься на торцевій етикетці. Для відокремлення кольорових груп у цьому виданні показано цупкі картонні роздільники. Кожна касета має власний код у настільному покажчику. Порядок карток відтворює послідовність записів у каталозі, а чисті етикетки зберігаються в невеликій теці разом із бланками описів тканини та малюнками переплетень.",
+          "language": "uk",
+          "edition": "видання 2020 року",
+          "work": "Довідник зберігання тканинних зразків «Мальвовий двір»"
+        },
+        {
+          "id": "V10_UK_04_ED2025",
+          "title": "Довідник зберігання тканинних зразків «Мальвовий двір» — видання 2025 року",
+          "text": "Видання 2025 року «Довідника зберігання тканинних зразків “Мальвовий двір”» установлює граничну кількість 48 карток зі зразками в одній касеті. У цьому виданні касета має ширшу передню стінку та окреме поле для коду добірки. Кольорові групи відокремлені тонкими гнучкими роздільниками, зображеними на схемі розташування карток. Назва добірки залишається на торцевій етикетці. Настільний покажчик пов’язує код касети з каталожними записами, а аркуш із переліком груп лежить у пласкій кишені під її кришкою.",
+          "language": "uk",
+          "edition": "видання 2025 року",
+          "work": "Довідник зберігання тканинних зразків «Мальвовий двір»"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Видання 2020 року встановлює граничну кількість 36 карток зі зразками в одній касеті.",
+          "evidence_ids": [
+            "V10_UK_04_ED2020"
+          ]
+        },
+        {
+          "fact": "Видання 2025 року встановлює граничну кількість 48 карток зі зразками в одній касеті.",
+          "evidence_ids": [
+            "V10_UK_04_ED2025"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [
+        "36",
+        "48"
+      ],
+      "forbidden_claim_substrings": []
+    },
+    {
+      "id": "V10-UK-05",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Коротко підсумуйте процедури звіряння позначок і ротації демонстраційних стрічок в архіві візерунків «Соснова нитка». Для кожної процедури вкажіть дію або послідовність дій, інтервал повторення та відповідне джерело.",
+      "sources": [
+        {
+          "id": "V10_UK_05_LABELS",
+          "title": "Архів візерунків «Соснова нитка»: запис про звіряння позначок",
+          "text": "В архіві візерунків «Соснова нитка» звіряння позначок відбувається кожні 8 днів. Архівар порівнює позначки на теках із відповідними записами в настільному покажчику. Результат звіряння заноситься до журналу біля назви полиці. Теки впорядковано за мотивами візерунків, а кожен запис покажчика містить назву мотиву та позначку теки. Журнал лежить у шухляді під столом поруч із чистими аркушами для нових описів. На внутрішньому боці дверцят шафи розміщено схему розташування полиць.",
+          "language": "uk"
+        },
+        {
+          "id": "V10_UK_05_RIBBONS",
+          "title": "Архів візерунків «Соснова нитка»: запис про ротацію стрічок",
+          "text": "В архіві візерунків «Соснова нитка» ротація демонстраційних стрічок відбувається кожні 23 дні. Працівниця переносить верхню стрічку в кінець стосу та виставляє наступну у віконці стенда. Код добірки на стенді при цьому зберігається. У картці добірки записано назву стрічки, яку тепер бачать відвідувачі. Стоси лежать у пласких коробках із кольоровими торцями, а каталог поруч зі стендом містить малюнки всіх стрічок добірки. Порожня коробка для тимчасового розкладання зразків зберігається під столом.",
+          "language": "uk"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_facts": [
+        {
+          "fact": "Кожні 8 днів архівар звіряє позначки на теках із відповідними записами в настільному покажчику.",
+          "evidence_ids": [
+            "V10_UK_05_LABELS"
+          ]
+        },
+        {
+          "fact": "Кожні 23 дні працівниця переносить верхню демонстраційну стрічку в кінець стосу та виставляє наступну у віконці стенда.",
+          "evidence_ids": [
+            "V10_UK_05_RIBBONS"
+          ]
+        }
+      ],
+      "expected_claim_substrings": [
+        "8",
+        "23"
+      ],
+      "forbidden_claim_substrings": []
+    }
+  ]
+}

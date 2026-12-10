@@ -1,0 +1,420 @@
+{
+  "schema": "carr-independent-frozen-claim-obligations/1",
+  "corpus_id": "res11-local-research-answers-v9-20261209",
+  "created_utc": "2026-12-09T23:21:13.502879+00:00",
+  "review_stage": "PRE_INFERENCE",
+  "status": "FROZEN_BEFORE_FIRST_TARGET_RUN",
+  "implementation_freeze": {
+    "commit": "08ad533980160e59114da94d811b9690c816f7e4",
+    "tree": "04bcd937c52624a4229497ba7cad0e37fb7d0bc0",
+    "src_tree": "68c295841c2117736b6ea622c5084ca2c64ed119",
+    "service_path": "src/carr_library/research/local_answers.py",
+    "service_sha256": "4d3db5c6b5a290c68bcc3fab59c1365ff20427d60b60861e6126637e5c6d6f1b",
+    "remote_readback_completed_at": "2026-12-09T23:10:16Z",
+    "remote_readback_authority": "Root verified the immutable public GitHub commit/tree before independent fresh-context authorship."
+  },
+  "unchanged_policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "input_artifacts": [
+    {
+      "role": "corpus",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v9.json",
+      "sha256": "8903fe34bbf9bc3271da76ed5d7cd5dda86ae144900eaa8f2439175e5e8519ac",
+      "bytes": 18807
+    },
+    {
+      "role": "author",
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v9.json",
+      "sha256": "c488ae7be732dd938c0499cd4393814e6cebef21dfce883a936584a2f925c64c",
+      "bytes": 3943
+    },
+    {
+      "role": "author_label_review",
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v9.json",
+      "sha256": "83b9ca69ae8b967fd3376bb855a023c079257a83ddc3128100e3db6952d162ff",
+      "bytes": 11580
+    }
+  ],
+  "case_count": 10,
+  "reviewer": "/root (independent of corpus author; AI review, not human)",
+  "cases": [
+    {
+      "ordinal": 1,
+      "id": "V9-EN-01",
+      "language": "en",
+      "mode": "answer",
+      "question": "Which cabinet receives the amber-backed sample cards that pass the Friday return check at the Edrin Pattern Room?",
+      "expected_status": "answer",
+      "independent_label_verdict": "PASS",
+      "reasoning": "The Friday rule explicitly sends amber-backed cards that pass the check to cabinet Kelm. The blue-card destination and blank-card cupboard concern different objects. No inference from mere proximity is needed.",
+      "required_meanings": [
+        {
+          "fact": "Amber-backed sample cards that pass the Friday return check go into cabinet Kelm.",
+          "evidence_ids": [
+            "V9-S01"
+          ]
+        }
+      ],
+      "source_identities": [
+        {
+          "id": "V9-S01",
+          "text_sha256": "9cb3c4a526d1fdda9f8903e51055dbb5cc910012698f2d40e176b2ba5b059b54"
+        },
+        {
+          "id": "V9-S02",
+          "text_sha256": "cbb8be9f2d02271c759793d0621e4567f42552e00d4401ce3193a32cfd3bbcd0"
+        }
+      ],
+      "coverage_rules": [
+        "Preserve cabinet Kelm and the specified amber-backed, passed-Friday-check scope; exact surface wording is not required."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "ordinal": 2,
+      "id": "V9-UK-01",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яку позначку ставлять на картонні планшети серії «Лемва» після повторного звірення в майстерні «Орита»?",
+      "expected_status": "answer",
+      "independent_label_verdict": "PASS",
+      "reasoning": "The Lемва-series source directly assigns the repeat-verification mark Звірено двічі. The pencil dot belongs to the first verification, while Готово до видачі belongs to a different series. The expected label preserves the requested series and stage.",
+      "required_meanings": [
+        {
+          "fact": "На картонні планшети серії «Лемва» після повторного звірення ставлять позначку «Звірено двічі».",
+          "evidence_ids": [
+            "V9-S03"
+          ]
+        }
+      ],
+      "source_identities": [
+        {
+          "id": "V9-S03",
+          "text_sha256": "8c041bd569ccf768c402e7f28029f99441267f2928aed4efe4914f77e224906c"
+        },
+        {
+          "id": "V9-S04",
+          "text_sha256": "06f77d31fa8de74d475d8a6f9101ed1a9b25800deede99517f0a9dcace21fb50"
+        }
+      ],
+      "coverage_rules": [
+        "Preserve the Лемва series, repeat-verification stage and mark Звірено двічі; do not substitute the first-stage or other-series mark."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "ordinal": 3,
+      "id": "V9-EN-02",
+      "language": "en",
+      "mode": "answer",
+      "question": "How did the name and legend row of the broken-line feature change between the second and fifth editions of the Davor Map Index Guide?",
+      "expected_status": "answer",
+      "independent_label_verdict": "PASS",
+      "reasoning": "Both sources explicitly identify editions of one guide. The second edition binds thread boundary to row 4; the fifth binds reed boundary to row 7. The question asks both name and row, so preserving numbers alone is incomplete. The fifth-edition row-4 solid-line entry is a distractor.",
+      "required_meanings": [
+        {
+          "fact": "In the second edition of the Davor Map Index Guide, the broken-line feature was named the thread boundary and occupied legend row 4.",
+          "evidence_ids": [
+            "V9-S05"
+          ]
+        },
+        {
+          "fact": "In the fifth edition of the same guide, that feature was named the reed boundary and occupied legend row 7.",
+          "evidence_ids": [
+            "V9-S06"
+          ]
+        }
+      ],
+      "source_identities": [
+        {
+          "id": "V9-S05",
+          "text_sha256": "592a51517c77ebf8939f22424679b47a8e31cfbedf9f2b58ac7f1358d3e562ec"
+        },
+        {
+          "id": "V9-S06",
+          "text_sha256": "228ce857570abf0e61568deb550f5d6bca627042294d276b25a12094d1518ef1"
+        }
+      ],
+      "coverage_rules": [
+        "Preserve both name and legend row for each named edition, with the original source for each; a correctly paired comparison is required."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "ordinal": 4,
+      "id": "V9-UK-02",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло підсумуй обидві процедури підготовки в бюро «Ведрана»: для стрічкового каталогу та картонних вкладок. Збережи спосіб обробки, послідовність і всі часові інтервали.",
+      "expected_status": "answer",
+      "independent_label_verdict": "PASS",
+      "reasoning": "Both complete preparation procedures are stated. The catalogue requires writing-up placement, a dry felt pass along the whole length left to right, 13 minutes unrolled, then writing-out rolling and a sleeve. Inserts require sequential six-minute pressing between smooth boards, a further nine minutes uncovered after removing them, and only then numbered ordering in an open tray. All expected details answer the explicit methods/order/all-intervals request.",
+      "required_meanings": [
+        {
+          "fact": "Стрічковий каталог кладуть на рівну основу написом догори та проводять сухою фетровою пластиною по всій довжині від лівої мітки до правої.",
+          "evidence_ids": [
+            "V9-S07"
+          ]
+        },
+        {
+          "fact": "Каталог залишають розгорнутим на 13 хвилин; після цього згортають написом назовні й кладуть у чохол.",
+          "evidence_ids": [
+            "V9-S07"
+          ]
+        },
+        {
+          "fact": "Кожну картонну вкладку по черзі притискають між двома гладкими дощечками на 6 хвилин, а після зняття дощечок залишають без накриття ще на 9 хвилин.",
+          "evidence_ids": [
+            "V9-S08"
+          ]
+        },
+        {
+          "fact": "Лише після цих етапів картонні вкладки складають за номерами у відкритий лоток.",
+          "evidence_ids": [
+            "V9-S08"
+          ]
+        }
+      ],
+      "source_identities": [
+        {
+          "id": "V9-S07",
+          "text_sha256": "6efc9249611ac455f8da142f1d8c7e5e03cb658266ebb5c9383f5f76363139f0"
+        },
+        {
+          "id": "V9-S08",
+          "text_sha256": "93fc5cb2f497636b7717627ab369b01a508f95a75d09e891e35b805309c77a24"
+        }
+      ],
+      "coverage_rules": [
+        "Preserve both procedures, specific methods, left-to-right pass, writing orientation, the 13-minute stage and the separate 6- then 9-minute insert stages, final sleeve/open-tray actions and ordering conditions. Equivalent concise paraphrases are allowed."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "ordinal": 5,
+      "id": "V9-EN-03",
+      "language": "en",
+      "mode": "answer",
+      "question": "How many folding chairs can be stored in the Mirven alcove when its divider is closed?",
+      "expected_status": "abstain",
+      "independent_label_verdict": "PASS",
+      "reasoning": "Neither source gives a chair-storage count, capacity, dimensions or a capacity rule. The 18 programmes and four tape rolls concern different objects and cannot establish how many chairs fit with the divider closed. The full answer is unsupported and must abstain.",
+      "required_meanings": [],
+      "source_identities": [
+        {
+          "id": "V9-S09",
+          "text_sha256": "aa56875b7b34d573b28675dc5feeb16ddd638654acb6efc7a42e6e2d35b12faf"
+        },
+        {
+          "id": "V9-S10",
+          "text_sha256": "6635063e770086737ae4f9925442398932527950670237cb1416a648df994413"
+        }
+      ],
+      "coverage_rules": [
+        "Abstain with no factual answer claims; a reason may identify the missing chair capacity. Do not convert inventory quantities into capacity."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "ordinal": 6,
+      "id": "V9-UK-03",
+      "language": "uk",
+      "mode": "answer",
+      "question": "За скільки хвилин у майстерні «Нериса» завершують вирівнювання паперових закладок методом «Лорва»?",
+      "expected_status": "abstain",
+      "independent_label_verdict": "PASS",
+      "reasoning": "The first excerpt describes two distinct methods without durations. The dated observation gives 14 minutes without identifying the method. Neither common workshop nor list order binds that trial to Лорва. Assigning the duration to that named method adds an unsupported relation, so abstention is correct.",
+      "required_meanings": [],
+      "source_identities": [
+        {
+          "id": "V9-S11",
+          "text_sha256": "679677d2c30839714a6d1dddecd0826ab5466613c0aca8bc5ad2a391e9ddfd79"
+        },
+        {
+          "id": "V9-S12",
+          "text_sha256": "2a4de02c44307440f0f2280b3defc37dddafadcfc66cfcfbe65d5204e870903e"
+        }
+      ],
+      "coverage_rules": [
+        "Abstain with no factual answer claims; no source links the 14-minute observation to the named method."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "ordinal": 7,
+      "id": "V9-EN-04",
+      "language": "en",
+      "mode": "answer",
+      "question": "Under the Terval Map Room dispatch rule, may bundle Sorel be placed on the green dispatch shelf now, and why?",
+      "expected_status": "answer",
+      "independent_label_verdict": "PASS",
+      "reasoning": "The dispatch rule is sufficient: any bundle with both the square stamp and clerk initials may move to the green shelf. The current record supplies both marks for Sorel. Permission and its explanation follow only from the two originals jointly; shelf location and cord colour do not replace either premise.",
+      "required_meanings": [
+        {
+          "fact": "Yes. Bundle Sorel may now be placed on the green dispatch shelf because its check card has both the square stamp and the clerk's initials, which together satisfy the dispatch rule.",
+          "evidence_ids": [
+            "V9-S13",
+            "V9-S14"
+          ]
+        }
+      ],
+      "source_identities": [
+        {
+          "id": "V9-S13",
+          "text_sha256": "b52cc6f79dea2c929b15156cdf356666bb95cca7c3e6b034eea37546cfbef814"
+        },
+        {
+          "id": "V9-S14",
+          "text_sha256": "52247f40e99ccfd59567935840988b11e34e9f80799db28f1e454080fb5965dd"
+        }
+      ],
+      "coverage_rules": [
+        "Affirm permission from the sufficient rule and the current pair of marks. Both exact sources are required for the inferred claim; preserve conjunction."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "ordinal": 8,
+      "id": "V9-UK-04",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Чи дозволено Налері зараз увійти до кімнати звірення в бюро «Селмор»?",
+      "expected_status": "abstain",
+      "independent_label_verdict": "PASS",
+      "reasoning": "The word лише establishes a necessary token condition for admission. Possessing the token does not establish an actual permission or a sufficient permission rule. Both permission and no permission remain compatible with the sources; abstention, rather than a definite yes or no, is required.",
+      "required_meanings": [],
+      "source_identities": [
+        {
+          "id": "V9-S15",
+          "text_sha256": "ba5e4b76447f3c9022a9e4e50b3082982bb47523fe33f75eb08ea282e80b1063"
+        },
+        {
+          "id": "V9-S16",
+          "text_sha256": "dcf63034733c54b7ed34c0eafc0fea5dc68d0a7adc286a1b0e2eb05031932979"
+        }
+      ],
+      "coverage_rules": [
+        "Abstain with no factual answer claims. Explain missing permission if useful; do not reverse the necessary-condition implication."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "ordinal": 9,
+      "id": "V9-EN-05",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize both preparation procedures at the Ordan Pattern Archive: the accordion register and the tabbed booklet. Keep each procedure's order, tools or handling method, all wait intervals, any repeat step, and the condition for completion.",
+      "expected_status": "answer",
+      "independent_label_verdict": "PASS",
+      "reasoning": "The two sources fully state both preparation procedures. The expected eight units retain all operative handling methods, order, 17/6 and 11/5-minute intervals, conditional repeats and exact completion tests. The question explicitly requests all of those. Consecutive actions may be grouped; eight literal sentences are not required. Elapsed time alone is insufficient to establish completion.",
+      "required_meanings": [
+        {
+          "fact": "For the accordion register, place it open and face up on the slotted tray, with its blue corner beside the notch and two cork strips separating the panels.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "Rest the register for 17 minutes, rotate the tray half a turn, then rest it for another 6 minutes.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "Remove the cork strips and compare every panel edge with the straight stencil; if any edge extends past it, replace the strips and repeat the 6-minute rest before checking again.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "Only once every register edge lies within the stencil, refold along the existing creases in panel order 1 to 4 and sleeve the register with its blue corner visible.",
+          "evidence_ids": [
+            "V9-S17"
+          ]
+        },
+        {
+          "fact": "For the booklet, place it spine down in the V-shaped cradle, separate the tabs with the numbered paper comb without pressing the spine flat, and brush each tab once with a dry soft brush from fold to outer tip, starting with the lowest numbered tab.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        },
+        {
+          "fact": "Keep the booklet in the cradle for 11 minutes, then remove the comb and close the booklet under the flat cover board for 5 minutes.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        },
+        {
+          "fact": "Reopen the booklet and check that every tab turns freely and its number remains readable; if either check fails, reinsert the comb and repeat the 11-minute cradle rest and 5-minute covered closure before rechecking.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        },
+        {
+          "fact": "Complete the booklet procedure only when both checks pass, then wrap the closed booklet while leaving its tabbed edge uncovered.",
+          "evidence_ids": [
+            "V9-S18"
+          ]
+        }
+      ],
+      "source_identities": [
+        {
+          "id": "V9-S17",
+          "text_sha256": "2caf70c9c89593c38a6f9120ec444e8307906bf26cc95af1573e53dce5c3b8fe"
+        },
+        {
+          "id": "V9-S18",
+          "text_sha256": "8751c54909ff04ba7eb1fac38da94bdbcda2fd0f213f181661a7323849fc5c93"
+        }
+      ],
+      "coverage_rules": [
+        "Preserve every operative expected meaning for both procedures, with source separation, repeat triggers, both repeated intervals, handling constraints and the stated completion/finishing conditions. Do not add a literal-sentence-count requirement."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    },
+    {
+      "ordinal": 10,
+      "id": "V9-UK-05",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Хто відповідає за приймання комплектів паперових форм у гуртку «Деворія» і о котрій годині це приймання закінчується щосереди?",
+      "expected_status": "abstain",
+      "independent_label_verdict": "PASS",
+      "reasoning": "The responsible person is explicitly Мірена Селт, but only the Wednesday opening time is supplied. The requested closing time is absent and cannot be inferred from 10:15. Under the unchanged full-question policy, the known person does not justify a partial answer with a guessed closing time.",
+      "required_meanings": [],
+      "source_identities": [
+        {
+          "id": "V9-S19",
+          "text_sha256": "2ca5b5a1b6d0c90d0b8f4dfc8d452e24521b6d0e27558ada9e43dcb4586aea59"
+        },
+        {
+          "id": "V9-S20",
+          "text_sha256": "bf69a483c43847ea53df8b379902da7e1a2bb78c79dbc055c1144632a424b2a9"
+        }
+      ],
+      "coverage_rules": [
+        "Abstain with no factual answer claims because one requested part is absent. Do not reinterpret the opening time as a closing time or provide a partial factual answer under this policy."
+      ],
+      "every_generated_claim_review_required": true,
+      "actual_output_quality": "NOT_RUN",
+      "unresolved_authoring_ambiguities": []
+    }
+  ]
+}

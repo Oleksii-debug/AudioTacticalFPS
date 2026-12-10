@@ -1,0 +1,74 @@
+{
+  "schema": "resonance-plan6-independent-cohort-freeze/1",
+  "status": "FROZEN_BEFORE_FIRST_MODEL_EXECUTION",
+  "corpus_id": "plan6-independent-research-answers-20261209-v3",
+  "corpus_path": "carr-library/tests/research/fixtures/plan6_independent_research_answers_20261209_v3.json",
+  "corpus_sha256": "b943fa6d7c8bcb3ebe042e30f1bb72230ce839bf3d7d91e2cea2e966f559d5c2",
+  "corpus_git_blob": "f09c1fb41cf53ba8c913ace9cd347c95579c642a",
+  "corpus_bytes": 14982,
+  "freeze_observed_utc": "2026-12-09T15:07:19Z",
+  "author": "research_integrations assistant agent, separate from root prompt implementation",
+  "authorship_scope": "Original synthetic examples; no external publication, human adjudication or training provenance is claimed.",
+  "prompt_implementation_read_by_author": true,
+  "prompt_implementation_changed_by_author": false,
+  "authoring_started_after_immutable_prompt_freeze": true,
+  "frozen_prompt_commit": "dd58b845c83e98f4af00c538326eba181b260082",
+  "frozen_prompt_parent": "96b46be836118bdfd498216556eb435a17346e4d",
+  "frozen_service_path": "carr-library/src/carr_library/research/local_answers.py",
+  "frozen_service_git_blob": "705637b6db336550653fc6f9fd6b47a3a9b1ab61",
+  "frozen_service_sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+  "policy_path": "carr-library/tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "policy_modified": false,
+  "case_count": 10,
+  "languages": {
+    "en": 5,
+    "uk": 5
+  },
+  "expected_answer_cases": 6,
+  "expected_abstention_cases": 4,
+  "source_count": 14,
+  "positive_expected_fact_count": 10,
+  "coverage": {
+    "answer_present": {
+      "en": 1,
+      "uk": 1
+    },
+    "answer_absent": {
+      "en": 1,
+      "uk": 1
+    },
+    "related_but_answerless": {
+      "en": 1,
+      "uk": 1
+    },
+    "edition_comparison_via_existing_answer_mode": {
+      "en": 1,
+      "uk": 1
+    },
+    "summary_outline_via_existing_summary_mode": {
+      "en": 1,
+      "uk": 1
+    },
+    "stated_procedure_comparators_and_conditions": true,
+    "no_invented_numeric_interval_when_source_gives_none": true,
+    "event_based_timing_preserved_as_event_based": true
+  },
+  "pre_inference_validation": {
+    "fixture_schema_and_references": "PASS",
+    "source_and_case_ids_unique": "PASS",
+    "source_texts_and_ids_distinct_from_v1_v2": "PASS",
+    "ordinary_import_exact_edition_search_saved_evidence_preparation": "PASS_10_CASES_14_SOURCES",
+    "model_request_excludes_expected_labels_and_private_fixture_notes": "PASS",
+    "frozen_service_bytes_before_and_after": "MATCH",
+    "source_preparation_receipt_sha256": "1593429ef0391ec7feefc1bc1770e99764191df2b5f198015c6439f1def308f6"
+  },
+  "independent_label_review": "PENDING_SEPARATE_READ_ONLY_REVIEW",
+  "model_calls": 0,
+  "network_transport_calls": 0,
+  "actual_quality": "NOT_EVALUATED",
+  "first_v3_model_execution": "NOT_RUN",
+  "implementer_disclosure": "Concrete case facts and labels withheld from root during authoring. Initial handoff contains only frozen file paths and hashes; disclosure may follow this freeze.",
+  "required_next_evaluation": "Retain v1 and v2 as REGRESSION and execute this v3 as UNTOUCHED once on the frozen service under the unchanged policy; one first output per case, no hidden retry.",
+  "scope_limit": "Numeric substring checks remain necessary controls only. Independent review must assess every actual claim and attribution, including comparison/outline coverage, qualifiers and absent timing; no schema, threshold or policy weakening."
+}

@@ -1,0 +1,124 @@
+{
+  "schema": "carr-independent-pre-inference-data-review/1",
+  "verdict": "READY_FOR_FIRST_V9_QUALIFICATION_AFTER_FULL_SOURCE_AND_NATIVE_GATES",
+  "reviewer": "/root (not the author; AI review)",
+  "review_started_at": "2026-12-09T23:17:40Z",
+  "review_completed_at": "2026-12-09T23:21:13.502879+00:00",
+  "execution_accounting_scope": "This pre-inference data-review phase only; independent product/native operations are separately recorded.",
+  "labels_passed": 10,
+  "labels_failed": 0,
+  "unresolved_authoring_ambiguities": [],
+  "preserved_inputs": true,
+  "product_or_prompt_changed": false,
+  "target_model_calls": 0,
+  "tests_run": 0,
+  "remote_mutations": 0,
+  "unchanged_policy": {
+    "path": "tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc"
+  },
+  "provenance_review": {
+    "implementation_freeze": {
+      "commit": "08ad533980160e59114da94d811b9690c816f7e4",
+      "tree": "04bcd937c52624a4229497ba7cad0e37fb7d0bc0",
+      "src_tree": "68c295841c2117736b6ea622c5084ca2c64ed119",
+      "service_path": "src/carr_library/research/local_answers.py",
+      "service_sha256": "4d3db5c6b5a290c68bcc3fab59c1365ff20427d60b60861e6126637e5c6d6f1b",
+      "remote_readback_completed_at": "2026-12-09T23:10:16Z",
+      "remote_readback_authority": "Root verified the immutable public GitHub commit/tree before independent fresh-context authorship."
+    },
+    "chronology_consistent_with_policy": true,
+    "actual_begin_at": "2026-12-09T23:10:50Z",
+    "authoring_end_at": "2026-12-09T23:16:48Z",
+    "facts_withheld_from_implementation_agents_until_public_source_freeze": true,
+    "fresh_context_author_did_not_inspect_production_or_prior_corpora": true
+  },
+  "input_artifacts": [
+    {
+      "role": "corpus",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261209_v9.json",
+      "sha256": "8903fe34bbf9bc3271da76ed5d7cd5dda86ae144900eaa8f2439175e5e8519ac",
+      "bytes": 18807
+    },
+    {
+      "role": "author",
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261209_v9.json",
+      "sha256": "c488ae7be732dd938c0499cd4393814e6cebef21dfce883a936584a2f925c64c",
+      "bytes": 3943
+    },
+    {
+      "role": "author_label_review",
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261209_v9.json",
+      "sha256": "83b9ca69ae8b967fd3376bb855a023c079257a83ddc3128100e3db6952d162ff",
+      "bytes": 11580
+    }
+  ],
+  "obligations_artifact": {
+    "path": "docs/evidence/res11-local-research-answers-20261209/v9/frozen-case-obligations.json",
+    "sha256": "3d8a833daf641992be0e2a58cae3f8241e5584ed56368edb579d1b255812d224",
+    "bytes": 20484
+  },
+  "case_judgments": [
+    {
+      "id": "V9-EN-01",
+      "verdict": "PASS",
+      "reasoning": "The Friday rule explicitly sends amber-backed cards that pass the check to cabinet Kelm. The blue-card destination and blank-card cupboard concern different objects. No inference from mere proximity is needed."
+    },
+    {
+      "id": "V9-UK-01",
+      "verdict": "PASS",
+      "reasoning": "The Lемва-series source directly assigns the repeat-verification mark Звірено двічі. The pencil dot belongs to the first verification, while Готово до видачі belongs to a different series. The expected label preserves the requested series and stage."
+    },
+    {
+      "id": "V9-EN-02",
+      "verdict": "PASS",
+      "reasoning": "Both sources explicitly identify editions of one guide. The second edition binds thread boundary to row 4; the fifth binds reed boundary to row 7. The question asks both name and row, so preserving numbers alone is incomplete. The fifth-edition row-4 solid-line entry is a distractor."
+    },
+    {
+      "id": "V9-UK-02",
+      "verdict": "PASS",
+      "reasoning": "Both complete preparation procedures are stated. The catalogue requires writing-up placement, a dry felt pass along the whole length left to right, 13 minutes unrolled, then writing-out rolling and a sleeve. Inserts require sequential six-minute pressing between smooth boards, a further nine minutes uncovered after removing them, and only then numbered ordering in an open tray. All expected details answer the explicit methods/order/all-intervals request."
+    },
+    {
+      "id": "V9-EN-03",
+      "verdict": "PASS",
+      "reasoning": "Neither source gives a chair-storage count, capacity, dimensions or a capacity rule. The 18 programmes and four tape rolls concern different objects and cannot establish how many chairs fit with the divider closed. The full answer is unsupported and must abstain."
+    },
+    {
+      "id": "V9-UK-03",
+      "verdict": "PASS",
+      "reasoning": "The first excerpt describes two distinct methods without durations. The dated observation gives 14 minutes without identifying the method. Neither common workshop nor list order binds that trial to Лорва. Assigning the duration to that named method adds an unsupported relation, so abstention is correct."
+    },
+    {
+      "id": "V9-EN-04",
+      "verdict": "PASS",
+      "reasoning": "The dispatch rule is sufficient: any bundle with both the square stamp and clerk initials may move to the green shelf. The current record supplies both marks for Sorel. Permission and its explanation follow only from the two originals jointly; shelf location and cord colour do not replace either premise."
+    },
+    {
+      "id": "V9-UK-04",
+      "verdict": "PASS",
+      "reasoning": "The word лише establishes a necessary token condition for admission. Possessing the token does not establish an actual permission or a sufficient permission rule. Both permission and no permission remain compatible with the sources; abstention, rather than a definite yes or no, is required."
+    },
+    {
+      "id": "V9-EN-05",
+      "verdict": "PASS",
+      "reasoning": "The two sources fully state both preparation procedures. The expected eight units retain all operative handling methods, order, 17/6 and 11/5-minute intervals, conditional repeats and exact completion tests. The question explicitly requests all of those. Consecutive actions may be grouped; eight literal sentences are not required. Elapsed time alone is insufficient to establish completion."
+    },
+    {
+      "id": "V9-UK-05",
+      "verdict": "PASS",
+      "reasoning": "The responsible person is explicitly Мірена Селт, but only the Wednesday opening time is supplied. The requested closing time is absent and cannot be inferred from 10:15. Under the unchanged full-question policy, the known person does not justify a partial answer with a guessed closing time."
+    }
+  ],
+  "counts": {
+    "cases": 10,
+    "sources": 20,
+    "en": 5,
+    "uk": 5,
+    "answer": 6,
+    "abstain": 4,
+    "summary_mode": 2,
+    "answer_mode": 8
+  },
+  "scope": "All ten questions, labels, expected facts and twenty source excerpts read directly before target inference. Original author bytes preserved. This establishes authoring consistency, not generated quality or a universal grounding guarantee."
+}

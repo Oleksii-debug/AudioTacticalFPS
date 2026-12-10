@@ -1,0 +1,28 @@
+RUN: required suite: tests/search/test_selected_product_replay.py
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.0.2, pluggy-1.7.0 -- /workspace/scratch/cca6353bd6c7/resonance-verify/bin/python
+cachedir: .pytest_cache
+rootdir: /workspace/scratch/cca6353bd6c7/selected-runtime-reporting/carr-library
+configfile: pyproject.toml
+collecting ... collected 9 items
+
+tests/search/test_selected_product_replay.py::test_original_first_observations_and_frozen_choice_bind_without_a_model PASSED [ 11%]
+tests/search/test_selected_product_replay.py::test_any_changed_first_input_is_refused_before_execution[0] PASSED [ 22%]
+tests/search/test_selected_product_replay.py::test_any_changed_first_input_is_refused_before_execution[1] PASSED [ 33%]
+tests/search/test_selected_product_replay.py::test_any_changed_first_input_is_refused_before_execution[2] PASSED [ 44%]
+tests/search/test_selected_product_replay.py::test_complete_frozen_prediction_reports_real_negative_denominators PASSED [ 55%]
+tests/search/test_selected_product_replay.py::test_partial_results_never_become_complete_or_synthetic_true_negatives PASSED [ 66%]
+tests/search/test_selected_product_replay.py::test_changed_runtime_policy_cannot_relabel_the_frozen_prediction PASSED [ 77%]
+tests/search/test_selected_product_replay.py::test_final_verification_deadline_preserves_results_cleanup_and_first_failure[False] PASSED [ 88%]
+tests/search/test_selected_product_replay.py::test_final_verification_deadline_preserves_results_cleanup_and_first_failure[True] PASSED [100%]
+
+------------- generated xml file: /tmp/carr-ci-vhiym71z/junit.xml --------------
+============================= slowest 5 durations ==============================
+0.18s call     tests/search/test_selected_product_replay.py::test_final_verification_deadline_preserves_results_cleanup_and_first_failure[False]
+0.05s call     tests/search/test_selected_product_replay.py::test_final_verification_deadline_preserves_results_cleanup_and_first_failure[True]
+0.03s call     tests/search/test_selected_product_replay.py::test_original_first_observations_and_frozen_choice_bind_without_a_model
+0.02s call     tests/search/test_selected_product_replay.py::test_complete_frozen_prediction_reports_real_negative_denominators
+0.02s call     tests/search/test_selected_product_replay.py::test_changed_runtime_policy_cannot_relabel_the_frozen_prediction
+============================== 9 passed in 0.47s ===============================
+PASS: tests/search/test_selected_product_replay.py: junit_passed=9, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.78
+Required suites complete: 1; passed=1; failed=0

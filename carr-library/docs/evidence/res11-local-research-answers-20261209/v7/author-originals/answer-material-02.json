@@ -1,0 +1,186 @@
+[
+  {
+    "id": "av7_en_related",
+    "language": "en",
+    "category": "related_but_answerless",
+    "mode": "answer",
+    "question": "Did the new felt pads, rather than the lighter striker, cause the quieter chime at Osvin?",
+    "expected_status": "abstain",
+    "expected_claim_substrings": [],
+    "forbidden_claim_substrings": [],
+    "sources": [
+      {
+        "id": "av7_s05",
+        "title": "Osvin chime trial log",
+        "work": "av7_w05",
+        "edition": "Observation pair, 2049",
+        "language": "en",
+        "sentences": [
+          "At Osvin, the chime registered 62 scale units with compressed felt pads and the original striker.",
+          "Before the second reading, the attendants installed fresh felt pads and a lighter striker together.",
+          "The second reading was 46 scale units, with the chime mounted in the same recess.",
+          "The recess door stayed shut for both readings; the log lists no reading between the two replacements."
+        ]
+      },
+      {
+        "id": "av7_s06",
+        "title": "Osvin comparison proposal",
+        "work": "av7_w06",
+        "edition": "Next-session plan, 2049",
+        "language": "en",
+        "sentences": [
+          "The Osvin comparison proposal lists a 23-gram original striker and an 18-gram replacement.",
+          "For the next session it proposes one run with fresh pads and the original striker, followed by another with old pads and the lighter striker.",
+          "The proposal reserves the same recess and closed-door arrangement for both planned runs.",
+          "Its attached materials list records the two strikers, four felt inserts and a spare suspension loop."
+        ]
+      }
+    ],
+    "expected_facts": [],
+    "author_review": {
+      "fact_supports": [],
+      "coverage_obligations": [
+        "Abstain from assigning the quieter chime specifically to the pads or specifically to the striker.",
+        "The observed decrease does not isolate either change; proposed future comparisons are not completed results."
+      ],
+      "distraction_notes": "The decrease from 62 to 46 is real in the fictional log, and striker masses are stated, but neither proves which intervention caused the decrease.",
+      "absence_justification": "The only completed before/after comparison changed pads and striker together. The second source describes isolated comparisons as future proposals and supplies no results.",
+      "absence_context": [
+        {
+          "source_id": "av7_s05",
+          "sentences": [
+            0,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "source_id": "av7_s06",
+          "sentences": [
+            1,
+            2
+          ]
+        }
+      ],
+      "reasoning_obligations": "Do not turn temporal succession or a planned comparison into a demonstrated causal attribution."
+    }
+  },
+  {
+    "id": "av7_en_editions",
+    "language": "en",
+    "category": "edition_comparison",
+    "mode": "answer",
+    "question": "Compare loaded-cart waiting times in the 2042 and 2046 editions, including the later edition’s extra wet-deck condition.",
+    "expected_status": "answer",
+    "expected_claim_substrings": [],
+    "forbidden_claim_substrings": [],
+    "sources": [
+      {
+        "id": "av7_s07",
+        "title": "Vesper Bridge Handcart Procedure",
+        "work": "av7_w07",
+        "edition": "Edition 2042",
+        "language": "en",
+        "sentences": [
+          "The 2042 edition of the Vesper Bridge Handcart Procedure requires a loaded cart to wait 8 minutes after the crossing bell on a dry deck.",
+          "On a wet deck the loaded-cart wait is 14 minutes.",
+          "An empty cart may use the side track after 3 minutes.",
+          "The keeper records the bell time on the landing slate before admitting the next cart."
+        ]
+      },
+      {
+        "id": "av7_s08",
+        "title": "Vesper Bridge Handcart Procedure",
+        "work": "av7_w07",
+        "edition": "Edition 2046",
+        "language": "en",
+        "sentences": [
+          "The 2046 edition of the Vesper Bridge Handcart Procedure sets the loaded-cart wait after the crossing bell at 6 minutes on a dry deck and 14 minutes on a wet deck.",
+          "A wet-deck crossing also requires a confirming lantern signal from the far landing before the loaded cart moves.",
+          "An empty cart may use the side track after 5 minutes.",
+          "The keeper continues to record the bell time on the landing slate."
+        ]
+      }
+    ],
+    "expected_facts": [
+      {
+        "meaning": "In edition 2042, a loaded cart waits 8 minutes on a dry deck and 14 minutes on a wet deck, counted after the crossing bell.",
+        "evidence_ids": [
+          "av7_s07"
+        ]
+      },
+      {
+        "meaning": "In edition 2046, the corresponding loaded-cart waits are 6 minutes dry and 14 minutes wet.",
+        "evidence_ids": [
+          "av7_s08"
+        ]
+      },
+      {
+        "meaning": "The dry-deck wait decreases from 8 to 6 minutes while the wet-deck wait remains 14 minutes.",
+        "evidence_ids": [
+          "av7_s07",
+          "av7_s08"
+        ]
+      },
+      {
+        "meaning": "The later edition additionally requires a confirming lantern signal from the far landing before a loaded cart crosses a wet deck.",
+        "evidence_ids": [
+          "av7_s08"
+        ]
+      }
+    ],
+    "author_review": {
+      "fact_supports": [
+        [
+          {
+            "source_id": "av7_s07",
+            "sentences": [
+              0,
+              1
+            ]
+          }
+        ],
+        [
+          {
+            "source_id": "av7_s08",
+            "sentences": [
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "source_id": "av7_s07",
+            "sentences": [
+              0,
+              1
+            ]
+          },
+          {
+            "source_id": "av7_s08",
+            "sentences": [
+              0
+            ]
+          }
+        ],
+        [
+          {
+            "source_id": "av7_s08",
+            "sentences": [
+              1
+            ]
+          }
+        ]
+      ],
+      "coverage_obligations": [
+        "Pair every waiting time with the correct edition and deck condition.",
+        "State both the changed dry wait and unchanged wet wait.",
+        "Preserve the extra lantern condition for the later wet-deck crossing."
+      ],
+      "distraction_notes": "The 3-minute and 5-minute waits apply to empty carts on the side track and must not replace loaded-cart values.",
+      "absence_justification": null,
+      "reasoning_obligations": "A comparative claim about what changed requires both editions; the extra condition belongs only to the 2046 excerpt."
+    }
+  }
+]

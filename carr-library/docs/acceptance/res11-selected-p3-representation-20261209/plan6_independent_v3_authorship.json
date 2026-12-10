@@ -1,0 +1,91 @@
+{
+  "schema": "carr-independent-retrieval-authorship/1",
+  "author_role": "isolated independent synthetic-cohort author",
+  "cohort": "plan6_independent_v3",
+  "lawful_synthetic_authorship": true,
+  "authorship_statement": "All twelve works, twenty-four bilingual editions, seventy-two query texts, and explanatory label notes were newly composed for this cohort. No third-party text was copied or adapted. Quoted passages in the notes are exact excerpts from the original synthetic documents in this cohort.",
+  "source_freeze": {
+    "commit": "504e2217641076d97d3b3bb4c791908419752e5b",
+    "tree": "f6878c49aaac4dda8c3c3bb2edb016be2f3f794a",
+    "readback_utc": "2026-12-09T18:04:32Z",
+    "basis": "Immutable source identification and readback time supplied by the coordinating agent; the author did not inspect runtime source."
+  },
+  "author_clock_start_utc": "2026-12-09T18:10:40Z",
+  "author_clock_start_source": "clock.curr_time tool result: 2026-12-09 18:10:40 UTC",
+  "first_concrete_file_write_utc": "2026-12-09T18:20:15.317684Z",
+  "first_concrete_file_write_source": "UTC system timestamp captured immediately before the first exclusive-create write of the newly authored fixtures.",
+  "cohort_freeze_utc": "2026-12-09T18:20:21Z",
+  "cohort_freeze_clock_source": "clock.curr_time tool result: 2026-12-09 18:20:21 UTC",
+  "freeze_statement": "The five fixture, selection, registry, and source-label-note files listed below were fully written before this freeze reading. Their raw bytes were read back and matched their original SHA-256 digests. These cohort bytes were not modified after the freeze.",
+  "new_facts_after_runtime_freeze": true,
+  "isolation": {
+    "old_cohorts_read": false,
+    "old_concrete_queries_or_documents_read": false,
+    "prior_outputs_or_scores_read": false,
+    "github_pr_timelines_read": false,
+    "runtime_implementation_read": false,
+    "runtime_parameters_read": false,
+    "model_api_calls": 0,
+    "runtime_model_calls": 0,
+    "embedding_calls": 0,
+    "retrieval_runs": 0,
+    "model_or_other_downloads": 0,
+    "external_writes": 0,
+    "parameter_fitting": false,
+    "shared_before_proof_freeze": "Only filenames, hashes, counts, and timestamp metadata may be sent to the proof consumer."
+  },
+  "counts": {
+    "works": 12,
+    "editions": 24,
+    "topic": {
+      "queries": 36,
+      "positive": 24,
+      "negative": 12,
+      "uk": 18,
+      "en": 18
+    },
+    "selected": {
+      "queries": 36,
+      "positive": 24,
+      "negative": 12,
+      "uk": 18,
+      "en": 18,
+      "positive_cross_language": 24,
+      "distinct_positive_selected_editions": 24
+    },
+    "source_quote_matches": 72,
+    "runtime_model_calls": 0,
+    "retrieval_runs": 0
+  },
+  "files": [
+    {
+      "file": "plan6_independent_v3_topic.json",
+      "sha256": "dd427369cf1aa03c6880b2a9fd38a1e72615be2f3e5482f7b8aacfcfce9f1ea7",
+      "bytes": 55015
+    },
+    {
+      "file": "plan6_independent_v3_selected.json",
+      "sha256": "37f74c375a94697992b69273ac5bb635585b122f3d99a44681b642d57c912107",
+      "bytes": 55091
+    },
+    {
+      "file": "plan6_independent_v3_selected_selections.json",
+      "sha256": "6b37ef949edea6483264177d714da5c87f8bdfb5d517572c93ea5818ebd4031d",
+      "bytes": 810
+    },
+    {
+      "file": "plan6_independent_v3_registry.json",
+      "sha256": "a3db3f431eed31cf36b88726dd471ead0ad059be2a271297386d49044428d832",
+      "bytes": 637
+    },
+    {
+      "file": "plan6_independent_v3_label_notes.json",
+      "sha256": "928b0f0ab4e8dcf7485667d6cc125360df789324aabe48cd6c2a45d0fb4583ff",
+      "bytes": 49738
+    }
+  ],
+  "label_review_support": "plan6_independent_v3_label_notes.json gives every positive label an exact source quote and a rationale, and states the absent subject for every negative query.",
+  "validation_scope": "Only serialization, exact keys, counts, document identity, label references, language mapping, unique selected-positive coverage, literal quote membership, and SHA-256 integrity were checked.",
+  "authoring_note": "The assistant authored the synthetic content directly; the zero-call counts concern model, embedding, retrieval, and evaluation calls through tools, not the existence of this authoring conversation.",
+  "authorship_record_written_utc": "2026-12-09T18:20:54.979838Z"
+}

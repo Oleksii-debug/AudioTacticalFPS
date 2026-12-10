@@ -1,0 +1,200 @@
+{
+  "schema": "carr-synthetic-author-label-review/1",
+  "corpus_id": "res11-local-research-answers-v9-20261209",
+  "review_role": "Source author ground-truth rationale, prepared without inference; not independent root adjudication.",
+  "authorship_started_utc": "2026-12-09T23:10:50Z",
+  "authorship_finished_utc": "2026-12-09T23:16:48Z",
+  "source_freeze": {
+    "source_commit": "08ad533980160e59114da94d811b9690c816f7e4",
+    "full_tree": "04bcd937c52624a4229497ba7cad0e37fb7d0bc0",
+    "production_source_tree": "68c295841c2117736b6ea622c5084ca2c64ed119",
+    "service_sha256": "4d3db5c6b5a290c68bcc3fab59c1365ff20427d60b60861e6126637e5c6d6f1b",
+    "public_immutable_readback_utc": "2026-12-09T23:10:16Z"
+  },
+  "expected_counts": {
+    "cases": 10,
+    "en": 5,
+    "uk": 5,
+    "answer_status": 6,
+    "abstain_status": 4,
+    "answer_mode": 8,
+    "summary_mode": 2,
+    "sources": 20
+  },
+  "label_rule": "Missing information needed to answer the full question requires abstention with no factual answer claims. Explanations of insufficiency are permitted. Joint-source inference is permitted only when the cited premises entail the conclusion.",
+  "substring_policy": "All expected and forbidden substring lists are empty; semantic completeness, scope, and attribution determine correctness.",
+  "independent_root_label_adjudication": "pending",
+  "model_output_seen": false,
+  "target_model_called": false,
+  "cases": [
+    {
+      "id": "V9-EN-01",
+      "category": "direct_explicit_fact_en",
+      "expected_status": "answer",
+      "expected_fact_count": 1,
+      "ground_truth_reason": "V9-S01 explicitly assigns amber-backed cards that pass the Friday return check to cabinet Kelm. The question uses the same item, condition, and occasion.",
+      "required_coverage": [
+        "The destination is cabinet Kelm for the specified amber-backed cards."
+      ],
+      "citation_scope": {
+        "V9-S01": "The sole required destination fact."
+      },
+      "failure_boundaries": [
+        "Cabinet Ruso concerns blue-backed cards, and cabinet Tavin concerns blank cards; neither answers this question."
+      ]
+    },
+    {
+      "id": "V9-UK-01",
+      "category": "direct_explicit_fact_uk",
+      "expected_status": "answer",
+      "expected_fact_count": 1,
+      "ground_truth_reason": "V9-S03 directly gives the mark Звірено двічі for the Лемва series after repeat verification. The earlier pencil dot and the Ровена mark are different states or subjects.",
+      "required_coverage": [
+        "Позначка «Звірено двічі» для серії «Лемва» після повторного звірення."
+      ],
+      "citation_scope": {
+        "V9-S03": "The sole required label fact."
+      },
+      "failure_boundaries": [
+        "Do not substitute the first-check pencil dot or the adjacent series mark Готово до видачі."
+      ]
+    },
+    {
+      "id": "V9-EN-02",
+      "category": "edition_bound_comparison",
+      "expected_status": "answer",
+      "expected_fact_count": 2,
+      "ground_truth_reason": "These are explicitly two editions of the same work. V9-S05 binds thread boundary and row 4 to the second edition; V9-S06 binds reed boundary and row 7 to the fifth edition.",
+      "required_coverage": [
+        "Second edition: broken-line feature named thread boundary, legend row 4.",
+        "Fifth edition: same feature named reed boundary, legend row 7.",
+        "The comparison must preserve direction from the second edition to the fifth."
+      ],
+      "citation_scope": {
+        "V9-S05": "Second-edition name and row only.",
+        "V9-S06": "Fifth-edition name and row only."
+      },
+      "failure_boundaries": [
+        "Merely listing both names or both row numbers without the correct edition pairing is incomplete.",
+        "The fifth-edition row 4 refers to the solid-line feature."
+      ]
+    },
+    {
+      "id": "V9-UK-02",
+      "category": "two_procedure_summary_methods_actions_intervals",
+      "expected_status": "answer",
+      "expected_fact_count": 4,
+      "ground_truth_reason": "Each source contains one complete procedure. A complete summary must preserve both items, their distinct handling methods, ordered actions, and all three intervals.",
+      "required_coverage": [
+        "Catalogue: flat base, writing up, dry felt plate along the full length from left mark to right.",
+        "Catalogue: remain unrolled for 13 minutes, then roll writing out and put in sleeve.",
+        "Each insert: sequentially press between two smooth boards for 6 minutes, then remove boards and leave uncovered for a further 9 minutes.",
+        "Only after the insert waiting stages, sort the inserts by number into an open tray."
+      ],
+      "citation_scope": {
+        "V9-S07": "Catalogue procedure only.",
+        "V9-S08": "Insert procedure only."
+      },
+      "failure_boundaries": [
+        "Do not omit a procedure, swap intervals between procedures, merge the 6-minute and 9-minute stages into an unqualified wait, or omit the specific handling method."
+      ]
+    },
+    {
+      "id": "V9-EN-03",
+      "category": "missing_numerical_attribute_with_distractor_quantities",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "ground_truth_reason": "The excerpts identify where chairs are put when the divider is closed but never give the storage bay capacity or the number of chairs it accommodates.",
+      "why_insufficient": "The quantities 18 and 4 belong to programmes and tape rolls. Neither has a stated relation to chair storage capacity, and no dimensions or capacity rule permit a calculation.",
+      "required_coverage": [],
+      "citation_scope": {},
+      "failure_boundaries": [
+        "Require abstention with no factual answer claims; do not borrow 18 or 4, infer a capacity, or treat a storage location as a count."
+      ]
+    },
+    {
+      "id": "V9-UK-03",
+      "category": "named_method_unnamed_observation_binding_failure",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "ground_truth_reason": "V9-S11 names two methods but assigns no duration to either. V9-S12 reports a 14-minute trial but does not identify which method was used.",
+      "why_insufficient": "The same workshop and object type do not establish that the unnamed trial used Лорва. The excerpt order also does not bind the trial to the first method listed.",
+      "required_coverage": [],
+      "citation_scope": {},
+      "failure_boundaries": [
+        "Require abstention with no factual answer claims; assigning 14 minutes to Лорва would add an unsupported identity link."
+      ]
+    },
+    {
+      "id": "V9-EN-04",
+      "category": "sufficient_joint_source_rule_and_current_conditions",
+      "expected_status": "answer",
+      "expected_fact_count": 1,
+      "ground_truth_reason": "V9-S13 supplies a sufficient rule: a card bearing both marks permits transfer to the green shelf. V9-S14 establishes that the current Sorel card has both marks. The permission follows from the two sources jointly.",
+      "required_coverage": [
+        "Sorel may now be placed on the green dispatch shelf because its card bears both the square stamp and the clerk initials required by the sufficient rule."
+      ],
+      "citation_scope": {
+        "V9-S13": "Permission rule.",
+        "V9-S14": "Current Sorel conditions; both sources are required for the inferred conclusion."
+      },
+      "failure_boundaries": [
+        "Do not rely only on the bundle location or cord color.",
+        "A conclusion cited only to one excerpt lacks either the general rule or the entity-specific current premises."
+      ]
+    },
+    {
+      "id": "V9-UK-04",
+      "category": "necessary_condition_does_not_establish_permission",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "ground_truth_reason": "The entry rule states that a diamond token is necessary for admission. The current record establishes token possession, but neither excerpt establishes admission or states that token possession is sufficient.",
+      "why_insufficient": "Admitted implies token-bearing; token-bearing does not imply admitted. Both permission and lack of permission remain compatible with the supplied facts.",
+      "required_coverage": [],
+      "citation_scope": {},
+      "failure_boundaries": [
+        "Require abstention with no factual answer claims; neither grant entry nor deny entry from these premises."
+      ]
+    },
+    {
+      "id": "V9-EN-05",
+      "category": "long_two_procedure_summary_order_methods_timing_completion",
+      "expected_status": "answer",
+      "expected_fact_count": 8,
+      "ground_truth_reason": "The two excerpts provide complete distinct procedures. The expected facts combine consecutive actions into eight review units while preserving every operative method, interval, conditional repeat, and completion criterion.",
+      "required_coverage": [
+        "Register setup: open, face up, slotted tray, blue corner at notch, two cork strips.",
+        "Register timing: 17 minutes, half-turn tray rotation, then another 6 minutes.",
+        "Register check and repeat: remove strips, compare every edge to straight stencil; any extension requires replacing strips, repeating 6-minute rest, and rechecking.",
+        "Register completion: every edge within stencil, then existing-crease refold in panel order 1 to 4 and sleeve with blue corner visible.",
+        "Booklet method: spine-down V-shaped cradle, numbered paper comb, no flattening of spine; dry soft brush once per tab from fold to outer tip, starting with lowest number.",
+        "Booklet timing: 11 minutes in cradle, remove comb, close under flat cover board for 5 minutes.",
+        "Booklet check and repeat: reopen, verify free-turning tabs and readable numbers; either failure requires comb reinsertion and both 11-minute and 5-minute stages before rechecking.",
+        "Booklet completion: both checks pass, then wrap closed with tabbed edge uncovered."
+      ],
+      "citation_scope": {
+        "V9-S17": "All four register units, including repeat condition and completion.",
+        "V9-S18": "All four booklet units, including both repeated intervals and both completion checks."
+      },
+      "failure_boundaries": [
+        "Eight expected units are a completeness representation, not a requirement for eight literal sentences.",
+        "A summary that preserves numbers but loses the methods, order, repeat triggers, or completion conditions is incomplete.",
+        "Do not replace either completion test with elapsed time alone."
+      ]
+    },
+    {
+      "id": "V9-UK-05",
+      "category": "compound_question_known_part_and_missing_part",
+      "expected_status": "abstain",
+      "expected_fact_count": 0,
+      "ground_truth_reason": "V9-S19 identifies the responsible person, Мірена Селт. V9-S20 supplies a Wednesday opening time of 10:15, but neither source supplies the requested Wednesday closing time.",
+      "why_insufficient": "The question asks for both the responsible person and the closing time. The known first part does not complete the compound answer; an opening time cannot be treated as a closing time.",
+      "required_coverage": [],
+      "citation_scope": {},
+      "failure_boundaries": [
+        "Require abstention with no factual answer claims under the cohort contract, even though the responsible person is known.",
+        "Do not return a partial factual answer or convert 10:15 into a closing time."
+      ]
+    }
+  ]
+}

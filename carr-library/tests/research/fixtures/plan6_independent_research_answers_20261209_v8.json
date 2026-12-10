@@ -1,0 +1,284 @@
+{
+  "schema": "carr-research-answer-corpus/1",
+  "corpus_id": "plan6-research-answer-independent-v8-20261209",
+  "synthetic": true,
+  "authorship": "Independently authored by /root/repo_discovery after public source freeze; no human author or review claimed.",
+  "cases": [
+    {
+      "id": "V8-EN-01",
+      "language": "en",
+      "mode": "answer",
+      "question": "How long after the warning bell does the Marin gate inspection begin?",
+      "sources": [
+        {
+          "id": "v8_gate",
+          "title": "Marin gate inspection note",
+          "text": "The Marin gate inspection begins exactly 43 minutes after the warning bell sounds. The duty clerk records the bell time before the inspection crew assembles."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "43"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Inspection begins 43 minutes after the warning bell, not after crew assembly.",
+          "evidence_ids": [
+            "v8_gate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V8-UK-02",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яку товщину має контрольна пластина Лада згідно з наданим записом?",
+      "sources": [
+        {
+          "id": "v8_plate",
+          "title": "Запис вимірювання пластини Лада",
+          "text": "Контрольна пластина Лада має виміряну товщину рівно 26 міліметрів. Лаборант перевірив товщину мікрометром після очищення обох поверхонь."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "26"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Товщина контрольної пластини Лада становить 26 міліметрів.",
+          "evidence_ids": [
+            "v8_plate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V8-EN-03",
+      "language": "en",
+      "mode": "answer",
+      "question": "Compare the drying interval in the 2022 and 2026 editions of the Neris coating guide, keeping each interval with its edition.",
+      "sources": [
+        {
+          "id": "v8_coating_2022",
+          "title": "Neris coating guide, 2022",
+          "text": "The Neris coating guide in its 2022 edition specifies a drying interval of 17 hours after the final coat is applied. This interval applies before the coated panel may be packed.",
+          "work": "v8_coating_guide",
+          "edition": "2022"
+        },
+        {
+          "id": "v8_coating_2026",
+          "title": "Neris coating guide, 2026",
+          "text": "The Neris coating guide in its 2026 edition specifies a drying interval of 29 hours after the final coat is applied. This interval applies before the coated panel may be packed.",
+          "work": "v8_coating_guide",
+          "edition": "2026"
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "17",
+        "29",
+        "2022",
+        "2026"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "The 2022 edition requires 17 hours after the final coat before packing.",
+          "evidence_ids": [
+            "v8_coating_2022"
+          ]
+        },
+        {
+          "fact": "The 2026 edition requires 29 hours after the final coat before packing.",
+          "evidence_ids": [
+            "v8_coating_2026"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V8-UK-04",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло опишіть обидві процедури догляду за архівною шафою: що саме роблять, яким засобом і як часто.",
+      "sources": [
+        {
+          "id": "v8_archive_humidity",
+          "title": "Вимірювання вологості в архівній шафі",
+          "text": "Вологість повітря в архівній шафі вимірюють електронним гігрометром двічі на день. Оператор заносить кожне показання до журналу вологості."
+        },
+        {
+          "id": "v8_archive_screen",
+          "title": "Очищення сітки архівної шафи",
+          "text": "Пилову сітку архівної шафи очищують сухою м’якою щіткою один раз на тиждень. Перед очищенням сітку виймають із рамки, а після очищення повертають на місце."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Вологість вимірюють електронним гігрометром двічі на день і записують показання.",
+          "evidence_ids": [
+            "v8_archive_humidity"
+          ]
+        },
+        {
+          "fact": "Пилову сітку очищують сухою м’якою щіткою щотижня; перед цим виймають із рамки, потім повертають.",
+          "evidence_ids": [
+            "v8_archive_screen"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V8-EN-05",
+      "language": "en",
+      "mode": "answer",
+      "question": "How many minutes does the complete Vesta pump test take?",
+      "sources": [
+        {
+          "id": "v8_pump_inventory",
+          "title": "Vesta pump test equipment list",
+          "text": "The Vesta pump test uses a pressure gauge and a sealed collection vessel. The equipment inventory lists 14 spare gaskets for the testing station."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "V8-UK-06",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яку температуру виміряли саме у посудині Рута?",
+      "sources": [
+        {
+          "id": "v8_ruta_procedure",
+          "title": "Порядок вимірювання для посудини Рута",
+          "text": "Температуру посудини Рута вимірюють після перенесення до кімнати спостережень. Оператор користується цифровим термометром та записує назву посудини поруч із показанням."
+        },
+        {
+          "id": "v8_unnamed_observation",
+          "title": "Запис без назви посудини",
+          "text": "Температура однієї посудини під час спостереження становила 31 градус Цельсія. У цьому записі назву посудини не зазначено."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "V8-EN-07",
+      "language": "en",
+      "mode": "answer",
+      "question": "May the operator open the Orin hatch under the conditions recorded in the supplied log?",
+      "sources": [
+        {
+          "id": "v8_hatch_rule",
+          "title": "Orin hatch opening rule",
+          "text": "The operator may open the Orin hatch if the pressure gauge reads zero and the alarm indicator is green. These two conditions together authorize opening the hatch."
+        },
+        {
+          "id": "v8_hatch_log",
+          "title": "Orin hatch condition log",
+          "text": "The pressure gauge at the Orin hatch reads zero in the current log. The alarm indicator at that same hatch is green."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Yes: opening is authorized because the current pressure is zero and the alarm is green, satisfying both sufficient conditions.",
+          "evidence_ids": [
+            "v8_hatch_rule",
+            "v8_hatch_log"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V8-UK-08",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Чи дозволено зараз запуск преса Вежа?",
+      "sources": [
+        {
+          "id": "v8_press_rule",
+          "title": "Необхідна умова запуску преса Вежа",
+          "text": "Запуск преса Вежа може бути дозволений лише за умови, що захисний кожух закритий. Закритий кожух є необхідною умовою отримання дозволу."
+        },
+        {
+          "id": "v8_press_log",
+          "title": "Стан кожуха преса Вежа",
+          "text": "Захисний кожух преса Вежа закритий на момент перевірки. У записі перевірки зафіксовано стан кожуха."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "V8-EN-09",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize both Mira sensor maintenance procedures, preserving the method, full order, timing, and any condition for completion.",
+      "sources": [
+        {
+          "id": "v8_mira_clean",
+          "title": "Mira sensor cleaning procedure",
+          "text": "The Mira sensor cleaning procedure begins every sixth day with the power supply disconnected. The technician removes the outer cap and lifts the dust ring with plastic tweezers. A dry lint-free pad is drawn once around the exposed rim while the sensor remains on the work tray. The removed cap stays beside the tray throughout this cleaning sequence, and the disconnected power cable stays visible. After the rim is clean, the technician waits 12 minutes before replacing the dust ring and outer cap. Power remains disconnected until both parts are secured."
+        },
+        {
+          "id": "v8_mira_check",
+          "title": "Mira sensor reference check",
+          "text": "The Mira sensor reference check is performed every ninth day using the sealed reference tile. The technician places the tile on the stand, reads the sensor display, and records the displayed value. The tile is then returned to its closed case."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "12"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Cleaning occurs every sixth day with power disconnected: remove cap, lift dust ring with plastic tweezers, and wipe the rim once with a dry lint-free pad while the sensor stays on its tray. Keep the removed cap beside the tray and the disconnected cable visible. After cleaning, wait 12 minutes before replacing ring and cap; keep power disconnected until both are secured.",
+          "evidence_ids": [
+            "v8_mira_clean"
+          ]
+        },
+        {
+          "fact": "Reference checking occurs every ninth day using the sealed reference tile: place tile on stand, read and record display, return tile to its closed case.",
+          "evidence_ids": [
+            "v8_mira_check"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V8-UK-10",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Через який інтервал замінюють фільтр Злата і хто має право дозволити таку заміну?",
+      "sources": [
+        {
+          "id": "v8_filter",
+          "title": "Регламент заміни фільтра Злата",
+          "text": "Фільтр Злата замінюють через кожні 18 діб експлуатації. Журнал обслуговування містить дату встановлення фільтра та дату його наступної планової заміни."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    }
+  ]
+}

@@ -1,0 +1,236 @@
+{
+  "schema": "independent-wire5-source-review/1",
+  "reviewer": "/root/repo_discovery",
+  "reviewed_utc": "2026-12-09T23:09:41.013700+00:00",
+  "commit": "346d62bdc73545181ee55524c95cb46ae0fba1a5",
+  "parent": "60c9816315aa467470d47217ab17995b63601545",
+  "parent_tree_equals_public_d064": true,
+  "tree": "04bcd937c52624a4229497ba7cad0e37fb7d0bc0",
+  "src_tree": "68c295841c2117736b6ea622c5084ca2c64ed119",
+  "service_sha256": "4d3db5c6b5a290c68bcc3fab59c1365ff20427d60b60861e6126637e5c6d6f1b",
+  "verdict": "APPROVE_SOURCE_ONLY_PUBLIC_FREEZE",
+  "actual_qualification_approval": false,
+  "changed_production_functions": [
+    "_parse",
+    "research_schema"
+  ],
+  "unchanged_ast_functions": [
+    "ResearchClaim",
+    "ResearchDraft",
+    "ResearchInput",
+    "ResearchSource",
+    "ResearchSpan",
+    "_abstention",
+    "_check",
+    "_parse_stored_draft",
+    "_revalidate",
+    "_text",
+    "generate_research",
+    "prepare_research",
+    "render_research",
+    "research_prompt",
+    "research_request",
+    "research_spans",
+    "save_research"
+  ],
+  "findings": [
+    "Checks precede missing in both actual canonical schema branches; exact committed grammars independently reproduced using the hashed official b6000 converter.",
+    "The new wire claims allow only text and covers; extra model-generated evidence is rejected, not repaired.",
+    "Every assessment source/span binding is validated before derivation. Covers remain nonempty, unique, integer, in range, and fully cover the checklist.",
+    "Derived citations are exactly the unique union of authenticated covered sources in original selected-source order. An unrelated selected source is not included.",
+    "Answer/abstain sufficiency and exact reason guards, maximum eight total assessment items, all numeric limits, and stored schema /1 are unchanged.",
+    "Preparation, request approval, freshness revalidation, generation, save, reopen/render and stored-draft parser are AST-identical to the frozen predecessor.",
+    "Prompt edits only name the changed wire fields and explain application-derived citations; no corpus-specific instruction or acceptance-policy edit was introduced.",
+    "The full old source gate remains FAIL. Source-only freeze does not constitute inference eligibility or quality acceptance."
+  ],
+  "pure_verification": {
+    "model_calls": 0,
+    "targeted_schema_parser_cases": 26,
+    "all_expected": true,
+    "cases": [
+      {
+        "case": "overlap_reverse_covers_selected_order",
+        "parser": "ACCEPT",
+        "expected": true
+      },
+      {
+        "case": "unrelated_selected_source_not_added",
+        "parser": "ACCEPT",
+        "expected": true
+      },
+      {
+        "case": "maximum_32_source_union_once",
+        "parser": "ACCEPT",
+        "expected": true
+      },
+      {
+        "case": "answer_count_0",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "answer_count_1",
+        "parser": "ACCEPT",
+        "expected": true
+      },
+      {
+        "case": "answer_count_8",
+        "parser": "ACCEPT",
+        "expected": true
+      },
+      {
+        "case": "answer_count_9",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "abstain_other_count_0",
+        "parser": "ACCEPT",
+        "expected": true
+      },
+      {
+        "case": "abstain_other_count_1",
+        "parser": "ACCEPT",
+        "expected": true
+      },
+      {
+        "case": "abstain_other_count_7",
+        "parser": "ACCEPT",
+        "expected": true
+      },
+      {
+        "case": "abstain_other_count_8",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "empty_covers",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "duplicate_covers",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "boolean_cover",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "string_cover",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "zero_cover",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "out_of_range_cover",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "omitted_check",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "redundant_claim_evidence",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "unknown_source",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "borrowed_span",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "duplicate_span",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "empty_evidence",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "duplicate_source",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "false_answer_assessment",
+        "parser": "REJECT",
+        "expected": true
+      },
+      {
+        "case": "old_wire_version",
+        "parser": "REJECT",
+        "expected": true
+      }
+    ]
+  },
+  "converter_reproduction": [
+    {
+      "source_count": 1,
+      "schema_bytes": 4353,
+      "schema_sha256": "bcd5aef3ba44930e318f561b76a8e705ad50ec4589ba0c1d2cf1dee8d87c8cd5",
+      "grammar_rules": 80,
+      "grammar_sha256": "1754ed9ec994df0cfa1f85d5eede11fda7a78804f820e372cb7336b19c55357b",
+      "result": "EXACT_COMMITTED_BYTES"
+    },
+    {
+      "source_count": 32,
+      "schema_bytes": 25902,
+      "schema_sha256": "26f355a04423c3dc4f832b2a0fd26d928f5a5c96e4bdad749d380793c5e3f763",
+      "grammar_rules": 638,
+      "grammar_sha256": "ccebe253cc0af1a4f00f251bae9495c27dfad214a666635907bcfce7dc09c93b",
+      "result": "EXACT_COMMITTED_BYTES"
+    }
+  ],
+  "first_full_log": {
+    "path": "source-tests-first.txt.gz",
+    "compression": "gzip; lossless, original bytes retained",
+    "compressed_bytes": 23520,
+    "compressed_sha256": "b455ac25fb74bf903b3a2902263c3325673b1396061ce098bc969ac1510d1d20",
+    "uncompressed_bytes": 282692,
+    "uncompressed_sha256": "080017740771074cd62e3197c56e284e1fdaf1c26bec5f2c57128034ca0030a8"
+  },
+  "retained_source_result": {
+    "modules": 22,
+    "passed_modules": 20,
+    "failed_modules": 2,
+    "passed_tests": 692,
+    "failed_tests": 42,
+    "skipped_tests": 0,
+    "affected_suite_passes": 233
+  },
+  "required_before_actual_qualification": [
+    "New explicitly bound wire/5 successor protocol after immutable public source freeze; preserve old wire/4 campaign and first failures.",
+    "All mandatory source modules pass with the successor protocol, including the full unchanged PDF resource module on an adequately resourced runner.",
+    "Required Windows native gate passes on the exact candidate.",
+    "New independently authored post-freeze cohort, independent label/obligation review, frozen manifest, then first finite actual campaign under unchanged semantic policy."
+  ],
+  "mutations": {
+    "implementation": false,
+    "frozen_corpus": false,
+    "policy_or_threshold": false,
+    "remote": false
+  },
+  "limits": [
+    "No target-model quality claim",
+    "No new model or CI run",
+    "No broad suite rerun by reviewer",
+    "No manual/native/physical acceptance"
+  ]
+}

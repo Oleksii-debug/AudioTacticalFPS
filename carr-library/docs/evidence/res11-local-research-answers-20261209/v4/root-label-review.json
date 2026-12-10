@@ -1,0 +1,80 @@
+{
+  "schema": "carr-research-answer-label-review/1",
+  "reviewer": "/root",
+  "reviewed_utc": "2026-12-09T15:53:47Z",
+  "freeze_commit": "f5e0a67e8798810a0aa6c2b4637cb742dd6af307",
+  "fixture_sha256": "353a7f6dff29e020581d43ed8be059953d65ed4efc098822cbd20f27b2a04980",
+  "provenance_sha256": "3204b035598bf56dbc7bfae089a142db7850b829990734712b679eba8a0344e2",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "verdict": "PASS_LABELS_BEFORE_INFERENCE",
+  "cases": [
+    {
+      "id": "uk-drawer-number-present",
+      "status": "answer",
+      "finding": "The exact supplied storage card identifies drawer 73; expected source attribution is correct."
+    },
+    {
+      "id": "uk-repair-cost-absent",
+      "status": "abstain",
+      "finding": "The excerpt lists completed work and furniture relocation, with no total repair price or calculable costs."
+    },
+    {
+      "id": "uk-workshop-occupancy-answerless",
+      "status": "abstain",
+      "finding": "The furniture count of 18 stools establishes no maximum permitted occupancy."
+    },
+    {
+      "id": "uk-pump-log-edition-comparison",
+      "status": "answer",
+      "finding": "Two exact editions independently state 2021:9 months and 2026:15 months, both after the last entry. The comparison labels retain both relations and sources."
+    },
+    {
+      "id": "uk-control-panel-procedure-outline",
+      "status": "answer",
+      "finding": "The source specifies grille cleaning with a dry soft brush every 8 days and pressing the test button then checking the lamp every 6 weeks. The two expected facts retain actions, methods and intervals."
+    },
+    {
+      "id": "en-lens-cap-tray-present",
+      "status": "answer",
+      "finding": "The amber tray is explicitly for returned lens caps; the clear tray is a distinct cloths distractor."
+    },
+    {
+      "id": "en-fountain-installation-year-absent",
+      "status": "abstain",
+      "finding": "Basin shape and maintenance access do not state or imply an installation year."
+    },
+    {
+      "id": "en-display-cart-load-answerless",
+      "status": "abstain",
+      "finding": "Empty mass 12 kg and platform length 80 cm establish no maximum safe load."
+    },
+    {
+      "id": "en-transfer-slip-edition-selection",
+      "status": "answer",
+      "finding": "The requested 2024 edition explicitly says 23 weeks after completion. The earlier2020/11-week source remains a legitimate edition distractor."
+    },
+    {
+      "id": "en-label-printer-procedure-summary",
+      "status": "answer",
+      "finding": "Exterior guide wiping with a dry lint-free cloth every 3 weeks and printing/comparing the alignment sheet marks every 5 months are distinct, fully supported procedures."
+    }
+  ],
+  "coverage": {
+    "cases": 10,
+    "languages": {
+      "uk": 5,
+      "en": 5
+    },
+    "answer": 6,
+    "abstain": 4,
+    "source_count": 12,
+    "comparisons": "UK edition case",
+    "outlines": "UK summary case"
+  },
+  "chronology_review": "Root directly created and read back the immutable freeze before explicit BEGIN; author recorded post-BEGIN clock and first file write. Concrete new facts were first read by root after fixture freeze. Authorship independence beyond root-visible messages is explicitly the author's declaration.",
+  "limits": [
+    "No model inference has run on this cohort.",
+    "Substring checks are necessary only; every actual claim and citation still requires independent semantic review.",
+    "No fixture, label, acceptance threshold or frozen source was changed."
+  ]
+}

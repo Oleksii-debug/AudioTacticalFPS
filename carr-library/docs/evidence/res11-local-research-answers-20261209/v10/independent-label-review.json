@@ -1,0 +1,132 @@
+{
+  "schema": "carr-independent-pre-inference-data-review/1",
+  "reviewer": "/root/repo_coordination",
+  "author": "/root/d12_independent_v10",
+  "verdict": "READY_FOR_FIRST_V10_QUALIFICATION_AFTER_FULL_SOURCE_AND_NATIVE_GATES",
+  "label_review_verdict": "PASS_LABEL_REVIEW",
+  "labels_passed": 10,
+  "labels_failed": 0,
+  "unresolved_authoring_ambiguities": [],
+  "preserved_inputs": true,
+  "product_or_prompt_changed": false,
+  "target_model_calls": 0,
+  "tests_run": 0,
+  "remote_mutations": 0,
+  "review_started_at": "2026-12-10T08:12:36.293242Z",
+  "input_artifacts": [
+    {
+      "role": "corpus",
+      "path": "tests/research/fixtures/plan6_independent_research_answers_20261210_v10.json",
+      "sha256": "cc8ec17a59a00e98e1cfb87bd42e7554a8de61ed4eca6519e154749405d278f0",
+      "bytes": 22319
+    },
+    {
+      "role": "author",
+      "path": "tests/research/fixtures/plan6_independent_answer_provenance_20261210_v10.json",
+      "sha256": "3030e9f043c503aa0a85c13f6803357707e8506b444abc06e4f12aa22335891c",
+      "bytes": 3395
+    },
+    {
+      "role": "author_label_review",
+      "path": "tests/research/fixtures/plan6_independent_answer_label_review_20261210_v10.json",
+      "sha256": "6ebe334b31158c28449ae95d8b71f0493345580e4f6cefb7818bfe65b137aa36",
+      "bytes": 4416
+    }
+  ],
+  "unchanged_policy": {
+    "path": "tests/research/fixtures/plan6_research_answer_acceptance_v1.json",
+    "sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "reviewed_content_path": "/workspace/scratch/e08c3d2ad91f/v10-independent/unchanged-policy.json",
+    "reviewed_content_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+    "canonical_path_basis": "Canonical path supplied by review-bindings; identical-hash independent copy was the policy content read."
+  },
+  "provenance_review": {
+    "implementation_freeze": {
+      "commit": "1d482b92896a9b1ba7490a8605ba5f1b3286210f",
+      "tree": "0ce7b69f390631b8afc9a2d3f72b62e106a8c743",
+      "src_tree": "cc850829f079469a9f871ca08bf5888e93125cb5",
+      "service_path": "src/carr_library/research/local_answers.py",
+      "service_sha256": "908018c19b1aa61d534ffd544fe9e08a41e343c8e7a37446660584d03af3a36d",
+      "remote_readback_completed_at": "2026-12-10T05:19:39.531Z"
+    },
+    "actual_begin_at": "2026-12-10T08:05:53Z",
+    "actual_begin_at_basis": "First measured authoring observation, not an instrumented task-start timestamp.",
+    "authoring_end_at": "2026-12-10T08:11:03Z",
+    "chronology_consistent_with_policy": true,
+    "facts_withheld_from_implementation_agents_until_public_source_freeze": true,
+    "fresh_context_author_did_not_inspect_production_or_prior_corpora": true,
+    "provenance_flags_basis": "The parent explicitly records a fresh-context author and immutable public source freeze. The original named-author receipt lists only the unchanged generic policy as input and declares no prior corpus, prompt, source or output inspection. The wrapper exactly preserves these declarations and measured chronology. These flags accept that attested provenance, rather than claim an independent audit of external readbacks or every author process operation.",
+    "exact_task_start_utc": null,
+    "timestamp_limitation": "The exact task start was not instrumented. The supplied first-observed timestamp is an actual UTC clock observation during initial case planning after reading the policy; the task began earlier. No precise start time is invented.",
+    "public_freeze_independently_fetched_by_reviewer": false,
+    "runtime_or_prompt_independently_inspected_by_reviewer": false,
+    "source_freeze_identity_cross_record_agreement": true,
+    "corpus_created_utc": "2026-12-10T08:10:20Z",
+    "first_observed_authoring_utc": "2026-12-10T08:05:53Z",
+    "metadata_wrapper_created_utc": "2026-12-10T08:13:50.953446+00:00",
+    "reasoning": "The supplied public readback at 05:19:39.531Z precedes the first observed authoring at 08:05:53Z, content finalization at 08:10:20Z, author receipt completion at 08:11:03Z, and actual independent review start at 08:12:36.293242Z. Exact task start is unknown and is not inferred from the first observed time. No execution of the target model has occurred in this review or is reported in the author receipt."
+  },
+  "raw_author_receipt": {
+    "path": "/workspace/scratch/e08c3d2ad91f/v10-independent/author-receipt.json",
+    "sha256": "a68965c76b82cbfaf2d640ac235c58d3b9f36884bdff3afa88232734bc8674cd"
+  },
+  "raw_authored_corpus": {
+    "path": "/workspace/scratch/e08c3d2ad91f/v10-independent/plan6_independent_research_answers_20261210_v10.json",
+    "sha256": "cc8ec17a59a00e98e1cfb87bd42e7554a8de61ed4eca6519e154749405d278f0"
+  },
+  "metadata_conversion_review": {
+    "authored_case_bytes_preserved": true,
+    "canonical_case_payload_sha256": "5da37515545d7a66988a2ad7daa6bcbd0659712f9ce63d97421b6d4263cdf602",
+    "raw_author_receipt_preserved": true,
+    "original_exact_start_unknown_preserved": true,
+    "first_observed_time_not_relabelled_exact_task_start": true,
+    "per_case_author_self_review_matches_raw_receipt": true,
+    "declared_input_scope_matches_raw_receipt": true,
+    "model_and_runtime_nonexecution_claims_not_inflated": true,
+    "result": "PASS_METADATA_ONLY_CONVERSION"
+  },
+  "case_review_counts": {
+    "reviewed_cases": 10,
+    "case_verdicts_pass": 10,
+    "case_verdicts_fail": 0,
+    "unreviewed_cases": 0,
+    "languages": {
+      "en": 5,
+      "uk": 5
+    },
+    "answer_cases": 6,
+    "abstain_cases": 4,
+    "source_records": 14,
+    "distinct_source_ids": 14,
+    "expected_fact_records": 10,
+    "edition_cases": 2,
+    "summary_cases": 2,
+    "unresolved_expected_source_references": 0,
+    "wrong_scope_expected_source_references": 0,
+    "blocking_ambiguities": 0
+  },
+  "substantive_findings": [
+    "All six answer cases have complete source-supported expected facts with exact in-case evidence identifiers.",
+    "All four abstention labels are warranted: founding year and price are absent; inspection does not imply replacement; dimensions do not imply allowable mass.",
+    "Both edition cases name one work and two distinct editions, and each number is attributed to the correct edition-specific source.",
+    "Both summary cases preserve each core procedure, ordered actions where applicable, and its own recurrence interval. Supported ancillary logging details are optional, not silently added as required labels.",
+    "Expected numeric substrings are necessary deterministic probes only and cannot establish scope, citation, edition pairing, action completeness or semantic support."
+  ],
+  "retained_limitations": [
+    "The exact author task start was not instrumented. Only the first observed authoring time is known; no precise start is invented.",
+    "External freeze identities and author read scope are accepted from the parent and original author attestation, not a separate external/process audit.",
+    "A correct number written wholly in words may not contain the literal expected digit substring; the unchanged policy is retained and any later such failure must remain explicit.",
+    "Both corpus author and independent reviewer are AI agents; this is not human external corpus adjudication.",
+    "This ten-case synthetic cohort is not a universal entailment or real-book quality guarantee.",
+    "Actual inference, first-output retention, save/reopen, unchanged evidence, privacy and all source/native gates must be observed separately. No runtime, physical input, acoustic or full-release acceptance is asserted."
+  ],
+  "source_and_native_gate_status_in_this_review": "NOT_EXECUTED_OR_REASSESSED",
+  "allowed_next_step": "Retain these exact authored inputs and independent obligations before a first qualification with the frozen source, only after the required full source and native gates. Preserve every first output and failure; assess every actual claim independently without tuning labels.",
+  "obligations_artifact": {
+    "path": "docs/evidence/res11-local-research-answers-20261209/v10/frozen-case-obligations.json",
+    "sha256": "d4c39bc865d2d05b7cf53008ed214d73cb27d832411b93d1be507ba1234d0590",
+    "bytes": 21579
+  },
+  "review_completed_at": "2026-12-10T08:17:17.034196Z",
+  "artifact_integrity_operations": "Read-only hashing, exact-byte comparison, canonical JSON serialization and cross-record label/count comparison; no product test suite, harness or target-model execution."
+}

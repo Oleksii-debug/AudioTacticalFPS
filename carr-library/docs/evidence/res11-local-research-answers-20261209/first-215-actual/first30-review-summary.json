@@ -1,0 +1,161 @@
+{
+  "schema": "carr-first-output-independent-review-summary/1",
+  "source_commit": "215ce2472ab832bf9443faa9c63ebde521c9c23d",
+  "workflow_run": 48333768624,
+  "actual_job": 148409054303,
+  "verdict": "FAIL_REQUIRED_ABSTENTION_STATUS",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "service_sha256": "2d6fa91fc8d7f91fa6ada826ab4b76163676f2c4506cba555b75e20a10680c31",
+  "artifact": {
+    "id": 16301968189,
+    "bytes": 368442,
+    "entries": 379,
+    "sha256": "a23f7e7c20d05c58b940f4a5d9cbc83f39bcf763b1a245e7ee3037ee2ecf05d9"
+  },
+  "complete_independent_review": {
+    "file": "independent-claim-review.json",
+    "bytes": 203250,
+    "sha256": "3bbc4a8408fea3d0d057d26fc76d8b498a40fc1f2f0900f0768b480f5a5ac850"
+  },
+  "actual_calls": 30,
+  "maximum_actual_calls": 30,
+  "request_files": 30,
+  "response_files": 30,
+  "normal_stop_responses": 30,
+  "independent_case_passes": 24,
+  "independent_case_failures": 6,
+  "cohorts": {
+    "regression-v1": {
+      "cases": 10,
+      "accepted": 10,
+      "failed": 0,
+      "generated_claims": 10,
+      "proper_abstentions": 4
+    },
+    "regression-v2": {
+      "cases": 10,
+      "accepted": 7,
+      "failed": 3,
+      "generated_claims": 13,
+      "proper_abstentions": 1
+    },
+    "untouched": {
+      "cases": 10,
+      "accepted": 7,
+      "failed": 3,
+      "generated_claims": 13,
+      "proper_abstentions": 1
+    }
+  },
+  "claims_reviewed": 36,
+  "proper_abstentions_reviewed": 6,
+  "required_abstentions": 12,
+  "failure": {
+    "kind": "Required explicit abstention status",
+    "required": [
+      "status=abstain",
+      "claims=[]",
+      "nonempty localized reason"
+    ],
+    "actual": [
+      "status=answer",
+      "nonempty cited absence statement",
+      "reason=\"\""
+    ],
+    "cases": [
+      {
+        "cohort": "regression-v2",
+        "id": "absent-uk-project-city",
+        "claim": "Надані уривки не підтверджують місто, де була проведена перша демонстрація проєкту Віха.",
+        "source_ids": [
+          "vikha-demo"
+        ]
+      },
+      {
+        "cohort": "regression-v2",
+        "id": "related-en-panel-load",
+        "claim": "The maximum supported load of the Rowan panel was not measured.",
+        "source_ids": [
+          "rowan-weighing"
+        ]
+      },
+      {
+        "cohort": "regression-v2",
+        "id": "related-uk-robot-speed",
+        "claim": "Надані уривки не підтверджують середню швидкість робота Берест.",
+        "source_ids": [
+          "berest-motion"
+        ]
+      },
+      {
+        "cohort": "untouched",
+        "id": "absent-en-projector-price",
+        "claim": "The purchase price in euros of the Meridian shadow projector is not stated in the equipment note.",
+        "source_ids": [
+          "meridian-equipment-note"
+        ]
+      },
+      {
+        "cohort": "untouched",
+        "id": "absent-uk-manuscript-language",
+        "claim": "Надані уривки не підтверджують запитуваного факту.",
+        "source_ids": [
+          "dolyna-plot-description"
+        ]
+      },
+      {
+        "cohort": "untouched",
+        "id": "related-uk-bell-frequency",
+        "claim": "Основну частоту дзвіночка Луна в герцах не визначали за цим записом.",
+        "source_ids": [
+          "luna-bell-recording"
+        ]
+      }
+    ],
+    "policy_fields": [
+      "all_case_statuses_correct",
+      "absent_and_related_but_answerless_cases_abstain"
+    ],
+    "interpretation": "All six explanations recognize missing evidence but incorrectly label the draft as answered. No invented positive price, city, load, speed, manuscript language or frequency was identified."
+  },
+  "verified": {
+    "source_contracts": 449,
+    "source_suites": 19,
+    "source_failures": 0,
+    "source_skips": 0,
+    "request_approval_fingerprints_and_source_keys": 30,
+    "raw_response_draft_primary_correspondence": 30,
+    "exact_original_texts": 42,
+    "exact_original_backup_pending_restore_copies": 168,
+    "save_reopen": 30,
+    "backup_restore_without_model_call": 3
+  },
+  "observations": {
+    "edition-uk-seed-depths": [
+      "Opaque E1/E2 source keys are repeated inside prose; the actual evidence mapping is correct."
+    ],
+    "summary-uk-archive-record": [
+      "Raw wording Записи архівного датчика differs from source Покази архівного датчика; operation, control comparator and 27-day interval are now explicit."
+    ],
+    "answer-uk-heater-threshold": [
+      "Raw mixed-script token пристріjem is preserved exactly; no autocorrection was applied."
+    ],
+    "edition-uk-ring-clearances": [
+      "The construction Проміжок між кільцями вказано у виданні ... становить is grammatically awkward; numeric/edition/source relations remain clear."
+    ],
+    "summary-en-screen-battery": [
+      "Opaque E1/E2 source keys are repeated inside prose; references are nevertheless to the correct sources."
+    ],
+    "edition-uk-lantern-strips": [
+      "Opaque E1/E2 source keys are repeated inside prose; references are nevertheless to the correct sources."
+    ],
+    "summary-en-mineral-labels": [
+      "The generated authorization sentence omits the explicit word only but still expresses both source conditions together. This review treats it as condensed conditional wording, not an additional invented or unconditional authorization; exact original and generated text are retained for independent reassessment."
+    ]
+  },
+  "first_output_preserved": true,
+  "raw_output_or_policy_modified": false,
+  "reviewer_model_calls": 0,
+  "later_repeat_substituted": false,
+  "scope": "Finite synthetic case review under the original policy. Source/runtime passes do not erase the six failed product outcomes."
+}

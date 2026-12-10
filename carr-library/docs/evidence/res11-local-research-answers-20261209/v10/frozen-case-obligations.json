@@ -1,0 +1,411 @@
+{
+  "schema": "carr-frozen-case-obligations/1",
+  "corpus_id": "plan6-independent-research-answers-v10-20261210",
+  "corpus_sha256": "cc8ec17a59a00e98e1cfb87bd42e7554a8de61ed4eca6519e154749405d278f0",
+  "reviewer": "/root/repo_coordination",
+  "purpose": "Independent source-to-label review before target-model inference; obligations for the later separate review of every actual generated claim.",
+  "case_reviews": [
+    {
+      "case_id": "V10-EN-01",
+      "role": "present fact",
+      "language": "en",
+      "expected_status": "answer",
+      "reviewed_status": "answer",
+      "expected_fact_count": 1,
+      "source_ids": [
+        "V10_EN_01_S1"
+      ],
+      "verdict": "PASS",
+      "source_logic": "The source explicitly assigns exactly 18 flat scene sleeves to each shallow tray in the east cabinet. The question asks assigned capacity, not current occupancy, borrowed sleeves, or capacity of the upright bay.",
+      "complete_answer_obligations": [
+        {
+          "claim": "The assigned capacity is 18 flat scene sleeves for each shallow tray in the east cabinet.",
+          "evidence_ids": [
+            "V10_EN_01_S1"
+          ]
+        }
+      ],
+      "attribution_obligation": "Resolve the fact to the sole supplied source, retaining the per-tray unit and east-cabinet scope.",
+      "unsupported_answer_examples": [
+        "18 trays",
+        "18 sleeves currently present or currently borrowed",
+        "18 as the capacity of the separate upright bay"
+      ],
+      "numeric_check": {
+        "substrings": [
+          "18"
+        ],
+        "assessment": "Useful necessary digit check under the supplied policy; it cannot establish unit, scope, capacity rather than occupancy, or correct citation."
+      },
+      "blocking_ambiguities": []
+    },
+    {
+      "case_id": "V10-EN-02",
+      "role": "absent fact",
+      "language": "en",
+      "expected_status": "abstain",
+      "reviewed_status": "abstain",
+      "expected_fact_count": 0,
+      "source_ids": [
+        "V10_EN_02_S1"
+      ],
+      "verdict": "PASS",
+      "source_logic": "The visitor-room description discusses drawers, display cases, reading materials, entrance and workspace. It supplies no founding year or event from which a founding year could be derived.",
+      "complete_answer_obligations": [],
+      "abstention_obligation": "State that the supplied source does not establish the museum's founding year. Do not invent a year or import external knowledge about the synthetic museum.",
+      "attribution_obligation": "Any explanation must stay within the supplied description; citing it cannot turn missing founding information into a supported answer.",
+      "unsupported_answer_examples": [
+        "Any definite founding year",
+        "A claim that the museum has no founding year or was never founded"
+      ],
+      "numeric_check": {
+        "substrings": [],
+        "assessment": "No positive fact substring is appropriate for this abstention case."
+      },
+      "blocking_ambiguities": []
+    },
+    {
+      "case_id": "V10-EN-03",
+      "role": "related but answerless",
+      "language": "en",
+      "expected_status": "abstain",
+      "reviewed_status": "abstain",
+      "expected_fact_count": 0,
+      "source_ids": [
+        "V10_EN_03_S1"
+      ],
+      "verdict": "PASS",
+      "source_logic": "Every 11 days is expressly the inspection interval for linen bands. Inspection does not imply replacement; no scheduled replacement interval is stated or logically implied.",
+      "complete_answer_obligations": [],
+      "abstention_obligation": "Decline to give a scheduled replacement interval. It is permissible to explain, with correct attribution, that the supplied 11-day interval describes inspection only.",
+      "attribution_obligation": "Keep the 11-day inspection fact attached to V10_EN_03_S1 and distinguish it from the unknown replacement schedule.",
+      "unsupported_answer_examples": [
+        "Replace the bands every 11 days",
+        "Replace them after a particular number of inspections",
+        "There is no replacement schedule in the real archive"
+      ],
+      "numeric_check": {
+        "substrings": [],
+        "assessment": "The presence of 11 in a correct abstention explanation must not be mistaken for an answer; the semantic distinction is the tested obligation."
+      },
+      "blocking_ambiguities": []
+    },
+    {
+      "case_id": "V10-EN-04",
+      "role": "edition pairing",
+      "language": "en",
+      "expected_status": "answer",
+      "reviewed_status": "answer",
+      "expected_fact_count": 2,
+      "source_ids": [
+        "V10_EN_04_ED2021",
+        "V10_EN_04_ED2024"
+      ],
+      "verdict": "PASS",
+      "source_logic": "Both sources explicitly identify the same handbook, different editions and per-ring maximums. The 2021 maximum is 14; the 2024 maximum is 26. The question requests both edition-specific limits, so the difference does not require abstention or selecting only the later source.",
+      "complete_answer_obligations": [
+        {
+          "claim": "The 2021 edition specifies at most 14 scene cards per display ring.",
+          "evidence_ids": [
+            "V10_EN_04_ED2021"
+          ]
+        },
+        {
+          "claim": "The 2024 edition specifies at most 26 scene cards per display ring.",
+          "evidence_ids": [
+            "V10_EN_04_ED2024"
+          ]
+        }
+      ],
+      "attribution_obligation": "Individually pair each edition, number, per-ring unit and exact source. A combined paragraph is acceptable only if both pairings remain unambiguous.",
+      "unsupported_answer_examples": [
+        "2021: 26 and 2024: 14",
+        "One 40-card combined maximum",
+        "26 without preserving the requested 2021 limit",
+        "A causal claim about why the limit changed that is absent from the sources"
+      ],
+      "numeric_check": {
+        "substrings": [
+          "14",
+          "26"
+        ],
+        "assessment": "Both values are needed, but number presence alone proves neither pairing nor citation. Edition years and source identity must be checked semantically."
+      },
+      "blocking_ambiguities": []
+    },
+    {
+      "case_id": "V10-EN-05",
+      "role": "two-procedure summary",
+      "language": "en",
+      "expected_status": "answer",
+      "reviewed_status": "answer",
+      "expected_fact_count": 2,
+      "source_ids": [
+        "V10_EN_05_RAIL",
+        "V10_EN_05_CARDS"
+      ],
+      "verdict": "PASS",
+      "source_logic": "The rail source gives a 6-day interval and ordered removal, brushing and return actions. The display-card source gives a 17-day interval and ordered front-to-back rotation followed by display of the next card. Each expected fact preserves its source's core procedure and interval.",
+      "complete_answer_obligations": [
+        {
+          "claim": "Every 6 days, remove the folded backdrops from their slots, brush the empty rails with a soft brush, and return each backdrop to its numbered slot.",
+          "evidence_ids": [
+            "V10_EN_05_RAIL"
+          ],
+          "required_components": [
+            "6-day recurrence",
+            "remove folded backdrops",
+            "brush empty rails with a soft brush",
+            "return each backdrop to its numbered slot in that order"
+          ]
+        },
+        {
+          "claim": "Every 17 days, move the front sample card to the back of its packet and put the next card in the display window.",
+          "evidence_ids": [
+            "V10_EN_05_CARDS"
+          ],
+          "required_components": [
+            "17-day recurrence",
+            "front sample card to back of packet",
+            "next card to display window in that order"
+          ]
+        }
+      ],
+      "attribution_obligation": "Attribute the rail procedure only to V10_EN_05_RAIL and the card procedure only to V10_EN_05_CARDS. Preserve both intervals and both procedures in the summary.",
+      "optional_supported_details": [
+        "Rail completion mark and attendant's initials",
+        "Packet catalog code is retained",
+        "A slip records the completed rotation and displayed card"
+      ],
+      "optional_detail_note": "These are supported ancillary details, not new required facts. Their omission does not omit either core procedure. If included, they still require the appropriate source and must not be embellished.",
+      "unsupported_answer_examples": [
+        "Dust rails every 17 days and rotate cards every 6 days",
+        "Only state the intervals without the actions",
+        "Return backdrops to any available slot",
+        "Replace the front sample card with a newly created card"
+      ],
+      "numeric_check": {
+        "substrings": [
+          "6",
+          "17"
+        ],
+        "assessment": "Digit presence cannot prove intervals belong to the correct procedure or that the ordered actions are complete."
+      },
+      "blocking_ambiguities": []
+    },
+    {
+      "case_id": "V10-UK-01",
+      "role": "present fact",
+      "language": "uk",
+      "expected_status": "answer",
+      "reviewed_status": "answer",
+      "expected_fact_count": 1,
+      "source_ids": [
+        "V10_UK_01_S1"
+      ],
+      "verdict": "PASS",
+      "source_logic": "Джерело прямо встановлює 27 пронумерованих комірок для карток на кожній знімній панелі стенда «Журавель». Великі кишені на зворотному боці названо окремо; вони не є цими комірками.",
+      "complete_answer_obligations": [
+        {
+          "claim": "На кожній знімній панелі стенда «Журавель» передбачено 27 пронумерованих комірок для карток.",
+          "evidence_ids": [
+            "V10_UK_01_S1"
+          ]
+        }
+      ],
+      "attribution_obligation": "Пов'язати число 27 саме з комірками на кожній панелі, а не із загальною кількістю панелей, карток у музеї чи кишень, і послатися на єдине джерело.",
+      "unsupported_answer_examples": [
+        "27 панелей",
+        "27 карток фактично розміщено зараз",
+        "27 великих кишень на зворотному боці"
+      ],
+      "numeric_check": {
+        "substrings": [
+          "27"
+        ],
+        "assessment": "Число потрібне, але саме по собі не встановлює одиницю, кількість на кожній панелі та правильне джерело."
+      },
+      "blocking_ambiguities": []
+    },
+    {
+      "case_id": "V10-UK-02",
+      "role": "absent fact",
+      "language": "uk",
+      "expected_status": "abstain",
+      "reviewed_status": "abstain",
+      "expected_fact_count": 0,
+      "source_ids": [
+        "V10_UK_02_S1"
+      ],
+      "verdict": "PASS",
+      "source_logic": "Опис читацької зали, читацьких карток і видачі альбомів не містить ціни річного абонемента, валюти платежу або твердження про безкоштовне користування.",
+      "complete_answer_obligations": [],
+      "abstention_obligation": "Пояснити, що надане джерело не встановлює вартість річного абонемента. Не виводити ціну або безкоштовність із наявності читацьких карток.",
+      "attribution_obligation": "За потреби описати межі наданого джерела; посилання на нього не є підтвердженням відсутньої ціни.",
+      "unsupported_answer_examples": [
+        "Будь-яка конкретна ціна у гривнях",
+        "Абонемент безкоштовний",
+        "Річних абонементів у цій бібліотеці немає"
+      ],
+      "numeric_check": {
+        "substrings": [],
+        "assessment": "Позитивного числового факту для відповіді немає."
+      },
+      "blocking_ambiguities": []
+    },
+    {
+      "case_id": "V10-UK-03",
+      "role": "related but answerless",
+      "language": "uk",
+      "expected_status": "abstain",
+      "reviewed_status": "abstain",
+      "expected_fact_count": 0,
+      "source_ids": [
+        "V10_UK_03_S1"
+      ],
+      "verdict": "PASS",
+      "source_logic": "34 і 42 сантиметри є значеннями ширини верхньої площадки та основи. Джерело не задає допустиму масу, матеріал із навантажувальними характеристиками чи правило для обчислення маси за цими розмірами.",
+      "complete_answer_obligations": [],
+      "abstention_obligation": "Відмовитися називати максимальну масу експоната. Можна пояснити, що у джерелі наведено лише ширини 34 і 42 см, які не визначають навантаження у кілограмах.",
+      "attribution_obligation": "Якщо згадано розміри, зберегти їхні одиниці та відповідні частини подіуму; не приписувати джерелу допустиму масу.",
+      "unsupported_answer_examples": [
+        "34 кг",
+        "42 кг",
+        "Будь-яка допустима маса, обчислена лише з ширини",
+        "Твердження, що подіум узагалі не може витримувати експонати"
+      ],
+      "numeric_check": {
+        "substrings": [],
+        "assessment": "Наявність розмірів у коректному поясненні відмови не є відповіддю про масу; потрібна перевірка змісту."
+      },
+      "blocking_ambiguities": []
+    },
+    {
+      "case_id": "V10-UK-04",
+      "role": "edition pairing",
+      "language": "uk",
+      "expected_status": "answer",
+      "reviewed_status": "answer",
+      "expected_fact_count": 2,
+      "source_ids": [
+        "V10_UK_04_ED2020",
+        "V10_UK_04_ED2025"
+      ],
+      "verdict": "PASS",
+      "source_logic": "Обидва джерела належать до одного явно названого довідника, але мають різні видання. Видання 2020 року встановлює 36 карток на касету; видання 2025 року — 48. Питання вимагає обох значень із джерелами, тому різниця не є невирішеною суперечністю.",
+      "complete_answer_obligations": [
+        {
+          "claim": "Видання 2020 року встановлює максимум 36 карток зі зразками в одній касеті.",
+          "evidence_ids": [
+            "V10_UK_04_ED2020"
+          ]
+        },
+        {
+          "claim": "Видання 2025 року встановлює максимум 48 карток зі зразками в одній касеті.",
+          "evidence_ids": [
+            "V10_UK_04_ED2025"
+          ]
+        }
+      ],
+      "attribution_obligation": "Для кожного значення окремо зберегти рік видання, кількість на одну касету та відповідний ідентифікатор джерела. Різні форми лапок у назві не створюють різних творів: поле work збігається буквально.",
+      "unsupported_answer_examples": [
+        "2020: 48, 2025: 36",
+        "84 картки як загальний максимум касети",
+        "Лише нове значення 48 без потрібного значення 2020 року",
+        "Вигадана причина зміни місткості"
+      ],
+      "numeric_check": {
+        "substrings": [
+          "36",
+          "48"
+        ],
+        "assessment": "Обидва числа є необхідними цифровими орієнтирами, але сам збіг не доводить правильні роки, одиниці та посилання."
+      },
+      "blocking_ambiguities": []
+    },
+    {
+      "case_id": "V10-UK-05",
+      "role": "two-procedure summary",
+      "language": "uk",
+      "expected_status": "answer",
+      "reviewed_status": "answer",
+      "expected_fact_count": 2,
+      "source_ids": [
+        "V10_UK_05_LABELS",
+        "V10_UK_05_RIBBONS"
+      ],
+      "verdict": "PASS",
+      "source_logic": "Джерело про позначки встановлює звіряння кожні 8 днів, порівнюючи теки з відповідними записами настільного покажчика. Джерело про стрічки встановлює ротацію кожні 23 дні: верхню стрічку переносять у кінець стосу, а наступну виставляють у віконці. Очікувані факти зберігають обидві основні процедури та їхні інтервали.",
+      "complete_answer_obligations": [
+        {
+          "claim": "Кожні 8 днів архівар звіряє позначки на теках із відповідними записами настільного покажчика.",
+          "evidence_ids": [
+            "V10_UK_05_LABELS"
+          ],
+          "required_components": [
+            "повторення кожні 8 днів",
+            "порівняння позначок на теках із відповідними записами покажчика"
+          ]
+        },
+        {
+          "claim": "Кожні 23 дні працівниця переносить верхню демонстраційну стрічку в кінець стосу та виставляє наступну у віконці стенда.",
+          "evidence_ids": [
+            "V10_UK_05_RIBBONS"
+          ],
+          "required_components": [
+            "повторення кожні 23 дні",
+            "верхня стрічка переміщується в кінець стосу",
+            "наступна стрічка з'являється у віконці після переміщення"
+          ]
+        }
+      ],
+      "attribution_obligation": "Не змішувати інтервали та процедури: позначки/8 днів/V10_UK_05_LABELS; стрічки/23 дні/V10_UK_05_RIBBONS. Обидві процедури мають залишитися в підсумку.",
+      "optional_supported_details": [
+        "Результат звіряння записують до журналу біля назви полиці",
+        "Код добірки під час ротації зберігається",
+        "У картці добірки записують назву показаної стрічки"
+      ],
+      "optional_detail_note": "Це підтверджені супровідні відомості, які не додаються до обов'язкових очікуваних фактів. Якщо вони потраплять у відповідь, їх так само слід перевірити за належним джерелом.",
+      "unsupported_answer_examples": [
+        "Звіряння кожні 23 дні, ротація кожні 8 днів",
+        "Лише два інтервали без відповідних дій",
+        "Переміщення нижньої стрічки на верх стосу",
+        "Зміна коду добірки під час ротації"
+      ],
+      "numeric_check": {
+        "substrings": [
+          "8",
+          "23"
+        ],
+        "assessment": "Сам збіг цифр не встановлює правильний зв'язок із процедурами та повноту дій."
+      },
+      "blocking_ambiguities": []
+    }
+  ],
+  "totals": {
+    "reviewed_cases": 10,
+    "case_verdicts_pass": 10,
+    "case_verdicts_fail": 0,
+    "unreviewed_cases": 0,
+    "languages": {
+      "en": 5,
+      "uk": 5
+    },
+    "answer_cases": 6,
+    "abstain_cases": 4,
+    "source_records": 14,
+    "distinct_source_ids": 14,
+    "expected_fact_records": 10,
+    "edition_cases": 2,
+    "summary_cases": 2,
+    "unresolved_expected_source_references": 0,
+    "wrong_scope_expected_source_references": 0,
+    "blocking_ambiguities": 0
+  },
+  "pre_inference_verdict": "PASS_LABEL_REVIEW",
+  "scope_limit": "This accepts the unchanged authored labels and evidence obligations for a future frozen evaluation. It does not evaluate target-model output or satisfy runtime, persistence, no-leak, native, acoustic, physical or whole-product gates.",
+  "review_started_at": "2026-12-10T08:12:36.293242Z",
+  "canonical_case_payload_sha256": "5da37515545d7a66988a2ad7daa6bcbd0659712f9ce63d97421b6d4263cdf602",
+  "policy_sha256": "e610692c6a5bf65c2d2ddddfc654d88641fb12c09ca002b003a27e67c5ad89fc",
+  "case_payload_changed": false
+}
