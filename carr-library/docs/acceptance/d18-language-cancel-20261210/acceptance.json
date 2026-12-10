@@ -1,0 +1,72 @@
+{
+  "schema": "resonance.d18-late-cancel-source-acceptance/1",
+  "status": "DONE_SOURCE_TWO_OS",
+  "tested_commit": "0b60aabed0e6b4dd4aeea0abe8618889906026b0",
+  "tested_tree": "0ed821c3d2490f836988a4e04b508417ec5c8e77",
+  "tested_product_tree": "5fd9be1756015ea6f57829b66c1f45d3bd47efeb",
+  "local_commit": "7804ccebcc37fc5d054d8e6ff22a6fd22760273e",
+  "run": 48503851665,
+  "primary_jobs": {
+    "ubuntu": 149004606249,
+    "windows": 149004606506
+  },
+  "primary_artifacts": {
+    "ubuntu": {
+      "id": 16383290107,
+      "size": 3134,
+      "sha256": "98d4c718aa1bde3c74f98d9b049bcd91f4a4c092835f7449610ecaffed6e4f87"
+    },
+    "windows": {
+      "id": 16385190314,
+      "size": 3173,
+      "sha256": "ae3fec4d397fbcb21834d14599c22993e073edfd08e56cc7958de90829e0bae9"
+    }
+  },
+  "checks_per_os": {
+    "complete_modules": 4,
+    "passed": 76,
+    "late_result_cases": 13,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0
+  },
+  "baseline": {
+    "new_cases": 13,
+    "failed": 6,
+    "passed": 7,
+    "os": "Linux",
+    "python": "3.12.16"
+  },
+  "qualified_paths": [
+    {
+      "path": "carr-library/src/carr_library/ui/language_matrix.py",
+      "git_blob": "d62601975446567aa99fe5fae970f4649ce8876f",
+      "sha256": "988edbc638ae49146395ac824ab0646d96d1723c6b386cc1628b44554f2bcaaf"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/language_matrix_labels.py",
+      "git_blob": "84db0edd1920e78729d9d233ceb5f1306134ef7f",
+      "sha256": "979495447ee84c7ea760c50aaf7113aabf319115273c8373dcdeb4f819f0e623"
+    },
+    {
+      "path": "carr-library/tests/language_qualification/test_late_cancel.py",
+      "git_blob": "756afa0296acf792ecbbed8528d7a01ed42d654b",
+      "sha256": "9c975b0653a46e17dfd27d808c2673374e69f8a194e4e8487395b4aabc74cbcd"
+    }
+  ],
+  "root_independent_source_review": "ACCEPTED exact7804cceb full4filediff and13cases; actual Desktop.run_job andcallbacks read",
+  "boundaries": {
+    "actual_local_json": true,
+    "canonical_catalog": true,
+    "ordinary_callbacks": true,
+    "synthetic_metadata": true,
+    "wx_transport": "test double; not native",
+    "model_inference": "NOT_RUN",
+    "human_language_quality": "NOT_RUN",
+    "physical_keyboard": "NOT_RUN",
+    "NVDA": "NOT_RUN",
+    "whole_D18": "NOT_ACCEPTED",
+    "whole_Plan1": "NOT_ACCEPTED",
+    "final_product": "NOT_ACCEPTED"
+  }
+}

@@ -1,0 +1,130 @@
+FF.FFFF......                                                            [100%]
+=================================== FAILURES ===================================
+__________ test_inventory_late_cancel_preserves_original_view[False] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-114/test_inventory_late_cancel_pre0')
+previous = False
+
+    @pytest.mark.parametrize('previous', [False, True])
+    def test_inventory_late_cancel_preserves_original_view(tmp_path, previous):
+        host, jobs = frame(tmp_path)
+        controller = module.LanguageMatrixController()
+        if previous:
+            controller.set_inventory(inventory('original inventory'))
+        before_inventory, before_matrix = controller.inventory, controller.matrix
+        completed = []
+        module.request_voice_inventory(host, controller, completed=completed.append,
+                                       failed=lambda error: None)
+        returned = inventory('returned, not accepted')
+        host.cancel_event.set()
+>       with pytest.raises(InterruptedError, match='cancelled'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'InterruptedError'>
+
+tests/language_qualification/test_late_cancel.py:38: Failed
+___________ test_inventory_late_cancel_preserves_original_view[True] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-114/test_inventory_late_cancel_pre1')
+previous = True
+
+    @pytest.mark.parametrize('previous', [False, True])
+    def test_inventory_late_cancel_preserves_original_view(tmp_path, previous):
+        host, jobs = frame(tmp_path)
+        controller = module.LanguageMatrixController()
+        if previous:
+            controller.set_inventory(inventory('original inventory'))
+        before_inventory, before_matrix = controller.inventory, controller.matrix
+        completed = []
+        module.request_voice_inventory(host, controller, completed=completed.append,
+                                       failed=lambda error: None)
+        returned = inventory('returned, not accepted')
+        host.cancel_event.set()
+>       with pytest.raises(InterruptedError, match='cancelled'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE <class 'InterruptedError'>
+
+tests/language_qualification/test_late_cancel.py:38: Failed
+__________ test_evidence_late_cancel_keeps_previous_records[False-en] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-114/test_evidence_late_cancel_keep0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc1390adfd0>
+language = 'en', previous = False
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('previous', [False, True])
+    def test_evidence_late_cancel_keeps_previous_records(tmp_path, monkeypatch, language, previous):
+        native, dialog, host, job, observations = evidence_fixture(tmp_path, monkeypatch, language, previous=previous)
+        before_evidence, before_matrix = dialog.controller.evidence, dialog.controller.matrix
+        native.cancel(dialog)
+        job[1](observations)
+>       assert dialog.controller.evidence is before_evidence and dialog.controller.matrix is before_matrix
+E       AssertionError: assert ((RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', result='failed', detail='Synthetic record; no actual speech execution.'),) is ())
+E        +  where (RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', result='failed', detail='Synthetic record; no actual speech execution.'),) = <carr_library.ui.language_matrix.LanguageMatrixController object at 0x7fc1390af8c0>.evidence
+E        +    where <carr_library.ui.language_matrix.LanguageMatrixController object at 0x7fc1390af8c0> = namespace(_alive=True, pending=False, GetParent=<function evidence_fixture.<locals>.<lambda> at 0x7fc139341800>, contr..._late_cancel.Control object at 0x7fc1393c76e0>, filter=<function evidence_fixture.<locals>.<lambda> at 0x7fc13941f920>).controller
+
+tests/language_qualification/test_late_cancel.py:126: AssertionError
+__________ test_evidence_late_cancel_keeps_previous_records[False-uk] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-114/test_evidence_late_cancel_keep1')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc1394926f0>
+language = 'uk', previous = False
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('previous', [False, True])
+    def test_evidence_late_cancel_keeps_previous_records(tmp_path, monkeypatch, language, previous):
+        native, dialog, host, job, observations = evidence_fixture(tmp_path, monkeypatch, language, previous=previous)
+        before_evidence, before_matrix = dialog.controller.evidence, dialog.controller.matrix
+        native.cancel(dialog)
+        job[1](observations)
+>       assert dialog.controller.evidence is before_evidence and dialog.controller.matrix is before_matrix
+E       AssertionError: assert ((RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', result='failed', detail='Synthetic record; no actual speech execution.'),) is ())
+E        +  where (RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', result='failed', detail='Synthetic record; no actual speech execution.'),) = <carr_library.ui.language_matrix.LanguageMatrixController object at 0x7fc1394921b0>.evidence
+E        +    where <carr_library.ui.language_matrix.LanguageMatrixController object at 0x7fc1394921b0> = namespace(_alive=True, pending=False, GetParent=<function evidence_fixture.<locals>.<lambda> at 0x7fc1391e5300>, contr..._late_cancel.Control object at 0x7fc1391f8800>, filter=<function evidence_fixture.<locals>.<lambda> at 0x7fc1391e5940>).controller
+
+tests/language_qualification/test_late_cancel.py:126: AssertionError
+__________ test_evidence_late_cancel_keeps_previous_records[True-en] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-114/test_evidence_late_cancel_keep2')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc139190140>
+language = 'en', previous = True
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('previous', [False, True])
+    def test_evidence_late_cancel_keeps_previous_records(tmp_path, monkeypatch, language, previous):
+        native, dialog, host, job, observations = evidence_fixture(tmp_path, monkeypatch, language, previous=previous)
+        before_evidence, before_matrix = dialog.controller.evidence, dialog.controller.matrix
+        native.cancel(dialog)
+        job[1](observations)
+>       assert dialog.controller.evidence is before_evidence and dialog.controller.matrix is before_matrix
+E       AssertionError: assert ((RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', result='failed', detail='Synthetic record; no actual speech execution.'),) is (RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', result='failed', detail='Earlier synthetic record.'),))
+E        +  where (RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', result='failed', detail='Synthetic record; no actual speech execution.'),) = <carr_library.ui.language_matrix.LanguageMatrixController object at 0x7fc139190050>.evidence
+E        +    where <carr_library.ui.language_matrix.LanguageMatrixController object at 0x7fc139190050> = namespace(_alive=True, pending=False, GetParent=<function evidence_fixture.<locals>.<lambda> at 0x7fc1391e6c00>, contr..._late_cancel.Control object at 0x7fc1391a17f0>, filter=<function evidence_fixture.<locals>.<lambda> at 0x7fc1391e7380>).controller
+
+tests/language_qualification/test_late_cancel.py:126: AssertionError
+__________ test_evidence_late_cancel_keeps_previous_records[True-uk] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-114/test_evidence_late_cancel_keep3')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fc1390e0a70>
+language = 'uk', previous = True
+
+    @pytest.mark.parametrize('language', ['en', 'uk'])
+    @pytest.mark.parametrize('previous', [False, True])
+    def test_evidence_late_cancel_keeps_previous_records(tmp_path, monkeypatch, language, previous):
+        native, dialog, host, job, observations = evidence_fixture(tmp_path, monkeypatch, language, previous=previous)
+        before_evidence, before_matrix = dialog.controller.evidence, dialog.controller.matrix
+        native.cancel(dialog)
+        job[1](observations)
+>       assert dialog.controller.evidence is before_evidence and dialog.controller.matrix is before_matrix
+E       AssertionError: assert ((RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', result='failed', detail='Synthetic record; no actual speech execution.'),) is (RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc', result='failed', detail='Earlier synthetic record.'),))
+E        +  where (RunEvidence(language_id='selected-5d7a83db1991ff96daa7f92c', capability='asr', locale='uk-UA', engine='metadata fixtu...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb', result='failed', detail='Synthetic record; no actual speech execution.'),) = <carr_library.ui.language_matrix.LanguageMatrixController object at 0x7fc1390e0a40>.evidence
+E        +    where <carr_library.ui.language_matrix.LanguageMatrixController object at 0x7fc1390e0a40> = namespace(_alive=True, pending=False, GetParent=<function evidence_fixture.<locals>.<lambda> at 0x7fc1391e7100>, contr..._late_cancel.Control object at 0x7fc1391091c0>, filter=<function evidence_fixture.<locals>.<lambda> at 0x7fc1391e7d80>).controller
+
+tests/language_qualification/test_late_cancel.py:126: AssertionError
+=========================== short test summary info ============================
+FAILED tests/language_qualification/test_late_cancel.py::test_inventory_late_cancel_preserves_original_view[False]
+FAILED tests/language_qualification/test_late_cancel.py::test_inventory_late_cancel_preserves_original_view[True]
+FAILED tests/language_qualification/test_late_cancel.py::test_evidence_late_cancel_keeps_previous_records[False-en]
+FAILED tests/language_qualification/test_late_cancel.py::test_evidence_late_cancel_keeps_previous_records[False-uk]
+FAILED tests/language_qualification/test_late_cancel.py::test_evidence_late_cancel_keeps_previous_records[True-en]
+FAILED tests/language_qualification/test_late_cancel.py::test_evidence_late_cancel_keeps_previous_records[True-uk]
+6 failed, 7 passed in 0.47s
