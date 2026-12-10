@@ -660,16 +660,13 @@ def create_delivery(bundle, expected_source_commit, output, *, source_companion=
                        "tools/audio-setup/prepare_ffmpeg_runtime.py",
                        "tools/audio-setup/audio-runtime/source-lock.json"}.issubset(data["files"])
         entrypoint = "Setup.cmd" if setup else "SetupOnThisPC.cmd" if local_setup else "Install.cmd"
-        instructions = (INSTRUCTIONS.replace("Only then run Install.cmd.", "Only then run Setup.cmd.")
-                        if setup else INSTRUCTIONS.replace("Only then run Install.cmd.",
-                        "Only then run SetupOnThisPC.cmd to prepare and install on this computer.")
-                        if local_setup else INSTRUCTIONS)
-        if installation_route == "owner-local":
-            instructions = INSTRUCTIONS.replace("Only then run Install.cmd.", "Only then run " + entrypoint + ".")
+        instructions = INSTRUCTIONS.replace("Only then run Install.cmd.", "Only then run " + entrypoint + ".")
         if single_archive:
             instructions = ("Extract the complete ZIP into a new destination. "
                             "All required corresponding sources are included. Only then run "
                             + entrypoint + ".")
+        if local_setup:
+            instructions += " This prepares and installs on this computer."
         report = {"schema": 1, "kind": "private-local-complete-delivery" if single_archive else "private-local-delivery",
                   "source_commit": expected_source_commit,
                   "source_tree": _tree(expected_source_commit), "manifest_sha256": hashlib.sha256(raw).hexdigest(),
