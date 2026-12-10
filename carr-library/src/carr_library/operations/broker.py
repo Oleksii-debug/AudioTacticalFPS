@@ -17,6 +17,7 @@ from uuid import uuid4
 from ..audio.jobs import _close_stage_resource
 from ._state import atomic_json, local_path, read_json, regular, sync_directory
 from ._locks import NativeLock
+from .thermal import ThermalError, ThermalMonitor
 from .models import (ResourceLimits, ResourceRequest, ResourceError, ResourceCancelled,
                      ResourceTimeout, ResourceUnavailable, ResourceConflict, ResourceStateError,
                      _seconds, _token)
@@ -134,13 +135,15 @@ class ResourceLease:
         self._started, self._timeout = time.monotonic(), run_timeout
         self._pid, self._released = os.getpid(), False
         self.cleanup_pending = False
+        self._thermal_monitor = None
 
     def cancelled(self):
         """A stop signal only. Resources stay held until the worker is cleaned up."""
         if self._released or self._pid != os.getpid():
             return True
         self._stopped = self._stopped or bool(self._cancelled())
-        return self._stopped or (self._timeout is not None and time.monotonic() - self._started >= self._timeout)
+        thermal_stop = self._thermal_monitor is not None and self._thermal_monitor.fault() is not None
+        return self._stopped or thermal_stop or (self._timeout is not None and time.monotonic() - self._started >= self._timeout)
 
     def checkpoint(self):
         if self._pid != os.getpid() or self._released or not self._lock.held:
@@ -148,6 +151,10 @@ class ResourceLease:
         self._stopped = self._stopped or bool(self._cancelled())
         if self._stopped:
             raise ResourceCancelled('Operation cancelled; finish native worker cleanup before leaving the reservation.')
+        if self._thermal_monitor is not None:
+            failure = self._thermal_monitor.fault()
+            if failure is not None:
+                raise ResourceCancelled(failure)
         if self._timeout is not None and time.monotonic() - self._started >= self._timeout:
             raise ResourceTimeout('Operation exceeded its cooperative execution time allowance.')
 
@@ -156,6 +163,8 @@ class ResourceLease:
             return
         if self._pid != os.getpid():
             raise ResourceStateError('A child process cannot release its parent reservation.')
+        if self._thermal_monitor is not None:
+            self._thermal_monitor.close()
         attempted = False
 
         def release_once(lock):
@@ -517,6 +526,8 @@ class ResourceBroker:
         deadline = time.monotonic() + _seconds(timeout, 'Policy wait timeout')
         with self._gate(deadline, lambda: False):
             active = self._active()
+            if active and self.limits.thermal != limits.thermal:
+                raise ResourceConflict('Thermal policy cannot change while reservations are active.')
             if len(active) > limits.max_leases or any(self._usage(active)[name] > getattr(limits, name)
                                                      for name in ('cpu_slots', 'memory_bytes', 'disk_bytes')):
                 raise ResourceConflict('New resource limits would invalidate existing reservations.')
@@ -602,7 +613,16 @@ class ResourceBroker:
                     if time.monotonic() >= deadline:
                         raise ResourceTimeout('Timed out waiting for ' + reason + '; heavy work was not started.')
                     time.sleep(min(_POLL_SECONDS, max(0, deadline - time.monotonic())))
+            # The captured policy cannot be replaced while this lease is active.
+            # Do not execute the hardware query while holding the admission gate.
             lease.checkpoint()
+            if limits.thermal is not None:
+                lease._thermal_monitor = ThermalMonitor(limits.thermal)
+                try:
+                    lease._thermal_monitor.start()
+                except ThermalError as exc:
+                    raise ResourceUnavailable(str(exc)) from exc
+                lease.checkpoint()
             token = _ACTIVE_LEASE.set((lease, threading.get_ident()))
             try:
                 yield lease
@@ -633,4 +653,5 @@ class ResourceBroker:
                 'crash_recovery': 'unlocked reservations reclaimed on the next admission or snapshot',
                 'orphan_native_workers_managed': False, 'network_sandbox': False,
                 'execution_cancellation': 'cooperative; live reservations are never expired or forcibly revoked',
+                'thermal_policy': 'optional selected NVIDIA GPU driver telemetry; cooperative Stop on limit or missing/overdue observation; not CPU measurement or a hardware interlock',
                 'configured_limits': self.limits.to_dict()}
