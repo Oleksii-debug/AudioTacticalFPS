@@ -56,6 +56,34 @@ _REPORT_BEFORE = re.compile(
 _REPORT_AFTER = re.compile(
     rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_SPEAKER}\s+{_REPORT_EN}|{_REPORT_EN}\s+{_SPEAKER}|"
     rf"{_SPEAKER}\s+{_REPORT_UK}|{_REPORT_UK}\s+{_SPEAKER})\s*[.!?…]\s*$", re.IGNORECASE)
+# Extend only explicit reporting subjects in bounded narrative context. A
+# capitalized name or a personal pronoun is required; never match a bare
+# negation/adverb as the speaker of a reporting clause inside a sentence.
+_EXPLICIT_SPEAKER = rf"(?:he|she|they|I|we|you|він|вона|вони|я|ми|ти|ви|(?-i:{_NAME_WORD}(?:\s+{_NAME_WORD}){{0,2}}))"
+_REPORT_VERB = rf"(?:{_REPORT_EN}|{_REPORT_UK})"
+_REPORT_BEFORE_TAIL = re.compile(
+    rf"(?<!\S){_EXPLICIT_SPEAKER}\s+{_REPORT_VERB}\s*[:,]\s*$", re.IGNORECASE)
+_TEMPORAL_INTRO = re.compile(
+    r"^(?:after|before|then|later|finally|at last|once|після|перед|через|за мить|згодом|потім|нарешті|врешті)\b",
+    re.IGNORECASE)
+_REPORT_AFTER_CONT = re.compile(
+    rf"^\s*(?:,\s*)?(?:[—–-]\s*)?(?:{_EXPLICIT_SPEAKER}\s+{_REPORT_VERB}|"
+    rf"{_REPORT_VERB}\s+{_EXPLICIT_SPEAKER})(?:\s*,\s*|\s+)"
+    r"(?:and|but|then|і|й|та|а|потім)\s+\S.*[.!?…]\s*$", re.IGNORECASE)
+
+
+def _report_before(text):
+    if _REPORT_BEFORE.fullmatch(text):
+        return True
+    tail = _REPORT_BEFORE_TAIL.search(text)
+    if not tail or not tail.start():
+        return False
+    intro = text[:tail.start()].rstrip()
+    return bool(intro.endswith(',') or _TEMPORAL_INTRO.match(intro))
+
+
+def _report_after(text):
+    return bool(_REPORT_AFTER.fullmatch(text) or _REPORT_AFTER_CONT.fullmatch(text))
 
 
 def _attributed_quote(line):
@@ -72,8 +100,7 @@ def _attributed_quote(line):
         return None
     # A full reporting clause is required on one side. Preserve all remaining
     # prose in its original order, instead of assigning the whole row to a role.
-    if not (_REPORT_BEFORE.fullmatch(before.strip()) or
-            _REPORT_AFTER.fullmatch(after.strip())):
+    if not (_report_before(before.strip()) or _report_after(after.strip())):
         return None
     spoken, before, after = spoken.strip(), before.strip(), after.strip()
     # Ukrainian typography commonly puts the terminal period after the closing
@@ -94,18 +121,37 @@ def _dash_attribution(spoken):
     if boundary and spoken[boundary - 1] == ',':
         boundary -= 1
     dialogue, report = spoken[:boundary].rstrip(), spoken[boundary:].strip()
-    if dialogue and _REPORT_AFTER.fullmatch(report):
+    if dialogue and _report_after(report):
         return dialogue, report
     return spoken, ''
 
 
 def _separated_role(value):
-    # This additional corroboration is only for distinct, sentence-like
-    # speaker labels in close proximity. Structural metadata stays excluded.
+    # Distinct sentence-like speaker labels may contain full names. Do not
+    # use a chapter/title/scene heading as separated-name corroboration.
     label, spoken = value
-    return (len(label.split()) == 1
-            and label.casefold() not in _DOCUMENT_FIELDS
+    words = label.casefold().split()
+    structural_prefixes = _DOCUMENT_FIELDS | _NON_SPEAKERS | {
+        'part', 'act', 'scene', 'частина', 'акт', 'сцена'}
+    return (label.casefold() not in _DOCUMENT_FIELDS
+            and (len(words) == 1 or words[0] not in structural_prefixes)
             and spoken.endswith(('.', '!', '?', '…')))
+
+
+def _numeric_document_field(value):
+    # Only unambiguous numeric bibliographic values, not dramatic dialogue
+    # by a role named Year or ISBN. Keep adjacency available to the existing
+    # distinct-field context check before suppressing these rows.
+    if not value:
+        return False
+    label, spoken = value
+    label = label.casefold()
+    if label in ('year', 'рік'):
+        return bool(re.fullmatch(r'[0-9]{4}\.?', spoken))
+    if label == 'isbn':
+        digits = re.sub(r'[\s-]', '', spoken.rstrip('.'))
+        return bool(re.fullmatch(r'(?:[0-9]{13}|[0-9]{9}[0-9Xx])', digits))
+    return False
 
 
 @dataclass(frozen=True)
@@ -155,7 +201,7 @@ def suggest(source):
     # A sequence of different metadata/heading fields without sentence-final
     # dialogue punctuation is structural context. A single field or repeated
     # dramatic role remains a normal proposal candidate.
-    structural = set()
+    structural = {index for index, value in enumerate(named) if _numeric_document_field(value)}
     for index, (left, right) in enumerate(zip(named, named[1:])):
         if (left and right and left[0].casefold() != right[0].casefold()
                 and all(v[0].casefold() in _DOCUMENT_FIELDS
