@@ -1,0 +1,146 @@
+{
+  "schema": "res11-p8-windows-first-source-loopback-correction/1",
+  "status": "SOURCE_FROZEN_PENDING_ROOT_REVIEW",
+  "candidate": {
+    "commit": "1d78e8133462fb83aca06637a05a14bcb2eb2507",
+    "tree": "ec31a0e00ff596bba0c19cb8d1b57146c11736b1",
+    "parent": "a4872572dbafef2bd9cfe2ff957392741343a214",
+    "parent_tree": "89f425be83b0796cf68201f3c494289556ec72ad"
+  },
+  "file": {
+    "path": ".github/workflows/res11-p8-windows-resource-preparation.yml",
+    "blob": "2032a8fb7dfd4414c7ce27b8e9ce7d7287ac3372",
+    "bytes": 29446,
+    "sha256": "ec0d78eeff14fbacf27c291d74af9625a62cbae0ff388a85d311620b7726c659"
+  },
+  "prior_file": {
+    "blob": "21ea52a3a7c08acc7621c525ae13bb98ae3e507c",
+    "bytes": 28981,
+    "sha256": "81345c01226a7f6bd1e31be4dc714145fd1b72ac0c1b9ad5a48a71bc78796f10"
+  },
+  "diagnosis": {
+    "original_source": "329f51301edc32bcd9f1be19de7bf88117d7379a",
+    "run": 48500609583,
+    "attempt": 1,
+    "job": 148993707277,
+    "original_conclusion": "FAIL",
+    "full_job_log": {
+      "blob": "cceac9512bc8b02855b4a8614fce927ae1007172",
+      "bytes": 176004,
+      "sha256": "aa887919ef2561cb81c57991b5eca0272d498a6c6372b7fa528f5c34fd865c66",
+      "independent_original_GET_matched_root": true
+    },
+    "original_failure_intake_blob": "4586525da85326e86dd251ee43260aa94cf08cdf",
+    "actual": {
+      "preparation_controls": {
+        "passed": 57,
+        "failures": 0,
+        "errors": 0,
+        "skips": 0,
+        "native_child": true
+      },
+      "retained_suites": [
+        {
+          "path": "tests/audio/test_owned_audio_processes.py",
+          "passed": 27,
+          "failed": 0
+        },
+        {
+          "path": "tests/packaging/test_local_model_setup.py",
+          "passed": 22,
+          "failed": 13
+        },
+        {
+          "path": "tests/packaging/test_model_bundle.py",
+          "passed": 12,
+          "failed": 0
+        }
+      ],
+      "preparation_executed": false,
+      "model_resource_bodies_acquired": 0,
+      "model_inference_calls": 0
+    },
+    "root_cause": "The workflow ran all three retained suites through ci_check's default offline mode. test_local_model_setup.py already appears in LOOPBACK_SUITES, but eligibility alone does not enable numeric-loopback. Its required bind/HTTP fixtures hit the offline socket audit hook. Controller _reserve_endpoint wraps that OSError as occupied-port, causing further expected-error mismatches. No model resource or preparation worker was reached.",
+    "conftest": "Read exact current tests/conftest.py: source-child PYTHONPATH/environment fixtures only, no socket exemption or second network guard.",
+    "native_prerequisite_reference": "Read existing d125daf native workflow: the authenticated standalone bootstrap and strict ci_check prerequisite invocation remain intact. That native observer workflow does not run this particular retained local-model suite, so it is not claimed as evidence that the faulty three-suite invocation ever passed.",
+    "immutable_reviewed_source": [
+      {
+        "path": "carr-library/scripts/ci_check.py",
+        "commit": "329f51301edc32bcd9f1be19de7bf88117d7379a",
+        "bytes": 25991,
+        "sha256": "1b32e71540dbf062e39af35491ef46227a8b479e7c790c7126e6d2edcb1fd6bf"
+      },
+      {
+        "path": "carr-library/tests/conftest.py",
+        "commit": "329f51301edc32bcd9f1be19de7bf88117d7379a",
+        "bytes": 1231,
+        "sha256": "6871b070c62b1139393caec029c81caea8e15b0f9565433ce3befd60d8b1f7cb"
+      }
+    ],
+    "original_artifact": {
+      "id": 16379428335,
+      "bytes": 153125,
+      "sha256": "d9e79745fd0dcf96834f0d954f640a919a155d9b5d3c428b1e1d8d0b350f87e4",
+      "body_custody": "PENDING_ROOT_FIXED_TRANSFER; author makes no artifact-member claim"
+    }
+  },
+  "correction": {
+    "scope": "Only the existing workflow's retained-suite invocation block.",
+    "sequence": [
+      {
+        "suite": "tests/audio/test_owned_audio_processes.py",
+        "network": "offline",
+        "log": "existing-contracts.txt; original first write"
+      },
+      {
+        "suite": "tests/packaging/test_local_model_setup.py",
+        "network": "existing --allow-loopback capability; exact suite already allowlisted",
+        "log": "existing-contracts.txt; append"
+      },
+      {
+        "suite": "tests/packaging/test_model_bundle.py",
+        "network": "offline",
+        "log": "existing-contracts.txt; append"
+      }
+    ],
+    "exit_handling": "Capture every invocation's exit code immediately; fail the step if any code is nonzero. All three complete in original order instead of short-circuiting after an earlier test failure.",
+    "external_network": "ci_check and its allowlist/audit hook are byte-unchanged. Only AF_INET/AF_INET6 SOCK_STREAM numeric127.0.0.1/::1 addresses are allowed for that one test interpreter; external names/destinations and non-stream operations remain denied by the existing Python test guard. No global environment or native egress permission is added.",
+    "retained": "All57 preparation controls, all three full suites, zero-skip admission, original step/job deadlines, exact model/reader/runtime identities, 420/240/900 inner bounds,930s outer wait, one actual preparation maximum, cleanup/source/evidence/upload gates remain byte-exact.",
+    "no_changes": [
+      "ci_check.py",
+      "conftest.py",
+      "test bodies or selection",
+      "helper/transform/windows_job/source-lock",
+      "model files/manifest/cutoff/scorer/default",
+      "source/native acceptance criteria",
+      "actual preparation command",
+      "failure archive"
+    ]
+  },
+  "literal_replacement": {
+    "before": "          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/audio/test_owned_audio_processes.py tests/packaging/test_local_model_setup.py tests/packaging/test_model_bundle.py 2>&1 | Tee-Object res11-p8-windows-preparation-results/existing-contracts.txt\n          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }\n",
+    "after": "          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/audio/test_owned_audio_processes.py 2>&1 | Tee-Object res11-p8-windows-preparation-results/existing-contracts.txt\n          $ownedCode = $LASTEXITCODE\n          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 --allow-loopback tests/packaging/test_local_model_setup.py 2>&1 | Tee-Object -Append res11-p8-windows-preparation-results/existing-contracts.txt\n          $setupCode = $LASTEXITCODE\n          & $env:CARR_SOURCE_PYTHON -B scripts/ci_check.py --jobs 1 tests/packaging/test_model_bundle.py 2>&1 | Tee-Object -Append res11-p8-windows-preparation-results/existing-contracts.txt\n          $bundleCode = $LASTEXITCODE\n          if ($ownedCode -ne 0 -or $setupCode -ne 0 -or $bundleCode -ne 0) { exit 1 }\n"
+  },
+  "validation": {
+    "whole_file_inverse_exact": true,
+    "remote_postimage_readback_exact": true,
+    "compare": {
+      "files": 1,
+      "modified": 1,
+      "added": 0,
+      "deleted": 0,
+      "line_additions": 7,
+      "line_deletions": 2
+    },
+    "source_before_after_single_difference": "Replacing the exact new block with the exact old block restores original workflow21ea52a3 byte-for-byte.",
+    "parent": "Verified complete root first-failure archive a4872572/tree89f425be and unchanged original workflow before authoring.",
+    "python_or_powershell_execution": "NOT_RUN",
+    "new_preparation_attempt": "NOT_RUN",
+    "model_calls": 0,
+    "branch_publication": false,
+    "workflow_dispatch": false,
+    "prior_source_review": "1198c4e3c0254d2687242c3ed9b9be3ea687023a",
+    "prior_ci_review": "3bbf6b430b33fbe7d73430e74a1e774042050bfa",
+    "prior_review_limitation": "The original CI source review missed this test-environment requirement. Actual first failure is preserved and this correction is a new immutable source, not an unchanged-source retry."
+  }
+}

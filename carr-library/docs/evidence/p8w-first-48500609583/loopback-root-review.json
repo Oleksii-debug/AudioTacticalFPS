@@ -1,0 +1,40 @@
+{
+  "schema": "res11-p8-windows-loopback-root-review/1",
+  "status": "APPROVED_NARROW_EXISTING_TEST_CAPABILITY_CORRECTION",
+  "source": {
+    "commit": "1d78e8133462fb83aca06637a05a14bcb2eb2507",
+    "tree": "ec31a0e00ff596bba0c19cb8d1b57146c11736b1",
+    "parent": "a4872572dbafef2bd9cfe2ff957392741343a214",
+    "parent_tree": "89f425be83b0796cf68201f3c494289556ec72ad"
+  },
+  "first_failure": {
+    "archive": "a4872572dbafef2bd9cfe2ff957392741343a214",
+    "intake": "4586525da85326e86dd251ee43260aa94cf08cdf",
+    "run": 48500609583,
+    "actual_preparation": "SKIPPED",
+    "model_calls": 0,
+    "all6archivefiles_readback_exact": true
+  },
+  "reviewed": {
+    "freeze": "6af7ba220d9df556c812f6b098197a7a9d0fc649",
+    "workflow": "2032a8fb7dfd4414c7ce27b8e9ce7d7287ac3372",
+    "existing_guard": "d58f16e9831863a553cf3bebe7f0e4d35349190c"
+  },
+  "checks": [
+    "Root fetched exact old/new workflow and applied the complete one-block forward/inverse: original28981B restored byte-for-byte.",
+    "Git compare has exactly one modified workflow,7added/2removed lines. All57 and all3 suites, source/timeout/cleanup/resource boundaries unchanged.",
+    "Root read existing ci_check allowlist and child audit hook. test_local_model_setup.py is already an explicit allowed suite. --allow-loopback admits only numeric127.0.0.1/::1 TCP for that test interpreter, preserving external-network denial.",
+    "Only local-model suite receives the existing flag; owned-process and model-bundle suites remain offline. All three complete, every exit is captured immediately, and any failure rejects the step.",
+    "Complete original log independently explains13 local-model failures before any real resource preparation. New immutable workflow fixes that concrete prerequisite; this is not unchanged-source model resampling."
+  ],
+  "scope": {
+    "helper_changed": false,
+    "guards_changed": false,
+    "tests_removed": false,
+    "policy_changed": false,
+    "actual_preparation_maximum": 1,
+    "model_calls": 0,
+    "quality": "NOT_ASSESSED",
+    "plan6": "IN_PROGRESS"
+  }
+}
