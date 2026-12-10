@@ -8,6 +8,8 @@ on:
       - 'carr-library/scripts/public_windows_asr_probe.py'
       - 'carr-library/scripts/public_windows_asr_live_route.py'
       - 'carr-library/scripts/public_windows_asr_identity.py'
+      - 'carr-library/scripts/public_windows_asr_noise.py'
+      - 'carr-library/scripts/test_public_windows_asr_noise.py'
       - 'carr-library/scripts/test_public_windows_asr_identity.py'
       - 'carr-library/scripts/runtime_language_switch.py'
       - 'carr-library/scripts/test_runtime_language_switch.py'
@@ -58,7 +60,7 @@ jobs:
         run: |
           python -m pip --isolated install --only-binary=:all: -r packaging/supplied-asr-build-requirements.txt uv==0.13.9 zstandard==0.25.0 pytest==9.0.2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B -m py_compile scripts/public_windows_asr_identity.py scripts/test_public_windows_asr_identity.py scripts/runtime_language_switch.py scripts/public_windows_asr_live_route.py scripts/public_windows_asr_probe.py scripts/public_windows_asr_uk_quality.py scripts/public_windows_asr_robustness.py scripts/qualification/res07/vad_split_decode.py packaging/build_supplied_asr_companion.py packaging/prepare_native_runtime.py
+          python -B -m py_compile scripts/public_windows_asr_noise.py scripts/test_public_windows_asr_noise.py scripts/public_windows_asr_identity.py scripts/test_public_windows_asr_identity.py scripts/runtime_language_switch.py scripts/public_windows_asr_live_route.py scripts/public_windows_asr_probe.py scripts/public_windows_asr_uk_quality.py scripts/public_windows_asr_robustness.py scripts/qualification/res07/vad_split_decode.py packaging/build_supplied_asr_companion.py packaging/prepare_native_runtime.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify the matched public ASR comparison contract
         run: |
@@ -74,10 +76,17 @@ jobs:
           if ($env:PROBE_RUN_INFERENCE -ne 'true') { $probeArguments += '--imports-only' }
           python -B scripts/public_windows_asr_probe.py @probeArguments
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test full-duration noise transform with the already acquired pinned NumPy wheel
+        run: |
+          $wheel = Join-Path $env:RUNNER_TEMP 'res07-public-asr-work/wheelhouse/numpy-2.3.5-cp311-cp311-win_amd64.whl'
+          python -m pip --isolated install --no-index --no-deps $wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q -rs scripts/test_public_windows_asr_noise.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Measure paired baseline and actual runtime selection, decoder calls and latency
         if: env.PROBE_RUN_INFERENCE == 'true'
         run: |
-          python -B scripts/public_windows_asr_live_route.py --identity-route --work-dir (Join-Path $env:RUNNER_TEMP 'res07-public-asr-work') --evidence-dir (Join-Path $env:RUNNER_TEMP 'res07-public-asr-evidence') --source-commit $env:PROBE_SOURCE_SHA
+          python -B scripts/public_windows_asr_live_route.py --noise-route --work-dir (Join-Path $env:RUNNER_TEMP 'res07-public-asr-work') --evidence-dir (Join-Path $env:RUNNER_TEMP 'res07-public-asr-evidence') --source-commit $env:PROBE_SOURCE_SHA
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Retain public observations and generated or attributed corpus audio only
         if: always()

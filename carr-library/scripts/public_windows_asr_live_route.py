@@ -11,6 +11,7 @@ import public_windows_asr_uk_quality as uk
 import public_windows_asr_probe as base
 from runtime_language_switch import run_route, verify_route, context_partition_spans
 import public_windows_asr_identity as identity
+import public_windows_asr_noise as noise
 
 ROOT = base.ROOT
 CORPORA = {
@@ -26,6 +27,14 @@ CONTEXT_CORPORA = {
     lang: (*entry[:4], indices)
     for (lang, entry), indices in zip(CORPORA.items(),
                                       ([21, 22, 23], [18, 19, 20]), strict=True)
+}
+
+
+# Fresh development cohort: no reuse of the residual-identity cohort.
+NOISE_CORPORA = {
+    lang: (*entry[:4], indices)
+    for (lang, entry), indices in zip(CORPORA.items(),
+                                      ([24, 25, 26], [21, 22, 23]), strict=True)
 }
 
 
@@ -478,7 +487,8 @@ def host(args):
             if base.sha(model / name) != checksum:
                 raise ValueError('Pinned model changed.')
     verify_model()
-    sources = extract(work, output, CONTEXT_CORPORA if args.context_route or args.identity_route else CORPORA)
+    sources = extract(work, output, NOISE_CORPORA if args.noise_route else
+                      CONTEXT_CORPORA if args.context_route or args.identity_route else CORPORA)
     from carr_library.audio.model_manifest import offline_environment
     env = offline_environment()
     for key in list(env):
@@ -497,6 +507,8 @@ def host(args):
         command.append('--context-route')
     if args.identity_route:
         command.append('--identity-route')
+    if args.noise_route:
+        command.append('--noise-route')
     with (output / 'inference.log').open('w', encoding='utf-8') as log:
         subprocess.run(command, cwd=evidence, env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1800)
     report = json.loads((output / 'inference.json').read_text(encoding='utf-8'))
@@ -510,6 +522,9 @@ def host(args):
         for item in rows:
             if base.sha(output / item['audio']) != item['sha256']:
                 raise ValueError('Source audio changed.')
+    if args.noise_route:
+        noise.score(output, sources, report, head)
+        return
     if args.identity_route:
         identity.score(output, sources, report, head)
         return
@@ -651,8 +666,9 @@ if __name__ == '__main__':
     mode.add_argument('--language-route', action='store_true', help='Run the previous full switching matrix explicitly.')
     mode.add_argument('--context-route', action='store_true', help='Retain full PCM context across the largest eligible acoustic pause.')
     mode.add_argument('--identity-route', action='store_true', help='Measure independent acoustic language consensus without changing the PCM decoder input.')
+    mode.add_argument('--noise-route', action='store_true', help='Compare full-duration noise suppression against unchanged PCM.')
     parser.add_argument('--work-dir', type=lambda p: Path(p).absolute(), required=True)
     parser.add_argument('--evidence-dir', type=lambda p: Path(p).absolute(), required=True)
     parser.add_argument('--source-commit', required=True)
     args = parser.parse_args()
-    ((identity.target if args.identity_route else target if args.language_route or args.context_route else boundary_target) if args.target else host)(args)
+    ((noise.target if args.noise_route else identity.target if args.identity_route else target if args.language_route or args.context_route else boundary_target) if args.target else host)(args)
