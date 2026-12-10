@@ -1,0 +1,127 @@
+
+==================================== ERRORS ====================================
+___________ ERROR collecting tests/audio/test_res06_book_deadline.py ___________
+ImportError while importing test module '/workspace/scratch/4f0c6145631e/plan3-work/carr-library/tests/audio/test_res06_book_deadline.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_res06_book_deadline.py:13: in <module>
+    from carr_library.audio import book_audio, book_batch, jobs
+src/carr_library/audio/book_audio.py:14: in <module>
+    from .book_export import output_parent, output_name, export_part
+src/carr_library/audio/book_export.py:9: in <module>
+    from ..operations import ResourceRequest
+src/carr_library/operations/__init__.py:4: in <module>
+    from .broker import ResourceBroker, ResourceLease
+src/carr_library/operations/broker.py:19: in <module>
+    from ._locks import NativeLock
+src/carr_library/operations/_locks.py:11: in <module>
+    from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
+E   ModuleNotFoundError: No module named 'filelock'
+________ ERROR collecting tests/audio/test_res03_book_dispatch_stop.py _________
+ImportError while importing test module '/workspace/scratch/4f0c6145631e/plan3-work/carr-library/tests/audio/test_res03_book_dispatch_stop.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_res03_book_dispatch_stop.py:9: in <module>
+    from carr_library.audio import book_audio as audio
+src/carr_library/audio/book_audio.py:14: in <module>
+    from .book_export import output_parent, output_name, export_part
+src/carr_library/audio/book_export.py:9: in <module>
+    from ..operations import ResourceRequest
+src/carr_library/operations/__init__.py:4: in <module>
+    from .broker import ResourceBroker, ResourceLease
+src/carr_library/operations/broker.py:19: in <module>
+    from ._locks import NativeLock
+src/carr_library/operations/_locks.py:11: in <module>
+    from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
+E   ModuleNotFoundError: No module named 'filelock'
+__________ ERROR collecting tests/audio/test_res03_resource_cancel.py __________
+ImportError while importing test module '/workspace/scratch/4f0c6145631e/plan3-work/carr-library/tests/audio/test_res03_resource_cancel.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_res03_resource_cancel.py:8: in <module>
+    from carr_library.audio import book_audio as audio
+src/carr_library/audio/book_audio.py:14: in <module>
+    from .book_export import output_parent, output_name, export_part
+src/carr_library/audio/book_export.py:9: in <module>
+    from ..operations import ResourceRequest
+src/carr_library/operations/__init__.py:4: in <module>
+    from .broker import ResourceBroker, ResourceLease
+src/carr_library/operations/broker.py:19: in <module>
+    from ._locks import NativeLock
+src/carr_library/operations/_locks.py:11: in <module>
+    from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
+E   ModuleNotFoundError: No module named 'filelock'
+____________ ERROR collecting tests/audio/test_res03_batch_stop.py _____________
+ImportError while importing test module '/workspace/scratch/4f0c6145631e/plan3-work/carr-library/tests/audio/test_res03_batch_stop.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_res03_batch_stop.py:8: in <module>
+    from carr_library.audio import book_audio as audio, book_batch as batch
+src/carr_library/audio/book_audio.py:14: in <module>
+    from .book_export import output_parent, output_name, export_part
+src/carr_library/audio/book_export.py:9: in <module>
+    from ..operations import ResourceRequest
+src/carr_library/operations/__init__.py:4: in <module>
+    from .broker import ResourceBroker, ResourceLease
+src/carr_library/operations/broker.py:19: in <module>
+    from ._locks import NativeLock
+src/carr_library/operations/_locks.py:11: in <module>
+    from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
+E   ModuleNotFoundError: No module named 'filelock'
+____________ ERROR collecting tests/audio/test_res03_render_stop.py ____________
+ImportError while importing test module '/workspace/scratch/4f0c6145631e/plan3-work/carr-library/tests/audio/test_res03_render_stop.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_res03_render_stop.py:11: in <module>
+    from carr_library.audio import book_audio as module
+src/carr_library/audio/book_audio.py:14: in <module>
+    from .book_export import output_parent, output_name, export_part
+src/carr_library/audio/book_export.py:9: in <module>
+    from ..operations import ResourceRequest
+src/carr_library/operations/__init__.py:4: in <module>
+    from .broker import ResourceBroker, ResourceLease
+src/carr_library/operations/broker.py:19: in <module>
+    from ._locks import NativeLock
+src/carr_library/operations/_locks.py:11: in <module>
+    from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
+E   ModuleNotFoundError: No module named 'filelock'
+_____________ ERROR collecting tests/audio/test_res03_batch_run.py _____________
+ImportError while importing test module '/workspace/scratch/4f0c6145631e/plan3-work/carr-library/tests/audio/test_res03_batch_run.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/importlib/__init__.py:90: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/audio/test_res03_batch_run.py:9: in <module>
+    from carr_library.operations import ResourceCancelled
+src/carr_library/operations/__init__.py:4: in <module>
+    from .broker import ResourceBroker, ResourceLease
+src/carr_library/operations/broker.py:19: in <module>
+    from ._locks import NativeLock
+src/carr_library/operations/_locks.py:11: in <module>
+    from filelock import FileLock, Timeout, UnixFileLock, WindowsFileLock
+E   ModuleNotFoundError: No module named 'filelock'
+=========================== short test summary info ============================
+ERROR tests/audio/test_res06_book_deadline.py
+ERROR tests/audio/test_res03_book_dispatch_stop.py
+ERROR tests/audio/test_res03_resource_cancel.py
+ERROR tests/audio/test_res03_batch_stop.py
+ERROR tests/audio/test_res03_render_stop.py
+ERROR tests/audio/test_res03_batch_run.py
+!!!!!!!!!!!!!!!!!!! Interrupted: 6 errors during collection !!!!!!!!!!!!!!!!!!!!
+6 errors in 1.01s

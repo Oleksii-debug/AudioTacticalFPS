@@ -5,6 +5,8 @@ on:
     branches:
       - resonance/res14-owner-local-current-8780-20261209
       - resonance/res14-owner-local-current-8780-20261210-final
+      - resonance/res14-owner-local-current-8780-20261210-mic
+      - resonance/owner-core-recovery-88047-20261210
       - res14/helper-unicode-20261209-a617
       - resonance/finish-477ea96-20261210
       - resonance/res14-owner-bootstrap-qualified-current-8780-*
@@ -86,7 +88,7 @@ jobs:
                       'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',
                       'scripts/ci_check.py', 'scripts/windows_installed_desktop_smoke.py',
                       'scripts/windows_automatic_ocr_smoke.py',
-                      'tests/packaging/test_owner_semantic_qualification.py']
+                      'tests/packaging/test_owner_semantic_qualification.py', 'tests/reader/test_reader_boundaries.py']
           files = {}
           for name in selected:
               raw = (root / name).read_bytes()
@@ -100,7 +102,7 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_owner_semantic_qualification.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_owner_semantic_qualification.py tests/reader/test_reader_boundaries.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($env:RUNNER_OS -eq 'Windows') {
             python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt
@@ -251,7 +253,7 @@ jobs:
                       'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',
                       'scripts/ci_check.py', 'scripts/windows_installed_desktop_smoke.py',
                       'scripts/windows_automatic_ocr_smoke.py',
-                      'tests/packaging/test_owner_semantic_qualification.py']
+                      'tests/packaging/test_owner_semantic_qualification.py', 'tests/reader/test_reader_boundaries.py']
           files = {}
           for name in selected:
               raw = (root / name).read_bytes()
@@ -265,7 +267,7 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_owner_semantic_qualification.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py tests/packaging/test_owner_semantic_qualification.py tests/reader/test_reader_boundaries.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($env:RUNNER_OS -eq 'Windows') {
             python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt

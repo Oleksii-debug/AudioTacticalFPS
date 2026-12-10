@@ -1,0 +1,44 @@
+{
+  "status": "APPROVED_FOR_PRODUCT_INTEGRATION",
+  "qualifier_run": 48504370135,
+  "reviewer": "finish_media_research",
+  "baseline": "4cdafe53399e729d97bdea0b997cd19ea09ff6e2",
+  "files": {
+    "src/carr_library/audio/recording.py": {
+      "before_blob": "b8a859eba72a52c381ee5ed470aafea34c1d1885",
+      "after_blob": "f23ff1af5ef91b59e613db525e5700f997f93fdb",
+      "after_sha256": "ab6465df54d526e253fbdd1a7b7a2ac20eb532fdfcccf7817e24adaca4fc2222"
+    },
+    "tests/audio/test_res04_dshow_inventory_authority.py": {
+      "before_blob": "3e4d4056bdae6917ea4e4c7d0a7b40b03e5e6fed",
+      "after_blob": "fcae948374275bd74560d904be8d1be321b0b424",
+      "after_sha256": "c4f873eeea54c6fc0f625349f3fabc68388114983baa76b64f05d13fcd7f8a4e"
+    }
+  },
+  "evidence": {
+    "stderr_bytes": 328,
+    "stderr_sha256": "f5e8e8f06a1eb34639e340c9d6df7547dafbc7586ca015c622455cae0ee85ceb",
+    "ffmpeg_sha256": "3ab4a9c404504ebff6662d6a48661db952f88ee7fb7d5949a711cad7a763b2cf",
+    "exit_code": 0,
+    "baseline_parsed_devices": 0,
+    "reviewed_parsed_devices": 1,
+    "device_id": "f88124fa6d817ab998e1b2e6a23b2e162c0e4364e89383d5e7609ab906f85dcd",
+    "exact_alternative_matches_both_COM_observations": true,
+    "wave_in_id": 0,
+    "production_capture_argument_uses_exact_alternative": true
+  },
+  "scope": "Only parse_devices runtime function changed; prior tests retained as exact byte prefix. No capture, identity class, service route, return-code, backend, qualification predicates, or model settings changed. This confirms discovery only; actual native capture is not established.",
+  "source_review": "The modern owner is the exact sole input in#0 plus 16 hexadecimal pointer characters. The owner family and pointer must match; unowned rows clear modern selection. Only adjacent full-line typed audio plus a full-line alternative are accepted; the modern owner cannot borrow legacy section state. Existing strict UTF-8, byte and device budgets, recording-device validation and duplicate refusal remain.",
+  "negative_contracts": "Other input index/type, wrong context/address/width, mixed legacy owner, video, none, untyped and diagnostic-prefixed/suffixed names, interrupted pair, duplicate alternative, ambiguous alternative and malformed UTF-8 covered.",
+  "pinned_authority": {
+    "commit": "74e4393595cf2b5857f0da925c4e0dd74ea306e5",
+    "sources": {
+      "fftools/ffmpeg_demux.c": "5409dcdc6c0915da33660f281ca8601608c1bc78",
+      "libavformat/options.c": "e6ab0a7e38f76218bdfc340252ca59f8a786187a",
+      "libavutil/log.c": "6e52f970fdcf0672544623dd641b4a69e4319b22",
+      "libavdevice/dshow.c": "6e9730485003235d7f5ffef536e74d610c77250b",
+      "fftools/ffmpeg.c": "186b5491027a3fb3909cd6fb560607b43a790145"
+    },
+    "behavior": "Input name in#0 is set before format opening. Format logging prefers that name over dshow and prints its pointer. Enumeration exits before the /dshow suffix is appended; AVERROR_EXIT becomes process exit zero."
+  }
+}

@@ -96,6 +96,7 @@ class WindowsBundleTests(unittest.TestCase):
             "CheckInstallation.cmd", "Install.cmd", "ResearchLibrary.cmd",
             "Setup.cmd", "SetupOnThisPC.cmd", "SetupLocalAudio.cmd", "SetupUkrainianVoices.cmd",
             "SetupLocalModel.cmd", "StartLocalModel.cmd",
+            "SetupLocalResearchModel.cmd", "StartLocalResearchModel.cmd",
             "SetupLocalTranslator.cmd", "StartLocalTranslator.cmd", "SetupCpuVoice.cmd",
         }
         packaging = ROOT / "packaging"
@@ -193,6 +194,35 @@ class WindowsBundleTests(unittest.TestCase):
         helper = self.output / "tools/qwen-setup/source-lock.json"
         helper.write_bytes(helper.read_bytes() + b"\n")
         with self.assertRaises(ValueError):
+            installer.verify(self.output)
+
+    def test_local_research_model_setup_and_start_have_exact_sealed_source_closure(self):
+        from carr_library.installed_setup import RESEARCH_REQUIRED
+
+        self.build()
+        installer.verify(self.output)
+        manifest = json.loads((self.output / "bundle-manifest.json").read_bytes())["files"]
+        expected = {
+            name: ROOT / "packaging" / name
+            for name in ("SetupLocalResearchModel.cmd", "StartLocalResearchModel.cmd")
+        }
+        expected["tools/research-model-setup/setup_local_research_model.py"] = (
+            ROOT / "packaging/setup_local_research_model.py")
+        for name in ("source-lock.json", "LLAMA_LICENSE.txt", "LLVM_LICENSE.txt",
+                     "QWEN3_LICENSE.txt", "QWEN3_MODEL_CARD.md", "QUANT_MODEL_CARD.md"):
+            expected["tools/research-model-setup/" + name] = ROOT / "packaging/research-model-setup" / name
+        self.assertEqual(set(expected), set(RESEARCH_REQUIRED))
+        for name, source in expected.items():
+            raw = (self.output / name).read_bytes()
+            self.assertEqual(raw, source.read_bytes(), name)
+            self.assertEqual(hashlib.sha256(raw).hexdigest(), manifest[name], name)
+        self.assertEqual({name for name in manifest if name.startswith("tools/research-model-setup/")},
+                         {name for name in expected if name.startswith("tools/research-model-setup/")})
+        self.assertFalse(any(name.endswith(".gguf") for name in manifest))
+        self.assertFalse(any(name.endswith("llama-server.exe") for name in manifest))
+        sealed_lock = self.output / "tools/research-model-setup/source-lock.json"
+        sealed_lock.write_bytes(sealed_lock.read_bytes() + b"\n")
+        with self.assertRaisesRegex(ValueError, "checksum"):
             installer.verify(self.output)
 
     def test_cpu_voice_setup_seals_the_exact_local_package_verifier_and_guide(self):

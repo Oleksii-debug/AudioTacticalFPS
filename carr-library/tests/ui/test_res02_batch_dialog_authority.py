@@ -194,7 +194,7 @@ def shell(state, *, controls=False):
         view.destroyed(SimpleNamespace(GetId=lambda:123, Skip=lambda:None))
     view.dialog = SimpleNamespace(Destroy=destroy)
     view.buttons = {key: Control() for key in ('preview','prepare','run','pause','cancel','close','duration_publish')}
-    for key in ('title','selected','voice','language','voice_rate','pitch','volume','pan','mode','characters',
+    for key in ('title','selected','voice','language','voice_rate','pitch','volume','pan','effect_preset','mode','characters',
         'pattern','ignore_case','template','format','rate','first','last','duration_index','duration_ms',
         'duration_template','duration_output'):
         setattr(view, key, Control())

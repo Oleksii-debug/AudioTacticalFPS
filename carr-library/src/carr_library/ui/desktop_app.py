@@ -956,7 +956,7 @@ class DesktopFrame(WorkspaceFrame):
             try:
                 self.book.GetPage(0).refresh_collections()
             except Exception as exc:
-                self.report(f'Search collections unavailable: {exc}')
+                self.report(self._library_text('Search collections unavailable: {error}', error=exc))
 
     def report(self, text):
         self.status.SetValue(text)

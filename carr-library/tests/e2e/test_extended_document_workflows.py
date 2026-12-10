@@ -256,6 +256,59 @@ def test_html_declared_encoding_is_preserved_through_intake_and_worker(tmp_path,
     assert app.assets.resolve(book.asset).read_bytes() == original
 
 
+def test_xlsx_xstring_import_reopen_restore_and_prior_revision(tmp_path, monkeypatch):
+    from copy import deepcopy
+    from carr_library.extract import document_formats
+
+    encoded = 'Boundarybefore_x000D_Boundaryafter _x005F_x0041_ 🙂 e\u0301'
+    expected = 'Boundarybefore\rBoundaryafter _x0041_ 🙂 e\u0301'
+    with ZipFile(BytesIO(office_bytes('.xlsx'))) as archive:
+        original = archive_bytes((name, archive.read(name).replace(
+            FIRST.encode('utf-8'), encoded.encode('utf-8'))) for name in archive.namelist())
+    source = tmp_path / 'Авторський текст.xlsx'
+    source.write_bytes(original)
+    digest = sha256(original).hexdigest()
+    app = LibraryApp(tmp_path / 'library')
+    workspace = app.create_workspace('Spreadsheet text revisions')
+
+    # A synthetic retained v1 preview represents the old literal XML spelling.
+    # The actual new import below still runs in the ordinary isolated worker.
+    old_preview = deepcopy(document_formats.extract_document(original, '.xlsx'))
+    old_preview['provenance']['version'] = '1'
+    old_preview['records'][0].update(raw_text=encoded,
+        text_sha256=sha256(encoded.encode('utf-8')).hexdigest())
+    with monkeypatch.context() as legacy:
+        legacy.setattr(document_formats, 'extract_document', lambda *args, **kwargs: old_preview)
+        old = app._import_file(workspace, source, work_id='source-work', edition_id='source-edition')
+    result = app.import_file(workspace, source, work_id='source-work', edition_id=old['edition'])
+    assert result['state'] == 'complete' and result['isolated'] is True
+    assert result['verified'] is False and result['id'] != old['id']
+
+    backup = tmp_path / 'backup'
+    checksum = create_backup(app, backup)
+    restored = LibraryApp(restore_backup(backup, tmp_path / 'restored', checksum))
+    for current in (app, LibraryApp(app.root), restored):
+        page = ReadingDesk(current, workspace, result['edition']).page(1)
+        assert page.raw_text == expected and not page.verified
+        assert page.locator.kind == 'logical_segment' and page.locator.printed is None
+        assert page.location.asset_sha256 == digest
+        for word in ('Boundarybefore', 'Boundaryafter'):
+            hit, = current.search(workspace, word)
+            assert hit.verified is False
+            assert expected in current.preview(workspace, hit.ref, hit.revision)
+            with pytest.raises(ValueError, match='unverified'):
+                current.copy(workspace, hit.ref, hit.revision, 'quote')
+        assert current.assets.resolve(digest).read_bytes() == original
+        with current.read(workspace) as db:
+            assert db.execute('SELECT raw FROM page WHERE revision=? AND ordinal=1',
+                              (old['id'],)).fetchone()[0] == encoded
+            versions = dict((row['id'], json.loads(row['config'])['provenance']['version'])
+                            for row in db.execute('SELECT id,config FROM revision'))
+            assert versions == {old['id']: '1', result['id']: '2'}
+            assert db.execute('SELECT count(*) FROM sealed').fetchone()[0] == 2
+    assert source.read_bytes() == original
+
+
 def test_long_xml_paragraph_import_is_readable_without_character_loss(tmp_path):
     text = 'Original ' + ('a' * 2_000_000) + ' кінцевий текст'
     original = ('<?xml version="1.0" encoding="UTF-8"?><FictionBook '

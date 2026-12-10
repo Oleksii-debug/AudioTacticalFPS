@@ -9,6 +9,7 @@ from time import monotonic
 import unicodedata
 
 from .anchored_export import SavedEvidence
+from .span_snapshot import EvidenceReference
 from .topic_search import _close_search_resources
 from .topic_tree import _VISIBLE, _id, _name, _bounded_text, _STORED_TOPIC_FIELDS, _stored_topic
 
@@ -131,7 +132,10 @@ def _validate_row(row, workspace, topic, evidence):
     # Fresh selection/copy must bind the returned row just as search does.
     if (not isinstance(row, SavedEvidence) or row.topic_id != topic or row.evidence_id != evidence
             or not row.anchors or row.anchors[0] != row.anchor
-            or any(a.identity.workspace != workspace for a in row.anchors)):
+            or type(row.references) is not tuple
+            or any(not isinstance(ref, EvidenceReference) or ref.topic != topic
+                   or ref.evidence == evidence or not ref.anchors for ref in row.references)
+            or any(a.identity.workspace != workspace for a in row.source_anchors)):
         raise ValueError('invalid or cross-scope saved evidence')
 
 
@@ -167,7 +171,8 @@ def search_notebook(store, workspace, query, *, field='both', tag=None,
     """Search every eligible record before publishing a complete, bounded result.
 
     Text is a case-insensitive NFC token phrase, never an FTS operator. Quotes
-    are indexed one anchor at a time; no match crosses a page or note boundary.
+    include every authenticated referenced source, indexed one anchor at a time;
+    no match crosses a page, independent source or note boundary.
     An exact tag filters the verification scope before any source is loaded.
     Counts describe all authenticated eligible evidence and its distinct topics,
     including nonmatches. Empty topics are not counted. The result limit caps
@@ -245,7 +250,7 @@ def search_notebook(store, workspace, query, *, field='both', tag=None,
             _validate_row(row, workspace, topic, evidence)
             rows.append(row)
             if query:
-                texts = ([(a.quote, 'quote') for a in row.anchors] if field in ('quote', 'both') else [])
+                texts = ([(a.quote, 'quote') for a in row.source_anchors] if field in ('quote', 'both') else [])
                 if field in ('note', 'both'):
                     texts.append((row.note, 'note'))
                 for text, matched_field in texts:

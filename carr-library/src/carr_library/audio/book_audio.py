@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import threading
+from time import monotonic as _book_clock
 
 from ..backup_files import optional_present
 from ..reader.book_source import validate_source
@@ -14,6 +15,18 @@ from .book_export import output_parent, output_name, export_part
 from .jobs import checked_directory, read_json, project_lock
 from .managed import ManagedProjects
 from .runtime import resolve_ffmpeg
+
+
+def _production_budget_queries(broker, started, cancelled, content_cancelled):
+    """Keep one saved allowance across all parts, verification and exports."""
+    seconds = broker.limits.production_seconds
+    if not seconds:
+        return cancelled, content_cancelled
+    deadline = started + seconds
+    # Final content validation may query only the monotonic clock and the
+    # caller's pure Stop query, never its arbitrary progress/guard observer.
+    return (lambda: _book_clock() >= deadline or cancelled(),
+            lambda: _book_clock() >= deadline or content_cancelled())
 
 
 def _retain_book_error_receipts(error, books):
@@ -243,20 +256,25 @@ class BookAudioService:
 
     def run(self, plan_id, destination, *, approval, cancelled=lambda: False,
             guard=lambda: None, progress=None, content_cancelled=None):
+        started = _book_clock()
         from .media_conversion import _cancellation_queries
         cancelled, content_cancelled = _cancellation_queries(cancelled, content_cancelled)
         def content_stopped():
             return self._closed.is_set() or bool(content_cancelled())
         try:
+            from ..operations import ResourceBroker, ResourceCancelled
+            _check(lambda: self._stopping(cancelled), lambda: None)
+            broker = ResourceBroker.for_app(self.library.root, cancelled=cancelled)
+            cancelled, content_cancelled = _production_budget_queries(
+                broker, started, cancelled, content_cancelled)
+            _check(lambda: self._stopping(cancelled), lambda: None)
             plan = self.load(plan_id)
             review = self.review(plan, destination, cancelled=cancelled, guard=guard)
             if not review.prepared or approval != review.fingerprint:
                 raise ValueError('Prepare and review the current book destinations before Run.')
-            from ..operations import ResourceBroker, ResourceCancelled
             from .jobs import RenderCancelled
             from .production import render_project
             renderer = self.renderer or render_project
-            broker = ResourceBroker.for_app(self.library.root, cancelled=cancelled)
         except BaseException as error:
             _retain_book_error_receipts(error, ())
             raise
