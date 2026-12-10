@@ -31,6 +31,28 @@ Preparation supports explicit literal pronunciation substitutions, editable
 reading text, original/difference views, undo/redo and export of the reading copy.
 These edits never approve an OCR quotation or rewrite stored library evidence.
 
+### A local voice and language for selected text
+
+In a literal narration copy, select a complete word or passage in **Script**.
+Use Tab to reach **Voice for selected text...**, choose an available local voice,
+then review **Language for selected text**. **Project language** follows the
+project's default language; a listed language code stays fixed for that selection
+when the default changes. The language list comes from that voice's current
+local inventory. It does not establish independent pronunciation quality or
+enable an unsupported engine capability. Cancelling either review keeps the
+existing assignments.
+
+For example, an English narration may retain its English default while a
+selected Ukrainian passage uses a configured Ukrainian voice and `uk-UA`.
+The immutable original, selected words, and default voice/language remain
+unchanged. **Manage selected-text voices...** reads each saved range, voice and
+language and removes one or all assignments. Ctrl+S retains the assignments;
+ordinary reopen, recovery drafts and audio snapshots preserve them. Old projects
+without an explicit selected language retain their original format and continue
+to follow the project language. Remove assignments before editing their reading
+copy or switching to structured script mode. Selections must use exact original
+offsets and cannot cross a source-page boundary or overlap another assignment.
+
 **Suggest Ukrainian stress** in Preparation uses the existing KX-47 dictionary.
 In a structured script, select the spoken words after a role's colon. In a
 literal narration, select a passage or review the whole reading copy. The same
