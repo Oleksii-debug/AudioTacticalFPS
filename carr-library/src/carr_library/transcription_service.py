@@ -851,29 +851,35 @@ class TranscriptionService:
         check_cancelled(cancelled)
         if expected_completion_sha256 is not None:
             content_hash(expected_completion_sha256)
-        verified = self.completed(identity, cancelled=cancelled)
-        if (expected_completion_sha256 is not None and
-                verified['completion_sha256'] != expected_completion_sha256):
-            raise ValueError('The reviewed transcription changed. Verify the current outputs first.')
-        check_cancelled(cancelled)
-        chosen = next((row for row in verified['outputs'] if row['path'] == output_relative), None)
-        if chosen is None or chosen['format'] not in ('txt', 'srt', 'vtt', 'json') or chosen['bytes'] > 8 * 1024**2:
-            raise ValueError('Choose a verified text output of at most 8 MiB for the reading editor.')
-        check_cancelled(cancelled)
-        path = Path(verified['results_root']).joinpath(*relative_path(chosen['path']).parts)
-        with verified_reader(path) as stream:
+        job = self._job(identity)
+        # Bind the reviewed generation through the copy, just as export and
+        # subtitle review do. A concurrent rerun can otherwise replace the
+        # completion between verification and reading byte-identical output.
+        with project_lock(self.root), project_lock(job), project_lock(job / 'logs', lock_name='.worker-v5.lock'):
+            _recover_archival(job, cancelled=cancelled)
+            verified = self.completed(identity, cancelled=cancelled)
+            if (expected_completion_sha256 is not None and
+                    verified['completion_sha256'] != expected_completion_sha256):
+                raise ValueError('The reviewed transcription changed. Verify the current outputs first.')
             check_cancelled(cancelled)
-            raw = stream.read(8 * 1024**2 + 1)
-        check_cancelled(cancelled)
-        if len(raw) != chosen['bytes'] or hashlib.sha256(raw).hexdigest() != chosen['sha256']:
-            raise ValueError('The selected transcript changed before opening the editor.')
-        check_cancelled(cancelled)
-        text = raw.decode('utf-8-sig')
-        check_cancelled(cancelled)
-        from .reader.narration import new_project
-        definition = self.definition(identity, verify_inputs=False, cancelled=cancelled)
-        check_cancelled(cancelled)
-        project = new_project(text, title=definition['title'][:170] + ' — reading copy',
-                              original_path=str(path))
-        check_cancelled(cancelled)
-        return project
+            chosen = next((row for row in verified['outputs'] if row['path'] == output_relative), None)
+            if chosen is None or chosen['format'] not in ('txt', 'srt', 'vtt', 'json') or chosen['bytes'] > 8 * 1024**2:
+                raise ValueError('Choose a verified text output of at most 8 MiB for the reading editor.')
+            check_cancelled(cancelled)
+            path = Path(verified['results_root']).joinpath(*relative_path(chosen['path']).parts)
+            with verified_reader(path) as stream:
+                check_cancelled(cancelled)
+                raw = stream.read(8 * 1024**2 + 1)
+            check_cancelled(cancelled)
+            if len(raw) != chosen['bytes'] or hashlib.sha256(raw).hexdigest() != chosen['sha256']:
+                raise ValueError('The selected transcript changed before opening the editor.')
+            check_cancelled(cancelled)
+            text = raw.decode('utf-8-sig')
+            check_cancelled(cancelled)
+            from .reader.narration import new_project
+            definition = self.definition(identity, verify_inputs=False, cancelled=cancelled)
+            check_cancelled(cancelled)
+            project = new_project(text, title=definition['title'][:170] + ' — reading copy',
+                                  original_path=str(path))
+            check_cancelled(cancelled)
+            return project
