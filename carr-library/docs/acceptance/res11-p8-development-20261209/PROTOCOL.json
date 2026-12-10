@@ -1,0 +1,1315 @@
+{
+  "acceptance_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "acquisition": {
+    "bundle_bytes": 1075455672,
+    "external_hard_timeout_seconds": 330,
+    "hard_bound": "The frozen Windows workflow must supervise the acquisition process with a hard timeout and retain the original INCOMPLETE receipt/partial files and separate supervisor outcome on termination.",
+    "helper_cooperative_deadline_seconds": 300,
+    "model_loads_or_calls": 0,
+    "overwrite": false,
+    "resource_policy": "First-development transport is the one exact prior successful preparation artifact. Verify live original run/attempt/artifact metadata, full ZIP identity, both local runtime files and all11 original metadata files. No second export, publisher GET, retry, resume, inference or permanent Actions-artifact distribution claim.",
+    "retries": false,
+    "original_artifact": {
+      "id": 16370626508,
+      "name": "res11-p8-qwen3-resource-preparation-40ad8e881a4f6c08f2d55b03ad317209daf18045",
+      "bytes": 1092824670,
+      "sha256": "e3850c362802feca6bf4ec78e35ee51f42eb3d301637e0967afc98bba0db13f6",
+      "zip_body_received_by_intake": false,
+      "role": "First development CI transport only; not permanent public publisher identity"
+    },
+    "metadata_files": 11,
+    "metadata_bytes": 48886,
+    "metadata_separate_from_runtime_bundle": true
+  },
+  "architecture": "One complete official Qwen3 query/window template, one no/yes forward pass, binary64 yes-minus-no score. Preserve separate MiniLM whole-query evidence, lexical OR, original gates/ordering, P3 default and P4-P7 originals.",
+  "candidate": {
+    "schema": "carr-p8-causal-no-yes-pair-scorer/1",
+    "model_manifest_sha256": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+    "score": "float64(yes_logit)-float64(no_logit); no sigmoid or generated token",
+    "logit_output_order": [
+      "no",
+      "yes"
+    ],
+    "scoring_token_ids": {
+      "no": 2152,
+      "yes": 9693
+    },
+    "pair_order": [
+      "complete original query",
+      "one complete exact source window"
+    ],
+    "instruction": "Determine whether the document is directly relevant to the whole query or topic, including its subject and requested relation. Shared vocabulary alone is insufficient. Relevant evidence may be partial or may contradict the query.",
+    "instruction_sha256": "28a1cb661f8a6d7b6047259b92e9bc8e937e2ce80447f26f1e468388cc0d5d85",
+    "template": {
+      "official_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "prefix": "<|im_start|>system\nJudge whether the Document meets the requirements based on the Query and the Instruct provided. Note that the answer can only be \"yes\" or \"no\".<|im_end|>\n<|im_start|>user\n",
+      "body": "<Instruct>: {instruction}\n<Query>: {complete_query}\n<Document>: {complete_window}",
+      "suffix": "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n",
+      "encoding": "Separately encode complete prefix, whole formatted body, suffix with add_special_tokens=False; concatenate without truncation or padding.",
+      "prefix_sha256": "b09144c543bfe3e0dcde88b2bf54986c50060c9f31d9fe98916e1b7f1ad3b80b",
+      "suffix_sha256": "5ca215121bd0820099042d7d3949d5b77533e17ad13bb8e6104d37029e7ea54d"
+    },
+    "truncation": "FORBIDDEN; reject an over-budget complete template before inference",
+    "padding": "NONE; native batch is exactly one complete pair",
+    "maximum_pair_tokens_including_specials": 512,
+    "maximum_pairs_per_admission": 4,
+    "native_batch": 1,
+    "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+    "runtime_versions": {
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3",
+      "numpy": "2.3.5"
+    },
+    "causal_inputs": {
+      "input_ids": "int64[1,N]",
+      "attention_mask": "int64[1,N], all ones",
+      "position_ids": "int64[1,N], zero through N-1",
+      "past_key_values": "56 fresh float32[1,8,0,128] tensors for each independent complete pair"
+    },
+    "native_calls_per_pair": 1,
+    "generated_tokens": 0,
+    "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+    "receipt": "Complete-template token counts, diagnostic separate query/source counts, exact input_ids little-endian int64 SHA256, raw float32 no/yes and their binary64 difference.",
+    "development_only": true,
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "collection": {
+    "catalog_query_floor": 0.435,
+    "deadline_seconds_including_load_validation_cleanup": 1200,
+    "external_hard_timeout_seconds": 1230,
+    "ineligible_pairs": "Also retain their first diagnostic raw joint scores; they never enter selected-scope admission or the eligible document maximum.",
+    "maximum_eligible_anchors_in_future_runtime": 4,
+    "model_initializations": 1,
+    "native_batch": 1,
+    "native_isolation": "Required external existing Windows native before/after/cleanup proofs; Python blocking alone is not OS isolation.",
+    "order": "Original query-major/source-minor order, one original source window per scope.",
+    "padding": false,
+    "pair_limit_with_specials": 512,
+    "planned_native_pairs": 384,
+    "pre_inference_validation": "All384 complete pair encodings are validated before the first score; runtime revalidates every pair before its native call.",
+    "python_socket_policy": "BLOCKED",
+    "score_every_original_pair": true,
+    "selected_query_and_hit_floor": 0.25,
+    "timing": "Retain first full scorer-call milliseconds and full collection/load time; these are DEVELOPMENT observations, not product p95 qualification.",
+    "truncation": false,
+    "raw_output_order": [
+      "no",
+      "yes"
+    ],
+    "score": "float(yes_logit)-float(no_logit) in Python binary64; retained exact float32 LE hex",
+    "complete_template_token_equation": "pair_tokens == prefix_tokens + body_tokens + suffix_tokens",
+    "diagnostic_token_counts": "Isolated query_tokens and source_tokens are diagnostic only; do not sum them to infer complete formatted-body tokens.",
+    "native_calls_per_pair": 1,
+    "generated_tokens": 0
+  },
+  "counts": {
+    "negative": 348,
+    "original_negative": 192,
+    "positive": 36,
+    "positive_per_language": 12,
+    "queries": 24,
+    "scopes": 384,
+    "sources": 16,
+    "wrong_edition": 156
+  },
+  "empirical_risks": [
+    "Publisher capability and structural head preservation establish no Ukrainian, English or Slovak product quality.",
+    "Raw no/yes logit differences are not answerability probabilities. The single predeclared midpoint can remain infeasible.",
+    "Native zero-length cache support, first-call runtime fit and numeric repeatability are unobserved until this one frozen attempt.",
+    "At most4 serial CPU pairs must later pass unchanged complete ordinary-search p95<=2000ms; development timings establish no product latency gate.",
+    "Reduced output width may change native kernel selection; structural equivalence is not a native or cross-host equality claim."
+  ],
+  "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+  "forbidden": [
+    "No exposed v1-v5 or fresh-v6 scores or labels may select the cutoff.",
+    "No fresh-v6 authoring or execution in this development workflow.",
+    "No default activation, application installation, Torch, remote code or runtime downloads.",
+    "No model or threshold sweep, retry, selective denominator, epsilon or hidden fallback."
+  ],
+  "metadata_only_capture_is_model_qualification": false,
+  "model_choice": {
+    "single_candidate": true,
+    "official_repository": "Qwen/Qwen3-Reranker-0.6B",
+    "official_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "source_repository": "onnx-community/Qwen3-Reranker-0.6B-ONNX",
+    "source_revision": "1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6",
+    "source_path": "onnx/model_quantized.onnx",
+    "source_bytes": 1219344796,
+    "source_sha256": "c9428382bb48bb31e01a6034647c86d6270761781735cafbf6d5cb4a396d0450",
+    "derived_bytes": 1064033018,
+    "derived_sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604",
+    "transformation": "Preserve original whole-hidden DynamicQuantizeLinear. Gather the last position after that quantizer; select only original no2152/yes9693 head columns with their original scales and zero points. Keep every unrelated node and initializer unchanged.",
+    "unchanged_original_nodes": 8256,
+    "changed_original_node_indices": [
+      8254,
+      8255
+    ],
+    "unchanged_initializers": 702,
+    "original_inputs": 59,
+    "derived_inputs": 59,
+    "output": {
+      "dtype": "float32",
+      "name": "__res11_p8_no_yes__logits",
+      "order": [
+        "no",
+        "yes"
+      ],
+      "score": "float64(yes)-float64(no)",
+      "shape": [
+        1,
+        2
+      ]
+    },
+    "quantization": "Original published quantization is preserved, including signed INT8 final head weights. No precision, scale, zero-point or optimization selection is performed by this scorer.",
+    "cross_host_numeric_equivalence": "NOT_ESTABLISHED_BY_STRUCTURAL_TRANSFORM",
+    "native_empty_cache_support": "MUST_BE_OBSERVED_IN_THE_FIRST_FROZEN_DEVELOPMENT_ATTEMPT",
+    "preparation_provenance": {
+      "source_commit": "40ad8e881a4f6c08f2d55b03ad317209daf18045",
+      "source_tree": "ef9c89eddb79ff5e7120505e619716c801b1828d",
+      "run_id": 48481060941,
+      "attempt": 1,
+      "job_id": 148928493418,
+      "receipt_index": {
+        "path": "docs/release-control/evidence/plan6-first-p8-qwen3-preparation-20261209/preparation-receipt-index.json",
+        "blob": "3d68240c21f4ece9bfd9927f0c12381cc955f799",
+        "bytes": 13290,
+        "sha256": "5f82540b34b06a4157989ce1dc5cbaaa0f8316ebe74ec37c82f8f42b93150c49"
+      },
+      "original_receipt": {
+        "bytes": 7371805,
+        "sha256": "3ba340f0725aa0292b3accee777de02965d9ccc031970d6b01a0d23a80acb894",
+        "maximum_bytes": 16777216,
+        "ordered_parts": 23
+      },
+      "derivation_source": {
+        "script_path": "scripts/prepare_p8_qwen3_scoring_head.py",
+        "script_blob": "ad049fe91cfc784cb6e513be3ed649a6877627c6",
+        "script_bytes": 80565,
+        "script_sha256": "27b79e59f3226cbe82f1b1c3c3ac88e5989d5e94f397a4d7fd0f963b0ef722ee",
+        "workflow_blob": "dd03ca182cd04ec62bf7d0ff2691bb03220079a0",
+        "workflow_sha256": "dc31ddd4a823378d26e6ef79378eb1da6d2a0bd823272094f2806438a7c23ee6"
+      },
+      "execution_status": "COMPLETE",
+      "native_model_operator_executions": 0,
+      "model_calls": 0,
+      "quality_evaluations": 0,
+      "quality_acceptance": "NOT_ASSESSED",
+      "original_artifact": {
+        "id": 16370626508,
+        "name": "res11-p8-qwen3-resource-preparation-40ad8e881a4f6c08f2d55b03ad317209daf18045",
+        "bytes": 1092824670,
+        "sha256": "e3850c362802feca6bf4ec78e35ee51f42eb3d301637e0967afc98bba0db13f6",
+        "zip_body_received_by_intake": false,
+        "role": "First development CI transport only; not permanent public publisher identity"
+      }
+    },
+    "basis": "One prospectively selected Qwen3-Reranker-0.6B resource and faithful no/yes head compaction. The full first zero-inference preparation receipt is preserved and hash-bound; this is not product qualification.",
+    "quality_claim": false
+  },
+  "next": [
+    "Independent immutable source/resource review and all old/new zero-call source gates, then one finite first384 collection.",
+    "Independent arithmetic over the complete original first outputs; preserve any first failure.",
+    "Freeze the actual midpoint and P8 ordinary runtime; exact384 replay plus all21 primary reports/15 quality scopes across all5 exposed groups.",
+    "Only after unchanged prerequisites pass, independently freeze fresh qualification.",
+    "Authenticated permanent resource distribution and accepted ordinary-product activation remain separate requirements."
+  ],
+  "old_feature_source": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+  "old_features_sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb",
+  "old_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+  "old_selection_sha256": "d163b4fc8aa04e00375fdb487d12e6ade78240c89d056a2bcb2d6245d2c8cdce",
+  "prior_p5_development": {
+    "admitted": 65,
+    "admitted_negative": 29,
+    "attempt": 1,
+    "cutoff_hex": "-0x1.7735e60000000p+2",
+    "features_sha256": "1bccebdca32d41e923de8ad0aa059bb16273085d190619f15e10a621447f96c5",
+    "model_identity": "7f6b158a51e1e7de0087ecd6f929c8376aeaf6bb4d1025517e93f0016f2bd6b9",
+    "outputs_replaced": false,
+    "rejected": 319,
+    "retained_positive": 36,
+    "run_id": 48429811763,
+    "selection_sha256": "0bf7d019e2f429a5fcfb6d2648113adb317dbb62d3cdcfdf1a42ffb1895a21ae",
+    "source_commit": "13ebb5f303ad571d7b6e1c285562437160563bf1",
+    "used_for_new_cutoff": false
+  },
+  "prior_p5_ordinary": {
+    "attempt": 1,
+    "independent_quality_status": "FAIL",
+    "new_candidate_tuning_inputs": false,
+    "original_final_qualifier": "INVALID",
+    "outputs_replaced": false,
+    "run_id": 48435583429,
+    "source_commit": "e719f0881823f39e42c2c3159e0aa59564d800ad",
+    "unchanged_fpr_gate_failures": 4
+  },
+  "production_activation": false,
+  "publisher_manifest": {
+    "schema": "carr-p8-derived-no-yes-model-manifest/1",
+    "official_repository": "Qwen/Qwen3-Reranker-0.6B",
+    "official_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+    "license": "Apache-2.0",
+    "license_evidence": {
+      "official_repository": "Qwen/Qwen3-Reranker-0.6B",
+      "official_revision": "e61197ed45024b0ed8a2d74b80b4d909f1255473",
+      "official_declared_license": "apache-2.0",
+      "publisher_repository": "onnx-community/Qwen3-Reranker-0.6B-ONNX",
+      "publisher_revision": "1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6",
+      "publisher_declared_license": "apache-2.0",
+      "publisher_declared_base_model": "Qwen/Qwen3-Reranker-0.6B",
+      "official_card_sha256": "5bba8c734f6dd3ae48317b4139317e45a7fce48fc55e15670b23a0dd15492ab6",
+      "publisher_card_sha256": "47f3712414f5b0419ce47d26443bc3956eafee75d77146e30e0ba417cff68a9c",
+      "metadata_authority": "Exact immutable publisher Git/LFS identities and original byte hashes retained in the first preparation receipt; original metadata bodies are separately retained by development acquisition.",
+      "tokenizer_bytes_identical_in_official_and_publisher": true
+    },
+    "preparation_provenance": {
+      "source_commit": "40ad8e881a4f6c08f2d55b03ad317209daf18045",
+      "source_tree": "ef9c89eddb79ff5e7120505e619716c801b1828d",
+      "run_id": 48481060941,
+      "attempt": 1,
+      "job_id": 148928493418,
+      "receipt_index": {
+        "path": "docs/release-control/evidence/plan6-first-p8-qwen3-preparation-20261209/preparation-receipt-index.json",
+        "blob": "3d68240c21f4ece9bfd9927f0c12381cc955f799",
+        "bytes": 13290,
+        "sha256": "5f82540b34b06a4157989ce1dc5cbaaa0f8316ebe74ec37c82f8f42b93150c49"
+      },
+      "original_receipt": {
+        "bytes": 7371805,
+        "sha256": "3ba340f0725aa0292b3accee777de02965d9ccc031970d6b01a0d23a80acb894",
+        "maximum_bytes": 16777216,
+        "ordered_parts": 23
+      },
+      "derivation_source": {
+        "script_path": "scripts/prepare_p8_qwen3_scoring_head.py",
+        "script_blob": "ad049fe91cfc784cb6e513be3ed649a6877627c6",
+        "script_bytes": 80565,
+        "script_sha256": "27b79e59f3226cbe82f1b1c3c3ac88e5989d5e94f397a4d7fd0f963b0ef722ee",
+        "workflow_blob": "dd03ca182cd04ec62bf7d0ff2691bb03220079a0",
+        "workflow_sha256": "dc31ddd4a823378d26e6ef79378eb1da6d2a0bd823272094f2806438a7c23ee6"
+      },
+      "execution_status": "COMPLETE",
+      "native_model_operator_executions": 0,
+      "model_calls": 0,
+      "quality_evaluations": 0,
+      "quality_acceptance": "NOT_ASSESSED",
+      "original_artifact": {
+        "id": 16370626508,
+        "name": "res11-p8-qwen3-resource-preparation-40ad8e881a4f6c08f2d55b03ad317209daf18045",
+        "bytes": 1092824670,
+        "sha256": "e3850c362802feca6bf4ec78e35ee51f42eb3d301637e0967afc98bba0db13f6",
+        "zip_body_received_by_intake": false,
+        "role": "First development CI transport only; not permanent public publisher identity"
+      }
+    },
+    "derivation": {
+      "source_repository": "onnx-community/Qwen3-Reranker-0.6B-ONNX",
+      "source_revision": "1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6",
+      "source_path": "onnx/model_quantized.onnx",
+      "source_bytes": 1219344796,
+      "source_sha256": "c9428382bb48bb31e01a6034647c86d6270761781735cafbf6d5cb4a396d0450",
+      "derived_bytes": 1064033018,
+      "derived_sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604",
+      "transformation": "Preserve original whole-hidden DynamicQuantizeLinear. Gather the last position after that quantizer; select only original no2152/yes9693 head columns with their original scales and zero points. Keep every unrelated node and initializer unchanged.",
+      "unchanged_original_nodes": 8256,
+      "changed_original_node_indices": [
+        8254,
+        8255
+      ],
+      "unchanged_initializers": 702,
+      "original_inputs": 59,
+      "derived_inputs": 59,
+      "output": {
+        "dtype": "float32",
+        "name": "__res11_p8_no_yes__logits",
+        "order": [
+          "no",
+          "yes"
+        ],
+        "score": "float64(yes)-float64(no)",
+        "shape": [
+          1,
+          2
+        ]
+      },
+      "quantization": "Original published quantization is preserved, including signed INT8 final head weights. No precision, scale, zero-point or optimization selection is performed by this scorer.",
+      "cross_host_numeric_equivalence": "NOT_ESTABLISHED_BY_STRUCTURAL_TRANSFORM",
+      "native_empty_cache_support": "MUST_BE_OBSERVED_IN_THE_FIRST_FROZEN_DEVELOPMENT_ATTEMPT"
+    },
+    "metadata_files": [
+      {
+        "local": "official-api.json",
+        "path": "preparation/metadata/official-api.json",
+        "bytes": 9408,
+        "maximum_bytes": 9408,
+        "sha256": "37a8ae20554cf1660f24c3b590a9b7b7e7f0b37ee3744bd01859bc3a9d7cc03c",
+        "url": "https://huggingface.co/api/models/Qwen/Qwen3-Reranker-0.6B/revision/e61197ed45024b0ed8a2d74b80b4d909f1255473?blobs=true"
+      },
+      {
+        "local": "publisher-api.json",
+        "path": "preparation/metadata/publisher-api.json",
+        "bytes": 7557,
+        "maximum_bytes": 7557,
+        "sha256": "a39e00bbb637c02ce8d474b9b16020b6bd9928611b44854987fe02e3a8a1827b",
+        "url": "https://huggingface.co/api/models/onnx-community/Qwen3-Reranker-0.6B-ONNX/revision/1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6?blobs=true"
+      },
+      {
+        "local": "official-README.md",
+        "path": "preparation/metadata/official-README.md",
+        "bytes": 14742,
+        "maximum_bytes": 14742,
+        "sha256": "5bba8c734f6dd3ae48317b4139317e45a7fce48fc55e15670b23a0dd15492ab6",
+        "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/resolve/e61197ed45024b0ed8a2d74b80b4d909f1255473/README.md",
+        "git_blob": "b8bfdef6c3cd9297bf8f5965c87edbee65a444aa"
+      },
+      {
+        "local": "official-config.json",
+        "path": "preparation/metadata/official-config.json",
+        "bytes": 727,
+        "maximum_bytes": 727,
+        "sha256": "d479c427a9ca5295218063d4f9aca4f297ab4ac27487cca7af42c84643d51ef0",
+        "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/resolve/e61197ed45024b0ed8a2d74b80b4d909f1255473/config.json",
+        "git_blob": "39784456e9de7a06590f8a4a38760ac1fb38d65e"
+      },
+      {
+        "local": "official-tokenizer_config.json",
+        "path": "preparation/metadata/official-tokenizer_config.json",
+        "bytes": 9706,
+        "maximum_bytes": 9706,
+        "sha256": "253153d0738ceb4c668d2eff957714dd2bea0b56de772a9fdccd96cbf517e6a0",
+        "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/resolve/e61197ed45024b0ed8a2d74b80b4d909f1255473/tokenizer_config.json",
+        "git_blob": "7345216a0785dc7086e8c245b2a9d3896ce2b756"
+      },
+      {
+        "local": "official-logit-config.json",
+        "path": "preparation/metadata/official-logit-config.json",
+        "bytes": 57,
+        "maximum_bytes": 57,
+        "sha256": "73e3156450564d8a98b7e47bcf5aace0f29600828b51937da545571e84db3ff3",
+        "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/resolve/e61197ed45024b0ed8a2d74b80b4d909f1255473/1_LogitScore/config.json",
+        "git_blob": "d2c77fa4fc4e2bdba0fbd2caa97f7272f7c9e967"
+      },
+      {
+        "local": "official-chat_template.jinja",
+        "path": "preparation/metadata/official-chat_template.jinja",
+        "bytes": 741,
+        "maximum_bytes": 741,
+        "sha256": "6f682162495ec5b39fd9005c01b6aa2a74669379fe967039f1e2cbbe8752369d",
+        "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/resolve/e61197ed45024b0ed8a2d74b80b4d909f1255473/chat_template.jinja",
+        "git_blob": "63b97f268a9ddb9c6b34e6d7d8ef531d1fee9cf4"
+      },
+      {
+        "local": "publisher-README.md",
+        "path": "preparation/metadata/publisher-README.md",
+        "bytes": 4321,
+        "maximum_bytes": 4321,
+        "sha256": "47f3712414f5b0419ce47d26443bc3956eafee75d77146e30e0ba417cff68a9c",
+        "url": "https://huggingface.co/onnx-community/Qwen3-Reranker-0.6B-ONNX/resolve/1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6/README.md",
+        "git_blob": "7a35042f3eef9d88c96a13acfedf2575f05a763a"
+      },
+      {
+        "local": "publisher-config.json",
+        "path": "preparation/metadata/publisher-config.json",
+        "bytes": 1359,
+        "maximum_bytes": 1359,
+        "sha256": "ea7e71d263350d75f8fd0ad710328e96453be8ce2aa9dfe296000ee1366bb869",
+        "url": "https://huggingface.co/onnx-community/Qwen3-Reranker-0.6B-ONNX/resolve/1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6/config.json",
+        "git_blob": "c49f84be43e56d554bb361ec202c66cb092110a9"
+      },
+      {
+        "local": "source-graph.lfs",
+        "path": "preparation/metadata/source-graph.lfs",
+        "bytes": 135,
+        "maximum_bytes": 135,
+        "sha256": "a2426d96e22c1b724510aaa9f72870d3fc4840af2ef3a259690295aa93ee841b",
+        "url": "https://huggingface.co/onnx-community/Qwen3-Reranker-0.6B-ONNX/raw/1d86c0cfd8b1c30a69ae213873bdf11d6cbc78b6/onnx/model_quantized.onnx"
+      },
+      {
+        "local": "official-tokenizer.lfs",
+        "path": "preparation/metadata/official-tokenizer.lfs",
+        "bytes": 133,
+        "maximum_bytes": 133,
+        "sha256": "9ec507f98e2a5da7ea342682b833d7283b4f0d7661692075ecb048aa083ee203",
+        "url": "https://huggingface.co/Qwen/Qwen3-Reranker-0.6B/raw/e61197ed45024b0ed8a2d74b80b4d909f1255473/tokenizer.json"
+      }
+    ],
+    "files": [
+      {
+        "path": "preparation/resource/model_no_yes.onnx",
+        "local": "model_no_yes.onnx",
+        "bytes": 1064033018,
+        "maximum_bytes": 1064033018,
+        "sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604"
+      },
+      {
+        "path": "preparation/resource/tokenizer.json",
+        "local": "tokenizer.json",
+        "bytes": 11422654,
+        "maximum_bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      }
+    ],
+    "graph_contract": {
+      "inputs": [
+        {
+          "name": "input_ids",
+          "type": "tensor(int64)",
+          "shape": [
+            "batch_size",
+            "sequence_length"
+          ]
+        },
+        {
+          "name": "attention_mask",
+          "type": "tensor(int64)",
+          "shape": [
+            "batch_size",
+            "past_sequence_length + sequence_length"
+          ]
+        },
+        {
+          "name": "position_ids",
+          "type": "tensor(int64)",
+          "shape": [
+            "batch_size",
+            "sequence_length"
+          ]
+        },
+        {
+          "name": "past_key_values.0.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.0.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.1.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.1.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.2.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.2.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.3.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.3.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.4.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.4.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.5.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.5.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.6.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.6.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.7.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.7.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.8.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.8.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.9.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.9.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.10.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.10.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.11.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.11.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.12.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.12.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.13.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.13.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.14.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.14.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.15.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.15.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.16.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.16.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.17.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.17.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.18.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.18.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.19.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.19.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.20.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.20.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.21.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.21.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.22.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.22.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.23.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.23.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.24.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.24.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.25.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.25.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.26.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.26.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.27.key",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        },
+        {
+          "name": "past_key_values.27.value",
+          "type": "tensor(float)",
+          "shape": [
+            "batch_size",
+            8,
+            "past_sequence_length",
+            128
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "__res11_p8_no_yes__logits",
+          "type": "tensor(float)",
+          "shape": [
+            1,
+            2
+          ]
+        }
+      ],
+      "providers": [
+        "CPUExecutionProvider"
+      ]
+    },
+    "resource_acquisition": "Explicit prior acquisition or reproducible preparation only; runtime never downloads, transforms or chooses a resource.",
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "quality_acceptance": "NOT_ASSESSED",
+  "schema": "plan6-p8-joint-development-protocol/1",
+  "selection": {
+    "failure": "Retain NO_FEASIBLE_CANDIDATE or first error; never search another threshold, alter labels, retry model calls or promote this experiment.",
+    "fitting": false,
+    "grid": false,
+    "history": {
+      "p3": {
+        "admitted": 89,
+        "negative": 53,
+        "rejected": 295
+      },
+      "p4": {
+        "admitted": 88,
+        "negative": 52,
+        "rejected": 296
+      },
+      "p5": {
+        "admitted": 65,
+        "negative": 29,
+        "rejected": 319
+      },
+      "p6": {
+        "admitted": 75,
+        "rejected": 309,
+        "negative": 39
+      },
+      "p7": {
+        "admitted": 88,
+        "rejected": 296,
+        "negative": 52
+      }
+    },
+    "negative_labels_choose_tau": true,
+    "original_negative_bound": 53,
+    "projection": "strict lexical OR (whole cosine >= .25 AND eligible maximum joint logit >= tau)",
+    "report": "All384 first no/yes scores and exact pair receipts, full raw/product masks, endpoint/midpoint hexadecimal values, witnesses, original group counts, and every difference from unchanged P3-P7 predictions.",
+    "required_positive": 36,
+    "required_positive_each_language": 12,
+    "rule": "Freeze the inclusive raw-score mask at the lowest score of all36 declared positives. Choose the strict binary64 midpoint high/2+low/2 between that positive minimum and the immediately lower distinct score among the same384 development rows. Require the complete384 raw and product prediction masks to remain exactly equal.",
+    "negative_label_usage": "Declared development labels identify the all-positive-retaining mask; the immediately lower distinct development score (negative by construction) positions the midpoint. No exposed or held-out outcomes, threshold grid or alternative cutoff is used.",
+    "numeric_cutoff_positive_only": false,
+    "cutoff_interval": "low < tau < high; ties preserve the original mask; no lower neighbor or no finite representable interior => NO_FEASIBLE_CANDIDATE",
+    "epsilon": null
+  },
+  "source_base": "7c6923a60254bd6d90b9b2577ccd932a00859471",
+  "status": "FROZEN_BEFORE_FIRST_P8_MODEL_INFERENCE",
+  "untouched": [
+    "P3 default and profiles",
+    "P4 .335 historical implementation and originals",
+    "P5 source, runtime profile, first384 development and first ordinary failures",
+    "P6 source, runtime profile, first384 development, first ordinary FAIL/INVALID and original native diagnostic",
+    "all old/exposed labels and first failures",
+    "original quality and 2000ms p95 gates",
+    "P7 source, runtime, first384 development and all first ordinary failures"
+  ],
+  "window_authority": "The hash-pinned first P4 collector validated ordinary source_windows == ((0,len(original)),) for all16 sources before producing these exact old features. Every P8 record binds that same complete source window; no whole-document replacement or new segmentation.",
+  "prior_p6_development": {
+    "source_commit": "95f4bad3972b6ada189cb73362de92863960ada5",
+    "run_id": 48443827886,
+    "attempt": 1,
+    "features_sha256": "5eb5b11e237889dcf4fe4085f87af90eb21204477d15a95b64020bd2cc4b937b",
+    "selection_sha256": "ee84018f50f2abeb12e318156957ea23178c63283c6a331244a7df357f8d23c9",
+    "model_identity": "414d59cc51b912b1d36504a0632b3bc829b0672dd7db8ce6024e1a75fe75a2c0",
+    "cutoff_hex": "-0x1.525e3a0000000p+1",
+    "admitted": 75,
+    "rejected": 309,
+    "retained_positive": 36,
+    "admitted_negative": 39,
+    "used_for_new_cutoff": false,
+    "outputs_replaced": false
+  },
+  "prior_p6_ordinary": {
+    "source_commit": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "run_id": 48448285043,
+    "attempt": 1,
+    "replay_status": "FAIL",
+    "replay_path": "docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/selected-product-replay.json",
+    "replay_sha256": "855c9498947c49c17eb87183b482d898eb1af0397d38a28561c4e6388f964d8e",
+    "qualification_status": "INVALID",
+    "qualification_path": "docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/p6-regression-qualification.json",
+    "qualification_sha256": "d685eb3271fb67078ad584f6ae25a14a3399770cbe4ea0170c54a42d20022cb5",
+    "new_cutoff_tuning_inputs": false,
+    "outputs_replaced": false
+  },
+  "prior_p6_native_diagnostic": {
+    "source_commit": "5ade22c30fba500984320e1b0f0efedcff45cb59",
+    "run_id": 48455234191,
+    "attempt": 1,
+    "receipt_path": "docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/native-diagnostic.json",
+    "receipt_sha256": "6058ffbe05c8f9a14e1675a2159effea8dae97b7c9dac7d29bd03290ac4dfac8",
+    "archive_commit": "827aab246bae78f53864f24d1c0901dd799698f8",
+    "scope": "DIAGNOSTIC_ONLY",
+    "quality_assessment": "NOT_PERFORMED",
+    "cpu_feature_bits": "UNAVAILABLE",
+    "native_kernel_dispatch": "UNAVAILABLE",
+    "hardware_cause_established": false,
+    "outputs_replaced": false
+  },
+  "prerequisite_evidence": {
+    "graph_and_selection_required_before_resource_acquisition": true,
+    "graph_receipt_path": "docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/graph-inspection.json",
+    "graph_receipt_sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b",
+    "original_p6_failures_bound_before_new_scores": true,
+    "metadata_quality_credit": false,
+    "old_p7_resource_selection_is_history": true,
+    "original_p7_failures_bound_before_new_scores": true,
+    "full_p8_receipt_parts_required_before_resource_acquisition": true,
+    "history_fields": "Old graph_inspection_receipt_sha256 and prospective_selection_sha256 retain P7 history only; the new P8 resource authority is the full original preparation receipt, registry and descriptor."
+  },
+  "prior_p7_development": {
+    "source_commit": "94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+    "run_id": 48461581852,
+    "attempt": 1,
+    "features_path": "docs/release-control/evidence/plan6-first-p7-development-20261209/first94dc/features.json",
+    "features_sha256": "1f2bb095a2f22df3fa7fd19a5e0b32e9dae9b90467092fb5f1128e70149d7c6b",
+    "selection_path": "docs/release-control/evidence/plan6-first-p7-development-20261209/first94dc/selection.json",
+    "selection_sha256": "cd2ce791741e0ff4b188b0ef8dea6482adeb87543fab874ad9b5e739431f92de",
+    "model_identity": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+    "cutoff_hex": "-0x1.8dc1cc0000000p+1",
+    "admitted": 88,
+    "rejected": 296,
+    "retained_positive": 36,
+    "admitted_negative": 52,
+    "used_for_new_cutoff": false,
+    "outputs_replaced": false
+  },
+  "prior_p7_ordinary": {
+    "source_commit": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+    "run_id": 48468655819,
+    "attempt": 1,
+    "archive_commit": "6c5e713dcf567663058710e290bcd0b77c02aaaf",
+    "intake_path": "docs/release-control/evidence/plan6-first-p7-ordinary-20261209/root-intake.json",
+    "intake_sha256": "bd89f9e17e21f91b2f30f316eac8b657fc14ac29cab358999ea0f072c6922aaf",
+    "status": "FAIL",
+    "primary_reports": 21,
+    "quality_scopes": 15,
+    "exposed_groups": 5,
+    "failures": 8,
+    "ordinary_parity_mismatches": [
+      132,
+      336
+    ],
+    "new_cutoff_tuning_inputs": false,
+    "outputs_replaced": false
+  },
+  "first_p8_preparation": {
+    "source_commit": "40ad8e881a4f6c08f2d55b03ad317209daf18045",
+    "source_tree": "ef9c89eddb79ff5e7120505e619716c801b1828d",
+    "run_id": 48481060941,
+    "attempt": 1,
+    "job_id": 148928493418,
+    "receipt_index": {
+      "path": "docs/release-control/evidence/plan6-first-p8-qwen3-preparation-20261209/preparation-receipt-index.json",
+      "blob": "3d68240c21f4ece9bfd9927f0c12381cc955f799",
+      "bytes": 13290,
+      "sha256": "5f82540b34b06a4157989ce1dc5cbaaa0f8316ebe74ec37c82f8f42b93150c49"
+    },
+    "original_receipt": {
+      "bytes": 7371805,
+      "sha256": "3ba340f0725aa0292b3accee777de02965d9ccc031970d6b01a0d23a80acb894",
+      "maximum_bytes": 16777216,
+      "ordered_parts": 23
+    },
+    "derivation_source": {
+      "script_path": "scripts/prepare_p8_qwen3_scoring_head.py",
+      "script_blob": "ad049fe91cfc784cb6e513be3ed649a6877627c6",
+      "script_bytes": 80565,
+      "script_sha256": "27b79e59f3226cbe82f1b1c3c3ac88e5989d5e94f397a4d7fd0f963b0ef722ee",
+      "workflow_blob": "dd03ca182cd04ec62bf7d0ff2691bb03220079a0",
+      "workflow_sha256": "dc31ddd4a823378d26e6ef79378eb1da6d2a0bd823272094f2806438a7c23ee6"
+    },
+    "execution_status": "COMPLETE",
+    "native_model_operator_executions": 0,
+    "model_calls": 0,
+    "quality_evaluations": 0,
+    "quality_acceptance": "NOT_ASSESSED",
+    "original_artifact": {
+      "id": 16370626508,
+      "name": "res11-p8-qwen3-resource-preparation-40ad8e881a4f6c08f2d55b03ad317209daf18045",
+      "bytes": 1092824670,
+      "sha256": "e3850c362802feca6bf4ec78e35ee51f42eb3d301637e0967afc98bba0db13f6",
+      "zip_body_received_by_intake": false,
+      "role": "First development CI transport only; not permanent public publisher identity"
+    },
+    "archive_commit": "7c6923a60254bd6d90b9b2577ccd932a00859471",
+    "root_intake_path": "docs/release-control/evidence/plan6-first-p8-qwen3-preparation-20261209/root-intake.json",
+    "root_intake_sha256": "35cc5e61f7e312c310fc0f550492c668a96ce92bc5b61af31faa210d81c6db4c",
+    "prior_failure": {
+      "source_commit": "d45f8ed7b4f8eb13bcaf76b18d040961d1f34cc8",
+      "run_id": 48480244483,
+      "attempt": 1,
+      "archive_commit": "0643bf98072740308e1140d89343018652fd5599",
+      "status": "FAIL_BEFORE_ACQUISITION",
+      "publisher_requests": 0,
+      "model_calls": 0,
+      "outputs_replaced": false
+    }
+  },
+  "historical_p6_companion_metadata": {
+    "archive_commit": "528a4d7e18c4cfd976f6739b724c1c86196a0682",
+    "receipt": {
+      "path": "docs/release-control/evidence/plan6-first-p6-publisher-metadata-20261209/receipt-from-job-log.json",
+      "sha256": "b07c6734f2cb9f5862e53f0974743e9978eb9ff1df71333c22635dce427b849d"
+    },
+    "source_commit": "4a4a973ab1adbfd0087f473c3c689ea3a21b22bb",
+    "quality_credit": false
+  },
+  "historical_p7_graph_inspection": {
+    "source_commit": "23f737d99801eece92fa6ad18afc1fa847a47580",
+    "run_id": 48459310643,
+    "attempt": 1,
+    "job_id": 148855336045,
+    "scope": "DIAGNOSTIC_ONLY",
+    "execution_status": "COMPLETE",
+    "receipt_path": "docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/graph-inspection.json",
+    "receipt_blob": "855b55245f36aa41b78560ba94d573c6ea98558c",
+    "receipt_bytes": 183873,
+    "receipt_sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b",
+    "original_job_log_sha256": "0db78f38b7426fd3036d2b29e9de463f83a4b999ae65a5ef4c7189e1539ceec5",
+    "weights_acquired": true,
+    "model_calls": 0,
+    "operator_executions": 0,
+    "external_tensor_files_read": 0,
+    "source_unchanged": true,
+    "original_graph": {
+      "path": "onnx/model_quantized.onnx",
+      "bytes": 340858200,
+      "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35",
+      "quantized_nodes": 50,
+      "operand_type_counts": {
+        "UINT8/INT8": 50
+      }
+    },
+    "selected_graph": {
+      "path": "onnx/model_uint8.onnx",
+      "bytes": 340858200,
+      "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f",
+      "quantized_nodes": 50,
+      "operand_type_counts": {
+        "UINT8/UINT8": 50
+      },
+      "unresolved_tensors": 0,
+      "nested_graphs_not_inspected": 0,
+      "local_functions_not_inspected": 0,
+      "sparse_initializers_not_inspected": 0
+    },
+    "numeric_or_hardware_cause": "NOT_ESTABLISHED_BY_STRUCTURAL_INSPECTION"
+  },
+  "historical_p7_prospective_selection": {
+    "path": "docs/acceptance/res11-p7-development-20261209/resource-selection.json",
+    "blob": "6c3d432a70ab82588ea68d1512caafc5e226e707",
+    "bytes": 5276,
+    "sha256": "8a8dbc09a55a8b6ac846d8411d25c9c057103832bcf3f669808c00abb6847e90",
+    "selection_before_candidate_inference": true,
+    "native_calls_at_selection": 0,
+    "quality_evaluations_at_selection": 0
+  }
+}
