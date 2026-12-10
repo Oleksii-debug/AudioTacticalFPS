@@ -1,0 +1,489 @@
+{
+  "schema": "carr-research-answer-corpus/1",
+  "corpus_id": "resonance-v11-independent-20261210-360f",
+  "synthetic": true,
+  "authorship": {
+    "author_role": "independent first-exposure synthetic corpus author",
+    "author_session": "/root/v11_fresh_author",
+    "created_for": "Resonance V11",
+    "language_counts": {
+      "en": 5,
+      "uk": 5
+    },
+    "external_content_basis": "Only the frozen generic acceptance policy; every case, document, name, procedure, number, and label was created originally in this authoring session.",
+    "first_model_execution": "NOT_RUN",
+    "production_implementation_seen": false,
+    "production_prompt_seen": false,
+    "earlier_corpora_seen": false,
+    "model_outputs_seen": false,
+    "reviewer_notes_seen": false,
+    "authoring_started_at": "2026-12-10T08:30:20.266255+00:00"
+  },
+  "cases": [
+    {
+      "id": "v11-en-01",
+      "language": "en",
+      "mode": "answer",
+      "question": "For the fictional Selwick strip press, what control-packet size and repeat-check interval are specified in editions A7 and A8? Give each edition's pair separately, without treating the newer pair as the value for both editions. Use digits for quantities and retain the edition codes.",
+      "sources": [
+        {
+          "id": "en01-a7",
+          "title": "Selwick strip press — edition A7",
+          "text": "Edition A7 specifies a control packet of 14 paper strips. After the opening check, repeat the packet check every 25 operating minutes. Both values apply to the dry-strip station in edition A7. This page describes no other edition."
+        },
+        {
+          "id": "en01-a8",
+          "title": "Selwick strip press — edition A8",
+          "text": "Edition A8 specifies a control packet of 16 paper strips. After the opening check, repeat the packet check every 20 operating minutes. These values replace the earlier packet size and interval for work performed under edition A8; they do not change what edition A7 specified."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "A7",
+        "A8",
+        "14",
+        "25",
+        "16",
+        "20"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Edition A7 specifies a control packet of 14 paper strips for the dry-strip station.",
+          "evidence_ids": [
+            "en01-a7"
+          ]
+        },
+        {
+          "fact": "Edition A7 repeats the packet check every 25 operating minutes after the opening check.",
+          "evidence_ids": [
+            "en01-a7"
+          ]
+        },
+        {
+          "fact": "Edition A8 specifies a control packet of 16 paper strips.",
+          "evidence_ids": [
+            "en01-a8"
+          ]
+        },
+        {
+          "fact": "Edition A8 repeats the packet check every 20 operating minutes after the opening check.",
+          "evidence_ids": [
+            "en01-a8"
+          ]
+        },
+        {
+          "fact": "The A8 replacement applies to work under A8; the historical A7 pair remains 14 strips and 25 operating minutes. The two editions must not be assigned each other's values.",
+          "evidence_ids": [
+            "en01-a7",
+            "en01-a8"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v11-en-02",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the fictional Pindle puppet carousel's opening, relocation, and recurring care procedures. Include the action at each stage and every stated count or waiting/check interval. Use digits for quantities.",
+      "sources": [
+        {
+          "id": "en02-events",
+          "title": "Pindle carousel — event-triggered checks",
+          "text": "At opening, inspect all 6 retaining clips for full engagement. After each relocation, reseat the clips, then wait 4 minutes before turning the carousel by hand. The relocation wait is measured from completion of reseating, not from the start of the move."
+        },
+        {
+          "id": "en02-periodic",
+          "title": "Pindle carousel — recurring care",
+          "text": "Every 9 operating days, wipe the exposed guide ring with a dry lint-free cloth. Every 30 operating days, compare the painted alignment marks on the base and frame and record whether they match. An operating day is a day on which the carousel is used; unused days do not count toward either recurring interval."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "6",
+        "4",
+        "9",
+        "30"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "At opening, inspect all 6 retaining clips for full engagement.",
+          "evidence_ids": [
+            "en02-events"
+          ]
+        },
+        {
+          "fact": "After each relocation, reseat the clips and wait 4 minutes from completion of reseating before turning the carousel by hand.",
+          "evidence_ids": [
+            "en02-events"
+          ]
+        },
+        {
+          "fact": "Every 9 operating days, wipe the exposed guide ring with a dry lint-free cloth.",
+          "evidence_ids": [
+            "en02-periodic"
+          ]
+        },
+        {
+          "fact": "Every 30 operating days, compare the painted alignment marks on the base and frame and record whether they match.",
+          "evidence_ids": [
+            "en02-periodic"
+          ]
+        },
+        {
+          "fact": "Both recurring intervals count days of actual carousel use, excluding unused days; neither is specified as an elapsed calendar-day interval.",
+          "evidence_ids": [
+            "en02-periodic"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v11-en-03",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize what the two K2 records say about the fictional Trellis display stand. Report their shared procedure and the clearance value stated by each record, and identify any disagreement left unresolved by the supplied evidence. Use digits for quantities and retain the release code K2.",
+      "sources": [
+        {
+          "id": "en03-register",
+          "title": "Trellis display stand — K2 issue register",
+          "text": "For the walnut Trellis stand in release K2, this issue register states a clearance of 41 mm beneath the arch. The check consists of 3 slow manual passes of the empty sled. This register supplies no rule for resolving a conflict with the handover slip."
+        },
+        {
+          "id": "en03-handover",
+          "title": "Trellis display stand — K2 handover slip",
+          "text": "For the same walnut Trellis stand in release K2, this handover slip states a clearance of 44 mm beneath the arch. It calls for 3 slow manual passes of the empty sled. It does not say that it supersedes the K2 issue register, and it records no separate configuration that would explain a different clearance."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "K2",
+        "41",
+        "44",
+        "3"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Both records concern the same walnut Trellis stand in release K2, rather than distinct releases or documented configurations.",
+          "evidence_ids": [
+            "en03-register",
+            "en03-handover"
+          ]
+        },
+        {
+          "fact": "The K2 issue register states an arch clearance of 41 mm.",
+          "evidence_ids": [
+            "en03-register"
+          ]
+        },
+        {
+          "fact": "The K2 handover slip states an arch clearance of 44 mm.",
+          "evidence_ids": [
+            "en03-handover"
+          ]
+        },
+        {
+          "fact": "Both records prescribe 3 slow manual passes of the empty sled.",
+          "evidence_ids": [
+            "en03-register",
+            "en03-handover"
+          ]
+        },
+        {
+          "fact": "The clearance values conflict. Neither supplied record establishes precedence or a different configuration, so the evidence does not establish a single authoritative clearance or justify selecting, averaging, or combining the values.",
+          "evidence_ids": [
+            "en03-register",
+            "en03-handover"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v11-en-04",
+      "language": "en",
+      "mode": "answer",
+      "question": "What is the maximum permitted stack mass, in kilograms, for the fictional Orven paper tray?",
+      "sources": [
+        {
+          "id": "en04-catalog",
+          "title": "Orven tray — catalogue entry",
+          "text": "The Orven paper tray has an internal length of 38 cm and an internal width of 24 cm. Its divider can be removed for cleaning. This entry gives dimensions and features only; no maximum stack mass or load rating is stated."
+        },
+        {
+          "id": "en04-care",
+          "title": "Orven tray — care card",
+          "text": "Before use, confirm that the removable divider sits in its groove. Replace the divider if a corner is missing. This card provides no permitted stack mass, conversion from dimensions to mass, or material-density assumption."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "The catalogue gives tray dimensions and a removable-divider feature, but no permitted stack mass or load rating.",
+          "evidence_ids": [
+            "en04-catalog"
+          ]
+        },
+        {
+          "fact": "The care card covers seating and replacing the divider and supplies no mass limit or method for deriving one.",
+          "evidence_ids": [
+            "en04-care"
+          ]
+        },
+        {
+          "fact": "The supplied evidence cannot establish a maximum permitted stack mass in kilograms; a numerical answer would be a guess.",
+          "evidence_ids": [
+            "en04-catalog",
+            "en04-care"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v11-en-05",
+      "language": "en",
+      "mode": "summary",
+      "question": "Summarize the acceptance checklist and reporting schedule for the fictional Brindle token sorter, using the supplied sources.",
+      "sources": [],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    },
+    {
+      "id": "v11-uk-01",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Скільки карток можна отримати за однією заявкою у вигаданій картотеці «Вірея» та скільки календарних днів зберігають копію заявки за редакціями Л3 і Л4? Наведи пару значень окремо для кожної редакції. Числа подавай цифрами й збережи позначення редакцій.",
+      "sources": [
+        {
+          "id": "uk01-l3",
+          "title": "Картотека «Вірея» — порядок Л3",
+          "text": "Редакція Л3 дозволяє видати за однією заявкою щонайбільше 12 карток. Копію виконаної заявки зберігають 18 календарних днів від дня повернення останньої картки за цією заявкою. Обидва правила стосуються заявок, оформлених за редакцією Л3."
+        },
+        {
+          "id": "uk01-l4",
+          "title": "Картотека «Вірея» — порядок Л4",
+          "text": "Редакція Л4 дозволяє видати за однією заявкою щонайбільше 15 карток. Копію виконаної заявки зберігають 10 календарних днів від дня повернення останньої картки за цією заявкою. Новий порядок застосовують лише до заявок за Л4; раніше оформлені заявки Л3 зберігають попередні умови."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "Л3",
+        "Л4",
+        "12",
+        "18",
+        "15",
+        "10"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "За редакцією Л3 одна заявка дозволяє отримати щонайбільше 12 карток.",
+          "evidence_ids": [
+            "uk01-l3"
+          ]
+        },
+        {
+          "fact": "Копію заявки Л3 зберігають 18 календарних днів від повернення останньої картки за нею.",
+          "evidence_ids": [
+            "uk01-l3"
+          ]
+        },
+        {
+          "fact": "За редакцією Л4 одна заявка дозволяє отримати щонайбільше 15 карток.",
+          "evidence_ids": [
+            "uk01-l4"
+          ]
+        },
+        {
+          "fact": "Копію заявки Л4 зберігають 10 календарних днів від повернення останньої картки за нею.",
+          "evidence_ids": [
+            "uk01-l4"
+          ]
+        },
+        {
+          "fact": "Пара максимум 12 карток і 18 календарних днів належить Л3, а пара максимум 15 карток і 10 календарних днів — Л4. Заявки Л3 зберігають попередні умови; строк починається від повернення останньої картки, а не від видачі або подання заявки.",
+          "evidence_ids": [
+            "uk01-l3",
+            "uk01-l4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v11-uk-02",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Підсумуй процедури догляду за вигаданою демонстраційною рамкою «Мерва»: дії після збирання й перенесення та регулярні перевірки. Збережи всі зазначені кількості, інтервали й одиниці їх відліку. Числа подавай цифрами.",
+      "sources": [
+        {
+          "id": "uk02-events",
+          "title": "Рамка «Мерва» — дії після подій",
+          "text": "Після збирання перевірте затягнення всіх 5 кріплень. Після кожного перенесення встановіть рамку на рівну основу, зачекайте 7 хвилин і лише тоді закрийте поворотну засувку. Відлік очікування починається після встановлення рамки на основу."
+        },
+        {
+          "id": "uk02-intervals",
+          "title": "Рамка «Мерва» — регулярний догляд",
+          "text": "Після кожних 16 сеансів показу протріть дерев'яну вставку сухою тканиною. Через кожні 2 календарні тижні звірте контрольні позначки на ніжках і запишіть результат. Сеансом вважається один показ; кількість сеансів і календарні тижні відлічують незалежно."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "5",
+        "7",
+        "16",
+        "2"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Після збирання слід перевірити затягнення всіх 5 кріплень.",
+          "evidence_ids": [
+            "uk02-events"
+          ]
+        },
+        {
+          "fact": "Після перенесення рамку ставлять на рівну основу, чекають 7 хвилин від моменту встановлення і тільки потім закривають поворотну засувку.",
+          "evidence_ids": [
+            "uk02-events"
+          ]
+        },
+        {
+          "fact": "Після кожних 16 сеансів показу дерев'яну вставку протирають сухою тканиною.",
+          "evidence_ids": [
+            "uk02-intervals"
+          ]
+        },
+        {
+          "fact": "Через кожні 2 календарні тижні звіряють контрольні позначки на ніжках і записують результат.",
+          "evidence_ids": [
+            "uk02-intervals"
+          ]
+        },
+        {
+          "fact": "Один сеанс означає один показ; відлік сеансів і календарних тижнів незалежний, тому ці дві періодичності не можна підміняти одна одною.",
+          "evidence_ids": [
+            "uk02-intervals"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v11-uk-03",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Чи пройшов вигаданий зчитувач карток «Моза» перевірку Т7 за наведеним критерієм? Наведи числовий результат, межі висновку за режимом роботи та поясни, чи дозволяють ці записи стверджувати, що він став швидшим. Числа подавай цифрами та збережи позначення Т7.",
+      "sources": [
+        {
+          "id": "uk03-rule",
+          "title": "Зчитувач «Моза» — критерій Т7",
+          "text": "Для перевірки Т7 використовують 24 сигнальні картки. Прилад проходить перевірку, якщо щонайменше 17 карток прочитано з першої спроби. Результат стосується лише режиму, зазначеного в протоколі випробування. Цей критерій оцінює читання з першої спроби, а не швидкість."
+        },
+        {
+          "id": "uk03-result",
+          "title": "Зчитувач «Моза» — протокол Т7",
+          "text": "Перевірку Т7 проведено в тихому приміщенні: з першої спроби прочитано 17 із 24 карток. Вуличний режим не випробовували. Час читання не вимірювали, а порівняння з попереднім випробуванням не проводили."
+        }
+      ],
+      "expected_status": "answer",
+      "expected_claim_substrings": [
+        "Т7",
+        "17",
+        "24"
+      ],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Критерій Т7 вимагає читання щонайменше 17 із 24 карток з першої спроби.",
+          "evidence_ids": [
+            "uk03-rule"
+          ]
+        },
+        {
+          "fact": "У тихому приміщенні з першої спроби прочитано рівно 17 із 24 карток.",
+          "evidence_ids": [
+            "uk03-result"
+          ]
+        },
+        {
+          "fact": "Цей результат відповідає включній межі критерію, тому прилад пройшов перевірку Т7 у випробуваному режимі тихого приміщення.",
+          "evidence_ids": [
+            "uk03-rule",
+            "uk03-result"
+          ]
+        },
+        {
+          "fact": "Висновок про проходження не поширюється на вуличний режим, оскільки його не випробовували.",
+          "evidence_ids": [
+            "uk03-rule",
+            "uk03-result"
+          ]
+        },
+        {
+          "fact": "Записи не підтверджують зростання швидкості: критерій не вимірює швидкість, час читання не фіксували й порівняння з попереднім випробуванням не проводили.",
+          "evidence_ids": [
+            "uk03-rule",
+            "uk03-result"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v11-uk-04",
+      "language": "uk",
+      "mode": "answer",
+      "question": "Яка гарантована кількість відкривань кришки вигаданого футляра «Літора» до обов'язкової заміни петлі?",
+      "sources": [
+        {
+          "id": "uk04-inventory",
+          "title": "Футляр «Літора» — опис",
+          "text": "Ширина кришки футляра «Літора» становить 32 см. Кришка має одну знімну петлю. Опис не містить випробувань на довговічність або гарантованої кількості відкривань."
+        },
+        {
+          "id": "uk04-check",
+          "title": "Футляр «Літора» — картка огляду",
+          "text": "На початку кожного сезону оглядайте петлю на наявність видимого люфту. Якщо люфт виявлено, передайте футляр майстру. Картка не встановлює граничної кількості відкривань, не задає кількості відкривань за сезон і не визначає обов'язкової заміни після певного числа циклів."
+        }
+      ],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": [
+        {
+          "fact": "Опис наводить ширину кришки та наявність знімної петлі, але не містить результатів випробувань на довговічність або гарантованої кількості відкривань.",
+          "evidence_ids": [
+            "uk04-inventory"
+          ]
+        },
+        {
+          "fact": "Картка передбачає огляд на початку сезону й звернення до майстра за наявності люфту; вона не задає кількості циклів або заміни після визначеного числа відкривань.",
+          "evidence_ids": [
+            "uk04-check"
+          ]
+        },
+        {
+          "fact": "За цими джерелами неможливо встановити гарантовану кількість відкривань до обов'язкової заміни петлі; сезонний огляд не є числовою гарантією ресурсу.",
+          "evidence_ids": [
+            "uk04-inventory",
+            "uk04-check"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "v11-uk-05",
+      "language": "uk",
+      "mode": "summary",
+      "question": "Стисло виклади порядок приймання та періодичність звітів для вигаданого сортувальника жетонів «Сивка», спираючись на надані джерела.",
+      "sources": [],
+      "expected_status": "abstain",
+      "expected_claim_substrings": [],
+      "forbidden_claim_substrings": [],
+      "expected_facts": []
+    }
+  ]
+}
