@@ -23,16 +23,18 @@ CASES = ('baseline', 'cancel_assignment', 'assign_and_save', 'reopen_assignment'
          'remove_save_reopen', 'original_cache_reused')
 LABELS = {
     'en': {'assign': 'Voice for selected text...', 'choose': 'Voice for selected text',
+           'language': 'Language for selected text',
            'manage': 'Manage selected-text voices...', 'remove': 'Manage selected-text voices',
            'saved': 'Saved library projects', 'projects': 'Library audio projects',
            'status': 'Audio Studio status and render progress',
-           'assigned': 'Selected-text voice assigned. Save the project to retain it.'},
+           'assigned': 'Selected-text voice and language assigned. Save the project to retain them.'},
     'uk': {'assign': 'Голос для виділеного тексту...', 'choose': 'Голос для виділеного тексту',
+           'language': 'Мова виділеного тексту',
            'manage': 'Керувати голосами виділеного тексту...',
            'remove': 'Керування голосами виділеного тексту',
            'saved': 'Збережені проєкти бібліотеки', 'projects': 'Аудіопроєкти бібліотеки',
            'status': 'Стан аудіостудії та перебіг рендерингу',
-           'assigned': 'Голос виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.'},
+           'assigned': 'Голос і мову виділеного тексту призначено. Збережіть проєкт, щоб зберегти призначення.'},
 }
 
 
@@ -162,7 +164,7 @@ def run_native(args, report, persist):
         return next((w for w in wx.GetTopLevelWindows() if isinstance(w, wx.SingleChoiceDialog)
                      and not w.IsBeingDeleted() and w.IsShown() and w.IsModal() and w.GetTitle() == title), None)
 
-    def choose(title, index=0, cancel=False):
+    def choose(title, index=0, cancel=False, following=None):
         window = yield from wait(lambda: modal(title), 'Expected real native choice: ' + title)
         choices = [c for c in descendants(window) if isinstance(c, wx.ListBox)]
         require(len(choices) == 1, 'Expected the real single-choice list.')
@@ -174,7 +176,10 @@ def run_native(args, report, persist):
             yield
         yield from wait(lambda: choice.GetSelection() == index, 'Native selection mismatch.')
         key(window, wx.WXK_ESCAPE if cancel else wx.WXK_RETURN)
-        yield from wait(lambda: modal(title) is None and owned(dialog), 'Native choice did not return to Studio.')
+        def reached_successor():
+            target = modal(following) if following else dialog
+            return modal(title) is None and target is not None and owned(target)
+        yield from wait(reached_successor, 'Native choice did not reach its expected ordinary successor.')
 
     def save():
         yield from focus(dialog, studio.script)
@@ -235,15 +240,22 @@ def run_native(args, report, persist):
         yield from press(button(expected['assign']))
         yield from choose(expected['choose'], voice_index, cancel=True)
         check('native Cancel preserves the full project', controller.to_dict() == before)
+        studio.script.SetSelection(start, end)
+        yield from press(button(expected['assign']))
+        yield from choose(expected['choose'], voice_index, following=expected['language'])
+        yield from choose(expected['language'], cancel=True)
+        check('cancelling the separate language choice preserves the full project', controller.to_dict() == before)
         finish()
         state['case'] = 'assign_and_save'
         studio.script.SetSelection(start, end)
         yield from press(button(expected['assign']))
-        yield from choose(expected['choose'], voice_index)
+        yield from choose(expected['choose'], voice_index, following=expected['language'])
+        yield from choose(expected['language'], index=1)
         record = controller.span_voices
         check('native approval assigns exactly the selected source span and local speaker', record is not None
               and len(record.selections) == 1 and (record.selections[0].start, record.selections[0].end, record.selections[0].voice)
               == (start, end, voices[1].id) and controller.draft.source_text == TEXT and controller.script == TEXT)
+        check('the selected word retains its explicitly approved voice language', record.selections[0].language == 'uk-UA')
         check('native localized confirmation is complete', studio.status.GetValue() == expected['assigned'])
         targets = [{'control': expected['status'], 'hwnd': int(studio.status.GetHandle()), 'expected_name': expected['status'],
                     'expected_value': expected['assigned'], 'expected_focus': True, 'expected_enabled': True,

@@ -40,6 +40,9 @@ class Control:
     def SetFocus(self):
         self.focused += 1
 
+    def HasFocus(self):
+        return bool(self.focused)
+
 
 @pytest.fixture
 def studio(tmp_path):
@@ -69,6 +72,7 @@ def studio(tmp_path):
     view.editing_dirty, view._script_dirty, view._save_edit_generation = True, False, 0
     view.title, view.language = Control(view.controller.title), Control('en')
     view.script, view.output, view.differences = Control(view.controller.script), Control(), Control()
+    view.status = Control()
     view.input_kind, view.voice = Control(selection=0), Control(selection=-1)
     view.render_button, view.save_button, view.save_as_button = Control(), Control(), Control()
     view.voice_rows, view.windows_playback_controls = [], []

@@ -357,6 +357,15 @@ def _selection_index(control, count):
     return index if type(index) is int and 0 <= index < count else None
 
 
+def _live_keyboard_modal(dialog):
+    # MSW hides an ended modal before ShowModal returns. Pending native events
+    # must not save its abandoned draft, launch a command, or reclaim focus.
+    try:
+        return dialog.IsModal() and dialog.IsShown()
+    except RuntimeError:
+        return False
+
+
 class KeyboardSettingsDialog:
     """Edit a local draft; only Save applies and persists the entire valid map."""
     def __init__(self, parent, manager, *, context='main'):
@@ -433,6 +442,8 @@ class KeyboardSettingsDialog:
 
 
     def _message(self, message):
+        if getattr(self, '_settled', False) or not _live_keyboard_modal(self.dialog):
+            return
         self.status.ChangeValue(self.tr(message))
         self.status.SetFocus()
 
@@ -481,7 +492,7 @@ class KeyboardSettingsDialog:
 
     def assign(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
-                or getattr(self, '_nested', False)):
+                or getattr(self, '_nested', False) or not _live_keyboard_modal(self.dialog)):
             return
         try:
             command = self._selected()
@@ -495,7 +506,7 @@ class KeyboardSettingsDialog:
 
     def reset_selected(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
-                or getattr(self, '_nested', False)):
+                or getattr(self, '_nested', False) or not _live_keyboard_modal(self.dialog)):
             return
         try:
             command = self._selected()
@@ -509,7 +520,7 @@ class KeyboardSettingsDialog:
 
     def reset_all(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
-                or getattr(self, '_nested', False)):
+                or getattr(self, '_nested', False) or not _live_keyboard_modal(self.dialog)):
             return
         try:
             self.draft = self.manager.validate({})
@@ -520,7 +531,7 @@ class KeyboardSettingsDialog:
 
     def _nested_current(self, draft):
         """Refuse a stale nested-dialog result before reading or publishing."""
-        if getattr(self, '_settled', False):
+        if getattr(self, '_settled', False) or not _live_keyboard_modal(self.dialog):
             return False
         if self.original_store is not self.manager.store:
             self._message('The active library folder changed. Close and reopen keyboard settings.')
@@ -542,7 +553,8 @@ class KeyboardSettingsDialog:
                                     wildcard=self.tr('Keymap JSON (*.json)|*.json'),
                                     style=wx.FD_SAVE)
         try:
-            if chooser.ShowModal() != wx.ID_OK or getattr(self, '_settled', False):
+            if (chooser.ShowModal() != wx.ID_OK or getattr(self, '_settled', False)
+                    or not _live_keyboard_modal(self.dialog)):
                 return None
             return Path(chooser.GetPath())
         finally:
@@ -550,7 +562,7 @@ class KeyboardSettingsDialog:
 
     def import_map(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
-                or getattr(self, '_nested', False)):
+                or getattr(self, '_nested', False) or not _live_keyboard_modal(self.dialog)):
             return
         self._nested = True
         try:
@@ -575,7 +587,7 @@ class KeyboardSettingsDialog:
 
     def export_map(self, event=None):
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
-                or getattr(self, '_nested', False)):
+                or getattr(self, '_nested', False) or not _live_keyboard_modal(self.dialog)):
             return
         self._nested = True
         try:
@@ -613,7 +625,7 @@ class KeyboardSettingsDialog:
     def save(self, event=None):
         # Native default-button and queued events must settle one draft once.
         if (getattr(self, '_settled', False) or getattr(self, '_saving', False)
-                or getattr(self, '_nested', False)):
+                or getattr(self, '_nested', False) or not _live_keyboard_modal(self.dialog)):
             return
         self._saving = True
         try:
@@ -735,7 +747,7 @@ def show_command_launcher(parent, manager, *, context='main', invoke=None, avail
 
         def accept(event=None):
             nonlocal settled
-            if settled:
+            if settled or not _live_keyboard_modal(dialog):
                 return
             index = _selection_index(results, len(rows))
             if index is not None and enabled.get(rows[index].command_id, False):

@@ -94,7 +94,9 @@ def dialog(context=0, command=0, *, empty=False):
                                 apply_overrides=lambda value: d.applied.append(dict(value)), overrides={})
     d.original_overrides = dict(d.manager.overrides)
     d._message = d.messages.append
-    d.dialog, d.wx = SimpleNamespace(EndModal=d.ended.append), SimpleNamespace(ID_OK=1)
+    d.dialog = SimpleNamespace(EndModal=d.ended.append,
+                               IsModal=lambda: True, IsShown=lambda: True)
+    d.wx = SimpleNamespace(ID_OK=1)
     return d
 
 

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="10" time="0.132" timestamp="2026-12-10T07:44:23.652263+00:00" hostname="406030158929"><testcase classname="tests.reader.test_saved_reference_graph" name="test_transitive_original_revalidated_on_reopen[missing]" time="0.004"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">graph = namespace(db=&lt;sqlite3.Connection object at 0x7fd3dea73010&gt;, store=&lt;carr_library.research.saved_evidence.SavedEvidenceS...='Independent source b', volume=None, edition=None))}, reference=&lt;function graph.&lt;locals&gt;.reference at 0x7fd3de92f9c0&gt;)
+change = 'missing'
+
+    @pytest.mark.parametrize('change', ['missing', 'changed', 'revoked'])
+    def test_transitive_original_revalidated_on_reopen(graph, change):
+        assert graph.store.get_saved('t', 'answer').note == 'A later answer.'
+        invalidate_secondary(graph, change)
+        with pytest.raises(ValueError):
+            graph.store.get_saved('t', 'middle')
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/reader/test_saved_reference_graph.py:75: Failed</failure></testcase><testcase classname="tests.reader.test_saved_reference_graph" name="test_transitive_original_revalidated_on_reopen[changed]" time="0.004"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">graph = namespace(db=&lt;sqlite3.Connection object at 0x7fd3dea72d40&gt;, store=&lt;carr_library.research.saved_evidence.SavedEvidenceS...='Independent source b', volume=None, edition=None))}, reference=&lt;function graph.&lt;locals&gt;.reference at 0x7fd3de8c6980&gt;)
+change = 'changed'
+
+    @pytest.mark.parametrize('change', ['missing', 'changed', 'revoked'])
+    def test_transitive_original_revalidated_on_reopen(graph, change):
+        assert graph.store.get_saved('t', 'answer').note == 'A later answer.'
+        invalidate_secondary(graph, change)
+        with pytest.raises(ValueError):
+            graph.store.get_saved('t', 'middle')
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/reader/test_saved_reference_graph.py:75: Failed</failure></testcase><testcase classname="tests.reader.test_saved_reference_graph" name="test_transitive_original_revalidated_on_reopen[revoked]" time="0.004"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">graph = namespace(db=&lt;sqlite3.Connection object at 0x7fd3dea736a0&gt;, store=&lt;carr_library.research.saved_evidence.SavedEvidenceS...='Independent source b', volume=None, edition=None))}, reference=&lt;function graph.&lt;locals&gt;.reference at 0x7fd3de8c6de0&gt;)
+change = 'revoked'
+
+    @pytest.mark.parametrize('change', ['missing', 'changed', 'revoked'])
+    def test_transitive_original_revalidated_on_reopen(graph, change):
+        assert graph.store.get_saved('t', 'answer').note == 'A later answer.'
+        invalidate_secondary(graph, change)
+        with pytest.raises(ValueError):
+            graph.store.get_saved('t', 'middle')
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/reader/test_saved_reference_graph.py:75: Failed</failure></testcase><testcase classname="tests.reader.test_saved_reference_graph" name="test_topic_iterator_never_yields_invalid_derived_answer[missing]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">graph = namespace(db=&lt;sqlite3.Connection object at 0x7fd3dea73880&gt;, store=&lt;carr_library.research.saved_evidence.SavedEvidenceS...='Independent source b', volume=None, edition=None))}, reference=&lt;function graph.&lt;locals&gt;.reference at 0x7fd3de8c7560&gt;)
+change = 'missing'
+
+    @pytest.mark.parametrize('change', ['missing', 'changed', 'revoked'])
+    def test_topic_iterator_never_yields_invalid_derived_answer(graph, change):
+        invalidate_secondary(graph, change)
+        # "answer" sorts first; yielding it before the failing "middle" row
+        # would expose a supposedly authenticated record to a partial consumer.
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/reader/test_saved_reference_graph.py:84: Failed</failure></testcase><testcase classname="tests.reader.test_saved_reference_graph" name="test_topic_iterator_never_yields_invalid_derived_answer[changed]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">graph = namespace(db=&lt;sqlite3.Connection object at 0x7fd3de8b8130&gt;, store=&lt;carr_library.research.saved_evidence.SavedEvidenceS...='Independent source b', volume=None, edition=None))}, reference=&lt;function graph.&lt;locals&gt;.reference at 0x7fd3de8c79c0&gt;)
+change = 'changed'
+
+    @pytest.mark.parametrize('change', ['missing', 'changed', 'revoked'])
+    def test_topic_iterator_never_yields_invalid_derived_answer(graph, change):
+        invalidate_secondary(graph, change)
+        # "answer" sorts first; yielding it before the failing "middle" row
+        # would expose a supposedly authenticated record to a partial consumer.
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/reader/test_saved_reference_graph.py:84: Failed</failure></testcase><testcase classname="tests.reader.test_saved_reference_graph" name="test_topic_iterator_never_yields_invalid_derived_answer[revoked]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">graph = namespace(db=&lt;sqlite3.Connection object at 0x7fd3de8b89a0&gt;, store=&lt;carr_library.research.saved_evidence.SavedEvidenceS...='Independent source b', volume=None, edition=None))}, reference=&lt;function graph.&lt;locals&gt;.reference at 0x7fd3de8a80e0&gt;)
+change = 'revoked'
+
+    @pytest.mark.parametrize('change', ['missing', 'changed', 'revoked'])
+    def test_topic_iterator_never_yields_invalid_derived_answer(graph, change):
+        invalidate_secondary(graph, change)
+        # "answer" sorts first; yielding it before the failing "middle" row
+        # would expose a supposedly authenticated record to a partial consumer.
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/reader/test_saved_reference_graph.py:84: Failed</failure></testcase><testcase classname="tests.reader.test_saved_reference_graph" name="test_stale_reference_cannot_save_another_derived_answer" time="0.004"><failure message="Failed: DID NOT RAISE &lt;class 'ValueError'&gt;">graph = namespace(db=&lt;sqlite3.Connection object at 0x7fd3de8b8d60&gt;, store=&lt;carr_library.research.saved_evidence.SavedEvidenceS...='Independent source b', volume=None, edition=None))}, reference=&lt;function graph.&lt;locals&gt;.reference at 0x7fd3de8a8720&gt;)
+
+    def test_stale_reference_cannot_save_another_derived_answer(graph):
+        approved = graph.reference('answer')
+        invalidate_secondary(graph, 'missing')
+&gt;       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'ValueError'&gt;
+
+tests/reader/test_saved_reference_graph.py:91: Failed</failure></testcase><testcase classname="tests.reader.test_saved_reference_graph" name="test_note_edits_and_archive_preserve_valid_original_graph" time="0.004" /><testcase classname="tests.reader.test_saved_reference_graph" name="test_cancellation_after_transitive_source_read_stops_loading[get]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'TimeoutError'&gt;">graph = namespace(db=&lt;sqlite3.Connection object at 0x7fd3de8b9030&gt;, store=&lt;carr_library.research.saved_evidence.SavedEvidenceS...='Independent source b', volume=None, edition=None))}, reference=&lt;function graph.&lt;locals&gt;.reference at 0x7fd3de8a8e00&gt;)
+route = 'get'
+
+    @pytest.mark.parametrize('route', ['get', 'iterate'])
+    def test_cancellation_after_transitive_source_read_stops_loading(graph, route):
+        original = graph.store.load_page
+        stopped = False
+    
+        def load(identity, locator):
+            nonlocal stopped
+            result = original(identity, locator)
+            if identity == graph.anchors['b'].identity:
+                stopped = True
+            return result
+    
+        graph.store.load_page = load
+&gt;       with pytest.raises(TimeoutError, match='cancelled or timed out'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'TimeoutError'&gt;
+
+tests/reader/test_saved_reference_graph.py:118: Failed</failure></testcase><testcase classname="tests.reader.test_saved_reference_graph" name="test_cancellation_after_transitive_source_read_stops_loading[iterate]" time="0.003"><failure message="Failed: DID NOT RAISE &lt;class 'TimeoutError'&gt;">graph = namespace(db=&lt;sqlite3.Connection object at 0x7fd3de8b95d0&gt;, store=&lt;carr_library.research.saved_evidence.SavedEvidenceS...='Independent source b', volume=None, edition=None))}, reference=&lt;function graph.&lt;locals&gt;.reference at 0x7fd3de8a93a0&gt;)
+route = 'iterate'
+
+    @pytest.mark.parametrize('route', ['get', 'iterate'])
+    def test_cancellation_after_transitive_source_read_stops_loading(graph, route):
+        original = graph.store.load_page
+        stopped = False
+    
+        def load(identity, locator):
+            nonlocal stopped
+            result = original(identity, locator)
+            if identity == graph.anchors['b'].identity:
+                stopped = True
+            return result
+    
+        graph.store.load_page = load
+&gt;       with pytest.raises(TimeoutError, match='cancelled or timed out'):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE &lt;class 'TimeoutError'&gt;
+
+tests/reader/test_saved_reference_graph.py:118: Failed</failure></testcase></testsuite></testsuites>

@@ -86,6 +86,27 @@ jobs:
           Copy-Item (Join-Path $piper 'MODEL_CARD') span-native-results/MODEL_CARD.txt
           Copy-Item (Join-Path $piper 'PIPER_LICENSE') span-native-results/PIPER_LICENSE.txt
           "RES03_SPAN_PIPER=$piper" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Require complete Studio persistence and focused-status source suites
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $suites = @(
+            'tests/ui/test_studio_autosave_status.py',
+            'tests/ui/test_res03_studio_autosave_feedback.py',
+            'tests/ui/test_audio_studio.py',
+            'tests/ui/test_studio_voice_discovery_editing.py',
+            'tests/ui/test_res13_studio_remaining_locale.py',
+            'tests/ui/test_res13_studio_action_locale.py',
+            'tests/ui/test_save_all_current_drafts.py',
+            'tests/ui/test_save_all_receipt_delivery.py',
+            'tests/ui/test_save_all.py',
+            'tests/ui/test_res04_managed_controller_roundtrip.py',
+            'tests/ui/test_res04_external_save_boundary.py',
+            'tests/ui/test_res04_controller_save_admission.py',
+            'tests/audio/test_span_voices.py',
+            'tests/audio/test_span_voice_languages.py'
+          )
+          python scripts/ci_check.py --jobs 2 @suites 2>&1 | Tee-Object span-native-results/strict-source.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Require ordered EN and UK native selection, real speech and cache reuse
         timeout-minutes: 16
         run: |
