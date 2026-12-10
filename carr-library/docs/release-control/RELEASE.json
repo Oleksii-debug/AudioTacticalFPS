@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-10T08:45:53Z",
+  "updated_utc": "2026-12-10T08:47:14Z",
   "candidate_sha": "ab1f6ea1874a17607c65e241ffc0e7f7f510cce9",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -706,7 +706,7 @@
   "original_plan_requirements": {
     "2": {
       "status": "IN_PROGRESS",
-      "updated_utc": "2026-12-10T08:35:23.109Z",
+      "updated_utc": "2026-12-10T08:47:14Z",
       "source_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
@@ -742,7 +742,7 @@
             {
               "position_in_original": 3,
               "text": "Multivoice script timeline: narrator/characters/roles, voice assignment to book/chapter/paragraph/sentence/word/selected span, persistent speaker map and per-span override, rate/pitch/timbre/style/emotion (when engine supports), pause, emphasis, pronunciations and language. Detect dialogue/speaker turns locally as suggestions; user can approve/correct; distinguish faithful narration from authored/adapted dialogue/podcast. Voice preview per role, preview selected range/whole scene, regenerate only affected chunks, listen before committing. Support manually authored dialogue and AI-drafted scenes explicitly separate from original quotations; no invented source attribution. Multiple tracks for narrator, characters, microphone, background music and licensed effects; adjust gain, timing, crossfade, fades, ducking, placement, silence, export stems and final mix. Microphone recording with explicit device and permission, pause/resume, retakes and monitoring. Voice cloning only optional with documented voice rights/consent and separate model license; no automatic impersonation.",
-              "implementation_and_acceptance": "SCOPED_COMPONENTS_ACCEPTED: #3821 independently persisted exact-source word/selected-span voice overrides, save/reopen, immutable source binding and unaffected-chunk reuse are implemented and source-qualified; #3837 bounded explicit attributed literary quotations and corroborated separated speaker labels preserve narrator text/order and explicit review/approval. Complete source suites and exact integrated postimages are accepted. Actual selected-word native UI and real local voice/cache qualification remain with existing #3844/#3849/#3856; their recorded failures are retained and no native PASS is inferred. Independent original-text dialogue quality, broader recording/monitoring, physical/manual/listening and common-candidate obligations remain open. Additional #3854 explicit per-span language source component is DONE at73ee5d9a after522 required cases per OS; original native successor and all broader obligations remain open.",
+              "implementation_and_acceptance": "SCOPED_COMPONENTS_ACCEPTED: #3821 independently persisted exact-source word/selected-span voice overrides, save/reopen, immutable source binding and unaffected-chunk reuse are implemented and source-qualified; #3837 bounded explicit attributed literary quotations and corroborated separated speaker labels preserve narrator text/order and explicit review/approval. Complete source suites and exact integrated postimages are accepted. DONE #3856: EN/UK native selected-word uk-UA Piper, voice/language persistence, focused provider value and exact cache recovery at a4f466b3; integrated #3881 focused autosave guard at c1129c63. Both prior failures retained. Separate #3844/#3849 routes are not inferred. Independent original-text dialogue quality, broader recording/monitoring, physical/manual/listening and common-candidate obligations remain open. Additional #3854 explicit per-span language source component is DONE at73ee5d9a after522 required cases per OS; broader obligations remain open.",
               "whole_requirement_promoted_to_done": false
             },
             {
@@ -945,6 +945,37 @@
           "integrated_receiver": "1370e3e8c396c2d48e4b82526a93f4d50ba3a996",
           "scope": "V3-04 per-book named effect presets, independent captured numeric settings and exact saved/reopened book batches.",
           "limits": "Current receiver book_audio/book_batch dependencies changed since tested donor; the requested owner package qualification repeats all ten full suites on its exact composed application commit before build. Native/manual and original D04 acceptance remain unchanged."
+        },
+        {
+          "status": "DONE",
+          "scope": "Actual public local Ukrainian Piper selected-word production/cache through native Studio with unchanged source page reuse, EN/UK interface",
+          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3856",
+          "executed_source": "a4f466b3cde883256bf46abec8d16904dc715a9a",
+          "src_tree": "2b2ab2f85267b4841152311272fb0cffff4655a7",
+          "native_job": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503492818/job/149003405320",
+          "artifact": 16384781684,
+          "sha256": "9477a5ea9ce8328d3d2dcd3dda8ce774444f0a0f817587a7b0131991595d4a0b",
+          "retained_evidence": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/90f3bb13c6090e45b1b5650ef20d699ce40017f3/carr-library/docs/release-control/evidence/res03-real-span-native-20261210",
+          "source_qualification": {
+            "complete_windows_modules": 14,
+            "tests": 339,
+            "subtests": 29,
+            "failures": 0,
+            "skips": 0
+          },
+          "production_fix": {
+            "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3881",
+            "qualified_source": "3f72326c9d9beee2102379f33255630923547c3f",
+            "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502758281",
+            "per_os": "197 tests and 29 subtests, Windows and Linux, 0 failed or skipped",
+            "merge": "c1129c63651ce7657a9488376ce70884d890815e",
+            "verified_postimages": {
+              "studio": "9243b6460ae87841832ef1b13241aa8da5af7449",
+              "regression": "2acab7a06b040ea0f6acd42f4fdb5ac768d73fef"
+            }
+          },
+          "verified_scope": "Each EN and UK interface: 9 ordered cases / 39 checks; both chooser cancellations, fixed uk-UA and selected speaker saved/reopened, complete focused UIA and MSAA readout, 4 PCM productions with cumulative [2,5,5,5] actual Piper calls. Repeated changed and restored original output each matched its own prior digest. Source and model unchanged. Firewall restored.",
+          "limits": "Windows source checkout, injected keys, Ukrainian speech. No installed-application, human listening, physical keyboard, manual NVDA, whole-plan, common-candidate or final-release claim."
         }
       ],
       "pending_component_scopes": [
@@ -967,60 +998,10 @@
           "last_reviewed_run_source": "6f2749852457019d15b223e10a599cbb0428100b",
           "last_reviewed_run_conclusion": "FAIL",
           "next_action": "Repair and qualify the observed failure on this existing diagnostic; preserve ordinary UI authority and every original predicate. No duplicate product or native implementation."
-        },
-        {
-          "status": "IN_PROGRESS",
-          "scope": "Actual public local Ukrainian Piper selected-word production/cache through native Studio with unchanged source page reuse, EN/UK interface",
-          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3856",
-          "observed_head": "a4f466b3cde883256bf46abec8d16904dc715a9a",
-          "last_reviewed_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503492818",
-          "last_reviewed_run_source": "a4f466b3cde883256bf46abec8d16904dc715a9a",
-          "last_reviewed_run_conclusion": "QUEUED",
-          "next_action": "Consume the existing exact a4f466b3/run48503492818; do not duplicate this queued real-model route. Require all14 complete Windows modules and nine original native cases per EN/UK, complete focused confirmation, separate voice/language cancellation and explicit uk-UA, four productions/five actual synthesis calls, cache/source/model integrity and owned cleanup. Preserve the two original failed runs. Reuse #3881 production implementation; no competing autosave patch.",
-          "last_reviewed_scope": {
-            "production_owner": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3881",
-            "runtime_blob": "9243b6460ae87841832ef1b13241aa8da5af7449",
-            "independent_source": {
-              "tests": 329,
-              "subtests": 29,
-              "complete_modules": 13,
-              "failures": 0,
-              "skips": 0,
-              "evidence": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/1f1139daf87c44d5283872662ace25912e1221c0/carr-library/docs/release-control/evidence/res03-autosave-independent-20261210"
-            },
-            "windows_source_modules_required": 14,
-            "native": "NOT_RUN_ON_THIS_SUCCESSOR",
-            "original_raws": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/8e4a2b8616055e5d6bb68eb87067439c5638aaf3/carr-library/docs/release-control/evidence/res03-real-span-native-20261210"
-          },
-          "previous_observations": [
-            {
-              "head": "a4391c701c182f54ae72801f5188d9e955b16264",
-              "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079",
-              "conclusion": "FAIL",
-              "scope": {
-                "english": {
-                  "status": "PASS",
-                  "ordered_cases": 9,
-                  "checks": 37,
-                  "real_synthesis_calls": 5,
-                  "productions": 4
-                },
-                "ukrainian": {
-                  "status": "FAIL",
-                  "completed_ordered_cases": 2,
-                  "reason": "Successful background autosave replaced the currently focused explicit assignment confirmation during actual UIA/MSAA observation; unchanged source and actual assignment passed before that failure."
-                },
-                "original_failures": [
-                  "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500406147",
-                  "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079"
-                ]
-              }
-            }
-          ]
         }
       ],
       "remaining": [
-        "V3-04 bullet 3: preserve the DONE #3821 word/selected-span source component and its exact integrated postimages. Complete the existing actual Windows selection/save/reopen diagnostics #3844/#3849 and real local neural rendering/cache diagnostic #3856 on their exact repaired successors, retaining all original FAIL runs. Then reconcile material dependencies on the compatible common candidate; no duplicate implementation or unchanged source rerun.",
+        "V3-04 bullet 3: retain #3821/#3854 source, #3881 focused persistence and #3856 native Ukrainian Piper scope as DONE. Consume the separate #3844/#3849 native owner results, including dialogue correction/approval; reconcile material dependencies on the compatible common candidate and preserve all failed attempts.",
         "V3-04 bullet 3: preserve the DONE #3837 bounded explicit literary-quotation and separated-label source component, immutable source and narrator ordering. Complete the existing #3849 actual native original-source review/correction/approval route and the remaining independent dialogue/speaker-turn quality requirements. Source regressions and existing Director native regressions do not establish held-out quality, ambiguous/unmarked speaker identity or whole-bullet acceptance.",
         "V3-05 bullet 2: retain the completed gate/expander hold (#3802) and reverb damping/pre-delay (#3800) source components when accepting one compatible common candidate. Implementation of those parameters is DONE in its recorded scope; full native editor/device/manual/listening and original effects-chain acceptance remain governed by the original clauses and D04-B/D04-C. Do not implement duplicate controls or rerun unchanged source suites. Optional formant and donor-only features add no mandatory clauses.",
         "Complete the original actual recording, playback, device, measured audio and keyboard/physical acceptance still required by D04-B/D04-C, including retained microphone/retake/edit/save/reopen behavior. Source or synthetic protocol proof alone does not establish real audio quality or physical-device acceptance.",
@@ -1051,7 +1032,13 @@
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3854",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500297098",
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/73ee5d9afdf0ede0a9edee54b412f4e98b298ac5/carr-library/docs/acceptance/res04-selected-span-language-20261210"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/73ee5d9afdf0ede0a9edee54b412f4e98b298ac5/carr-library/docs/acceptance/res04-selected-span-language-20261210",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503492818",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503492818/job/149003405320",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/90f3bb13c6090e45b1b5650ef20d699ce40017f3/carr-library/docs/release-control/evidence/res03-real-span-native-20261210",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3881",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502758281",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/c1129c63651ce7657a9488376ce70884d890815e"
       ],
       "component_acceptance_history": [
         {
@@ -1084,6 +1071,61 @@
           },
           "superseded_by_accepted_source": "6fca75717c2e4b8b76e04a360ad90bd1b5bcb781",
           "updated_utc": "2026-12-09T23:54:05.321990+00:00"
+        },
+        {
+          "component": "native-selected-span-ukrainian-piper-3856",
+          "previous_pending_record": {
+            "status": "IN_PROGRESS",
+            "scope": "Actual public local Ukrainian Piper selected-word production/cache through native Studio with unchanged source page reuse, EN/UK interface",
+            "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3856",
+            "observed_head": "a4f466b3cde883256bf46abec8d16904dc715a9a",
+            "last_reviewed_run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48503492818",
+            "last_reviewed_run_source": "a4f466b3cde883256bf46abec8d16904dc715a9a",
+            "last_reviewed_run_conclusion": "QUEUED",
+            "next_action": "Consume the existing exact a4f466b3/run48503492818; do not duplicate this queued real-model route. Require all14 complete Windows modules and nine original native cases per EN/UK, complete focused confirmation, separate voice/language cancellation and explicit uk-UA, four productions/five actual synthesis calls, cache/source/model integrity and owned cleanup. Preserve the two original failed runs. Reuse #3881 production implementation; no competing autosave patch.",
+            "last_reviewed_scope": {
+              "production_owner": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3881",
+              "runtime_blob": "9243b6460ae87841832ef1b13241aa8da5af7449",
+              "independent_source": {
+                "tests": 329,
+                "subtests": 29,
+                "complete_modules": 13,
+                "failures": 0,
+                "skips": 0,
+                "evidence": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/1f1139daf87c44d5283872662ace25912e1221c0/carr-library/docs/release-control/evidence/res03-autosave-independent-20261210"
+              },
+              "windows_source_modules_required": 14,
+              "native": "NOT_RUN_ON_THIS_SUCCESSOR",
+              "original_raws": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/8e4a2b8616055e5d6bb68eb87067439c5638aaf3/carr-library/docs/release-control/evidence/res03-real-span-native-20261210"
+            },
+            "previous_observations": [
+              {
+                "head": "a4391c701c182f54ae72801f5188d9e955b16264",
+                "run": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079",
+                "conclusion": "FAIL",
+                "scope": {
+                  "english": {
+                    "status": "PASS",
+                    "ordered_cases": 9,
+                    "checks": 37,
+                    "real_synthesis_calls": 5,
+                    "productions": 4
+                  },
+                  "ukrainian": {
+                    "status": "FAIL",
+                    "completed_ordered_cases": 2,
+                    "reason": "Successful background autosave replaced the currently focused explicit assignment confirmation during actual UIA/MSAA observation; unchanged source and actual assignment passed before that failure."
+                  },
+                  "original_failures": [
+                    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500406147",
+                    "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500862079"
+                  ]
+                }
+              }
+            ]
+          },
+          "superseded_by_accepted_source": "a4f466b3cde883256bf46abec8d16904dc715a9a",
+          "updated_utc": "2026-12-10T08:47:14Z"
         }
       ]
     },
