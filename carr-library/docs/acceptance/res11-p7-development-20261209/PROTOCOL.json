@@ -1,0 +1,407 @@
+{
+  "acceptance_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+  "acquisition": {
+    "bundle_bytes": 357945603,
+    "external_hard_timeout_seconds": 330,
+    "hard_bound": "The frozen Windows workflow must supervise the acquisition process with a hard timeout and retain the original INCOMPLETE receipt/partial files and separate supervisor outcome on termination.",
+    "helper_cooperative_deadline_seconds": 300,
+    "model_loads_or_calls": 0,
+    "overwrite": false,
+    "resource_policy": "Only the exact six publisher files and revision in the sealed registry; verify all bytes before any inference import/load.",
+    "retries": false
+  },
+  "architecture": "Use one full original query/exact-window GTE multilingual ranking logit; preserve P3 default, P4/P5/P6 history, lexical OR, whole-query gates, first4 anchors, source authorization and final ordering.",
+  "candidate": {
+    "schema": "carr-p7-joint-pair-scorer/1",
+    "model_manifest_sha256": "581f73fd53fb26ab018da5a70b6317917eef7c490776636ce3222e864bc4ed6b",
+    "score": "publisher single LABEL_0 raw ranking logit; identity activation",
+    "pair_order": [
+      "complete original query",
+      "one complete exact source window"
+    ],
+    "template": "<s> query </s></s> window </s>",
+    "truncation": "FORBIDDEN; reject an over-budget complete pair before inference",
+    "padding": "NONE; native batch is exactly one pair",
+    "maximum_pair_tokens_including_specials": 512,
+    "maximum_pairs_per_admission": 4,
+    "native_batch": 1,
+    "native_execution": "CPUExecutionProvider; sequential; intra_threads=2; inter_threads=1",
+    "runtime_versions": {
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3",
+      "numpy": "2.3.5"
+    },
+    "pair_score_cache": "NONE; existing whole-query embedding cache remains separate",
+    "development_only": true,
+    "production_activation": false,
+    "quality_acceptance": "NOT_ASSESSED"
+  },
+  "collection": {
+    "catalog_query_floor": 0.435,
+    "deadline_seconds_including_load_validation_cleanup": 1200,
+    "external_hard_timeout_seconds": 1230,
+    "ineligible_pairs": "Also retain their first diagnostic raw joint scores; they never enter selected-scope admission or the eligible document maximum.",
+    "maximum_eligible_anchors_in_future_runtime": 4,
+    "model_initializations": 1,
+    "native_batch": 1,
+    "native_isolation": "Required external existing Windows native before/after/cleanup proofs; Python blocking alone is not OS isolation.",
+    "order": "Original query-major/source-minor order, one original source window per scope.",
+    "padding": false,
+    "pair_limit_with_specials": 512,
+    "planned_native_pairs": 384,
+    "pre_inference_validation": "All384 complete pair encodings are validated before the first score; runtime revalidates every pair before its native call.",
+    "python_socket_policy": "BLOCKED",
+    "score_every_original_pair": true,
+    "selected_query_and_hit_floor": 0.25,
+    "timing": "Retain first full scorer-call milliseconds and full collection/load time; these are DEVELOPMENT observations, not product p95 qualification.",
+    "truncation": false
+  },
+  "counts": {
+    "negative": 348,
+    "original_negative": 192,
+    "positive": 36,
+    "positive_per_language": 12,
+    "queries": 24,
+    "scopes": 384,
+    "sources": 16,
+    "wrong_edition": 156
+  },
+  "empirical_risks": [
+    "Publisher multilingual capability does not establish this product's Ukrainian, English or Slovak acceptance.",
+    "Raw ranking logits are not answerability probabilities; one global positive-only cutoff may remain infeasible.",
+    "At most4 serial CPU pairs must later pass unchanged complete ordinary-search p95<=2000ms; development timings do not establish that gate."
+  ],
+  "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+  "forbidden": [
+    "No exposed v1-v4 input or label calibration.",
+    "No fresh-v5 authoring or execution.",
+    "No default activation, package installation, Torch, remote code or automatic download.",
+    "No model/grid retry or selective denominator."
+  ],
+  "metadata_archive_commit": "528a4d7e18c4cfd976f6739b724c1c86196a0682",
+  "metadata_only_capture_is_model_qualification": false,
+  "metadata_receipt": {
+    "path": "docs/release-control/evidence/plan6-first-p6-publisher-metadata-20261209/receipt-from-job-log.json",
+    "sha256": "b07c6734f2cb9f5862e53f0974743e9978eb9ff1df71333c22635dce427b849d"
+  },
+  "metadata_source_commit": "4a4a973ab1adbfd0087f473c3c689ea3a21b22bb",
+  "model_choice": {
+    "single_candidate": true,
+    "publisher": "onnx-community/gte-multilingual-reranker-base",
+    "revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+    "official_base": "Alibaba-NLP/gte-multilingual-reranker-base",
+    "graph_path": "onnx/model_uint8.onnx",
+    "graph_sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f",
+    "basis": "One prospectively selected publisher UINT8 graph at the same immutable revision and exact graph byte size as P6. Same-reader metadata resolves all50 quantized MatMulInteger operand pairs as UINT8/UINT8. This changes only the authenticated graph resource and new identity; no model or threshold sweep.",
+    "prospective_selection_path": "docs/acceptance/res11-p7-development-20261209/resource-selection.json",
+    "prospective_selection_sha256": "8a8dbc09a55a8b6ac846d8411d25c9c057103832bcf3f669808c00abb6847e90",
+    "numeric_or_hardware_cause": "NOT_ESTABLISHED_BY_STRUCTURAL_INSPECTION",
+    "official_model_card": "https://huggingface.co/Alibaba-NLP/gte-multilingual-reranker-base",
+    "derivative_tree": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/tree/5807a06097ed1e68331fec2201751ccaf356d96b",
+    "quality_claim": false
+  },
+  "next": [
+    "Independent immutable source/resource review, then one finite old384 collection.",
+    "Independent arithmetic over original first outputs.",
+    "Freeze tau and explicit P7 runtime/profile; ordinary384 and all old/exposed regressions.",
+    "Only after unchanged prerequisites pass, independently freeze fresh qualification.",
+    "Production activation remains a separate required accepted product step."
+  ],
+  "old_feature_source": "029cf0d5b2d96f5f927485bd6c7d32fbc23bdf66",
+  "old_features_sha256": "3f415d80e5ef7f9a9471e3f3e34b93e01906930544d0e6419c9dfc7a5da367bb",
+  "old_model_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+  "old_selection_sha256": "d163b4fc8aa04e00375fdb487d12e6ade78240c89d056a2bcb2d6245d2c8cdce",
+  "prior_p5_development": {
+    "admitted": 65,
+    "admitted_negative": 29,
+    "attempt": 1,
+    "cutoff_hex": "-0x1.7735e60000000p+2",
+    "features_sha256": "1bccebdca32d41e923de8ad0aa059bb16273085d190619f15e10a621447f96c5",
+    "model_identity": "7f6b158a51e1e7de0087ecd6f929c8376aeaf6bb4d1025517e93f0016f2bd6b9",
+    "outputs_replaced": false,
+    "rejected": 319,
+    "retained_positive": 36,
+    "run_id": 48429811763,
+    "selection_sha256": "0bf7d019e2f429a5fcfb6d2648113adb317dbb62d3cdcfdf1a42ffb1895a21ae",
+    "source_commit": "13ebb5f303ad571d7b6e1c285562437160563bf1",
+    "used_for_new_cutoff": false
+  },
+  "prior_p5_ordinary": {
+    "attempt": 1,
+    "independent_quality_status": "FAIL",
+    "new_candidate_tuning_inputs": false,
+    "original_final_qualifier": "INVALID",
+    "outputs_replaced": false,
+    "run_id": 48435583429,
+    "source_commit": "e719f0881823f39e42c2c3159e0aa59564d800ad",
+    "unchanged_fpr_gate_failures": 4
+  },
+  "production_activation": false,
+  "publisher_manifest": {
+    "files": [
+      {
+        "path": "onnx/model_uint8.onnx",
+        "local": "model_uint8.onnx",
+        "bytes": 340858200,
+        "maximum_bytes": 340858200,
+        "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f"
+      },
+      {
+        "bytes": 17082999,
+        "local": "tokenizer.json",
+        "maximum_bytes": 17082999,
+        "path": "tokenizer.json",
+        "sha256": "3ffb37461c391f096759f4a9bbbc329da0f36952f88bab061fcf84940c022e98"
+      },
+      {
+        "bytes": 522,
+        "local": "README.md",
+        "maximum_bytes": 522,
+        "path": "README.md",
+        "sha256": "1a91eeec81b16336261db45cc6b6814c331ceaf784ce820b2d86e72f8bb39e14"
+      },
+      {
+        "bytes": 1578,
+        "local": "config.json",
+        "maximum_bytes": 1578,
+        "path": "config.json",
+        "sha256": "dfa5713436ecb4616eaa576795c8d3efd1f03122031a1ad4973d0b6b7e7edfd3"
+      },
+      {
+        "bytes": 1340,
+        "local": "tokenizer_config.json",
+        "maximum_bytes": 1340,
+        "path": "tokenizer_config.json",
+        "sha256": "6f00514620aff01ba8b7291b2394e98daca5be264cb743805232d9ae27494b2a"
+      },
+      {
+        "bytes": 964,
+        "local": "special_tokens_map.json",
+        "maximum_bytes": 964,
+        "path": "special_tokens_map.json",
+        "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835"
+      }
+    ],
+    "license": "Apache-2.0",
+    "license_evidence": {
+      "authority": "First retained official base card at the immutable resolved revision; derivative card identifies that base.",
+      "base_card_sha256": "3d010454d2949f8188bb3496951594e19c35076652e04d203cbd7e20ef3a3871",
+      "base_declared_license": "apache-2.0",
+      "base_repository": "Alibaba-NLP/gte-multilingual-reranker-base",
+      "base_revision": "8215cf04918ba6f7b6a62bb44238ce2953d8831c",
+      "derivative_identifies_base": true,
+      "derivative_own_license_declaration": null
+    },
+    "metadata_provenance": {
+      "artifact_id": 16352301599,
+      "attempt": 1,
+      "model_calls": 0,
+      "original_receipt_sha256": "b07c6734f2cb9f5862e53f0974743e9978eb9ff1df71333c22635dce427b849d",
+      "original_zip_digest_source": "GITHUB_ARTIFACT_API",
+      "original_zip_sha256": "41e718b41ba39af157b67218a3142301340abe2fffa3fb641b29b4a1308152cd",
+      "receipt_bytes_source": "TIMESTAMP_STRIPPED_ORIGINAL_JOB_LOG_MATCHING_CAPTURE_SERIALIZATION",
+      "run_id": 48441669894,
+      "source_commit": "4a4a973ab1adbfd0087f473c3c689ea3a21b22bb",
+      "weights_acquired": false
+    },
+    "repo": "onnx-community/gte-multilingual-reranker-base",
+    "revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+    "schema": "carr-p7-publisher-model-manifest/1",
+    "graph_inspection_provenance": {
+      "source_commit": "23f737d99801eece92fa6ad18afc1fa847a47580",
+      "run_id": 48459310643,
+      "attempt": 1,
+      "job_id": 148855336045,
+      "scope": "DIAGNOSTIC_ONLY",
+      "execution_status": "COMPLETE",
+      "receipt_path": "docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/graph-inspection.json",
+      "receipt_blob": "855b55245f36aa41b78560ba94d573c6ea98558c",
+      "receipt_bytes": 183873,
+      "receipt_sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b",
+      "original_job_log_sha256": "0db78f38b7426fd3036d2b29e9de463f83a4b999ae65a5ef4c7189e1539ceec5",
+      "weights_acquired": true,
+      "model_calls": 0,
+      "operator_executions": 0,
+      "external_tensor_files_read": 0,
+      "source_unchanged": true,
+      "original_graph": {
+        "path": "onnx/model_quantized.onnx",
+        "bytes": 340858200,
+        "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35",
+        "quantized_nodes": 50,
+        "operand_type_counts": {
+          "UINT8/INT8": 50
+        }
+      },
+      "selected_graph": {
+        "path": "onnx/model_uint8.onnx",
+        "bytes": 340858200,
+        "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f",
+        "quantized_nodes": 50,
+        "operand_type_counts": {
+          "UINT8/UINT8": 50
+        },
+        "unresolved_tensors": 0,
+        "nested_graphs_not_inspected": 0,
+        "local_functions_not_inspected": 0,
+        "sparse_initializers_not_inspected": 0
+      },
+      "numeric_or_hardware_cause": "NOT_ESTABLISHED_BY_STRUCTURAL_INSPECTION"
+    },
+    "prospective_selection": {
+      "path": "docs/acceptance/res11-p7-development-20261209/resource-selection.json",
+      "blob": "6c3d432a70ab82588ea68d1512caafc5e226e707",
+      "bytes": 5276,
+      "sha256": "8a8dbc09a55a8b6ac846d8411d25c9c057103832bcf3f669808c00abb6847e90",
+      "selection_before_candidate_inference": true,
+      "native_calls_at_selection": 0,
+      "quality_evaluations_at_selection": 0
+    }
+  },
+  "quality_acceptance": "NOT_ASSESSED",
+  "schema": "plan6-p7-joint-development-protocol/1",
+  "selection": {
+    "failure": "Retain NO_FEASIBLE_CANDIDATE or first error; never search another threshold, alter labels, retry model calls or promote this experiment.",
+    "fitting": false,
+    "grid": false,
+    "history": {
+      "p3": {
+        "admitted": 89,
+        "negative": 53,
+        "rejected": 295
+      },
+      "p4": {
+        "admitted": 88,
+        "negative": 52,
+        "rejected": 296
+      },
+      "p5": {
+        "admitted": 65,
+        "negative": 29,
+        "rejected": 319
+      },
+      "p6": {
+        "admitted": 75,
+        "rejected": 309,
+        "negative": 39
+      }
+    },
+    "negative_labels_choose_tau": false,
+    "original_negative_bound": 53,
+    "projection": "strict lexical OR (whole cosine >= .25 AND eligible maximum joint logit >= tau)",
+    "report": "All384 raw scores/anchor identities, every predicted bit, per-language/subgroup counts, cutoff witnesses and every difference from immutable P3, P4, P5 and P6.",
+    "required_positive": 36,
+    "required_positive_each_language": 12,
+    "rule": "One shared inclusive tau = minimum raw logit over all36 fixed positive pairs; the highest cutoff retaining every positive at the scalar gate, including any lexical positive."
+  },
+  "source_base": "827aab246bae78f53864f24d1c0901dd799698f8",
+  "status": "FROZEN_BEFORE_FIRST_P7_MODEL_INFERENCE",
+  "untouched": [
+    "P3 default and profiles",
+    "P4 .335 historical implementation and originals",
+    "P5 source, runtime profile, first384 development and first ordinary failures",
+    "P6 source, runtime profile, first384 development, first ordinary FAIL/INVALID and original native diagnostic",
+    "all old/exposed labels and first failures",
+    "original quality and 2000ms p95 gates"
+  ],
+  "window_authority": "The hash-pinned first P4 collector validated ordinary source_windows == ((0,len(original)),) for all16 sources before producing these exact old features. Every P7 record binds that same complete source window; no whole-document replacement or new segmentation.",
+  "prior_p6_development": {
+    "source_commit": "95f4bad3972b6ada189cb73362de92863960ada5",
+    "run_id": 48443827886,
+    "attempt": 1,
+    "features_sha256": "5eb5b11e237889dcf4fe4085f87af90eb21204477d15a95b64020bd2cc4b937b",
+    "selection_sha256": "ee84018f50f2abeb12e318156957ea23178c63283c6a331244a7df357f8d23c9",
+    "model_identity": "414d59cc51b912b1d36504a0632b3bc829b0672dd7db8ce6024e1a75fe75a2c0",
+    "cutoff_hex": "-0x1.525e3a0000000p+1",
+    "admitted": 75,
+    "rejected": 309,
+    "retained_positive": 36,
+    "admitted_negative": 39,
+    "used_for_new_cutoff": false,
+    "outputs_replaced": false
+  },
+  "prior_p6_ordinary": {
+    "source_commit": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "run_id": 48448285043,
+    "attempt": 1,
+    "replay_status": "FAIL",
+    "replay_path": "docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/selected-product-replay.json",
+    "replay_sha256": "855c9498947c49c17eb87183b482d898eb1af0397d38a28561c4e6388f964d8e",
+    "qualification_status": "INVALID",
+    "qualification_path": "docs/release-control/evidence/plan6-first-p6-ordinary-20261209/firstff4a/p6-regression-qualification.json",
+    "qualification_sha256": "d685eb3271fb67078ad584f6ae25a14a3399770cbe4ea0170c54a42d20022cb5",
+    "new_cutoff_tuning_inputs": false,
+    "outputs_replaced": false
+  },
+  "prior_p6_native_diagnostic": {
+    "source_commit": "5ade22c30fba500984320e1b0f0efedcff45cb59",
+    "run_id": 48455234191,
+    "attempt": 1,
+    "receipt_path": "docs/release-control/evidence/plan6-first-p6-native-diagnostic-20261209/first5ade/native-diagnostic.json",
+    "receipt_sha256": "6058ffbe05c8f9a14e1675a2159effea8dae97b7c9dac7d29bd03290ac4dfac8",
+    "archive_commit": "827aab246bae78f53864f24d1c0901dd799698f8",
+    "scope": "DIAGNOSTIC_ONLY",
+    "quality_assessment": "NOT_PERFORMED",
+    "cpu_feature_bits": "UNAVAILABLE",
+    "native_kernel_dispatch": "UNAVAILABLE",
+    "hardware_cause_established": false,
+    "outputs_replaced": false
+  },
+  "graph_inspection": {
+    "source_commit": "23f737d99801eece92fa6ad18afc1fa847a47580",
+    "run_id": 48459310643,
+    "attempt": 1,
+    "job_id": 148855336045,
+    "scope": "DIAGNOSTIC_ONLY",
+    "execution_status": "COMPLETE",
+    "receipt_path": "docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/graph-inspection.json",
+    "receipt_blob": "855b55245f36aa41b78560ba94d573c6ea98558c",
+    "receipt_bytes": 183873,
+    "receipt_sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b",
+    "original_job_log_sha256": "0db78f38b7426fd3036d2b29e9de463f83a4b999ae65a5ef4c7189e1539ceec5",
+    "weights_acquired": true,
+    "model_calls": 0,
+    "operator_executions": 0,
+    "external_tensor_files_read": 0,
+    "source_unchanged": true,
+    "original_graph": {
+      "path": "onnx/model_quantized.onnx",
+      "bytes": 340858200,
+      "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35",
+      "quantized_nodes": 50,
+      "operand_type_counts": {
+        "UINT8/INT8": 50
+      }
+    },
+    "selected_graph": {
+      "path": "onnx/model_uint8.onnx",
+      "bytes": 340858200,
+      "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f",
+      "quantized_nodes": 50,
+      "operand_type_counts": {
+        "UINT8/UINT8": 50
+      },
+      "unresolved_tensors": 0,
+      "nested_graphs_not_inspected": 0,
+      "local_functions_not_inspected": 0,
+      "sparse_initializers_not_inspected": 0
+    },
+    "numeric_or_hardware_cause": "NOT_ESTABLISHED_BY_STRUCTURAL_INSPECTION"
+  },
+  "prospective_selection": {
+    "path": "docs/acceptance/res11-p7-development-20261209/resource-selection.json",
+    "blob": "6c3d432a70ab82588ea68d1512caafc5e226e707",
+    "bytes": 5276,
+    "sha256": "8a8dbc09a55a8b6ac846d8411d25c9c057103832bcf3f669808c00abb6847e90",
+    "selection_before_candidate_inference": true,
+    "native_calls_at_selection": 0,
+    "quality_evaluations_at_selection": 0
+  },
+  "prerequisite_evidence": {
+    "graph_and_selection_required_before_resource_acquisition": true,
+    "graph_receipt_path": "docs/release-control/evidence/plan6-first-p6-graph-inspection-20261209/graph-inspection.json",
+    "graph_receipt_sha256": "18fc2d7caef82ffbeba3acebd85c911023ea7903739fdfd02aa4575a5f69039b",
+    "original_p6_failures_bound_before_new_scores": true,
+    "metadata_quality_credit": false
+  }
+}

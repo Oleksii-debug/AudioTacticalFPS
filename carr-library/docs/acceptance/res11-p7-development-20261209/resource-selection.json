@@ -1,0 +1,101 @@
+{
+  "schema": "res11-p7-prospective-single-resource-selection/1",
+  "status": "SELECTED_FOR_ONE_DEVELOPMENT_CANDIDATE_SUBJECT_TO_GRAPH_METADATA_GATE",
+  "selection_before_candidate_inference": true,
+  "candidate": "P7 unsigned publisher graph",
+  "prior_p6": {
+    "source": "95f4bad3972b6ada189cb73362de92863960ada5",
+    "development_run": 48443827886,
+    "features_sha256": "5eb5b11e237889dcf4fe4085f87af90eb21204477d15a95b64020bd2cc4b937b",
+    "selection_sha256": "ee84018f50f2abeb12e318156957ea23178c63283c6a331244a7df357f8d23c9",
+    "ordinary_source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "ordinary_run": 48448285043,
+    "ordinary_replay": "FAIL",
+    "quality_qualification": "INVALID",
+    "cutoff_hex_preserved": "-0x1.525e3a0000000p+1",
+    "original_outputs_replaced": false
+  },
+  "observed_native_diagnostic": {
+    "source": "5ade22c30fba500984320e1b0f0efedcff45cb59",
+    "run": 48455234191,
+    "attempt": 1,
+    "receipt_sha256": "6058ffbe05c8f9a14e1675a2159effea8dae97b7c9dac7d29bd03290ac4dfac8",
+    "receipt_blob": "3b649e462f500b92871d98f5135bbb44c231fb8a",
+    "findings": "The new direct and ordinary paths use identical complete inputs and native tensor bytes, and produce identical logits. Both decisions repeat the earlier ordinary mismatch against first development. Whole-query cosines match the development originals.",
+    "limits": "The old development record lacks native input/output and CPU feature detail. The current record explicitly cannot expose CPU feature bits or selected kernel dispatch; a cross-CPU saturation cause is not proved.",
+    "scope": "DIAGNOSTIC_ONLY"
+  },
+  "hypothesis": {
+    "kind": "ENGINEERING_INFERENCE_NOT_ESTABLISHED_CAUSE",
+    "description": "A fixed official graph with unsigned quantized weights may avoid the documented U8S8 CPU saturation issue and improve portability without changing any source text or acceptance criteria.",
+    "primary_runtime_explanation": "https://onnxruntime.ai/docs/performance/model-optimizations/quantization.html",
+    "no_claim_of_quality_or_causal_proof": true
+  },
+  "resource": {
+    "repository": "onnx-community/gte-multilingual-reranker-base",
+    "revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+    "graph_path": "onnx/model_uint8.onnx",
+    "graph_local": "model_uint8.onnx",
+    "graph_bytes": 340858200,
+    "graph_sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f",
+    "publisher_pointer": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/raw/5807a06097ed1e68331fec2201751ccaf356d96b/onnx/model_uint8.onnx",
+    "prior_graph_sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35",
+    "companion_files": "Exact five original tokenizer/config/card files and original base-license provenance remain unchanged.",
+    "total_bundle_bytes": 357945603,
+    "weight_versions_selected": 1,
+    "variant_sweep": false
+  },
+  "mandatory_pre_inference_gates": {
+    "first_graph_metadata_inspection": "Must be COMPLETE with exact two graph byte identities; same-reader metadata must actually resolve unsigned candidate quantized operands. The filename alone is insufficient.",
+    "independent_source_review": true,
+    "exact_source_tests": true,
+    "receipt_and_selection_bound_in_protocol_and_preflight": true,
+    "first_metadata_run_quality_credit": false
+  },
+  "unchanged_development": {
+    "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+    "scopes": 384,
+    "positives": 36,
+    "positives_per_language": 12,
+    "languages": [
+      "uk",
+      "en",
+      "sk"
+    ],
+    "native_pairs": "Same complete first collection; serial batch one; no new selection or diagnostic inference before that collection.",
+    "maximum_complete_pair_tokens": 512,
+    "maximum_pairs_per_admission": 4,
+    "CPUExecutionProvider": true,
+    "intra_threads": 2,
+    "inter_threads": 1,
+    "execution_mode": "SEQUENTIAL",
+    "versions": {
+      "onnxruntime": "1.32.0",
+      "tokenizers": "0.23.3",
+      "numpy": "2.3.5"
+    },
+    "model_calls_retried": false,
+    "inputs_rewritten": false,
+    "negative_labels_changed": false,
+    "cutoff_selection": "Same first-collection inclusive minimum of all36 positive logits, calculated once. Negative cases and historical P6 outcomes are reporting-only and cannot choose the cutoff.",
+    "cutoff_epsilon_or_rounding_added": false,
+    "old_p6_cutoff_modified": false,
+    "development_feasibility_negative_bound": 53
+  },
+  "acceptance": {
+    "retrieval_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+    "limits_changed": false,
+    "exposed_regression_gates_required": true,
+    "independent_untouched_cases_required_after_freeze": true,
+    "ordinary_route_required": true,
+    "production_activation": false,
+    "whole_plan_acceptance": false
+  },
+  "execution_at_selection": {
+    "P7_native_calls": 0,
+    "P7_quality_evaluations": 0,
+    "P7_branch_publication": false,
+    "P7_default_activation": false
+  },
+  "implementation_scope": "Additive P7 registry/scorer/acquisition/development/tests/protocol/workflow only. Every original P6 source and result remains unchanged. Actual graph receipt identities must be resolved before source publication."
+}
