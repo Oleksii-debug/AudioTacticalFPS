@@ -8,6 +8,7 @@ on:
       - resonance/finish-477ea96-20261210
       - resonance/owner-core-recovery-88047-20261210
       - resonance/res14-owner-bootstrap-qualified-current-8780-*
+      - resfinal/common-package-20261210
   workflow_dispatch:
     inputs:
       application_sha:
@@ -28,8 +29,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  APPLICATION_SHA: ${{ github.event.inputs.application_sha || 'REQUIRES_CURRENT_SUCCESSFUL_APPLICATION_SHA' }}
-  QUALIFICATION_RUN: ${{ github.event.inputs.qualification_run || '0' }}
+  APPLICATION_SHA: ${{ github.ref == 'refs/heads/resfinal/common-package-20261210' && github.sha || github.event.inputs.application_sha || 'REQUIRES_CURRENT_SUCCESSFUL_APPLICATION_SHA' }}
+  QUALIFICATION_RUN: ${{ github.ref == 'refs/heads/resfinal/common-package-20261210' && github.run_id || github.event.inputs.qualification_run || '0' }}
   PYTHONUTF8: '1'
   PYTHONUNBUFFERED: '1'
   PYTHONDONTWRITEBYTECODE: '1'
@@ -40,8 +41,12 @@ env:
   DO_NOT_TRACK: '1'
 
 jobs:
+  current-application:
+    if: github.ref == 'refs/heads/resfinal/common-package-20261210'
+    uses: ./.github/workflows/res14-owner-local-package.yml
+
   source:
-    if: ${{ github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-') }}
+    if: ${{ github.event_name != 'workflow_dispatch' && !startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-') && github.ref != 'refs/heads/resfinal/common-package-20261210' }}
     name: ${{ matrix.os }} / bootstrap source
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -81,6 +86,8 @@ jobs:
                       'packaging/setup_local_install.py', 'packaging/local-install-helper.lock.json',
                       'tests/packaging/test_local_install_setup.py', 'scripts/qualify_helper_unicode.py',
                       'tests/packaging/test_res10_core_delivery.py',
+                      'tests/reader/test_reader_boundaries.py', 'src/carr_library/reader/language_routing.py',
+                      'src/carr_library/reader/pacing.py',
                       'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',
                       'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',
                       'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',
@@ -208,9 +215,13 @@ jobs:
 
   owner-install:
     name: Actual owner CMD / separately qualified application
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-')
+    needs: current-application
+    if: ${{ always() && !cancelled() && ((github.ref == 'refs/heads/resfinal/common-package-20261210' && needs.current-application.result == 'success') || (github.ref != 'refs/heads/resfinal/common-package-20261210' && (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/heads/resonance/res14-owner-bootstrap-qualified-current-8780-')))) }}
     runs-on: windows-2022
     timeout-minutes: 165
+    env:
+      CURRENT_APPLICATION_RESULT: ${{ needs.current-application.result }}
+      CURRENT_APPLICATION_SHA: ${{ needs.current-application.outputs.source_sha }}
     defaults:
       run:
         shell: pwsh
@@ -244,6 +255,8 @@ jobs:
                       'packaging/setup_local_install.py', 'packaging/local-install-helper.lock.json',
                       'tests/packaging/test_local_install_setup.py', 'scripts/qualify_helper_unicode.py',
                       'tests/packaging/test_res10_core_delivery.py',
+                      'tests/reader/test_reader_boundaries.py', 'src/carr_library/reader/language_routing.py',
+                      'src/carr_library/reader/pacing.py',
                       'tests/audio/test_engine_profiles.py', 'src/carr_library/runtime_settings.py',
                       'src/carr_library/audio/model_manifest.py', 'src/carr_library/preferences.py',
                       'src/carr_library/native_runtime.py', 'scripts/windows_owner_semantic_smoke.py',
@@ -261,7 +274,7 @@ jobs:
           '@
           python -B -c $code
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
+          python -B scripts/ci_check.py tests/packaging/test_owner_bootstrap.py tests/packaging/test_owner_sparse_source.py tests/packaging/test_res10_core_delivery.py tests/reader/test_reader_boundaries.py 2>&1 | Tee-Object owner-source-results/strict-source.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if ($env:RUNNER_OS -eq 'Windows') {
             python -B scripts/ci_check.py tests/packaging/test_local_install_setup.py 2>&1 | Tee-Object owner-source-results/strict-local-setup.txt
@@ -470,6 +483,15 @@ jobs:
           if ($env:APPLICATION_SHA -cnotmatch '^[0-9a-f]{40}$' -or $env:QUALIFICATION_RUN -notmatch '^[0-9]+$') { throw 'Exact application SHA and numeric qualification run are required.' }
           $headers = @{ Authorization = 'Bearer ' + $env:GH_READ_TOKEN; Accept = 'application/vnd.github+json'; 'X-GitHub-Api-Version' = '2022-11-28' }
           $api = 'https://api.github.com/repos/' + $env:GITHUB_REPOSITORY + '/actions/runs/' + $env:QUALIFICATION_RUN
+          $sameRun = $env:GITHUB_REF -ceq 'refs/heads/resfinal/common-package-20261210'
+          if ($sameRun) {
+            # The required producer job has completed, while this dependent
+            # owner job keeps the enclosing workflow in progress. Never wait
+            # for this workflow to complete itself or accept an unrelated run.
+            if ($env:CURRENT_APPLICATION_RESULT -cne 'success' -or $env:CURRENT_APPLICATION_SHA -cne $env:APPLICATION_SHA -or $env:APPLICATION_SHA -cne $env:GITHUB_SHA -or $env:QUALIFICATION_RUN -cne $env:GITHUB_RUN_ID) { throw 'The exact current application prerequisite did not succeed.' }
+            $run = Invoke-RestMethod -Uri $api -Headers $headers -TimeoutSec 30
+            if ($run.id -ne [long]$env:GITHUB_RUN_ID -or $run.run_attempt -ne [int]$env:GITHUB_RUN_ATTEMPT -or $run.head_sha -cne $env:GITHUB_SHA -or $run.path -cne '.github/workflows/res14-owner-bootstrap.yml' -or $run.repository.full_name -cne $env:GITHUB_REPOSITORY -or $run.status -cne 'in_progress' -or $null -ne $run.conclusion) { throw 'The current prerequisite run identity differs.' }
+          } else {
           $wait = [Diagnostics.Stopwatch]::StartNew()
           while ($true) {
             $remaining = [Math]::Floor(3600 - $wait.Elapsed.TotalSeconds)
@@ -489,12 +511,14 @@ jobs:
             Start-Sleep -Milliseconds ([int][Math]::Ceiling($delay * 1000))
           }
           if ($run.head_sha -cne $env:APPLICATION_SHA -or $run.status -ne 'completed' -or $run.conclusion -ne 'success' -or $run.path -cne '.github/workflows/res14-owner-local-package.yml' -or $run.repository.full_name -cne $env:GITHUB_REPOSITORY) { throw 'The selected run is not successful exact owner-local Windows qualification.' }
+          }
           $name = 'res14-owner-local-package-evidence-' + $env:APPLICATION_SHA
           $items = (Invoke-RestMethod -Uri ($api + '/artifacts?per_page=100') -Headers $headers).artifacts
           $selected = @($items | Where-Object { $_.name -ceq $name -and -not $_.expired })
           if ($selected.Count -ne 1 -or $selected[0].size_in_bytes -gt 134217728 -or $selected[0].workflow_run.id -ne [long]$env:QUALIFICATION_RUN -or $selected[0].workflow_run.head_sha -cne $env:APPLICATION_SHA) { throw 'One bounded exact first-party evidence artifact is required.' }
           New-Item -ItemType Directory -Force bootstrap-results | Out-Null
-          [ordered]@{ application_sha=$env:APPLICATION_SHA; run_id=$run.id; run_attempt=$run.run_attempt; artifact_id=$selected[0].id; artifact_digest=$selected[0].digest; status='ADMITTED_SUCCESSFUL_APPLICATION_RUN' } | ConvertTo-Json | Set-Content bootstrap-results/application-run.json -Encoding utf8
+          $admission = if ($sameRun) { 'ADMITTED_SUCCESSFUL_APPLICATION_JOB' } else { 'ADMITTED_SUCCESSFUL_APPLICATION_RUN' }
+          [ordered]@{ application_sha=$env:APPLICATION_SHA; run_id=$run.id; run_attempt=$run.run_attempt; artifact_id=$selected[0].id; artifact_digest=$selected[0].digest; status=$admission } | ConvertTo-Json | Set-Content bootstrap-results/application-run.json -Encoding utf8
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ env.APPLICATION_SHA }}
@@ -821,9 +845,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: resonance-owner-setup-${{ github.sha }}-app-${{ env.APPLICATION_SHA }}
-          path: |
-            owner-package/*
-            bootstrap-results/bootstrap-qualification.json
+          path: owner-package/*
           if-no-files-found: error
           retention-days: 30
       - name: Retain bounded textual diagnostics separately
