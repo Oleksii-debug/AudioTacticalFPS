@@ -1803,22 +1803,28 @@ class AudioStudioDialog:
             # reader is currently reading. Persistence still runs; failures
             # and unsaved standalone-output guidance must still be reported.
             status = getattr(self, 'status', None)
+            previous_error = getattr(self, '_recovery_status_error', None)
             reading_status = status is not None and status.HasFocus()
+            current = status.GetValue() if reading_status else None
+            preserve_status = bool(current and current != previous_error)
             if self.controller.project_path is None:
                 if self.controller.output_dir is not None:
                     self._message(_studio_text(self, 'Use Save As to keep the draft for the selected standalone output folder.'))
                     return
                 self.controller.save_in_library()
                 self._refresh_text()
-                if not reading_status:
+                self._recovery_status_error = None
+                if not preserve_status:
                     self._message(_studio_text(self, 'New audio project saved in the library, including its current draft.'))
                 return
             self.controller.save_recovery()
-            if not reading_status:
+            self._recovery_status_error = None
+            if not preserve_status:
                 self._message(_studio_text(self, 'Recovery draft saved. Ctrl+S commits the project.'))
         except Exception as exc:
-            self._message(_studio_text(self, 'Recovery draft was not saved: {error}',
-                                       error=_studio_text(self, str(exc))))
+            self._recovery_status_error = _studio_text(self, 'Recovery draft was not saved: {error}',
+                                                       error=_studio_text(self, str(exc)))
+            self._message(self._recovery_status_error)
 
     def import_text(self, event=None):
         if self.busy or not self._unsaved():
