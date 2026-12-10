@@ -24,16 +24,15 @@ def response(*, status='answer', claims=None, reason='', assessment=None):
     if isinstance(assessment, list):
         # Test fixture shorthand only; real provider responses must use the
         # exact grouped wire protocol and are never repaired by the parser.
-        grouped = dict(checks=[], missing=None)
+        grouped = dict(checks=[], missing_index=None)
         for item in assessment:
             item = dict(item)
             if 'evidence' not in item:
                 item['evidence'] = [dict(source_id=item.pop('source_id'),
                                         span_ids=item.pop('span_ids'))]
-            if not item['sufficient'] and grouped['missing'] is None:
-                grouped['missing'] = item
-            else:
-                grouped['checks'].append(item)
+            grouped['checks'].append(item)
+            if not item['sufficient'] and grouped['missing_index'] is None:
+                grouped['missing_index'] = len(grouped['checks'])
         assessment = grouped
     return dict(schema=SCHEMA, assessment=assessment, status=status, claims=claims, reason=reason)
 
@@ -104,8 +103,8 @@ def test_canonical_provider_schema_keeps_checklist_before_branch_decision(resear
     schema = research.calls[0]['response_format']['schema']
     for branch in schema['anyOf']:
         properties = branch['properties']
-        assert properties['schema']['const'] == 'carr-research-draft/5'
-        assert list(properties['assessment']['properties']) == ['checks', 'missing']
+        assert properties['schema']['const'] == 'carr-research-draft/6'
+        assert list(properties['assessment']['properties']) == ['checks', 'missing_index']
     claim = schema['anyOf'][0]['properties']['claims']['items']
     assert list(claim['properties']) == ['covers', 'text']
     assert claim['additionalProperties'] is False
@@ -185,12 +184,11 @@ def test_decode_schema_agrees_with_status_for_both_answer_and_abstention(researc
     assert answer_parts['checks']['minItems'] == 1
     assert answer_parts['checks']['maxItems'] == 8
     assert answer_parts['checks']['items']['properties']['sufficient'] == dict(type='boolean', const=True)
-    assert answer_parts['missing'] == dict(const=None)
-    assert abstain_parts['checks']['minItems'] == 0
-    assert abstain_parts['checks']['maxItems'] == 7
+    assert answer_parts['missing_index'] == dict(const=None)
+    assert abstain_parts['checks']['minItems'] == 1
+    assert abstain_parts['checks']['maxItems'] == 8
     assert abstain_parts['checks']['items']['properties']['sufficient'] == dict(type='boolean')
-    assert abstain_parts['missing']['type'] == 'object'
-    assert abstain_parts['missing']['properties']['sufficient'] == dict(type='boolean', const=False)
+    assert abstain_parts['missing_index'] == dict(type='integer', enum=list(range(1, 9)))
     assert abstain['properties']['claims'] == dict(const=[])
     # Application parsing still validates the same invariant independently.
     research.document['assessment']['checks'][0]['sufficient'] = False
@@ -402,10 +400,53 @@ def test_supported_and_missing_parts_can_abstain_without_rewriting_claims(resear
     assert draft.status == 'abstain' and draft.claims == ()
     assert len(research.calls) == 1
     # The parser separately rejects a transport that labels a missing part true.
-    research.document['assessment']['missing']['sufficient'] = True
+    assessment = research.document['assessment']
+    assessment['checks'][assessment['missing_index'] - 1]['sufficient'] = True
     with pytest.raises(ValueError, match='sufficiency assessment'):
         generate(research)
     assert len(research.calls) == 2  # Two explicit operations; no automatic retry.
+
+
+@pytest.mark.parametrize('bad_pointer', [None, 0, -1, 3, 9, True, 2.0, '2', {}, [], 1])
+def test_abstention_rejects_noncanonical_or_wrong_missing_index(research, bad_pointer):
+    research.document = response(status='abstain', claims=[],
+        reason='The supplied excerpts do not establish the requested fact.',
+        assessment=[dict(requirement='Observation duration', source_id='E1',
+            span_ids=['E1.1'], sufficient=True),
+            dict(requirement='Measured temperature value', source_id='E1',
+            span_ids=['E1.1'], sufficient=False)])
+    research.document['assessment']['missing_index'] = bad_pointer
+    with pytest.raises(ValueError, match='sufficiency assessment'):
+        generate(research)
+    assert len(research.calls) == 1
+    assert len(research.app.evidence(research.workspace, research.topic)) == 1
+
+
+def test_abstention_can_point_to_either_distinct_insufficient_check(research):
+    research.document = response(status='abstain', claims=[],
+        reason='The supplied excerpts do not establish the requested fact.',
+        assessment=[dict(requirement='Measured temperature', source_id='E1',
+            span_ids=['E1.1'], sufficient=False),
+            dict(requirement='Measured humidity', source_id='E1',
+            span_ids=['E1.1'], sufficient=False)])
+    for index in (1, 2):
+        research.document['assessment']['missing_index'] = index
+        draft = generate(research)
+        assert draft.status == 'abstain' and draft.claims == ()
+    assert len(research.calls) == 2  # Separate explicit operations.
+
+
+def test_answer_rejects_missing_pointer_even_with_supported_checks(research):
+    research.document['assessment']['missing_index'] = 1
+    with pytest.raises(ValueError, match='sufficiency assessment'):
+        generate(research)
+
+
+def test_legacy_missing_object_is_not_accepted_under_wire6(research):
+    assessment = research.document['assessment']
+    assessment['missing'] = assessment.pop('missing_index')
+    with pytest.raises(ValueError, match='bounded factual evidence checklist'):
+        generate(research)
 
 
 @pytest.mark.parametrize(('count', 'missing_count'), [(8, 0), (8, 1), (8, 8), (9, 0), (9, 1), (9, 9)])
@@ -418,7 +459,7 @@ def test_schema_and_parser_keep_same_eight_item_bound_for_every_status(research,
         assessment=[dict(requirement=f'Requested component {number}', source_id='E1',
             span_ids=['E1.1'], sufficient=number >= missing_count) for number in range(count)])
     assessment = research.document['assessment']
-    assert len(assessment['checks']) + int(assessment['missing'] is not None) == count
+    assert len(assessment['checks']) == count
     branch = research_schema(research.selected)['anyOf'][bool(missing_count)]
     part_schema = branch['properties']['assessment']['properties']['checks']
     assert (len(assessment['checks']) <= part_schema['maxItems']) is (count == 8)
