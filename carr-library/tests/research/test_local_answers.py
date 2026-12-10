@@ -444,7 +444,8 @@ def test_answer_rejects_missing_pointer_even_with_supported_checks(research):
 
 def test_legacy_missing_object_is_not_accepted_under_wire6(research):
     assessment = research.document['assessment']
-    assessment['missing'] = assessment.pop('missing_index')
+    assessment.pop('missing_index')
+    assessment['missing'] = dict(assessment['checks'][0], sufficient=False)
     with pytest.raises(ValueError, match='bounded factual evidence checklist'):
         generate(research)
 
