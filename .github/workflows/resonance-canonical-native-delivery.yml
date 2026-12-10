@@ -142,9 +142,10 @@ jobs:
           import tomllib
 
           result = Path('canonical-native-delivery-results')
-          project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
+          configuration = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))
+          project = configuration['project']
           groups = ['test', 'trusted-client']
-          requirements = list(project['dependencies'])
+          requirements = list(project['dependencies']) + configuration['build-system']['requires']
           for group in groups:
               requirements.extend(project['optional-dependencies'][group])
           (result / 'requested-dependencies.json').write_text(json.dumps(dict(
