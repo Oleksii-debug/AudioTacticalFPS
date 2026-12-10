@@ -1,0 +1,56 @@
+{
+  "schema": "res11-fixed-campaign-artifact-custody/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run": {
+    "id": 48448285043,
+    "attempt": 1,
+    "source": "ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+    "branch": "res11/plan6-p6-ordinary-regression-20261209",
+    "event": "push",
+    "conclusion": "failure",
+    "workflow_path": ".github/workflows/res11-p6-ordinary-regression.yml"
+  },
+  "jobs": [
+    {
+      "id": 148817590778,
+      "name": "source (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148817591150,
+      "name": "source (windows-2022)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148819262638,
+      "name": "windows-model-evaluation",
+      "conclusion": "failure"
+    }
+  ],
+  "artifacts": [
+    {
+      "role": "ubuntu-source",
+      "id": 16355249405,
+      "name": "res11-p6-source-ubuntu-24.04-ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+      "bytes": 77007,
+      "sha256": "2a5ee5457b983d7011dff8da52ad246e73d577de660c08a8d53759c6bfd6bafe",
+      "job_id": 148817590778
+    },
+    {
+      "role": "windows-source",
+      "id": 16354833143,
+      "name": "res11-p6-source-windows-2022-ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+      "bytes": 77532,
+      "sha256": "4faaf226cfc41cb5ceb062e9360a07f12dfe48f66ea63c1001036b87cb87443b",
+      "job_id": 148817591150
+    },
+    {
+      "role": "ordinary",
+      "id": 16355504136,
+      "name": "res11-p6-model-evaluation-ff4a25f0acc23e5b6b62bc8351c54663c0f0d699",
+      "bytes": 139182,
+      "sha256": "6e5d7accef45a83e8768c705c40260535b5c267492f24c1eb5903298b76080d5",
+      "job_id": 148819262638
+    }
+  ]
+}
