@@ -99,6 +99,15 @@ jobs:
           ]
           assert len(suites) == 4 and len(suites) == len(set(suites))
           assert all(Path(suite).is_file() and '::' not in suite for suite in suites)
+          # The four native CMD/JobProcess cases are Windows-only by original
+          # test design. Linux must execute the portable owned-input guard,
+          # and Windows must execute the entire original launcher module.
+          execution = list(suites)
+          if sys.platform != 'win32':
+              execution[1] += '::test_original_owned_input_guard_still_refuses_writable_file'
+          (result / 'platform-execution.json').write_text(json.dumps(dict(
+              platform=sys.platform, required=execution,
+              windows_only_cmd_cases='REQUIRED_ON_WINDOWS_NOT_APPLICABLE_ON_LINUX'), indent=2) + '\n', encoding='utf-8')
           (result / 'required-suites.json').write_text(json.dumps(suites, indent=2) + '\n', encoding='utf-8')
           paths = ['src', 'bootstrap', 'scripts', 'packaging', 'pyproject.toml',
                    'tests/conftest.py',
@@ -114,7 +123,7 @@ jobs:
               source_tree=subprocess.check_output(['git', '--no-replace-objects', 'rev-parse',
                   commit + ':carr-library/src'], text=True).strip(),
               scope='native-delivery-probe-policy', python=sys.version, platform=platform.platform(),
-              complete_modules=True, skips_allowed=False, expected_failures_allowed=False,
+              complete_modules_except_platform_launcher_guard=(sys.platform != 'win32'), skips_allowed=False, expected_failures_allowed=False,
               application_build='NOT_RUN', application_install='NOT_RUN',
               native_installer='NOT_RUN', nvda='NOT_RUN', external_models='NOT_RUN')
           (result / 'source-identity.json').write_text(json.dumps(identity, indent=2) + '\n', encoding='utf-8')
@@ -134,7 +143,7 @@ jobs:
 
           result = Path('canonical-native-delivery-results')
           project = tomllib.loads(Path('pyproject.toml').read_text(encoding='utf-8'))['project']
-          groups = ['test']
+          groups = ['test', 'trusted-client']
           requirements = list(project['dependencies'])
           for group in groups:
               requirements.extend(project['optional-dependencies'][group])
@@ -172,14 +181,14 @@ jobs:
           import subprocess
           import sys
 
-          suites = json.loads(Path('canonical-native-delivery-results/required-suites.json').read_text(encoding='utf-8'))
+          suites = json.loads(Path('canonical-native-delivery-results/platform-execution.json').read_text(encoding='utf-8'))['required']
           command = [sys.executable, '-I', '-B', '-X', 'utf8',
                      'scripts/ci_check.py', '--jobs', '2', *suites]
           print(json.dumps(dict(command=command)), flush=True)
           code = subprocess.call(command)
           Path('canonical-native-delivery-results/contracts.json').write_text(json.dumps(dict(
               source_commit=os.environ['QUALIFICATION_SHA'], scope='native-delivery-probe-policy',
-              complete_modules=suites, exit_code=code, status='PASS' if code == 0 else 'FAIL'),
+              required_platform_suites=suites, exit_code=code, status='PASS' if code == 0 else 'FAIL'),
               indent=2) + '\n', encoding='utf-8')
           raise SystemExit(code)
           PY
