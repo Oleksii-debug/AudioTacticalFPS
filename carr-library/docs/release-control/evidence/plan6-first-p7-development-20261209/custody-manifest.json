@@ -1,0 +1,56 @@
+{
+  "schema": "res11-fixed-campaign-artifact-custody/1",
+  "repository": "Oleksii-debug/AudioTacticalFPS",
+  "run": {
+    "id": 48461581852,
+    "attempt": 1,
+    "source": "94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+    "branch": "res11/plan6-p7-joint-development-20261209",
+    "event": "push",
+    "conclusion": "success",
+    "workflow_path": ".github/workflows/res11-p7-joint-development.yml"
+  },
+  "jobs": [
+    {
+      "id": 148863002466,
+      "name": "source (ubuntu-24.04)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148863002773,
+      "name": "source (windows-2022)",
+      "conclusion": "success"
+    },
+    {
+      "id": 148863601737,
+      "name": "windows-development",
+      "conclusion": "success"
+    }
+  ],
+  "artifacts": [
+    {
+      "role": "ubuntu-source",
+      "id": 16361995622,
+      "name": "res11-p7-development-source-ubuntu-24.04-94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+      "bytes": 40205,
+      "sha256": "abc579cb33ad542083c952214f9513b98fe44cc4e417edde365e027eebafe538",
+      "job_id": 148863002466
+    },
+    {
+      "role": "windows-source",
+      "id": 16361033075,
+      "name": "res11-p7-development-source-windows-2022-94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+      "bytes": 41072,
+      "sha256": "a5c2bd205e4fc9d7a02c41dcfa4a828248852244fccbaffe6a3af71c1f98fbb0",
+      "job_id": 148863002773
+    },
+    {
+      "role": "development",
+      "id": 16361965962,
+      "name": "res11-p7-first-development-94dc025c65dd21a171da662b5e81ba1e6c1c5335",
+      "bytes": 145440,
+      "sha256": "443ab591d71ab1d8048b8dfad1af05dc4445a51e7a65106484c3076088cf3add",
+      "job_id": 148863601737
+    }
+  ]
+}
