@@ -1,0 +1,285 @@
+{
+  "schema": "plan6-p6-first-development-independent-arithmetic/1",
+  "status": "MATCH",
+  "source_commit": "95f4bad3972b6ada189cb73362de92863960ada5",
+  "original_run": 48443827886,
+  "attempt": 1,
+  "features_sha256": "5eb5b11e237889dcf4fe4085f87af90eb21204477d15a95b64020bd2cc4b937b",
+  "selection_sha256": "ee84018f50f2abeb12e318156957ea23178c63283c6a331244a7df357f8d23c9",
+  "cutoff": -2.643500566482544,
+  "cutoff_hex": "-0x1.525e3a0000000p+1",
+  "witness_ordinals": [
+    155
+  ],
+  "all384_predictions_match": true,
+  "history_inputs_match": true,
+  "counts": {
+    "overall": {
+      "positive": 36,
+      "retained_positive": 36,
+      "negative": 348,
+      "admitted_negative": 39
+    },
+    "uk": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 16
+    },
+    "en": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 15
+    },
+    "sk": {
+      "positive": 12,
+      "retained_positive": 12,
+      "negative": 116,
+      "admitted_negative": 8
+    }
+  },
+  "negative_subgroups": {
+    "original-negative": {
+      "negative": 192,
+      "admitted_negative": 24,
+      "queries_with_admission": 8
+    },
+    "wrong-edition": {
+      "negative": 156,
+      "admitted_negative": 15,
+      "queries_with_admission": 8
+    }
+  },
+  "comparisons": {
+    "p3": {
+      "old_admitted": 89,
+      "new_admitted": 75,
+      "changed_ordinals": [
+        13,
+        45,
+        55,
+        88,
+        97,
+        100,
+        113,
+        115,
+        127,
+        132,
+        192,
+        221,
+        285,
+        293,
+        302,
+        313,
+        330,
+        331,
+        332,
+        336,
+        337,
+        338
+      ]
+    },
+    "p4": {
+      "old_admitted": 88,
+      "new_admitted": 75,
+      "changed_ordinals": [
+        13,
+        45,
+        55,
+        88,
+        97,
+        100,
+        113,
+        115,
+        127,
+        132,
+        192,
+        221,
+        272,
+        285,
+        293,
+        302,
+        313,
+        330,
+        331,
+        332,
+        336,
+        337,
+        338
+      ]
+    },
+    "p5": {
+      "old_admitted": 65,
+      "new_admitted": 75,
+      "changed_ordinals": [
+        13,
+        29,
+        45,
+        55,
+        72,
+        73,
+        78,
+        88,
+        113,
+        132,
+        176,
+        196,
+        199,
+        206,
+        209,
+        221,
+        266,
+        268,
+        272,
+        285,
+        292,
+        293,
+        294,
+        302,
+        337,
+        338,
+        339,
+        367
+      ]
+    }
+  },
+  "graph_contract": {
+    "inputs": [
+      {
+        "name": "input_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "attention_mask",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      },
+      {
+        "name": "token_type_ids",
+        "shape": [
+          "batch_size",
+          "sequence_length"
+        ],
+        "type": "tensor(int64)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "logits",
+        "shape": [
+          "batch_size",
+          1
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "providers": [
+      "CPUExecutionProvider"
+    ]
+  },
+  "elapsed_seconds": 27.734000000000037,
+  "load_seconds": 1.718999999999994,
+  "maximum_pair_tokens": 81,
+  "model_calls_by_review": 0,
+  "selector_inference": false,
+  "quality_acceptance": "NOT_ASSESSED",
+  "production_activation": false,
+  "plan6_acceptance": "NOT_DECIDED",
+  "execution_witnesses": {
+    "acquisition-process.json": {
+      "source_commit": "95f4bad3972b6ada189cb73362de92863960ada5",
+      "phase": "acquisition",
+      "attempts": 1,
+      "status": "COMPLETE",
+      "process_id": 5356,
+      "exited": true,
+      "completed_before_deadline": true,
+      "stop_confirmed": true,
+      "exit_code": 0,
+      "elapsed_seconds": 199.0421502,
+      "hard_timeout_seconds": 330,
+      "retry": false,
+      "model_calls": 0
+    },
+    "collection-process.json": {
+      "source_commit": "95f4bad3972b6ada189cb73362de92863960ada5",
+      "phase": "collection",
+      "attempts": 1,
+      "status": "COMPLETE",
+      "process_id": 3284,
+      "exited": true,
+      "completed_before_deadline": true,
+      "stop_confirmed": true,
+      "exit_code": 0,
+      "elapsed_seconds": 27.9934773,
+      "hard_timeout_seconds": 1230,
+      "retry": false,
+      "maximum_native_pairs": 384
+    },
+    "firewall-before.json": {
+      "status": "PASS",
+      "programs": [
+        "D:\\a\\_temp\\res11-p6-development-venv\\Scripts\\python.exe",
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe"
+      ],
+      "rules": [
+        "RES11-p6-job-65b721054ecb4ea789b4efc4e8769fc1-0",
+        "RES11-p6-job-65b721054ecb4ea789b4efc4e8769fc1-1"
+      ],
+      "attempt_measurement": "NOT_MEASURED",
+      "scope": "actual interpreter processes; ONNX in-process"
+    },
+    "firewall-after.json": {
+      "attempt_measurement": "NOT_MEASURED",
+      "programs": [
+        "D:\\a\\_temp\\res11-p6-development-venv\\Scripts\\python.exe",
+        "C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python.exe"
+      ],
+      "scope": "actual interpreter processes; ONNX in-process",
+      "status": "PASS",
+      "rules": [
+        "RES11-p6-job-65b721054ecb4ea789b4efc4e8769fc1-0",
+        "RES11-p6-job-65b721054ecb4ea789b4efc4e8769fc1-1"
+      ]
+    },
+    "firewall-cleanup.json": {
+      "status": "PASS"
+    },
+    "firewall-cleanup-liveness.json": {
+      "status": "QUIESCENT",
+      "processes": [],
+      "error": null
+    }
+  },
+  "custody_controls": [
+    {
+      "job_id": 148810243643,
+      "role": "ubuntu-source",
+      "python_passed": 47,
+      "node_passed": 35,
+      "status": "PASS"
+    },
+    {
+      "job_id": 148810243912,
+      "role": "windows-source",
+      "python_passed": 47,
+      "node_passed": 35,
+      "status": "PASS"
+    },
+    {
+      "job_id": 148810244007,
+      "role": "development",
+      "python_passed": 47,
+      "node_passed": 35,
+      "status": "PASS"
+    }
+  ]
+}
