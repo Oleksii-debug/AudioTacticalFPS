@@ -1,0 +1,635 @@
+{
+  "schema": "plan6-p8-ordinary-source-freeze/1",
+  "status": "SOURCE_READY_FOR_INDEPENDENT_REVIEW_NATIVE_TESTS_NOT_RUN",
+  "author": "/root/wire6_harness_recovery",
+  "donor": {
+    "commit": "3d116d28e495f0758168d543fcaedc3eed9555e1",
+    "tree": "ea9adf0257e39b7e7d526e58eda52e13baa72978",
+    "parent": "6edcb8b41c38b4e50c5557cfd2c5c9fbf171eb13",
+    "paths": 13,
+    "additions": 10,
+    "modifications": 3
+  },
+  "scope": {
+    "additions": 10,
+    "modifications": 3,
+    "no_old_P3_P4_P5_P6_P7_file_edits": true,
+    "shared_files_only": [
+      "scripts/evaluate_retrieval.py",
+      "scripts/verify_retrieval_receipt.py",
+      "scripts/qualify_independent_retrieval.py"
+    ],
+    "no_default_activation": true,
+    "no_model_or_workflow_execution": true,
+    "no_branch_publication": true
+  },
+  "workflow": {
+    "path": ".github/workflows/res11-p8-ordinary-regression.yml",
+    "branch": "res11/plan6-p8-ordinary-regression-20261210",
+    "name": "RES-11 P8 ordinary replay and exposed regression qualification",
+    "source_platforms": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "old_source_suites_retained": 56,
+    "new_P8_suites_added": 7,
+    "total_source_suites_each_OS": 63,
+    "source_timeout_minutes": 25,
+    "actual_job": "windows-model-evaluation",
+    "actual_runner": "windows-2022",
+    "actual_timeout_minutes": 70,
+    "first_attempt_only": true,
+    "needs_both_source_jobs": true
+  },
+  "original_development": {
+    "source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+    "run_id": 48492342637,
+    "attempt": 1,
+    "archive_commit": "6edcb8b41c38b4e50c5557cfd2c5c9fbf171eb13",
+    "archive_tree": "c61ef712ee6433b9f5908d428021d60fdd8a8fd5",
+    "archive_index": {
+      "blob": "7d3ac45f1df08512cd8ade3bfe946d94dfb36fe4",
+      "bytes": 61095,
+      "sha256": "85eb434b2222fcb98984813ae87d514c9c6c045460f73912e308b1b608a05685"
+    },
+    "archive_intake": {
+      "blob": "f393aef3217b831fb09997b5570dcce0286f0b8d",
+      "bytes": 5554,
+      "sha256": "47c6516d50abef4b9b5643eaed668408340d2e8891dbf3cfa76c2994b9fe48bf"
+    },
+    "features": {
+      "blob": "0a882839fc5bace95a68f7af201809a7f71c514a",
+      "bytes": 626132,
+      "sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b"
+    },
+    "selection": {
+      "blob": "499dcc1452a9cc05d4c55deaacd572692b47d193",
+      "bytes": 13611,
+      "sha256": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57"
+    },
+    "independent_review": {
+      "blob": "e3b9c28ed993e1e3ed9ad0618c139e97b3f1d03d",
+      "sha256": "deba68cebbdd31f1244e2abb73c5cdd9fa605b2620ce6e71a02604e94125ace6"
+    },
+    "all3original_ZIPs_and46_members_verified": true,
+    "original_outputs_replaced": false
+  },
+  "frozen_selection": {
+    "rule": "fixed all-positive inclusive mask, strict midpoint to its adjacent lower development score",
+    "cutoff": -7.29570460319519,
+    "cutoff_hex": "-0x1.d2ecd30000000p+2",
+    "interval": {
+      "high": -7.295455455780029,
+      "high_hex": "-0x1.d2e8be0000000p+2",
+      "low": -7.295953750610352,
+      "low_hex": "-0x1.d2f0e80000000p+2",
+      "midpoint": -7.29570460319519,
+      "midpoint_hex": "-0x1.d2ecd30000000p+2",
+      "strict_interior": true
+    },
+    "cutoff_witness_ordinals": [
+      70
+    ],
+    "lower_witness_ordinals": [
+      367
+    ],
+    "exact384_raw_and_product_mask_equality": true,
+    "negative_labels_choose_numeric_midpoint": true,
+    "exposed_scores_used": false,
+    "epsilon": null,
+    "admitted": 75,
+    "rejected": 309,
+    "counts": {
+      "en": {
+        "admitted_negative": 9,
+        "negative": 116,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "overall": {
+        "admitted_negative": 39,
+        "negative": 348,
+        "positive": 36,
+        "retained_positive": 36
+      },
+      "sk": {
+        "admitted_negative": 15,
+        "negative": 116,
+        "positive": 12,
+        "retained_positive": 12
+      },
+      "uk": {
+        "admitted_negative": 15,
+        "negative": 116,
+        "positive": 12,
+        "retained_positive": 12
+      }
+    },
+    "negative_by_subgroup": {
+      "original-negative": 22,
+      "wrong-edition": 17
+    },
+    "scope": "DEVELOPMENT_ONLY_REQUIRES_ORDINARY_REPLAY"
+  },
+  "resources": {
+    "whole_query_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+    "joint_pair_identity": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+    "joint_graph_bytes": 1064033018,
+    "joint_graph_sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604",
+    "tokenizer_bytes": 11422654,
+    "tokenizer_sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4",
+    "native_input_count": 59,
+    "cache_tensors_per_fresh_pair": 56,
+    "cache_shape": [
+      1,
+      8,
+      0,
+      128
+    ],
+    "output": "float32[1,2] exact no,yes",
+    "score": "Python binary64 yes_logit minus no_logit",
+    "complete_max_tokens": 512,
+    "first_eligible_windows": 4,
+    "batch": 1,
+    "intra_threads": 2,
+    "inter_threads": 1,
+    "execution": "CPUExecutionProvider sequential",
+    "generated_tokens": 0,
+    "truncation": false,
+    "score_cache": false,
+    "first_CI_transport": "Exact already-sealed preparation Actions artifact with fixed ZIP/member/resource checks; permanent public product derivation remains a separately reviewed lane."
+  },
+  "admission_profiles": {
+    "catalog": "42f18fa91f1771e45dda2f3e823d2d795b24e95bcb4f27f2d1ea9fed1768f1b7",
+    "selected_edition": "b46f962e024f3283639482acd5d0249e1c2395806ec57a7d96a8dded712d2a50",
+    "minimum_similarity": 0.25,
+    "catalog_query_floor": 0.435,
+    "selected_query_floor": 0.25,
+    "lexical_OR_and_existing_source_authority_unchanged": true,
+    "profile_hash_canonicalization_checked_against_both_original_P7_profiles": true
+  },
+  "qualification": {
+    "protocol_sha256": "bef773bb7cd04ea32f2717c59e5f772ef1b66288749338a5162e58222a91c24a",
+    "ordinary_scopes": 384,
+    "primary_reports": 21,
+    "quality_scopes": 15,
+    "exposed_cohorts": [
+      "V1",
+      "V2",
+      "V3",
+      "V4",
+      "V5"
+    ],
+    "fresh_credit": 0,
+    "actual_quality": "NOT_ASSESSED",
+    "strict_prediction_parity": true,
+    "epsilon": null,
+    "parity_only_diagnostic_continuation": "Only fully validated complete replay with real nonempty prediction mismatches; original exit2/statusFAIL and final qualificationFAIL remain. All non-parity errors block remaining evaluation.",
+    "unchanged23_negative_continuation_controls": true,
+    "existing_quality_arithmetic_limits_labels_policy_unchanged": true,
+    "ordinary_scope_seconds": 60,
+    "replay_cooperative_seconds": 1200,
+    "replay_hard_seconds": 1230,
+    "kill_grace_seconds": 10,
+    "joint_acquisition_cooperative_seconds": 300,
+    "joint_acquisition_hard_seconds": 330
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/semantic_p8_runtime.py",
+      "bytes": 12946,
+      "sha256": "3afb7de67111126c00584f651fe6aa56dcdc72426090529a5eca75a45b307656",
+      "draft_blob": "9126e6355eed1ca8fc47ed07793b92f1288278f9",
+      "baseline_blob": "088106891a69333440f4b9668868caa060be50d5",
+      "baseline_path": "carr-library/src/carr_library/semantic_p7_runtime.py",
+      "kind": "added",
+      "blob": "e735dfb7f4620c355bc4cb3dbd7cca76e2490594"
+    },
+    {
+      "path": "carr-library/scripts/replay_p8_selected_development.py",
+      "bytes": 39620,
+      "sha256": "2c296434a9e9a0aeb5fb466a4e56fb2315ae7a84b09105bf92628a7faad701ca",
+      "draft_blob": "5b1d59cb5cfd85afc9530f712681b4e04b247b13",
+      "baseline_blob": "88b5f596379988a7d3ec96b9ed5b377e359d809c",
+      "baseline_path": "carr-library/scripts/replay_p7_selected_development.py",
+      "kind": "added",
+      "blob": "d1a5c62cba311162def03fa9c721298c7f900be3"
+    },
+    {
+      "path": "carr-library/scripts/qualify_p8_regressions.py",
+      "bytes": 39203,
+      "sha256": "b7bf8413259e66c83cb0877acb9bd1c28933ceb39f37acf2f4757d4cf8da7c60",
+      "draft_blob": "fa57db25b0ddf68f03c4f1d62e78b55bb132369e",
+      "baseline_blob": "4462caed07820b2bc461fa2516dd2a77801f3d34",
+      "baseline_path": "carr-library/scripts/qualify_p7_regressions.py",
+      "kind": "added",
+      "blob": "0e067a161d190cc87f170fe462caabba457aabea"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_runtime.py",
+      "bytes": 9011,
+      "sha256": "2d02748421e73bcd1e245f7caedf7c8ac7e5ba01e30ebf5c89a05e56bd54c6e0",
+      "draft_blob": "c3826ccec84b66dda67f9abc4c448fa1a249f27d",
+      "baseline_blob": "1374fb1661c1ff56f58781974261c7f532fa941a",
+      "baseline_path": "carr-library/tests/search/test_plan6_p7_runtime.py",
+      "kind": "added",
+      "blob": "79b206d438200e551653b465c8d09ae6dbe62a05"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_candidate_receipts.py",
+      "bytes": 17490,
+      "sha256": "93d4fc8bcd01f1eb12baba8ae96c1b83b369766fafc369d241987fae924741b3",
+      "draft_blob": "ffaf7b8984662a533fc1b83d73f23b11285c24d1",
+      "baseline_blob": "15bb815d3df15a2c2b71c43765a5797eb8677530",
+      "baseline_path": "carr-library/tests/search/test_plan6_p7_candidate_receipts.py",
+      "kind": "added",
+      "blob": "ffaf7b8984662a533fc1b83d73f23b11285c24d1"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_product_replay.py",
+      "bytes": 24292,
+      "sha256": "14e408b6ce84de12b72a686b293e9cbd1a8b84903b59645bd4781ef22fef4094",
+      "draft_blob": "0a2fac91069c54d78fec84e759ec101ee9ed89c3",
+      "baseline_blob": "f130a95de24b40945d0efc17125cd9156706c7dc",
+      "baseline_path": "carr-library/tests/search/test_plan6_p7_product_replay.py",
+      "kind": "added",
+      "blob": "e170874a806ece67f5ef05ef4c92d40370a66686"
+    },
+    {
+      "path": "carr-library/tests/search/test_p8_regression_qualification.py",
+      "bytes": 42525,
+      "sha256": "809497c57cda341b901b0d44936f11cf75f11d98c6295e58f6185c02e7714516",
+      "draft_blob": "1c845d162f0f8c33938dc81643bc1f9e9c1db710",
+      "baseline_blob": "6f5ee541fe04229bc3aaa8c759748d642df3db66",
+      "baseline_path": "carr-library/tests/search/test_p7_regression_qualification.py",
+      "kind": "added",
+      "blob": "cde6af70f727a0d7dcc4215aa47a0e8a45f69244"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-p8-runtime-20261210/INTEGRATION.json",
+      "bytes": 22423,
+      "sha256": "26a63ba13a74575b4458a0541cd9a3b8f39b6ccbb6a79b5b8f52ce5688fbc595",
+      "draft_blob": "cd5cb55c413aeb07d817feb517dcc32a0848dc22",
+      "baseline_blob": "32df947881f1a1cd251d9680e718fd8c31a282fc",
+      "baseline_path": "carr-library/docs/acceptance/res11-p7-runtime-20261209/INTEGRATION.json",
+      "kind": "added",
+      "blob": "cbcc32a7d37aee7725c4e52aa660d62ad6b90608"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/p8-regression-qualification-protocol.json",
+      "bytes": 16332,
+      "sha256": "bef773bb7cd04ea32f2717c59e5f772ef1b66288749338a5162e58222a91c24a",
+      "draft_blob": "72910fe413903ca3cdf10e3aa02d28c9f87b0ded",
+      "baseline_blob": "bba39dfe51bc68a533900861672fb3e435ca2c52",
+      "baseline_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/p7-regression-qualification-protocol.json",
+      "kind": "added",
+      "blob": "e60dea68c80c7623fc31b50422a04ca40ac3c696"
+    },
+    {
+      "path": ".github/workflows/res11-p8-ordinary-regression.yml",
+      "bytes": 36122,
+      "sha256": "a2d0d2eafe003d792fc4cd13a4bad1f10185a686485621c90f5ddde1de780cd0",
+      "draft_blob": "ae5ebd83953e9860698e6f2f093b54dd3688ea4d",
+      "baseline_blob": "391f13b61e22fe8a35f3e338ddee765cdb9573b0",
+      "baseline_path": ".github/workflows/res11-p7-ordinary-regression.yml",
+      "kind": "added",
+      "blob": "ae5ebd83953e9860698e6f2f093b54dd3688ea4d"
+    },
+    {
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "bytes": 45490,
+      "sha256": "2441057f37460f6125f53d3abc9ec90a7c621a71a908bb7b6a24b1c1c397b5be",
+      "draft_blob": "01694dc03c5b414103fb0ba87b5c6d2b196bb39d",
+      "baseline_blob": "0c6b683a330eca63d7b109cc6dde43044acffa0f",
+      "baseline_path": "carr-library/scripts/evaluate_retrieval.py",
+      "kind": "modified",
+      "blob": "01694dc03c5b414103fb0ba87b5c6d2b196bb39d"
+    },
+    {
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "bytes": 47549,
+      "sha256": "e3676df2aed903a1e80207ef608bb269be5a60b2ff23552d85640df7effd53ac",
+      "draft_blob": "ec028e87e962b564d0574c87e56751ba01d227e5",
+      "baseline_blob": "b329859f9c7eedb85a5ed12730fa4b7cea8244b1",
+      "baseline_path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "kind": "modified",
+      "blob": "ec028e87e962b564d0574c87e56751ba01d227e5"
+    },
+    {
+      "path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "bytes": 38610,
+      "sha256": "ecd38631ec0f2921316e88486c1c9f64659f32329970c4b5acdfe682b1ba6286",
+      "draft_blob": "c895ceb327dc50a2654078e73220c493d323b51a",
+      "baseline_blob": "5c5e5ab137528a066ba751570bcd3cd9eddd7e18",
+      "baseline_path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "kind": "modified",
+      "blob": "c895ceb327dc50a2654078e73220c493d323b51a"
+    }
+  ],
+  "exact_remote_readbacks": [
+    {
+      "path": "carr-library/src/carr_library/semantic_p8_runtime.py",
+      "blob": "e735dfb7f4620c355bc4cb3dbd7cca76e2490594",
+      "bytes": 12946,
+      "sha256": "3afb7de67111126c00584f651fe6aa56dcdc72426090529a5eca75a45b307656",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/replay_p8_selected_development.py",
+      "blob": "d1a5c62cba311162def03fa9c721298c7f900be3",
+      "bytes": 39620,
+      "sha256": "2c296434a9e9a0aeb5fb466a4e56fb2315ae7a84b09105bf92628a7faad701ca",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/qualify_p8_regressions.py",
+      "blob": "0e067a161d190cc87f170fe462caabba457aabea",
+      "bytes": 39203,
+      "sha256": "b7bf8413259e66c83cb0877acb9bd1c28933ceb39f37acf2f4757d4cf8da7c60",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_runtime.py",
+      "blob": "79b206d438200e551653b465c8d09ae6dbe62a05",
+      "bytes": 9011,
+      "sha256": "2d02748421e73bcd1e245f7caedf7c8ac7e5ba01e30ebf5c89a05e56bd54c6e0",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_candidate_receipts.py",
+      "blob": "ffaf7b8984662a533fc1b83d73f23b11285c24d1",
+      "bytes": 17490,
+      "sha256": "93d4fc8bcd01f1eb12baba8ae96c1b83b369766fafc369d241987fae924741b3",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_product_replay.py",
+      "blob": "e170874a806ece67f5ef05ef4c92d40370a66686",
+      "bytes": 24292,
+      "sha256": "14e408b6ce84de12b72a686b293e9cbd1a8b84903b59645bd4781ef22fef4094",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/tests/search/test_p8_regression_qualification.py",
+      "blob": "cde6af70f727a0d7dcc4215aa47a0e8a45f69244",
+      "bytes": 42525,
+      "sha256": "809497c57cda341b901b0d44936f11cf75f11d98c6295e58f6185c02e7714516",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-p8-runtime-20261210/INTEGRATION.json",
+      "blob": "cbcc32a7d37aee7725c4e52aa660d62ad6b90608",
+      "bytes": 22423,
+      "sha256": "26a63ba13a74575b4458a0541cd9a3b8f39b6ccbb6a79b5b8f52ce5688fbc595",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/p8-regression-qualification-protocol.json",
+      "blob": "e60dea68c80c7623fc31b50422a04ca40ac3c696",
+      "bytes": 16332,
+      "sha256": "bef773bb7cd04ea32f2717c59e5f772ef1b66288749338a5162e58222a91c24a",
+      "status": "EXACT"
+    },
+    {
+      "path": ".github/workflows/res11-p8-ordinary-regression.yml",
+      "blob": "ae5ebd83953e9860698e6f2f093b54dd3688ea4d",
+      "bytes": 36122,
+      "sha256": "a2d0d2eafe003d792fc4cd13a4bad1f10185a686485621c90f5ddde1de780cd0",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "blob": "01694dc03c5b414103fb0ba87b5c6d2b196bb39d",
+      "bytes": 45490,
+      "sha256": "2441057f37460f6125f53d3abc9ec90a7c621a71a908bb7b6a24b1c1c397b5be",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "blob": "ec028e87e962b564d0574c87e56751ba01d227e5",
+      "bytes": 47549,
+      "sha256": "e3676df2aed903a1e80207ef608bb269be5a60b2ff23552d85640df7effd53ac",
+      "status": "EXACT"
+    },
+    {
+      "path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "blob": "c895ceb327dc50a2654078e73220c493d323b51a",
+      "bytes": 38610,
+      "sha256": "ecd38631ec0f2921316e88486c1c9f64659f32329970c4b5acdfe682b1ba6286",
+      "status": "EXACT"
+    }
+  ],
+  "static_checks": {
+    "source_suites": {
+      "old": 56,
+      "new": 63,
+      "missing": [],
+      "added": [
+        "tests/search/test_p8_regression_qualification.py",
+        "tests/search/test_plan6_p8_acquisition.py",
+        "tests/search/test_plan6_p8_candidate_receipts.py",
+        "tests/search/test_plan6_p8_development.py",
+        "tests/search/test_plan6_p8_pair_scorer.py",
+        "tests/search/test_plan6_p8_product_replay.py",
+        "tests/search/test_plan6_p8_runtime.py"
+      ],
+      "execution_platforms": [
+        "ubuntu-24.04",
+        "windows-2022"
+      ]
+    },
+    "shared_inverse": [
+      {
+        "path": "carr-library/scripts/evaluate_retrieval.py",
+        "current_source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+        "inverse_exact": true
+      },
+      {
+        "path": "carr-library/scripts/verify_retrieval_receipt.py",
+        "current_source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+        "inverse_exact": true
+      },
+      {
+        "path": "carr-library/scripts/qualify_independent_retrieval.py",
+        "current_source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+        "inverse_exact": true
+      }
+    ],
+    "replay_namespace_only": [
+      "continuation_decision",
+      "bind_product_replay",
+      "main"
+    ],
+    "protocol_preserved": [
+      "primary_reports",
+      "quality_reports",
+      "legacy_aliases",
+      "paired_rankings",
+      "calibration_gate",
+      "quality_policy_sha256",
+      "legacy_reference_sha256",
+      "exposed_v5_history",
+      "exposed_cohort_roles"
+    ],
+    "unresolved_markers": 0,
+    "primary_reports": 21,
+    "quality_scopes": 15,
+    "native_or_python_tests": "NOT_RUN",
+    "workflow_test_path_references": {
+      "old": 57,
+      "new": 64,
+      "missing": [],
+      "added": [
+        "tests/search/test_p8_regression_qualification.py",
+        "tests/search/test_plan6_p8_acquisition.py",
+        "tests/search/test_plan6_p8_candidate_receipts.py",
+        "tests/search/test_plan6_p8_development.py",
+        "tests/search/test_plan6_p8_pair_scorer.py",
+        "tests/search/test_plan6_p8_product_replay.py",
+        "tests/search/test_plan6_p8_runtime.py"
+      ]
+    }
+  },
+  "windows_checkout_paths": {
+    "checkout_root": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS",
+    "checkout_root_length": 38,
+    "path_count": 82,
+    "maximum_length": 190,
+    "limit_exclusive": 260,
+    "all_below_limit": true,
+    "longest": [
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-development-20261210/firstf4e005/acquisition-evidence/metadata/official-tokenizer_config.json",
+        "scope": "original-evidence",
+        "windows_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\docs\\release-control\\evidence\\plan6-first-p8-development-20261210\\firstf4e005\\acquisition-evidence\\metadata\\official-tokenizer_config.json",
+        "windows_length": 190
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-development-20261210/firstf4e005/acquisition-evidence/metadata/official-chat_template.jinja",
+        "scope": "original-evidence",
+        "windows_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\docs\\release-control\\evidence\\plan6-first-p8-development-20261210\\firstf4e005\\acquisition-evidence\\metadata\\official-chat_template.jinja",
+        "windows_length": 188
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-development-20261210/firstf4e005/acquisition-evidence/metadata/official-logit-config.json",
+        "scope": "original-evidence",
+        "windows_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\docs\\release-control\\evidence\\plan6-first-p8-development-20261210\\firstf4e005\\acquisition-evidence\\metadata\\official-logit-config.json",
+        "windows_length": 186
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-development-20261210/firstf4e005/acquisition-evidence/metadata/official-tokenizer.lfs",
+        "scope": "original-evidence",
+        "windows_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\docs\\release-control\\evidence\\plan6-first-p8-development-20261210\\firstf4e005\\acquisition-evidence\\metadata\\official-tokenizer.lfs",
+        "windows_length": 182
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-development-20261210/firstf4e005/acquisition-evidence/metadata/publisher-config.json",
+        "scope": "original-evidence",
+        "windows_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\docs\\release-control\\evidence\\plan6-first-p8-development-20261210\\firstf4e005\\acquisition-evidence\\metadata\\publisher-config.json",
+        "windows_length": 181
+      },
+      {
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-development-20261210/firstf4e005/acquisition-evidence/metadata/official-config.json",
+        "scope": "original-evidence",
+        "windows_path": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS\\carr-library\\docs\\release-control\\evidence\\plan6-first-p8-development-20261210\\firstf4e005\\acquisition-evidence\\metadata\\official-config.json",
+        "windows_length": 180
+      }
+    ]
+  },
+  "preserved_draft": {
+    "capsule": "da49fe52a7bf4542a820f28f89c649857d56967c",
+    "sha256": "682cd678b5ab84dd147c86694a2cc67b2c14f8bf322ab13b1b7e3e5f376893d4",
+    "materialization": "Only actual original-data markers were materialized; all five marker-free templates remain their exact draft Git blobs.",
+    "all31_fields_resolved": true
+  },
+  "shared_literal_inverse_recipes": {
+    "evaluate_retrieval.py": [
+      [
+        "        elif admission_generation == 'p7':\n            from carr_library import semantic_p7_runtime, semantic_p7, semantic_p7_registry\n            from carr_library import semantic_p5_runtime, semantic_p5, semantic_p5_registry, semantic_p4\n            from carr_library.search import semantic_atomic_coverage\n            modules.extend((semantic_p7_runtime, semantic_p7, semantic_p7_registry,\n                            semantic_p5_runtime, semantic_p5, semantic_p5_registry,\n                            semantic_p4, semantic_atomic_coverage))\n",
+        "        elif admission_generation == 'p7':\n            from carr_library import semantic_p7_runtime, semantic_p7, semantic_p7_registry\n            from carr_library import semantic_p5_runtime, semantic_p5, semantic_p5_registry, semantic_p4\n            from carr_library.search import semantic_atomic_coverage\n            modules.extend((semantic_p7_runtime, semantic_p7, semantic_p7_registry,\n                            semantic_p5_runtime, semantic_p5, semantic_p5_registry,\n                            semantic_p4, semantic_atomic_coverage))\n        elif admission_generation == 'p8':\n            from carr_library import semantic_p8_runtime, semantic_p8, semantic_p8_registry\n            from carr_library import semantic_p5_runtime, semantic_p5, semantic_p5_registry, semantic_p4\n            from carr_library.search import semantic_atomic_coverage\n            modules.extend((semantic_p8_runtime, semantic_p8, semantic_p8_registry,\n                            semantic_p5_runtime, semantic_p5, semantic_p5_registry,\n                            semantic_p4, semantic_atomic_coverage))\n"
+      ],
+      [
+        "            elif admission_generation == 'p7':\n                ranker = semantic_p7_runtime.P7OfflineSemanticRanker(model_dir, pair_model_dir=pair_model_dir)\n                if type(ranker) is not semantic_p7_runtime.P7OfflineSemanticRanker:\n                    raise RuntimeError('P7 evaluation requires the exact ordinary two-resource candidate.')\n",
+        "            elif admission_generation == 'p7':\n                ranker = semantic_p7_runtime.P7OfflineSemanticRanker(model_dir, pair_model_dir=pair_model_dir)\n                if type(ranker) is not semantic_p7_runtime.P7OfflineSemanticRanker:\n                    raise RuntimeError('P7 evaluation requires the exact ordinary two-resource candidate.')\n            elif admission_generation == 'p8':\n                ranker = semantic_p8_runtime.P8OfflineSemanticRanker(model_dir, pair_model_dir=pair_model_dir)\n                if type(ranker) is not semantic_p8_runtime.P8OfflineSemanticRanker:\n                    raise RuntimeError('P8 evaluation requires the exact ordinary two-resource candidate.')\n"
+      ],
+      [
+        "            elif admission_generation == 'p7':\n                semantic_p7.verify_bundle(ranker.pair_scorer.directory)\n                pair_resources = {\n                    'model_after_verified': True,\n                    'pair_model': semantic_p7_registry.manifest(),\n                    'pair_model_identity': semantic_p7_registry.manifest_identity(),\n                    'pair_model_after_verified': True,\n                    'pair_graph_contract': ranker.pair_scorer.graph_contract,\n                    'model_resource_paths': {'whole_query': str(ranker.directory),\n                                             'joint_pair': str(ranker.pair_scorer.directory)},\n                }\n",
+        "            elif admission_generation == 'p7':\n                semantic_p7.verify_bundle(ranker.pair_scorer.directory)\n                pair_resources = {\n                    'model_after_verified': True,\n                    'pair_model': semantic_p7_registry.manifest(),\n                    'pair_model_identity': semantic_p7_registry.manifest_identity(),\n                    'pair_model_after_verified': True,\n                    'pair_graph_contract': ranker.pair_scorer.graph_contract,\n                    'model_resource_paths': {'whole_query': str(ranker.directory),\n                                             'joint_pair': str(ranker.pair_scorer.directory)},\n                }\n            elif admission_generation == 'p8':\n                semantic_p8.verify_bundle(ranker.pair_scorer.directory)\n                pair_resources = {\n                    'model_after_verified': True,\n                    'pair_model': semantic_p8_registry.manifest(),\n                    'pair_model_identity': semantic_p8_registry.manifest_identity(),\n                    'pair_model_after_verified': True,\n                    'pair_graph_contract': ranker.pair_scorer.graph_contract,\n                    'model_resource_paths': {'whole_query': str(ranker.directory),\n                                             'joint_pair': str(ranker.pair_scorer.directory)},\n                }\n"
+      ],
+      [
+        "    elif admission_generation == 'p7':\n        report.update(pair_resources)\n        report['candidate_class'] = type(ranker).__module__ + '.' + type(ranker).__qualname__\n        report['runtime_profile'].update(admission_generation='p7',\n            minimum_pair_score=semantic_p7_runtime.PAIR_SCORE_CUTOFF,\n            minimum_pair_score_hex=semantic_p7_runtime.PAIR_SCORE_CUTOFF_HEX,\n            joint_pair_protocol=semantic_p7_runtime.joint_runtime_protocol())\n        report['passive_rank_measurement'] = {\n            'mechanism': 'existing-patch.object-wraps-rank',\n            'purpose': 'call-count-and-explicit-edition-intent-only',\n            'rank_calls_per_semantic_case': 1, 'score_observers': 0,\n            'behavior_replacement': False, 'included_in_search_timing': True}\n",
+        "    elif admission_generation == 'p7':\n        report.update(pair_resources)\n        report['candidate_class'] = type(ranker).__module__ + '.' + type(ranker).__qualname__\n        report['runtime_profile'].update(admission_generation='p7',\n            minimum_pair_score=semantic_p7_runtime.PAIR_SCORE_CUTOFF,\n            minimum_pair_score_hex=semantic_p7_runtime.PAIR_SCORE_CUTOFF_HEX,\n            joint_pair_protocol=semantic_p7_runtime.joint_runtime_protocol())\n        report['passive_rank_measurement'] = {\n            'mechanism': 'existing-patch.object-wraps-rank',\n            'purpose': 'call-count-and-explicit-edition-intent-only',\n            'rank_calls_per_semantic_case': 1, 'score_observers': 0,\n            'behavior_replacement': False, 'included_in_search_timing': True}\n    elif admission_generation == 'p8':\n        report.update(pair_resources)\n        report['candidate_class'] = type(ranker).__module__ + '.' + type(ranker).__qualname__\n        report['runtime_profile'].update(admission_generation='p8',\n            minimum_pair_score=semantic_p8_runtime.PAIR_SCORE_CUTOFF,\n            minimum_pair_score_hex=semantic_p8_runtime.PAIR_SCORE_CUTOFF_HEX,\n            joint_pair_protocol=semantic_p8_runtime.joint_runtime_protocol())\n        report['passive_rank_measurement'] = {\n            'mechanism': 'existing-patch.object-wraps-rank',\n            'purpose': 'call-count-and-explicit-edition-intent-only',\n            'rank_calls_per_semantic_case': 1, 'score_observers': 0,\n            'behavior_replacement': False, 'included_in_search_timing': True}\n"
+      ],
+      {
+        "before": "('p3', 'p4', 'p5', 'p6', 'p7')",
+        "after": "('p3', 'p4', 'p5', 'p6', 'p7', 'p8')",
+        "count": 2
+      },
+      {
+        "before": "('p5', 'p6', 'p7')",
+        "after": "('p5', 'p6', 'p7', 'p8')",
+        "count": 1
+      },
+      {
+        "before": "('p4', 'p5', 'p6', 'p7')",
+        "after": "('p4', 'p5', 'p6', 'p7', 'p8')",
+        "count": 2
+      },
+      {
+        "before": "P5, P6 and P7 require their explicit second local model resource directory.",
+        "after": "P5, P6, P7 and P8 require their explicit second local model resource directory.",
+        "count": 1
+      },
+      {
+        "before": "P5/P6/P7: separately sealed publisher joint query/window bundle",
+        "after": "P5/P6/P7/P8: separately sealed joint query/window resource bundle",
+        "count": 1
+      }
+    ],
+    "verify_retrieval_receipt.py": [
+      [
+        "def verify(raw, report,",
+        "def verify_p8_resources(report):\n    \"\"\"Pure shared binding of BOTH ordinary resources, with no model access.\n\n    Paths document the actual call and never authorize a source or replace the\n    two immutable manifests. Their equality across reports is checked by the\n    qualification orchestrator, independently of the temporary library paths.\n    \"\"\"\n    from carr_library.semantic import APPROVED_MANIFEST\n    from carr_library.semantic_cache import model_identity\n    from carr_library import semantic_p8 as joint, semantic_p8_registry as registry\n\n    require(type(report) is dict\n            and same_execution_identity(report.get('model'), APPROVED_MANIFEST)\n            and report.get('model_identity') == model_identity(APPROVED_MANIFEST)\n            and report.get('model_after_verified') is True\n            and same_execution_identity(report.get('pair_model'), registry.manifest())\n            and report.get('pair_model_identity') == registry.manifest_identity()\n            and report.get('pair_model_after_verified') is True,\n            'P8 receipt must authenticate both exact model resources before and after execution.')\n    from carr_library.semantic_p8_runtime import pair_graph_contract\n    graph = joint.validate_graph_contract(report.get('pair_graph_contract'))\n    require(same_execution_identity(graph, pair_graph_contract()),\n            'P8 graph ABI differs from the first hash-pinned derived-resource execution.')\n    paths = report.get('model_resource_paths')\n    require(type(paths) is dict and set(paths) == {'whole_query', 'joint_pair'},\n            'P8 requires two explicitly identified local resource paths.')\n    for value in paths.values():\n        require(type(value) is str and 0 < len(value) <= 4096\n                and all(character.isprintable() for character in value)\n                and not value.startswith(('\\\\\\\\', '//'))\n                and (PureWindowsPath(value).is_absolute() or PurePosixPath(value).is_absolute())\n                and '..' not in PureWindowsPath(value).parts and '..' not in PurePosixPath(value).parts,\n                'P8 resource path is missing or not an absolute unambiguous local path.')\n    windows = [PureWindowsPath(value).is_absolute() for value in paths.values()]\n    require(windows[0] == windows[1], 'P8 resource directories must belong to one local path syntax.')\n    path_type = PureWindowsPath if windows[0] else PurePosixPath\n    require(path_type(paths['whole_query']) != path_type(paths['joint_pair']),\n            'P8 model roles cannot share one resource directory.')\n    versions = report.get('versions')\n    require(type(versions) is dict and set(versions) == {'fastembed', *joint.RUNTIME_VERSIONS}\n            and versions.get('fastembed') == '0.9.1'\n            and all(versions.get(name) == value for name, value in joint.RUNTIME_VERSIONS.items()),\n            'P8 two-resource runtime versions changed.')\n    return {name: report[name] for name in ('model', 'model_identity', 'model_after_verified',\n        'pair_model', 'pair_model_identity', 'pair_model_after_verified', 'pair_graph_contract', 'model_resource_paths')}\n\n\ndef verify_p8_admission_catalog(report):\n    from carr_library.semantic_p8_runtime import (\n        PAIR_SCORE_CUTOFF, PAIR_SCORE_CUTOFF_HEX, admission_policy_catalog, joint_runtime_protocol)\n\n    runtime = report.get('runtime_profile')\n    expected = admission_policy_catalog()\n    require(type(runtime) is dict and runtime.get('admission_generation') == 'p8'\n            and report.get('candidate_class') == 'carr_library.semantic_p8_runtime.P8OfflineSemanticRanker'\n            and report.get('semantic_status') == 'EXECUTED'\n            and runtime.get('requested_provider') == 'CPUExecutionProvider'\n            and type(runtime.get('threads')) is int and runtime['threads'] == 2\n            and runtime.get('gpu_qualification') == 'NOT_RUN'\n            and same_execution_identity(runtime.get('admission_policy_catalog'), expected),\n            'P8 actual class or complete frozen admission catalog changed.')\n    global_profile = expected['catalog']['profile']\n    require(all(same_execution_identity(global_profile[name], runtime.get(name))\n                for name in ('minimum_similarity', 'minimum_query_similarity'))\n            and same_execution_identity(runtime.get('minimum_pair_score'), PAIR_SCORE_CUTOFF)\n            and runtime.get('minimum_pair_score_hex') == PAIR_SCORE_CUTOFF_HEX\n            and same_execution_identity(runtime.get('joint_pair_protocol'), joint_runtime_protocol())\n            and not {'minimum_concept_coverage', 'concept_coverage_protocol',\n                     'diagnostic_concept_coverage_override', 'minimum_atomic_coverage',\n                     'atomic_coverage_protocol'}.intersection(runtime),\n            'P8 replaced admission must not claim an executed atom/context gate.')\n    require(all(runtime.get(name) is False for name in ('diagnostic_threshold_override',\n                'diagnostic_query_similarity_override', 'diagnostic_numeric_evidence'))\n            and runtime.get('diagnostic_score_observation', False) is False\n            and runtime.get('minimum_prominence') is None and runtime.get('diagnostic_numeric_cutoff') is None,\n            'P8 receipt contains a diagnostic override.')\n    require(same_execution_identity(report.get('passive_rank_measurement'), {\n        'mechanism': 'existing-patch.object-wraps-rank',\n        'purpose': 'call-count-and-explicit-edition-intent-only',\n        'rank_calls_per_semantic_case': 1, 'score_observers': 0,\n        'behavior_replacement': False, 'included_in_search_timing': True}),\n        'P8 receipt must disclose the unchanged passive ordinary rank measurement.')\n    hashes = report.get('module_sha256')\n    required = ('carr_library.semantic_p8_runtime', 'carr_library.semantic_p8',\n                'carr_library.semantic_p8_registry', 'carr_library.semantic_p5_runtime',\n                'carr_library.semantic_p5', 'carr_library.semantic_p5_registry',\n                'carr_library.semantic_p4',\n                'carr_library.search.semantic_atomic_coverage')\n    require(type(hashes) is dict and all(type(hashes.get(name)) is str\n            and len(hashes[name]) == 64 and all(character in '0123456789abcdef' for character in hashes[name])\n            for name in required), 'P8 runtime/resource module identity is missing.')\n    verify_p8_resources(report)\n    return expected\n\n\ndef verify(raw, report,"
+      ],
+      [
+        "        if runtime['admission_generation'] == 'p7':\n            return verify_p7_admission_catalog(report)\n",
+        "        if runtime['admission_generation'] == 'p7':\n            return verify_p7_admission_catalog(report)\n        if runtime['admission_generation'] == 'p8':\n            return verify_p8_admission_catalog(report)\n"
+      ],
+      [
+        "    elif first.get('runtime_profile', {}).get('admission_generation') == 'p7':\n        require(same_execution_identity(verify_p7_resources(first), verify_p7_resources(second)),\n                'Axes have different P7 two-resource execution identity.')\n",
+        "    elif first.get('runtime_profile', {}).get('admission_generation') == 'p7':\n        require(same_execution_identity(verify_p7_resources(first), verify_p7_resources(second)),\n                'Axes have different P7 two-resource execution identity.')\n    elif first.get('runtime_profile', {}).get('admission_generation') == 'p8':\n        require(same_execution_identity(verify_p8_resources(first), verify_p8_resources(second)),\n                'Axes have different P8 two-resource execution identity.')\n"
+      ]
+    ],
+    "qualify_independent_retrieval.py": [
+      [
+        "    elif admission_generation == 'p7':\n        from carr_library.semantic_p7_runtime import admission_policy_catalog\n",
+        "    elif admission_generation == 'p7':\n        from carr_library.semantic_p7_runtime import admission_policy_catalog\n    elif admission_generation == 'p8':\n        from carr_library.semantic_p8_runtime import admission_policy_catalog\n"
+      ],
+      [
+        "    elif admission_generation == 'p7':\n        required_modules.update(('carr_library.semantic_p7_runtime', 'carr_library.semantic_p7',\n            'carr_library.semantic_p7_registry', 'carr_library.semantic_p5_runtime',\n            'carr_library.semantic_p5', 'carr_library.semantic_p5_registry',\n            'carr_library.semantic_p4', 'carr_library.search.semantic_atomic_coverage'))\n",
+        "    elif admission_generation == 'p7':\n        required_modules.update(('carr_library.semantic_p7_runtime', 'carr_library.semantic_p7',\n            'carr_library.semantic_p7_registry', 'carr_library.semantic_p5_runtime',\n            'carr_library.semantic_p5', 'carr_library.semantic_p5_registry',\n            'carr_library.semantic_p4', 'carr_library.search.semantic_atomic_coverage'))\n    elif admission_generation == 'p8':\n        required_modules.update(('carr_library.semantic_p8_runtime', 'carr_library.semantic_p8',\n            'carr_library.semantic_p8_registry', 'carr_library.semantic_p5_runtime',\n            'carr_library.semantic_p5', 'carr_library.semantic_p5_registry',\n            'carr_library.semantic_p4', 'carr_library.search.semantic_atomic_coverage'))\n"
+      ],
+      [
+        "        elif admission_generation == 'p7':\n            from verify_retrieval_receipt import verify_p7_admission_catalog\n            verify_p7_admission_catalog(report)\n",
+        "        elif admission_generation == 'p7':\n            from verify_retrieval_receipt import verify_p7_admission_catalog\n            verify_p7_admission_catalog(report)\n        elif admission_generation == 'p8':\n            from verify_retrieval_receipt import verify_p8_admission_catalog\n            verify_p8_admission_catalog(report)\n"
+      ],
+      [
+        "        elif admission_generation == 'p7':\n            from verify_retrieval_receipt import verify_p7_resources\n            current.append(verify_p7_resources(report))\n",
+        "        elif admission_generation == 'p7':\n            from verify_retrieval_receipt import verify_p7_resources\n            current.append(verify_p7_resources(report))\n        elif admission_generation == 'p8':\n            from verify_retrieval_receipt import verify_p8_resources\n            current.append(verify_p8_resources(report))\n"
+      ],
+      [
+        "('p3', 'p4', 'p5', 'p6', 'p7')",
+        "('p3', 'p4', 'p5', 'p6', 'p7', 'p8')"
+      ]
+    ]
+  },
+  "validation_limits": {
+    "Python_import_compile_pytest": "NOT_RUN_LOCAL_EXECUTOR_UNAVAILABLE",
+    "native_model_calls": "NOT_RUN",
+    "mandatory_next_gate": "Both exact published-source63-suite jobs, then frozen preflight before acquisition/model execution.",
+    "ordinary_replay": "NOT_RUN",
+    "exposed_regression_quality": "NOT_ASSESSED",
+    "fresh_quality": "NOT_ASSESSED",
+    "production_default_activation": false
+  }
+}

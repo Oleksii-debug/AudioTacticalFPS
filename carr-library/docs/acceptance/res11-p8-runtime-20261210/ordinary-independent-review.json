@@ -1,0 +1,735 @@
+{
+  "schema": "plan6-p8-ordinary-independent-source-review/1",
+  "reviewer": "/root/p7_ordinary_finish",
+  "status": "SOURCE_APPROVED_PENDING_EXISTING_PUBLISHED_SOURCE_AND_ACTUAL_EXECUTION_GATES",
+  "concrete_source_blockers": [],
+  "target": {
+    "commit": "3d116d28e495f0758168d543fcaedc3eed9555e1",
+    "tree": "ea9adf0257e39b7e7d526e58eda52e13baa72978",
+    "parent": "6edcb8b41c38b4e50c5557cfd2c5c9fbf171eb13",
+    "paths": 13,
+    "additions": 10,
+    "modifications": 3
+  },
+  "author_freeze": {
+    "blob": "ee93b04a01f9ba821f3e054d286be5c5df01c59c",
+    "bytes": 41980,
+    "sha256": "5a8a4f8d3ec204246ec064800a2dc48014a18d4f7959f895b94be0a01c4eae03",
+    "independent_readback": "EXACT"
+  },
+  "scope": {
+    "changed_paths": 13,
+    "added_paths": 10,
+    "modified_paths": 3,
+    "remote_commit_parent_and_tree_verified": true,
+    "complete_compare_matches_manifest": true,
+    "all13_postimages_read_as_bytes_and_sha256_verified": true,
+    "product_defaults_factory_builder_provider_and_old_p3_through_p7_files": "UNCHANGED by the 13-path tree delta",
+    "shared_script_behavior_preservation": "All three inverse recipes independently applied with exact occurrence counts; every inverse restored the actual f4e baseline bytes.",
+    "source_code_executed": false,
+    "python_or_native_tests_run": false,
+    "models_loaded": 0,
+    "model_calls": 0,
+    "evaluator_calls": 0,
+    "branch_published": false
+  },
+  "files": [
+    {
+      "path": "carr-library/src/carr_library/semantic_p8_runtime.py",
+      "kind": "added",
+      "blob": "e735dfb7f4620c355bc4cb3dbd7cca76e2490594",
+      "bytes": 12946,
+      "sha256": "3afb7de67111126c00584f651fe6aa56dcdc72426090529a5eca75a45b307656",
+      "baseline_path": "carr-library/src/carr_library/semantic_p7_runtime.py",
+      "baseline_blob": "088106891a69333440f4b9668868caa060be50d5"
+    },
+    {
+      "path": "carr-library/scripts/replay_p8_selected_development.py",
+      "kind": "added",
+      "blob": "d1a5c62cba311162def03fa9c721298c7f900be3",
+      "bytes": 39620,
+      "sha256": "2c296434a9e9a0aeb5fb466a4e56fb2315ae7a84b09105bf92628a7faad701ca",
+      "baseline_path": "carr-library/scripts/replay_p7_selected_development.py",
+      "baseline_blob": "88b5f596379988a7d3ec96b9ed5b377e359d809c"
+    },
+    {
+      "path": "carr-library/scripts/qualify_p8_regressions.py",
+      "kind": "added",
+      "blob": "0e067a161d190cc87f170fe462caabba457aabea",
+      "bytes": 39203,
+      "sha256": "b7bf8413259e66c83cb0877acb9bd1c28933ceb39f37acf2f4757d4cf8da7c60",
+      "baseline_path": "carr-library/scripts/qualify_p7_regressions.py",
+      "baseline_blob": "4462caed07820b2bc461fa2516dd2a77801f3d34"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_runtime.py",
+      "kind": "added",
+      "blob": "79b206d438200e551653b465c8d09ae6dbe62a05",
+      "bytes": 9011,
+      "sha256": "2d02748421e73bcd1e245f7caedf7c8ac7e5ba01e30ebf5c89a05e56bd54c6e0",
+      "baseline_path": "carr-library/tests/search/test_plan6_p7_runtime.py",
+      "baseline_blob": "1374fb1661c1ff56f58781974261c7f532fa941a"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_candidate_receipts.py",
+      "kind": "added",
+      "blob": "ffaf7b8984662a533fc1b83d73f23b11285c24d1",
+      "bytes": 17490,
+      "sha256": "93d4fc8bcd01f1eb12baba8ae96c1b83b369766fafc369d241987fae924741b3",
+      "baseline_path": "carr-library/tests/search/test_plan6_p7_candidate_receipts.py",
+      "baseline_blob": "15bb815d3df15a2c2b71c43765a5797eb8677530"
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p8_product_replay.py",
+      "kind": "added",
+      "blob": "e170874a806ece67f5ef05ef4c92d40370a66686",
+      "bytes": 24292,
+      "sha256": "14e408b6ce84de12b72a686b293e9cbd1a8b84903b59645bd4781ef22fef4094",
+      "baseline_path": "carr-library/tests/search/test_plan6_p7_product_replay.py",
+      "baseline_blob": "f130a95de24b40945d0efc17125cd9156706c7dc"
+    },
+    {
+      "path": "carr-library/tests/search/test_p8_regression_qualification.py",
+      "kind": "added",
+      "blob": "cde6af70f727a0d7dcc4215aa47a0e8a45f69244",
+      "bytes": 42525,
+      "sha256": "809497c57cda341b901b0d44936f11cf75f11d98c6295e58f6185c02e7714516",
+      "baseline_path": "carr-library/tests/search/test_p7_regression_qualification.py",
+      "baseline_blob": "6f5ee541fe04229bc3aaa8c759748d642df3db66"
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-p8-runtime-20261210/INTEGRATION.json",
+      "kind": "added",
+      "blob": "cbcc32a7d37aee7725c4e52aa660d62ad6b90608",
+      "bytes": 22423,
+      "sha256": "26a63ba13a74575b4458a0541cd9a3b8f39b6ccbb6a79b5b8f52ce5688fbc595",
+      "baseline_path": "carr-library/docs/acceptance/res11-p7-runtime-20261209/INTEGRATION.json",
+      "baseline_blob": "32df947881f1a1cd251d9680e718fd8c31a282fc"
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/p8-regression-qualification-protocol.json",
+      "kind": "added",
+      "blob": "e60dea68c80c7623fc31b50422a04ca40ac3c696",
+      "bytes": 16332,
+      "sha256": "bef773bb7cd04ea32f2717c59e5f772ef1b66288749338a5162e58222a91c24a",
+      "baseline_path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/p7-regression-qualification-protocol.json",
+      "baseline_blob": "bba39dfe51bc68a533900861672fb3e435ca2c52"
+    },
+    {
+      "path": ".github/workflows/res11-p8-ordinary-regression.yml",
+      "kind": "added",
+      "blob": "ae5ebd83953e9860698e6f2f093b54dd3688ea4d",
+      "bytes": 36122,
+      "sha256": "a2d0d2eafe003d792fc4cd13a4bad1f10185a686485621c90f5ddde1de780cd0",
+      "baseline_path": ".github/workflows/res11-p7-ordinary-regression.yml",
+      "baseline_blob": "391f13b61e22fe8a35f3e338ddee765cdb9573b0"
+    },
+    {
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "kind": "modified",
+      "blob": "01694dc03c5b414103fb0ba87b5c6d2b196bb39d",
+      "bytes": 45490,
+      "sha256": "2441057f37460f6125f53d3abc9ec90a7c621a71a908bb7b6a24b1c1c397b5be",
+      "baseline_path": "carr-library/scripts/evaluate_retrieval.py",
+      "baseline_blob": "0c6b683a330eca63d7b109cc6dde43044acffa0f"
+    },
+    {
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "kind": "modified",
+      "blob": "ec028e87e962b564d0574c87e56751ba01d227e5",
+      "bytes": 47549,
+      "sha256": "e3676df2aed903a1e80207ef608bb269be5a60b2ff23552d85640df7effd53ac",
+      "baseline_path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "baseline_blob": "b329859f9c7eedb85a5ed12730fa4b7cea8244b1"
+    },
+    {
+      "path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "kind": "modified",
+      "blob": "c895ceb327dc50a2654078e73220c493d323b51a",
+      "bytes": 38610,
+      "sha256": "ecd38631ec0f2921316e88486c1c9f64659f32329970c4b5acdfe682b1ba6286",
+      "baseline_path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "baseline_blob": "5c5e5ab137528a066ba751570bcd3cd9eddd7e18"
+    }
+  ],
+  "baseline_source_bindings": [
+    {
+      "path": "carr-library/src/carr_library/semantic_p7_runtime.py",
+      "blob": "088106891a69333440f4b9668868caa060be50d5",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/scripts/replay_p7_selected_development.py",
+      "blob": "88b5f596379988a7d3ec96b9ed5b377e359d809c",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/scripts/qualify_p7_regressions.py",
+      "blob": "4462caed07820b2bc461fa2516dd2a77801f3d34",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_runtime.py",
+      "blob": "1374fb1661c1ff56f58781974261c7f532fa941a",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_candidate_receipts.py",
+      "blob": "15bb815d3df15a2c2b71c43765a5797eb8677530",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/tests/search/test_plan6_p7_product_replay.py",
+      "blob": "f130a95de24b40945d0efc17125cd9156706c7dc",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/tests/search/test_p7_regression_qualification.py",
+      "blob": "6f5ee541fe04229bc3aaa8c759748d642df3db66",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/docs/acceptance/res11-p7-runtime-20261209/INTEGRATION.json",
+      "blob": "32df947881f1a1cd251d9680e718fd8c31a282fc",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/docs/evidence/res11-plan6-remediation-20261209/p7-regression-qualification-protocol.json",
+      "blob": "bba39dfe51bc68a533900861672fb3e435ca2c52",
+      "at_first_source": true
+    },
+    {
+      "path": ".github/workflows/res11-p7-ordinary-regression.yml",
+      "blob": "391f13b61e22fe8a35f3e338ddee765cdb9573b0",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "blob": "0c6b683a330eca63d7b109cc6dde43044acffa0f",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "blob": "b329859f9c7eedb85a5ed12730fa4b7cea8244b1",
+      "at_first_source": true
+    },
+    {
+      "path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "blob": "5c5e5ab137528a066ba751570bcd3cd9eddd7e18",
+      "at_first_source": true
+    }
+  ],
+  "shared_inverses": [
+    {
+      "path": "carr-library/scripts/evaluate_retrieval.py",
+      "exact": true
+    },
+    {
+      "path": "carr-library/scripts/verify_retrieval_receipt.py",
+      "exact": true
+    },
+    {
+      "path": "carr-library/scripts/qualify_independent_retrieval.py",
+      "exact": true
+    }
+  ],
+  "actual_original_bindings": {
+    "source": "f4e0052574ac093ae83183fc533265a815c8dcd2",
+    "run_id": 48492342637,
+    "attempt": 1,
+    "archive": "6edcb8b41c38b4e50c5557cfd2c5c9fbf171eb13",
+    "all_paths_read_at_target_donor": [
+      {
+        "role": "selection",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-development-20261210/firstf4e005/selection.json",
+        "blob": "499dcc1452a9cc05d4c55deaacd572692b47d193",
+        "bytes": 13611,
+        "sha256": "937ea56b85cdf4923287693a80fe390ac94ffb7da2392ebebddce1668d04af57"
+      },
+      {
+        "role": "features",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p8-development-20261210/firstf4e005/features.json",
+        "blob": "0a882839fc5bace95a68f7af201809a7f71c514a",
+        "bytes": 626132,
+        "sha256": "dd3065b0db669f2c8d8080bb870cd188c9229f0c32e7b2be97fbca06ec758b0b"
+      },
+      {
+        "role": "protocol",
+        "path": "carr-library/docs/acceptance/res11-p8-development-20261209/PROTOCOL.json",
+        "blob": "ad518ce3855b17c177fd4ae018677b6cbc396dc8",
+        "bytes": 49227,
+        "sha256": "1380744b23421c0574b5847643674128dd041145aaf5cf14397ed0a3db4b7330"
+      },
+      {
+        "role": "p7_intake",
+        "path": "carr-library/docs/release-control/evidence/plan6-first-p7-ordinary-20261209/root-intake.json",
+        "blob": "4106d6103aaf8cc1fe3766681a91a79cdad41f6d",
+        "bytes": 100484,
+        "sha256": "bd89f9e17e21f91b2f30f316eac8b657fc14ac29cab358999ea0f072c6922aaf"
+      },
+      {
+        "role": "pair_scorer",
+        "path": "carr-library/src/carr_library/semantic_p8.py",
+        "blob": "51f67da9b218860292e8d4c49d661c2d2a2f73bf",
+        "bytes": 17929,
+        "sha256": "8519f3f5720988dccae601da8188208110180ecb6c96221efd3f1bb4f9c103e6"
+      },
+      {
+        "role": "pair_registry",
+        "path": "carr-library/src/carr_library/semantic_p8_registry.py",
+        "blob": "0d5f26cac7d28b39a2c944da3978534d20e3834b",
+        "bytes": 23611,
+        "sha256": "3760fb79720f416a8422b9329665c03cae8b90a45adece83791b0e884bbaaa6c"
+      }
+    ],
+    "root_original_review": {
+      "blob": "e3b9c28ed993e1e3ed9ad0618c139e97b3f1d03d",
+      "sha256": "deba68cebbdd31f1244e2abb73c5cdd9fa605b2620ce6e71a02604e94125ace6"
+    },
+    "independently_recomputed_arithmetic": {
+      "scopes": 384,
+      "anchors": 384,
+      "raw_mask_matches": true,
+      "product_mask_matches": true,
+      "score_float32_bytes_and_binary64_differences_exact": true,
+      "graph_contract_matches": true,
+      "high": -7.295455455780029,
+      "low": -7.295953750610352,
+      "midpoint": -7.29570460319519,
+      "cutoff_hex": "-0x1.d2ecd30000000p+2",
+      "admitted": 75,
+      "rejected": 309,
+      "counts": {
+        "overall": {
+          "positive": 36,
+          "negative": 348,
+          "retained_positive": 36,
+          "admitted_negative": 39
+        },
+        "uk": {
+          "positive": 12,
+          "negative": 116,
+          "retained_positive": 12,
+          "admitted_negative": 15
+        },
+        "en": {
+          "positive": 12,
+          "negative": 116,
+          "retained_positive": 12,
+          "admitted_negative": 9
+        },
+        "sk": {
+          "positive": 12,
+          "negative": 116,
+          "retained_positive": 12,
+          "admitted_negative": 15
+        }
+      },
+      "negative_subgroups": {
+        "wrong-edition": 17,
+        "original-negative": 22
+      },
+      "high_witness": [
+        70
+      ],
+      "low_witness": [
+        367
+      ]
+    },
+    "independently_checked_original_fixture": {
+      "fixture_blob": "598e51aa8d067ccb369bcff47b013488164e8ba0",
+      "fixture_sha256": "3c509f5fd0d5d877807eea942dbe8bc8527828d33e37e518f5bee6e5883cf683",
+      "documents": 16,
+      "queries": 24,
+      "all384_full_query_document_window_hashes_and_ordinals": true,
+      "original_labels_and_languages_exact": true,
+      "historical_comparisons": {
+        "p3": {
+          "old_admitted": 89,
+          "changed_ordinals": [
+            13,
+            56,
+            57,
+            72,
+            97,
+            113,
+            115,
+            127,
+            132,
+            199,
+            209,
+            266,
+            268,
+            272,
+            292,
+            302,
+            339,
+            367
+          ]
+        },
+        "p4": {
+          "old_admitted": 88,
+          "changed_ordinals": [
+            13,
+            56,
+            57,
+            72,
+            97,
+            113,
+            115,
+            127,
+            132,
+            199,
+            209,
+            266,
+            268,
+            292,
+            302,
+            339,
+            367
+          ]
+        },
+        "p5": {
+          "old_admitted": 65,
+          "changed_ordinals": [
+            13,
+            29,
+            56,
+            57,
+            73,
+            78,
+            100,
+            113,
+            132,
+            176,
+            192,
+            196,
+            206,
+            294,
+            302,
+            313,
+            330,
+            331,
+            332,
+            336
+          ]
+        },
+        "p6": {
+          "old_admitted": 75,
+          "changed_ordinals": [
+            45,
+            55,
+            56,
+            57,
+            72,
+            88,
+            100,
+            192,
+            199,
+            209,
+            221,
+            266,
+            268,
+            272,
+            285,
+            292,
+            293,
+            313,
+            330,
+            331,
+            332,
+            336,
+            337,
+            338,
+            339,
+            367
+          ]
+        },
+        "p7": {
+          "old_admitted": 88,
+          "changed_ordinals": [
+            13,
+            56,
+            57,
+            72,
+            97,
+            100,
+            113,
+            114,
+            115,
+            192,
+            199,
+            209,
+            221,
+            266,
+            267,
+            268,
+            272,
+            285,
+            292,
+            293,
+            313,
+            331,
+            338,
+            339,
+            367
+          ]
+        }
+      }
+    },
+    "exact_hex_to_binary64": true,
+    "selected_numeric_rule": "The original fixed all-positive inclusive mask uses the first strict midpoint between original scores at ordinals 70 and 367. Both all384 raw and product masks match the preserved selector outputs. No numeric adjustment, epsilon, retry or exposed-score selection was performed in this review or introduced by this donor.",
+    "negative_development_labels_used_for_numeric_midpoint": true,
+    "exposed_scores_used": false,
+    "epsilon": null,
+    "limitations": "Development arithmetic and source identity are not an ordinary replay or independent quality PASS. Cross-host/native numeric equivalence still requires the frozen actual ordinary replay."
+  },
+  "runtime_and_resources": {
+    "prior_independent_scorer_review": {
+      "blob": "ac580263ce5929e950eea7c01232e36ebc785aa0",
+      "bytes": 14096,
+      "sha256": "8d05af11fed64449599b77a8e8a00de1bfafcd95169d549b93497006f05e6e5e"
+    },
+    "unchanged_scorer_blob": "51f67da9b218860292e8d4c49d661c2d2a2f73bf",
+    "unchanged_registry_blob": "0d5f26cac7d28b39a2c944da3978534d20e3834b",
+    "whole_query_identity": "5d1d26d946cfc8068133cdc0239b7f47cc31e346bc400ddcb48a494adb7880d8",
+    "independently_recomputed_joint_manifest_identity": "08820d5a0ee83b4c1680d193e5f519db7666beaae76f671f9c965971fd625d14",
+    "exact_runtime_resource_files": [
+      {
+        "local": "model_no_yes.onnx",
+        "bytes": 1064033018,
+        "sha256": "2f17ea187d0313917a5ddc94cc06d3e567e8ff31c98240679d2c36f5019af604"
+      },
+      {
+        "local": "tokenizer.json",
+        "bytes": 11422654,
+        "sha256": "aeb13307a71acd8fe81861d94ad54ab689df773318809eed3cbe794b4492dae4"
+      }
+    ],
+    "causal_contract": "Exactly 59 native inputs: three int64 complete-pair inputs plus 56 fresh float32[1,8,0,128] empty KV tensors per independent pair. The runtime ABI dictionary exactly matches the first actual original feature record and sealed manifest.",
+    "output_contract": "Exactly one float32[1,2] output named __res11_p8_no_yes__logits, columns no then yes; each converted to Python binary64 before subtraction. No sigmoid, generated token, score cache or reused past state.",
+    "whole_pair_authority": "Official fixed prefix + entire formatted instruction/query/document body + suffix, encoded without truncation/padding; <=512 total tokens and batch1. Existing first4 whole-query-eligible windows and original ordering are preserved.",
+    "execution": "CPUExecutionProvider sequential; intra threads2, inter threads1; generated tokens0.",
+    "admission": "Inherited whole-query/source/rank path and lexical OR; global query floor0.435, selected-edition floor0.25, minimum similarity0.25. Only same-window admission uses the frozen causal yes-minus-no cutoff.",
+    "profiles": [
+      {
+        "scope": "catalog",
+        "identity": "42f18fa91f1771e45dda2f3e823d2d795b24e95bcb4f27f2d1ea9fed1768f1b7",
+        "parent_profile_identity": "fbbc5b9f13e6dce47f8f4f17e5c29c7e91f06c9317d4bfb0160da0f871ea2aca",
+        "computed_identity_exact": true,
+        "whole_query_parent_and_floors_preserved": true,
+        "descriptor_from_original_selection_exact": true
+      },
+      {
+        "scope": "selected_edition",
+        "identity": "b46f962e024f3283639482acd5d0249e1c2395806ec57a7d96a8dded712d2a50",
+        "parent_profile_identity": "664571e3fe625fa32393f07b5c1f1f04fb933053c8adc97be7c1628200adf243",
+        "computed_identity_exact": true,
+        "whole_query_parent_and_floors_preserved": true,
+        "descriptor_from_original_selection_exact": true
+      }
+    ],
+    "profile_dictionary_hashes_independently_recomputed": true,
+    "shared_resource_verifier": "P8 resource validator is the exact P7 namespace adaptation except accurate derived-resource error text; admission validator is namespace-only. Both require exact immutable manifests, before/after verification, distinct absolute local resource paths, exact versions and exact actual ABI.",
+    "public_resource_scope": "Existing fixed preparation Actions artifact acquisition is the reviewed first CI transport. Permanent public product acquisition/derivation remains a distinct previously stated lane; this review does not create default activation."
+  },
+  "replay": {
+    "scopes": 384,
+    "actual_search_path": "One ordinary LibraryApp.search per frozen scope, explicit exact P8 class, two authenticated local resources.",
+    "strict_cutoff": -7.29570460319519,
+    "strict_cutoff_hex": "-0x1.d2ecd30000000p+2",
+    "exact_namespace_only_functions": [
+      "continuation_decision",
+      "bind_product_replay",
+      "main"
+    ],
+    "completed_binder_preserved_conditions": "Full original selection/fixture/protocol/source before/after, exact candidate/model/runtime identities, all384 COMPLETE rows and source-verified returns, honest model construction counts, resources reverified/released, no errors/diagnostic overrides/extra observers/calls, finite total time below1200, exact summaries and original historical predictions.",
+    "new_history": "Adds original P7 selected bits and actual/expected P7 comparisons to the already-preserved P3/P4/P5/P6 history without changing old decisions.",
+    "continuation": "Only a fully bound complete replay with a real nonempty recomputed prediction mismatch and no other failure may continue to remaining diagnostics. Original status FAIL and process exit2 are retained; status alone never authorizes continuation.",
+    "strict_acceptance": "bind_product_replay still rejects the same mismatch. Final qualification recomputes completed replay and appends exact_prediction_parity to failures; no continuation can create final PASS.",
+    "normal_case": "Only exact MATCH uses process exit0; any inconsistent status/exit or fabricated mismatch is rejected.",
+    "cooperative_scope_seconds": 60,
+    "cooperative_total_seconds": 1200,
+    "hard_replay_seconds": 1230,
+    "kill_grace_seconds": 10,
+    "timing_note": "The unchanged per-search 60-second budget is cooperative. This source review does not recast it as an independently measured hard per-scope deadline.",
+    "arithmetic_not_execution": true
+  },
+  "quality": {
+    "primary_reports": 21,
+    "quality_scopes": 15,
+    "cohorts": [
+      "EXPOSED_V1",
+      "EXPOSED_V2",
+      "EXPOSED_V3_FORMAT2",
+      "EXPOSED_V4_HISTORICAL_FILENAME_ONLY",
+      "EXPOSED_V5"
+    ],
+    "fresh_cohorts": 0,
+    "production_activation": false,
+    "quality_policy_sha256": "09aea2fd80e0b92ba57e8af4f9a698e22bbce0bc4683de2db7d3f31082282d62",
+    "legacy_reference_sha256": "444468db431c8654cf95dbf482860ead676c89bc883426f6c725c94954af9ece",
+    "exact_preserved_protocol_fields": [
+      {
+        "name": "primary_reports",
+        "exact": true
+      },
+      {
+        "name": "quality_reports",
+        "exact": true
+      },
+      {
+        "name": "legacy_aliases",
+        "exact": true
+      },
+      {
+        "name": "paired_rankings",
+        "exact": true
+      },
+      {
+        "name": "calibration_gate",
+        "exact": true
+      },
+      {
+        "name": "quality_policy_sha256",
+        "exact": true
+      },
+      {
+        "name": "legacy_reference_sha256",
+        "exact": true
+      },
+      {
+        "name": "exposed_v5_history",
+        "exact": true
+      },
+      {
+        "name": "exposed_cohort_roles",
+        "exact": true
+      }
+    ],
+    "unchanged_namespace_quality_helpers": [
+      "bind_source",
+      "bind_fixed_inputs",
+      "load_exposed_v5",
+      "preflight_extra_queries",
+      "preflight_cohort_queries",
+      "read_artifacts",
+      "fixture_for",
+      "bind_all_primary",
+      "check_paired_rankings",
+      "calibration_decision",
+      "assess_cohorts",
+      "validate_legacy_p8_reports"
+    ],
+    "inventory": "One calibration report, five legacy axes at both diverse/relevance rankings, and five exposed cohorts at both topic/selected scopes. Five diverse aliases remain exact original bytes. All21 receipts and all15 quality scopes are required.",
+    "policy": "Existing labels, original layouts, ranking binding, source authority, quality arithmetic and thresholds are unchanged; no wrong-axis report, missing primary, unbound model/source, or incomplete replay can be promoted.",
+    "p7_first_failure_history": {
+      "intake_blob": "4106d6103aaf8cc1fe3766681a91a79cdad41f6d",
+      "intake_sha256": "bd89f9e17e21f91b2f30f316eac8b657fc14ac29cab358999ea0f072c6922aaf",
+      "source": "8812860db7ba03cc9dc9fe213017eabbeba1bf50",
+      "run": 48468655819,
+      "attempt": 1,
+      "status": "FAIL",
+      "prediction_mismatch_ordinals": [
+        132,
+        336
+      ],
+      "primary_reports": 21,
+      "quality_scopes": 15,
+      "failures": 8,
+      "original_outputs_replaced": false,
+      "independently_read_and_matched_to_new_binding": true
+    },
+    "actual_quality": "NOT_ASSESSED",
+    "whole_plan_acceptance": "NOT_DECIDED"
+  },
+  "tests_reviewed_at_source": {
+    "existing_source_suites": 56,
+    "new_p8_source_suites": 7,
+    "total_source_suites_each_os": 63,
+    "added_suites": [
+      "tests/search/test_plan6_p8_pair_scorer.py",
+      "tests/search/test_plan6_p8_development.py",
+      "tests/search/test_plan6_p8_acquisition.py",
+      "tests/search/test_plan6_p8_runtime.py",
+      "tests/search/test_plan6_p8_candidate_receipts.py",
+      "tests/search/test_plan6_p8_product_replay.py",
+      "tests/search/test_p8_regression_qualification.py"
+    ],
+    "old_suite_paths_all_retained_once": true,
+    "runtime_controls": "Real inherited rank and LibraryApp source/copy path with inert pair scorer; exact inclusive cutoff, global/selected floor precedence, first4 anchors, fifth-window refusal, cancellation, configuration downgrade refusal, historical P6/P7 profile identity.",
+    "resource_controls": "Missing or same resources, exact graph ABI/cache inventory/output width/no-yes ordering, false historical resource identity, module/version/path/diagnostic/source metadata and ordinary class checks.",
+    "true_parity_only_control": "A genuine completed synthetic replay flips the original positive scope155 result, recomputes all summaries/historical comparisons, proves diagnostic continuation with unchanged FAIL/exit2 and rejects product acceptance. Report is not mutated.",
+    "preserved_negative_continuation_controls": [
+      "missing-scope",
+      "incomplete-scope",
+      "foreign-result",
+      "forged-prediction",
+      "changed-selection",
+      "changed-source",
+      "changed-source-after",
+      "changed-resource",
+      "unsealed-resource",
+      "changed-runtime",
+      "unreleased-runtime",
+      "first-error",
+      "cleanup-error",
+      "deadline-error",
+      "too-late",
+      "nonfinite-time",
+      "forged-summary",
+      "forged-history",
+      "status-match",
+      "no-real-mismatch",
+      "wrong-exit",
+      "boolean-exit",
+      "other-exit"
+    ],
+    "negative_control_count": 23,
+    "meaningful_negative_delta": "The existing forged-history category now increments p6_comparison.old_admitted; it remains an actual mismatch independent of changed-ordinal list contents. The 23 categories are preserved, not claimed byte-identical as a whole.",
+    "new_midpoint_controls": [
+      "interval",
+      "lower-witness",
+      "raw-mask",
+      "product-mask",
+      "equality",
+      "exposed",
+      "epsilon"
+    ],
+    "midpoint_controls_authority": "Selection hash is deliberately rebound in the inert test so each semantic declaration check is exercised, with constructor forbidden.",
+    "execution_status": "NOT_RUN_BY_REVIEWER; required existing CI remains authoritative."
+  },
+  "workflow_review": {
+    "path": ".github/workflows/res11-p8-ordinary-regression.yml",
+    "blob": "ae5ebd83953e9860698e6f2f093b54dd3688ea4d",
+    "sha256": "a2d0d2eafe003d792fc4cd13a4bad1f10185a686485621c90f5ddde1de780cd0",
+    "first_attempt_only": true,
+    "source_matrix": [
+      "ubuntu-24.04",
+      "windows-2022"
+    ],
+    "matrix_fail_fast": false,
+    "source_suites_each": 63,
+    "actual_job_needs_complete_source_matrix": true,
+    "source_timeout_minutes": 25,
+    "actual_windows_job_timeout_minutes": 70,
+    "pair_acquisition": "The unchanged acquire_p8_development fixed artifact reader runs once with explicit destination and original metadata evidence directory. Only the actual acquisition job has actions:read; token is scoped to that acquisition step.",
+    "acquisition_cooperative_seconds": 300,
+    "acquisition_hard_seconds": 330,
+    "kill_grace_seconds": 10,
+    "no_retries": true,
+    "original_evidence": "Full process/exit/partial records retained, complete ordinary continuation checked before quality evaluation, model/resource metadata uploaded, failed first acquisition bytes retained.",
+    "native_isolation_and_cleanup": "Inherited exact P7 process-scoped firewall workflow retained, including owned interpreter identity, liveness before removal, original profile restoration and final comparison. No broad cleanup or weakened native bound introduced.",
+    "qualification": "Always-run final read-only qualifier requires full original receipts, strict replay and restored native isolation; it performs no model replay.",
+    "no_default_or_application_installation_changes": true,
+    "actual_marker_placeholders_remaining": [],
+    "changed_path_windows_limit": {
+      "checkout_root": "D:\\a\\AudioTacticalFPS\\AudioTacticalFPS",
+      "changed_paths_checked": 13,
+      "maximum_absolute_utf16_length": 140,
+      "below260": true
+    },
+    "note": "Parent original-evidence archive and its accepted paths remain unchanged. This review adds no new gate, runtime budget or rerun."
+  },
+  "conclusion": "Approve this exact 13-file source donor for the already-required published-source gates and first finite ordinary campaign. Acceptance remains pending the actual 384 replay, all21 reports/all15 scopes, cleanup and independent original outcome review. Neither development arithmetic nor this source review marks D12-B or Plan6 DONE."
+}
