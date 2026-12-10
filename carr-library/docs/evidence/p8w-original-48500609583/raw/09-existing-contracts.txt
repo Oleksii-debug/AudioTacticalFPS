@@ -1,0 +1,718 @@
+RUN: required suite: tests/audio/test_owned_audio_processes.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\p8w-contracts\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 27 items
+
+tests/audio/test_owned_audio_processes.py::test_process_liveness_probe_does_not_resurrect_a_reaped_child[before-open] PASSED [  3%]
+tests/audio/test_owned_audio_processes.py::test_process_liveness_probe_does_not_resurrect_a_reaped_child[during-read] PASSED [  7%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg] PASSED [ 11%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-identity] PASSED [ 14%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-speech] PASSED [ 18%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-stream] PASSED [ 22%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-ffmpeg] PASSED [ 25%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-identity] PASSED [ 29%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-speech] PASSED [ 33%]
+tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[cancel-stream] PASSED [ 37%]
+tests/audio/test_owned_audio_processes.py::test_engine_stdin_is_explicit_readonly_and_echo_remains_compatible PASSED [ 40%]
+tests/audio/test_owned_audio_processes.py::test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock PASSED [ 44%]
+tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[KeyboardInterrupt] PASSED [ 48%]
+tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[SystemExit] PASSED [ 51%]
+tests/audio/test_owned_audio_processes.py::test_stop_defers_its_initial_interrupt_before_unwinding_native_resources[KeyboardInterrupt] PASSED [ 55%]
+tests/audio/test_owned_audio_processes.py::test_stop_defers_its_initial_interrupt_before_unwinding_native_resources[SystemExit] PASSED [ 59%]
+tests/audio/test_owned_audio_processes.py::test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early PASSED [ 62%]
+tests/audio/test_owned_audio_processes.py::test_stream_thread_admission_failure_reaps_actual_owned_child[construct] PASSED [ 66%]
+tests/audio/test_owned_audio_processes.py::test_stream_thread_admission_failure_reaps_actual_owned_child[start] PASSED [ 70%]
+tests/audio/test_owned_audio_processes.py::test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit[ffmpeg] PASSED [ 74%]
+tests/audio/test_owned_audio_processes.py::test_fast_codec_diagnostic_overflow_is_checked_after_actual_exit[identity] PASSED [ 77%]
+tests/audio/test_owned_audio_processes.py::test_version_identity_keeps_combined_output_hash_and_failure_diagnostics PASSED [ 81%]
+tests/audio/test_owned_audio_processes.py::test_ffmpeg_retains_error_tail_while_speech_errors_remain_redacted PASSED [ 85%]
+tests/audio/test_owned_audio_processes.py::test_ffmpeg_duration_remains_owned_by_caller_cancellation PASSED [ 88%]
+tests/audio/test_owned_audio_processes.py::test_first_cleanup_status_interrupt_still_settles_an_event_only_owner[KeyboardInterrupt] PASSED [ 92%]
+tests/audio/test_owned_audio_processes.py::test_first_cleanup_status_interrupt_still_settles_an_event_only_owner[SystemExit] PASSED [ 96%]
+tests/audio/test_owned_audio_processes.py::test_confirmed_family_cleanup_is_idempotent_without_resignalling_pid PASSED [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-fuweovoi\junit.xml -
+============================= slowest 5 durations =============================
+0.33s call     tests/audio/test_owned_audio_processes.py::test_synchronous_cleanup_keeps_streams_and_cross_thread_file_lock
+0.26s call     tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[SystemExit]
+0.26s call     tests/audio/test_owned_audio_processes.py::test_wait_defers_interrupt_until_the_retained_owner_is_quiescent[KeyboardInterrupt]
+0.26s call     tests/audio/test_owned_audio_processes.py::test_startup_pending_cleanup_does_not_close_explicit_caller_streams_early
+0.17s call     tests/audio/test_owned_audio_processes.py::test_adapter_reaps_actual_descendant_after_its_leader_exits[normal-exit-ffmpeg]
+============================= 27 passed in 3.05s ==============================
+PASS: tests/audio/test_owned_audio_processes.py: junit_passed=27, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=3.95
+RUN: required suite: tests/packaging/test_local_model_setup.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\p8w-contracts\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 35 items
+
+tests/packaging/test_local_model_setup.py::test_real_reviewed_plan_is_inert PASSED [  2%]
+tests/packaging/test_local_model_setup.py::test_old_windows_controller_is_refused_before_touching_assets PASSED [  5%]
+tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[] PASSED [  8%]
+tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[NO] PASSED [ 11%]
+tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[yes] PASSED [ 14%]
+tests/packaging/test_local_model_setup.py::test_declining_never_downloads_or_creates_output[reply3] PASSED [ 17%]
+tests/packaging/test_local_model_setup.py::test_unattended_download_requires_license_consent PASSED [ 20%]
+tests/packaging/test_local_model_setup.py::test_actual_interactive_preparation_publishes_exact_verified_inventory PASSED [ 22%]
+tests/packaging/test_local_model_setup.py::test_existing_or_installation_target_is_preserved_before_consent PASSED [ 25%]
+tests/packaging/test_local_model_setup.py::test_bad_download_never_publishes_or_replaces_destination PASSED [ 28%]
+tests/packaging/test_local_model_setup.py::test_cancel_after_download_cleans_only_owned_stage PASSED [ 31%]
+tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[model] FAILED [ 34%]
+tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[archive] FAILED [ 37%]
+tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[lock] FAILED [ 40%]
+tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[notice] FAILED [ 42%]
+tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[extra] FAILED [ 45%]
+tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest] FAILED [ 48%]
+tests/packaging/test_local_model_setup.py::test_manifest_duplicate_fields_are_refused PASSED [ 51%]
+tests/packaging/test_local_model_setup.py::test_links_are_not_accepted_as_model_identity PASSED [ 54%]
+tests/packaging/test_local_model_setup.py::test_changed_license_blocks_plan_before_any_download PASSED [ 57%]
+tests/packaging/test_local_model_setup.py::test_start_decline_is_inert_and_does_not_hash_or_launch PASSED [ 60%]
+tests/packaging/test_local_model_setup.py::test_occupied_endpoint_refuses_without_verifying_or_adopting FAILED [ 62%]
+tests/packaging/test_local_model_setup.py::test_cancelled_start_never_creates_process FAILED [ 65%]
+tests/packaging/test_local_model_setup.py::test_fixed_argv_and_environment_never_inherit_model_or_credentials PASSED [ 68%]
+tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False] PASSED [ 71%]
+tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True] PASSED [ 74%]
+tests/packaging/test_local_model_setup.py::test_immediate_owned_process_exit_never_announces_ready PASSED [ 77%]
+tests/packaging/test_local_model_setup.py::test_exit_during_http_readiness_is_not_announced PASSED [ 80%]
+tests/packaging/test_local_model_setup.py::test_loading_http_server_is_not_a_ready_model FAILED [ 82%]
+tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[loading-status] FAILED [ 85%]
+tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[duplicate-status] FAILED [ 88%]
+tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[oversize-health] FAILED [ 91%]
+tests/packaging/test_local_model_setup.py::test_healthy_http_does_not_weaken_exact_model_admission FAILED [ 94%]
+tests/packaging/test_local_model_setup.py::test_output_capture_is_bounded_and_has_no_persistent_prompt_log PASSED [ 97%]
+tests/packaging/test_local_model_setup.py::test_pinned_archive_metadata_path_escape_is_refused PASSED [100%]
+
+================================== FAILURES ===================================
+__ test_changed_or_unlisted_asset_is_refused_before_process_creation[model] ___
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+>               reservation.bind((HOST, PORT))
+E               OSError: Network access is disabled during offline verification
+
+packaging\setup_local_model.py:337: OSError
+
+The above exception was the direct cause of the following exception:
+
+prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset0/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+which = 'model'
+
+    @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+    def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+        root, _, _ = prepared
+        setup.prepare(root)
+        path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+                'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+                'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+        selected = root / path
+        if which == 'manifest':
+            value = json.loads(selected.read_bytes())
+            value['files']['../../arbitrary.exe'] = record(b'changed')
+            selected.write_text(json.dumps(value))
+        else:
+            selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+        with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+            with pytest.raises(ValueError):
+>               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+
+tests\packaging\test_local_model_setup.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+packaging\setup_local_model.py:458: in run
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+                reservation.bind((HOST, PORT))
+            except OSError as error:
+>               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+
+packaging\setup_local_model.py:339: RuntimeError
+_ test_changed_or_unlisted_asset_is_refused_before_process_creation[archive] __
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+>               reservation.bind((HOST, PORT))
+E               OSError: Network access is disabled during offline verification
+
+packaging\setup_local_model.py:337: OSError
+
+The above exception was the direct cause of the following exception:
+
+prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset1/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+which = 'archive'
+
+    @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+    def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+        root, _, _ = prepared
+        setup.prepare(root)
+        path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+                'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+                'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+        selected = root / path
+        if which == 'manifest':
+            value = json.loads(selected.read_bytes())
+            value['files']['../../arbitrary.exe'] = record(b'changed')
+            selected.write_text(json.dumps(value))
+        else:
+            selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+        with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+            with pytest.raises(ValueError):
+>               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+
+tests\packaging\test_local_model_setup.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+packaging\setup_local_model.py:458: in run
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+                reservation.bind((HOST, PORT))
+            except OSError as error:
+>               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+
+packaging\setup_local_model.py:339: RuntimeError
+___ test_changed_or_unlisted_asset_is_refused_before_process_creation[lock] ___
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+>               reservation.bind((HOST, PORT))
+E               OSError: Network access is disabled during offline verification
+
+packaging\setup_local_model.py:337: OSError
+
+The above exception was the direct cause of the following exception:
+
+prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset2/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+which = 'lock'
+
+    @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+    def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+        root, _, _ = prepared
+        setup.prepare(root)
+        path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+                'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+                'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+        selected = root / path
+        if which == 'manifest':
+            value = json.loads(selected.read_bytes())
+            value['files']['../../arbitrary.exe'] = record(b'changed')
+            selected.write_text(json.dumps(value))
+        else:
+            selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+        with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+            with pytest.raises(ValueError):
+>               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+
+tests\packaging\test_local_model_setup.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+packaging\setup_local_model.py:458: in run
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+                reservation.bind((HOST, PORT))
+            except OSError as error:
+>               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+
+packaging\setup_local_model.py:339: RuntimeError
+__ test_changed_or_unlisted_asset_is_refused_before_process_creation[notice] __
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+>               reservation.bind((HOST, PORT))
+E               OSError: Network access is disabled during offline verification
+
+packaging\setup_local_model.py:337: OSError
+
+The above exception was the direct cause of the following exception:
+
+prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset3/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+which = 'notice'
+
+    @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+    def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+        root, _, _ = prepared
+        setup.prepare(root)
+        path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+                'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+                'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+        selected = root / path
+        if which == 'manifest':
+            value = json.loads(selected.read_bytes())
+            value['files']['../../arbitrary.exe'] = record(b'changed')
+            selected.write_text(json.dumps(value))
+        else:
+            selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+        with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+            with pytest.raises(ValueError):
+>               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+
+tests\packaging\test_local_model_setup.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+packaging\setup_local_model.py:458: in run
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+                reservation.bind((HOST, PORT))
+            except OSError as error:
+>               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+
+packaging\setup_local_model.py:339: RuntimeError
+__ test_changed_or_unlisted_asset_is_refused_before_process_creation[extra] ___
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+>               reservation.bind((HOST, PORT))
+E               OSError: Network access is disabled during offline verification
+
+packaging\setup_local_model.py:337: OSError
+
+The above exception was the direct cause of the following exception:
+
+prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset4/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+which = 'extra'
+
+    @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+    def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+        root, _, _ = prepared
+        setup.prepare(root)
+        path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+                'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+                'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+        selected = root / path
+        if which == 'manifest':
+            value = json.loads(selected.read_bytes())
+            value['files']['../../arbitrary.exe'] = record(b'changed')
+            selected.write_text(json.dumps(value))
+        else:
+            selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+        with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+            with pytest.raises(ValueError):
+>               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+
+tests\packaging\test_local_model_setup.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+packaging\setup_local_model.py:458: in run
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+                reservation.bind((HOST, PORT))
+            except OSError as error:
+>               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+
+packaging\setup_local_model.py:339: RuntimeError
+_ test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest] _
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+>               reservation.bind((HOST, PORT))
+E               OSError: Network access is disabled during offline verification
+
+packaging\setup_local_model.py:337: OSError
+
+The above exception was the direct cause of the following exception:
+
+prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_changed_or_unlisted_asset5/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+which = 'manifest'
+
+    @pytest.mark.parametrize('which', ['model', 'archive', 'lock', 'notice', 'extra', 'manifest'])
+    def test_changed_or_unlisted_asset_is_refused_before_process_creation(prepared, which):
+        root, _, _ = prepared
+        setup.prepare(root)
+        path = {'model': 'models/model-00001-of-00002.gguf', 'archive': 'runtime/runtime.zip',
+                'lock': 'source-lock.json', 'notice': 'notices/QWEN_LICENSE.txt',
+                'extra': 'models/unlisted.dll', 'manifest': setup.MANIFEST}[which]
+        selected = root / path
+        if which == 'manifest':
+            value = json.loads(selected.read_bytes())
+            value['files']['../../arbitrary.exe'] = record(b'changed')
+            selected.write_text(json.dumps(value))
+        else:
+            selected.write_bytes(b'x' * selected.stat().st_size if selected.exists() else b'new')
+        with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Changed input executed')):
+            with pytest.raises(ValueError):
+>               setup.run(root / setup.MANIFEST, cancelled=lambda: False)
+
+tests\packaging\test_local_model_setup.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+packaging\setup_local_model.py:458: in run
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+                reservation.bind((HOST, PORT))
+            except OSError as error:
+>               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+
+packaging\setup_local_model.py:339: RuntimeError
+________ test_occupied_endpoint_refuses_without_verifying_or_adopting _________
+
+prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_occupied_endpoint_refuses0/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+
+    def test_occupied_endpoint_refuses_without_verifying_or_adopting(prepared):
+        root, _, _ = prepared
+        setup.prepare(root)
+        with socket.socket() as foreign:
+>           foreign.bind(('127.0.0.1', 0))
+
+tests\packaging\test_local_model_setup.py:225: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<string>:26: in checked_network
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (), kwargs = {}
+
+>   ???
+E   OSError: Network access is disabled during offline verification
+
+<string>:11: OSError
+_________________ test_cancelled_start_never_creates_process __________________
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+>               reservation.bind((HOST, PORT))
+E               OSError: Network access is disabled during offline verification
+
+packaging\setup_local_model.py:337: OSError
+
+The above exception was the direct cause of the following exception:
+
+prepared = (WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/carr-ci-4l2t286f/pytest/test_cancelled_start_never_cre0/external...8002cc65e3ab3329b3919c9b9781dd67f74a6ace3174eb5194494357a'}}}}, ['fixture:archive', 'fixture:first', 'fixture:second'])
+
+    def test_cancelled_start_never_creates_process(prepared):
+        root, _, _ = prepared
+        setup.prepare(root)
+        with patch.object(setup, 'start_owned_process', side_effect=AssertionError('Cancelled start executed')):
+            with pytest.raises(InterruptedError):
+>               setup.run(root / setup.MANIFEST, cancelled=lambda: True)
+
+tests\packaging\test_local_model_setup.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+packaging\setup_local_model.py:458: in run
+    with _reserve_endpoint() as reservation, verified_runtime(manifest, cancelled=cancelled) as (lock, streams):
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    @contextmanager
+    def _reserve_endpoint():
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
+            if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+                reservation.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            try:
+                reservation.bind((HOST, PORT))
+            except OSError as error:
+>               raise RuntimeError('The local model port is already in use; no existing server was adopted or stopped.') from error
+E               RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+
+packaging\setup_local_model.py:339: RuntimeError
+________________ test_loading_http_server_is_not_a_ready_model ________________
+
+    def test_loading_http_server_is_not_a_ready_model():
+        # Actual b6000 serves /v1/models with meta:null during model loading.
+        # Its health middleware is the readiness boundary, even after HTTP binds.
+        health = [(503, b'{"error":{"message":"Loading model","code":503}}'),
+                  (200, b'{"status":"ok"}')]
+>       with readiness_server(health, model_meta={'vocab_type': 2, 'n_ctx_train': 131072}) as requests:
+
+tests\packaging\test_local_model_setup.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests\packaging\test_local_model_setup.py:354: in readiness_server
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+    self.server_bind()
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+    socketserver.TCPServer.server_bind(self)
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+    self.socket.bind(self.server_address)
+<string>:26: in checked_network
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (), kwargs = {}
+
+>   ???
+E   OSError: Network access is disabled during offline verification
+
+<string>:11: OSError
+_______ test_invalid_health_never_reads_or_admits_model[loading-status] _______
+
+raw = b'{"status":"loading"}'
+
+    @pytest.mark.parametrize('raw', [b'{"status":"loading"}',
+        b'{"status":"loading","status":"ok"}', b' ' * (setup.MAX_SMALL + 1)],
+        ids=['loading-status', 'duplicate-status', 'oversize-health'])
+    def test_invalid_health_never_reads_or_admits_model(raw):
+>       with readiness_server([(200, raw)]) as requests:
+
+tests\packaging\test_local_model_setup.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests\packaging\test_local_model_setup.py:354: in readiness_server
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+    self.server_bind()
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+    socketserver.TCPServer.server_bind(self)
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+    self.socket.bind(self.server_address)
+<string>:26: in checked_network
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (), kwargs = {}
+
+>   ???
+E   OSError: Network access is disabled during offline verification
+
+<string>:11: OSError
+______ test_invalid_health_never_reads_or_admits_model[duplicate-status] ______
+
+raw = b'{"status":"loading","status":"ok"}'
+
+    @pytest.mark.parametrize('raw', [b'{"status":"loading"}',
+        b'{"status":"loading","status":"ok"}', b' ' * (setup.MAX_SMALL + 1)],
+        ids=['loading-status', 'duplicate-status', 'oversize-health'])
+    def test_invalid_health_never_reads_or_admits_model(raw):
+>       with readiness_server([(200, raw)]) as requests:
+
+tests\packaging\test_local_model_setup.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests\packaging\test_local_model_setup.py:354: in readiness_server
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+    self.server_bind()
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+    socketserver.TCPServer.server_bind(self)
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+    self.socket.bind(self.server_address)
+<string>:26: in checked_network
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (), kwargs = {}
+
+>   ???
+E   OSError: Network access is disabled during offline verification
+
+<string>:11: OSError
+______ test_invalid_health_never_reads_or_admits_model[oversize-health] _______
+
+raw = b'                                                                                                                    ...                                                                                                                      '
+
+    @pytest.mark.parametrize('raw', [b'{"status":"loading"}',
+        b'{"status":"loading","status":"ok"}', b' ' * (setup.MAX_SMALL + 1)],
+        ids=['loading-status', 'duplicate-status', 'oversize-health'])
+    def test_invalid_health_never_reads_or_admits_model(raw):
+>       with readiness_server([(200, raw)]) as requests:
+
+tests\packaging\test_local_model_setup.py:385: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests\packaging\test_local_model_setup.py:354: in readiness_server
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+    self.server_bind()
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+    socketserver.TCPServer.server_bind(self)
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+    self.socket.bind(self.server_address)
+<string>:26: in checked_network
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (), kwargs = {}
+
+>   ???
+E   OSError: Network access is disabled during offline verification
+
+<string>:11: OSError
+___________ test_healthy_http_does_not_weaken_exact_model_admission ___________
+
+    def test_healthy_http_does_not_weaken_exact_model_admission():
+>       with readiness_server([(200, b'{"status":"ok"}')], model_meta=None) as requests:
+
+tests\packaging\test_local_model_setup.py:392: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\contextlib.py:137: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests\packaging\test_local_model_setup.py:354: in readiness_server
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:456: in __init__
+    self.server_bind()
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\http\server.py:140: in server_bind
+    socketserver.TCPServer.server_bind(self)
+D:\a\_temp\res11-p8w-source-python-3.11.18\python\Lib\socketserver.py:472: in server_bind
+    self.socket.bind(self.server_address)
+<string>:26: in checked_network
+    ???
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+args = (), kwargs = {}
+
+>   ???
+E   OSError: Network access is disabled during offline verification
+
+<string>:11: OSError
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-4l2t286f\junit.xml -
+============================= slowest 5 durations =============================
+0.36s call     tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[False]
+0.26s call     tests/packaging/test_local_model_setup.py::test_real_owned_process_and_descendant_settle_after_cancel_or_interrupt[True]
+0.15s call     tests/packaging/test_local_model_setup.py::test_actual_interactive_preparation_publishes_exact_verified_inventory
+0.10s call     tests/packaging/test_local_model_setup.py::test_immediate_owned_process_exit_never_announces_ready
+0.10s call     tests/packaging/test_local_model_setup.py::test_manifest_duplicate_fields_are_refused
+=========================== short test summary info ===========================
+FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[model] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[archive] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[lock] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[notice] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[extra] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+FAILED tests/packaging/test_local_model_setup.py::test_changed_or_unlisted_asset_is_refused_before_process_creation[manifest] - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+FAILED tests/packaging/test_local_model_setup.py::test_occupied_endpoint_refuses_without_verifying_or_adopting - OSError: Network access is disabled during offline verification
+FAILED tests/packaging/test_local_model_setup.py::test_cancelled_start_never_creates_process - RuntimeError: The local model port is already in use; no existing server was adopted or stopped.
+FAILED tests/packaging/test_local_model_setup.py::test_loading_http_server_is_not_a_ready_model - OSError: Network access is disabled during offline verification
+FAILED tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[loading-status] - OSError: Network access is disabled during offline verification
+FAILED tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[duplicate-status] - OSError: Network access is disabled during offline verification
+FAILED tests/packaging/test_local_model_setup.py::test_invalid_health_never_reads_or_admits_model[oversize-health] - OSError: Network access is disabled during offline verification
+FAILED tests/packaging/test_local_model_setup.py::test_healthy_http_does_not_weaken_exact_model_admission - OSError: Network access is disabled during offline verification
+======================== 13 failed, 22 passed in 2.91s ========================
+FAIL: pytest reported XFAIL or XPASS, or unexpected deselection, or failed/skipped phase or collection
+FAIL: tests/packaging/test_local_model_setup.py: junit_passed=22, failed=13, skipped=0, pytest_exit=1, elapsed_seconds=3.69
+RUN: required suite: tests/packaging/test_model_bundle.py
+============================= test session starts =============================
+platform win32 -- Python 3.11.18, pytest-9.0.2, pluggy-1.7.0 -- D:\a\_temp\p8w-contracts\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\a\AudioTacticalFPS\AudioTacticalFPS\carr-library
+configfile: pyproject.toml
+collecting ... collected 12 items
+
+tests/packaging/test_model_bundle.py::test_native_verifier_and_manifest PASSED [  8%]
+tests/packaging/test_model_bundle.py::test_corruption[model_optimized.onnx] PASSED [ 16%]
+tests/packaging/test_model_bundle.py::test_corruption[config.json] PASSED [ 25%]
+tests/packaging/test_model_bundle.py::test_file_set[missing] PASSED      [ 33%]
+tests/packaging/test_model_bundle.py::test_file_set[extra] PASSED        [ 41%]
+tests/packaging/test_model_bundle.py::test_file_set[remote_missing] PASSED [ 50%]
+tests/packaging/test_model_bundle.py::test_file_set[remote_extra] PASSED [ 58%]
+tests/packaging/test_model_bundle.py::test_link PASSED                   [ 66%]
+tests/packaging/test_model_bundle.py::test_drift PASSED                  [ 75%]
+tests/packaging/test_model_bundle.py::test_hardlink_to_external_file PASSED [ 83%]
+tests/packaging/test_model_bundle.py::test_linked_ancestor PASSED        [ 91%]
+tests/packaging/test_model_bundle.py::test_reparse_attribute PASSED      [100%]
+
+- generated xml file: C:\Users\RUNNER~1\AppData\Local\Temp\carr-ci-e7b_ea_y\junit.xml -
+============================= slowest 5 durations =============================
+0.01s call     tests/packaging/test_model_bundle.py::test_native_verifier_and_manifest
+0.01s setup    tests/packaging/test_model_bundle.py::test_file_set[missing]
+0.01s call     tests/packaging/test_model_bundle.py::test_drift
+0.01s setup    tests/packaging/test_model_bundle.py::test_native_verifier_and_manifest
+0.01s setup    tests/packaging/test_model_bundle.py::test_file_set[remote_extra]
+============================= 12 passed in 0.57s ==============================
+PASS: tests/packaging/test_model_bundle.py: junit_passed=12, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=1.33
+Required suites complete: 3; passed=2; failed=1
