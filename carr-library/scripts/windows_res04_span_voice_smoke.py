@@ -50,6 +50,7 @@ def main():
               'neural_synthesis': 'NOT_RUN', 'human_listening': 'NOT_RUN'}
     timers = []
     finished = False
+    close_requested = False
     studio = None
     frame = None
     gui = None
@@ -173,6 +174,13 @@ def main():
                     'selected': studio.script.GetRange(start, end),
                     'native_value': studio.script.GetValue()}
 
+        def editor_receipt():
+            return {'title': studio.title.GetValue(), 'language': studio.language.GetValue(),
+                    'voice_selection': studio.voice.GetSelection(),
+                    'input_kind_selection': studio.input_kind.GetSelection(),
+                    'output': studio.output.GetValue(), 'script_dirty': studio._script_dirty,
+                    'editing_dirty': studio.editing_dirty}
+
         def wait(predicate, label, timeout=30):
             yield predicate, label, timeout
 
@@ -224,7 +232,7 @@ def main():
                 encoding='utf-8'))['draft']['source_text'] == SOURCE)
 
         def sequence():
-            nonlocal finished
+            nonlocal finished, close_requested
             yield from wait(lambda: dialog.IsModal() and not studio.busy and not frame.working and studio.voice_rows,
                             'ordinary installed local voice discovery completes')
             check('source implementation origins', verify_implementation_origin(source=True))
@@ -236,6 +244,8 @@ def main():
                     'languages': row.get('languages', [])} for row in studio.voice_rows]
             if args.phase == 'assign':
                 baseline = controller.to_dict()
+                report['baseline_project'] = baseline
+                report['baseline_editor'] = editor_receipt()
                 yield from focus(dialog, studio.script)
                 yield from press(dialog, wx.WXK_HOME, wx.MOD_CONTROL)
                 report['selection_after_home'] = selection_receipt()
@@ -258,7 +268,13 @@ def main():
                     yield from press(dialog, wx.WXK_RIGHT, wx.MOD_SHIFT)
                 check('keyboard selection preserves emoji and CRLF source offsets',
                       selected_source_offsets(studio.script, SOURCE) == (0, len(FIRST)))
+                check('keyboard selection leaves full project unchanged', controller.to_dict() == baseline)
+                report['before_cancel_editor'] = editor_receipt()
                 yield from choose(names[0], names[1], index=0, cancel=True)
+                report['after_cancel_project'] = controller.to_dict()
+                report['after_cancel_editor'] = editor_receipt()
+                report['cancel_changed_fields'] = [key for key in baseline.keys() | report['after_cancel_project'].keys()
+                    if baseline.get(key) != report['after_cancel_project'].get(key)]
                 check('cancel leaves full project unchanged', controller.to_dict() == baseline)
                 yield from choose(names[0], names[1], index=0)
                 record = controller.span_voices
@@ -289,6 +305,7 @@ def main():
             report['saved_project_sha256'] = sha256(controller.project_path.read_bytes()).hexdigest()
             check('no model or audio leases created', ResourceBroker.for_app(root).snapshot()['leases'] == [])
             yield from focus(dialog, button(names[6]))
+            close_requested = True
             yield from press(dialog, wx.WXK_SPACE)
             yield from wait(lambda: studio.closed, 'ordinary Studio close retires owners')
             finished = True
@@ -331,14 +348,16 @@ def main():
                 studio.show()
                 # The modal can return on the final key-up before its dispatch
                 # receipt or the ordinary-close predicate gets another tick.
-                if studio.closed and not report['errors']:
-                    for _ in range(3):
+                if close_requested and studio.closed and not report['errors']:
+                    for _ in range(4):
+                        if pending is None:
+                            pending = next(gen, None)
                         if pending is None:
                             break
                         if pending[1] not in ('native key-up dispatched', 'ordinary Studio close retires owners'):
                             raise AssertionError('Studio closed before its requested native close gesture.')
                         check(pending[1], pending[0]())
-                        pending = next(gen, None)
+                        pending = None
                 check('complete requested native sequence', finished and not report['errors'])
                 check('no source import substitution after interaction', verify_implementation_origin(source=True))
                 check('no outstanding resource leases after close', ResourceBroker.for_app(root).snapshot()['leases'] == [])
