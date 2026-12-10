@@ -11,7 +11,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, windows-2022]
+        # Retain exact Linux source PASS on b3a75653f2879ff77e1792ca6fe26096f6108c44:
+        # run 48499438509, job 148989780114, 433 strict cases, artifact 16379486836.
+        # This successor changes only this workflow; all source/test bytes match.
+        os: [windows-2022]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     defaults:
@@ -35,7 +38,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.11.18'
+          python-version: '3.11.9'
       - name: Bind exact source and prepare declared dependencies
         run: |
           set -euo pipefail
@@ -88,6 +91,7 @@ jobs:
         if: always()
         run: |
           set -euo pipefail
+          mkdir -p res10-scan-settlement-results
           git diff --exit-code HEAD
           git rev-parse HEAD > res10-scan-settlement-results/final-commit.txt
       - name: Preserve original source and XML evidence
