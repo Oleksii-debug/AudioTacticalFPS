@@ -10,11 +10,16 @@ from carr_library.reader.pacing import PacedText
     ('en', 15, 'en-US', {'uk': object()}, None),
     ('en', 10, 'EN_us', {'uk': object()}, None),
     ('de', 9, 'en-US', {'uk': object()}, None),
-    ('fr', float('nan'), 'en-US', {'uk': object()}, None),
-], ids=['assigned', 'default', 'normalized-default', 'ambiguous', 'nonfinite'])
+], ids=['assigned', 'default', 'normalized-default', 'ambiguous'])
 def test_resolved_language(monkeypatch, language, margin, locale, routes, expected):
     monkeypatch.setattr(routing, '_ranker', lambda: lambda _: [(language, margin), ('xx', 0)])
     assert routing.resolve_language('A sufficiently long synthetic passage.', locale, routes) == expected
+
+
+def test_nonfinite_ranking_never_selects_the_default_voice(monkeypatch):
+    monkeypatch.setattr(routing, '_ranker', lambda: lambda _: [('fr', float('nan')), ('xx', 0)])
+    with pytest.raises(ValueError, match='invalid ranking.*explicitly selected voice'):
+        routing.resolve_language('A sufficiently long synthetic passage.', 'en-US', {'uk': object()})
 
 
 @pytest.mark.parametrize('language', ['de', 'fr', 'ja', 'uk'])
