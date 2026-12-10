@@ -1,0 +1,237 @@
+{
+  "schema": "res11-p6-independent-zero-inference-graph-source-review/1",
+  "status": "SOURCE_REVIEW_PASS_REQUIRES_FIRST_INERT_CONTROLS",
+  "reviewed_commit": "a703f4be0e92092ffd97a712121fc7a2be107a2e",
+  "reviewed_tree": "981cc69e3a116a56cb03ab36704aec955c144914",
+  "ordered_parents": [
+    "827aab246bae78f53864f24d1c0901dd799698f8",
+    "9f911dd0a13f0d2b10c36571bf908b47ee8d7d63"
+  ],
+  "donor": {
+    "commit": "9f911dd0a13f0d2b10c36571bf908b47ee8d7d63",
+    "tree": "139886a695d0a7a18d1bba3677634fde99ec4822",
+    "parent": "94db4ad68cc68a72b574b6b6bd24122c50be8f4f",
+    "added_paths": 2,
+    "modified_paths": 0,
+    "deleted_paths": 0
+  },
+  "exact_postimages": [
+    {
+      "path": ".github/workflows/res11-p6-graph-inspection.yml",
+      "git_blob": "341b27ac79760c3e32273dbd99d590fdc4a7e1b5",
+      "status": "added",
+      "bytes": 4149,
+      "sha256": "6a24e68fee8ad2532e286edd530ae86d56b145634927753fe3ac2b13675dbb3e"
+    },
+    {
+      "path": "carr-library/scripts/inspect_p6_quantized_graphs.py",
+      "git_blob": "e43ae80c7faadf46f3a8fa9d2b331b1ff0cbbc5f",
+      "status": "added",
+      "bytes": 40044,
+      "sha256": "8fc91c8cf32b93a7035aa6a478f3d7c9f60a3cfca7658878710551de3db8bf73"
+    }
+  ],
+  "comparison": {
+    "script_equals_donor": true,
+    "workflow_only_donor_delta": "Job timeout-minutes 10 -> 15.",
+    "complete_original_diagnostics_parent": "827aab246bae78f53864f24d1c0901dd799698f8",
+    "additions": 2,
+    "product_changes": 0,
+    "cutoff_changes": 0,
+    "inference_changes": 0,
+    "original_results_replaced": false
+  },
+  "fixed_inputs": {
+    "repository": "onnx-community/gte-multilingual-reranker-base",
+    "revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+    "graphs": [
+      {
+        "label": "original_p6",
+        "path": "onnx/model_quantized.onnx",
+        "bytes": 340858200,
+        "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35"
+      },
+      {
+        "label": "publisher_uint8",
+        "path": "onnx/model_uint8.onnx",
+        "bytes": 340858200,
+        "sha256": "42593339249e2d0c3e3e0a28fe12c0b099d78ebc594e6d710db00d941580063f"
+      }
+    ],
+    "maximum_graph_bytes": 681716400,
+    "maximum_attempts_each": 1,
+    "no_retry_resume_or_fallback": true
+  },
+  "reader": {
+    "onnx_version": "1.20.1",
+    "onnx_wheel_sha256": "9336b6b8e6efcf5c490a845f6afd7e041c89a56199aeda384ed7d58fb953b080",
+    "python": "3.12",
+    "dependency_versions": {
+      "numpy": "2.3.5",
+      "protobuf": "6.33.2",
+      "typing_extensions": "4.15.0",
+      "ml_dtypes": "0.5.4"
+    },
+    "dependency_scope": "ONNX wheel is hash-pinned. Other reader dependencies have exact versions and their actual package artifact identities are retained by pip --report; this review does not describe those dependencies as predeclared byte-hash pins.",
+    "load_external_data": false,
+    "shape_inference": false,
+    "tensor_value_conversion": false,
+    "operator_execution": false,
+    "onnxruntime_import_or_session": false
+  },
+  "dtype_review": {
+    "status": "PASS_STATIC_SOURCE_REVIEW",
+    "direct_sources": [
+      "Initializer TensorProto data_type and shape metadata.",
+      "Constant tensor attributes from a standard-domain producer.",
+      "Only the standard-domain DynamicQuantizeLinear schema with opset >= 11, one input and three outputs."
+    ],
+    "dynamic_quantize_outputs": {
+      "0": "UINT8",
+      "1": "FLOAT",
+      "2": "UINT8"
+    },
+    "operand_positions": {
+      "MatMulInteger": {
+        "A": 0,
+        "B": 1,
+        "A_zero_point": 2,
+        "B_zero_point": 3
+      },
+      "ConvInteger": {
+        "A": 0,
+        "B": 1,
+        "A_zero_point": 2,
+        "B_zero_point": 3
+      },
+      "QLinearMatMul": {
+        "A": 0,
+        "A_scale": 1,
+        "A_zero_point": 2,
+        "B": 3,
+        "B_scale": 4,
+        "B_zero_point": 5,
+        "Y_scale": 6,
+        "Y_zero_point": 7
+      },
+      "QLinearConv": {
+        "A": 0,
+        "A_scale": 1,
+        "A_zero_point": 2,
+        "B": 3,
+        "B_scale": 4,
+        "B_zero_point": 5,
+        "Y_scale": 6,
+        "Y_zero_point": 7,
+        "bias": 8
+      }
+    },
+    "unresolved_behavior": "Unknown/custom producers, unsupported enum values and unsupported propagation remain explicitly UNRESOLVED. Declared type metadata alone is not upgraded into a resolved producer type. Missing optional zero-point inputs remain null.",
+    "conflicts": "Duplicate initializers/producers, duplicate opset domains, conflicting declared dtypes and resolved-versus-declared dtype disagreement raise controlled diagnostic errors.",
+    "filenames_are_not_type_proof": true,
+    "external_descriptor_dtype_is_metadata_only": true
+  },
+  "scope_limits": {
+    "main_graph_only": true,
+    "nested_graphs_local_functions_sparse_initializers_training_info": "Counted explicitly and not traversed; nested graph count describes main-node graph attributes, not a recursive census.",
+    "quantized_node_scope": "Four explicitly named standard-domain integer/quantized operator forms only. Other operators/domains still appear in the full main-graph operator histogram.",
+    "runtime_kernel_or_hardware_selection": "NOT_ESTABLISHED",
+    "numeric_cause_of_original_P6_difference": "NOT_ESTABLISHED",
+    "quality_or_fix_validation": "NOT_PERFORMED"
+  },
+  "acquisition_review": {
+    "public_https_hosts_allowlisted": true,
+    "redirect_limit": 5,
+    "redirects_create_fresh_public_GET": true,
+    "credentials_or_original_headers_forwarded": false,
+    "socket_seconds": 20,
+    "requires_full_200": true,
+    "compressed_content_encoding_rejected": true,
+    "content_length_checked_if_present": true,
+    "stream_bytes_bounded_and_sha256_verified": true,
+    "no_existing_acquisition_overwrite": true,
+    "hashes_rechecked_before_and_after_parse": true,
+    "first_http_error_body": "At most 8192 original bytes retained in a separate artifact file with hash and explicit truncation flag. Signed transport URLs are omitted from ordinary exception messages."
+  },
+  "limits": {
+    "acquisition_seconds": 330,
+    "parse_seconds": 120,
+    "child_hard_seconds": 480,
+    "term_wait_seconds": 10,
+    "kill_wait_seconds": 10,
+    "inspection_step_minutes": 9,
+    "job_minutes": 15,
+    "max_graph_nodes": 100000,
+    "max_main_initializers": 100000,
+    "max_per_graph_receipt_bytes": 458752,
+    "max_total_receipt_bytes": 1048576
+  },
+  "first_error_and_output": {
+    "atomic_checkpoint_files": true,
+    "first_error_not_replaced_by_secondary_source_errors": true,
+    "hard_timeout_and_stop_state_recorded_separately": true,
+    "child_stdout_stderr_retained": true,
+    "framing": "Whole original canonical diagnostic receipt, exact byte length and SHA256, ordered base64 chunks of at most 16384 characters, and matching END digest.",
+    "stdout_frame_contingency": "A complete frame requires supervisor completion. A step interruption may leave only partial process/graph receipts; it must never be reported as COMPLETE. The always-upload step retains available first-attempt files.",
+    "source_verification": "Exact expected checkout plus tracked-source checks and the two source-file hashes before/after parsing; no product mutation."
+  },
+  "scheduling_finding": {
+    "original_problem": "The 10-minute donor ceiling, and intermediate 12-minute proposal, did not reserve the combined declared setup/control/inspection/source-state step ceilings and receipt upload.",
+    "resolution": "Final candidate changes only job ceiling to 15 minutes. Declared steps are 2 + 1 + 9 + 1 minutes, with additional job reserve for checkout/setup/upload. Graph acquisition, parsing, child and inspection-step bounds are unchanged.",
+    "remaining_limit": "Runner cancellation or infrastructure loss can still interrupt artifact upload; no source review can guarantee retention after that. Available partial receipts must retain their incomplete/error state."
+  },
+  "inert_controls": {
+    "declared_count": 30,
+    "mandatory_before_graph_acquisition": true,
+    "reviewer_execution": "NOT_RUN_NO_PYTHON_EXECUTION",
+    "source_coverage": [
+      "signed and unsigned initializer types",
+      "QLinear and convolution operand positions",
+      "custom and unknown producers remain unresolved",
+      "external data disabled",
+      "duplicate/missing inputs rejected",
+      "deadlines and exact graph identities",
+      "URL and redirect boundaries, no auth forwarding",
+      "first request only, overrun/truncation/header/hash refusal",
+      "exact output frame, nonfinite/oversize refusal",
+      "sanitized generic errors and fixed two-file source scope"
+    ]
+  },
+  "primary_onnx_sources": [
+    {
+      "url": "https://github.com/onnx/onnx/blob/v1.20.1/onnx/__init__.py",
+      "git_blob": "afb97bfc87b166615b20b3ed613b19bfdf48b853",
+      "used_for": "Confirmed load_external_data=False skips the external-data loader."
+    },
+    {
+      "url": "https://github.com/onnx/onnx/blob/v1.20.1/onnx/onnx.proto",
+      "git_blob": "c4e764190a31c6f9178d11feb85aca02a123809f",
+      "used_for": "Confirmed TensorProto type enum identities."
+    },
+    {
+      "url": "https://github.com/onnx/onnx/blob/v1.20.1/onnx/defs/quantization/defs.cc",
+      "git_blob": "7e5ba6b348e1fef42a7e91259163a29d09c48c0a",
+      "used_for": "Confirmed standard operator output or operand-role schema."
+    },
+    {
+      "url": "https://github.com/onnx/onnx/blob/v1.20.1/onnx/defs/math/defs.cc",
+      "git_blob": "d228077e761621b0da8fc876e879e494c4ff6235",
+      "used_for": "Confirmed standard operator output or operand-role schema."
+    },
+    {
+      "url": "https://github.com/onnx/onnx/blob/v1.20.1/onnx/defs/nn/defs.cc",
+      "git_blob": "88d1f7aa405fc60307953411ecadc992f3326d5b",
+      "used_for": "Confirmed standard operator output or operand-role schema."
+    }
+  ],
+  "findings": [],
+  "activities": {
+    "new_model_calls": 0,
+    "operator_executions": 0,
+    "graph_downloads_by_reviewer": 0,
+    "native_or_python_tests_by_reviewer": 0,
+    "source_or_branch_writes_by_reviewer": 0,
+    "only_write": "This isolated independent review blob."
+  },
+  "conclusion": "No remaining source-review blocker in the exact two-addition final composition. It is a finite structural diagnostic, with first inert controls still required and no inference, product qualification, cutoff change or retrospective replacement of original FAIL/INVALID evidence."
+}
