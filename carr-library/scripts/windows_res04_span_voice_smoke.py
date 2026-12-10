@@ -1,0 +1,313 @@
+"""Actual Windows selected-text voice controls and independent process reopen.
+
+Uses the ordinary Studio, installed local voice inventory, native rich edit,
+owned injected keyboard, native choice dialogs and managed save. No model,
+renderer, voice catalog, controller or modal is substituted. Physical operator,
+NVDA speech and acoustic quality are separate, unexecuted requirements.
+"""
+import argparse
+import ctypes
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import threading
+import time
+import traceback
+
+from windows_audio_effects_smoke import verify_implementation_origin
+
+SOURCE = 'First 🌿 voice sample.\r\nДругий незмінний голос.'
+FIRST = SOURCE.split('\r\n')[0]
+NAMES = {
+    'en': ('Voice for selected text...', 'Voice for selected text',
+           'Manage selected-text voices...', 'Manage selected-text voices',
+           'Remove all selected-text voices', 'Save project', 'Close Audio Studio'),
+    'uk': ('Голос для виділеного тексту...', 'Голос для виділеного тексту',
+           'Керувати голосами виділеного тексту...', 'Керування голосами виділеного тексту',
+           'Видалити всі окремі голоси виділеного тексту', 'Зберегти проєкт', 'Закрити аудіостудію'),
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--root', type=Path, required=True)
+    parser.add_argument('--language', choices=('en', 'uk'), required=True)
+    parser.add_argument('--phase', choices=('assign', 'reopen'), required=True)
+    parser.add_argument('--report', type=Path, required=True)
+    args = parser.parse_args()
+    root = args.root.resolve()
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    report = {'status': 'FAIL', 'language': args.language, 'phase': args.phase,
+              'pid': os.getpid(), 'source_commit': subprocess.check_output(
+                  ['git', 'rev-parse', 'HEAD'], text=True).strip(),
+              'harness_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
+              'source_sha256': sha256(SOURCE.encode('utf-8')).hexdigest(),
+              'checks': [], 'keyboard_events': [], 'errors': [],
+              'physical_keyboard': 'NOT_RUN', 'NVDA': 'NOT_RUN',
+              'neural_synthesis': 'NOT_RUN', 'human_listening': 'NOT_RUN'}
+    timers = []
+    finished = False
+    studio = None
+    frame = None
+    gui = None
+
+    def check(label, condition):
+        if not condition:
+            raise AssertionError(label)
+        report['checks'].append(label)
+        print('PASS: ' + label, flush=True)
+
+    try:
+        from carr_library.native_runtime import activate_bundled_runtime
+        activate_bundled_runtime()
+        import wx
+        from carr_library.application import LibraryApp
+        from carr_library.audio.managed import ManagedProjects
+        from carr_library.operations import ResourceBroker
+        from carr_library.ui.audio_studio import AudioStudioDialog, StudioController
+        from carr_library.ui.desktop_app import DesktopFrame
+        from carr_library.ui.live_reading import selected_source_offsets
+        check('actual Windows native wx', wx.Platform == '__WXMSW__')
+
+        class ProbeApp(wx.App):
+            def OnExceptionInMainLoop(self):
+                report['errors'].append(traceback.format_exc())
+                for window in wx.GetTopLevelWindows():
+                    if isinstance(window, wx.Dialog) and window.IsModal():
+                        window.EndModal(wx.ID_CANCEL)
+                return False
+
+        gui = ProbeApp(False)
+        library = LibraryApp(root)
+        frame = DesktopFrame(library, ui_language=args.language)
+        gui.SetTopWindow(frame)
+        frame.Show()
+        frame.Raise()
+        controller = StudioController(private_root=root)
+        if args.phase == 'assign':
+            check('fresh library has no saved Studio project', not ManagedProjects(root).projects())
+            controller.new(SOURCE, title='Selected text voice qualification',
+                           source_id='public-native-span-fixture/1')
+        else:
+            projects = ManagedProjects(root).projects()
+            check('independent process sees exactly one saved project', len(projects) == 1)
+            controller.open(projects[0][1])
+            check('reopened original source unchanged', controller.draft.source_text == SOURCE)
+            check('reopened exact selected source offsets', controller.span_voices is not None
+                  and len(controller.span_voices.selections) == 1
+                  and (controller.span_voices.selections[0].start,
+                       controller.span_voices.selections[0].end,
+                       controller.span_voices.selections[0].source_start,
+                       controller.span_voices.selections[0].source_end) == (0, len(FIRST), 0, len(FIRST)))
+        original_voice = controller.voice
+        studio = AudioStudioDialog(frame, controller)
+        dialog = studio.dialog
+        simulator = wx.UIActionSimulator()
+        user = ctypes.windll.user32
+        user.GetForegroundWindow.restype = ctypes.c_void_p
+        user.GetWindowThreadProcessId.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_ulong)]
+
+        def children(window):
+            for child in window.GetChildren():
+                yield child
+                yield from children(child)
+
+        def focused(control):
+            focus = wx.Window.FindFocus()
+            while focus is not None:
+                if focus == control:
+                    return True
+                focus = focus.GetParent()
+            return False
+
+        def owned(window):
+            handle = user.GetForegroundWindow()
+            pid = ctypes.c_ulong()
+            user.GetWindowThreadProcessId(handle, ctypes.byref(pid))
+            return bool(handle and handle == window.GetHandle() and pid.value == os.getpid()
+                        and wx.Window.FindFocus() is not None
+                        and wx.GetTopLevelParent(wx.Window.FindFocus()) == window)
+
+        def press(window, code, modifiers=wx.MOD_NONE):
+            check('native keyboard is owned by exact foreground window', owned(window))
+            check('Windows accepted injected key', simulator.Char(code, modifiers))
+            report['keyboard_events'].append({'key': code, 'modifiers': modifiers})
+
+        def wait(predicate, label, timeout=30):
+            yield predicate, label, timeout
+
+        def focus(window, control):
+            window.Raise()
+            control.SetFocus()
+            yield from wait(lambda: focused(control) and owned(window), 'native focus settles')
+
+        names = NAMES[args.language]
+        def button(label):
+            matches = [c for c in children(dialog) if isinstance(c, wx.Button) and c.GetName() == label]
+            check('one named native button: ' + label, len(matches) == 1)
+            return matches[0]
+
+        def modal(title):
+            return next((w for w in wx.GetTopLevelWindows() if isinstance(w, wx.SingleChoiceDialog)
+                         and w.IsModal() and w.IsShown() and w.GetParent() == dialog
+                         and w.GetTitle() == title), None)
+
+        def choose(button_label, title, *, index, cancel=False):
+            action = button(button_label)
+            yield from focus(dialog, action)
+            press(dialog, wx.WXK_SPACE)
+            yield from wait(lambda: modal(title) is not None, 'ordinary native choice modal opens')
+            choice = modal(title)
+            check('choice modal has localized accessible name', choice.GetName() == title)
+            lists = [c for c in children(choice) if isinstance(c, wx.ListBox)]
+            check('native choice contains one real list', len(lists) == 1)
+            listing = lists[0]
+            check('requested choice is present', 0 <= index < listing.GetCount())
+            if title == names[3]:
+                check('remove-all row is localized', listing.GetString(0) == names[4])
+            yield from focus(choice, listing)
+            press(choice, wx.WXK_HOME)
+            for _ in range(index):
+                press(choice, wx.WXK_DOWN)
+            yield from wait(lambda: listing.GetSelection() == index, 'keyboard selects exact choice row')
+            press(choice, wx.WXK_ESCAPE if cancel else wx.WXK_RETURN)
+            yield from wait(lambda: modal(title) is None and not studio.busy,
+                            'native choice settles through ordinary handler')
+
+        def save():
+            yield from focus(dialog, button(names[5]))
+            press(dialog, wx.WXK_SPACE)
+            yield from wait(lambda: controller.project_path is not None and not controller.dirty
+                            and not studio.editing_dirty, 'ordinary managed save completes')
+            check('managed project exists', controller.project_path.is_file())
+            check('saved immutable source exact', json.loads(controller.project_path.read_text(
+                encoding='utf-8'))['draft']['source_text'] == SOURCE)
+
+        def sequence():
+            nonlocal finished
+            yield from wait(lambda: dialog.IsModal() and not studio.busy and not frame.working and studio.voice_rows,
+                            'ordinary installed local voice discovery completes')
+            check('source implementation origins', verify_implementation_origin(source=True))
+            check('source and reading copy remain exact', controller.draft.source_text == SOURCE
+                  and controller.script == SOURCE and not controller.draft.edits)
+            check('actual discovered voice identifiers', all(type(row['id']) is str and row['id']
+                  for row in studio.voice_rows))
+            report['discovered_voices'] = [{'id': row['id'], 'name': row['name'],
+                    'languages': row.get('languages', [])} for row in studio.voice_rows]
+            if args.phase == 'assign':
+                baseline = controller.to_dict()
+                yield from focus(dialog, studio.script)
+                press(dialog, wx.WXK_HOME, wx.MOD_CONTROL)
+                press(dialog, wx.WXK_END, wx.MOD_SHIFT)
+                yield from wait(lambda: selected_source_offsets(studio.script, SOURCE) == (0, len(FIRST)),
+                                'keyboard selection preserves emoji and CRLF source offsets')
+                yield from choose(names[0], names[1], index=0, cancel=True)
+                check('cancel leaves full project unchanged', controller.to_dict() == baseline)
+                yield from choose(names[0], names[1], index=0)
+                record = controller.span_voices
+                check('assignment binds actual installed voice and exact source span', record is not None
+                      and len(record.selections) == 1 and record.selections[0].voice == studio.voice_rows[0]['id']
+                      and (record.selections[0].start, record.selections[0].end) == (0, len(FIRST)))
+                check('selected text assignment leaves default voice unchanged', controller.voice == original_voice)
+                check('selection changes no immutable original or reading text', controller.draft.source_text == SOURCE
+                      and controller.script == SOURCE and not controller.draft.edits)
+                yield from save()
+                check('saved project includes versioned selected voice record',
+                      json.loads(controller.project_path.read_text(encoding='utf-8'))['version'] == 5)
+            else:
+                before = controller.project_path.read_bytes()
+                record = controller.span_voices
+                check('reopened voice is still in actual inventory', record.selections[0].voice
+                      in {row['id'] for row in studio.voice_rows})
+                yield from choose(names[2], names[3], index=1, cancel=True)
+                check('cancel removal preserves record and saved bytes', controller.span_voices == record
+                      and controller.project_path.read_bytes() == before and not controller.dirty)
+                yield from choose(names[2], names[3], index=1)
+                check('exact chosen assignment removed', controller.span_voices is None and controller.dirty)
+                check('removal preserves original text and default voice', controller.draft.source_text == SOURCE
+                      and controller.script == SOURCE and controller.voice == original_voice)
+                yield from save()
+                check('saved project omits removed assignments', 'span_voices' not in json.loads(
+                      controller.project_path.read_text(encoding='utf-8')))
+            report['saved_project_sha256'] = sha256(controller.project_path.read_bytes()).hexdigest()
+            check('no model or audio leases created', ResourceBroker.for_app(root).snapshot()['leases'] == [])
+            yield from focus(dialog, button(names[6]))
+            press(dialog, wx.WXK_SPACE)
+            yield from wait(lambda: studio.closed, 'ordinary Studio close retires owners')
+            finished = True
+
+        gen = sequence()
+        pending = None
+        deadline = 0
+        overall = time.monotonic() + 180
+
+        def poll():
+            nonlocal pending, deadline
+            try:
+                if report['errors']:
+                    raise RuntimeError('Native event loop reported a failure.')
+                if time.monotonic() >= overall:
+                    raise TimeoutError('Selected-text native sequence exceeded 180 seconds.')
+                if pending is None:
+                    pending = next(gen)
+                    deadline = time.monotonic() + pending[2]
+                if pending[0]():
+                    check(pending[1], True)
+                    pending = None
+                elif time.monotonic() >= deadline:
+                    raise TimeoutError(pending[1])
+            except StopIteration:
+                return
+            except BaseException:
+                report['errors'].append(traceback.format_exc())
+                for window in wx.GetTopLevelWindows():
+                    if isinstance(window, wx.Dialog) and window.IsModal():
+                        window.EndModal(wx.ID_CANCEL)
+                return
+            timers.append(wx.CallLater(50, poll))
+
+        def run():
+            try:
+                timers.append(wx.CallLater(50, poll))
+                studio.show()
+                # The modal may return before the next timer observes its close.
+                if pending is not None and pending[0]() and pending[1] == 'ordinary Studio close retires owners':
+                    check(pending[1], True)
+                    next(gen, None)
+                check('complete requested native sequence', finished and not report['errors'])
+                check('no source import substitution after interaction', verify_implementation_origin(source=True))
+                check('no outstanding resource leases after close', ResourceBroker.for_app(root).snapshot()['leases'] == [])
+            except BaseException:
+                report['errors'].append(traceback.format_exc())
+            finally:
+                for timer in timers:
+                    timer.Stop()
+                frame.Close()
+                gui.ExitMainLoop()
+
+        wx.CallAfter(run)
+        gui.MainLoop()
+        owned_threads = [thread for thread in threading.enumerate()
+                         if thread is not threading.current_thread() and thread.name.startswith('audio-studio')]
+        for thread in owned_threads:
+            thread.join(2)
+        remaining = [thread.name for thread in owned_threads if thread.is_alive()]
+        check('Studio discovery executor retired', not remaining)
+        report['module_sha256'] = {name: sha256(Path(module.__file__).read_bytes()).hexdigest()
+            for name, module in tuple(sys.modules.items()) if name.startswith('carr_library.')
+            and getattr(module, '__file__', None) and Path(module.__file__).is_file()}
+        report['status'] = 'PASS' if finished and not report['errors'] else 'FAIL'
+    except BaseException:
+        report['errors'].append(traceback.format_exc())
+    finally:
+        args.report.write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+        print(json.dumps(report, ensure_ascii=False), flush=True)
+    if report['status'] != 'PASS':
+        raise SystemExit(1)
+
+
+if __name__ == '__main__':
+    main()
