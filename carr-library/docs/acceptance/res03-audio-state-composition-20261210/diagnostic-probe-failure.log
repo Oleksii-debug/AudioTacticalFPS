@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/a61788695a3a/res03-recovery-composition.py", line 234, in <module>
+    main()
+  File "/workspace/scratch/a61788695a3a/res03-recovery-composition.py", line 222, in main
+    callback(Path(temporary))
+  File "/workspace/scratch/a61788695a3a/res03-recovery-composition.py", line 171, in full_restore
+    reopen(restored, expected)
+  File "/workspace/scratch/a61788695a3a/res03-recovery-composition.py", line 157, in reopen
+    assert result.returncode == 0, result.stdout + result.stderr
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Traceback (most recent call last):
+  File "<string>", line 24, in <module>
+AssertionError: {"project": "audio-projects/a28449305a67462b8218ec1e62e65308/studio/project.json", "phase": "saved", "expected": {"kind": "research-narration-draft", "version": 1, "source_id": "independent-authored-script", "source_text": "[role Narrator voice=fixture:narrator language=en stem_layout=mono]\r\n[role Guest voice=fixture:guest language=uk stem_layout=stereo]\r\n# Arrival\r\n[music engine=ace-step model_manifest=profiles/fixture.json description=\"Original instrumental scene.\" gain=0.1]\r\nNarrator: The unchanged first line.\r\nGuest: Незмінна відповідь. 🎵\r\n", "source_sha256": "6bd325f588e642c1f408049f5e8c5482f698be2d258437176a28c448690f8357", "reading_sha256": "aca072320f4f15bc5b1ac944121ed19bc72e64ccf4d7ad6707d5bdd2bf4535b8", "edits": [{"start": 205, "end": 256, "before": "description=\"Original instrumental scene.\" gain=0.1", "after": "gain=0.1 'description=original saved music 🎵'", "reason": "Explicit script edit", "substitutions": []}]}, "actual": {"kind": "research-narration-draft", "version": 1, "source_id": "independent-authored-script", "source_text": "[role Narrator voice=fixture:narrator language=en stem_layout=mono]\r\n[role Guest voice=fixture:guest language=uk stem_layout=stereo]\r\n# Arrival\r\n[music engine=ace-step model_manifest=profiles/fixture.json description=\"Original instrumental scene.\" gain=0.1]\r\nNarrator: The unchanged first line.\r\nGuest: Незмінна відповідь. 🎵\r\n", "source_sha256": "6bd325f588e642c1f408049f5e8c5482f698be2d258437176a28c448690f8357", "reading_sha256": "aca072320f4f15bc5b1ac944121ed19bc72e64ccf4d7ad6707d5bdd2bf4535b8", "edits": [{"start": 205, "end": 256, "before": "description=\"Original instrumental scene.\" gain=0.1", "after": "gain=0.1 'description=original saved music 🎵'", "reason": "Explicit script edit", "substitutions": []}]}}
+

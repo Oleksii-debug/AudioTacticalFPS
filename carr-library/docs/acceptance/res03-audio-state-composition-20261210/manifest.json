@@ -1,0 +1,66 @@
+{
+  "schema": "resonance-audio-state-composition/1",
+  "date": "2026-12-10",
+  "status": "PASS_SOURCE_LINUX",
+  "source_commit": "0f8f3e72bad852411a9adeb2e49f4655f7fe8a8a",
+  "source_tree": "bfbff8817662b774d055c12556265dd9bfaa1f8f",
+  "source_pr": 3857,
+  "fixture_origin_pr": 3870,
+  "runtime": {
+    "python": "3.12.16",
+    "platform": "Linux",
+    "model_dependencies": "NOT_INSTALLED_BY_PROBE"
+  },
+  "cases": [
+    {
+      "case": "full-backup-delete-restore",
+      "status": "PASS"
+    },
+    {
+      "case": "merge-narration-first-music-second-policy-first",
+      "status": "PASS"
+    },
+    {
+      "case": "merge-narration-second-music-first-policy-second",
+      "status": "PASS"
+    }
+  ],
+  "seconds": 6.124301,
+  "scope": [
+    "ordinary full-library backup, delete of the synthetic source library, restore and fresh-process reopen",
+    "opposite independent narration-project, music-project and policy choices through existing backup merge",
+    "v5 Studio narration and v2 spans retain exact selected voice and explicit language across saved/recovery states",
+    "separate structured project retains schema4 music description and independent role mono/stereo settings across saved/recovery states",
+    "immutable originals, every saved/recovery JSON byte, thermal/time policy, relocated managed output path, unchanged input backups"
+  ],
+  "prior_probe_failures": {
+    "count": 2,
+    "reason": "The probe compared a NarrationEdit substitutions tuple against a list after JSON transport. Diagnostic JSON representations were identical. Final probe compares expected draft through the existing strict NarrationDraft.from_dict replay contract; product source was unchanged.",
+    "product_failure": false
+  },
+  "excluded": [
+    "neural inference",
+    "Windows/native execution",
+    "physical audio or human listening",
+    "whole-plan final acceptance",
+    "source heads other than the recorded exact candidate"
+  ],
+  "files": {
+    "probe.py": {
+      "bytes": 12502,
+      "sha256": "6bd126be362505a2c70bae1d58525251fd24efd89b94980e1eb1a2e473422af4"
+    },
+    "source-result.log": {
+      "bytes": 746,
+      "sha256": "5b1c78adc7145f3c177adfbd5a9fdaee2a79e409e690df546016f4c9625b152b"
+    },
+    "first-probe-failure.log": {
+      "bytes": 687,
+      "sha256": "3166d55310cae1ed0cec81e972d4afcbbc65abdea7b3bfba394c98981bd12f85"
+    },
+    "diagnostic-probe-failure.log": {
+      "bytes": 2547,
+      "sha256": "0c3dbca524de45f33e7aa3503fa5e078ec73f65263756fccb3d0907df79708b7"
+    }
+  }
+}
