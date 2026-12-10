@@ -55,6 +55,12 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           if ((git rev-parse HEAD).Trim() -ne $env:EXPECTED_SOURCE_SHA) { throw 'Checkout does not match the requested source.' }
+          # Isolated development qualification for #3914 + #3307; not a signed release or delivery.
+          if ($env:GITHUB_REF_NAME -cne 'resfinish/windows-package-d15-3914-326896d-20261210') { throw 'This qualification copy must remain isolated.' }
+          if ((git rev-parse HEAD:carr-library/src).Trim() -cne 'c1cd2406dd6cc15d966a4ae0e1c65e9bd385b600') { throw 'Qualification source tree changed.' }
+          if ((git rev-parse HEAD:carr-library/tests).Trim() -cne '4a1dc60f627d2fcc259852bd9407bb81f8ed19c9') { throw 'Qualification test tree changed.' }
+          if ((git rev-parse HEAD:carr-library/scripts).Trim() -cne '76b29b94dad86e8d505c2d19d5d4782f7582d174') { throw 'Qualification probe tree changed.' }
+          if ((git rev-parse HEAD:carr-library/packaging).Trim() -cne 'c2f7975c8653f1468ac1c58088353e86c7e14d2b') { throw 'Qualification packaging tree changed.' }
           python -m pip install --only-binary=:all: setuptools==84.2.1 wheel==0.48.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip install --no-build-isolation '.[test,desktop,ocr-language-detection]'
