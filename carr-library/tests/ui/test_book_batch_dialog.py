@@ -214,3 +214,257 @@ def test_failed_callback_displays_actual_export_count_and_destinations(language,
     assert 'Native lock cleanup failed' in view.messages[-1]
     assert message in view.messages[-1]
     assert '/exports/confirmed-part' in view.messages[-1]
+
+
+@pytest.fixture
+def preset_view(library, request):
+    """Ordinary batch owner with explicit wx doubles; no native/model claim."""
+    from tests.ui.test_remaining_dialog_locale import native_double
+
+    wx = native_double()
+    app, workspace, *_ = library
+    frame = SimpleNamespace(library=app, active=(workspace, None),
+        ui_language=getattr(request, 'param', 'en'), _closing=False,
+        cancel_event=Event(), working=False, busy=False)
+    frame.submissions = []
+
+    def run_job(label, operation, done, failed):
+        frame.submissions.append(label)
+        try:
+            value = operation()
+        except Exception as error:
+            failed(error)
+        else:
+            done(value)
+        return True
+
+    frame.run_job = run_job
+    view = BookBatchDialog(frame, wx_module=wx)
+    view.voices = ({'id': 'fixture:uk', 'name': 'Synthetic contract voice'},)
+    view.voice.SetItems(['Synthetic contract voice'])
+    view.voice.SetSelection(0)
+    try:
+        yield view
+    finally:
+        view.dispose()
+
+
+def capture_selected_book(view, item):
+    """Enter through the existing Add handler and real retained-source service."""
+    panel = SimpleNamespace(workspace=view.scope[0], ready=True,
+        _selection=lambda: ('selected', None, item['edition']))
+    view.frame.book = SimpleNamespace(GetPage=lambda index: panel)
+    count = len(view.state.rows)
+    view.dispatch('add')
+    assert len(view.state.rows) == count + 1, view.report_box.GetValue()
+    return view.state.rows[-1]['plan']
+
+
+def selected_preset(view):
+    return view.selected_effect_preset()
+
+
+@pytest.mark.parametrize('preset_view', ['en', 'uk'], indirect=True)
+def test_preset_controls_start_dry_and_review_is_passive_and_localized(preset_view):
+    view = preset_view
+    uk = view.frame.ui_language == 'uk'
+    assert view.effect_preset.GetName() == (
+        'Пресет ефектів для наступного перегляду' if uk else 'Effect preset for the next review')
+    assert view.effect_preset.items[0] == ('Без пресета ефектів' if uk else 'No effect preset')
+    assert selected_preset(view) is None
+    assert view.settings()['role'].effects == ()
+    assert view.buttons['load_preset'].GetLabel() == (
+        'Завантажити збережений пресет ефектів…' if uk else 'Load saved effect preset...')
+    assert view.effect_preset_preview.GetName() == (
+        'Перегляд вибраного пресета ефектів' if uk else 'Selected effect preset preview')
+    view.preset_changed()
+    assert view.effect_preset_preview.GetValue() == (
+        'Пресет ефектів: Без пресета ефектів\nБез звукових ефектів.' if uk
+        else 'Effect preset: No effect preset\nNo audio effects.')
+    view.effect_preset.SetSelection(1)
+    view.preset_changed()
+    assert view.effect_presets[0].name in view.effect_preset_preview.GetValue()
+    assert 'frequency 80' in view.effect_preset_preview.GetValue()
+    assert '1. highpass' in view.effect_preset_preview.GetValue()
+    assert not view.frame.submissions and not view.state.rows
+
+
+@pytest.mark.parametrize('choice', [1, 2, 3])
+def test_builtin_chain_is_captured_per_book_and_survives_managed_reopen(preset_view, library, tmp_path, choice):
+    from carr_library.audio.book_plan import BookPlan
+
+    view = preset_view
+    view.effect_preset.SetSelection(choice)
+    selected = selected_preset(view)
+    view.voice_rate.SetValue('2')
+    view.pitch.SetValue('-1')
+    view.pan.SetValue('-0.25')
+    first = capture_selected_book(view, library[2])
+    before = first.to_dict()
+    assert first.role.effects == selected.effects
+    assert (first.role.rate, first.role.pitch, first.role.pan) == (2, -1, -.25)
+    assert BookPlan.from_dict(before).role.effects == selected.effects
+    assert first.project(1).roles == (first.role,)
+
+    # A later dry choice affects only the next explicit capture.
+    view.effect_preset.SetSelection(0)
+    second = capture_selected_book(view, library[3])
+    assert second.role.effects == () and first.to_dict() == before
+    output = tmp_path / 'reviewed-output'
+    output.mkdir()
+    view.state.output(output)
+    _, batch, plans, outputs = view.state.snapshot()
+    reviewed = view.groups.review(batch, outputs, plans=plans)
+    report = review_text(batch, plans, reviewed)
+    for index, effect in enumerate(selected.effects, 1):
+        assert f'{index}. {effect.kind}' in report
+    view.groups.prepare(batch, outputs, plans=plans, approval=reviewed.fingerprint)
+    view.state.load(batch.id)
+    restored = view.state.rows[0]['plan']
+    assert restored.to_dict() == before
+    assert restored.role.effects == selected.effects
+    assert view.state.rows[1]['plan'].role.effects == ()
+    assert all(row['output'] is None for row in view.state.rows)
+    assert view.state.reviewed is None
+    assert restored.project(1).original_script == first.source['text']
+
+
+def test_loaded_preset_captures_order_parameters_bypass_without_retaining_file(preset_view, library, tmp_path):
+    from carr_library.audio.effect_editing import EffectPreset
+    from carr_library.audio.models import Effect
+
+    view = preset_view
+    selected = EffectPreset('Мій {preset} & literal', (
+        Effect('gain', (('gain_db', -4),), enabled=False),
+        Effect('highpass', (('frequency', 95),))))
+    source = tmp_path / 'Мій-presеt.json'
+    source.write_text(selected.to_text(), encoding='utf-8')
+    view.wx.dialog_result, view.wx.selected_path = view.wx.ID_OK, str(source)
+    view.dispatch('load_preset')
+    assert selected_preset(view) == selected
+    assert '1. gain — bypassed: gain db -4' in view.effect_preset_preview.GetValue()
+    assert '2. highpass — enabled: frequency 95' in view.effect_preset_preview.GetValue()
+    plan = capture_selected_book(view, library[2])
+    view.books.save(plan)
+    source.unlink()
+    reopened = view.books.load(plan.id)
+    assert reopened.to_dict() == plan.to_dict()
+    assert reopened.role.effects == selected.effects
+    assert plan.role.effects == selected.effects
+    assert str(source) not in str(plan.to_dict())
+    assert plan.project(1).roles[0].effects == selected.effects
+
+    other = EffectPreset('Replacement', (Effect('gain', (('gain_db', -8),)),))
+    source.write_text(other.to_text(), encoding='utf-8')
+    view.dispatch('load_preset')
+    assert selected_preset(view) == other
+    assert len(view.effect_presets) == len(view.builtin_effect_presets) + 1
+    assert plan.role.effects == selected.effects
+    assert view.books.load(plan.id).to_dict() == reopened.to_dict()
+    view.effect_preset.SetSelection(0)
+    assert view.settings()['role'].effects == () and plan.role.effects == selected.effects
+
+
+@pytest.mark.parametrize('failure', ['cancel', 'invalid', 'oversized', 'foreign_scope'])
+def test_unaccepted_preset_load_preserves_reviews_and_requires_explicit_choice_after_invalid_file(preset_view, library, tmp_path, failure):
+    from carr_library.audio.effect_editing import MAX_PRESET_BYTES
+
+    view = preset_view
+    view.effect_preset.SetSelection(2)
+    old = selected_preset(view)
+    plan = capture_selected_book(view, library[2])
+    before = plan.to_dict()
+    source = tmp_path / 'preset.json'
+    source.write_text('{' if failure == 'invalid' else
+        ' ' * (MAX_PRESET_BYTES + 1) if failure == 'oversized' else old.to_text(), encoding='utf-8')
+    view.wx.dialog_result = view.wx.ID_CANCEL if failure == 'cancel' else view.wx.ID_OK
+    view.wx.selected_path = str(source)
+    submissions = len(view.frame.submissions)
+    if failure == 'foreign_scope':
+        original_dialog = view.wx.FileDialog
+
+        def changed_owner(*args, **kwargs):
+            prompt = original_dialog(*args, **kwargs)
+
+            def show():
+                view.frame.active = ('other-workspace', None)
+                return view.wx.ID_OK
+
+            prompt.ShowModal = show
+            return prompt
+
+        view.wx.FileDialog = changed_owner
+    view.dispatch('load_preset')
+    if failure in ('invalid', 'oversized'):
+        assert view.effect_preset.GetSelection() == -1
+        with pytest.raises(ValueError, match='Choose an effect preset'):
+            view.settings()
+        assert old in view.effect_presets
+        assert 'Choose a preset again' in view.effect_preset_preview.GetValue()
+        # Explicit reselection restores the old valid settings, not the bad file.
+        view.effect_preset.SetSelection(2)
+        view.preset_changed()
+        assert selected_preset(view) == old
+    else:
+        assert selected_preset(view) == old
+    assert view.state.rows[0]['plan'].to_dict() == before
+    assert len(view.effect_presets) == len(view.builtin_effect_presets)
+    if failure in ('cancel', 'foreign_scope'):
+        assert len(view.frame.submissions) == submissions
+
+
+@pytest.mark.parametrize('boundary', ['cancel', 'scope', 'closed'])
+def test_late_loaded_preset_never_changes_abandoned_owner(preset_view, tmp_path, boundary):
+    view = preset_view
+    view.effect_preset.SetSelection(1)
+    old = selected_preset(view)
+    selected = view.builtin_effect_presets[2]
+    source = tmp_path / 'preset.json'
+    source.write_text(selected.to_text(), encoding='utf-8')
+    pending = []
+    view.frame.run_job = lambda label, operation, done, failed: (pending.append((operation, done)), True)[1]
+    view.wx.dialog_result, view.wx.selected_path = view.wx.ID_OK, str(source)
+    view.effect_preset.SetFocus()
+    view.dispatch('load_preset')
+    assert view.busy and not view.effect_preset.IsEnabled()
+    assert view.report_box.HasFocus()
+    operation, done = pending.pop()
+    result = operation()
+    if boundary == 'cancel':
+        view.dispatch('cancel')
+    elif boundary == 'scope':
+        view.frame.active = ('other-workspace', None)
+    else:
+        view.close()
+    done(result)
+    assert view.effect_presets == view.builtin_effect_presets
+    assert selected_preset(view) == old
+
+
+@pytest.mark.parametrize('choice', [-1, -2, 99])
+def test_invalid_preset_selection_cannot_capture_another_chain(preset_view, choice):
+    view = preset_view
+    view.effect_preset.SetSelection(choice)
+    with pytest.raises(ValueError, match='Choose an effect preset'):
+        view.settings()
+
+
+def test_loaded_preset_retains_full_parameter_precision_and_empty_defaults(preset_view, library, tmp_path):
+    from carr_library.audio.effect_editing import EffectPreset
+    from carr_library.audio.models import Effect
+    from carr_library.audio.book_plan import BookPlan
+
+    view = preset_view
+    effects = (Effect('gain', (('gain_db', -4.123456789),)), Effect('highpass'))
+    preset = EffectPreset('Precise saved steps', effects)
+    source = tmp_path / 'precise.json'
+    source.write_text(preset.to_text(), encoding='utf-8')
+    view.wx.dialog_result, view.wx.selected_path = view.wx.ID_OK, str(source)
+    view.dispatch('load_preset')
+    assert selected_preset(view) == preset
+    assert '2. highpass — enabled: original defaults' in view.effect_preset_preview.GetValue()
+    plan = capture_selected_book(view, library[2])
+    source.unlink()
+    assert plan.role.effects == effects
+    assert BookPlan.from_dict(plan.to_dict()).role.effects == effects
+    assert plan.project(1).roles[0].effects == effects

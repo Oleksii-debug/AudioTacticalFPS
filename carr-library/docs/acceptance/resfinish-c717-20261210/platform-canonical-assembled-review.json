@@ -1,0 +1,53 @@
+{
+  "schema": "resonance-canonical-audit-independent-review/1",
+  "status": "PASS_ASSEMBLED_SOURCE_AUDIT",
+  "review_sha256": "0603980ec92b72e28291ac0d029dfd55e35cfb31cbfca1c79ed2edcdad5fed15",
+  "refs": {
+    "base": "dace07e9b5388e0e3989e8a1d6fa43a0a0a8d088",
+    "canonical": "c03bda07538abcb40fefd5f7d52c33bffacfab98",
+    "receiver": "0a27535ed3462455407383178e911982316f3bf9"
+  },
+  "unique_paths": 210,
+  "exact_canonical_git_identities": 101,
+  "independently_reproduced_clean_three_way_retention": 42,
+  "manual_records_bound_to_aggregate": 67,
+  "manual_record_counts": {
+    "root-canonical-review.json": 26,
+    "audio-canonical-review.json": 15,
+    "content-asr-canonical-review.json": 1,
+    "structural-review.json": 2,
+    "dictionary-review.json": 3,
+    "platform-canonical-review.json": 6,
+    "platform-ui-canonical-review.json": 14
+  },
+  "nonexact_paths_with_full_text_blob_coverage": 109,
+  "distinct_raw_git_blobs_rehashed": 324,
+  "delivery_inventory_entries_rehashed": 14,
+  "source_test_receipts_checked": [
+    {
+      "name": "compatibility-tests.xml",
+      "case_count": 1002,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "resume-stop-after.xml",
+      "case_count": 128,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "confirmed_regression": {
+    "path": "carr-library/src/carr_library/assistant/translation.py",
+    "status": "REGRESSION_REPAIRED_SOURCE_QUALIFICATION_PENDING",
+    "repair_commit": "5c2d279301717c764f6350e61ce410b415079227"
+  },
+  "scope": "Independent assembled-source audit and receipt validation; not a repeat of all domain source reviews or native runtime execution. Exact receiver remains 0a275; one known regression is explicitly not counted retained. Existing c717 installer excludes the later repair. Later receiver integration must have its own record. No whole-plan, model-quality, physical/manual NVDA, signed release or whole-product DONE claim.",
+  "observations": [
+    "Input inventory categories were refined for 44 rows after the 3-way analysis; all original paths and three blob identities are unchanged.",
+    "324 verified raw blobs cover all 109 non-exact paths. 101 exact paths are admitted by identical canonical/receiver Git identities.",
+    "Regression row says qualification pending while checkpoint repair metadata records Linux PASS and Windows pending; this is conservative checkpoint wording, not a false PASS."
+  ]
+}

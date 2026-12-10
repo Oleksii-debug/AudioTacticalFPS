@@ -61,7 +61,11 @@ def settings_view(library, language='en'):
     view.characters, view.pattern, view.template = Text('10000'), Text(), Text('{index:04d} - {book} - {part}')
     view.ignore_case = SimpleNamespace(GetValue=lambda: False)
     view.first, view.last = Text(), Text()
-    view.effect_presets = builtin_effect_presets()
+    view.builtin_effect_presets = builtin_effect_presets()
+    view.effect_presets = view.builtin_effect_presets
+    # These settings-only tests execute the owned worker immediately; the
+    # ordinary dialog tests exercise real begin/Stop/scope/close fencing.
+    view.begin = lambda label, operation, done: done(operation())
     view.effect_preset = Choice(['No effect preset', *(preset.name for preset in view.effect_presets)])
     view.effect_preset_preview, view.report_box = Text(), Text()
     return view

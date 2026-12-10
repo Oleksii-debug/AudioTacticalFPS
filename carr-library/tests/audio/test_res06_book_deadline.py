@@ -26,7 +26,11 @@ def budget(library, seconds):
 def test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export(
         library, tmp_path, route):
     s = prepare(library, tmp_path, chapters=route == 'book', books=2 if route == 'batch' else 1)
-    broker = budget(library, 6)
+    # The pinned Windows FFmpeg is much larger than the local Linux executable.
+    # Its real repeated identity checks belong to this same finite allowance;
+    # leave enough time to acknowledge the first export before testing expiry.
+    allowance_seconds = 60
+    broker = budget(library, allowance_seconds)
     first = s.plans[0]
     started = time.monotonic()
     waited = []
@@ -36,8 +40,8 @@ def test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export
         if message.startswith(selected) and not waited:
             # A real slow observer after the first durable export consumes the
             # SAME invocation's allowance; no synthetic clock/renderer/lease.
-            waited.append(message)
-            time.sleep(max(0, 6.1 - (time.monotonic() - started)))
+            waited.append(time.monotonic() - started)
+            time.sleep(max(0, allowance_seconds + .1 - (time.monotonic() - started)))
 
     if route == 'book':
         rows = s.books.run(first.id, s.output, approval=s.ready.books[0].fingerprint,
@@ -48,9 +52,11 @@ def test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export
                                progress=progress)
         items = [item for row in result['books'] for item in row['items']]
     elapsed = time.monotonic() - started
-    print({'route': route, 'budget_seconds': 6, 'elapsed_seconds': elapsed,
+    print({'route': route, 'budget_seconds': allowance_seconds, 'elapsed_seconds': elapsed,
+           'observer_reached_seconds': waited,
            'accepted_parts': len(items), 'synthetic_speech_calls': len(s.engine.calls)})
-    assert waited and 6 <= elapsed < 20
+    assert waited and waited[0] < allowance_seconds
+    assert allowance_seconds <= elapsed < allowance_seconds + 14
     if route == 'batch':
         assert result['status'] == 'paused'
     assert len(items) == 1 and items[0]['index'] == 1
@@ -59,7 +65,7 @@ def test_real_elapsed_allowance_stops_next_part_or_book_and_resume_reuses_export
     target = Path(items[0]['destination'])
     retained = {path.name: jobs.sha256_file(path) for path in target.iterdir()}
     assert 'complete.json' in retained and 'master.wav' in retained
-    broker.configure(replace(broker.limits, production_seconds=60))
+    broker.configure(replace(broker.limits, production_seconds=120))
     if route == 'book':
         fresh = s.books.review(first, s.output)
         resumed = s.books.run(first.id, s.output, approval=fresh.fingerprint)
@@ -151,14 +157,17 @@ def test_retained_export_pure_query_keeps_deadline_stop_and_disabled_policy(
 def test_expiry_after_last_acknowledged_export_retains_completion(
         library, tmp_path, monkeypatch, route):
     s = prepare(library, tmp_path)
-    budget(library, 5)
+    # Only the outer book clock is synthetic. The nested production clock and
+    # FFmpeg work stay real, so they need enough finite time to reach this fence.
+    allowance_seconds = 60
+    budget(library, allowance_seconds)
     clock = [100.]
     monkeypatch.setattr(book_audio, '_book_clock', lambda: clock[0])
     original = book_audio.export_part
 
     def export(*args, **kwargs):
         result = original(*args, **kwargs)
-        clock[0] = 105.
+        clock[0] = 100. + allowance_seconds
         return result
 
     monkeypatch.setattr(book_audio, 'export_part', export)

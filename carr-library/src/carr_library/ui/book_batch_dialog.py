@@ -89,6 +89,8 @@ _BOOK_UK = {
     'No audio effects.': 'Без звукових ефектів.',
     'Load saved effect preset...': 'Завантажити збережений пресет ефектів…',
     'Load a saved Studio effect preset': 'Завантажити збережений пресет ефектів студії',
+    'Reading selected effect preset': 'Читання вибраного пресета ефектів',
+    'Choose a validated effect preset.': 'Виберіть перевірений пресет ефектів.',
     'Effect presets (*.json)|*.json': 'Пресети ефектів (*.json)|*.json',
     'Choose an effect preset or explicitly choose No effect preset.':
         'Виберіть пресет ефектів або явно виберіть «Без пресета ефектів».',
@@ -412,7 +414,8 @@ class BookBatchDialog:
         self.operation_token = 0
         self.displayed = ()
         self.voices = ()
-        self.effect_presets = builtin_effect_presets()
+        self.builtin_effect_presets = builtin_effect_presets()
+        self.effect_presets = self.builtin_effect_presets
         self.measured, self.duration_generation = None, 0
         self.dialog = wx.Dialog(frame, title=tr('Reviewed books — ordered audio batch'), size=(980, 850),
                                 style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
@@ -733,7 +736,7 @@ class BookBatchDialog:
             tr=self._text, language=dialog_language(self.frame)))
 
     def load_effect_preset(self):
-        from ..audio.effect_editing import load_preset
+        from ..audio.effect_editing import EffectPreset, load_preset
         prompt = self.wx.FileDialog(self.dialog, self._text('Load a saved Studio effect preset'),
             wildcard=self._text('Effect presets (*.json)|*.json'),
             style=self.wx.FD_OPEN | self.wx.FD_FILE_MUST_EXIST)
@@ -744,18 +747,36 @@ class BookBatchDialog:
         finally:
             prompt.Destroy()
         self.guard()
-        # A confirmed invalid replacement must not leave the previous preset
-        # silently selected. Cancelling the picker leaves the review unchanged.
-        self.effect_preset.SetSelection(self.wx.NOT_FOUND)
-        self.effect_preset_preview.ChangeValue(self._text(
-            'The preset could not be loaded. Choose a preset again before capturing a book.'))
-        preset = load_preset(path)
-        self.effect_presets = (*builtin_effect_presets(), preset)
-        self.effect_preset.SetItems([self._text('No effect preset'),
-                                   *(item.name for item in self.effect_presets)])
-        self.effect_preset.SetSelection(len(self.effect_presets))
-        self.preset_changed()
-        self.report('Preset checked. Review the steps, then Add or Replace the book review.')
+        # Reading a user-selected file belongs to the existing owned worker,
+        # not the native event loop. Do not change the choice after Stop,
+        # scope revocation, or close: begin() fences the completion callback.
+        def read():
+            try:
+                preset = load_preset(path)
+                if not isinstance(preset, EffectPreset):
+                    raise ValueError('Choose a validated effect preset.')
+                return preset, None
+            except Exception as error:
+                return None, error
+
+        def loaded(result):
+            preset, error = result
+            if error is not None:
+                # A confirmed invalid replacement must not leave the previous
+                # preset silently selected for a new capture. Existing saved
+                # book reviews and available choices are not changed.
+                self.effect_preset.SetSelection(self.wx.NOT_FOUND)
+                self.effect_preset_preview.ChangeValue(self._text(
+                    'The preset could not be loaded. Choose a preset again before capturing a book.'))
+                raise error
+            self.effect_presets = (*self.builtin_effect_presets, preset)
+            self.effect_preset.SetItems([self._text('No effect preset'),
+                                       *(item.name for item in self.effect_presets)])
+            self.effect_preset.SetSelection(len(self.effect_presets))
+            self.preset_changed()
+            self.report('Preset checked. Review the steps, then Add or Replace the book review.')
+
+        self.begin('Reading selected effect preset', read, loaded)
 
     def settings(self):
         index = self.voice.GetSelection()
