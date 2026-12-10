@@ -1,0 +1,45 @@
+{
+  "schema": "res11-independent-source-only-review/1",
+  "reviewer": "/root/wire6_auditor_finish/reasoned_gate_custody_review",
+  "verdict": "APPROVE_NARROW_HISTORICAL_DEPENDENCY_CORRECTION",
+  "commit": "684b23ae2b834230ec340a9581d2de2eba92c9dd",
+  "tree": "b24a345426e372c8655168488202951f2f7ccc95",
+  "parent": "e13e9b702340281b54f8bf64430ed64a982e8ba9",
+  "changed_paths": [
+    "carr-library/tests/research/test_source_group_research_auditor.py",
+    "carr-library/tests/research/fixtures/historical_wire4_qualifier_c3f5.py.txt"
+  ],
+  "checks": {
+    "exact_test_change": "Only QUALIFIER path changed from the current live script to the frozen historical wire4 fixture.",
+    "test_bodies_unchanged": 39,
+    "test_blob": "fe81277845b8159857c19b8b68a065990fede66f",
+    "test_sha256": "caa19b7d840d0a98a11f4cac887408618dbaae345a67222eae854f3130a01b0f",
+    "fixture_blob": "09883ef1824f57edbda1f7ef8b68faf1e2476b5f",
+    "fixture_bytes": 24538,
+    "fixture_sha256": "79234c065b0ede5897eef135d981110dfcb6117c8fd63dad0f3b9d1e276217c6",
+    "fixture_exactly_matches_original": "c3f5eaf46ce5095a2490ff3f3dfd0d3a46d75f26:carr-library/scripts/qualify_local_research_answers.py",
+    "auditor_unchanged_blob": "65ca57021cfbb3bea65f5d6ffc068173fc1e1413",
+    "auditor_qualifier_hash_pin_unchanged": true,
+    "qualifier_handling": "The unchanged auditor hashes and AST-inspects the qualifier for preparation-before-inference and zero-dispatch setup; it does not import or execute the historical qualifier.",
+    "service_provider_policy_references_unchanged": true,
+    "live_product_and_qualifier_unchanged": true
+  },
+  "evidence_methods": [
+    "Immutable commit and parent file reads",
+    "Exact text comparison",
+    "Independent UTF-8 byte lengths and SHA256 computation"
+  ],
+  "findings": [],
+  "runtime_tests_executed": 0,
+  "model_calls": 0,
+  "original_artifacts_downloaded": 0,
+  "native_execution_performed": false,
+  "original_run": {
+    "id": 48467709260,
+    "attempt": 1,
+    "status": "FAIL",
+    "model_cases": "90_NOT_RUN",
+    "replacement_or_retry": false
+  },
+  "limits": "Static source approval only. Does not assert test execution success, native/user acceptance, model quality, or Plan6 acceptance."
+}

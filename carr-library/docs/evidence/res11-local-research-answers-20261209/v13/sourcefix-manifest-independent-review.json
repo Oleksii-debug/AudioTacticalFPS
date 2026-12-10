@@ -1,0 +1,82 @@
+{
+  "schema": "res11-independent-source-only-review/1",
+  "reviewer": "/root/wire6_auditor_finish/reasoned_gate_custody_review",
+  "verdict": "APPROVE_NARROW_SOURCEFIX_MANIFEST_AND_WORKFLOW_DELTA",
+  "commit": "0b4b25a2ce74e0288413fd7878a8f936290f7f41",
+  "tree": "1c752dd7e0ab13c436ab6043ab627171891cc03f",
+  "parent": "684b23ae2b834230ec340a9581d2de2eba92c9dd",
+  "extends_review_blob": "063b0dd7740415e88585335fb452f10a10428bed",
+  "manifest": {
+    "blob": "b4ddd47f7ac1c6f7cac4542ed5bbca7e05b0afe3",
+    "bytes": 42913,
+    "sha256": "c94967fc140dbe43c86a6b0f412d9b4455e9508fdfb3b69bdd8fee51c1c19ce6"
+  },
+  "workflow": {
+    "blob": "237618bafb5d0251468678efd2eaa8a83a4b5211",
+    "exact_changed_lines": 7,
+    "delta": "One branch value, three campaign paths, and three campaign SHA256 values only."
+  },
+  "checks": {
+    "changed_path_count": 8,
+    "changed_paths_scope": "One workflow update; one successor manifest plus run metadata, artifact metadata, normalized jobs snapshot, and three original job logs added.",
+    "old_manifest_retained_unchanged": "97140231272e76435da049bcdec768bf0078f304",
+    "preserved_evidence_old_rows": 72,
+    "preserved_evidence_old_rows_exact_and_in_order": true,
+    "preserved_evidence_new_rows": 7,
+    "prompt_source_rebound_to_reviewed_ancestor": "684b23ae2b834230ec340a9581d2de2eba92c9dd",
+    "prompt_file_pin_delta": "Only historical source-group test pin updated and original historical qualifier fixture pin added.",
+    "unchanged_sections": [
+      "cohorts",
+      "schedule",
+      "model",
+      "preserved_product_bounds",
+      "acceptance",
+      "qualification_scope",
+      "fresh_cases",
+      "production_acceptance",
+      "resource_change",
+      "research_wire",
+      "protocol_change",
+      "source_label_change",
+      "successor_harness",
+      "independent_mechanical_auditor",
+      "ordinary_route_readonly_map"
+    ],
+    "cohort_count": 9,
+    "planned_model_calls": 90,
+    "maximum_parallel": 7,
+    "original_logs_exact_verified": [
+      {
+        "role": "source",
+        "blob": "a88553e2d8d360b1fb952d149d62775f8a8c904d",
+        "bytes": 401534,
+        "sha256": "b658a98e69e13e55564e4ade5cf6154f0c6fda67af3b1e04938faad53af40520"
+      },
+      {
+        "role": "native",
+        "blob": "e57827968a14e654f280dd2e60fb80764782df1c",
+        "bytes": 307400,
+        "sha256": "6c49de3f38f8c2342b931f441e033f41bd458121ff0e43226cd00aba24114c42"
+      },
+      {
+        "role": "aggregate",
+        "blob": "237fc81151a49e165c309bdfe656e6ec8193f8a2",
+        "bytes": 62363,
+        "sha256": "3b0fb45591c2f919c8b231342106ddc1c7a14c1cb3d1778b3b0f997ad5ceb30d"
+      }
+    ],
+    "original_zero_dispatch_failure_retained": true
+  },
+  "informational_notes": [
+    {
+      "code": "NORMALIZED_JOBS_SNAPSHOT",
+      "detail": "Committed jobs.json blob 86204c3a1766ad8a16c81b243fefddc09791ff09 is a normalized connector snapshot, not the full raw REST blob e04a2512b24704d3e16eda80724e93beabbfa2aa. All four IDs, names, conclusions, run IDs and projected steps independently match the raw REST evidence. Strict custody should retain the full raw REST jobs response separately."
+    }
+  ],
+  "findings": [],
+  "runtime_tests_executed": 0,
+  "model_calls": 0,
+  "native_execution_performed": false,
+  "original_artifacts_downloaded": 0,
+  "limits": "Static approval of this exact successor delta only. It does not mark required CI, model or native user acceptance complete, replace the failed first run, or change Plan6 acceptance."
+}
