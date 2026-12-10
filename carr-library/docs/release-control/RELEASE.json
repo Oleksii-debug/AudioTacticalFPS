@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-10T00:16:38Z",
+  "updated_utc": "2026-12-10T00:39:19Z",
   "candidate_sha": "95699e79ca0d42f2f4456a700c8d60a4ad3b867f",
   "candidate_ref": "res14/receive-product-privacy-https-20261208",
   "candidate_evidence_urls": [
@@ -620,7 +620,7 @@
   "original_plan_requirements": {
     "2": {
       "status": "IN_PROGRESS",
-      "updated_utc": "2026-12-09T23:54:05.321990+00:00",
+      "updated_utc": "2026-12-10T00:39:19Z",
       "source_urls": [
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_AUDIO_AGENT.md",
         "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/54e6d3ab3e253afae12063f768c1f546d968acae/carr-library/docs/UNIVERSAL_SCOPE_V3_FINALIZATION.md",
@@ -679,7 +679,7 @@
             {
               "position_in_original": 2,
               "text": "Effects chain reorder/enable/bypass, per-track and master settings, presets and user presets, real-time preview when engine permits; offline render otherwise. Parametric EQ (frequency, gain, Q), graphic multi-band EQ, low/high shelf, high-pass/low-pass, bass/mid/treble; noise gate/expander threshold, attack, hold/release, reduction; denoise, hum removal/notch, de-click, de-clip, de-esser; compressor threshold/ratio/knee/attack/release/makeup gain, limiter, gain normalization, peak and integrated loudness/LUFS metering, true-peak where supported, clipping prevention; delay/echo time/feedback/mix, reverb room size/decay/damping/pre-delay/wet mix or licensed convolution IR, chorus, optional pitch/formant effect, stereo width, pan, sidechain ducking. Avoid promising unsupported parameters; expose typed capabilities. Accessible numeric edit/spinbox, units and range/step, keyboard adjustments/reset, status/meter readout without visual graph. Offer narration/podcast presets plus custom chains; loudness target selectable, report actual measured output. Protect hearing with reasonable defaults and warnings for high levels.",
-              "implementation_and_acceptance": "PARTIAL: graphic EQ component accepted; gate/expander hold and reverb damping/pre-delay OR licensed convolution remain open. Optional formant is not a new mandatory gate.",
+              "implementation_and_acceptance": "SCOPED_COMPONENTS_ACCEPTED: graphic EQ, typed reverb pre-delay/wet-only damping (#3800) and gate/expander hold (#3802) are implemented, qualified with actual FFmpeg measurements on Windows/Linux, and integrated. Exact original source/merge identities remain in the accepted component records. Whole V3-05 bullet, common-candidate/device/manual/listening and D04-B/D04-C acceptance remain open; optional formant is not a new mandatory gate.",
               "whole_requirement_promoted_to_done": false
             },
             {
@@ -736,18 +736,50 @@
           "native_unique_modules_bound_before_and_after": 12,
           "independent_review_sha256": "68b568492ffeb4146441ca49ca4e44cc8287665ff9bcbc9452091121548911a0",
           "limits": "Authored PCM and posted WM_HOTKEY notifications; genuine native receiver registration/collision/cleanup verified. NVDA, physical input/audio, genuine hardware hotkey, model/SAPI and app build/install NOT_RUN. Original failed run48432094783 retained. Whole Plan2/D04 physical acceptance unchanged."
+        },
+        {
+          "status": "DONE",
+          "scope": "V3-05 original reverb pre-delay and wet-only damping through the existing typed role/master effects chain",
+          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3800",
+          "executed_source": "5569aeda0067627ae4b824386186ebebfc9afc34",
+          "integrated_receiver": "6325c9a1813f5d34dfc07d22af3aeb9efcc79c66",
+          "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48439088428",
+          "collected_source_cases_per_os": 179,
+          "limits": "Carry of the already-recorded D04-A component acceptance and original actual FFmpeg/source evidence. No new execution, whole V3-05 bullet/Plan2, physical device, human listening, native GUI/NVDA, common-candidate or final installed-package promotion.",
+          "original_component_record": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/5e0ca540081a7b701d4c511b3f3a2ef8522e0af4/carr-library/docs/release-control/state/D04.json"
+        },
+        {
+          "status": "DONE",
+          "scope": "V3-05 original gate/expander hold through the existing typed role/master effects chain; zero/omitted hold preserves legacy processing",
+          "pull_request": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3802",
+          "executed_source": "0691d24e329026c32db44024d1fa2a7b74c74fc6",
+          "integrated_receiver": "128a8da4b50cddf17a701b0e16af3c87fde9c7cb",
+          "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48440107430",
+          "collected_source_cases_per_os": 199,
+          "limits": "Carry of the already-recorded D04-A component acceptance and original actual FFmpeg/source evidence. No new execution, whole V3-05 bullet/Plan2, physical device, human listening, native GUI/NVDA, common-candidate or final installed-package promotion.",
+          "original_component_record": "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/5e0ca540081a7b701d4c511b3f3a2ef8522e0af4/carr-library/docs/release-control/state/D04.json"
         }
       ],
       "pending_component_scopes": [],
       "remaining": [
         "V3-04 bullet 3: implement and qualify an independently persisted word/selected-span voice override in a faithful source copy, with reopen, approved source binding and unaffected-chunk reuse. Whole-role voice and authored-line placement do not establish this original clause.",
         "V3-04 bullet 3: qualify local original-source dialogue/speaker-turn suggestions and explicit approval/correction. Existing manually authored or AI-adapted role scripts and their review boundary do not establish detector quality.",
-        "V3-05 bullet 2: complete the original gate/expander hold capability and the original reverb damping/pre-delay controls OR the licensed convolution alternative. Existing threshold/attack/release/reduction and room/decay/mix are partial. Typed capability disclosure does not waive these original requirements; optional formant and donor-only features do not add mandatory clauses.",
+        "V3-05 bullet 2: retain the completed gate/expander hold (#3802) and reverb damping/pre-delay (#3800) source components when accepting one compatible common candidate. Implementation of those parameters is DONE in its recorded scope; full native editor/device/manual/listening and original effects-chain acceptance remain governed by the original clauses and D04-B/D04-C. Do not implement duplicate controls or rerun unchanged source suites. Optional formant and donor-only features add no mandatory clauses.",
         "Complete the original actual recording, playback, device, measured audio and keyboard/physical acceptance still required by D04-B/D04-C, including retained microphone/retake/edit/save/reopen behavior. Source or synthetic protocol proof alone does not establish real audio quality or physical-device acceptance.",
         "Accept all original V3-04/V3-05 requirements and D03/D04 together on one compatible common candidate, preserving the existing accepted D03 and all scoped caption/EQ/metadata evidence. Six CEU statuses alone cannot close original Plan 2; no final build/install or candidate promotion is performed by this registration."
       ],
       "evidence_urls": [
-        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ca564b4dd6a3e7c8cf5e1a6a7c61f5ef3bac75fd/carr-library/docs/PLAN_2_ORIGINAL_WORKFLOW_INVENTORY.md"
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/ca564b4dd6a3e7c8cf5e1a6a7c61f5ef3bac75fd/carr-library/docs/PLAN_2_ORIGINAL_WORKFLOW_INVENTORY.md",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3800",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48439088428",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48439088428/job/148785650061",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48439088428/job/148785650511",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/6325c9a1813f5d34dfc07d22af3aeb9efcc79c66",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3802",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48440107430",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48440107430/job/148789227660",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48440107430/job/148789228401",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/commit/128a8da4b50cddf17a701b0e16af3c87fde9c7cb"
       ],
       "component_acceptance_history": [
         {
