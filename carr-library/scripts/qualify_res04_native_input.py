@@ -131,9 +131,12 @@ class CaptureTopology(topology._Native):
             with self.pointer('Capture adapter properties',
                     lambda out: self.call(adapter, 4, [topology.DWORD, C.POINTER(topology.PVOID)], 0, out)) as props:
                 instance = self.instance_id(props)
+        with self.pointer('Capture endpoint properties',
+                lambda out: self.call(device, 4, [topology.DWORD, C.POINTER(topology.PVOID)], 0, out)) as props:
+            form_factor = self.form_factor(props)
         require(self.state(device) == state, 'Capture endpoint state changed.')
         return dict(endpoint_id=endpoint_id, adapter_device_id=adapter_id, adapter_instance_id=instance,
-                    state=state, data_flow='eCapture', connector_count=1)
+                    state=state, data_flow='eCapture', connector_count=1, form_factor=form_factor)
 
     def snapshot(self, enumerator):
         rows = []
@@ -638,8 +641,14 @@ def run(args):
         report['ffmpeg_sha256']=digest(binary)
         report['microphone_policy']=observe_microphone_policy()
         inputs=capture_topology()
+        # Retain exact owned observations even when strict selection refuses.
+        # Ambient endpoints are counted only; no unrelated device IDs are exported.
+        report['capture_topology']=[row for row in inputs
+            if row['adapter_instance_id']==endpoint['adapter_instance_id']]
+        report['other_capture_endpoint_count']=len(inputs)-len(report['capture_topology'])
+        report['capture_selection_constraints']=dict(adapter_instance_id=endpoint['adapter_instance_id'],
+            adapter_device_id=endpoint['adapter_device_id'],data_flow='eCapture',state=1,required_matches=1)
         captured=select_capture(inputs,endpoint)
-        report['capture_topology']=inputs
         report['selected_capture_endpoint']=captured
         app=LibraryApp(directory/'library');app.create_workspace('Owned native input qualification')
         broker=ResourceBroker.for_app(app.root,limits=ResourceLimits(cpu_slots=2,memory_bytes=1024**3,
