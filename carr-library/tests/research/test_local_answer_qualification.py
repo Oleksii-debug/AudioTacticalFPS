@@ -52,7 +52,7 @@ def test_actual_library_harness_excludes_expected_labels_and_keeps_raw_failure(t
             draft = dict(schema=qualification.local_answers.SCHEMA, status='answer',
                 assessment=dict(checks=[dict(requirement='Requested measurement',
                     evidence=[dict(source_id='E1', span_ids=[data['sources'][0]['spans'][0]['id']])],
-                    sufficient=True)], missing=None),
+                    sufficient=True)], missing_index=None),
                 claims=[dict(text=text, covers=[1])], reason='')
             return json.dumps(dict(model=profile.model, choices=[dict(index=0,
                 finish_reason='stop', message=dict(role='assistant', content=json.dumps(draft)))] )).encode()
