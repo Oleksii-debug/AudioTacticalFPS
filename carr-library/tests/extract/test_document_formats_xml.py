@@ -360,6 +360,65 @@ def test_xlsx_shared_strings_rich_text_and_formula_cache_omissions():
     assert 'formula_cells_not_read' in result['warnings']
 
 
+def xstring_document(encoded, storage):
+    """Original XLSX containers using the standard's encoded string spelling."""
+    links = [('r1', R + '/worksheet', 'worksheets/sheet1.xml', '')]
+    extra = []
+    if storage == 'shared':
+        links.append(('strings', R + '/sharedStrings', 'sharedStrings.xml', ''))
+        extra.append(('xl/sharedStrings.xml', f'<sst xmlns="{X}"><si><t>{encoded}</t></si></sst>'))
+        value = '<c r="A1" t="s"><v>0</v></c>'
+    elif storage == 'str':
+        value = f'<c r="A1" t="str"><v>{encoded}</v></c>'
+    else:
+        content = f'<t>{encoded}</t>'
+        if storage == 'rich':
+            content = f'<r>{content}</r>'
+        value = f'<c r="A1" t="inlineStr"><is>{content}</is></c>'
+    return office('.xlsx', parts=[sheet(f'<row r="1">{value}</row>')],
+                  order=[1], links=links, extra=extra)
+
+
+@pytest.mark.parametrize('storage', ('shared', 'inline', 'rich', 'str'))
+@pytest.mark.parametrize('encoded,expected', (
+    ('Перед_x000D_Після', 'Перед\rПісля'),
+    ('Literal _x005F_x0041_ and _x005f_x000D_', 'Literal _x0041_ and _x000D_'),
+    ('_x005F_x005F_x0041_ e\u0301 🙂', '_x005F_x0041_ e\u0301 🙂'),
+    ('Before _xD83D__xDE42_ after', 'Before 🙂 after'),
+))
+def test_xlsx_xstring_decoding_preserves_authored_text_once(storage, encoded, expected):
+    data = xstring_document(encoded, storage)
+    result = extract_xml_document(data, '.xlsx')
+    record, = result['records']
+    assert record['raw_text'] == expected
+    assert record['text_sha256'] == sha256(expected.encode('utf-8')).hexdigest()
+    assert record['logical_locator']['cell'] == 'A1'
+    assert record['physical_index'] is record['printed_label'] is None
+    assert record['printed_label_verified'] is False
+    assert result['status'] == 'review_required'
+    assert result['provenance']['asset_sha256'] == sha256(data).hexdigest()
+
+
+def test_xlsx_xstring_sequences_are_not_created_across_rich_text_runs():
+    content = '<r><t>Literal _x</t></r><r><t>000D_ stays literal</t></r>'
+    cell = f'<c r="A1" t="inlineStr"><is>{content}</is></c>'
+    data = office('.xlsx', parts=[sheet(f'<row r="1">{cell}</row>')], order=[1])
+    assert texts(extract_xml_document(data, '.xlsx')) == ['Literal _x000D_ stays literal']
+
+
+@pytest.mark.parametrize('encoded', ('_x0000_', '_x0008_', '_x001B_', '_xFFFF_',
+                                    '_xD83D_', '_xDE42_', '_xD83D_text_xDE42_'))
+def test_xlsx_xstring_unrepresentable_text_requires_review(encoded):
+    with pytest.raises(ValueError, match='Spreadsheet encoded'):
+        extract_xml_document(xstring_document('Before ' + encoded + ' after', 'inline'), '.xlsx')
+
+
+def test_xlsx_xstring_interpretation_has_a_distinct_extraction_revision():
+    result = extract_xml_document(xstring_document('Before_x000D_After', 'shared'), '.xlsx')
+    assert result['provenance']['version'] == '2'
+    assert extract_xml_document(office('.pptx'), '.pptx')['provenance']['version'] == '1'
+
+
 @pytest.mark.parametrize('formula_attrs', ['t="array" ref="A1:B1"', 't="shared" ref="A1:B1"',
                                           't="dataTable" ref="A1:B1"', 'ref="A1:B1"'])
 def test_xlsx_ranged_formula_dependents_are_not_mislabeled_as_literal_values(formula_attrs):

@@ -1,0 +1,191 @@
+{
+  "schema": "resonance-d10-reviewed-source-projection/1",
+  "status": "DONE_SOURCE_COMPOSITION",
+  "reviewed_utc": "2026-12-10T08:21:08Z",
+  "parent": "7e91ebe044d8d2e517700e56a521181e749d6195",
+  "donors": {
+    "ui": {
+      "pr": 3871,
+      "source": "f99b4e66fd918c36831285ad04a1ddb5654cf79e",
+      "merge_base": "b8c4fee783dbac91afd64aeee80769adbbb75789"
+    },
+    "xlsx": {
+      "pr": 3868,
+      "source": "ae98c6eaf3777fc76cb1d5753341603661d2c3cb",
+      "merge_base": "138ef6729fe353b50c8b5d674904aedab2c7f5f0"
+    }
+  },
+  "change": "Exact existing donor blobs for Import Center and OCR manager Ukrainian chrome, accessible read-only summaries, localized OCR config summary and one-pass SpreadsheetML ST_Xstring decoding. No workflow, bootstrap/controller, book/batch or translation source-picker changes.",
+  "independent_review": [
+    "All twelve changed file preimages equal their original donor merge-base on frozen receiver. No manual three-way rewrite or whole-file override of a competing implementation.",
+    "Academic Alt+A desktop_app and corresponding search accessibility test already exactly received; omitted from this projection.",
+    "Import UI transforms fixed presentation only. Original IDs, paths, filenames, source text, saved batch state, config objects, cancellation and publication guards remain literal. Existing real-workspace locale tests retain these bindings.",
+    "OCR manager captures owning language, keeps canonical model/profile identities and exact path/hash/byte values, and preserves existing copy/install/cleanup machinery and cancellation result semantics. Read-only fields retain preceding labels and multiline keyboard eligibility.",
+    "XLSX decoder consumes protected literal escapes once per original text node, combines valid UTF-16 surrogate pairs, refuses unrepresentable controls, preserves logical locators/unverified quotation boundary, and versions only XLSX extraction to v2 without rewriting v1/original bytes.",
+    "Native OCR inventory adds all three newly imported UI dependencies; native execution is not claimed."
+  ],
+  "projection": [
+    {
+      "path": "carr-library/scripts/windows_ocr_models_smoke.py",
+      "preimage": "32e5b608fc29b88b267bff63b9d7da2d4f1e1921",
+      "donor_blob": "1d42b1a4f42cf916426f32582bfb0ce2c2fbc254"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center.py",
+      "preimage": "171212d0eeaaa88d83baf1b8b88ceee5a23be2c8",
+      "donor_blob": "2bc070ddf7a5d2ed870f85c38c52621f6120a3cd"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/import_center_labels.py",
+      "preimage": null,
+      "donor_blob": "6755539e5044c6bc8af40c7e0315f14f9800828c"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_model_manager.py",
+      "preimage": "d87272c912134074be2254b0fe34a9dd000783af",
+      "donor_blob": "c103bea74152e83c35e2027aae72dd43530536d6"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_model_manager_labels.py",
+      "preimage": null,
+      "donor_blob": "eb2f860575b4a3f1a420e8f5a05f8f2bba42737e"
+    },
+    {
+      "path": "carr-library/src/carr_library/ui/ocr_options.py",
+      "preimage": "d1053dad2567e2934b3c7af9995b56c7de8892ca",
+      "donor_blob": "ab679f8529370d2ff006bcc47543435ad189ea44"
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_center.py",
+      "preimage": "e1891e6b773e1e4e80e77d601944b97ebc32e6d7",
+      "donor_blob": "00ac3f7b37971c5a6bd53e8bee730e293c0e687a"
+    },
+    {
+      "path": "carr-library/tests/ui/test_import_center_locale.py",
+      "preimage": null,
+      "donor_blob": "a6f9143d09c3e16b4062c1218d480194d6af9121"
+    },
+    {
+      "path": "carr-library/tests/ui/test_ocr_model_manager_locale.py",
+      "preimage": null,
+      "donor_blob": "7c099df2042a63da6760593ebe04f011bbc124bc"
+    },
+    {
+      "path": "carr-library/src/carr_library/extract/document_formats_xml.py",
+      "preimage": "0626a0f8b72a5b251eb6940788467b00c39c1630",
+      "donor_blob": "6d987357c489373aa798311111de6ef2205777b6"
+    },
+    {
+      "path": "carr-library/tests/e2e/test_extended_document_workflows.py",
+      "preimage": "1e74957ac863b86d97b69243a102607aee45ab7e",
+      "donor_blob": "6f590e11f44a2e682546e641f6c2ea91c5dae1a1"
+    },
+    {
+      "path": "carr-library/tests/extract/test_document_formats_xml.py",
+      "preimage": "2469066e07e3d435a0d25f298b91c4f3885e5f86",
+      "donor_blob": "6863276e3fef25beb473f1d712d366ecd4f3c145"
+    }
+  ],
+  "validation": {
+    "modules": [
+      {
+        "module": "tests/ui/test_import_center.py",
+        "passed": 25,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_import_scan_pages.py",
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_streamed_import.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_large_source_import.py",
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_ocr_options.py",
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_import_center_locale.py",
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_ocr_model_manager.py",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/ui/test_ocr_model_manager_locale.py",
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/extract/test_document_formats_xml.py",
+        "passed": 148,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      },
+      {
+        "module": "tests/e2e/test_extended_document_workflows.py",
+        "passed": 37,
+        "failed": 0,
+        "skipped": 0,
+        "pytest_exit": 0
+      }
+    ],
+    "total_passed": 285,
+    "log_bytes": 54597,
+    "log_sha256": "97dfebd88193863ecf8105a7b107906f1aefce4b53785308aaeb1b2225643e58",
+    "runtime_paths": 591,
+    "complete_export_paths": 2852,
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "kind": "New full ten-module composed source execution, distinct from the donor's 285-case UI summary",
+    "pytest": "9.0.2",
+    "original_log": "source-composition-original.log",
+    "dependencies": "Every one of 2852 exported source/test/packaging/bootstrap paths matched its selected exact Git blob before execution; all 591 runtime source paths matched the frozen receiver plus the reviewed donor projection. 52 absent textual blobs recovered via connector and verified by independent Git blob hash before local object import. No model or native runs.",
+    "command": "PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 PYTHONDONTWRITEBYTECODE=1 source-venv/bin/python -B scripts/ci_check.py --jobs 2 tests/ui/test_import_center.py tests/ui/test_import_scan_pages.py tests/ui/test_streamed_import.py tests/ui/test_large_source_import.py tests/ui/test_import_center_locale.py tests/ui/test_ocr_options.py tests/ui/test_ocr_model_manager.py tests/ui/test_ocr_model_manager_locale.py tests/extract/test_document_formats_xml.py tests/e2e/test_extended_document_workflows.py"
+  },
+  "original_xlsx_evidence": {
+    "tests": 185,
+    "unique_cases": 185,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "junit_bytes": 33369,
+    "junit_sha256": "db2e7b34634b710ac697e90c997eaee121c144e3b2474d1b4f95893338547090",
+    "independent_readback": "Exact raw JUnit bytes, SHA256, counts and unique test identities match original donor acceptance; paired real XlsxWriter output retains original fixture bytes and proves four original authored values."
+  },
+  "limitations": {
+    "native_windows": "NOT_RUN for this exact projection",
+    "manual_nvda": "NOT_RUN",
+    "ocr_quality": "Original D10-B glyph/typography/quality failures remain IN_PROGRESS; no model change or quality promotion.",
+    "whole_plan": "NOT_PROMOTED",
+    "combined_current_installer": "Root must compose and qualify the exact installed candidate; this projection does not inherit stale native installer receipts."
+  }
+}

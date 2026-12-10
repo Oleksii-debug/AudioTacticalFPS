@@ -291,8 +291,8 @@ def create_appearance_dialog(binding, snapshot):
                 control.SetName(accessible_caption(label))
                 box.Add(control, 0, wx.ALL | wx.EXPAND, 4)
                 return control
-            self.font_summary = field('Selected font', style=wx.TE_READONLY)
-            self.colour_summary = field('Selected text and background colours', style=wx.TE_READONLY)
+            self.font_summary = field('Selected font', style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 45))
+            self.colour_summary = field('Selected text and background colours', style=wx.TE_READONLY | wx.TE_MULTILINE, size=(-1, 45))
             self.zoom = field('&Zoom percent (50 to 400)', wx.SpinCtrl,
                               min=50, max=400, initial=self.candidate.zoom_percent)
             self.preview = field('Appearance preview', style=wx.TE_READONLY | wx.TE_MULTILINE,

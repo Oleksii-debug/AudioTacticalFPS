@@ -6,6 +6,7 @@ from ..citations.anchors import Anchor, Identity, Locator, Metadata, digest, res
 from .topic_tree import TopicTree, _id
 from .anchored_export import SavedEvidence
 from .span_snapshot import (MAX_PAYLOAD, decode_evidence_snapshot, restore_anchors,
+                            restore_evidence_snapshot,
                             seal_referenced_span, seal_span)
 
 
@@ -198,13 +199,13 @@ class SavedEvidenceStore:
         if row is None:
             raise ValueError('unknown evidence in this topic')
         payload, checksum, note = _checked_fields(*row)
-        anchors = restore_anchors(self.workspace, payload, checksum, guarded(self.load_page),
-                                  guarded(self.attest_metadata),
-                                  attest_reference=guarded(lambda ref:
-                                      self._reference_membership(topic, evidence, ref, check=check)))
+        anchors, references = restore_evidence_snapshot(
+            self.workspace, payload, checksum, guarded(self.load_page),
+            guarded(self.attest_metadata),
+            attest_reference=guarded(lambda ref: self._reference_membership(topic, evidence, ref, check=check)))
         check()
         return SavedEvidence(topic, evidence, anchors[0], _note(note),
-                             anchors if len(anchors) > 1 else (), checksum)
+                             anchors if len(anchors) > 1 else (), checksum, references)
 
     def iter_saved(self, topic, *, cancelled=lambda: False):
         """Verify records lazily, checking cancellation around each source read.
@@ -248,12 +249,12 @@ class SavedEvidenceStore:
                 check()
                 evidence = _id(evidence)
                 payload, checksum, note = _checked_fields(payload, checksum, note)
-                anchors = restore_anchors(self.workspace, payload, checksum, load_page,
-                                          attest_metadata, attest_reference=lambda ref:
-                                          self._reference_membership(topic, evidence, ref, check=check))
+                anchors, references = restore_evidence_snapshot(
+                    self.workspace, payload, checksum, load_page, attest_metadata,
+                    attest_reference=lambda ref: self._reference_membership(topic, evidence, ref, check=check))
                 check()
                 yield SavedEvidence(topic, _id(evidence), anchors[0], _note(note),
-                                    anchors if len(anchors) > 1 else (), checksum)
+                                    anchors if len(anchors) > 1 else (), checksum, references)
             check()
         finally:
             cursor.close()

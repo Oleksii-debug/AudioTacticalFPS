@@ -11,8 +11,9 @@ import pytest
 from carr_library.application import LibraryApp
 from carr_library.assistant.translation_structure import capture_text, source_text
 from carr_library.ui.translation_dialog import TranslationController
-from carr_library.ui.translation_sources import TranslationSourcesDialog, _SOURCE_UK
+from carr_library.ui.translation_sources import TranslationSourcesDialog
 from carr_library.ui.studio_dialog_language import dialog_translator
+from carr_library.ui.translation_labels import UK
 from tests.assistant.test_translation import ready, text_calls
 
 
@@ -52,8 +53,8 @@ def picker(tmp_path):
         return True
     frame.run_job = run_job
     view = object.__new__(TranslationSourcesDialog)
+    view.t = dialog_translator(frame, UK)
     view.wx, view.frame = SimpleNamespace(ID_CLOSE=1, ID_OK=2), frame
-    view.tr = dialog_translator(frame, _SOURCE_UK)
     view.library, view.scope, view.workspace = app, frame.active, workspace
     view.cancel = Event()
     view.alive, view.busy = True, False
