@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "updated_utc": "2026-12-10T08:16:43Z",
+  "scope": "Four accepted source corrections; original whole-plan statuses retained.",
+  "integrated_product_checkpoint": "d69b282dd1be2d18eea4307e28b15b382bac2e45",
+  "existing_transcription_component": {
+    "id": "pr3848-reviewed-transcription-export-authority-integrated-20261210",
+    "status": "DONE",
+    "integrated_sha": "c21f5a144cf78ee9db4777fb8c4243b98d89a775",
+    "tests": 128,
+    "control_note": "Already independently registered by RES-07 at08:10Z; retained without duplicate entry.",
+    "evidence_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/c21f5a144cf78ee9db4777fb8c4243b98d89a775/carr-library/docs/acceptance/transcription-export-authority-20261210"
+  },
+  "components": [
+    {
+      "id": "pr3854-selected-span-language-integrated-20261210",
+      "status": "DONE",
+      "tested_sha": "1a8d6be5b12018a4b8c291c1d387afe10e529fdd",
+      "integrated_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
+      "readback_sha": "73ee5d9afdf0ede0a9edee54b412f4e98b298ac5",
+      "verified_scope": "Selected text voice assignments preserve explicit language independently of inherited role language through save, recovery and backup. Independent complete source review; exact run48500297098 Windows148992667606 and Linux148992668399 each522 cases across9 full modules PASS,0FAIL/SKIP (54 subtests separate). Strict v1 compatibility, v2 language identity, both chooser stale-state checks, genuine FFmpeg authored-PCM selective rendering/cache and all five permanent postimages verified. Changed native language chooser remains owned by #3844; actual neural language quality, physical/manual/listening and original Plan2 are not accepted by this source component.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3854",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48500297098",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/blob/73ee5d9afdf0ede0a9edee54b412f4e98b298ac5/carr-library/docs/acceptance/res04-selected-span-language-20261210/source-ci-receipt.json"
+      ],
+      "updated_utc": "2026-12-10T08:14:22Z",
+      "whole_criterion_promoted": false
+    },
+    {
+      "id": "pr3874-translation-export-authority-integrated-20261210",
+      "status": "DONE",
+      "tested_base": "c21f5a144cf78ee9db4777fb8c4243b98d89a775",
+      "published_sha": "c0b23bbdfb36d080f4dc51b646e85551cc4c1ff0",
+      "integrated_sha": "d69b282dd1be2d18eea4307e28b15b382bac2e45",
+      "readback_sha": "d69b282dd1be2d18eea4307e28b15b382bac2e45",
+      "qualified_source_blobs": {
+        "translation_dialog": "fdf375fc455c7fe09587937bc2caa4872273b102",
+        "lifecycle_tests": "48d7da07682a631d8c71f96c2e5fa093e160a27f"
+      },
+      "verified_scope": "Ordinary retained translation export owns one exact reviewed request across native chooser construction/ShowModal/GetPath/Destroy, queued worker, publication cancellation and terminal UI callbacks. New translation or saved-job reselection revokes that request; stale success/error cannot replace the new status. Real filesystem baseline1FAIL retained. Five full Linux source modules139PASS,0FAIL/ERROR/SKIP,20 new cases; real TranslationService retained-copy/provenance and source-byte checks, synthetic prior transport. Root independently reviewed exact source; six published/merged file blobs read back equal. No service/exporter/generic begin changes, new inference, native Windows, language-quality or whole-plan claim.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3874",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/d69b282dd1be2d18eea4307e28b15b382bac2e45/carr-library/docs/acceptance/translation-export-authority-20261210"
+      ],
+      "updated_utc": "2026-12-10T08:14:22Z",
+      "whole_criterion_promoted": false
+    },
+    {
+      "id": "pr3858-selected-reference-export-budget-integrated-20261210",
+      "status": "DONE",
+      "tested_sha": "8dd3c6ae911e91b6b06708d52eff9a4859aaa667",
+      "evidence_head": "d780de6052e0d229b434615efae5836655a25cd8",
+      "integrated_sha": "690756b917acd274860e493d7c3486c568849136",
+      "readback_sha": "690756b917acd274860e493d7c3486c568849136",
+      "verified_scope": "Explicit bibliography selection now applies the existing64MiB aggregate UTF-8 metadata input cap before decoding any selected record. Same authorized SQLite snapshot,256-ID batches, exact inclusive bound, caller order, scope/foreign-library refusal, archives and note opt-in preserved. Original regression8FAIL/1PASS; missing-dependency and prior42-case fixture failures retained. Root independently executed published8dd:298PASS,0FAIL/ERROR/SKIP, six whole modules,9.585s, all seven source/test SHA256 values unchanged. Original independent JUnit/log/hash manifest retained. Three source postimages and independent receipt exact after normal expected-head merge. No cutoff or model/answer/retrieval quality change, no native or whole-Plan6 acceptance.",
+      "evidence_urls": [
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3858",
+        "https://github.com/Oleksii-debug/AudioTacticalFPS/tree/690756b917acd274860e493d7c3486c568849136/carr-library/docs/evidence/selected-reference-export-20261210"
+      ],
+      "updated_utc": "2026-12-10T08:14:22Z",
+      "whole_criterion_promoted": false
+    }
+  ],
+  "whole_criterion_or_candidate_promoted": false,
+  "installer": "Updated exact-source installation qualification is a separate active delivery task; these source results alone do not claim installed acceptance.",
+  "gate_mapping": {
+    "selected_span_language": [
+      "D03/D04 original Plan2",
+      "D04-A source component"
+    ],
+    "transcription_export": [
+      "D07-A existing component"
+    ],
+    "translation_export": [
+      "D09-A source component"
+    ],
+    "selected_bibliography_export": [
+      "D11-A",
+      "D13-A"
+    ]
+  }
+}
