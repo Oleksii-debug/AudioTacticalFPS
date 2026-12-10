@@ -1,0 +1,411 @@
+{
+  "schema_version": 1,
+  "record_type": "D17-C finite signed-copy verifier component",
+  "updated_utc": "2026-12-10T08:42:03Z",
+  "status": "DONE_SCOPED_COMPONENT",
+  "scope": "An externally signed copy can be checked against one separately pinned unsigned compiler receipt and the exact compiled PE plus installer overlay. The verifier then requires ordinary Windows embedded Authenticode validation and the explicitly selected certificate SHA256 and complete subject.",
+  "source": {
+    "repository": "Oleksii-debug/AudioTacticalFPS",
+    "base_sha": "0e7dcb255dfbc1ce60077f197780858107df28a4",
+    "tested_sha": "41b197bd676d0473871103f1f17ed804db66ff7d",
+    "tested_tree": "2a31cf2a0d9e1d930e5582ae0ee4f56e3d5cb149",
+    "pr": 3866,
+    "pr_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3866",
+    "merged_sha": "c74f6407bfd94215a5c570bff55f93b3cd60ffb9",
+    "merged_tree": "35bc7fd91134054b892e2a471a99c92ee8044601",
+    "merge_parents": [
+      "bacefdb589afd4c545252bdc117e10324e61d577",
+      "41b197bd676d0473871103f1f17ed804db66ff7d"
+    ],
+    "material_readback": [
+      {
+        "path": "carr-library/packaging/windows_installer/verify_signed_setup.py",
+        "blob_sha": "e23f2ed54d77b3cd7c1bb006d0c0db3cdfe43ab6",
+        "merged_blob_sha": "e23f2ed54d77b3cd7c1bb006d0c0db3cdfe43ab6",
+        "unchanged": true
+      },
+      {
+        "path": "carr-library/tests/packaging/test_signed_setup_admission.py",
+        "blob_sha": "9f5f99d4f6e887c3a34bdede330e04fd457b0481",
+        "merged_blob_sha": "9f5f99d4f6e887c3a34bdede330e04fd457b0481",
+        "unchanged": true
+      },
+      {
+        "path": "carr-library/packaging/windows_installer/README.md",
+        "blob_sha": "702ba395bbdea1e425bdc1b00909cdd3f9e374a2",
+        "merged_blob_sha": "702ba395bbdea1e425bdc1b00909cdd3f9e374a2",
+        "unchanged": true
+      },
+      {
+        "path": "carr-library/scripts/qualification/test_signed_setup_windows.py",
+        "blob_sha": "46a5cdf8b2e55e5201c1245ee2ef9ac9c27a543b",
+        "merged_blob_sha": "46a5cdf8b2e55e5201c1245ee2ef9ac9c27a543b",
+        "unchanged": true
+      },
+      {
+        "path": ".github/workflows/res14-signed-setup-admission.yml",
+        "blob_sha": "dfaf0e4bcfee7a99c8ad56a3f8dfa931fe0390ea",
+        "merged_blob_sha": "dfaf0e4bcfee7a99c8ad56a3f8dfa931fe0390ea",
+        "unchanged": true
+      }
+    ]
+  },
+  "verification": {
+    "run_id": 48502712908,
+    "run_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502712908",
+    "head_sha": "41b197bd676d0473871103f1f17ed804db66ff7d",
+    "conclusion": "success",
+    "jobs": [
+      {
+        "id": 149000747948,
+        "name": "source (ubuntu-24.04)",
+        "conclusion": "success",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502712908/job/149000747948",
+        "modules": [
+          {
+            "path": "tests/packaging/test_signed_setup_admission.py",
+            "passed": 67
+          },
+          {
+            "path": "tests/packaging/test_standard_installer.py",
+            "passed": 113
+          }
+        ],
+        "failed": 0,
+        "skipped": 0,
+        "artifact_id": 16382372003
+      },
+      {
+        "id": 149000747613,
+        "name": "source (windows-2022)",
+        "conclusion": "success",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502712908/job/149000747613",
+        "modules": [
+          {
+            "path": "tests/packaging/test_signed_setup_admission.py",
+            "passed": 67
+          },
+          {
+            "path": "tests/packaging/test_standard_installer.py",
+            "passed": 113
+          }
+        ],
+        "failed": 0,
+        "skipped": 0,
+        "artifact_id": 16383261164
+      },
+      {
+        "id": 149000747956,
+        "name": "native-verifier",
+        "conclusion": "success",
+        "url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502712908/job/149000747956",
+        "modules": [
+          {
+            "path": "scripts/qualification/test_signed_setup_windows.py",
+            "passed": 4
+          }
+        ],
+        "failed": 0,
+        "skipped": 0,
+        "artifact_id": 16384785248
+      }
+    ],
+    "native_observation": {
+      "schema": 1,
+      "scope": "PINNED_UPSTREAM_NATIVE_SIGNATURE_PRIMITIVE_ONLY",
+      "upstream_sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+      "upstream_bytes": 10604576,
+      "signature": {
+        "status": "Valid",
+        "signature_type": "Authenticode",
+        "certificate_sha256": "4efd84e6f1091b19321231743b9aa86482effd6d0bea9f7a44db6211154616f3",
+        "subject": "CN=Pyrsys B.V., O=Pyrsys B.V., S=Noord-Holland, C=NL"
+      },
+      "production_signing": "NOT_RUN",
+      "product_build": "NOT_RUN",
+      "installation": "NOT_RUN",
+      "trust_store_changes": "NONE",
+      "executable_payload_executed": false
+    },
+    "native_cases": [
+      "Windows reports Valid embedded Authenticode on the independently pinned upstream binary.",
+      "The observed valid signer cannot authorize another selected certificate SHA256.",
+      "The observed valid signer cannot authorize another selected complete subject.",
+      "The actual upstream PE and overlay bind exactly; its controlled unsigned copy is NotSigned and rejected, and an original content mutation is rejected."
+    ],
+    "source_scope": "Inert PE and filesystem fixtures cover original build-receipt pinning, exact source, byte binding, mutation/refusal, selected signer policy, bounded owned process lifecycle and Windows host/private-input distinction. Source fixture results do not substitute for actual signing or installation."
+  },
+  "implementation_boundary": {
+    "original_receipt": "Exact separately selected SHA256, exact application source and completed unsigned build schema.",
+    "payload_binding": "All original PE and appended installer payload bytes must match except the PE checksum and security directory; exactly one bounded certificate table and zero alignment padding must be appended at EOF.",
+    "windows_file_ownership": "Existing snapshot reader holds Windows CreateFileW read handles denying write and delete across hashing and Authenticode inspection.",
+    "system_host": "GetSystemDirectoryW selects the fixed protected PowerShell host. Existing native._plain(private=False) permits Windows servicing hard links while retaining regular-file and non-reparse checks. Original setup, signed setup and receipt retain strict unlinked/private-file policy.",
+    "signature": "Actual embedded Authenticode Valid plus separately selected exact certificate DER SHA256 and full subject; catalog or unrelated publisher refusal.",
+    "process": "Existing owned Windows JobProcess, fixed noninteractive system PowerShell script/module path, literal file path, 90-second/32-KiB output budgets and owned cleanup.",
+    "receipt": "SIGNED_ARTIFACT_VERIFIED_NOT_ACCEPTED binds original receipt/source and final signed file hash; installation/NVDA/release acceptance/production-signing flags remain false."
+  },
+  "prior_failures": [
+    {
+      "tested_sha": "ad6b7038695f46e4585e13b4be773473c003d04b",
+      "run_id": 48501152877,
+      "job_id": 148995507649,
+      "artifact_id": 16379813461,
+      "status": "FAIL_RETAINED",
+      "cause": "The application-private no-hardlink guard rejected the protected Windows PowerShell host before trust inspection.",
+      "correction": "Reuse setup_local_native._plain(executable, private=False) only for the fixed system host. Added real servicing-hardlink acceptance, reparse rejection and all three private input hardlink refusals.",
+      "corrected_tested_sha": "41b197bd676d0473871103f1f17ed804db66ff7d"
+    },
+    {
+      "tested_sha": "ad6b7038695f46e4585e13b4be773473c003d04b",
+      "run_id": 48501152877,
+      "job_id": 148995508216,
+      "artifact_id": 16379109795,
+      "status": "FAIL_RETAINED",
+      "cause": "Pytest expanded the 32-KiB output fixture into a node ID, exceeding the Windows PYTEST_CURRENT_TEST environment-variable length limit.",
+      "correction": "Give the two large-output test parameters explicit short identities: host-failure and excess-output. Assertions and output budget remain unchanged.",
+      "corrected_tested_sha": "41b197bd676d0473871103f1f17ed804db66ff7d"
+    }
+  ],
+  "original_artifacts": [
+    {
+      "id": 16379813461,
+      "bytes": 1903,
+      "sha256": "9c789436bf127ac35f56f3d9bfff8ef0602375925426b3d41667f2852d08d11c",
+      "members": [
+        {
+          "path": "commit.txt",
+          "bytes": 42,
+          "sha256": "450f1ac618f87c7f0b5d317eb38a5a488c07b9c4044a889d836ff87ffe588484"
+        },
+        {
+          "path": "strict-native.txt",
+          "bytes": 11259,
+          "sha256": "15908a99bb7ec3597226a8738b59ba63090fb5f8e1e926ae02f49ad798bbd8f8"
+        }
+      ],
+      "retained_path": "carr-library/docs/release-control/evidence/signed-41b1-20261210/prior-native.zip",
+      "run_id": 48501152877,
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501152877/artifacts/16379813461",
+      "github_artifact_name": "res14-signed-native-ad6b7038695f46e4585e13b4be773473c003d04b",
+      "download_local_alias": "prior-native.zip"
+    },
+    {
+      "id": 16379109795,
+      "bytes": 8752,
+      "sha256": "83201e1186a38d69531bd9d618e0201bb3bae2172e02b01c064b4908d5b9b74a",
+      "members": [
+        {
+          "path": "commit.txt",
+          "bytes": 41,
+          "sha256": "07b67a56cacb0402d5dd5fa3762cfa1592c95f73a73236ca8c490a8ef49de2eb"
+        },
+        {
+          "path": "dependencies.json",
+          "bytes": 423,
+          "sha256": "91c6ec0c5fc0abe2616aa594f0c61d9ccd587c0dfcd624f3d4457e19b1407b1d"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 230365,
+          "sha256": "5f570edc8d47dae665e3d0df24c12b461a0f66edbf9b1fc4ff78f795819a603c"
+        },
+        {
+          "path": "tree.txt",
+          "bytes": 41,
+          "sha256": "00dd12cd40757e9c819d6371f1c48342fe7778f4addb528d6b26e43b3b5b9b2f"
+        }
+      ],
+      "retained_path": "carr-library/docs/release-control/evidence/signed-41b1-20261210/prior-windows.zip",
+      "run_id": 48501152877,
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48501152877/artifacts/16379109795",
+      "github_artifact_name": "res14-signed-source-windows-2022-ad6b7038695f46e4585e13b4be773473c003d04b",
+      "download_local_alias": "prior-windows.zip"
+    },
+    {
+      "id": 16382372003,
+      "bytes": 4759,
+      "sha256": "9fde27d7fb5ae7a43e634fa1ee35ca436f02ffdf2286a318cad57def401a89d6",
+      "members": [
+        {
+          "path": "commit.txt",
+          "bytes": 41,
+          "sha256": "b5a6b76708b5d319f0b794e4a3c4faae5887bf147a3db8ead2a257e986386b58"
+        },
+        {
+          "path": "dependencies.json",
+          "bytes": 380,
+          "sha256": "59fee966a38cad8c7d51cfaf67315c36dee2e2324e78c6f481d6dcecb9df48e7"
+        },
+        {
+          "path": "strict-source.txt",
+          "bytes": 26615,
+          "sha256": "f79e8596aa287615cfda01a2a14779045b7138e90b43534c26229bff711ef92c"
+        },
+        {
+          "path": "tree.txt",
+          "bytes": 41,
+          "sha256": "6164fb39c53591c4ecdc3daf65b4b6663c09f9f15ed02b9150444431e4295770"
+        }
+      ],
+      "summary": [
+        "PASS: tests/packaging/test_signed_setup_admission.py: junit_passed=67, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.62",
+        "PASS: tests/packaging/test_standard_installer.py: junit_passed=113, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=2.28",
+        "Required suites complete: 2; passed=2; failed=0"
+      ],
+      "retained_path": "carr-library/docs/release-control/evidence/signed-41b1-20261210/source-linux.zip",
+      "run_id": 48502712908,
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502712908/artifacts/16382372003",
+      "github_artifact_name": "res14-signed-source-ubuntu-24.04-41b197bd676d0473871103f1f17ed804db66ff7d",
+      "download_local_alias": "current-linux.zip"
+    },
+    {
+      "id": 16383261164,
+      "bytes": 4834,
+      "sha256": "c9246dd2ad2150f407399b6ebe0b55d2b3913697ab04880df08b0b0dad5f8eec",
+      "members": [
+        {
+          "path": "strict-source.txt",
+          "bytes": 26941,
+          "sha256": "757b996906e906a3b0d2f7bca87f304b277142e8989dde57713e5c845ccce665"
+        },
+        {
+          "path": "commit.txt",
+          "bytes": 41,
+          "sha256": "b5a6b76708b5d319f0b794e4a3c4faae5887bf147a3db8ead2a257e986386b58"
+        },
+        {
+          "path": "dependencies.json",
+          "bytes": 423,
+          "sha256": "91c6ec0c5fc0abe2616aa594f0c61d9ccd587c0dfcd624f3d4457e19b1407b1d"
+        },
+        {
+          "path": "tree.txt",
+          "bytes": 41,
+          "sha256": "6164fb39c53591c4ecdc3daf65b4b6663c09f9f15ed02b9150444431e4295770"
+        }
+      ],
+      "summary": [
+        "PASS: tests/packaging/test_signed_setup_admission.py: junit_passed=67, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=0.89",
+        "PASS: tests/packaging/test_standard_installer.py: junit_passed=113, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=14.75",
+        "Required suites complete: 2; passed=2; failed=0"
+      ],
+      "retained_path": "carr-library/docs/release-control/evidence/signed-41b1-20261210/source-windows.zip",
+      "run_id": 48502712908,
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502712908/artifacts/16383261164",
+      "github_artifact_name": "res14-signed-source-windows-2022-41b197bd676d0473871103f1f17ed804db66ff7d",
+      "download_local_alias": "current-windows.zip"
+    },
+    {
+      "id": 16384785248,
+      "bytes": 1460,
+      "sha256": "c3c39d497c1529ec96ed58e286a77783cbb07a79dae7a0b84dc4bc9580650a1c",
+      "members": [
+        {
+          "path": "commit.txt",
+          "bytes": 42,
+          "sha256": "994f16ed8bb0e7d88c1a8e9ce11bc0109c6ea043478b8f73d3f5b8a35b388155"
+        },
+        {
+          "path": "native-verifier.json",
+          "bytes": 630,
+          "sha256": "8a2b694a40032269cea68f4ccc65312eeaeea607be8b5db199e431c867de5f60"
+        },
+        {
+          "path": "strict-native.txt",
+          "bytes": 2108,
+          "sha256": "27c557c3e39ee0bbb79d8603f33aeaeb46d09c9abb6cfb67ea029cc014919951"
+        }
+      ],
+      "summary": [
+        "PASS: scripts/qualification/test_signed_setup_windows.py: junit_passed=4, failed=0, skipped=0, pytest_exit=0, elapsed_seconds=6.20",
+        "Required suites complete: 1; passed=1; failed=0"
+      ],
+      "native_observation": {
+        "schema": 1,
+        "scope": "PINNED_UPSTREAM_NATIVE_SIGNATURE_PRIMITIVE_ONLY",
+        "upstream_sha256": "a549929319f9120716677c685535ca4671e4b937b5fdc87e2585f32d8eb30e8c",
+        "upstream_bytes": 10604576,
+        "signature": {
+          "status": "Valid",
+          "signature_type": "Authenticode",
+          "certificate_sha256": "4efd84e6f1091b19321231743b9aa86482effd6d0bea9f7a44db6211154616f3",
+          "subject": "CN=Pyrsys B.V., O=Pyrsys B.V., S=Noord-Holland, C=NL"
+        },
+        "production_signing": "NOT_RUN",
+        "product_build": "NOT_RUN",
+        "installation": "NOT_RUN",
+        "trust_store_changes": "NONE",
+        "executable_payload_executed": false
+      },
+      "retained_path": "carr-library/docs/release-control/evidence/signed-41b1-20261210/native.zip",
+      "run_id": 48502712908,
+      "artifact_url": "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48502712908/artifacts/16384785248",
+      "github_artifact_name": "res14-signed-native-41b197bd676d0473871103f1f17ed804db66ff7d",
+      "download_local_alias": "current-native.zip"
+    }
+  ],
+  "artifact_integrity": {
+    "original_zip_count": 5,
+    "original_zip_bytes": 21708,
+    "original_member_count": 17,
+    "api_size_and_sha256": "PASS",
+    "zip_crc": "PASS",
+    "all_retained_member_size_sha256": "PASS",
+    "source_commit_and_tree_bindings": "PASS",
+    "native_commit_and_scope_bindings": "PASS",
+    "raw_zip_bytes_preserved": true,
+    "archive_members_renamed": false,
+    "retained_payload": "Original text/JSON/log evidence only; no inspected executable or signing key is retained."
+  },
+  "independent_reviews": {
+    "source_and_ci": "Root independently reviewed implementation, both concrete failures/corrections and all three final primary logs before normal expected-head merge.",
+    "dependency_carry": {
+      "reviewer": "root independent reviewer",
+      "verdict": "ACCEPT_SCOPED",
+      "base_sha": "0e7dcb255dfbc1ce60077f197780858107df28a4",
+      "receiver_sha": "619dded1de29c3b9ff80f3934ffe76b6a4805dda",
+      "observed_commits": 85,
+      "changed_paths": 196,
+      "unchanged_dependencies": [
+        "carr-library/packaging/windows_installer/build_setup.py",
+        "carr-library/packaging/windows_installer/maintenance.py",
+        "carr-library/packaging/windows_installer/setup.iss.in",
+        "carr-library/packaging/windows_installer/toolchain.lock.json",
+        "carr-library/packaging/setup_local_native.py",
+        "carr-library/packaging/install_windows.py",
+        "carr-library/src/carr_library/installation_lease.py",
+        "carr-library/src/carr_library/managed_installation.py",
+        "carr-library/src/carr_library/audio/windows_job.py",
+        "carr-library/src/carr_library/audio/cleanup.py",
+        "carr-library/src/carr_library/audio/capture_types.py",
+        "carr-library/tests/packaging/test_standard_installer.py",
+        "carr-library/pyproject.toml"
+      ],
+      "note": "New build_windows_bundle/research-model setup is not imported by the signed-copy verifier. This is a bounded dependency carry review; final merge requires exact Windows/native success and five material blob readback.",
+      "additional_review": {
+        "from": "619dded1de29c3b9ff80f3934ffe76b6a4805dda",
+        "to": "bacefdb589afd4c545252bdc117e10324e61d577",
+        "observed_commits": 15,
+        "changed_paths": 46,
+        "verdict": "No verifier dependencies changed; audio/jobs.py is not the owned low-level Windows process helper."
+      }
+    },
+    "merged_readback": "Author and independent root reviewer separately read all five material blobs at exact merge c74f6407; all match the qualified source."
+  },
+  "acceptance_limits": {
+    "whole_d17_c_status": "BLOCKED",
+    "whole_d17_c_promoted": false,
+    "whole_plan_8_promoted": false,
+    "common_candidate_promoted": false,
+    "production_signing": "NOT_RUN",
+    "actual_signed_product_artifact": "NOT_RUN",
+    "product_build_in_this_qualification": "NOT_RUN",
+    "product_installation": "NOT_RUN",
+    "manual_nvda": "NOT_RUN",
+    "physical_listening": "NOT_RUN",
+    "trust_store_changes": "NONE",
+    "inspected_upstream_payload_executed": false,
+    "final_release_accepted": false,
+    "scope_note": "NOT_RUN entries describe this verifier qualification and the still-open final signed acceptance; prior D17-A installation evidence is unchanged."
+  }
+}
