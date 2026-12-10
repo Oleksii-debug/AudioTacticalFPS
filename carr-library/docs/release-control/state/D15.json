@@ -1180,7 +1180,10 @@
       "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3849#issuecomment-7580466959",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48508094724",
       "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48504150518",
-      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853"
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3916",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853#issuecomment-7580442210",
+      "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330"
     ],
     "verified_scope": [
       {
@@ -1221,10 +1224,11 @@
     ],
     "pending_run": [
       48508094724,
-      48504150518
+      48504150518,
+      48507861330
     ],
     "blocker": "UK native focused removal status FAIL and actual microphone open/cleanup FAIL on prior successors; changed-product and startup successors queued. Current90 quality82/90 FAIL retained, whole-release rights/physical/manual/common-candidate gates remain. D17-B incomplete; D17-C exact package only after authorization.",
-    "next_action": "Consume existing corrected #3849 run48508094724 and #3846 run48504150518; coordinate #3853 existing capture/parser fix, do not duplicate. #3875/#3900 exact scoped canonical tests accepted and present in #2204/#3307 latest checked heads. Retain all historical failures; no whole D17-B/Plan8 or release candidate election. Continue independent original-plan mandatory scopes and preserve D15 3/3, Plan7 historical acceptance, rights and human/physical prerequisites.",
+    "next_action": "Consume existing corrected #3849 run48508094724 and #3846 run48504150518; coordinate #3853 existing capture/parser fix, do not duplicate. #3875/#3900 exact scoped canonical tests accepted and present in #2204/#3307 latest checked heads. Retain all historical failures; no whole D17-B/Plan8 or release candidate election. Continue independent original-plan mandatory scopes and preserve D15 3/3, Plan7 historical acceptance, rights and human/physical prerequisites. #3916 already merged; consume single changed-parser #3853 run48507861330 for actual capture; no competing fix or new run.",
     "updated_utc": "2026-12-10T09:16:50Z",
     "new_done_ceu_ids": [],
     "new_done_plan_ids": [],
@@ -1334,7 +1338,22 @@
       "pr": 3846,
       "failed_successor_sha": "8d52e8e5794ba188b959e0197cd68fd0faaf5dd2",
       "failed_successor_run": 48503389869,
-      "failed_successor_job": 149003058592
+      "failed_successor_job": 149003058592,
+      "parser_correction": {
+        "status": "INTEGRATED_SOURCE_NATIVE_PENDING",
+        "pr": 3916,
+        "candidate_sha": "ddc4a06617c5cba2a86927e83afd427c9c4ea36a",
+        "integrated_sha": "dd95ff3e9ddb13b8d49ee743c4f10ad44923e47a",
+        "qualifier_pr": 3853,
+        "qualifier_sha": "d1e905f94ee8f103491e32f65e9fbcd78f09e6fc",
+        "pending_run": 48507861330,
+        "verified_scope": "Owner and independent review receipts: pinned FFmpeg actual listing with single-input context was discarded; narrow parser repair preserves exact owner/address and alternative identity, source 130 PASS reported, actual nine-row capture still pending. No new native PASS claimed.",
+        "evidence_urls": [
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3916",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/pull/3853#issuecomment-7580442210",
+          "https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48507861330"
+        ]
+      }
     }
   }
 }
