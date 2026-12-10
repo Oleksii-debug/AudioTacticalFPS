@@ -1,0 +1,384 @@
+name: RES-11 observe four native system module identities without side effects
+
+on:
+  push:
+    branches: ['res11/plan6-native-powershell-module-identity-20261210']
+    paths:
+      - '.github/workflows/res11-native-powershell-module-identity.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: res11-native-module-identity-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  readonly-module-identities:
+    if: ${{ github.run_attempt == 1 }}
+    runs-on: windows-2022
+    timeout-minutes: 5
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: carr-library
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Observe one legacy child with the existing helper-local environment
+        timeout-minutes: 2
+        run: |
+          
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_RUN_ATTEMPT -cne '1' -or $env:GITHUB_EVENT_NAME -cne 'push' -or
+              $env:GITHUB_REF -cne 'refs/heads/res11/plan6-native-powershell-module-identity-20261210') {
+              throw 'This diagnostic accepts only its first push attempt'
+          }
+          $out = Join-Path $env:GITHUB_WORKSPACE 'carr-library/res11-native-module-identity'
+          if ([IO.Directory]::Exists($out) -or [IO.File]::Exists($out)) { throw 'First diagnostic output already exists' }
+          [void][IO.Directory]::CreateDirectory($out)
+          function Write-First([string]$path, [byte[]]$raw) {
+              if ($raw.Length -gt 262144) { throw 'One diagnostic parent record exceeds 256 KiB' }
+              $stream = [IO.File]::Open($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+              try { $stream.Write($raw,0,$raw.Length); $stream.Flush($true) } finally { $stream.Dispose() }
+          }
+          function Hash-Bytes([byte[]]$raw) {
+              return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($raw)).ToLowerInvariant()
+          }
+          function Write-Json([string]$name, $value) {
+              $raw = [Text.UTF8Encoding]::new($false).GetBytes(($value | ConvertTo-Json -Depth 24) + "`n")
+              Write-First (Join-Path $out $name) $raw
+              return $raw
+          }
+          function Source-State {
+              $sha = (git rev-parse HEAD).Trim()
+              if ($LASTEXITCODE -ne 0 -or $sha -cne $env:GITHUB_SHA) { throw 'Diagnostic source checkout changed' }
+              $tree = (git rev-parse 'HEAD^{tree}').Trim()
+              if ($LASTEXITCODE -ne 0) { throw 'Cannot identify diagnostic source tree' }
+              git diff --exit-code HEAD --
+              if ($LASTEXITCODE -ne 0) { throw 'Tracked source differs from the diagnostic commit' }
+              $sourcePath = Join-Path $env:GITHUB_WORKSPACE 'carr-library/scripts/native_local_research_model_smoke.py'
+              $sourceHash = Hash-Bytes ([IO.File]::ReadAllBytes($sourcePath))
+              if ($sourceHash -cne '12e302dd13eea4cb1b51070e66a64467df186a8164a9cf41e28c6519b1fd4843') {
+                  throw 'The original guarded native source changed'
+              }
+              return [ordered]@{ commit=$sha;tree=$tree;native_source_sha256=$sourceHash;tracked_diff_empty=$true }
+          }
+          $sourceBefore = Source-State
+          [void](Write-Json 'source-before.json' $sourceBefore)
+          $inherited = [Environment]::GetEnvironmentVariables()
+          $roots = @($inherited.GetEnumerator() | Where-Object { [string]$_.Key -ieq 'SystemRoot' })
+          if ($roots.Count -ne 1 -or ![IO.Path]::IsPathFullyQualified([string]$roots[0].Value) -or
+              [string]$roots[0].Value -match "[;\x00\r\n]") { throw 'One absolute system root is required' }
+          $homePath = [IO.Path]::Combine([string]$roots[0].Value, 'System32\WindowsPowerShell\v1.0')
+          $modulePath = [IO.Path]::Combine($homePath, 'Modules')
+          $inheritedPaths = [ordered]@{}
+          foreach ($entry in $inherited.GetEnumerator()) {
+              if ([string]$entry.Key -ieq 'PSModulePath') { $inheritedPaths[[string]$entry.Key] = [string]$entry.Value }
+          }
+          $legacyScript = @'
+          $ErrorActionPreference = 'Stop'
+          $res11ModuleHome = [IO.Path]::Combine($env:SystemRoot, 'System32\WindowsPowerShell\v1.0')
+          $res11SystemModuleRoot = [IO.Path]::Combine($res11ModuleHome, 'Modules')
+          $res11StartupModulePath = $env:PSModulePath
+          $env:PSModulePath = $res11SystemModuleRoot
+          $script:res11Sequence = 0
+          
+          function Write-IdentityRecord($value) {
+              $script:res11Sequence += 1
+              $xml = [System.Management.Automation.PSSerializer]::Serialize($value, 12)
+              $raw = [Text.UTF8Encoding]::new($false).GetBytes($xml)
+              if ($raw.Length -gt 65536) { throw 'One diagnostic identity record exceeded 64 KiB' }
+              $name = 'record-{0:D2}.xml' -f $script:res11Sequence
+              $path = [IO.Path]::Combine($env:RES11_MODULE_DIAGNOSTIC, $name)
+              $stream = [IO.File]::Open($path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+              try { $stream.Write($raw, 0, $raw.Length); $stream.Flush($true) } finally { $stream.Dispose() }
+          }
+          
+          function Error-Identity($errorRecord) {
+              $message = [string]$errorRecord.Exception.Message
+              if ($message.Length -gt 1024) { $message = $message.Substring(0, 1024) }
+              return [ordered]@{ type=[string]$errorRecord.Exception.GetType().FullName;
+                  fully_qualified_error_id=[string]$errorRecord.FullyQualifiedErrorId; message=$message }
+          }
+          
+          function File-Identity([string]$path) {
+              if ([string]::IsNullOrEmpty($path)) { return [ordered]@{ status='UNAVAILABLE'; reason='No file path reported' } }
+              if (![IO.Path]::IsPathRooted($path) -or ![IO.File]::Exists($path)) {
+                  return [ordered]@{ status='UNAVAILABLE'; path=$path; reason='Not an existing absolute file' }
+              }
+              $file = [IO.FileInfo]::new($path)
+              if ($file.Length -gt 67108864) {
+                  return [ordered]@{ status='UNAVAILABLE'; path=$path; bytes=$file.Length; reason='Above 64 MiB read bound' }
+              }
+              $stream = [IO.File]::OpenRead($path)
+              $algorithm = [Security.Cryptography.SHA256]::Create()
+              try { $digest = [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-', '').ToLowerInvariant() }
+              finally { $algorithm.Dispose(); $stream.Dispose() }
+              return [ordered]@{ status='OBSERVED'; path=$file.FullName; bytes=$file.Length; sha256=$digest }
+          }
+          
+          function Module-Identity($module) {
+              if ($null -eq $module) { return $null }
+              return [ordered]@{
+                  name=[string]$module.Name; version=[string]$module.Version; module_type=[string]$module.ModuleType;
+                  path=[string]$module.Path; module_base=[string]$module.ModuleBase; root_module=[string]$module.RootModule;
+                  guid=[string]$module.Guid; path_identity=(File-Identity ([string]$module.Path))
+              }
+          }
+          
+          $platformGuard = ([IO.Path]::IsPathRooted($env:SystemRoot) -and $PSHOME -ieq $res11ModuleHome -and
+              $PSVersionTable.PSEdition -ceq 'Desktop' -and $PSVersionTable.PSVersion.Major -eq 5 -and
+              $PSVersionTable.PSVersion.Minor -eq 1 -and [Environment]::Is64BitProcess)
+          Write-IdentityRecord ([ordered]@{
+              kind='context'; status='DIAGNOSTIC_ONLY'; schema='res11-native-module-identity/1';
+              powershell_version=[string]$PSVersionTable.PSVersion; edition=[string]$PSVersionTable.PSEdition;
+              powershell_home=[string]$PSHOME; module_root=$res11SystemModuleRoot; system_root=$env:SystemRoot;
+              module_path_at_script_start=$res11StartupModulePath; effective_module_path=$env:PSModulePath;
+              original_platform_guard_would_pass=$platformGuard;
+              model_calls=0; firewall_operations=0; quality_acceptance='NOT_ASSESSED'
+          })
+          if (!$platformGuard) { throw 'The original Windows PowerShell 5.1 x64 platform guard failed' }
+          
+          foreach ($res11ModuleName in @('Microsoft.PowerShell.Utility','Microsoft.PowerShell.Management','CimCmdlets','NetSecurity')) {
+              $res11ModuleBase = [IO.Path]::Combine($res11SystemModuleRoot, $res11ModuleName)
+              $res11ModuleManifest = [IO.Path]::Combine($res11ModuleBase, $res11ModuleName + '.psd1')
+              $res11Imported = @()
+              $importError = $null
+              $manifestExists = [IO.File]::Exists($res11ModuleManifest)
+              try {
+                  if (!$manifestExists) { throw 'A required absolute system module manifest is missing' }
+                  $res11Imported = @(Import-Module -Name $res11ModuleManifest -PassThru -ErrorAction Stop)
+              } catch { $importError = Error-Identity $_ }
+              $observed = @()
+              foreach ($module in $res11Imported) { $observed += (Module-Identity $module) }
+              $countMatches = $res11Imported.Count -eq 1
+              $nameMatches = $null
+              $baseMatches = $null
+              if ($countMatches) {
+                  $nameMatches = $res11Imported[0].Name -ceq $res11ModuleName
+                  $baseMatches = $res11Imported[0].ModuleBase -ieq $res11ModuleBase
+              }
+              Write-IdentityRecord ([ordered]@{
+                  kind='module'; expected_name=$res11ModuleName; expected_module_base=$res11ModuleBase;
+                  absolute_manifest=$res11ModuleManifest; manifest_exists=$manifestExists;
+                  manifest_identity=(File-Identity $res11ModuleManifest);
+                  import_error=$importError; imported_count=$res11Imported.Count; imported_modules=$observed;
+                  original_count_disjunct_pass=$countMatches; original_name_disjunct_pass=$nameMatches;
+                  original_module_base_disjunct_pass=$baseMatches;
+                  original_combined_guard_would_pass=($countMatches -and $nameMatches -and $baseMatches);
+                  status='DIAGNOSTIC_ONLY'
+              })
+          }
+          
+          $res11CommandOwners = [ordered]@{
+              'Get-FileHash'='Microsoft.PowerShell.Utility';'ConvertTo-Json'='Microsoft.PowerShell.Utility';
+              'ConvertFrom-Json'='Microsoft.PowerShell.Utility';'Compare-Object'='Microsoft.PowerShell.Utility';
+              'Sort-Object'='Microsoft.PowerShell.Utility';'Select-Object'='Microsoft.PowerShell.Utility';
+              'Get-Item'='Microsoft.PowerShell.Management';'Get-Content'='Microsoft.PowerShell.Management';
+              'Test-Path'='Microsoft.PowerShell.Management';'Join-Path'='Microsoft.PowerShell.Management';
+              'Get-CimInstance'='CimCmdlets';'Get-NetFirewallProfile'='NetSecurity';
+              'Set-NetFirewallProfile'='NetSecurity';'Get-NetFirewallRule'='NetSecurity';
+              'Get-NetFirewallApplicationFilter'='NetSecurity';'New-NetFirewallRule'='NetSecurity';
+              'Remove-NetFirewallRule'='NetSecurity'
+          }
+          foreach ($res11Owner in $res11CommandOwners.GetEnumerator()) {
+              $res11Command = @()
+              $commandError = $null
+              try { $res11Command = @(Get-Command -Name $res11Owner.Key -CommandType Cmdlet,Function -ErrorAction Stop) }
+              catch { $commandError = Error-Identity $_ }
+              $res11ExpectedBase = [IO.Path]::Combine($res11SystemModuleRoot, $res11Owner.Value)
+              $observed = @()
+              foreach ($command in $res11Command) {
+                  $assembly = $null
+                  if ($null -ne $command.ImplementingType) { $assembly = [string]$command.ImplementingType.Assembly.Location }
+                  $observed += [ordered]@{
+                      name=[string]$command.Name; command_type=[string]$command.CommandType;
+                      module_name=[string]$command.ModuleName; module=(Module-Identity $command.Module);
+                      implementing_assembly=$assembly; assembly_identity=(File-Identity $assembly)
+                  }
+              }
+              $countMatches = $res11Command.Count -eq 1
+              $ownerMatches = $null
+              $hasModule = $null
+              $baseMatches = $null
+              if ($countMatches) {
+                  $ownerMatches = $res11Command[0].ModuleName -ceq $res11Owner.Value
+                  $hasModule = $null -ne $res11Command[0].Module
+                  if ($hasModule) { $baseMatches = $res11Command[0].Module.ModuleBase -ieq $res11ExpectedBase }
+              }
+              Write-IdentityRecord ([ordered]@{
+                  kind='command'; expected_name=$res11Owner.Key; expected_module_name=$res11Owner.Value;
+                  expected_module_base=$res11ExpectedBase; resolved_count=$res11Command.Count;
+                  command_error=$commandError; resolved_commands=$observed;
+                  original_count_disjunct_pass=$countMatches; original_owner_disjunct_pass=$ownerMatches;
+                  original_module_present_disjunct_pass=$hasModule; original_module_base_disjunct_pass=$baseMatches;
+                  original_combined_guard_would_pass=($countMatches -and $ownerMatches -and $hasModule -and $baseMatches);
+                  command_invocations=0; status='DIAGNOSTIC_ONLY'
+              })
+          }
+          Write-IdentityRecord ([ordered]@{
+              kind='complete'; status='DIAGNOSTIC_ONLY'; execution_status='OBSERVATIONS_COMPLETE';
+              module_import_attempts=4; command_resolution_attempts=17; resolved_command_invocations=0;
+              model_calls=0; firewall_operations=0; production_guards_modified=$false;
+              first_failure_replaced=$false; quality_acceptance='NOT_ASSESSED'
+          })
+          '@
+          Write-First (Join-Path $out 'identity-observer.ps1') ([Text.UTF8Encoding]::new($false).GetBytes($legacyScript))
+          $start = [Diagnostics.ProcessStartInfo]::new()
+          $start.FileName = [IO.Path]::Combine($homePath, 'powershell.exe')
+          $start.UseShellExecute = $false
+          $start.RedirectStandardInput = $true
+          $start.RedirectStandardOutput = $true
+          $start.RedirectStandardError = $true
+          $start.CreateNoWindow = $true
+          foreach ($argument in @('-NoProfile','-NonInteractive','-EncodedCommand',
+              [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($legacyScript)))) {
+              $start.ArgumentList.Add($argument)
+          }
+          foreach ($key in @($start.Environment.Keys)) {
+              if ([string]$key -ieq 'PSModulePath') { [void]$start.Environment.Remove($key) }
+          }
+          $start.Environment['PSModulePath'] = $modulePath
+          $start.Environment['RES11_MODULE_DIAGNOSTIC'] = $out
+          [void](Write-Json 'environment.json' ([ordered]@{
+              status='DIAGNOSTIC_ONLY'; scope='HELPER_CHILD_ONLY'; executable=$start.FileName;
+              inherited_module_paths=$inheritedPaths; requested_module_path=$modulePath;
+              parent_powershell_version=[string]$PSVersionTable.PSVersion; parent_powershell_home=$PSHOME;
+              parent_environment_modified=$false; launcher='ProcessStartInfo direct child; no PowerShell launch adapter'
+          }))
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.IO;
+          using System.Threading.Tasks;
+          public static class Res11BoundedCapture {
+              public static async Task<long> Copy(Stream input, string path, int maximum) {
+                  byte[] buffer = new byte[8192];
+                  long total = 0;
+                  using (var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.Read)) {
+                      int read;
+                      while ((read = await input.ReadAsync(buffer, 0, buffer.Length)) != 0) {
+                          int retain = (int)Math.Min(read, Math.Max(0, maximum - total));
+                          if (retain > 0) await output.WriteAsync(buffer, 0, retain);
+                          total += read;
+                      }
+                      output.Flush(true);
+                  }
+                  return total;
+              }
+          }
+          '@
+          $process = [Diagnostics.Process]::new()
+          $process.StartInfo = $start
+          $clock = [Diagnostics.Stopwatch]::StartNew()
+          $record = [ordered]@{
+              schema='res11-native-module-identity-process/1';status='DIAGNOSTIC_ONLY';
+              original_failed_source='766ba7bcb1a2be9713725c3846b28bec543a2bb1';
+              original_failure_archive='0714f08a8856c2bd4cb2349c3131769efe7d4f19';
+              original_failure_stderr_blob='87ff164cd9dcd315c08a9370efd587bb6d4ea031';
+              child_attempts=0;hard_seconds=45;termination_seconds=10;capture_completion_seconds=5;
+              stdout_stderr_bound_each=65536;timed_out=$false;stop_confirmed=$false;exit_code=$null;
+              first_error=$null;model_calls=0;firewall_operations=0;resource_downloads=0;automatic_retry=$false;
+              production_guards_modified=$false;first_failure_replaced=$false;quality_acceptance='NOT_ASSESSED'
+          }
+          $stdoutTask = $null
+          $stderrTask = $null
+          try {
+              if (!$process.Start()) { throw 'The diagnostic child did not start' }
+              $record.child_attempts = 1
+              $process.StandardInput.Close()
+              $stdoutTask = [Res11BoundedCapture]::Copy($process.StandardOutput.BaseStream, (Join-Path $out 'stdout.txt'), 65536)
+              $stderrTask = [Res11BoundedCapture]::Copy($process.StandardError.BaseStream, (Join-Path $out 'stderr.txt'), 65536)
+              if (!$process.WaitForExit(45000)) {
+                  $record.timed_out = $true
+                  $process.Kill($true)
+                  if (!$process.WaitForExit(10000)) { throw 'Diagnostic process termination was not confirmed' }
+              }
+              $record.stop_confirmed = $process.HasExited
+              $record.exit_code = $process.ExitCode
+              if (![Threading.Tasks.Task]::WaitAll([Threading.Tasks.Task[]]@($stdoutTask,$stderrTask), 5000)) {
+                  throw 'Diagnostic stream capture did not complete within five seconds'
+              }
+              $record.stdout_observed_bytes = $stdoutTask.Result
+              $record.stderr_observed_bytes = $stderrTask.Result
+              $record.output_truncated = $stdoutTask.Result -gt 65536 -or $stderrTask.Result -gt 65536
+          } catch {
+              $record.first_error = $_.Exception.GetType().FullName + ': ' + $_.Exception.Message
+          } finally {
+              if ($record.child_attempts -eq 1 -and !$process.HasExited) {
+                  try { $process.Kill($true); [void]$process.WaitForExit(10000) } catch {}
+              }
+              if ($record.child_attempts -eq 1) {
+                  $record.stop_confirmed = $process.HasExited
+                  if ($process.HasExited) { $record.exit_code = $process.ExitCode }
+              }
+              $record.elapsed_seconds = $clock.Elapsed.TotalSeconds
+              $afterPaths = [ordered]@{}
+              foreach ($entry in [Environment]::GetEnvironmentVariables().GetEnumerator()) {
+                  if ([string]$entry.Key -ieq 'PSModulePath') { $afterPaths[[string]$entry.Key] = [string]$entry.Value }
+              }
+              $record.parent_module_path_unchanged = ($inheritedPaths | ConvertTo-Json -Compress) -ceq ($afterPaths | ConvertTo-Json -Compress)
+              try { $sourceAfter=Source-State;[void](Write-Json 'source-after.json' $sourceAfter) }
+              catch { $record.source_after_error=$_.Exception.Message }
+              [void](Write-Json 'process.json' $record)
+          }
+          $observations = @()
+          foreach ($file in @(Get-ChildItem -LiteralPath $out -Filter 'record-*.xml' | Sort-Object Name)) {
+              if ($observations.Count -ge 23 -or $file.Length -gt 65536) { throw 'Diagnostic identity inventory exceeds fixed bounds' }
+              $raw = [IO.File]::ReadAllBytes($file.FullName)
+              $value = [System.Management.Automation.PSSerializer]::Deserialize([Text.Encoding]::UTF8.GetString($raw))
+              $observations += [ordered]@{ file=$file.Name;bytes=$raw.Length;sha256=(Hash-Bytes $raw);value=$value }
+          }
+          $receipt = [ordered]@{
+              schema='res11-native-module-identity-observation/1';status='DIAGNOSTIC_ONLY';
+              source=$sourceBefore;process=$record;observations=$observations;
+              note='Observed identities may explain the old combined guard; no guard is changed and no first result is replaced.';
+              model_calls=0;firewall_operations=0;quality_acceptance='NOT_ASSESSED'
+          }
+          $receiptRaw = Write-Json 'module-identity.json' $receipt
+          $receiptHash = Hash-Bytes $receiptRaw
+          $encoded = [Convert]::ToBase64String($receiptRaw)
+          $chunks = [int][Math]::Ceiling($encoded.Length / 16384.0)
+          Write-Output ('RES11_NATIVE_MODULE_IDENTITY_BEGIN ' + (@{
+              status='DIAGNOSTIC_ONLY';bytes=$receiptRaw.Length;sha256=$receiptHash;chunks=$chunks
+          } | ConvertTo-Json -Compress))
+          for ($i=0;$i -lt $chunks;$i++) {
+              $piece = $encoded.Substring($i*16384, [Math]::Min(16384,$encoded.Length-$i*16384))
+              Write-Output ('RES11_NATIVE_MODULE_IDENTITY_CHUNK {0}/{1} {2}' -f ($i+1),$chunks,$piece)
+          }
+          Write-Output ('RES11_NATIVE_MODULE_IDENTITY_END ' + $receiptHash)
+          $compact = @()
+          foreach ($item in $observations) {
+              if ($item.value.kind -eq 'module' -or $item.value.kind -eq 'command') { $compact += $item.value }
+          }
+          Write-Output ('RES11_NATIVE_MODULE_IDENTITY_SUMMARY ' + (@{
+              status='DIAGNOSTIC_ONLY';process=$record;identities=$compact;receipt_sha256=$receiptHash
+          } | ConvertTo-Json -Depth 20 -Compress))
+          $stderrPath = Join-Path $out 'stderr.txt'
+          if ([IO.File]::Exists($stderrPath)) {
+              $stderrRaw = [IO.File]::ReadAllBytes($stderrPath)
+              if ($stderrRaw.Length) {
+                  Write-Output 'DIAGNOSTIC_ONLY original bounded stderr:'
+                  Write-Output ([Text.Encoding]::UTF8.GetString($stderrRaw))
+              }
+          }
+          $completed = @($observations | Where-Object { $_.value.kind -eq 'complete' })
+          if ($record.timed_out -or !$record.stop_confirmed -or $record.exit_code -ne 0 -or
+              $null -ne $record.first_error -or $record.output_truncated -or
+              !$record.parent_module_path_unchanged -or $record.Contains('source_after_error') -or
+              $completed.Count -ne 1 -or $observations.Count -ne 23) { exit 2 }
+          
+      - name: Preserve every first diagnostic record and original stream
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: res11-native-module-identity-${{ github.sha }}
+          path: carr-library/res11-native-module-identity/
+          if-no-files-found: error
+          retention-days: 14
