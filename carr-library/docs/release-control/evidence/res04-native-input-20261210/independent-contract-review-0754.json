@@ -1,0 +1,103 @@
+{
+  "schema": 1,
+  "recorded_utc": "2026-12-10T07:54:26Z",
+  "gate": "D04-B",
+  "status": "INDEPENDENT_SOURCE_REVIEW_FAIL_NATIVE_NOT_RUN",
+  "reviewer": "finish_studio_accessibility",
+  "scope": "Independent read-only review of existing active reconstructed native-input qualifier; competing reconstruction stopped before publication.",
+  "product_candidate": "59d92dd721e6c7c7152bad87e57087c3a350e45f",
+  "qualifier_path": "carr-library/scripts/qualify_res04_native_input.py",
+  "qualifier_sha256": "b46fd8bc5f91408864e33d19e8f18809de35e314b4e63b541dee2785a486fbbc",
+  "qualifier_remote_publication": "NOT_OBSERVED at 2026-12-10T07:54Z",
+  "source_contract_execution": {
+    "status": "EXECUTED",
+    "native": "NOT_RUN",
+    "fixture": "Two public six-frequency generated nine-second PCM16 segments, joined using the ordinary RecordingService._join_segments; metadata from ordinary RecordingService._audio, no native/backend patches.",
+    "actual_audio_fields": [
+      "channels",
+      "duration_seconds",
+      "frames",
+      "sample_rate",
+      "sample_width",
+      "sha256",
+      "size_bytes"
+    ],
+    "qualifier_pcm_fields": [
+      "channels",
+      "frames",
+      "sample_rate",
+      "sha256"
+    ],
+    "actual_segment_fields": [
+      "ended_by",
+      "frames",
+      "pcm_sha256",
+      "start_frame"
+    ],
+    "results": [
+      {
+        "case": "verify_segments with actual production receipt",
+        "result": "FAIL",
+        "error": "AssertionError: Independent take geometry/hash differs from receipt."
+      },
+      {
+        "case": "descriptor-only receipt to isolate the next field, not a valid accepted receipt",
+        "result": "FAIL",
+        "error": "KeyError: 'end_frame'"
+      },
+      {
+        "case": "actual WavePlayer.backend property with native sentinel, no device execution",
+        "actual": "Windows WinMM waveOut",
+        "qualifier_requires": "winmm",
+        "comparison": false
+      },
+      {
+        "case": "actual carr_library.audio.ffmpeg module symbol",
+        "symbol": "probe_audio",
+        "hasattr": false
+      }
+    ]
+  },
+  "additional_source_findings": [
+    {
+      "id": "WASAPI_COUNTER",
+      "status": "SOURCE_CONFIRMED",
+      "observed": "OwnedWasapiCapture.evidence exposes nonzero_packets and packet_count, not signal_packets. playback_master indexes signal_packets.",
+      "required": "Retain existing >=10 signal-packet predicate using the actual nonzero_packets counter."
+    },
+    {
+      "id": "PREMASTER_STEM_LABELS",
+      "status": "SOURCE_CONFIRMED",
+      "observed": "The typed plan includes a -3dB master effect; _export_stems appends ' (pre-master)' to stem labels. edit_and_render expects bare Clip track: sfx and Clip track: microphone.",
+      "required": "Match the exact retained pre-master labels and preserve the independent two-stem sample comparison."
+    }
+  ],
+  "primary_source_blobs": [
+    {
+      "path": "carr-library/scripts/nvda_render_capture.py",
+      "git_blob": "ac6096a9f1b4425291edec71dee92fd6b96d2789"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/ffmpeg.py",
+      "git_blob": "35368b1c8a84e969992b4c94f1e54f33fb79f490"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/player.py",
+      "git_blob": "36bd03ae1f04b9a9c19283bdcf38ba26e2594c60"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/production.py",
+      "git_blob": "6725ed320f83d5c76538958106c5ec05e59ed25c"
+    },
+    {
+      "path": "carr-library/src/carr_library/audio/recording.py",
+      "git_blob": "b8a859eba72a52c381ee5ed470aafea34c1d1885"
+    }
+  ],
+  "followup": "Apply only these demonstrated qualifier/API-contract fixes in the active owner line, complete its source contracts including actual FFmpeg edit/mix/export, freeze three postimages, obtain independent/root SHA-bound review, then one native attempt. Do not waive frozen nine-row requirements or launch a competing native workflow.",
+  "infrastructure": {
+    "next_render_reproduction": "NOT_RUN",
+    "reason": "The next exec launch failed with exec-server transport disconnected / executor key changed during session recovery. Contract reproduction above completed before this error."
+  },
+  "completion": "No CEU or whole-plan promoted; D04-B remains IN_PROGRESS, physical/manual/listening/dry monitoring remain separate original obligations."
+}
