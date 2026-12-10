@@ -1,8 +1,6 @@
 """Actual file publication, controlled native peer; not model inference."""
-from contextlib import contextmanager
 from hashlib import sha256
 import os
-from pathlib import Path
 from types import SimpleNamespace
 import wave
 
@@ -34,16 +32,55 @@ def test_separate_family_rechecks_registration_at_publication(tmp_path, monkeypa
     _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation)
 
 
-def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=None):
-    ref = tmp_path / avx.WAV
-    transcript = tmp_path / avx.TRANSCRIPT
-    write_pcm(ref)
-    transcript.write_text('Public synthetic fixture.', encoding='utf-8')
-    manifest = SimpleNamespace(
-        settings={'toolkit_root': str(tmp_path), 'interpreter_sha256': 'a' * 64,
-                  'toolkit_manifest_sha256': 'b' * 64},
-        files={p.name: sha256(p.read_bytes()).hexdigest() for p in (ref, transcript)},
-        asset=lambda name: tmp_path / name, manifest_sha256='c' * 64)
+@pytest.mark.parametrize('boundary', ['publisher-entry', 'post-flush'])
+@pytest.mark.parametrize('asset_name', ['profile-manifest', 'reference', 'transcript',
+                                       'toolkit-manifest', 'base-model', 'tokenizer-model',
+                                       'dll', 'interpreter'])
+def test_separate_family_rechecks_input_bytes_at_output_publication(
+        tmp_path, monkeypatch, boundary, asset_name):
+    _exercise_publication(tmp_path, monkeypatch, 1, boundary, input_mutation=asset_name)
+
+
+def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=None,
+                          input_mutation=None):
+    toolkit = tmp_path / 'toolkit'
+    toolkit.mkdir()
+    assets = {}
+    for name in avx.contract.ASSETS:
+        asset = toolkit / name
+        asset.parent.mkdir(parents=True, exist_ok=True)
+        data = ('synthetic source-only fixture: ' + name).encode('ascii')
+        asset.write_bytes(data)
+        assets[name] = {'bytes': len(data), 'sha256': sha256(data).hexdigest()}
+    monkeypatch.setattr(avx.contract, 'ASSETS', assets)
+    python = tmp_path / 'fixture-python.exe'
+    python.write_bytes(b'synthetic interpreter identity only')
+    monkeypatch.setattr(avx, 'sys', SimpleNamespace(executable=str(python)))
+    toolkit_files = {name: row['sha256'] for name, row in assets.items()}
+    settings = avx.contract.TOOLKIT_SETTINGS
+    toolkit_manifest = toolkit / avx.contract.TOOLKIT_MANIFEST
+    jobs.atomic_json(toolkit_manifest, dict(schema_version=1, engine=avx.ENGINE,
+        model_id=avx.contract.FAMILY, revision=avx.digest({'files': toolkit_files, 'settings': settings}),
+        files=toolkit_files, settings=settings, license=avx.contract.LICENSE,
+        license_accepted=True, trusted_weights=True, personal_noncommercial=True))
+    reference = tmp_path / 'reference.wav'
+    with wave.open(str(reference), 'wb') as stream:
+        stream.setparams((1, 2, 24000, 0, 'NONE', 'not compressed'))
+        stream.writeframes(b'\x11\x12' * 72000)
+    profile_path = avx.prepare_profile(reference, 'Public synthetic fixture.', toolkit,
+        tmp_path / 'voice-profile', name='Fixture profile', languages=('en',),
+        authorized=True)
+    manifest = avx.LocalModelManifest.load(profile_path, engine=avx.ENGINE)
+    input_paths = {
+        'profile-manifest': profile_path,
+        'reference': manifest.asset(avx.WAV),
+        'transcript': manifest.asset(avx.TRANSCRIPT),
+        'toolkit-manifest': toolkit_manifest,
+        'base-model': toolkit / 'models/omnivoice-base-Q4_K_M.gguf',
+        'tokenizer-model': toolkit / 'models/omnivoice-tokenizer-Q4_K_M.gguf',
+        'dll': toolkit / 'native/libomnivoice.dll',
+        'interpreter': python,
+    }
     profile = SimpleNamespace(id='fixture', name='Fixture', enabled=True, engine=ENGINE,
                               manifest_sha256=manifest.manifest_sha256)
     profiles = {profile.id: profile}
@@ -58,15 +95,10 @@ def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=No
     monkeypatch.setattr(engine, '_selected', lambda *args: (manifest, ('en',)))
     monkeypatch.setattr(avx, 'borrowed_lease', lambda *args: lambda: False)
 
-    @contextmanager
-    def runtime(*args, **kwargs):
-        yield tmp_path, Path('python'), None, None
-
     def owned_call(*args, watch, **kwargs):
         write_pcm(watch[0])
         return SimpleNamespace(stdout=b'')
 
-    monkeypatch.setattr(avx, 'runtime', runtime)
     monkeypatch.setattr(avx, 'owned_call', owned_call)
     monkeypatch.setattr(avx, '_worker_result', lambda *args: {'output': {'frames': 24000}})
 
@@ -93,6 +125,8 @@ def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=No
                 raise AssertionError(revocation)
             mutations.append(revocation)
             return
+        if input_mutation is not None:
+            path = input_paths[input_mutation]
         before = path.stat()
         original = path.read_bytes()
         with path.open('r+b') as stream:
@@ -139,6 +173,9 @@ def _exercise_publication(tmp_path, monkeypatch, volume, boundary, revocation=No
     else:
         if revocation is not None:
             with pytest.raises(ModelManifestError, match='registration changed'):
+                render()
+        elif input_mutation is not None:
+            with pytest.raises(ModelManifestError):
                 render()
         else:
             with pytest.raises((RuntimeError, ValueError), match='changed'):
