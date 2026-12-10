@@ -1,11 +1,10 @@
 """Regression tests for live and saved scan metadata (no private data)."""
 from base64 import urlsafe_b64encode
-import json
 from pathlib import Path
 import pytest
 
 from carr_library.ingest.scan_pages import (
-    SCHEMA, BATCH_SCAN_SCHEMA, selected_paths, validate_cursor,
+    SCHEMA, BATCH_SCAN_SCHEMA, _canonical, selected_paths, validate_cursor,
     validate_batch_scan,
 )
 
@@ -17,8 +16,8 @@ def cursor(*positions):
         if depth:
             relative = '/'.join(x for x in ('папка', 'chapter')[:depth])
         stack.append(dict(relative=relative, after=after, identity=[1]*7))
-    return urlsafe_b64encode(json.dumps(dict(schema=SCHEMA, binding='0'*64,
-        root=0, stack=stack)).encode()).decode()
+    return urlsafe_b64encode(_canonical(dict(schema=SCHEMA, binding='0'*64,
+        root=0, stack=stack))).decode('ascii')
 
 
 @pytest.mark.parametrize('positions', [(None, 'a.txt'), ('a', 'a.txt'),
@@ -94,7 +93,7 @@ def test_actual_nested_cursor_retry_no_duplicate_paths(tmp_path):
     value = validate_cursor(first.next_cursor)
     assert len(value['stack']) == 2
     value['stack'][0]['after'] = 'a.txt'
-    forged = urlsafe_b64encode(json.dumps(value).encode()).decode()
+    forged = urlsafe_b64encode(_canonical(value)).decode('ascii')
     with pytest.raises(ValueError, match='continuation'):
         scan_page([root], cursor=forged)
     with pytest.raises(InterruptedError):

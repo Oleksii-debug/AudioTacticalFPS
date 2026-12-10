@@ -1,8 +1,8 @@
-name: RES-15 current schema document and citation source regressions
+name: RES-15 document, citation and desktop startup source regressions
 
 on:
   push:
-    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-3a03ac-schema-fixtures', 'resonance/res15-pr-6b89e8e-combined-qualification']
+    branches: ['resonance/res15-qualification-*', 'resonance/res15-pr-3a03ac-schema-fixtures', 'resonance/res15-pr-6b89e8e-combined-qualification', 'res13/desktop-startup-language-20261210']
     paths:
       - 'carr-library/src/**'
       - 'carr-library/tests/**'
@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   regressions:
-    name: ${{ matrix.os }} / exact source import and citation
+    name: ${{ matrix.os }} / exact source import, citation or startup
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -85,7 +85,9 @@ jobs:
               raise SystemExit('The source gate requires an uninstalled application.')
           Path('final-regression-results/runtime.json').write_text(json.dumps(
               {'python': sys.version, 'platform': platform.platform(),
-               'test_scope': 'current-schema import and citation source regressions; no application build or install'},
+               'test_scope': ('desktop startup locale and saved-library source regressions; no native UI, build or install'
+                              if os.environ['GITHUB_REF_NAME'] == 'res13/desktop-startup-language-20261210'
+                              else 'current-schema import and citation source regressions; no application build or install')},
               indent=2) + '\n', encoding='utf-8')
           PY
           python -m pip check
@@ -94,14 +96,43 @@ jobs:
         id: source
         run: |
           set -euo pipefail
-          python -X utf8 scripts/ci_check.py --jobs 2 \
-            tests/e2e/test_res10_archive_directory_import.py \
-            tests/e2e/test_res10_mixed_corpus.py \
-            tests/e2e/test_epub_import.py \
-            tests/catalog/test_res10_archive_streaming_matrix.py \
-            tests/catalog/test_archive_portability.py \
-            tests/citations/test_res10_same_edition_revision_snapshot.py \
-            2>&1 | tee final-regression-results/source-contracts.txt
+          if [[ "$GITHUB_REF_NAME" == "res13/desktop-startup-language-20261210" ]]; then
+            python -X utf8 scripts/ci_check.py --jobs 2 \
+              tests/e2e/test_desktop_preferences.py \
+              tests/e2e/test_research_search_cli.py \
+              2>&1 | tee final-regression-results/source-contracts.txt
+            # Reuse res12-saved-library-location.yml's existing platform cohort:
+            # only the three explicitly POSIX dangling-link cases are excluded
+            # on Windows. Every other case must execute, with no skipped result.
+            if [[ "$RUNNER_OS" == Windows ]]; then
+              python -m pytest -vv -o addopts= -o xfail_strict=true tests/e2e/test_cli_saved_library_selection.py -k 'not test_dangling_saved_location' --junitxml=final-regression-results/saved-library.xml 2>&1 | tee final-regression-results/saved-library.txt
+            else
+              python -m pytest -vv -o addopts= -o xfail_strict=true tests/e2e/test_cli_saved_library_selection.py --junitxml=final-regression-results/saved-library.xml 2>&1 | tee final-regression-results/saved-library.txt
+            fi
+            python - <<'PY'
+          import os
+          import xml.etree.ElementTree as ET
+          root = ET.parse('final-regression-results/saved-library.xml')
+          cases = root.findall('.//testcase')
+          windows = os.environ['RUNNER_OS'] == 'Windows'
+          assert len(cases) == (18 if windows else 21), [c.attrib['name'] for c in cases]
+          assert not any(c.find(tag) is not None for c in cases for tag in ('failure', 'error', 'skipped'))
+          assert sum(c.attrib['name'].startswith('test_saved_location_lookup_denied_refuses') for c in cases) == 3
+          assert sum(c.attrib['name'].startswith('test_dangling_saved_location_refuses') for c in cases) == (0 if windows else 3)
+          assert any(c.attrib['name'] == 'test_genuinely_absent_saved_location_retains_valid_default_backup' for c in cases)
+          print('PASS: saved-library platform cohort:', len(cases), 'executed; 0 failure/error/skip', flush=True)
+          PY
+            git diff --exit-code -- src tests/e2e/test_cli_saved_library_selection.py
+          else
+            python -X utf8 scripts/ci_check.py --jobs 2 \
+              tests/e2e/test_res10_archive_directory_import.py \
+              tests/e2e/test_res10_mixed_corpus.py \
+              tests/e2e/test_epub_import.py \
+              tests/catalog/test_res10_archive_streaming_matrix.py \
+              tests/catalog/test_archive_portability.py \
+              tests/citations/test_res10_same_edition_revision_snapshot.py \
+              2>&1 | tee final-regression-results/source-contracts.txt
+          fi
       - name: Preserve original text evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -110,5 +141,6 @@ jobs:
           path: |
             carr-library/final-regression-results/*.txt
             carr-library/final-regression-results/*.json
+            carr-library/final-regression-results/*.xml
           if-no-files-found: error
           retention-days: 7

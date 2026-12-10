@@ -197,7 +197,7 @@ def run_native(language, report):
                 report['source_sha256'] = controller.draft.source_sha256
                 report['saved_project_sha256'] = sha256(path.read_bytes()).hexdigest()
                 press(button('Close Audio Studio'))
-                check('ordinary native Studio close completed', view.closed and not view.dialog.IsModal())
+                check('ordinary native Studio close completed', view.closed and not view.dialog.IsShown())
                 report['journey'] = 'PASS'
 
             try:
