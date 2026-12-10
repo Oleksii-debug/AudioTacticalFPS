@@ -1,0 +1,538 @@
+﻿2026-12-10T00:39:34.5994338Z Current runner version: '2.338.2'
+2026-12-10T00:39:34.6019769Z ##[group]Runner Image Provisioner
+2026-12-10T00:39:34.6020932Z Hosted Compute Agent
+2026-12-10T00:39:34.6021492Z Version: 20261111.635
+2026-12-10T00:39:34.6022459Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-10T00:39:34.6023208Z Build Date: 2026-11-11T01:49:01Z
+2026-12-10T00:39:34.6023852Z Worker ID: {cfbd24d4-52c6-4e93-a28f-40c7a29f7b3d}
+2026-12-10T00:39:34.6024598Z Region: us-east-1
+2026-12-10T00:39:34.6025167Z Cloud: AWS
+2026-12-10T00:39:34.6025705Z ##[endgroup]
+2026-12-10T00:39:34.6027352Z ##[group]Operating System
+2026-12-10T00:39:34.6027921Z Ubuntu
+2026-12-10T00:39:34.6028484Z 24.04.5
+2026-12-10T00:39:34.6028981Z LTS
+2026-12-10T00:39:34.6029468Z ##[endgroup]
+2026-12-10T00:39:34.6030254Z ##[group]Runner Image
+2026-12-10T00:39:34.6030868Z Image: ubuntu-24.04
+2026-12-10T00:39:34.6031437Z Version: 20261129.29.1
+2026-12-10T00:39:34.6032653Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-10T00:39:34.6034208Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-10T00:39:34.6035145Z ##[endgroup]
+2026-12-10T00:39:34.6036285Z ##[group]GITHUB_TOKEN Permissions
+2026-12-10T00:39:34.6038676Z Contents: read
+2026-12-10T00:39:34.6039222Z Metadata: read
+2026-12-10T00:39:34.6039769Z ##[endgroup]
+2026-12-10T00:39:34.6042350Z Secret source: Actions
+2026-12-10T00:39:34.6043265Z Cache mode: write
+2026-12-10T00:39:34.6044141Z Prepare workflow directory
+2026-12-10T00:39:34.6428227Z Prepare all required actions
+2026-12-10T00:39:34.6502316Z Getting action download info
+2026-12-10T00:39:34.8991280Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-10T00:39:36.7022598Z Download action repository 'actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0' (SHA:6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)
+2026-12-10T00:39:36.8735750Z Download action repository 'actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9' (SHA:cf430e030ddbb5b0abf93d22962f4752f3646cd9)
+2026-12-10T00:39:37.1755774Z Complete job name: metadata-only
+2026-12-10T00:39:37.2492571Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-10T00:39:37.2494123Z with:
+2026-12-10T00:39:37.2494985Z   ref: 4a4a973ab1adbfd0087f473c3c689ea3a21b22bb
+2026-12-10T00:39:37.2496090Z   persist-credentials: false
+2026-12-10T00:39:37.2497054Z   repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:39:37.2503692Z   token: ***
+2026-12-10T00:39:37.2504443Z   ssh-strict: true
+2026-12-10T00:39:37.2505257Z   ssh-user: git
+2026-12-10T00:39:37.2506011Z   clean: true
+2026-12-10T00:39:37.2506812Z   sparse-checkout-cone-mode: true
+2026-12-10T00:39:37.2507712Z   fetch-depth: 1
+2026-12-10T00:39:37.2508456Z   fetch-tags: false
+2026-12-10T00:39:37.2509257Z   show-progress: true
+2026-12-10T00:39:37.2510205Z   lfs: false
+2026-12-10T00:39:37.2511016Z   submodules: false
+2026-12-10T00:39:37.2511838Z   set-safe-directory: true
+2026-12-10T00:39:37.2512686Z   allow-unsafe-pr-checkout: false
+2026-12-10T00:39:37.2513852Z env:
+2026-12-10T00:39:37.2514676Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:39:37.2515540Z   PYTHONUTF8: 1
+2026-12-10T00:39:37.2516272Z ##[endgroup]
+2026-12-10T00:39:40.3102374Z Syncing repository: Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:39:40.3103730Z ##[group]Getting Git version info
+2026-12-10T00:39:40.3104231Z Working directory is '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T00:39:40.3104978Z [command]/usr/bin/git version
+2026-12-10T00:39:40.5698538Z git version 2.56.1
+2026-12-10T00:39:40.5713785Z ##[endgroup]
+2026-12-10T00:39:40.5722601Z Temporarily overriding HOME='/home/runner/work/_temp/3364e7bb-d396-457b-ad27-84bb0b428119' before making global git config changes
+2026-12-10T00:39:40.5723246Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T00:39:40.5727359Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:39:40.6135831Z Deleting the contents of '/home/runner/work/AudioTacticalFPS/AudioTacticalFPS'
+2026-12-10T00:39:40.6138484Z ##[group]Determining repository object format
+2026-12-10T00:39:40.6139632Z ##[endgroup]
+2026-12-10T00:39:40.6140209Z ##[group]Initializing the repository
+2026-12-10T00:39:40.6143565Z [command]/usr/bin/git init /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:39:40.7041731Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-10T00:39:40.7042341Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-10T00:39:40.7042777Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-10T00:39:40.7043157Z hint: call:
+2026-12-10T00:39:40.7043368Z hint:
+2026-12-10T00:39:40.7043693Z hint: 	git config --global init.defaultBranch <name>
+2026-12-10T00:39:40.7044006Z hint:
+2026-12-10T00:39:40.7044285Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-10T00:39:40.7045167Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-10T00:39:40.7045517Z hint:
+2026-12-10T00:39:40.7045721Z hint: 	git branch -m <name>
+2026-12-10T00:39:40.7046001Z hint:
+2026-12-10T00:39:40.7051487Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-10T00:39:40.7052319Z Initialized empty Git repository in /home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/
+2026-12-10T00:39:40.7061449Z [command]/usr/bin/git remote add origin https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:39:40.7115937Z ##[endgroup]
+2026-12-10T00:39:40.7116468Z ##[group]Disabling automatic garbage collection
+2026-12-10T00:39:40.7119528Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-10T00:39:40.7143814Z ##[endgroup]
+2026-12-10T00:39:40.7144485Z ##[group]Setting up auth
+2026-12-10T00:39:40.7144791Z Removing SSH command configuration
+2026-12-10T00:39:40.7148306Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:39:40.7179749Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:39:41.0725833Z Removing HTTP extra header
+2026-12-10T00:39:41.0730671Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:39:41.0761984Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:39:41.0914310Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:39:41.0919094Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:39:41.0944030Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:39:41.1094211Z [command]/usr/bin/git config --file /home/runner/work/_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-10T00:39:41.1121562Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path /home/runner/work/_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config
+2026-12-10T00:39:41.1143814Z [command]/usr/bin/git config --local includeIf.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path /home/runner/work/_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config
+2026-12-10T00:39:41.1171363Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config
+2026-12-10T00:39:41.1188120Z [command]/usr/bin/git config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config
+2026-12-10T00:39:41.1207970Z ##[endgroup]
+2026-12-10T00:39:41.1208514Z ##[group]Fetching the repository
+2026-12-10T00:39:41.1214176Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 4a4a973ab1adbfd0087f473c3c689ea3a21b22bb
+2026-12-10T00:39:50.3850667Z From https://github.com/Oleksii-debug/AudioTacticalFPS
+2026-12-10T00:39:50.3851334Z  * branch            4a4a973ab1adbfd0087f473c3c689ea3a21b22bb -> FETCH_HEAD
+2026-12-10T00:39:50.3858340Z [command]/usr/bin/git rev-parse --verify --quiet 4a4a973ab1adbfd0087f473c3c689ea3a21b22bb^{object}
+2026-12-10T00:39:50.3880755Z 4a4a973ab1adbfd0087f473c3c689ea3a21b22bb
+2026-12-10T00:39:50.3884343Z ##[endgroup]
+2026-12-10T00:39:50.3885011Z ##[group]Determining the checkout info
+2026-12-10T00:39:50.3885673Z ##[endgroup]
+2026-12-10T00:39:50.3888275Z [command]/usr/bin/git sparse-checkout disable
+2026-12-10T00:39:50.3958716Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-10T00:39:50.3981339Z ##[group]Checking out the ref
+2026-12-10T00:39:50.3984832Z [command]/usr/bin/git checkout --progress --force 4a4a973ab1adbfd0087f473c3c689ea3a21b22bb
+2026-12-10T00:39:51.2533347Z Note: switching to '4a4a973ab1adbfd0087f473c3c689ea3a21b22bb'.
+2026-12-10T00:39:51.2533712Z 
+2026-12-10T00:39:51.2534025Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-10T00:39:51.2534701Z changes and commit them, and you can discard any commits you make in this
+2026-12-10T00:39:51.2535155Z state without impacting any branches by switching back to a branch.
+2026-12-10T00:39:51.2535409Z 
+2026-12-10T00:39:51.2535598Z If you want to create a new branch to retain commits you create, you may
+2026-12-10T00:39:51.2536038Z do so (now or later) by using -c with the switch command. Example:
+2026-12-10T00:39:51.2536300Z 
+2026-12-10T00:39:51.2536409Z   git switch -c <new-branch-name>
+2026-12-10T00:39:51.2536623Z 
+2026-12-10T00:39:51.2536795Z Or undo this operation with:
+2026-12-10T00:39:51.2536973Z 
+2026-12-10T00:39:51.2537107Z   git switch -
+2026-12-10T00:39:51.2537414Z 
+2026-12-10T00:39:51.2537644Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-10T00:39:51.2537972Z 
+2026-12-10T00:39:51.2538293Z HEAD is now at 4a4a973 RES11 P6 metadata: preserve first format failure; verify published base URL and config with optional exact scalar header
+2026-12-10T00:39:51.2596847Z ##[endgroup]
+2026-12-10T00:39:51.2639936Z [command]/usr/bin/git log -1 --format=%H
+2026-12-10T00:39:51.2663688Z 4a4a973ab1adbfd0087f473c3c689ea3a21b22bb
+2026-12-10T00:39:51.2670313Z ##[group]Removing auth
+2026-12-10T00:39:51.2670714Z Removing SSH command configuration
+2026-12-10T00:39:51.2673340Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:39:51.2698175Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:39:51.2853919Z Removing HTTP extra header
+2026-12-10T00:39:51.2856399Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:39:51.2899087Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:39:51.3052469Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:39:51.3055158Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:39:51.3078671Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T00:39:51.3079361Z includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T00:39:51.3080146Z includeif.gitdir:/github/workspace/.git.path
+2026-12-10T00:39:51.3080832Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T00:39:51.3085218Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path
+2026-12-10T00:39:51.3108900Z /home/runner/work/_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config
+2026-12-10T00:39:51.3116258Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git.path \/home\/runner\/work\/_temp\/git\-credentials\-b2a70e43\-141b\-42bf\-bbe4\-33053a6d7f11\.config
+2026-12-10T00:39:51.3142625Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path
+2026-12-10T00:39:51.3160524Z /home/runner/work/_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config
+2026-12-10T00:39:51.3166555Z [command]/usr/bin/git config --local --unset includeif.gitdir:/home/runner/work/AudioTacticalFPS/AudioTacticalFPS/.git/worktrees/*.path \/home\/runner\/work\/_temp\/git\-credentials\-b2a70e43\-141b\-42bf\-bbe4\-33053a6d7f11\.config
+2026-12-10T00:39:51.3196120Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-10T00:39:51.3213998Z /github/runner_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config
+2026-12-10T00:39:51.3218412Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-b2a70e43\-141b\-42bf\-bbe4\-33053a6d7f11\.config
+2026-12-10T00:39:51.3243693Z [command]/usr/bin/git config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-10T00:39:51.3261062Z /github/runner_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config
+2026-12-10T00:39:51.3264981Z [command]/usr/bin/git config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-b2a70e43\-141b\-42bf\-bbe4\-33053a6d7f11\.config
+2026-12-10T00:39:51.3288961Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:39:51.3438729Z Removing credentials config '/home/runner/work/_temp/git-credentials-b2a70e43-141b-42bf-bbe4-33053a6d7f11.config'
+2026-12-10T00:39:51.3445170Z ##[endgroup]
+2026-12-10T00:39:51.3644561Z ##[group]Run actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+2026-12-10T00:39:51.3644910Z with:
+2026-12-10T00:39:51.3645117Z   python-version: 3.12
+2026-12-10T00:39:51.3645414Z   check-latest: false
+2026-12-10T00:39:51.3647168Z   token: ***
+2026-12-10T00:39:51.3647473Z   mirror: https://raw.githubusercontent.com/actions/python-versions/main
+2026-12-10T00:39:51.3647867Z   update-environment: true
+2026-12-10T00:39:51.3648094Z   allow-prereleases: false
+2026-12-10T00:39:51.3648397Z   freethreaded: false
+2026-12-10T00:39:51.3648618Z env:
+2026-12-10T00:39:51.3648842Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:39:51.3649095Z   PYTHONUTF8: 1
+2026-12-10T00:39:51.3649294Z ##[endgroup]
+2026-12-10T00:39:51.4551767Z ##[group]Installed versions
+2026-12-10T00:39:51.7305182Z Successfully set up CPython (3.12.16)
+2026-12-10T00:39:51.7305880Z ##[endgroup]
+2026-12-10T00:39:51.7421669Z ##[group]Run set -euo pipefail
+2026-12-10T00:39:51.7422229Z [36;1mset -euo pipefail[0m
+2026-12-10T00:39:51.7422652Z [36;1mtest "$GITHUB_RUN_ATTEMPT" = 1[0m
+2026-12-10T00:39:51.7423091Z [36;1mtest "$(git rev-parse HEAD)" = "$GITHUB_SHA"[0m
+2026-12-10T00:39:51.7423533Z [36;1mgit diff --exit-code[0m
+2026-12-10T00:39:51.7423880Z [36;1mpython -B - <<'PY'[0m
+2026-12-10T00:39:51.7424205Z [36;1mimport ast, pathlib[0m
+2026-12-10T00:39:51.7424881Z [36;1mast.parse(pathlib.Path('carr-library/scripts/capture_p6_publisher_metadata.py').read_bytes())[0m
+2026-12-10T00:39:51.7425483Z [36;1mPY[0m
+2026-12-10T00:39:52.5154198Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:39:52.5154760Z env:
+2026-12-10T00:39:52.5155152Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:39:52.5155416Z   PYTHONUTF8: 1
+2026-12-10T00:39:52.5155729Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:52.5156239Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T00:39:52.5156688Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:52.5157020Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:52.5157400Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:52.5157735Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T00:39:52.5158033Z ##[endgroup]
+2026-12-10T00:39:53.6878423Z ##[group]Run set -euo pipefail
+2026-12-10T00:39:53.6878790Z [36;1mset -euo pipefail[0m
+2026-12-10T00:39:53.6879034Z [36;1mset +e[0m
+2026-12-10T00:39:53.6879513Z [36;1mtimeout --signal=TERM --kill-after=10s 250s python -B carr-library/scripts/capture_p6_publisher_metadata.py --output res11-p6-publisher-metadata[0m
+2026-12-10T00:39:53.6880581Z [36;1mmetadata_exit=$?[0m
+2026-12-10T00:39:53.6880826Z [36;1mset -e[0m
+2026-12-10T00:39:53.6881108Z [36;1mMETADATA_EXIT="$metadata_exit" python -B - <<'PYPROCESS'[0m
+2026-12-10T00:39:53.6881438Z [36;1mimport json, os, pathlib[0m
+2026-12-10T00:39:53.6881814Z [36;1moutput = pathlib.Path('res11-p6-publisher-metadata')[0m
+2026-12-10T00:39:53.6882166Z [36;1moutput.mkdir(exist_ok=True)[0m
+2026-12-10T00:39:53.6882479Z [36;1mreceipt = dict(schema='res11-p6-metadata-supervisor/1',[0m
+2026-12-10T00:39:53.6882882Z [36;1m    source_commit=os.environ['GITHUB_SHA'], run_id=os.environ['GITHUB_RUN_ID'],[0m
+2026-12-10T00:39:53.6883379Z [36;1m    run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],[0m
+2026-12-10T00:39:53.6883747Z [36;1m    exit_code=int(os.environ['METADATA_EXIT']), hard_timeout_seconds=250,[0m
+2026-12-10T00:39:53.6884119Z [36;1m    kill_grace_seconds=10, automatic_retry=False,[0m
+2026-12-10T00:39:53.6884439Z [36;1m    model_weights_downloaded=False, model_calls=0)[0m
+2026-12-10T00:39:53.6884824Z [36;1mwith (output / 'supervisor.json').open('x', encoding='utf-8') as stream:[0m
+2026-12-10T00:39:53.6885231Z [36;1m    json.dump(receipt, stream, indent=2)[0m
+2026-12-10T00:39:53.6885512Z [36;1m    stream.write('\n')[0m
+2026-12-10T00:39:53.6885759Z [36;1mPYPROCESS[0m
+2026-12-10T00:39:53.6885982Z [36;1mgit diff --exit-code[0m
+2026-12-10T00:39:53.6886230Z [36;1mexit "$metadata_exit"[0m
+2026-12-10T00:39:53.6915511Z shell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}
+2026-12-10T00:39:53.6915824Z env:
+2026-12-10T00:39:53.6916062Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:39:53.6916322Z   PYTHONUTF8: 1
+2026-12-10T00:39:53.6916618Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:53.6916983Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T00:39:53.6917351Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:53.6917709Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:53.6918068Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:53.6918396Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T00:39:53.6918676Z ##[endgroup]
+2026-12-10T00:39:55.3261447Z {
+2026-12-10T00:39:55.3262310Z   "schema": "res11-p6-publisher-metadata/1",
+2026-12-10T00:39:55.3262856Z   "repository": "onnx-community/gte-multilingual-reranker-base",
+2026-12-10T00:39:55.3263340Z   "revision": "5807a06097ed1e68331fec2201751ccaf356d96b",
+2026-12-10T00:39:55.3263877Z   "base_repository": "Alibaba-NLP/gte-multilingual-reranker-base",
+2026-12-10T00:39:55.3264321Z   "base_revision_prefix": "8215cf0",
+2026-12-10T00:39:55.3264781Z   "base_revision": "8215cf04918ba6f7b6a62bb44238ce2953d8831c",
+2026-12-10T00:39:55.3265201Z   "source_commit": "4a4a973ab1adbfd0087f473c3c689ea3a21b22bb",
+2026-12-10T00:39:55.3265549Z   "run_id": "48441669894",
+2026-12-10T00:39:55.3265782Z   "run_attempt": "1",
+2026-12-10T00:39:55.3266029Z   "status": "COMPLETE_PINNED_METADATA",
+2026-12-10T00:39:55.3266524Z   "files": [
+2026-12-10T00:39:55.3266746Z     {
+2026-12-10T00:39:55.3266964Z       "path": "publisher-model.json",
+2026-12-10T00:39:55.3267507Z       "source_url": "https://huggingface.co/api/models/onnx-community/gte-multilingual-reranker-base/revision/5807a06097ed1e68331fec2201751ccaf356d96b",
+2026-12-10T00:39:55.3268050Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3268347Z       "retained_path": "publisher-model.json",
+2026-12-10T00:39:55.3268688Z       "declared_max_bytes": 2097152,
+2026-12-10T00:39:55.3268973Z       "maximum_retained_failure_prefix_bytes": 2097153,
+2026-12-10T00:39:55.3269346Z       "publisher_binding": null,
+2026-12-10T00:39:55.3269639Z       "predeclared_sha256": null,
+2026-12-10T00:39:55.3269896Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3270380Z       "bytes": 2230,
+2026-12-10T00:39:55.3270729Z       "sha256": "3eececa7e8a2a149e4cb920ad874ea6aa7c79cd5b56d3930dfb77e986d11755b",
+2026-12-10T00:39:55.3271124Z       "git_blob": "8bf61b3c04fedad9e5e8f6c6138922a9e1e1c50b"
+2026-12-10T00:39:55.3271472Z     },
+2026-12-10T00:39:55.3271668Z     {
+2026-12-10T00:39:55.3271886Z       "path": "publisher-root-tree.json",
+2026-12-10T00:39:55.3272412Z       "source_url": "https://huggingface.co/api/models/onnx-community/gte-multilingual-reranker-base/tree/5807a06097ed1e68331fec2201751ccaf356d96b",
+2026-12-10T00:39:55.3272912Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3273223Z       "retained_path": "publisher-root-tree.json",
+2026-12-10T00:39:55.3273509Z       "declared_max_bytes": 2097152,
+2026-12-10T00:39:55.3273772Z       "maximum_retained_failure_prefix_bytes": 2097153,
+2026-12-10T00:39:55.3274092Z       "publisher_binding": null,
+2026-12-10T00:39:55.3274366Z       "predeclared_sha256": null,
+2026-12-10T00:39:55.3274648Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3274943Z       "bytes": 1008,
+2026-12-10T00:39:55.3275288Z       "sha256": "2fce2a12630e3a7c0b717f03fce354e6b93b661303262d7b50284e0258fcaddd",
+2026-12-10T00:39:55.3275693Z       "git_blob": "c189b999df5c3ff7efeb187017b00bf211582b34"
+2026-12-10T00:39:55.3275969Z     },
+2026-12-10T00:39:55.3276189Z     {
+2026-12-10T00:39:55.3276412Z       "path": "publisher-onnx-tree.json",
+2026-12-10T00:39:55.3276946Z       "source_url": "https://huggingface.co/api/models/onnx-community/gte-multilingual-reranker-base/tree/5807a06097ed1e68331fec2201751ccaf356d96b/onnx",
+2026-12-10T00:39:55.3277489Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3277767Z       "retained_path": "publisher-onnx-tree.json",
+2026-12-10T00:39:55.3278066Z       "declared_max_bytes": 2097152,
+2026-12-10T00:39:55.3278354Z       "maximum_retained_failure_prefix_bytes": 2097153,
+2026-12-10T00:39:55.3278635Z       "publisher_binding": null,
+2026-12-10T00:39:55.3278892Z       "predeclared_sha256": null,
+2026-12-10T00:39:55.3279141Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3279396Z       "bytes": 2443,
+2026-12-10T00:39:55.3279750Z       "sha256": "06d98ca83a78d22301b9d9cbb91ff27c0a438834f4984e9afe5c828cb27e58a0",
+2026-12-10T00:39:55.3280302Z       "git_blob": "a508a420161daa350e88d32064360e1e56888d51"
+2026-12-10T00:39:55.3280588Z     },
+2026-12-10T00:39:55.3280780Z     {
+2026-12-10T00:39:55.3280998Z       "path": "base-model.json",
+2026-12-10T00:39:55.3281440Z       "source_url": "https://huggingface.co/api/models/Alibaba-NLP/gte-multilingual-reranker-base/revision/8215cf0",
+2026-12-10T00:39:55.3281865Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3282133Z       "retained_path": "base-model.json",
+2026-12-10T00:39:55.3282427Z       "declared_max_bytes": 2097152,
+2026-12-10T00:39:55.3282711Z       "maximum_retained_failure_prefix_bytes": 2097153,
+2026-12-10T00:39:55.3283015Z       "publisher_binding": null,
+2026-12-10T00:39:55.3283262Z       "predeclared_sha256": null,
+2026-12-10T00:39:55.3283518Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3283777Z       "bytes": 3272,
+2026-12-10T00:39:55.3284192Z       "sha256": "b35d66f9d6ea15190870d186eca6f9c464d33eb6444e7dca7a426002bd100e33",
+2026-12-10T00:39:55.3284708Z       "git_blob": "4969cc51bcd6566c00eb251f21fedb978ad7e1ee"
+2026-12-10T00:39:55.3284985Z     },
+2026-12-10T00:39:55.3285192Z     {
+2026-12-10T00:39:55.3285479Z       "path": "base-README.md",
+2026-12-10T00:39:55.3285981Z       "source_url": "https://huggingface.co/Alibaba-NLP/gte-multilingual-reranker-base/resolve/8215cf04918ba6f7b6a62bb44238ce2953d8831c/README.md",
+2026-12-10T00:39:55.3286558Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3286825Z       "retained_path": "base-README.md",
+2026-12-10T00:39:55.3287075Z       "declared_max_bytes": 131072,
+2026-12-10T00:39:55.3287498Z       "maximum_retained_failure_prefix_bytes": 131073,
+2026-12-10T00:39:55.3287780Z       "publisher_binding": null,
+2026-12-10T00:39:55.3288040Z       "predeclared_sha256": null,
+2026-12-10T00:39:55.3288412Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3288651Z       "bytes": 5656,
+2026-12-10T00:39:55.3288986Z       "sha256": "3d010454d2949f8188bb3496951594e19c35076652e04d203cbd7e20ef3a3871",
+2026-12-10T00:39:55.3289359Z       "git_blob": "76fc5373c2c96eee3ef9d0710d98153fa314f88d"
+2026-12-10T00:39:55.3289631Z     },
+2026-12-10T00:39:55.3289829Z     {
+2026-12-10T00:39:55.3290194Z       "path": "README.md",
+2026-12-10T00:39:55.3290743Z       "source_url": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/resolve/5807a06097ed1e68331fec2201751ccaf356d96b/README.md",
+2026-12-10T00:39:55.3291256Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3291517Z       "retained_path": "README.md",
+2026-12-10T00:39:55.3291777Z       "declared_max_bytes": 131072,
+2026-12-10T00:39:55.3292057Z       "maximum_retained_failure_prefix_bytes": 131073,
+2026-12-10T00:39:55.3292364Z       "publisher_binding": {
+2026-12-10T00:39:55.3292599Z         "path": "README.md",
+2026-12-10T00:39:55.3292859Z         "bytes": 522,
+2026-12-10T00:39:55.3293235Z         "git_blob": "0b79863b01fca16c9b8fc4e2f7aa2eb9930cec0b",
+2026-12-10T00:39:55.3293533Z         "sha256": null,
+2026-12-10T00:39:55.3293795Z         "storage": "GIT"
+2026-12-10T00:39:55.3294019Z       },
+2026-12-10T00:39:55.3294219Z       "predeclared_sha256": null,
+2026-12-10T00:39:55.3294491Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3294739Z       "bytes": 522,
+2026-12-10T00:39:55.3295072Z       "sha256": "1a91eeec81b16336261db45cc6b6814c331ceaf784ce820b2d86e72f8bb39e14",
+2026-12-10T00:39:55.3295491Z       "git_blob": "0b79863b01fca16c9b8fc4e2f7aa2eb9930cec0b"
+2026-12-10T00:39:55.3295801Z     },
+2026-12-10T00:39:55.3296013Z     {
+2026-12-10T00:39:55.3296216Z       "path": "config.json",
+2026-12-10T00:39:55.3296732Z       "source_url": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/resolve/5807a06097ed1e68331fec2201751ccaf356d96b/config.json",
+2026-12-10T00:39:55.3297259Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3297515Z       "retained_path": "config.json",
+2026-12-10T00:39:55.3297788Z       "declared_max_bytes": 65536,
+2026-12-10T00:39:55.3298092Z       "maximum_retained_failure_prefix_bytes": 65537,
+2026-12-10T00:39:55.3298388Z       "publisher_binding": {
+2026-12-10T00:39:55.3298636Z         "path": "config.json",
+2026-12-10T00:39:55.3298865Z         "bytes": 1578,
+2026-12-10T00:39:55.3299142Z         "git_blob": "7cfcfe51fbb4a1cc4e019d5b5513f67525275c81",
+2026-12-10T00:39:55.3299432Z         "sha256": null,
+2026-12-10T00:39:55.3299662Z         "storage": "GIT"
+2026-12-10T00:39:55.3299904Z       },
+2026-12-10T00:39:55.3300235Z       "predeclared_sha256": null,
+2026-12-10T00:39:55.3300497Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3300788Z       "bytes": 1578,
+2026-12-10T00:39:55.3301098Z       "sha256": "dfa5713436ecb4616eaa576795c8d3efd1f03122031a1ad4973d0b6b7e7edfd3",
+2026-12-10T00:39:55.3301493Z       "git_blob": "7cfcfe51fbb4a1cc4e019d5b5513f67525275c81"
+2026-12-10T00:39:55.3301771Z     },
+2026-12-10T00:39:55.3301961Z     {
+2026-12-10T00:39:55.3302182Z       "path": "tokenizer_config.json",
+2026-12-10T00:39:55.3302821Z       "source_url": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/resolve/5807a06097ed1e68331fec2201751ccaf356d96b/tokenizer_config.json",
+2026-12-10T00:39:55.3303375Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3303670Z       "retained_path": "tokenizer_config.json",
+2026-12-10T00:39:55.3303948Z       "declared_max_bytes": 65536,
+2026-12-10T00:39:55.3304250Z       "maximum_retained_failure_prefix_bytes": 65537,
+2026-12-10T00:39:55.3304526Z       "publisher_binding": {
+2026-12-10T00:39:55.3304781Z         "path": "tokenizer_config.json",
+2026-12-10T00:39:55.3305028Z         "bytes": 1340,
+2026-12-10T00:39:55.3305333Z         "git_blob": "ddf5350d3f7b2c0bf20ee2b10e3349dd6d8291bd",
+2026-12-10T00:39:55.3305660Z         "sha256": null,
+2026-12-10T00:39:55.3305885Z         "storage": "GIT"
+2026-12-10T00:39:55.3306194Z       },
+2026-12-10T00:39:55.3306403Z       "predeclared_sha256": null,
+2026-12-10T00:39:55.3306642Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3306927Z       "bytes": 1340,
+2026-12-10T00:39:55.3307233Z       "sha256": "6f00514620aff01ba8b7291b2394e98daca5be264cb743805232d9ae27494b2a",
+2026-12-10T00:39:55.3307615Z       "git_blob": "ddf5350d3f7b2c0bf20ee2b10e3349dd6d8291bd"
+2026-12-10T00:39:55.3307902Z     },
+2026-12-10T00:39:55.3308095Z     {
+2026-12-10T00:39:55.3308336Z       "path": "special_tokens_map.json",
+2026-12-10T00:39:55.3308906Z       "source_url": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/resolve/5807a06097ed1e68331fec2201751ccaf356d96b/special_tokens_map.json",
+2026-12-10T00:39:55.3309447Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3309740Z       "retained_path": "special_tokens_map.json",
+2026-12-10T00:39:55.3310129Z       "declared_max_bytes": 65536,
+2026-12-10T00:39:55.3310493Z       "maximum_retained_failure_prefix_bytes": 65537,
+2026-12-10T00:39:55.3310773Z       "publisher_binding": {
+2026-12-10T00:39:55.3311474Z         "path": "special_tokens_map.json",
+2026-12-10T00:39:55.3311784Z         "bytes": 964,
+2026-12-10T00:39:55.3312076Z         "git_blob": "b1879d702821e753ffe4245048eee415d54a9385",
+2026-12-10T00:39:55.3312391Z         "sha256": null,
+2026-12-10T00:39:55.3312615Z         "storage": "GIT"
+2026-12-10T00:39:55.3312822Z       },
+2026-12-10T00:39:55.3313055Z       "predeclared_sha256": null,
+2026-12-10T00:39:55.3313513Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3313773Z       "bytes": 964,
+2026-12-10T00:39:55.3314084Z       "sha256": "8c785abebea9ae3257b61681b4e6fd8365ceafde980c21970d001e834cf10835",
+2026-12-10T00:39:55.3314462Z       "git_blob": "b1879d702821e753ffe4245048eee415d54a9385"
+2026-12-10T00:39:55.3314778Z     },
+2026-12-10T00:39:55.3314969Z     {
+2026-12-10T00:39:55.3315192Z       "path": "tokenizer.json",
+2026-12-10T00:39:55.3315713Z       "source_url": "https://huggingface.co/onnx-community/gte-multilingual-reranker-base/resolve/5807a06097ed1e68331fec2201751ccaf356d96b/tokenizer.json",
+2026-12-10T00:39:55.3316236Z       "status": "VERIFIED_AS_METADATA",
+2026-12-10T00:39:55.3316565Z       "retained_path": "tokenizer.json",
+2026-12-10T00:39:55.3316822Z       "declared_max_bytes": 20971520,
+2026-12-10T00:39:55.3317105Z       "maximum_retained_failure_prefix_bytes": 20971521,
+2026-12-10T00:39:55.3317439Z       "publisher_binding": {
+2026-12-10T00:39:55.3317684Z         "path": "tokenizer.json",
+2026-12-10T00:39:55.3317937Z         "bytes": 17082999,
+2026-12-10T00:39:55.3318204Z         "git_blob": "1c132e7a6afc8b1cb1270a91012d67daba090653",
+2026-12-10T00:39:55.3318595Z         "sha256": "3ffb37461c391f096759f4a9bbbc329da0f36952f88bab061fcf84940c022e98",
+2026-12-10T00:39:55.3318959Z         "storage": "LFS"
+2026-12-10T00:39:55.3319176Z       },
+2026-12-10T00:39:55.3319493Z       "predeclared_sha256": "3ffb37461c391f096759f4a9bbbc329da0f36952f88bab061fcf84940c022e98",
+2026-12-10T00:39:55.3319885Z       "pagination_next_observed": false,
+2026-12-10T00:39:55.3320309Z       "bytes": 17082999,
+2026-12-10T00:39:55.3320651Z       "sha256": "3ffb37461c391f096759f4a9bbbc329da0f36952f88bab061fcf84940c022e98",
+2026-12-10T00:39:55.3321104Z       "git_blob": "7a9ef704f529029d756997e01fe6c63ebe1bbd8f"
+2026-12-10T00:39:55.3321372Z     }
+2026-12-10T00:39:55.3321569Z   ],
+2026-12-10T00:39:55.3321779Z   "errors": [],
+2026-12-10T00:39:55.3322011Z   "maximum_whole_seconds": 240,
+2026-12-10T00:39:55.3322257Z   "maximum_file_seconds": 180,
+2026-12-10T00:39:55.3322491Z   "maximum_requests": 10,
+2026-12-10T00:39:55.3322794Z   "model_weights_downloaded": false,
+2026-12-10T00:39:55.3323055Z   "model_runtime_imported": false,
+2026-12-10T00:39:55.3323316Z   "model_graph_loaded": false,
+2026-12-10T00:39:55.3323608Z   "remote_python_executed": false,
+2026-12-10T00:39:55.3323840Z   "model_calls": 0,
+2026-12-10T00:39:55.3324093Z   "automatic_retry": false,
+2026-12-10T00:39:55.3324442Z   "classification": "METADATA_ONLY_NOT_MODEL_QUALIFICATION",
+2026-12-10T00:39:55.3324860Z   "tokenizer_pin_source": "IMMUTABLE_PUBLISHER_ROOT_TREE_NOT_A_PREEXISTING_LOCAL_REGISTRY",
+2026-12-10T00:39:55.3325229Z   "weight_metadata": {
+2026-12-10T00:39:55.3325459Z     "path": "onnx/model_quantized.onnx",
+2026-12-10T00:39:55.3325750Z     "bytes": 340858200,
+2026-12-10T00:39:55.3326011Z     "git_blob": "387f33bcd19cc5e7a26a21b346af78d1ebc176c6",
+2026-12-10T00:39:55.3326418Z     "sha256": "ccf51dba7f8aa9205753761cfaa68c55f741792501463a3bf25d7e5bcdac7c35",
+2026-12-10T00:39:55.3326756Z     "storage": "LFS",
+2026-12-10T00:39:55.3327012Z     "downloaded": false
+2026-12-10T00:39:55.3327262Z   },
+2026-12-10T00:39:55.3327471Z   "license_provenance": {
+2026-12-10T00:39:55.3327774Z     "base_repository": "Alibaba-NLP/gte-multilingual-reranker-base",
+2026-12-10T00:39:55.3328152Z     "base_revision": "8215cf04918ba6f7b6a62bb44238ce2953d8831c",
+2026-12-10T00:39:55.3328451Z     "base_card": "base-README.md",
+2026-12-10T00:39:55.3328887Z     "base_card_sha256": "3d010454d2949f8188bb3496951594e19c35076652e04d203cbd7e20ef3a3871",
+2026-12-10T00:39:55.3329265Z     "base_declared_license": "apache-2.0",
+2026-12-10T00:39:55.3329539Z     "derivative_identifies_base": true,
+2026-12-10T00:39:55.3329821Z     "derivative_own_license_declaration": null,
+2026-12-10T00:39:55.3330224Z     "derivative_card_links_base": true,
+2026-12-10T00:39:55.3330533Z     "derivative_base_model_declaration": null,
+2026-12-10T00:39:55.3330809Z     "derivative_card": "README.md",
+2026-12-10T00:39:55.3331174Z     "derivative_card_sha256": "1a91eeec81b16336261db45cc6b6814c331ceaf784ce820b2d86e72f8bb39e14",
+2026-12-10T00:39:55.3331616Z     "derivative_config": "config.json",
+2026-12-10T00:39:55.3331992Z     "derivative_config_sha256": "dfa5713436ecb4616eaa576795c8d3efd1f03122031a1ad4973d0b6b7e7edfd3"
+2026-12-10T00:39:55.3332385Z   },
+2026-12-10T00:39:55.3332580Z   "config_summary": {
+2026-12-10T00:39:55.3332796Z     "architectures": [
+2026-12-10T00:39:55.3333176Z       "NewForSequenceClassification"
+2026-12-10T00:39:55.3333425Z     ],
+2026-12-10T00:39:55.3333654Z     "model_type": "new",
+2026-12-10T00:39:55.3333898Z     "id2label": {
+2026-12-10T00:39:55.3334129Z       "0": "LABEL_0"
+2026-12-10T00:39:55.3334361Z     },
+2026-12-10T00:39:55.3334561Z     "num_hidden_layers": 12,
+2026-12-10T00:39:55.3334817Z     "hidden_size": 768,
+2026-12-10T00:39:55.3335053Z     "vocab_size": 250048,
+2026-12-10T00:39:55.3335291Z     "max_position_embeddings": 8192,
+2026-12-10T00:39:55.3335558Z     "unpad_inputs": false,
+2026-12-10T00:39:55.3335801Z     "position_embedding_type": "rope",
+2026-12-10T00:39:55.3336068Z     "rope_theta": 20000,
+2026-12-10T00:39:55.3336324Z     "auto_map": {
+2026-12-10T00:39:55.3336636Z       "AutoConfig": "Alibaba-NLP/new-impl--configuration.NewConfig",
+2026-12-10T00:39:55.3337023Z       "AutoModel": "Alibaba-NLP/new-impl--modeling.NewModel",
+2026-12-10T00:39:55.3337464Z       "AutoModelForMaskedLM": "Alibaba-NLP/new-impl--modeling.NewForMaskedLM",
+2026-12-10T00:39:55.3337934Z       "AutoModelForMultipleChoice": "Alibaba-NLP/new-impl--modeling.NewForMultipleChoice",
+2026-12-10T00:39:55.3338473Z       "AutoModelForQuestionAnswering": "Alibaba-NLP/new-impl--modeling.NewForQuestionAnswering",
+2026-12-10T00:39:55.3339115Z       "AutoModelForSequenceClassification": "Alibaba-NLP/new-impl--modeling.NewForSequenceClassification",
+2026-12-10T00:39:55.3339678Z       "AutoModelForTokenClassification": "Alibaba-NLP/new-impl--modeling.NewForTokenClassification"
+2026-12-10T00:39:55.3340242Z     }
+2026-12-10T00:39:55.3340425Z   },
+2026-12-10T00:39:55.3340651Z   "tokenizer_metadata": {
+2026-12-10T00:39:55.3340899Z     "path": "tokenizer.json",
+2026-12-10T00:39:55.3341135Z     "bytes": 17082999,
+2026-12-10T00:39:55.3341424Z     "git_blob": "1c132e7a6afc8b1cb1270a91012d67daba090653",
+2026-12-10T00:39:55.3341862Z     "sha256": "3ffb37461c391f096759f4a9bbbc329da0f36952f88bab061fcf84940c022e98",
+2026-12-10T00:39:55.3342212Z     "storage": "LFS",
+2026-12-10T00:39:55.3342538Z     "received_sha256": "3ffb37461c391f096759f4a9bbbc329da0f36952f88bab061fcf84940c022e98",
+2026-12-10T00:39:55.3342927Z     "model_type": "Unigram",
+2026-12-10T00:39:55.3343204Z     "tokenizer_runtime_loaded": false
+2026-12-10T00:39:55.3343449Z   }
+2026-12-10T00:39:55.3381735Z }
+2026-12-10T00:39:55.5448950Z ##[group]Run actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+2026-12-10T00:39:55.5449332Z with:
+2026-12-10T00:39:55.5449679Z   name: res11-p6-publisher-metadata-4a4a973ab1adbfd0087f473c3c689ea3a21b22bb
+2026-12-10T00:39:55.5450471Z   path: res11-p6-publisher-metadata/
+2026-12-10T00:39:55.5450767Z   if-no-files-found: error
+2026-12-10T00:39:55.5451083Z   retention-days: 14
+2026-12-10T00:39:55.5451322Z   compression-level: 6
+2026-12-10T00:39:55.5451590Z   overwrite: false
+2026-12-10T00:39:55.5451847Z   include-hidden-files: false
+2026-12-10T00:39:55.5452081Z   archive: true
+2026-12-10T00:39:55.5452310Z env:
+2026-12-10T00:39:55.5452533Z   PYTHONDONTWRITEBYTECODE: 1
+2026-12-10T00:39:55.5452781Z   PYTHONUTF8: 1
+2026-12-10T00:39:55.5453203Z   pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:55.5453586Z   PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+2026-12-10T00:39:55.5454100Z   Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:55.5454447Z   Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:55.5454813Z   Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+2026-12-10T00:39:55.5455188Z   LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+2026-12-10T00:39:55.5455485Z ##[endgroup]
+2026-12-10T00:39:55.6601930Z With the provided path, there will be 12 files uploaded
+2026-12-10T00:39:55.6603945Z Artifact name is valid!
+2026-12-10T00:39:55.6604372Z Root directory input is valid!
+2026-12-10T00:39:56.0488769Z Uploading artifact: res11-p6-publisher-metadata-4a4a973ab1adbfd0087f473c3c689ea3a21b22bb.zip
+2026-12-10T00:39:56.0515058Z Beginning upload of artifact content to blob storage
+2026-12-10T00:39:56.4879542Z Uploaded bytes 3995195
+2026-12-10T00:39:56.5032452Z Finished uploading artifact content to blob storage!
+2026-12-10T00:39:56.5033147Z SHA256 digest of uploaded artifact is 41e718b41ba39af157b67218a3142301340abe2fffa3fb641b29b4a1308152cd
+2026-12-10T00:39:56.5033636Z Finalizing artifact upload
+2026-12-10T00:39:56.8420937Z Artifact res11-p6-publisher-metadata-4a4a973ab1adbfd0087f473c3c689ea3a21b22bb successfully finalized. Artifact ID 16352301599
+2026-12-10T00:39:56.8421862Z Artifact res11-p6-publisher-metadata-4a4a973ab1adbfd0087f473c3c689ea3a21b22bb has been successfully uploaded! Final size is 3995195 bytes. Artifact ID is 16352301599
+2026-12-10T00:39:56.8422933Z Artifact download URL: https://github.com/Oleksii-debug/AudioTacticalFPS/actions/runs/48441669894/artifacts/16352301599
+2026-12-10T00:39:56.8558186Z Post job cleanup.
+2026-12-10T00:39:56.9560686Z Post job cleanup.
+2026-12-10T00:39:57.0249125Z [command]/usr/bin/git version
+2026-12-10T00:39:57.0293708Z git version 2.56.1
+2026-12-10T00:39:57.0323022Z Temporarily overriding HOME='/home/runner/work/_temp/d18f7d44-5007-40e1-8d81-45c5cae43a06' before making global git config changes
+2026-12-10T00:39:57.0323750Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-10T00:39:57.0330141Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/AudioTacticalFPS/AudioTacticalFPS
+2026-12-10T00:39:57.0355397Z Removing SSH command configuration
+2026-12-10T00:39:57.0359836Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-10T00:39:57.0384902Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-10T00:39:57.0599403Z Removing HTTP extra header
+2026-12-10T00:39:57.0604125Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-10T00:39:57.0659636Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-10T00:39:57.0890850Z Removing includeIf entries pointing to credentials config files
+2026-12-10T00:39:57.0895810Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-10T00:39:57.0927453Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-12-10T00:39:57.1275676Z Cleaning up orphan processes
